@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wolf Street article's claims about November producer prices, AI-driven goods inflation and the Fed are biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Wolf Street article's claims about November producer prices, AI-driven goods inflation and the Fed are biased and mostly accurate, with misleading framing.</h1>
+<p class="subtitle">BLS PPI and CPI, November 2026 (released Dec. 10 and 15, 2026); year-over-year figures are not seasonally adjusted, monthly figures are seasonally adjusted unless noted</p>
+<p class="under-review"><span>Article under review</span><a href="https://wolfstreet.com/2026/12/15/this-red-hot-core-goods-ppi-inflation-powered-by-corporate-ai-mania-is-exactly-what-the-fed-is-fretting-about/">https://wolfstreet.com/2026/12/15/this-red-hot-core-goods-ppi-inflation-powered-by-corporate-ai-mania-is-exactly-what-the-fed-is-fretting-about/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 886" width="880" height="886" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="886" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">November 2026 producer prices: what the data show</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">BLS PPI, year-over-year percent, not seasonally adjusted (econ.ppi_commodity, econ.ppi_industry)</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Transport &amp; warehousing services PPI, YoY</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">17.5%</text>
+  <text class="stat-delta" x="36" y="168" fill="#6b7280">article's 13.3% is the industry index</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">All-items CPI, YoY</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">3.7%</text>
+  <text class="stat-delta" x="464" y="168" fill="#6b7280">article: 3.6%</text>
+  </g>
+  <rect class="panel-edge" x="20" y="206" width="840" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="206" width="840" height="274" viewBox="0 0 840 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Core PPI and core goods PPI</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="60" y1="182" x2="818" y2="182" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="52" y="186" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="156.80" x2="818" y2="156.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="52" y="160.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="60" y1="131.60" x2="818" y2="131.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="52" y="135.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="60" y1="106.40" x2="818" y2="106.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="52" y="110.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="60" y1="81.20" x2="818" y2="81.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="52" y="85.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="182" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="182" x2="818" y2="182" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="119" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 119)">YoY percent</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-jan-2022" class="tick" x="87.07" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan 2022</text>
+      <text id="p3-xtick-jun-2022" class="tick" x="141.21" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun 2022</text>
+      <text id="p3-xtick-jan-2023" class="tick" x="195.36" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan 2023</text>
+      <text id="p3-xtick-jun-2023" class="tick" x="249.50" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun 2023</text>
+      <text id="p3-xtick-jan-2024" class="tick" x="303.64" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan 2024</text>
+      <text id="p3-xtick-jun-2024" class="tick" x="357.79" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun 2024</text>
+      <text id="p3-xtick-jan-2025" class="tick" x="411.93" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan 2025</text>
+      <text id="p3-xtick-jun-2025" class="tick" x="466.07" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun 2025</text>
+      <text id="p3-xtick-jan-2026" class="tick" x="520.21" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan 2026</text>
+      <text id="p3-xtick-may-2026" class="tick" x="574.36" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">May</text>
+      <text id="p3-xtick-may-2026-2" class="tick" x="574.36" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p3-xtick-aug-2026" class="tick" x="628.50" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Aug</text>
+      <text id="p3-xtick-aug-2026-2" class="tick" x="628.50" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p3-xtick-sep-2026" class="tick" x="682.64" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Sep</text>
+      <text id="p3-xtick-sep-2026-2" class="tick" x="682.64" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p3-xtick-oct-2026" class="tick" x="736.79" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Oct</text>
+      <text id="p3-xtick-oct-2026-2" class="tick" x="736.79" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p3-xtick-nov-2026" class="tick" x="790.93" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nov</text>
+      <text id="p3-xtick-nov-2026-2" class="tick" x="790.93" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+    </g>
+    <g id="p3-series-core-ppi-less-food-and-energy" class="series">
+      <path id="p3-line-core-ppi-less-food-and-energy" class="line" d="M 87.07 73.51 L 141.21 77.42 L 195.36 118.75 L 249.50 150.00 L 303.64 156.30 L 357.79 140.80 L 411.93 132.48 L 466.07 148.23 L 520.21 135.25 L 574.36 125.30 L 628.50 122.28 L 682.64 118.12 L 736.79 122.15 L 790.93 119.76" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan 2022 — Core PPI (less food and energy): 8.61</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jan-2022" class="point" cx="87.07" cy="73.51" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="87.07" cy="73.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2022 — Core PPI (less food and energy): 8.3</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jun-2022" class="point" cx="141.21" cy="77.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="141.21" cy="77.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2023 — Core PPI (less food and energy): 5.02</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jan-2023" class="point" cx="195.36" cy="118.75" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="195.36" cy="118.75" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2023 — Core PPI (less food and energy): 2.54</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jun-2023" class="point" cx="249.50" cy="150.00" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="249.50" cy="150.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2024 — Core PPI (less food and energy): 2.04</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jan-2024" class="point" cx="303.64" cy="156.30" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="303.64" cy="156.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2024 — Core PPI (less food and energy): 3.27</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jun-2024" class="point" cx="357.79" cy="140.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="357.79" cy="140.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2025 — Core PPI (less food and energy): 3.93</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jan-2025" class="point" cx="411.93" cy="132.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="411.93" cy="132.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2025 — Core PPI (less food and energy): 2.68</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jun-2025" class="point" cx="466.07" cy="148.23" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="466.07" cy="148.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2026 — Core PPI (less food and energy): 3.71</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-jan-2026" class="point" cx="520.21" cy="135.25" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="520.21" cy="135.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 2026 — Core PPI (less food and energy): 4.5</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-may-2026" class="point" cx="574.36" cy="125.30" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="574.36" cy="125.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 2026 — Core PPI (less food and energy): 4.74</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-aug-2026" class="point" cx="628.50" cy="122.28" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="628.50" cy="122.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 2026 — Core PPI (less food and energy): 5.07</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-sep-2026" class="point" cx="682.64" cy="118.12" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="682.64" cy="118.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 2026 — Core PPI (less food and energy): 4.75</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-oct-2026" class="point" cx="736.79" cy="122.15" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="736.79" cy="122.15" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2026 — Core PPI (less food and energy): 4.94</title>
+        <circle id="p3-mark-core-ppi-less-food-and-energy-nov-2026" class="point" cx="790.93" cy="119.76" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="790.93" cy="119.76" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-core-goods-ppi" class="series">
+      <path id="p3-line-core-goods-ppi" class="line" d="M 87.07 63.43 L 141.21 65.45 L 195.36 110.81 L 249.50 156.42 L 303.64 162.34 L 357.79 157.68 L 411.93 155.79 L 466.07 150.12 L 520.21 128.83 L 574.36 116.86 L 628.50 118.37 L 682.64 116.73 L 736.79 115.72 L 790.93 112.95" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan 2022 — Core goods PPI: 9.41</title>
+        <circle id="p3-mark-core-goods-ppi-jan-2022" class="point" cx="87.07" cy="63.43" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="87.07" cy="63.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2022 — Core goods PPI: 9.25</title>
+        <circle id="p3-mark-core-goods-ppi-jun-2022" class="point" cx="141.21" cy="65.45" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="141.21" cy="65.45" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2023 — Core goods PPI: 5.65</title>
+        <circle id="p3-mark-core-goods-ppi-jan-2023" class="point" cx="195.36" cy="110.81" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="195.36" cy="110.81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2023 — Core goods PPI: 2.03</title>
+        <circle id="p3-mark-core-goods-ppi-jun-2023" class="point" cx="249.50" cy="156.42" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="249.50" cy="156.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2024 — Core goods PPI: 1.56</title>
+        <circle id="p3-mark-core-goods-ppi-jan-2024" class="point" cx="303.64" cy="162.34" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="303.64" cy="162.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2024 — Core goods PPI: 1.93</title>
+        <circle id="p3-mark-core-goods-ppi-jun-2024" class="point" cx="357.79" cy="157.68" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="357.79" cy="157.68" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2025 — Core goods PPI: 2.08</title>
+        <circle id="p3-mark-core-goods-ppi-jan-2025" class="point" cx="411.93" cy="155.79" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="411.93" cy="155.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 2025 — Core goods PPI: 2.53</title>
+        <circle id="p3-mark-core-goods-ppi-jun-2025" class="point" cx="466.07" cy="150.12" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="466.07" cy="150.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 2026 — Core goods PPI: 4.22</title>
+        <circle id="p3-mark-core-goods-ppi-jan-2026" class="point" cx="520.21" cy="128.83" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="520.21" cy="128.83" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 2026 — Core goods PPI: 5.17</title>
+        <circle id="p3-mark-core-goods-ppi-may-2026" class="point" cx="574.36" cy="116.86" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="574.36" cy="116.86" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 2026 — Core goods PPI: 5.05</title>
+        <circle id="p3-mark-core-goods-ppi-aug-2026" class="point" cx="628.50" cy="118.37" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="628.50" cy="118.37" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 2026 — Core goods PPI: 5.18</title>
+        <circle id="p3-mark-core-goods-ppi-sep-2026" class="point" cx="682.64" cy="116.73" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="682.64" cy="116.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 2026 — Core goods PPI: 5.26</title>
+        <circle id="p3-mark-core-goods-ppi-oct-2026" class="point" cx="736.79" cy="115.72" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="736.79" cy="115.72" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 2026 — Core goods PPI: 5.48</title>
+        <circle id="p3-mark-core-goods-ppi-nov-2026" class="point" cx="790.93" cy="112.95" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="790.93" cy="112.95" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-core-ppi-less-food-and-energy" x="272" y="240" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-core-ppi-less-food-and-energy" class="legend-label" x="288" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Core PPI (less food and energy)</text>
+      <rect id="p3-legend-swatch-core-goods-ppi" x="471" y="240" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-core-goods-ppi" class="legend-label" x="487" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Core goods PPI</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="493" fill="#6b7280">Selected months. September 2026 core PPI (5.07%) was above November (4.94%); June 2023 was 2.54%.</text>
+  <rect class="panel-edge" x="20" y="528" width="840" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="528" width="840" height="274" viewBox="0 0 840 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">PPI commodity groups, Nov 2026 YoY</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="147" y1="56" x2="147" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-0" class="tick" x="147" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="274.60" y1="56" x2="274.60" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-1" class="tick" x="274.60" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="402.20" y1="56" x2="402.20" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-2" class="tick" x="402.20" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="529.80" y1="56" x2="529.80" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-3" class="tick" x="529.80" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="657.40" y1="56" x2="657.40" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-4" class="tick" x="657.40" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40</text>
+      <line class="grid" x1="785" y1="56" x2="785" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-value-tick-5" class="tick" x="785" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="147" y1="56" x2="147" y2="206" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="147" y1="206" x2="785" y2="206" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-value-axis-title" class="axis-title" x="466" y="250" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">YoY percent</text>
+    <g id="p4-category-axis-labels">
+      <text id="p4-xtick-electronic-components" class="tick" x="139" y="72.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Electronic components</text>
+      <text id="p4-xtick-iron-and-steel" class="tick" x="139" y="97.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Iron and steel</text>
+      <text id="p4-xtick-computers-equipment" class="tick" x="139" y="122.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Computers &amp; equipment</text>
+      <text id="p4-xtick-electrical-machinery" class="tick" x="139" y="147.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Electrical machinery</text>
+      <text id="p4-xtick-nonferrous-metals" class="tick" x="139" y="172.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Nonferrous metals</text>
+      <text id="p4-xtick-core-goods-total" class="tick" x="139" y="197.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Core goods (total)</text>
+    </g>
+    <g id="p4-series-yoy" class="series">
+      <g class="hover">
+        <title>Electronic components — YoY: 47.8</title>
+        <rect id="p4-mark-yoy-electronic-components" class="bar" x="147" y="60.50" width="609.93" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="60" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-electronic-components" class="value-label" x="760.93" y="72.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">47.8</text>
+      <g class="hover">
+        <title>Iron and steel — YoY: 29.7</title>
+        <rect id="p4-mark-yoy-iron-and-steel" class="bar" x="147" y="85.50" width="378.97" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="85" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-iron-and-steel" class="value-label" x="529.97" y="97.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">29.7</text>
+      <g class="hover">
+        <title>Computers &amp; equipment — YoY: 29.4</title>
+        <rect id="p4-mark-yoy-computers-equipment" class="bar" x="147" y="110.50" width="375.14" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="110" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-computers-equipment" class="value-label" x="526.14" y="122.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">29.4</text>
+      <g class="hover">
+        <title>Electrical machinery — YoY: 19.2</title>
+        <rect id="p4-mark-yoy-electrical-machinery" class="bar" x="147" y="135.50" width="244.99" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="135" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-electrical-machinery" class="value-label" x="395.99" y="147.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">19.2</text>
+      <g class="hover">
+        <title>Nonferrous metals — YoY: 16</title>
+        <rect id="p4-mark-yoy-nonferrous-metals" class="bar" x="147" y="160.50" width="204.16" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="160" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-nonferrous-metals" class="value-label" x="355.16" y="172.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">16</text>
+      <g class="hover">
+        <title>Core goods (total) — YoY: 5.5</title>
+        <rect id="p4-mark-yoy-core-goods-total" class="bar" x="147" y="185.50" width="70.18" height="15" fill="#2563eb"/>
+        <rect class="hit" x="147" y="185" width="638" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-yoy-core-goods-total" class="value-label" x="221.18" y="197.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">5.5</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="815" fill="#6b7280">Commodity indexes across all stages of production; not a breakdown of final-demand core goods.</text>
+  <g id="brand">
+  <svg x="20" y="845" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="860" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:63639/a/8fa9a557b19bae3f5a32fdfdd01b9c50.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The thesis holds: core goods producer inflation was 5.5% in November, the highest since January 2023, and Fed officials have named the AI buildout as an inflation risk. Some specific claims are wrong, though.</p><ul><li>Core PPI (4.9%) is <strong>not</strong> the worst since June 2023. September 2026 was higher (about 5.1% as revised; 5.0% as first printed), and June 2023 was only 2.5%.</li><li>The transportation and warehousing figures (13.3% on the year, 0.29% on the month) come from the BLS <em>industry</em> index, not the services-PPI component the article names, which rose <strong>17.5%</strong> and 0.9%.</li><li>Trade services PPI rose <strong>5.1%</strong>, not 5.4%.</li><li>All-items CPI rose <strong>3.7%</strong>, not 3.6%. The 3.6% is core services CPI.</li><li>PPI is not a measure of the inflation businesses pay; it measures prices producers receive.</li></ul>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The article introduces the PPI as inflation that businesses face and then compares final-demand PPI (5.7%) with consumer inflation as the business-versus-consumer gap. BLS defines PPI as selling prices received by domestic producers, on sales to all buyer types including households, government and export. Business input costs are measured by the intermediate-demand indexes, not by the headline final-demand figure.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias +50/100 — biased</strong></p><p>33 claims graded, 0 not gradable, 13 fell short. In this article only. <strong>Citejacking:</strong> #23, #33 lean on cited evidence that does not carry them.</p></div>
+<p><strong>20</strong> true &middot; <strong>7</strong> mostly true &middot; <strong>5</strong> partially false &middot; <strong>1</strong> false &middot; <strong>33</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>4</td><td>But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#5, #7 — supported<br>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-false"><td>23</td><td>and so the core PPI accelerated to the worst level since June 2023.</td><td><strong>false</strong></td><td>#22 — overreach<br>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>2</td><td>The Producer Price Index (PPI), which represents inflation that businesses face</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-partially-false"><td>19</td><td>The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>32</td><td>though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.inflation_metrics CUUR0000SA0</code>; <a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a>; <a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></td></tr><tr class="verdict-mostly-true"><td>33</td><td>Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a>; <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>It has been ratcheting higher since January 2024</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD411</code>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>1</td><td>The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD4</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>3</td><td>It decelerated because fuel prices plunged in November.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>5</td><td>core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>6</td><td>and core services inflation heated up (+4.8%)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>8</td><td>Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD413</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>9</td><td>This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></td></tr><tr class="verdict-true"><td>11</td><td>The services PPI accelerated slightly to 4.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>12</td><td>Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD42</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>13</td><td>The month-to-month values are all over the place and subject to big revisions (blue).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></td></tr><tr class="verdict-true"><td>14</td><td>Services account for 68% of the overall PPI final demand.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>16</td><td>the worst since October 2022 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-true"><td>20</td><td>the worst since April 2026 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>21</td><td>Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD423</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>22</td><td>Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>25</td><td>Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD49104</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></td></tr><tr class="verdict-true"><td>26</td><td>and has been around 5% for the past three months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>27</td><td>The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD412/WPUFD412</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></td></tr><tr class="verdict-true"><td>29</td><td>Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></td></tr><tr class="verdict-true"><td>30</td><td>From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>31</td><td>On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD4</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>34</td><td>In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>33</td><td>Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a>; <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></td></tr><tr class="verdict-partially-false"><td>32</td><td>though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.inflation_metrics CUUR0000SA0</code>; <a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a>; <a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></td></tr><tr class="verdict-true"><td>31</td><td>On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD4</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>30</td><td>From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>29</td><td>Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD411</code>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-true"><td>27</td><td>The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD412/WPUFD412</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></td></tr><tr class="verdict-true"><td>26</td><td>and has been around 5% for the past three months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>25</td><td>Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD49104</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>It has been ratcheting higher since January 2024</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-false"><td>23</td><td>and so the core PPI accelerated to the worst level since June 2023.</td><td><strong>false</strong></td><td>#22 — overreach<br>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>22</td><td>Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>21</td><td>Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD423</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>20</td><td>the worst since April 2026 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>19</td><td>The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-true"><td>16</td><td>the worst since October 2022 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-true"><td>14</td><td>Services account for 68% of the overall PPI final demand.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>13</td><td>The month-to-month values are all over the place and subject to big revisions (blue).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></td></tr><tr class="verdict-true"><td>12</td><td>Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD42</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>11</td><td>The services PPI accelerated slightly to 4.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>9</td><td>This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></td></tr><tr class="verdict-true"><td>8</td><td>Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD413</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>6</td><td>and core services inflation heated up (+4.8%)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>5</td><td>core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#5, #7 — supported<br>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>3</td><td>It decelerated because fuel prices plunged in November.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-partially-false"><td>2</td><td>The Producer Price Index (PPI), which represents inflation that businesses face</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>1</td><td>The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD4</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>6</td><td>and core services inflation heated up (+4.8%)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>26</td><td>and has been around 5% for the past three months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-false"><td>23</td><td>and so the core PPI accelerated to the worst level since June 2023.</td><td><strong>false</strong></td><td>#22 — overreach<br>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#5, #7 — supported<br>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>5</td><td>core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>22</td><td>Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>30</td><td>From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>33</td><td>Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a>; <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></td></tr><tr class="verdict-true"><td>3</td><td>It decelerated because fuel prices plunged in November.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>It has been ratcheting higher since January 2024</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>29</td><td>Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>25</td><td>Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD49104</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></td></tr><tr class="verdict-true"><td>21</td><td>Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD423</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>8</td><td>Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD413</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>12</td><td>Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD42</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>31</td><td>On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD4</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>14</td><td>Services account for 68% of the overall PPI final demand.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>13</td><td>The month-to-month values are all over the place and subject to big revisions (blue).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></td></tr><tr class="verdict-true"><td>27</td><td>The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD412/WPUFD412</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD411</code>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-partially-false"><td>2</td><td>The Producer Price Index (PPI), which represents inflation that businesses face</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>1</td><td>The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD4</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>11</td><td>The services PPI accelerated slightly to 4.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>19</td><td>The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-true"><td>20</td><td>the worst since April 2026 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>16</td><td>the worst since October 2022 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-true"><td>9</td><td>This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></td></tr><tr class="verdict-partially-false"><td>32</td><td>though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.inflation_metrics CUUR0000SA0</code>; <a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a>; <a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>23</td><td>and so the core PPI accelerated to the worst level since June 2023.</td><td><strong>false</strong></td><td>#22 — overreach<br>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>33</td><td>Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a>; <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>It has been ratcheting higher since January 2024</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD411</code>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#5, #7 — supported<br>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-partially-false"><td>2</td><td>The Producer Price Index (PPI), which represents inflation that businesses face</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-partially-false"><td>19</td><td>The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-partially-false"><td>32</td><td>though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.inflation_metrics CUUR0000SA0</code>; <a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a>; <a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></td></tr><tr class="verdict-true"><td>1</td><td>The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD4</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>5</td><td>core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>6</td><td>and core services inflation heated up (+4.8%)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>8</td><td>Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD413</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>9</td><td>This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></td></tr><tr class="verdict-true"><td>11</td><td>The services PPI accelerated slightly to 4.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>12</td><td>Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD42</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>13</td><td>The month-to-month values are all over the place and subject to big revisions (blue).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></td></tr><tr class="verdict-true"><td>14</td><td>Services account for 68% of the overall PPI final demand.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>16</td><td>the worst since October 2022 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-true"><td>20</td><td>the worst since April 2026 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>21</td><td>Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD423</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>22</td><td>Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>25</td><td>Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD49104</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></td></tr><tr class="verdict-true"><td>26</td><td>and has been around 5% for the past three months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>27</td><td>The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD412/WPUFD412</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></td></tr><tr class="verdict-true"><td>29</td><td>Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></td></tr><tr class="verdict-true"><td>30</td><td>From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>31</td><td>On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD4</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>3</td><td>It decelerated because fuel prices plunged in November.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-false"><td>23</td><td>and so the core PPI accelerated to the worst level since June 2023.</td><td><strong>false</strong></td><td>#22 — overreach<br>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>33</td><td>Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a>; <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></td></tr><tr class="verdict-true"><td>14</td><td>Services account for 68% of the overall PPI final demand.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>It has been ratcheting higher since January 2024</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>22</td><td>Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>26</td><td>and has been around 5% for the past three months.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD49104</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>25</td><td>Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD49104</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></td></tr><tr class="verdict-partially-false"><td>19</td><td>The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>20</td><td>the worst since April 2026 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD423</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>21</td><td>Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD423</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-true"><td>6</td><td>and core services inflation heated up (+4.8%)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>11</td><td>The services PPI accelerated slightly to 4.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD42</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>12</td><td>Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD42</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>5</td><td>core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>8</td><td>Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD413</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>27</td><td>The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD412/WPUFD412</code>; <a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></td></tr><tr class="verdict-true"><td>30</td><td>From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD411</code>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-true"><td>29</td><td>Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD411</code>; <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></td></tr><tr class="verdict-true"><td>1</td><td>The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPUFD4</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></td></tr><tr class="verdict-true"><td>31</td><td>On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity WPSFD4</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></td></tr><tr class="verdict-partially-false"><td>32</td><td>though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.inflation_metrics CUUR0000SA0</code>; <a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a>; <a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#5, #7 — supported<br>Checked against: <code>econ.ppi_commodity WPUFD413</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-partially-false"><td>2</td><td>The Producer Price Index (PPI), which represents inflation that businesses face</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code>; <a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a>; <a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr><tr class="verdict-true"><td>3</td><td>It decelerated because fuel prices plunged in November.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></td></tr><tr class="verdict-true"><td>9</td><td>This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a>; <a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></td></tr><tr class="verdict-true"><td>13</td><td>The month-to-month values are all over the place and subject to big revisions (blue).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></td></tr><tr class="verdict-true"><td>16</td><td>the worst since October 2022 (red).</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_industry PCUATRNWRATRNWR</code>; <a href="https://www.bls.gov/ppi/">BLS PPI home</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>10</td><td>The factors that might slow that spending binge and cool those inflationary pressures include higher costs of capital and greater difficulties in harnessing that capital (“tighter financial conditions”). Warsh was pretty clear about that during his press conference .</td><td><strong>mostly true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The Producer Price Index (PPI), which represents inflation that businesses face, decelerated to a still red-hot 5.7% in November year-over-year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>5.7%</dd>
+<dt>Warehouse says</dt><dd>5.71%; October 6.30% <code>econ.ppi_commodity WPUFD4</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Why</dt><dd>The figure and deceleration match. The gloss 'inflation that businesses face' is graded separately.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD4' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#2 &middot; <strong>partially false</strong> &mdash; The Producer Price Index (PPI), which represents inflation that businesses face</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BLS: indexes cover domestic producers' total output, including sales to all buyer types<ul class="claim-sources"><li><a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI (read with own fetch tool)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>PPI measures selling prices received by domestic producers, on sales to households, government, exporters and businesses alike. Business input costs are only the intermediate-demand part.</dd>
+<dt>Why</dt><dd>Read with the assistant's own fetch tool after a 403.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; It decelerated because fuel prices plunged in November.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Energy -6.8% m/m (seasonally adjusted); 12-month energy rate fell from 37.9% to 24.1% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Gasoline fell 15.6%, more than 80% of the goods decline.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD412' AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; But inflation in core goods, powered by AI infrastructure buildout mania, is on a rampage</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Core goods +5.48% <code>econ.ppi_commodity WPUFD413</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a></li><li><a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#5, #7</dd>
+<dt>What that evidence found</dt><dd>Core goods PPI 5.5%; electronic components +47.8%, computers +29.4%, electrical machinery +19.2%; FOMC minutes name the AI buildout as an inflation risk.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim credits the AI buildout; the evidence shows it is a major pressure but not the only one: iron and steel rose 29.7% and nonferrous metals 16.0%, and Fed staff also cite tariffs and energy.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUFD413','WPU1178','WPU115','WPU117','WPU101','WPU102') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; core goods, powered by AI infrastructure buildout mania, is on a rampage (+5.5%, worst since January 2023)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>5.5%</dd>
+<dt>Warehouse says</dt><dd>5.48%; last higher reading January 2023 (5.65%) <code>econ.ppi_commodity WPUFD413</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD413' AND &quot;year&quot;&gt;=2022</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; and core services inflation heated up (+4.8%)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.77%, up from 4.58% in October <code>econ.ppi_commodity WPUFD42</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD42' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; The increase is driven the demand for data center equipment, including by semiconductors and other electronic components; and by machinery and parts, which include the electrical equipment to provide the prodigious amounts of power needed by data centers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>WPU1178 +47.8%, WPU115 +29.4%, WPU117 +19.2%, WPU101 +29.7% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a></li><li><a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC on the November PPI</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says data-center demand drives the increase; the evidence supports that for electronic components and electrical machinery but also shows large rises in metals, and cites tariffs and energy.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPU1178','WPU115','WPU117','WPU101') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Month-to-month, the index rose by 0.44% (+5.4% annualized, blue line).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>0.44% seasonally adjusted, 5.4% annualized <code>econ.ppi_commodity WPSFD413</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD413' AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; This is exactly what the Fed has been fretting about: Unrelenting massive demand from corporate America, engaged in a mindboggling race to spend trillions of investor-dollars on goods to build the AI infrastructure, is driving up prices of goods.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>October minutes: AI-related demand straining supply and raising prices of technology-related goods; estimates of at least $3 trillion in buildout investment to 2030<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, Oct. 27-28, 2026</a></li><li><a href="https://www.theregister.com/2026/01/14/ai_investment/">The Register on AI infrastructure investment</a></li></ul></dd>
+<dt>Why</dt><dd>The minutes say many participants viewed the AI buildout as a material source of inflation risk. The trillions figure is a multi-year projection.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; The factors that might slow that spending binge and cool those inflationary pressures include higher costs of capital and greater difficulties in harnessing that capital (“tighter financial conditions”). Warsh was pretty clear about that during his press conference .</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Warsh: 'financial conditions are tighter'; tight credit for some small subset of the data-center sector, pretty good for the rest<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf">Warsh press conference transcript, Dec. 9, 2026</a></li><li><a href="https://wolfstreet.com/2026/12/09/fed-hikes-by-25-basis-points-with-no-dissenters-turns-more-hawkish-projects-two-hikes-in-2027/">Wolf Street, Dec. 9</a></li></ul></dd>
+<dt>Why</dt><dd>Warsh said 'financial conditions are tighter'; the quoted phrase 'tighter financial conditions' was not seen in the transcript passages read. He described the channel but said he would be hard-pressed to call overall conditions tight, and did not say AI spending would slow.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; The services PPI accelerated slightly to 4.8% year-over-year in November</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.77% from 4.58% <code>econ.ppi_commodity WPUFD42</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD42' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Month-to-month, the services PPI rose by 0.46% (+5.7% annualized, blue line).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>0.46% seasonally adjusted, 5.7% annualized <code>econ.ppi_commodity WPSFD42</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD42' AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; The month-to-month values are all over the place and subject to big revisions (blue).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>October core monthly change revised from 0.3% to 0.0%<ul class="claim-sources"><li><a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan on the November PPI</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Services account for 68% of the overall PPI final demand.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>68.338 relative importance, December 2025<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#15 &middot; <strong>partially false</strong> &mdash; The transportation &amp; warehousing PPI , which is part of the services PPI, soared by 13.3% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>13.3%</dd>
+<dt>Warehouse says</dt><dd>Industry index 13.26%; services component 17.53% <code>econ.ppi_industry PCUATRNWRATRNWR; econ.ppi_commodity WPUFD422</code></dd>
+<dt>Independent evidence</dt><dd>17.5% (services component)<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></li><li><a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></li></ul></dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim names the services-PPI component but gives the 13.3% of the NAICS industry index; the component rose 17.5%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; the worst since October 2022 (red).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Industry index: October 2022 14.05%, November 2022 10.7%, November 2026 13.26% <code>econ.ppi_industry PCUATRNWRATRNWR</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/ppi/">BLS PPI home</a></li></ul></dd>
+<dt>Why</dt><dd>Tested on the industry index the article's figures match.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot;&gt;=2021 AND &quot;period&quot;&lt;&gt;'M13'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; It has been ratcheting higher ever since it bounced off the low-point with negative readings in July 2023.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Industry index: -3.4% Jul 2023, -3.6% Aug 2023, 13.3% Nov 2026 <code>econ.ppi_industry PCUATRNWRATRNWR</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/ppi/">BLS PPI home</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim puts the low point in July 2023 (-3.4%); the low was August 2023 (-3.6%).</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot;&gt;=2021 AND &quot;period&quot;&lt;&gt;'M13'</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#18 &middot; <strong>partially false</strong> &mdash; Month-to-month, it rose by 0.29% (+3.5% annualized, blue).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.29%</dd>
+<dt>Warehouse says</dt><dd>Industry index 0.29% (unadjusted); services component 0.86% adjusted <code>econ.ppi_industry PCUATRNWRATRNWR</code></dd>
+<dt>Independent evidence</dt><dd>0.9% (services component)<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release (read with own fetch tool)</a></li></ul></dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the services-PPI component rose 0.29%; that is the industry index, and the component rose 0.9%.</dd>
+<dt>Windows tested</dt><dd>November 2026, industry index: 0.29%; November 2026, services component, seasonally adjusted: 0.86%; November 2026, services component, unadjusted: 0.15%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#19 &middot; <strong>partially false</strong> &mdash; The trade services PPI, which is also part of the services PPI, accelerated to 5.4% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>5.4%</dd>
+<dt>Warehouse says</dt><dd>5.13% unadjusted (5.16% seasonally adjusted) <code>econ.ppi_commodity WPUFD423</code></dd>
+<dt>Independent evidence</dt><dd>5.1%<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says 5.4%; the evidence says 5.1%.</dd>
+<dt>Why</dt><dd>It did accelerate, from 4.5%, but to 5.1%.</dd>
+<dt>Evidence found and set aside because</dt><dd>The First Trust page has no trade services row; any 5.4 in it belongs to another series, so it does not support 5.4% for trade services. BLS Table 1 gives 5.1%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD423' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; the worst since April 2026 (red).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>April 2026 6.85%; May through October all below 5.13% <code>econ.ppi_commodity WPUFD423</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD423' AND &quot;year&quot; IN (2025,2026)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; Month-to-month, it rose by 0.75% (+9.4% annualized, blue), after the negative readings in the prior month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>+0.75% in November after -1.33% in October <code>econ.ppi_commodity WPSFD423</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD423' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Core PPI Final Demand, which reflects the overall PPI minus the energy and food components, accelerated to 4.9% year-over-year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4.94% from 4.75% <code>econ.ppi_commodity WPUFD49104</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD49104' AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-false"><summary>#23 &middot; <strong>false</strong> &mdash; and so the core PPI accelerated to the worst level since June 2023.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Sep 2026 5.07%; Nov 2026 4.94%; Jun 2023 2.54% <code>econ.ppi_commodity WPUFD49104</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/10/15/the-producer-price-index-ppi-rose-1.3percent-in-september">First Trust, September 2026 PPI</a></li><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Rests on</dt><dd>#22</dd>
+<dt>What that evidence found</dt><dd>Core PPI was 4.9% in November; it was higher in September 2026 (5.07% revised, 5.0% first printed) and January 2023 (5.02%), and only 2.54% in June 2023.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says highest since June 2023; the evidence says highest only since September 2026, two months earlier.</dd>
+<dt>Windows tested</dt><dd>since June 2023: September 2026 (5.07%) exceeds November (4.94%); September 2026 as first printed: 5.0% against 4.9%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD49104' AND &quot;year&quot;&gt;=2022</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; It has been ratcheting higher since January 2024</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2.04% Jan 2024, 3.93% Jan 2025, 2.68% Jun 2025, 4.94% Nov 2026 <code>econ.ppi_commodity WPUFD49104</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim describes a steady climb; core PPI fell from 3.9% in January 2025 to 2.7% in June 2025.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD49104' AND &quot;year&quot;&gt;=2023</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; Month-to-month, it rose by 0.44% (+5.4% annualized. blue).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>0.44% seasonally adjusted <code>econ.ppi_commodity WPSFD49104</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">CNBC</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD49104' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; and has been around 5% for the past three months.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.07%, 4.75%, 4.94% <code>econ.ppi_commodity WPUFD49104</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD49104' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; The PPI for energy plunged in November from October by 6.8%, but was still up 24.1% year-over-year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-6.82% m/m; +24.1% y/y <code>econ.ppi_commodity WPSFD412/WPUFD412</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPSFD412','WPUFD412') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot; IN ('M10','M11')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#28 &middot; <strong>mostly true</strong> &mdash; The PPI for food that businesses face — it tracks prices by manufacturers of packaged foods and beverages and other food producers — rose year-over-year by 0.8%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.8%</dd>
+<dt>Warehouse says</dt><dd>0.75% unadjusted (0.76% seasonally adjusted) <code>econ.ppi_commodity WPUFD411</code></dd>
+<dt>Independent evidence</dt><dd>0.7%<ul class="claim-sources"><li><a href="https://economyfacts.us/releases/ppi/2026-11">Economy Facts November PPI</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 0.8%; BLS's 12-month change, on the unadjusted index, is 0.7%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUFD411','WPSFD411') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; Month-to-month, it dropped by 0.8%, after the 1.3% jump in the prior month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-0.85% after +1.25% <code>econ.ppi_commodity WPSFD411</code></dd>
+<dt>Independent evidence</dt><dd>-0.8% after +1.3%<ul class="claim-sources"><li><a href="https://www.stocktitan.net/articles/november-2026-ppi-report">StockTitan November PPI</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD411' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; From mid-2020 through 2022, businesses faced blistering food inflation, when their food costs soared by about 31%, but then food costs hit a ceiling and fell in 2023.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>119.3 (Jun 2020) to 156.2 (Dec 2022), +30.9%; about 149.5 by mid-2023 <code>econ.ppi_commodity WPSFD411</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Why</dt><dd>The index is the price of food sold by producers, which the article calls business food costs.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD411' AND &quot;year&quot; BETWEEN 2020 AND 2023</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; On a month-to-month basis, plunging fuel prices pushed the overall PPI into the negative (-0.13%, or -1.5% annualized, blue line).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-0.13% seasonally adjusted <code>econ.ppi_commodity WPSFD4</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.nr0.htm">BLS PPI release</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPSFD4' AND &quot;year&quot;=2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#32 &middot; <strong>partially false</strong> &mdash; though it has been bad enough for consumers, at 3.6% year-over-year, per CPI .</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.6%</dd>
+<dt>Warehouse says</dt><dd>All-items CPI 3.68% (core services 3.58%) <code>econ.inflation_metrics CUUR0000SA0</code></dd>
+<dt>Independent evidence</dt><dd>3.7%<ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/12/10/inflation-not-going-back-into-the-bottle-core-services-cpi-hits-3-6-yoy-worst-in-17-months-on-its-second-wave/">Wolf Street's own CPI article</a></li><li><a href="https://www.orlandosentinel.com/2026/12/15/producer-prices-november-inflation/">AP via Orlando Sentinel</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says consumer CPI rose 3.6%; all-items CPI rose 3.7%, and 3.6% is core services CPI.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;value&quot; FROM econ.inflation_metrics WHERE series IN ('CUUR0000SA0','CUUR0000SASLE') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#33 &middot; <strong>mostly true</strong> &mdash; Inflation has been far worse for businesses (5.7% year-over-year for the overall PPI) than for consumers</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Intermediate processed goods +14.1% against CPI 3.7%<ul class="claim-sources"><li><a href="https://www.ftportfolios.com/Commentary/EconomicResearch/2026/12/15/the-producer-price-index-ppi-declined-0.1percent-in-november">First Trust, November PPI</a></li><li><a href="https://www.bls.gov/opub/btn/volume-13/misconceptions-ppi.htm">BLS, Misconceptions about the PPI</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Final-demand PPI measures prices producers receive, not costs businesses pay.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim uses final-demand PPI as business inflation; that index measures producers' selling prices. The direction is supported by intermediate processed goods (+14.1%).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#34 &middot; <strong>mostly true</strong> &mdash; In early 2024, it bounced off the low point, and then in early 2025 it went WHOOSH.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>1.45% Mar 2024; 2.08% Jan 2025; 2.38% Mar 2025; 4.22% Jan 2026 <code>econ.ppi_commodity WPUFD413</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim dates the surge to early 2025; the 12-month rate stayed near 2.1% until spring 2025 and the steep climb came from late 2025.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPUFD413' AND &quot;year&quot;&gt;=2023</code></pre></details>
+</details>
+
+</section>
+<section>
+<h2>What checks out</h2>
+<p>Headline 5.7% and -0.13% on the month; core goods 5.5% and +0.44%; services 4.8% and +0.46%; core PPI level 4.9% and +0.44%; energy -6.8% on the month and +24.1% on the year; food -0.8% on the month; food up about 31% from mid-2020 to end-2022; services weight of 68% (68.338).</p>
+</section>
+<section>
+<h2>The AI explanation: supported, but not the only driver</h2>
+<p>Commodity PPI indexes show electronic components up 47.8%, computers and equipment up 29.4% and electrical machinery up 19.2% over the year, and printed circuit assemblies soared 31.2% (CNBC). The October FOMC minutes say many participants viewed the AI buildout as a material source of inflation risk. The article leaves out other pressures: iron and steel rose 29.7% and nonferrous metals 16.0%, and Fed staff also attribute part of inflation to tariffs and energy. These commodity groups cover all stages of production and do not decompose final-demand core goods, so they cannot say what share of the 5.5% is due to AI.</p>
+</section>
+<section>
+<h2>Two transportation indexes</h2>
+<p>The article calls its series part of the services PPI. The final-demand transportation and warehousing services index (WPUFD422) rose 17.5% on the year and 0.9% on the month. The NAICS industry index for transportation and warehousing (PCUATRNWRATRNWR) rose 13.3% and 0.29%, and was last higher in October 2022 (14.1%). The article's numbers match the industry index exactly.</p>
+</section>
+<section>
+<h2>Context the article omits</h2>
+<p>Fuel retailers' margins rose 27.4% in November and account for over 40% of the monthly services increase. Trade margins are part of core PPI.</p>
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>Figures were computed from econ.ppi_commodity, econ.ppi_industry and econ.inflation_metrics and checked against BLS Table 1. The engine's fetch of bls.gov was refused (403), so Table 1, the news release and the BLS note on PPI misconceptions were read with the assistant's own fetch tool. PPI values are revised for four months after first publication; November is preliminary. Reader comments under the article were not graded.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>15 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 200 rows — 4616 ms</summary><pre><code>SELECT series, series_title FROM econ_reference.ppi_commodity_series WHERE series LIKE 'WPUFD4%' OR series LIKE 'WPSFD4%' ORDER BY series FETCH FIRST 200 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>define_dataset — 4 ms</summary><pre><code>WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)</code></pre></details>
+<details class="sqltoggle"><summary>query — 64 rows — 6804 ms</summary><pre><code>WITH ppi AS (WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)) SELECT * FROM ppi WHERE (y=2026 AND mo&gt;=9) OR (y=2025 AND mo=11) ORDER BY series, y, mo</code></pre></details>
+<details class="sqltoggle"><summary>query — 354 rows — 1884 ms</summary><pre><code>WITH ppi AS (WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)) SELECT series, y, mo, yoy, mom FROM ppi WHERE series IN ('WPUFD413','WPUFD49104','WPUFD4','WPUFD422','WPUFD423','WPUFD42') AND y&gt;=2022 ORDER BY series, y, mo</code></pre></details>
+<details class="sqltoggle"><summary>query — 48 rows — 1761 ms</summary><pre><code>WITH ppi AS (WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)) SELECT a.series, a.y, a.mo, ROUND(a.v,3) AS v FROM ppi a WHERE series='WPSFD411' AND y BETWEEN 2020 AND 2023 ORDER BY y, mo</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 3212 ms</summary><pre><code>SELECT series, &quot;year&quot; AS y, &quot;period&quot;, &quot;value&quot; AS v FROM econ.inflation_metrics WHERE series IN ('CUUR0000SA0','CUUR0000SASLE','CUUR0000SA0L1E') AND ((&quot;year&quot;=2026 AND &quot;period&quot; IN ('M11','M10')) OR (&quot;year&quot;=2025 AND &quot;period&quot; IN ('M11','M10'))) ORDER BY series, &quot;year&quot;, &quot;period&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 23 rows — 2265 ms</summary><pre><code>SELECT series, series_title FROM econ_reference.ppi_commodity_series WHERE series IN ('WPU30','WPU301','WPU117','WPU1178','WPU1175','WPU1174','WPU114','WPU11','WPU115','WPU10','WPU102','WPU116','WPU1176','WPU117409','WPU11741','WPUFD422','WPU57','WPU58') OR (series_title LIKE '%emiconductor%' AND series LIKE 'WPU%') OR (series_title LIKE '%lectronic computers%' AND series LIKE 'WPU%') ORDER BY series FETCH FIRST 40 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 4129 ms</summary><pre><code>WITH m AS (SELECT series, &quot;year&quot; y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) mo, &quot;value&quot; v FROM econ.ppi_commodity WHERE series IN ('WPUFD413','WPU115','WPU117','WPU1178','WPU117847','WPU114','WPU1174','WPU1175','WPU102','WPU10','WPU11','WPU1176','WPU11') AND &quot;period&quot;&lt;&gt;'M13') SELECT a.series, ROUND(100*(a.v/p.v-1),1) AS yoy_nov26, ROUND(100*(p.v/pp.v-1),1) AS yoy_nov25 FROM m a JOIN m p ON p.series=a.series AND p.y=2025 AND p.mo=11 JOIN m pp ON pp.series=a.series AND pp.y=2024 AND pp.mo=11 WHERE a.y=2026 AND a.mo=11 ORDER BY 2 DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 2289 ms</summary><pre><code>WITH ppi AS (WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)) SELECT series, y, mo, yoy FROM ppi WHERE (series='WPUFD413' AND yoy&gt;=5.48) OR (series='WPUFD49104' AND yoy&gt;=4.94 AND y&gt;=2023) OR (series='WPUFD422' AND yoy&gt;=13.3 AND y&gt;=2022) ORDER BY series, y DESC, mo DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 3905 ms</summary><pre><code>WITH m AS (SELECT series, &quot;year&quot; y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) mo, &quot;value&quot; v FROM econ.ppi_commodity WHERE series IN ('WPUFD413','WPUFD41311','WPUFD413111','WPUFD413112','WPUFD41312','WPUFD4132','WPUFD4133','WPU30','WPU301','WPU57','WPU58','WPUFD49116') AND &quot;period&quot;&lt;&gt;'M13') SELECT a.series, ROUND(100*(a.v/p.v-1),2) yoy, ROUND(100*(a.v/q.v-1),2) mom FROM m a JOIN m p ON p.series=a.series AND p.y=2025 AND p.mo=11 JOIN m q ON q.series=a.series AND q.y=2026 AND q.mo=10 WHERE a.y=2026 AND a.mo=11 ORDER BY 1</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 3371 ms</summary><pre><code>SELECT series, series_title FROM econ_reference.ppi_industry_series WHERE series IN ('PCUATTWT-ATTWT','PCU48-49--48-49--','PCUATTWTATTWT','PCUARETTRARETTR','PCUAWHLTRAWHLTR') OR series_title LIKE '%ransportation and warehousing%' FETCH FIRST 30 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 22 rows — 12524 ms</summary><pre><code>WITH ppi AS (WITH m AS (SELECT series, &quot;year&quot; AS y, CAST(SUBSTRING(&quot;period&quot; FROM 2 FOR 2) AS INTEGER) AS mo, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPSFD4','WPUFD49104','WPSFD49104','WPUFD413','WPSFD413','WPUFD42','WPSFD42','WPUFD422','WPSFD422','WPUFD423','WPSFD423','WPUFD411','WPSFD411','WPUFD412','WPSFD412') AND &quot;period&quot; &lt;&gt; 'M13') SELECT a.series, a.y, a.mo, a.v, ROUND(100*(a.v/p12.v-1),2) AS yoy, ROUND(100*(a.v/p1.v-1),2) AS mom, ROUND(100*(POWER(a.v/p1.v,12)-1),1) AS mom_ann FROM m a LEFT JOIN m p12 ON p12.series=a.series AND p12.y=a.y-1 AND p12.mo=a.mo LEFT JOIN m p1 ON p1.series=a.series AND (p1.y*12+p1.mo)=(a.y*12+a.mo-1)) SELECT series, y, mo, yoy, mom, mom_ann FROM ppi WHERE series IN ('WPSFD422','WPSFD423') AND y=2026 ORDER BY series, mo</code></pre></details>
+<details class="sqltoggle"><summary>query — 20 rows — 1078 ms</summary><pre><code>SELECT &quot;year&quot; AS y, &quot;period&quot;, &quot;value&quot; AS v FROM econ.ppi_commodity WHERE series='WPUFD49116' AND &quot;year&quot;&gt;=2022 AND &quot;period&quot; IN ('M01','M06','M09','M11') ORDER BY &quot;year&quot;,&quot;period&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 7 rows — 1030 ms</summary><pre><code>SELECT a.series, ROUND(100*(a.&quot;value&quot;/p.&quot;value&quot;-1),1) AS yoy FROM econ.ppi_commodity a JOIN econ.ppi_commodity p ON p.series=a.series AND p.&quot;year&quot;=2025 AND p.&quot;period&quot;='M11' WHERE a.&quot;year&quot;=2026 AND a.&quot;period&quot;='M11' AND a.series IN ('WPU1178','WPU117847','WPU117841','WPU117842','WPU117844','WPU117850','WPU117855','WPU117857','WPU117859','WPU11785','WPU117839','WPU117837','WPU11783','WPU11784','WPU101','WPU102','WPU05','WPU057303') ORDER BY yoy DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 71 rows — 6322 ms</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot; BETWEEN 2021 AND 2026 AND &quot;period&quot;&lt;&gt;'M13' ORDER BY &quot;year&quot;,&quot;period&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.bls.gov/ppi/">econ.ppi_commodity (BLS PPI)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPUFD49104','WPUFD413','WPUFD42','WPUFD422','WPUFD423','WPUFD411','WPUFD412') AND &quot;year&quot;&gt;=2022</code></pre></details></li>
+<li><a href="https://www.bls.gov/ppi/">econ.ppi_industry (transportation and warehousing industries)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_industry WHERE series='PCUATRNWRATRNWR' AND &quot;year&quot; BETWEEN 2021 AND 2026 AND &quot;period&quot;&lt;&gt;'M13'</code></pre></details></li>
+<li><a href="https://www.bls.gov/cpi/">econ.inflation_metrics (BLS CPI)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.inflation_metrics WHERE series IN ('CUUR0000SA0','CUUR0000SASLE') AND &quot;year&quot; IN (2025,2026) AND &quot;period&quot;='M11'</code></pre></details></li>
+<li><a href="https://www.bls.gov/news.release/ppi.t01.htm">BLS PPI Table 1 (read with own fetch tool)</a></li>
+<li><a href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm">FOMC minutes, October 2026</a></li>
+<li><a href="https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf">Warsh press conference transcript</a></li>
+<li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec. 9</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">November 2026 PPI values are preliminary and subject to revision for four months.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-21</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

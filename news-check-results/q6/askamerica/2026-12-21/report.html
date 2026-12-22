@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Eye on Housing article's claims about one-car garages, garage mix by Census division and parking by home size are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t1-s4:checked ~ table tbody.s0{display:none}
+#s3-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t1-s4:checked ~ table label[for="s3-t1-s4"]{color:var(--link)}
+#s3-t1-s4:checked ~ table label[for="s3-t1-s4"] .srtcue{opacity:1}
+#s3-t1-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Eye on Housing article's claims about one-car garages, garage mix by Census division and parking by home size are mostly accurate.</h1>
+<p class="subtitle">Census Survey of Construction, completions through 2025; shares exclude not-reported parking</p>
+<p class="under-review"><span>Article under review</span><a href="https://eyeonhousing.org/2026/12/parking-garages-in-newly-built-single-family-homes-2025/">https://eyeonhousing.org/2026/12/parking-garages-in-newly-built-single-family-homes-2025/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1078" width="880" height="1078" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="1078" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Parking at newly completed single-family homes</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Census Survey of Construction; percent of completions, not-reported parking excluded</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="304" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="304" viewBox="0 0 840 304" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="304" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">One-car and three-plus-car garage shares, 1999-2025</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="60" y1="213.84" x2="818" y2="213.84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="52" y="217.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="182.27" x2="818" y2="182.27" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="52" y="186.27" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="60" y1="150.70" x2="818" y2="150.70" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="52" y="154.70" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="119.14" x2="818" y2="119.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="52" y="123.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15</text>
+      <line class="grid" x1="60" y1="87.57" x2="818" y2="87.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="52" y="91.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="213.84" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="213.84" x2="818" y2="213.84" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="134.92" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 134.92)">Percent</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-1999" class="tick" x="74.04" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 74.04 227.84)">1999</text>
+      <text id="p1-xtick-2000" class="tick" x="102.11" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 102.11 227.84)">2000</text>
+      <text id="p1-xtick-2001" class="tick" x="130.19" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 130.19 227.84)">2001</text>
+      <text id="p1-xtick-2002" class="tick" x="158.26" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 158.26 227.84)">2002</text>
+      <text id="p1-xtick-2003" class="tick" x="186.33" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 186.33 227.84)">2003</text>
+      <text id="p1-xtick-2004" class="tick" x="214.41" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 214.41 227.84)">2004</text>
+      <text id="p1-xtick-2005" class="tick" x="242.48" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 242.48 227.84)">2005</text>
+      <text id="p1-xtick-2006" class="tick" x="270.56" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 270.56 227.84)">2006</text>
+      <text id="p1-xtick-2007" class="tick" x="298.63" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 298.63 227.84)">2007</text>
+      <text id="p1-xtick-2008" class="tick" x="326.70" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 326.70 227.84)">2008</text>
+      <text id="p1-xtick-2009" class="tick" x="354.78" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 354.78 227.84)">2009</text>
+      <text id="p1-xtick-2010" class="tick" x="382.85" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 382.85 227.84)">2010</text>
+      <text id="p1-xtick-2011" class="tick" x="410.93" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 410.93 227.84)">2011</text>
+      <text id="p1-xtick-2012" class="tick" x="439" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 439 227.84)">2012</text>
+      <text id="p1-xtick-2013" class="tick" x="467.07" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 467.07 227.84)">2013</text>
+      <text id="p1-xtick-2014" class="tick" x="495.15" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 495.15 227.84)">2014</text>
+      <text id="p1-xtick-2015" class="tick" x="523.22" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 523.22 227.84)">2015</text>
+      <text id="p1-xtick-2016" class="tick" x="551.30" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 551.30 227.84)">2016</text>
+      <text id="p1-xtick-2017" class="tick" x="579.37" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 579.37 227.84)">2017</text>
+      <text id="p1-xtick-2018" class="tick" x="607.44" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 607.44 227.84)">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="635.52" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 635.52 227.84)">2019</text>
+      <text id="p1-xtick-2020" class="tick" x="663.59" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 663.59 227.84)">2020</text>
+      <text id="p1-xtick-2021" class="tick" x="691.67" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 691.67 227.84)">2021</text>
+      <text id="p1-xtick-2022" class="tick" x="719.74" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 719.74 227.84)">2022</text>
+      <text id="p1-xtick-2023" class="tick" x="747.81" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 747.81 227.84)">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="775.89" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 775.89 227.84)">2024</text>
+      <text id="p1-xtick-2025" class="tick" x="803.96" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 803.96 227.84)">2025</text>
+    </g>
+    <g id="p1-series-one-car" class="series">
+      <path id="p1-line-one-car" class="line" d="M 74.04 169.64 L 102.11 171.54 L 130.19 172.17 L 158.26 174.06 L 186.33 174.70 L 214.41 170.91 L 242.48 169.64 L 270.56 166.49 L 298.63 166.49 L 326.70 171.54 L 354.78 167.12 L 382.85 174.70 L 410.93 176.59 L 439 170.91 L 467.07 177.22 L 495.15 177.85 L 523.22 178.48 L 551.30 174.06 L 579.37 175.33 L 607.44 171.54 L 635.52 170.28 L 663.59 173.43 L 691.67 173.43 L 719.74 169.64 L 747.81 166.49 L 775.89 158.28 L 803.96 150.07" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>1999 — One car: 7</title>
+        <circle id="p1-mark-one-car-1999" class="point" cx="74.04" cy="169.64" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="74.04" cy="169.64" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2000 — One car: 6.7</title>
+        <circle id="p1-mark-one-car-2000" class="point" cx="102.11" cy="171.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="102.11" cy="171.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2001 — One car: 6.6</title>
+        <circle id="p1-mark-one-car-2001" class="point" cx="130.19" cy="172.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="130.19" cy="172.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2002 — One car: 6.3</title>
+        <circle id="p1-mark-one-car-2002" class="point" cx="158.26" cy="174.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="158.26" cy="174.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2003 — One car: 6.2</title>
+        <circle id="p1-mark-one-car-2003" class="point" cx="186.33" cy="174.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="186.33" cy="174.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2004 — One car: 6.8</title>
+        <circle id="p1-mark-one-car-2004" class="point" cx="214.41" cy="170.91" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="214.41" cy="170.91" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — One car: 7</title>
+        <circle id="p1-mark-one-car-2005" class="point" cx="242.48" cy="169.64" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="242.48" cy="169.64" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — One car: 7.5</title>
+        <circle id="p1-mark-one-car-2006" class="point" cx="270.56" cy="166.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="270.56" cy="166.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — One car: 7.5</title>
+        <circle id="p1-mark-one-car-2007" class="point" cx="298.63" cy="166.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="298.63" cy="166.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — One car: 6.7</title>
+        <circle id="p1-mark-one-car-2008" class="point" cx="326.70" cy="171.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="326.70" cy="171.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — One car: 7.4</title>
+        <circle id="p1-mark-one-car-2009" class="point" cx="354.78" cy="167.12" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="354.78" cy="167.12" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — One car: 6.2</title>
+        <circle id="p1-mark-one-car-2010" class="point" cx="382.85" cy="174.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="382.85" cy="174.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — One car: 5.9</title>
+        <circle id="p1-mark-one-car-2011" class="point" cx="410.93" cy="176.59" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="410.93" cy="176.59" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — One car: 6.8</title>
+        <circle id="p1-mark-one-car-2012" class="point" cx="439" cy="170.91" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="439" cy="170.91" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — One car: 5.8</title>
+        <circle id="p1-mark-one-car-2013" class="point" cx="467.07" cy="177.22" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="467.07" cy="177.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — One car: 5.7</title>
+        <circle id="p1-mark-one-car-2014" class="point" cx="495.15" cy="177.85" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="495.15" cy="177.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — One car: 5.6</title>
+        <circle id="p1-mark-one-car-2015" class="point" cx="523.22" cy="178.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="523.22" cy="178.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — One car: 6.3</title>
+        <circle id="p1-mark-one-car-2016" class="point" cx="551.30" cy="174.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="551.30" cy="174.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — One car: 6.1</title>
+        <circle id="p1-mark-one-car-2017" class="point" cx="579.37" cy="175.33" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="579.37" cy="175.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — One car: 6.7</title>
+        <circle id="p1-mark-one-car-2018" class="point" cx="607.44" cy="171.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="607.44" cy="171.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — One car: 6.9</title>
+        <circle id="p1-mark-one-car-2019" class="point" cx="635.52" cy="170.28" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="635.52" cy="170.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — One car: 6.4</title>
+        <circle id="p1-mark-one-car-2020" class="point" cx="663.59" cy="173.43" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="663.59" cy="173.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — One car: 6.4</title>
+        <circle id="p1-mark-one-car-2021" class="point" cx="691.67" cy="173.43" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="691.67" cy="173.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — One car: 7</title>
+        <circle id="p1-mark-one-car-2022" class="point" cx="719.74" cy="169.64" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="719.74" cy="169.64" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — One car: 7.5</title>
+        <circle id="p1-mark-one-car-2023" class="point" cx="747.81" cy="166.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="747.81" cy="166.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — One car: 8.8</title>
+        <circle id="p1-mark-one-car-2024" class="point" cx="775.89" cy="158.28" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="775.89" cy="158.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — One car: 10.1</title>
+        <circle id="p1-mark-one-car-2025" class="point" cx="803.96" cy="150.07" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="803.96" cy="150.07" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-three-or-more" class="series">
+      <path id="p1-line-three-or-more" class="line" d="M 74.04 115.35 L 102.11 108.40 L 130.19 99.56 L 158.26 98.93 L 186.33 93.25 L 214.41 91.99 L 242.48 86.94 L 270.56 95.14 L 298.63 93.25 L 326.70 96.41 L 354.78 103.98 L 382.85 110.30 L 410.93 98.93 L 439 93.88 L 467.07 82.52 L 495.15 71.15 L 523.22 64.21 L 551.30 74.94 L 579.37 85.04 L 607.44 81.25 L 635.52 91.99 L 663.59 98.30 L 691.67 94.51 L 719.74 95.78 L 747.81 110.30 L 775.89 117.87 L 803.96 117.24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>1999 — Three or more: 15.6</title>
+        <circle id="p1-mark-three-or-more-1999" class="point" cx="74.04" cy="115.35" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="74.04" cy="115.35" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2000 — Three or more: 16.7</title>
+        <circle id="p1-mark-three-or-more-2000" class="point" cx="102.11" cy="108.40" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="102.11" cy="108.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2001 — Three or more: 18.1</title>
+        <circle id="p1-mark-three-or-more-2001" class="point" cx="130.19" cy="99.56" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="130.19" cy="99.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2002 — Three or more: 18.2</title>
+        <circle id="p1-mark-three-or-more-2002" class="point" cx="158.26" cy="98.93" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="158.26" cy="98.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2003 — Three or more: 19.1</title>
+        <circle id="p1-mark-three-or-more-2003" class="point" cx="186.33" cy="93.25" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="186.33" cy="93.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2004 — Three or more: 19.3</title>
+        <circle id="p1-mark-three-or-more-2004" class="point" cx="214.41" cy="91.99" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="214.41" cy="91.99" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — Three or more: 20.1</title>
+        <circle id="p1-mark-three-or-more-2005" class="point" cx="242.48" cy="86.94" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="242.48" cy="86.94" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — Three or more: 18.8</title>
+        <circle id="p1-mark-three-or-more-2006" class="point" cx="270.56" cy="95.14" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="270.56" cy="95.14" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — Three or more: 19.1</title>
+        <circle id="p1-mark-three-or-more-2007" class="point" cx="298.63" cy="93.25" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="298.63" cy="93.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — Three or more: 18.6</title>
+        <circle id="p1-mark-three-or-more-2008" class="point" cx="326.70" cy="96.41" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="326.70" cy="96.41" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — Three or more: 17.4</title>
+        <circle id="p1-mark-three-or-more-2009" class="point" cx="354.78" cy="103.98" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="354.78" cy="103.98" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — Three or more: 16.4</title>
+        <circle id="p1-mark-three-or-more-2010" class="point" cx="382.85" cy="110.30" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="382.85" cy="110.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — Three or more: 18.2</title>
+        <circle id="p1-mark-three-or-more-2011" class="point" cx="410.93" cy="98.93" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="410.93" cy="98.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — Three or more: 19</title>
+        <circle id="p1-mark-three-or-more-2012" class="point" cx="439" cy="93.88" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="439" cy="93.88" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — Three or more: 20.8</title>
+        <circle id="p1-mark-three-or-more-2013" class="point" cx="467.07" cy="82.52" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="467.07" cy="82.52" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — Three or more: 22.6</title>
+        <circle id="p1-mark-three-or-more-2014" class="point" cx="495.15" cy="71.15" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="495.15" cy="71.15" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Three or more: 23.7</title>
+        <circle id="p1-mark-three-or-more-2015" class="point" cx="523.22" cy="64.21" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="523.22" cy="64.21" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Three or more: 22</title>
+        <circle id="p1-mark-three-or-more-2016" class="point" cx="551.30" cy="74.94" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="551.30" cy="74.94" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Three or more: 20.4</title>
+        <circle id="p1-mark-three-or-more-2017" class="point" cx="579.37" cy="85.04" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="579.37" cy="85.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Three or more: 21</title>
+        <circle id="p1-mark-three-or-more-2018" class="point" cx="607.44" cy="81.25" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="607.44" cy="81.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Three or more: 19.3</title>
+        <circle id="p1-mark-three-or-more-2019" class="point" cx="635.52" cy="91.99" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="635.52" cy="91.99" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Three or more: 18.3</title>
+        <circle id="p1-mark-three-or-more-2020" class="point" cx="663.59" cy="98.30" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="663.59" cy="98.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Three or more: 18.9</title>
+        <circle id="p1-mark-three-or-more-2021" class="point" cx="691.67" cy="94.51" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="691.67" cy="94.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Three or more: 18.7</title>
+        <circle id="p1-mark-three-or-more-2022" class="point" cx="719.74" cy="95.78" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="719.74" cy="95.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Three or more: 16.4</title>
+        <circle id="p1-mark-three-or-more-2023" class="point" cx="747.81" cy="110.30" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="747.81" cy="110.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Three or more: 15.2</title>
+        <circle id="p1-mark-three-or-more-2024" class="point" cx="775.89" cy="117.87" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="775.89" cy="117.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Three or more: 15.3</title>
+        <circle id="p1-mark-three-or-more-2025" class="point" cx="803.96" cy="117.24" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="803.96" cy="117.24" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-one-car" x="336.50" y="270" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-one-car" class="legend-label" x="352.50" y="279" fill="#1f2328" font-size="11" style="font-size:11px">One car</text>
+      <rect id="p1-legend-swatch-three-or-more" x="410.50" y="270" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-three-or-more" class="legend-label" x="426.50" y="279" fill="#1f2328" font-size="11" style="font-size:11px">Three or more</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="402" width="840" height="272" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="402" width="840" height="272" viewBox="0 0 840 272" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="272" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Two-car vs three-plus by house size, 2025</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="67" y1="194" x2="818" y2="194" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="59" y="198" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="67" y1="166.40" x2="818" y2="166.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="59" y="170.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="67" y1="138.80" x2="818" y2="138.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="59" y="142.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="67" y1="111.20" x2="818" y2="111.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="59" y="115.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="67" y1="83.60" x2="818" y2="83.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="59" y="87.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80</text>
+      <line class="grid" x1="67" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="59" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="67" y1="56" x2="67" y2="194" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="67" y1="194" x2="818" y2="194" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="125" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 125)">Percent</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-1200" class="tick" x="113.94" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">&lt;1200</text>
+      <text id="p2-xtick-1200-1599" class="tick" x="207.81" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1200-1599</text>
+      <text id="p2-xtick-1600-1999" class="tick" x="301.69" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1600-1999</text>
+      <text id="p2-xtick-2000-2399" class="tick" x="395.56" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2000-2399</text>
+      <text id="p2-xtick-2400-2999" class="tick" x="489.44" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2400-2999</text>
+      <text id="p2-xtick-3000-3999" class="tick" x="583.31" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">3000-3999</text>
+      <text id="p2-xtick-4000-4999" class="tick" x="677.19" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">4000-4999</text>
+      <text id="p2-xtick-5000" class="tick" x="771.06" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">5000+</text>
+    </g>
+    <g id="p2-series-two-car" class="series">
+      <g class="hover">
+        <title>&lt;1200 — Two car: 15.8</title>
+        <rect id="p2-mark-two-car-1200" class="bar" x="83.90" y="172.20" width="29.04" height="21.80" fill="#2563eb"/>
+        <rect class="hit" x="83.90" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1200-1599 — Two car: 46.4</title>
+        <rect id="p2-mark-two-car-1200-1599" class="bar" x="177.77" y="129.97" width="29.04" height="64.03" fill="#2563eb"/>
+        <rect class="hit" x="177.77" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1600-1999 — Two car: 69.8</title>
+        <rect id="p2-mark-two-car-1600-1999" class="bar" x="271.65" y="97.68" width="29.04" height="96.32" fill="#2563eb"/>
+        <rect class="hit" x="271.65" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2000-2399 — Two car: 83.2</title>
+        <rect id="p2-mark-two-car-2000-2399" class="bar" x="365.52" y="79.18" width="29.04" height="114.82" fill="#2563eb"/>
+        <rect class="hit" x="365.52" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2400-2999 — Two car: 74</title>
+        <rect id="p2-mark-two-car-2400-2999" class="bar" x="459.40" y="91.88" width="29.04" height="102.12" fill="#2563eb"/>
+        <rect class="hit" x="459.40" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>3000-3999 — Two car: 62.1</title>
+        <rect id="p2-mark-two-car-3000-3999" class="bar" x="553.27" y="108.30" width="29.04" height="85.70" fill="#2563eb"/>
+        <rect class="hit" x="553.27" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>4000-4999 — Two car: 41.4</title>
+        <rect id="p2-mark-two-car-4000-4999" class="bar" x="647.15" y="136.87" width="29.04" height="57.13" fill="#2563eb"/>
+        <rect class="hit" x="647.15" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>5000+ — Two car: 26.7</title>
+        <rect id="p2-mark-two-car-5000" class="bar" x="741.02" y="157.15" width="29.04" height="36.85" fill="#2563eb"/>
+        <rect class="hit" x="741.02" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-series-three-or-more" class="series">
+      <g class="hover">
+        <title>&lt;1200 — Three or more: 1.4</title>
+        <rect id="p2-mark-three-or-more-1200" class="bar" x="113.94" y="192.07" width="29.04" height="1.93" fill="#ea580c"/>
+        <rect class="hit" x="113.94" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1200-1599 — Three or more: 1.9</title>
+        <rect id="p2-mark-three-or-more-1200-1599" class="bar" x="207.81" y="191.38" width="29.04" height="2.62" fill="#ea580c"/>
+        <rect class="hit" x="207.81" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1600-1999 — Three or more: 5</title>
+        <rect id="p2-mark-three-or-more-1600-1999" class="bar" x="301.69" y="187.10" width="29.04" height="6.90" fill="#ea580c"/>
+        <rect class="hit" x="301.69" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2000-2399 — Three or more: 7.5</title>
+        <rect id="p2-mark-three-or-more-2000-2399" class="bar" x="395.56" y="183.65" width="29.04" height="10.35" fill="#ea580c"/>
+        <rect class="hit" x="395.56" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2400-2999 — Three or more: 17.4</title>
+        <rect id="p2-mark-three-or-more-2400-2999" class="bar" x="489.44" y="169.99" width="29.04" height="24.01" fill="#ea580c"/>
+        <rect class="hit" x="489.44" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>3000-3999 — Three or more: 33.1</title>
+        <rect id="p2-mark-three-or-more-3000-3999" class="bar" x="583.31" y="148.32" width="29.04" height="45.68" fill="#ea580c"/>
+        <rect class="hit" x="583.31" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>4000-4999 — Three or more: 54.3</title>
+        <rect id="p2-mark-three-or-more-4000-4999" class="bar" x="677.19" y="119.07" width="29.04" height="74.93" fill="#ea580c"/>
+        <rect class="hit" x="677.19" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>5000+ — Three or more: 71</title>
+        <rect id="p2-mark-three-or-more-5000" class="bar" x="771.06" y="96.02" width="29.04" height="97.98" fill="#ea580c"/>
+        <rect class="hit" x="771.06" y="56" width="29.04" height="138" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-two-car" x="336.50" y="238" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-two-car" class="legend-label" x="352.50" y="247" fill="#1f2328" font-size="11" style="font-size:11px">Two car</text>
+      <rect id="p2-legend-swatch-three-or-more" x="410.50" y="238" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-three-or-more" class="legend-label" x="426.50" y="247" fill="#1f2328" font-size="11" style="font-size:11px">Three or more</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="687" fill="#6b7280">Three-plus leads at 4,000-4,999 sq ft, contrary to the article</text>
+  <rect class="panel-edge" x="20" y="722" width="840" height="304" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="722" width="840" height="304" viewBox="0 0 840 304" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="304" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">One-car vs three-plus by Census division, 2025</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="101" y1="56" x2="101" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-0" class="tick" x="101" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="203.43" y1="56" x2="203.43" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-1" class="tick" x="203.43" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">5</text>
+      <line class="grid" x1="305.86" y1="56" x2="305.86" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-2" class="tick" x="305.86" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="408.29" y1="56" x2="408.29" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-3" class="tick" x="408.29" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">15</text>
+      <line class="grid" x1="510.71" y1="56" x2="510.71" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-4" class="tick" x="510.71" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="613.14" y1="56" x2="613.14" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-5" class="tick" x="613.14" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">25</text>
+      <line class="grid" x1="715.57" y1="56" x2="715.57" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-6" class="tick" x="715.57" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="818" y1="56" x2="818" y2="212" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-7" class="tick" x="818" y="228" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">35</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="101" y1="56" x2="101" y2="212" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="101" y1="212" x2="818" y2="212" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-value-axis-title" class="axis-title" x="459.50" y="256" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Percent</text>
+    <g id="p3-category-axis-labels">
+      <text id="p3-xtick-middle-atlantic" class="tick" x="93" y="68.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Middle Atlantic</text>
+      <text id="p3-xtick-south-atlantic" class="tick" x="93" y="86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">South Atlantic</text>
+      <text id="p3-xtick-new-england" class="tick" x="93" y="103.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">New England</text>
+      <text id="p3-xtick-mountain" class="tick" x="93" y="120.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Mountain</text>
+      <text id="p3-xtick-pacific" class="tick" x="93" y="138" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Pacific</text>
+      <text id="p3-xtick-w-south-central" class="tick" x="93" y="155.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">W South Central</text>
+      <text id="p3-xtick-w-north-central" class="tick" x="93" y="172.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">W North Central</text>
+      <text id="p3-xtick-e-north-central" class="tick" x="93" y="190" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">E North Central</text>
+      <text id="p3-xtick-e-south-central" class="tick" x="93" y="207.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">E South Central</text>
+    </g>
+    <g id="p3-series-one-car" class="series">
+      <g class="hover">
+        <title>Middle Atlantic — One car: 26.8</title>
+        <rect id="p3-mark-one-car-middle-atlantic" class="bar" x="101" y="59.12" width="549.02" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="53.39" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>South Atlantic — One car: 16</title>
+        <rect id="p3-mark-one-car-south-atlantic" class="bar" x="101" y="76.45" width="327.77" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="70.73" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>New England — One car: 9</title>
+        <rect id="p3-mark-one-car-new-england" class="bar" x="101" y="93.79" width="184.37" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="88.06" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mountain — One car: 6.8</title>
+        <rect id="p3-mark-one-car-mountain" class="bar" x="101" y="111.12" width="139.30" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="105.39" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Pacific — One car: 6.3</title>
+        <rect id="p3-mark-one-car-pacific" class="bar" x="101" y="128.45" width="129.06" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="122.73" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>W South Central — One car: 5.6</title>
+        <rect id="p3-mark-one-car-w-south-central" class="bar" x="101" y="145.79" width="114.72" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="140.06" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>W North Central — One car: 5.2</title>
+        <rect id="p3-mark-one-car-w-north-central" class="bar" x="101" y="163.12" width="106.53" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="157.39" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>E North Central — One car: 5</title>
+        <rect id="p3-mark-one-car-e-north-central" class="bar" x="101" y="180.45" width="102.43" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="174.73" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>E South Central — One car: 3.8</title>
+        <rect id="p3-mark-one-car-e-south-central" class="bar" x="101" y="197.79" width="77.85" height="4.55" fill="#2563eb"/>
+        <rect class="hit" x="101" y="192.06" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-three-or-more" class="series">
+      <g class="hover">
+        <title>Middle Atlantic — Three or more: 6.3</title>
+        <rect id="p3-mark-three-or-more-middle-atlantic" class="bar" x="101" y="64.67" width="129.06" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="58.94" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>South Atlantic — Three or more: 9.1</title>
+        <rect id="p3-mark-three-or-more-south-atlantic" class="bar" x="101" y="82" width="186.42" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="76.27" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>New England — Three or more: 7.7</title>
+        <rect id="p3-mark-three-or-more-new-england" class="bar" x="101" y="99.33" width="157.74" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="93.61" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mountain — Three or more: 27.6</title>
+        <rect id="p3-mark-three-or-more-mountain" class="bar" x="101" y="116.67" width="565.41" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="110.94" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Pacific — Three or more: 14</title>
+        <rect id="p3-mark-three-or-more-pacific" class="bar" x="101" y="134" width="286.80" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="128.27" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>W South Central — Three or more: 12.1</title>
+        <rect id="p3-mark-three-or-more-w-south-central" class="bar" x="101" y="151.33" width="247.88" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="145.61" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>W North Central — Three or more: 34.8</title>
+        <rect id="p3-mark-three-or-more-w-north-central" class="bar" x="101" y="168.67" width="712.90" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="162.94" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>E North Central — Three or more: 26.6</title>
+        <rect id="p3-mark-three-or-more-e-north-central" class="bar" x="101" y="186" width="544.92" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="180.27" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>E South Central — Three or more: 15.5</title>
+        <rect id="p3-mark-three-or-more-e-south-central" class="bar" x="101" y="203.33" width="317.53" height="4.55" fill="#ea580c"/>
+        <rect class="hit" x="101" y="197.61" width="717" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-one-car" x="336.50" y="270" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-one-car" class="legend-label" x="352.50" y="279" fill="#1f2328" font-size="11" style="font-size:11px">One car</text>
+      <rect id="p3-legend-swatch-three-or-more" x="410.50" y="270" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-three-or-more" class="legend-label" x="426.50" y="279" fill="#1f2328" font-size="11" style="font-size:11px">Three or more</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="1037" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="1052" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:55839/a/9c6a30069989347a1ba494480906964e.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The piece is almost entirely accurate. The lead holds: 10% of newly completed single-family homes in 2025 had a one-car garage, the highest share in more than three decades. Recomputed from the Census microdata, the division and house-size figures match.</p><p><strong>One statement is wrong.</strong> Two-car garages were <em>not</em> the leading choice in every size band from 1,200 to 4,999 square feet. In homes of 4,000 to 4,999 square feet, three-or-more-car garages led, 54% to 41%. A second statement is overstated: the three-plus share did not decline "steadily" from 2015, because it rose in 2018 and in 2021.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 96/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>20 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>18</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>20</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>One-car garages reached their highest share in more than three decades</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</td><td><strong>partially false</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</td><td><strong>mostly true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>2</td><td>as they continued their upward trend for a fourth consecutive year</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>3</td><td>10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>4</td><td>Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>6</td><td>remained unchanged at 15% in 2025</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>7</td><td>Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>8</td><td>Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>9</td><td>Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>10</td><td>but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>11</td><td>New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>12</td><td>East South Central recorded the smallest share of one-car garages at 4%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>13</td><td>The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>14</td><td>Garage capacity tended to increase with the house size.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>15</td><td>Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>16</td><td>By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>17</td><td>the share of homes with three-or-more-car garages increased steadily as floor area increased.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>19</td><td>with their largest share at 83% for homes between 2,000 and 2,399 square feet</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>20</td><td>One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>20</td><td>One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>19</td><td>with their largest share at 83% for homes between 2,000 and 2,399 square feet</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</td><td><strong>partially false</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>17</td><td>the share of homes with three-or-more-car garages increased steadily as floor area increased.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>16</td><td>By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>15</td><td>Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>14</td><td>Garage capacity tended to increase with the house size.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>13</td><td>The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>12</td><td>East South Central recorded the smallest share of one-car garages at 4%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>11</td><td>New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>10</td><td>but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>9</td><td>Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>8</td><td>Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>7</td><td>Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>6</td><td>remained unchanged at 15% in 2025</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</td><td><strong>mostly true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>4</td><td>Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>3</td><td>10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>2</td><td>as they continued their upward trend for a fourth consecutive year</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>1</td><td>One-car garages reached their highest share in more than three decades</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>19</td><td>with their largest share at 83% for homes between 2,000 and 2,399 square feet</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>16</td><td>By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>6</td><td>remained unchanged at 15% in 2025</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</td><td><strong>mostly true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>10</td><td>but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>12</td><td>East South Central recorded the smallest share of one-car garages at 4%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>8</td><td>Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>13</td><td>The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>4</td><td>Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</td><td><strong>partially false</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>20</td><td>One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>1</td><td>One-car garages reached their highest share in more than three decades</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></td></tr><tr class="verdict-true"><td>2</td><td>as they continued their upward trend for a fourth consecutive year</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>3</td><td>10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>7</td><td>Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>9</td><td>Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>11</td><td>New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>14</td><td>Garage capacity tended to increase with the house size.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>15</td><td>Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>17</td><td>the share of homes with three-or-more-car garages increased steadily as floor area increased.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>5</td><td>the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</td><td><strong>mostly true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</td><td><strong>partially false</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>2</td><td>as they continued their upward trend for a fourth consecutive year</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>3</td><td>10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>4</td><td>Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>6</td><td>remained unchanged at 15% in 2025</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>7</td><td>Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>8</td><td>Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>9</td><td>Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>10</td><td>but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>11</td><td>New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>12</td><td>East South Central recorded the smallest share of one-car garages at 4%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>13</td><td>The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>14</td><td>Garage capacity tended to increase with the house size.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>15</td><td>Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>16</td><td>By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>17</td><td>the share of homes with three-or-more-car garages increased steadily as floor area increased.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>19</td><td>with their largest share at 83% for homes between 2,000 and 2,399 square feet</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>20</td><td>One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>1</td><td>One-car garages reached their highest share in more than three decades</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>3</td><td>10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>7</td><td>Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</td><td><strong>mostly true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>2</td><td>as they continued their upward trend for a fourth consecutive year</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>4</td><td>Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>6</td><td>remained unchanged at 15% in 2025</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></td></tr><tr class="verdict-true"><td>1</td><td>One-car garages reached their highest share in more than three decades</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</td><td><strong>partially false</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>8</td><td>Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>9</td><td>Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>10</td><td>but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>11</td><td>New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>12</td><td>East South Central recorded the smallest share of one-car garages at 4%.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>13</td><td>The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>14</td><td>Garage capacity tended to increase with the house size.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>15</td><td>Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>16</td><td>By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>17</td><td>the share of homes with three-or-more-car garages increased steadily as floor area increased.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>19</td><td>with their largest share at 83% for homes between 2,000 and 2,399 square feet</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr><tr class="verdict-true"><td>20</td><td>One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</td><td><strong>true</strong></td><td>Checked against: <code>housing.soc_new_single_family_houses</code>; <a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; One-car garages reached their highest share in more than three decades</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>highest in more than 30 years</dd>
+<dt>Warehouse says</dt><dd>10.15% in 2025; highest of 1999-2025 <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd>Census counts: 2025 102/1,005 = 10.1%; 1990 9.7%; 1991 9.5%; 1989 10.4%<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table, single-family completed</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Highest since 1989 by Census counts. At whole-percent rounding it ties 1990 and 1991.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(CASE WHEN parking='one_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),2) one_car FROM housing.soc_new_single_family_houses WHERE completion_year=&quot;year&quot; AND parking IS NOT NULL GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; as they continued their upward trend for a fourth consecutive year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>6.37 (2021), 7.01, 7.55, 8.81, 10.15 (2025) <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Why</dt><dd>Four consecutive year-over-year rises; Census whole percents are 6, 7, 8, 9, 10.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; 10% of newly completed single-family homes in 2025 were built with a one-car garage, just surpassing the 9% share of homes built without garages or carports</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>10% and 9%</dd>
+<dt>Independent evidence</dt><dd>Census: 1 car 10%, no garage or carport 9%<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Census table. The 1-point gap is within the survey's sampling error.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Two-car garages, the most common type of parking facility, slipped one percentage point from 2024 to 64%</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>65.49% (2024), 63.83% (2025) <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd>Census: 65% and 64%<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Why</dt><dd>Matches published Census percentages.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; the share of new homes featuring three or more car garages, which has been declining steadily from its recent peak in 2015</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>23.7% (2015); up in 2018 (20.4 to 21.0) and 2021 (18.3 to 18.9); 15.3% (2025) <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd>Census 2015-2025: 24, 22, 20, 21, 19, 18, 19, 19, 17, 15, 15<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The decline from 24% (2015) to 15% was not steady: the share rose from 20% to 21% in 2018 and from 18% to 19% in 2021.</dd>
+<dt>Why</dt><dd>The overall fall and the 2015 peak are right; 'steadily' overstates it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; remained unchanged at 15% in 2025</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>15.15% (2024), 15.28% (2025) <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd>Census: 15% both years<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Carports remained relatively uncommon, accounting for just 2% of new single-family homes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Census: 16 of 1,005 thousand, 2%<ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census parking table</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Census table. The microdata table folds carports into 'other', so this was checked against the publication.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Two-car garages were the most common parking configuration in every division, with shares ranging from 52% of completions in the Middle Atlantic to 69% in the Pacific.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Middle Atlantic 51.6% (low), Pacific 68.75% (high), West South Central 68.4% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Two-car leads in all nine divisions. Pacific and West South Central are effectively tied at the top.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT census_division, parking, SUM(weight) w FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 GROUP BY census_division, parking ORDER BY 1,2</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Three-or-more car garages were most common in the West North Central (35%), followed by Mountain (28%) and East North Central (27%) divisions</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>34.8%, 27.6%, 26.6% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Figures and rank order match.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; but were least common in Middle Atlantic (6%), New England (8%) and South Atlantic (9%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>6.3%, 7.7%, 9.1%; next lowest 12.1% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>These are the three lowest divisions.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; New single-family homes where one-car garages outnumbered three-or-more car garages were in the Middle Atlantic (27%), South Atlantic (16%), and New England (9%) divisions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>26.8%, 16.0%, 9.0% one-car; only these three divisions <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>The list is complete and the figures match. New England's 9% against 8% is within sampling noise.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; East South Central recorded the smallest share of one-car garages at 4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3.75%; next lowest 4.97% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; The “Other” parking category, which includes carports and off-street parking, had substantial shares in New England (20%) and East South Central (19%), but made up only 4% in the Mountain division.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>20.0%, 19.5%, 4.1% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Garage capacity tended to increase with the house size.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>three-plus share 1.4% under 1,200 sq ft to 71% at 5,000+ <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Holds across all eight size bands.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT CASE WHEN floor_area_sqft_at_completion&lt;1200 THEN '&lt;1200' WHEN floor_area_sqft_at_completion&lt;1600 THEN '1200-1599' WHEN floor_area_sqft_at_completion&lt;2000 THEN '1600-1999' WHEN floor_area_sqft_at_completion&lt;2400 THEN '2000-2399' WHEN floor_area_sqft_at_completion&lt;3000 THEN '2400-2999' WHEN floor_area_sqft_at_completion&lt;4000 THEN '3000-3999' WHEN floor_area_sqft_at_completion&lt;5000 THEN '4000-4999' WHEN floor_area_sqft_at_completion&gt;=5000 THEN '5000+' END b, parking, SUM(weight) w FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 GROUP BY 1,2</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Among homes smaller than 1,200 square feet, about 70% of smaller homes were most likely to utilize “Other” parking facilities such as off-street parking or carports.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>69.3% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>The figure matches; the sentence is garbled ('about 70% of smaller homes were most likely').</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; By contrast, only 1% of homes that were 5,000 square feet or more fell into this category, while 71% of homes of this size had garages with capacity for three or more vehicles.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>1.1% and 71.0% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; the share of homes with three-or-more-car garages increased steadily as floor area increased.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>1.4, 1.9, 5.0, 7.5, 17.4, 33.1, 54.3, 71.0% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Rises in every successive size band.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#18 &middot; <strong>partially false</strong> &mdash; Two-car garages were the leading choice for homes between 1,200 and 4,999 square feet</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>4,000-4,999: two-car 41.4%, three-plus 54.3% (662 sample houses) <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>In homes of 4,000-4,999 sq ft, three-or-more-car garages led (54%) over two-car (41%). Two-car leads only from 1,200 to 3,999 sq ft.</dd>
+<dt>Why</dt><dd>True for bands from 1,200 to 3,999 sq ft, false for 4,000-4,999, on completed, started and sold bases.</dd>
+<dt>Evidence found and set aside because</dt><dd>The matched passage is NAHB's own 2024 post. It concerns a different year and is the same author's statement, not independent data; the 2024 microdata also shows three-plus leading at 4,000-4,999 sq ft (55.9% to 38.7%).</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT parking, SUM(weight) w, COUNT(*) n FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 AND floor_area_sqft_at_completion BETWEEN 4000 AND 4999 GROUP BY parking</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; with their largest share at 83% for homes between 2,000 and 2,399 square feet</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>83.2% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Matches and is the highest band.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; One-car garages were most common in homes between 1,200 and 1,599 square feet, at 26% of completions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>26.5%; next highest band 15.9% <code>housing.soc_new_single_family_houses</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata</a></li></ul></dd>
+<dt>Why</dt><dd>Read as the size band with the highest one-car share, which is correct.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>The error: 4,000 to 4,999 square feet</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s4"><table><tr><th><label class="srth" for="s3-t1-s1">Basis (4,000-4,999 sq ft)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t1-s2">Two-car<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t1-s3">Three or more<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t1-s4">Sample houses<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Completed 2025, area at completion</td><td>41.4%</td><td>54.3%</td><td>662</td></tr><tr><td>Completed 2025, floor area field</td><td>40.9%</td><td>54.9%</td><td>676</td></tr><tr><td>Started 2025</td><td>44.0%</td><td>52.7%</td><td>665</td></tr><tr><td>Sold 2025</td><td>40.9%</td><td>58.2%</td><td>443</td></tr><tr><td>Completed 2024</td><td>38.7%</td><td>55.9%</td><td>605</td></tr></tbody><tbody class="srt s1"><tr><td>Completed 2025, area at completion</td><td>41.4%</td><td>54.3%</td><td>662</td></tr><tr><td>Completed 2025, floor area field</td><td>40.9%</td><td>54.9%</td><td>676</td></tr><tr><td>Started 2025</td><td>44.0%</td><td>52.7%</td><td>665</td></tr><tr><td>Sold 2025</td><td>40.9%</td><td>58.2%</td><td>443</td></tr><tr><td>Completed 2024</td><td>38.7%</td><td>55.9%</td><td>605</td></tr></tbody><tbody class="srt s2"><tr><td>Started 2025</td><td>44.0%</td><td>52.7%</td><td>665</td></tr><tr><td>Completed 2025, area at completion</td><td>41.4%</td><td>54.3%</td><td>662</td></tr><tr><td>Completed 2025, floor area field</td><td>40.9%</td><td>54.9%</td><td>676</td></tr><tr><td>Sold 2025</td><td>40.9%</td><td>58.2%</td><td>443</td></tr><tr><td>Completed 2024</td><td>38.7%</td><td>55.9%</td><td>605</td></tr></tbody><tbody class="srt s3"><tr><td>Sold 2025</td><td>40.9%</td><td>58.2%</td><td>443</td></tr><tr><td>Completed 2024</td><td>38.7%</td><td>55.9%</td><td>605</td></tr><tr><td>Completed 2025, floor area field</td><td>40.9%</td><td>54.9%</td><td>676</td></tr><tr><td>Completed 2025, area at completion</td><td>41.4%</td><td>54.3%</td><td>662</td></tr><tr><td>Started 2025</td><td>44.0%</td><td>52.7%</td><td>665</td></tr></tbody><tbody class="srt s4"><tr><td>Completed 2025, floor area field</td><td>40.9%</td><td>54.9%</td><td>676</td></tr><tr><td>Started 2025</td><td>44.0%</td><td>52.7%</td><td>665</td></tr><tr><td>Completed 2025, area at completion</td><td>41.4%</td><td>54.3%</td><td>662</td></tr><tr><td>Completed 2024</td><td>38.7%</td><td>55.9%</td><td>605</td></tr><tr><td>Sold 2025</td><td>40.9%</td><td>58.2%</td><td>443</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label><p>Three-plus leads on every basis tried. Two-car does lead in every band from 1,200 to 3,999 square feet. NAHB's 2024 post used similar wording about the 1,200 to 4,999 range, and the 2024 microdata contradicts it too.</p>
+</section>
+<section>
+<h2>Context the piece does not give</h2>
+<ul><li>Sampling error: Census's standard error on the one-car and no-garage shares is about 1 percentage point. The gap between them (10% and 9%) and each single-year rise are within that margin. The longer rise, from 6% in 2021 to 10% in 2025, is much larger than it.</li><li>The record rests on unrounded counts. Census's table also prints 10% for 1990 and 1991; by the counts in thousands, 2025 (102 of 1,005) is above 1990 (94 of 966) and 1991 (80 of 838) and below 1989 (107 of 1,026).</li><li>We found no published Census table that crosses parking with house size or Census division, so those figures were checked only against the public microdata.</li></ul>
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>National figures were checked against Census's published parking table (completed homes, 1971-2025). Division and size figures were recomputed from the SOC public-use microdata in the AskAmerica table <code>housing.soc_new_single_family_houses</code>, using homes completed in 2025 and leaving not-reported parking (about 1% nationally, 3.6% in the Pacific) out of the denominator. Matching the microdata shows NAHB computed correctly from the Census survey; it is not a second, independent survey. Pacific (68.75%) and West South Central (68.4%) are effectively tied for the top two-car share; with not-reported homes left in the denominator, West South Central would rank first.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 2 rows — 3217 ms</summary><pre><code>SELECT * FROM housing.soc_new_single_family_houses WHERE &quot;year&quot; = 2025 FETCH FIRST 2 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 135 rows — 3626 ms</summary><pre><code>SELECT &quot;year&quot;, parking, SUM(weight) w, COUNT(*) n, SUM(weight)*100.0/SUM(SUM(weight)) OVER (PARTITION BY &quot;year&quot;) pct FROM housing.soc_new_single_family_houses WHERE completion_year = &quot;year&quot; GROUP BY &quot;year&quot;, parking ORDER BY &quot;year&quot;, parking</code></pre></details>
+<details class="sqltoggle"><summary>query — 45 rows — 9875 ms</summary><pre><code>SELECT census_division, parking, SUM(weight) w, COUNT(*) n, ROUND(SUM(weight)*100.0/SUM(SUM(weight)) OVER (PARTITION BY census_division),2) pct_all, ROUND(SUM(weight)*100.0/SUM(SUM(CASE WHEN parking IS NOT NULL THEN weight END)) OVER (PARTITION BY census_division),2) pct_reported FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 GROUP BY census_division, parking ORDER BY census_division, parking</code></pre></details>
+<details class="sqltoggle"><summary>query — 45 rows — 1331 ms</summary><pre><code>WITH b AS (SELECT CASE WHEN floor_area_sqft_at_completion &lt; 1200 THEN '1 &lt;1200' WHEN floor_area_sqft_at_completion &lt; 1600 THEN '2 1200-1599' WHEN floor_area_sqft_at_completion &lt; 2000 THEN '3 1600-1999' WHEN floor_area_sqft_at_completion &lt; 2400 THEN '4 2000-2399' WHEN floor_area_sqft_at_completion &lt; 3000 THEN '5 2400-2999' WHEN floor_area_sqft_at_completion &lt; 4000 THEN '6 3000-3999' WHEN floor_area_sqft_at_completion &lt; 5000 THEN '7 4000-4999' WHEN floor_area_sqft_at_completion &gt;= 5000 THEN '8 5000+' END size_bin, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025) SELECT size_bin, parking, SUM(weight) w, COUNT(*) n, ROUND(SUM(weight)*100.0/SUM(SUM(weight)) OVER (PARTITION BY size_bin),2) pct_all FROM b GROUP BY size_bin, parking ORDER BY size_bin, parking</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 16151 ms</summary><pre><code>WITH s AS (SELECT 'completed_2025_floor_at_completion' basis, floor_area_sqft_at_completion f, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 UNION ALL SELECT 'completed_2025_floor_sqft', floor_area_sqft, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 UNION ALL SELECT 'started_2025', floor_area_sqft, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND start_year=2025 UNION ALL SELECT 'sold_2025', floor_area_sqft, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND sale_year=2025 UNION ALL SELECT 'completed_2024', floor_area_sqft_at_completion, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2024 AND completion_year=2024) SELECT basis, COUNT(*) n, ROUND(SUM(CASE WHEN parking='two_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),1) two_car, ROUND(SUM(CASE WHEN parking='three_or_more_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),1) three_plus FROM s WHERE f BETWEEN 4000 AND 4999 AND parking IS NOT NULL GROUP BY basis ORDER BY basis</code></pre></details>
+<details class="sqltoggle"><summary>query — 27 rows — 2118 ms</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(CASE WHEN parking='one_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),2) one_car, ROUND(SUM(CASE WHEN parking='two_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),2) two_car, ROUND(SUM(CASE WHEN parking='three_or_more_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight),2) three_plus, ROUND(SUM(CASE WHEN parking='other' THEN weight ELSE 0 END)*100.0/SUM(weight),2) other_pct FROM housing.soc_new_single_family_houses WHERE completion_year=&quot;year&quot; AND parking IS NOT NULL GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://eyeonhousing.org/2026/12/parking-garages-in-newly-built-single-family-homes-2025/">Eye on Housing article (page under test)</a></li>
+<li><a href="https://www.census.gov/construction/chars/xls/parking_cust.xls">Census, Type of Parking Facility, single-family completed, 1971-2025</a></li>
+<li><a href="https://www.census.gov/construction/chars/microdata.html">Census SOC microdata (2025 published July 1, 2026)</a></li>
+<li><a href="https://www.census.gov/construction/chars/current.html">Census current characteristics tables</a></li>
+<li><a href="https://www.census.gov/construction/soc/about.html">Census SOC methodology overview</a></li>
+<li><a href="https://eyeonhousing.org/2025/09/parking-trends-in-newly-completed-single-family-homes-2024/">NAHB, 2024 parking post (prior edition)</a></li>
+<li>AskAmerica: 4,000-4,999 sq ft sensitivity across bases<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH s AS (SELECT 'completed_2025' basis, floor_area_sqft_at_completion f, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND completion_year=2025 UNION ALL SELECT 'started_2025', floor_area_sqft, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND start_year=2025 UNION ALL SELECT 'sold_2025', floor_area_sqft, parking, weight FROM housing.soc_new_single_family_houses WHERE &quot;year&quot;=2025 AND sale_year=2025) SELECT basis, SUM(CASE WHEN parking='two_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight) two_car, SUM(CASE WHEN parking='three_or_more_car_garage' THEN weight ELSE 0 END)*100.0/SUM(weight) three_plus FROM s WHERE f BETWEEN 4000 AND 4999 AND parking IS NOT NULL GROUP BY basis</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Size and division figures are recomputed from the same Census survey NAHB used, so they verify NAHB's arithmetic, not the survey itself.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
