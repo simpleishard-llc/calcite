@@ -834,7 +834,9 @@ public class HttpSource implements DataSource {
             JsonNode root = mapper.readTree(rawResponse);
             String cursorPath = pagination.getCursorPath();
             if (cursorPath != null && !cursorPath.isEmpty()) {
-              JsonNode cursorNode = root.path(cursorPath);
+              // navigateToPath handles a bare key as before and also a dotted path
+              // (e.g. "pagination.nextPageOffset"); a missing path yields an empty node.
+              JsonNode cursorNode = navigateToPath(root, cursorPath);
               String nextCursor = cursorNode.asText(null);
               if (nextCursor == null || nextCursor.isEmpty()) {
                 hasMore = false;
