@@ -2,6 +2,7 @@
 -- U.S. Federal Fiscal Data Quality Checks
 -- Schema: fiscal
 -- Tables: soi_income_by_zip, soi_income_by_county, county_migration_flows,
+--         county_migration_totals,
 --         exempt_org_master, exempt_org_990, exempt_org_990_schedule_h, usaspending_by_agency,
 --         usaspending_account_balances,
 --         usaspending_by_state, usaspending_by_district,
@@ -384,6 +385,99 @@ FROM (SELECT COUNT(*) AS n FROM (
         SELECT year, origin_county_fips, dest_county_fips
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
         GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: county_migration_totals (IRS SOI summary rows; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 migration total rows (DQ-sampled)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips, direction or bucket rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE county_fips IS NULL OR direction IS NULL OR bucket IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, county_fips, direction, bucket) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, county_fips, direction, bucket
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1));
+
+-- At least 15 buckets are present in every year (14 summary buckets plus non_migrants);
+-- total_foreign (98/000) exists only in some files, which makes 16 where it does.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_buckets',
+  CASE WHEN n >= 15 THEN 'pass' ELSE 'fail' END, n, 15, 'Distinct buckets (>= 15 expected)'
+FROM (SELECT COUNT(DISTINCT bucket) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+-- Row invariants: a real-county FIPS, suppressed rows carry no measures and the others do,
+-- and individuals >= returns.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_row_invariants',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with a malformed FIPS, suppressed/measure mismatch or individuals < returns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE LENGTH(county_fips) <> 5 OR SUBSTR(county_fips, 1, 2) <> state_fips
+         OR CAST(state_fips AS INTEGER) >= 57 OR SUBSTR(county_fips, 3, 3) = '000'
+         OR (suppressed AND (num_returns IS NOT NULL OR agi IS NOT NULL))
+         OR (NOT suppressed AND (num_returns IS NULL OR agi IS NULL))
+         OR num_individuals < num_returns);
+
+-- Internal consistency of the published totals: total_us = same state + different state
+-- (returns, per county, per direction).
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_total_us_split',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'County-years where total_us <> total_same_state + total_different_state returns'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, county_fips, direction,
+               MAX(CASE WHEN bucket = 'total_us' THEN num_returns END) AS t,
+               MAX(CASE WHEN bucket = 'total_same_state' THEN num_returns END) AS s,
+               MAX(CASE WHEN bucket = 'total_different_state' THEN num_returns END) AS d
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3)
+      WHERE t IS NOT NULL AND s IS NOT NULL AND d IS NOT NULL AND t <> s + d);
+
+-- Issue check (news-check 2026-12-22): Virginia 2022-23 net domestic AGI is about -$911.7
+-- million in the IRS state files, i.e. -911,700 in $1000s. Sum over Virginia counties and
+-- independent cities of inflow total_us minus outflow total_us. The table has no
+-- dqRowLimit, so the DQ data holds every Virginia county; the check fails when 2023 is absent.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_virginia_2023_net_agi',
+  CASE WHEN n_years = 1 AND ABS(net + 911700) / 911700 < 0.02 THEN 'pass' ELSE 'fail' END,
+  net, -911700, 'Virginia 2023 net domestic AGI ($1000s) from county totals vs IRS state file'
+FROM (SELECT COUNT(DISTINCT year) AS n_years,
+             COALESCE(SUM(CASE WHEN direction = 'inflow' THEN agi ELSE -agi END), 0) AS net
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE state_fips = '51' AND bucket = 'total_us' AND CAST(year AS INTEGER) = 2023);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: exempt_org_master (IRS EO BMF snapshot; partition col: type)

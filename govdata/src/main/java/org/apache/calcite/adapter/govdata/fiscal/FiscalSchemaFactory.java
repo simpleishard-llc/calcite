@@ -55,6 +55,7 @@ public class FiscalSchemaFactory implements GovDataSubSchemaFactory {
     m.put("soi_income_by_zip", "irs");
     m.put("soi_income_by_county", "irs");
     m.put("county_migration_flows", "irs");
+    m.put("county_migration_totals", "irs");
     m.put("irs_gross_collections_by_state_year", "irs");
     m.put("exempt_org_master", "irs");
     m.put("exempt_org_990", "irs");

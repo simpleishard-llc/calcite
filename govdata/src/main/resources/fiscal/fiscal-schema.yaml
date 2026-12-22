@@ -2942,6 +2942,110 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # IRS SOI COUNTY MIGRATION TOTALS — countyoutflow/countyinflow{YYZZ}.csv summary rows
+  # ---------------------------------------------------------------------------
+  - name: county_migration_totals
+    freshness:
+      type: last_modified
+    pattern: "type=county_migration_totals/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      IRS SOI published county migration totals: the summary rows that
+      county_migration_flows leaves out. One row per county, year, direction
+      (outflow = people who left the county, from countyoutflow; inflow = people who
+      arrived, from countyinflow) and bucket. Buckets: total_us_and_foreign,
+      total_us, total_same_state, total_different_state, total_foreign; the
+      other_flows_* rows (other_flows_same_state, other_flows_different_state and the
+      four regions northeast, midwest, south, west), which hold the county-to-county
+      flows the IRS suppresses below its disclosure threshold (10 returns for
+      2008-2013, about 20 from 2014); foreign_overseas, foreign_puerto_rico,
+      foreign_apo_fpo, foreign_other_flows; and non_migrants (stayed in the county,
+      listed once, under outflow). Net migration for a county, metro or state needs
+      these rows: summing county_migration_flows alone omits the suppressed other
+      flows. Net domestic AGI of a county = inflow total_us minus outflow total_us
+      (agi in $1000s). Measures: num_returns (households), num_individuals
+      (exemptions), agi. A cell the IRS suppresses is kept with null measures and
+      suppressed = true. State and national summary rows are not carried; a state
+      is the sum of its counties. Years 2008 onward (2008 = the 2007-2008 file).
+      Source: irs.gov/pub/irs-soi/countyoutflow{YYZZ}.csv and countyinflow{YYZZ}.csv.
+
+    dimensions:
+      type:
+        - county_migration_totals
+      year: *migration_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: State FIPS of the county (FK to geo.state_ref)
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: 5-digit county FIPS the row describes (FK to geo.counties)
+      - name: direction
+        type: string
+        nullable: false
+        comment: outflow (left the county) or inflow (arrived in the county)
+      - name: bucket
+        type: string
+        nullable: false
+        comment: Published bucket, see table comment (total_us, other_flows_south, non_migrants, ...)
+      - name: num_returns
+        type: long
+        nullable: true
+        comment: Returns (households); null when suppressed
+      - name: num_individuals
+        type: long
+        nullable: true
+        comment: Individuals (exemptions); null when suppressed
+      - name: agi
+        type: double
+        nullable: true
+        comment: Aggregate AGI, $1000s; null when suppressed
+      - name: suppressed
+        type: boolean
+        nullable: false
+        comment: True when the IRS withheld the cell (-1 in the source)
+
+    source:
+      type: http
+      url: "https://www.irs.gov/pub/irs-soi/countyoutflow{year_short_prev}{year_short}.csv"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SoiMigrationTotalsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=county_migration_totals/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: county_migration_totals
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # IRS EXEMPT ORG MASTER FILE — eo1..eo4.csv (snapshot, 4 regional shards)
   # ---------------------------------------------------------------------------
   - name: exempt_org_master
@@ -10497,6 +10601,14 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
       - columns: [dest_county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  county_migration_totals:
+    primaryKey: [year, county_fips, direction, bucket]
+    foreignKeys:
+      - columns: [county_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
