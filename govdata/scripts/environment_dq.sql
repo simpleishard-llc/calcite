@@ -1401,13 +1401,14 @@ INSERT INTO dq_results
 SELECT 'environment', 'bor_reservoir_storage', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (station_id, date) keys'
 FROM (SELECT COUNT(*) AS n FROM (SELECT station_id, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) GROUP BY station_id, date HAVING COUNT(*) > 1));
--- T7: storage is a physical volume: never negative, and no single Reclamation reservoir here
--- exceeds 30,000,000 af. Every storage station must exist in the station table; Blue Mesa
+-- T7: no single Reclamation reservoir here exceeds 30,000,000 af. Negative storage is published by
+-- NRCS for a few near-empty reservoirs (stage below the gauge datum, e.g. 09214600:WY:BOR,
+-- 06016110:CO:BOR; ~0.3% of rows), so only the magnitude is bounded; the table comment says so. Every storage station must exist in the station table; Blue Mesa
 -- (09009010:CO:BOR, capacity ~829,000 af) must report.
 INSERT INTO dq_results
 SELECT 'environment', 'bor_reservoir_storage', 'T7_storage_bounds',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage < 0 or above 30,000,000 af'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE storage_af < 0 OR storage_af > 30000000);
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage magnitude above 30,000,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE ABS(storage_af) > 30000000);
 INSERT INTO dq_results
 SELECT 'environment', 'bor_reservoir_storage', 'T7_blue_mesa_range',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Blue Mesa storage outside 0-829,000 af'
