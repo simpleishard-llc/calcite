@@ -5747,8 +5747,13 @@ views:
       (value < 0 treated as null) in the columns it exposes and before computing
       pupil_teacher_ratio and before summing into district_frpl_count/frpl_rate, so a
       sentinel code is never silently counted as a real value.
-      frpl_rate is NULL for a whole district in any year its state runs the Community
-      Eligibility Provision: CEP schools take no FRPL applications, so CCD publishes nothing
+      frpl_rate is the FRPL count over the enrollment of the schools that report FRPL (numerator
+      and denominator cover the same schools), and district_frpl_count/frpl_rate are NULL
+      unless those schools hold at least half of the district's enrollment. A district whose
+      schools mostly run the Community Eligibility Provision therefore gets NULL, not a rate
+      diluted by the non-reporting schools (Canton City OH 2016-18: 1 of 22 schools reports).
+      A whole state is NULL in any year it runs CEP statewide: CEP schools take no FRPL
+      applications, so CCD publishes nothing
       in free_or_reduced_price_lunch statewide and carries direct_certification instead. That
       state set grows and shifts from 2016 on (2022: DE, DC, MA, MT, TN, WV; 2024: AZ, DE, DC,
       MA, TN, WV, GU). direct_cert_rate is provided for those districts but is a DIFFERENT
@@ -5772,14 +5777,20 @@ views:
         d.school_psychologists_fte,
         CASE WHEN d.enrollment >= 0 AND d.teachers_total_fte >= 0
              THEN d.enrollment / NULLIF(d.teachers_total_fte, 0) END            AS pupil_teacher_ratio,
-        s.free_or_reduced_price_lunch                                          AS district_frpl_count,
-        s.free_or_reduced_price_lunch * 1.0 / NULLIF(s.enrollment, 0)          AS frpl_rate,
+        CASE WHEN s.frpl_reporting_enrollment * 2 >= s.enrollment
+             THEN s.free_or_reduced_price_lunch END                            AS district_frpl_count,
+        CASE WHEN s.frpl_reporting_enrollment * 2 >= s.enrollment
+             THEN s.free_or_reduced_price_lunch * 1.0
+                  / NULLIF(s.frpl_reporting_enrollment, 0) END                 AS frpl_rate,
         s.direct_certification                                                 AS district_direct_cert_count,
         s.direct_certification * 1.0 / NULLIF(s.enrollment, 0)                 AS direct_cert_rate
       FROM ccd_districts d
       LEFT JOIN (
         SELECT leaid, year,
-               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 THEN free_or_reduced_price_lunch END) AS free_or_reduced_price_lunch,
+               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                        THEN free_or_reduced_price_lunch END)                                       AS free_or_reduced_price_lunch,
+               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                        THEN enrollment END)                                                        AS frpl_reporting_enrollment,
                SUM(CASE WHEN direct_certification >= 0 THEN direct_certification END)               AS direct_certification,
                SUM(CASE WHEN enrollment >= 0 THEN enrollment END)                                   AS enrollment
         FROM ccd_schools
@@ -5954,7 +5965,9 @@ views:
       (see ccd_districts' and ccd_schools' comments) — excluded (value < 0 treated as
       null) in district_enrollment, number_of_schools and teachers_total_fte and before
       summing into school_enrollment_sum and district_frpl_rate.
-      district_frpl_rate is NULL for a whole district in any year its state runs the
+      district_frpl_rate is the FRPL count over the enrollment of the schools that report FRPL,
+      and is NULL unless those schools hold at least half of the district's school enrollment.
+      It is NULL for a whole district in any year its state runs the
       Community Eligibility Provision — CEP schools take no FRPL applications, so CCD
       publishes nothing in free_or_reduced_price_lunch statewide (2022: DE, DC, MA, MT, TN,
       WV; 2024: AZ, DE, DC, MA, TN, WV, GU). district_direct_cert_rate covers those districts
@@ -5978,8 +5991,12 @@ views:
         SUM(CASE WHEN s.title_i_eligible = 1 THEN 1 ELSE 0 END)            AS title_i_eligible_count,
         SUM(CASE WHEN s.school_status = 1 THEN 1 ELSE 0 END)               AS open_school_count,
         SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END)              AS school_enrollment_sum,
-        SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 THEN s.free_or_reduced_price_lunch END) * 1.0
-          / NULLIF(SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END), 0) AS district_frpl_rate,
+        CASE WHEN SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0 THEN s.enrollment END) * 2
+                  >= SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END)
+             THEN SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0
+                           THEN s.free_or_reduced_price_lunch END) * 1.0
+                  / NULLIF(SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0
+                                    THEN s.enrollment END), 0) END           AS district_frpl_rate,
         SUM(CASE WHEN s.direct_certification >= 0 THEN s.direct_certification END) * 1.0
           / NULLIF(SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END), 0) AS district_direct_cert_rate,
         SUM(CASE WHEN s.charter = 1 THEN 1 ELSE 0 END) * 1.0
@@ -6094,6 +6111,9 @@ views:
       comments) — excluded (value < 0 treated as null) before computing
       total_enrollment, avg_pupil_teacher_ratio, and avg_frpl_rate, so a sentinel code
       is never silently counted as a real value.
+      avg_frpl_rate pools only districts whose FRPL-reporting schools hold at least half of
+      the district's school enrollment, with numerator and denominator over those same
+      districts' reporting schools.
       avg_frpl_rate is NULL for a whole jurisdiction in any year where CCD published no
       FRPL count for that state at all, which is what CCD does for states running the
       Community Eligibility Provision: those schools take no FRPL applications, so the
@@ -6127,14 +6147,20 @@ views:
           AVG(CASE WHEN d2.enrollment >= 0 AND d2.teachers_total_fte >= 0
                    THEN d2.enrollment / NULLIF(d2.teachers_total_fte, 0) END) AS avg_pupil_teacher_ratio,
           COUNT(*)                                                      AS district_count,
-          SUM(school_frpl.frpl_count) * 1.0
-            / NULLIF(SUM(CASE WHEN d2.enrollment >= 0 THEN d2.enrollment END), 0) AS avg_frpl_rate,
+          SUM(CASE WHEN school_frpl.frpl_enrollment * 2 >= school_frpl.enrollment
+                   THEN school_frpl.frpl_count END) * 1.0
+            / NULLIF(SUM(CASE WHEN school_frpl.frpl_enrollment * 2 >= school_frpl.enrollment
+                              THEN school_frpl.frpl_enrollment END), 0)    AS avg_frpl_rate,
           SUM(school_frpl.direct_cert_count) * 1.0
             / NULLIF(SUM(CASE WHEN d2.enrollment >= 0 THEN d2.enrollment END), 0) AS avg_direct_cert_rate
         FROM edu.ccd_districts d2
         LEFT JOIN (
           SELECT leaid, year,
-                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 THEN free_or_reduced_price_lunch END) AS frpl_count,
+                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                          THEN free_or_reduced_price_lunch END)                                       AS frpl_count,
+                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                          THEN enrollment END)                                                        AS frpl_enrollment,
+                 SUM(CASE WHEN enrollment >= 0 THEN enrollment END)                                   AS enrollment,
                  SUM(CASE WHEN direct_certification >= 0 THEN direct_certification END)               AS direct_cert_count
           FROM edu.ccd_schools GROUP BY leaid, year
         ) school_frpl ON d2.leaid = school_frpl.leaid AND d2.year = school_frpl.year
