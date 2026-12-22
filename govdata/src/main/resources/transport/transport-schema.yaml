@@ -4697,10 +4697,10 @@ partitionedTables:
       method: GET
       response:
         format: json   # PmsaDwellTimesTransformer turns each page's posts into rows
-      pagination:
-        type: CURSOR
-        cursorParam: offset
-        cursorPath: pagination.nextPageOffset
+        pagination:
+          type: CURSOR
+          cursorParam: offset
+          cursorPath: pagination.nextPageOffset
       rateLimit:
         requestsPerSecond: 1.0
         retryOn: [429, 500, 503]

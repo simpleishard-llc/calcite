@@ -1430,12 +1430,11 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transp
 
 INSERT INTO dq_results
 SELECT 'transport', 'port_container_dwell', 'T7_known_value',
-  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1,
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2,
   'Mar 2026 truck 2.61 and Nov 2026 rail 10.26 as printed in the PMSA posts'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
       WHERE (report_date = DATE '2026-03-01' AND mode = 'truck' AND dwell_days = 2.61)
-         OR (report_date = DATE '2026-11-01' AND mode = 'rail' AND dwell_days = 10.26)
-      HAVING COUNT(*) = 2) ;
+         OR (report_date = DATE '2026-11-01' AND mode = 'rail' AND dwell_days = 10.26));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: bts_tsi_monthly (BTS Transportation Services Index; one row per month, Jan 2000-present)
