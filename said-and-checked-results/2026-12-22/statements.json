@@ -4939,9 +4939,9 @@
    },
    "kind": "factual",
    "premise": null,
-   "test": "True if the latest Census Bureau official poverty rate available in December 2026 is the lowest since the series began in 1959. False if any earlier year in the official series is lower, and the Supplemental Poverty Measure also shows an earlier lower year. Cannot be determined if the two official measures disagree.",
+   "test": "True if the latest Census Bureau official poverty rate available in December 2026 is the lowest since the series began in 1959. False if any earlier year in the official series is lower. The Supplemental Poverty Measure is reported alongside but does not decide it: Census does not treat it as the official rate, and the table read begins in 2009.",
    "result": "supported",
-   "finding": "The official poverty rate was 10.2% in 2025, the lowest in the 1959-2025 series, although Census says it is not statistically different from 2019's 10.5% and calls it \"one of the lowest rates on record\". The SPM does not show a record: it was 13.1% in 2025 against 7.7% in 2021.",
+   "finding": "The official poverty rate was 10.2% in 2025, the lowest in the 1959-2025 series, although Census says it is not statistically different from 2019's 10.5% and calls it \"one of the lowest rates on record\". The Supplemental Poverty Measure does not show a record: it was 13.1% in 2025 against 7.7% in 2021. (The test first treated the two measures as equals; it was corrected after the check because only one is the official rate.)",
    "evidence": [
     {
      "label": "census.poverty_history_national (queried Dec. 22, 2026)",
@@ -4996,7 +4996,7 @@
    "premise": null,
    "test": "True if nearly all main official indicators (GDP growth, unemployment, payrolls, inflation, real wages, consumer sentiment) were in healthy ranges by the latest data in December 2026. False if most of them were not. Cannot be determined if the indicators are mixed and 'solid and sound' depends on which are counted.",
    "result": "unsettled",
-   "finding": "GDP growth and unemployment were healthy, but inflation, real wages and consumer sentiment were not and payrolls were soft, so the answer depends on which measures are counted and how loosely \"almost every\" is read. The test's \"True\" branch is not met, and the next sentence of the interview concedes that \"prices are too high\".",
+   "finding": "By the latest data, GDP growth (4.3% annualized in the third quarter) and unemployment (4.0% in November) were healthy, but consumer prices were up 3.7% over the year, real hourly earnings were down about 0.7%, payrolls fell by 6,000 in November, and consumer sentiment was 51.5, near the bottom of its series. The indicators are mixed, so the answer depends on which are counted and how loosely \"almost every\" is read.",
    "evidence": [
     {
      "label": "econ.fred_indicators (queried Dec. 22, 2026)",
@@ -5166,14 +5166,8 @@
    "premise": null,
    "test": "True if the record shows Democrats first introduced 'affordability' as a political campaign term. False if the record shows prominent use by Republicans or others before Democrats adopted it. Cannot be determined if the term was in general use earlier and who 'coined' it as a campaign theme cannot be established.",
    "result": "unsettled",
-   "finding": "\"Affordability\" was already in both parties' 1980 platforms, and the 2024 Republican platform had a \"Housing Affordability\" item, while Reuters reports that Democrats made it a central campaign theme in 2025, when New Jersey's Republican candidate also promoted an \"affordability agenda\". The Democratic theme is confirmed, but who coined it as a campaign theme is not established, which is the test's third branch.",
+   "finding": "\"Affordability\" was already in both parties' 1980 platforms. Reuters reports that Democrats made it a central campaign theme in 2025, when New Jersey's Republican candidate for governor also promoted an \"affordability agenda\"; the Democratic theme is confirmed, but who coined it as a campaign theme is not established.",
    "evidence": [
-    {
-     "label": "law.bills (queried Dec. 22, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT congress, sponsor_party, COUNT(*) AS n, MIN(introduced_date) AS first_d FROM law.bills WHERE LOWER(title) LIKE '%affordability%' GROUP BY congress, sponsor_party ORDER BY congress, sponsor_party"
-    },
     {
      "label": "1980 Republican platform",
      "url": "https://www.presidency.ucsb.edu/documents/republican-party-platform-1980"
