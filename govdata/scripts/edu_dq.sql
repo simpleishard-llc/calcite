@@ -1431,18 +1431,19 @@ FROM (
   )
 );
 
--- ipeds_net_price_by_income: net price is dollars per year; far outside -20000..100000 means a
+-- ipeds_net_price_by_income: net price is dollars per year (a few full-cost professional schools
+-- genuinely report 100k+); far outside -20000..250000 means a
 -- mis-parsed column. price_basis is only public or private.
 INSERT INTO dq_results
 SELECT 'edu', 'ipeds_net_price_by_income', 'value_range',
   CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
   CAST(n AS VARCHAR), '0', NULL
 FROM (
-  SELECT SUM(CASE WHEN net_price_income_0_30k NOT BETWEEN -20000 AND 100000
-                    OR net_price_income_30k_48k NOT BETWEEN -20000 AND 100000
-                    OR net_price_income_48k_75k NOT BETWEEN -20000 AND 100000
-                    OR net_price_income_75k_110k NOT BETWEEN -20000 AND 100000
-                    OR net_price_income_110k_plus NOT BETWEEN -20000 AND 100000
+  SELECT SUM(CASE WHEN net_price_income_0_30k NOT BETWEEN -20000 AND 250000
+                    OR net_price_income_30k_48k NOT BETWEEN -20000 AND 250000
+                    OR net_price_income_48k_75k NOT BETWEEN -20000 AND 250000
+                    OR net_price_income_75k_110k NOT BETWEEN -20000 AND 250000
+                    OR net_price_income_110k_plus NOT BETWEEN -20000 AND 250000
                     OR price_basis NOT IN ('public', 'private') THEN 1 ELSE 0 END) AS n
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/ipeds_net_price_by_income', allow_moved_paths=true)
 );
