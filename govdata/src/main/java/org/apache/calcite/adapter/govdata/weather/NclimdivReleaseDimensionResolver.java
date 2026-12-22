@@ -36,7 +36,8 @@ import java.util.regex.Pattern;
  */
 public class NclimdivReleaseDimensionResolver implements DimensionResolver {
 
-  private static final String INDEX_URL = "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/";
+  private static final String INDEX_URL =
+      "https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/";
 
   @Override public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {
