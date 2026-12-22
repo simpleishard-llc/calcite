@@ -85,12 +85,8 @@ final class MepsIcStateWorkbookReader {
       if (sheet == null) {
         throw new IllegalStateException("MEPS-IC: no '" + SHEET + "' sheet in " + url);
       }
-      String title = text(fmt, sheet.getRow(0), 0);
-      String expected = national ? "State of United States" : "State of " + geography;
-      if (!title.contains(expected) || !title.endsWith(String.valueOf(year))) {
-        throw new IllegalStateException("MEPS-IC: sheet title '" + title + "' is not "
-            + expected + " for " + year + " in " + url);
-      }
+      // The geography comes from the file name; the A1 title is not checked because AHRQ's
+      // North Carolina 2024 workbook carries the placeholder "c" there.
       checkHeader(fmt, sheet.getRow(1), url);
       Map<String, Row> byId = new HashMap<String, Row>();
       for (int i = 2; i <= sheet.getLastRowNum(); i++) {
