@@ -3697,14 +3697,14 @@ partitionedTables:
       method: GET
       headers:
         User-Agent: "calcite-govdata"
-      pagination:
-        type: page_zero
-        pageParam: page
-        pageSize: 100
-        countPath: "pager.total_items"
       response:
         format: json
         dataPath: "rows"
+        pagination:
+          type: page_zero
+          pageParam: page
+          pageSize: 100
+          countPath: "pager.total_items"
       rateLimit:
         requestsPerSecond: 2.0
         retryOn: [429, 503]
