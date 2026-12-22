@@ -262,6 +262,8 @@ final class DashboardLayout {
         String value;
         String delta;
         String deltaDirection;
+        /** "good", "bad" or anything else for neutral; sets the delta colour, not the arrow. */
+        String deltaTone;
     }
 
     /** The composed dashboard, held as its panels plus the chrome around them. */
@@ -520,14 +522,17 @@ final class DashboardLayout {
                     size == STAT_VALUE_SIZE ? null : "font-size:" + size + "px"));
             }
             if (p.delta != null) {
-                Color c = "down".equals(p.deltaDirection) ? DOWN
-                    : "up".equals(p.deltaDirection) ? UP : MUTED;
+                Color c = toneColor(p.deltaTone);
                 int dsize = fittedSize(p.delta, w - 32, STAT_DELTA_SIZE, 9);
                 sb.append(text("stat-delta", x + 16, cy + 32, p.delta, c, "start",
                     dsize == STAT_DELTA_SIZE ? null : "font-size:" + dsize + "px"));
             }
             sb.append("  </g>\n");
             return sb.toString();
+        }
+
+        private static Color toneColor(String tone) {
+            return "good".equals(tone) ? UP : "bad".equals(tone) ? DOWN : MUTED;
         }
 
         private void statPng(Graphics2D g, Panel p, double x, double y, double w, double h) {
@@ -542,8 +547,7 @@ final class DashboardLayout {
                 draw(g, p.value, x + 16, cy + 12, fittedStatSize(p.value, w - 32), true, INK);
             }
             if (p.delta != null) {
-                Color c = "down".equals(p.deltaDirection) ? DOWN
-                    : "up".equals(p.deltaDirection) ? UP : MUTED;
+                Color c = toneColor(p.deltaTone);
                 draw(g, p.delta, x + 16, cy + 32, fittedSize(p.delta, w - 32, STAT_DELTA_SIZE, 9),
                     true, c);
             }

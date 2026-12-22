@@ -2870,7 +2870,12 @@ public class McpServer {
             + "line/fan/candlestick}.\n"
             + "STAT panel: {\"type\":\"stat\", \"label\":\"Real 10-year rise\", "
             + "\"value\":\"+$19,029\", \"delta\":\"+22.0%\", \"delta_direction\":"
-            + "\"up\"|\"down\"|\"flat\"} — a headline number the charts explain.\n"
+            + "\"up\"|\"down\"|\"flat\", \"delta_tone\":\"good\"|\"bad\"|\"neutral\"} — "
+            + "a headline number the charts explain. delta_direction sets only the arrow; "
+            + "delta_tone sets the colour (good green, bad red, neutral grey). The engine cannot "
+            + "know which way is good for a measure — rail dwell rising is bad, falling is "
+            + "good — so omit delta_tone and the delta is neutral; set it whenever the change "
+            + "has a good or bad side.\n"
             + "Every panel also takes: \"caption\" (a line under the panel), \"span\" (how "
             + "many columns it occupies, default 1), and \"scale_group\" (a name).\n"
             + "USE scale_group whenever two panels are meant to be compared: panels sharing a "
@@ -11514,6 +11519,13 @@ public class McpServer {
             p.delta = pn.has("delta") && !pn.get("delta").isNull()
                 ? pn.get("delta").asText() : null;
             p.deltaDirection = pn.path("delta_direction").asText("flat");
+            p.deltaTone = pn.path("delta_tone").asText("neutral");
+            if (!"good".equals(p.deltaTone) && !"bad".equals(p.deltaTone)
+                    && !"neutral".equals(p.deltaTone)) {
+                throw new IllegalArgumentException("stat panel \"" + p.label
+                    + "\": delta_tone must be \"good\", \"bad\" or \"neutral\", got \""
+                    + p.deltaTone + "\"");
+            }
             return p;
         }
         p.chartType = pn.has("chart_type") && !pn.get("chart_type").isNull()
