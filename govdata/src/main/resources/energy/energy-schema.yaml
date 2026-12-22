@@ -230,6 +230,16 @@ dimension_values:
     # Jul 2026, five months before that auction), which is not a clearing result.
     periodLeadMonths: 12
 
+  # California Energy Commission light-duty ZEV sales by county and quarter. One workbook
+  # holds every data year from 2008; it is refreshed in place each quarter, so freshness is
+  # hash-based. The current data year is partial until Q4 is reported.
+  ca_zev_years: &ca_zev_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2008}"
+    minYear: 2008  # first data year in the workbook (observed 2026-12-22); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # ERCOT wholesale price archive year range. ERCOT publishes one workbook per calendar year
   # (DAM report 13060, RTM report 13061); the current year's workbook is refreshed in place as
   # the year progresses, so freshness is hash-based and there is no data lag.
@@ -2411,6 +2421,93 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: pjm_capacity_auction_prices
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # CALIFORNIA ZEV SALES BY COUNTY (CEC ZEV and Infrastructure Statistics)
+  # ---------------------------------------------------------------------------
+  - name: ca_zev_sales
+    freshness:
+      type: hash
+    pattern: "type=*/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      California new light-duty vehicle sales and zero-emission-vehicle (ZEV: battery-electric,
+      plug-in hybrid and fuel-cell) sales by county and quarter, 2008 onward, from the
+      California Energy Commission's ZEV and Infrastructure Statistics dashboard (DMV new-vehicle
+      registrations; no API key). One row per county per quarter (58 counties plus an 'Out Of
+      State' bucket for vehicles registered to out-of-state addresses). zev_sales_share is
+      zev_sales / total_ldv_sales; for a statewide or annual share, sum both counts first
+      rather than averaging the county shares (e.g. 2024: 443,374 ZEV of 1,752,030 sales =
+      25.3%). The latest year is partial until its fourth quarter is reported, and CEC notes the
+      methodology changed for 2023 onward. California only: the national equivalent is not in
+      this table. A statewide SB 100 clean-electricity share is not a CEC download; see
+      kenstott/govdata-ops#2322.
+
+    dimensions:
+      type:
+        - ca_zev
+      year: *ca_zev_years
+
+    columns:
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the registrations (equals the year partition).
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter, 1-4.
+      - name: county
+        type: string
+        nullable: false
+        comment: >
+          California county name as CEC prints it (e.g. 'Los Angeles', 'San Francisco'), or
+          'Out Of State' for registrations outside California.
+      - name: zev_sales
+        type: bigint
+        nullable: false
+        comment: New ZEVs (battery-electric, plug-in hybrid, fuel-cell) registered in the county in the quarter.
+      - name: total_ldv_sales
+        type: bigint
+        nullable: false
+        comment: All new light-duty vehicles registered in the county in the quarter.
+      - name: zev_sales_share
+        type: double
+        nullable: true
+        comment: >
+          zev_sales / total_ldv_sales as a fraction (0.25 = 25%). Null when the county had no
+          sales. Do not average across counties; recompute from the sums.
+
+    source:
+      type: http
+      url: "https://www.energy.ca.gov/files/zev-and-infrastructure-stats-data"
+      method: GET
+      # The file name and download id change with each quarterly update, so
+      # CaZevSalesTransformer scrapes the LDV_Sales_and_Shares link from this listing page (the
+      # response of this request) and downloads the workbook itself.
+      parallel: 1
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.CaZevSalesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=*/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: ca_zev_sales
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
