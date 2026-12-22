@@ -1457,10 +1457,67 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court has held, or settled precedent establishes, that parts of the second Epstein transparency law (H.R. 185, 119th Congress) are unconstitutional. False if a court has upheld those parts. Cannot be determined if no court has ruled and the question is a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The main reported objection is to the bar on invoking common-law privileges (bill Sec. 2(b), new Sec. 2(b)(2) of the first Act), on the ground that privilege is for courts to decide (Blanche) and that Article II protects confidential executive information (veto message), and no court ruling on that or any other part of the second law was found as of 2026-12-22. The text does bar those privileges, and precedent treats executive privilege as constitutionally based but not absolute and has upheld one disclosure statute on its face, so the constitutional question remains a contested legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress = 119 AND bill_type = 'hr' AND bill_number IN (185, 9694)"
+    },
+    {
+     "label": "law.scotus_cases (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_cases-view",
+     "askamerica": true,
+     "sql": "SELECT case_name, SUBSTRING(opinion_text FROM POSITION('simply enact an injury' IN opinion_text) - 900 FOR 1800) AS passage FROM law.scotus_cases WHERE case_name = 'TransUnion LLC v. Ramirez'"
+    },
+    {
+     "label": "NPR, 2026-12-21",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6088017/epstein-trump-doj-files"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Veto message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-185-vetoed/"
+    },
+    {
+     "label": "Spokesman-Review (USA Today) on Blanche's remarks",
+     "url": "https://www.spokesman.com/stories/2026/dec/17/blanche-says-doj-will-fight-parts-of-epstein-trans/"
+    },
+    {
+     "label": "MS NOW on Blanche's remarks",
+     "url": "https://www.ms.now/news/justice-department-intends-to-fight-epstein-law-in-court-if-congress-overrides-veto"
+    },
+    {
+     "label": "New Republic",
+     "url": "https://newrepublic.com/post/219183/justice-department-declares-new-epstein-files-transparency-act-unconstitutional"
+    },
+    {
+     "label": "Phang v. Blanche case summary (first Act only)",
+     "url": "https://clearinghouse.net/case/48180/"
+    },
+    {
+     "label": "United States v. Nixon",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep418/usrep418683/usrep418683.pdf"
+    },
+    {
+     "label": "Nixon v. Administrator of General Services",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep433/usrep433425/usrep433425.pdf"
+    },
+    {
+     "label": "Department of the Navy v. Egan",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep484/usrep484518/usrep484518.pdf"
+    },
+    {
+     "label": "Raines v. Byrd",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep521/usrep521811/usrep521811.pdf"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1489,10 +1546,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if dated records show Trump's friendship with Jeffrey Epstein ended years before Epstein's conviction of June 30, 2008. False if dated records show the friendship continuing until about the conviction or later. Cannot be determined if the records conflict or do not date the end, or 'long before' could fit more than one of the dates on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Accounts place the break about 2004 (2019 presidential remarks, and two undated phone messages to Epstein that reporting places in November 2004), by about July 2006 (an FBI account of a police chief's recollection that Trump said he had thrown Epstein out of his club), or around October 2007 (a reported Mar-a-Lago registry entry closing Epstein's account, about eight months before June 30, 2008). No record read shows the friendship continuing to the conviction, but none firmly dates its end, \"long before\" fits 2004 far better than October 2007, and a congressman's account of a redacted 2009 email disputes that Epstein was ever asked to leave the club.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, title, SUBSTRING(body_text, GREATEST(POSITION('Epstein' IN body_text) - 300, 1), 1600) AS excerpt FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-201900461','DCPD-201900467','DCPD-202500799','DCPD-202500802','DCPD-202500805','DCPD-202500807','DCPD-202500784','DCPD-202500795') ORDER BY date_issued"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, title, SUBSTRING(body_text, GREATEST(POSITION('Epstein' IN body_text) - 200, 1), 2500) AS excerpt FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-201900483','DCPD-201900548','DCPD-202501124','DCPD-202600076') ORDER BY date_issued"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6088017/epstein-trump-doj-files"
+    },
+    {
+     "label": "PBS/PolitiFact timeline of the falling out",
+     "url": "https://www.pbs.org/newshour/politics/the-facts-and-timeline-of-trump-and-epsteins-falling-out"
+    },
+    {
+     "label": "PolitiFact on the falling out",
+     "url": "https://politifact.com/article/2025/jul/31/what-we-know-about-the-trump-epstein-falling-outow/"
+    },
+    {
+     "label": "Palm Beach Post on the phone messages (Yahoo copy)",
+     "url": "https://www.yahoo.com/news/why-donald-trump-left-phone-134838332.html"
+    },
+    {
+     "label": "CNBC on the Mar-a-Lago ban and registry",
+     "url": "https://www.cnbc.com/2020/08/04/trump-banned-jeffrey-epstein-from-mar-a-lago-for-hitting-on-girl.html"
+    },
+    {
+     "label": "ABC7 on the police chief's FBI interview",
+     "url": "https://abc7.com/post/ex-police-chief-says-trump-told-thank-goodness-youre-stopping-epstein-2000s/18578769/"
+    },
+    {
+     "label": "ABC News/GMA on the 2009 email",
+     "url": "https://www.goodmorningamerica.com/amp/news/story/epstein-files-questions-swirl-redacted-2009-email-subject-130036353"
+    }
+   ],
+   "check_run": "q208/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1553,10 +1651,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the lawsuit provision in the second Epstein transparency bill (H.R. 185) follows the structure or wording of a law Trump signed in 2025 that lets state officials sue federal officials (such as the Laken Riley Act). False if no law signed in 2025 has a comparable provision. Cannot be determined if the texts cannot be compared.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The state lawsuit provision in H.R. 185 repeats distinctive wording of the Laken Riley Act (Pub. L. 119-1, signed 2025-01-29): suit by a State attorney general or other authorized State officer against a federal official on behalf of the State or its residents, expedited docketing \"to the greatest extent practicable,\" and \"financial harm in excess of $100.\" The match is confirmed for that mechanism, not for the whole bill, which also adds suits by victims and Members of Congress and other remedies.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, release_point, source_credit, section_text FROM law.usc_sections WHERE title_number = '8' AND section_number IN ('1225','1226') AND LOWER(section_text) LIKE '%in excess of $100%'"
+    },
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_text, latest_action_date FROM law.bills WHERE congress = 119 AND ((bill_type = 's' AND CAST(bill_number AS VARCHAR) = '5') OR (bill_type = 'hr' AND CAST(bill_number AS VARCHAR) IN ('185','9694')))"
+    },
+    {
+     "label": "H.R. 185 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "Laken Riley Act (S. 5) enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s5enr/html/BILLS-119s5enr.htm"
+    },
+    {
+     "label": "NPR report",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6088017/epstein-trump-doj-files"
+    },
+    {
+     "label": "NewsNation report of Massie's CNN remarks",
+     "url": "https://www.newsnationnow.com/politics/laken-riley-epstein-bill-massie/"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
