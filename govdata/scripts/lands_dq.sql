@@ -1225,6 +1225,95 @@ FROM (SELECT COUNT(*) AS n
       WHERE state = 'Wyoming' AND fiscal_year >= 2020 AND leased_acres > 1000000);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: blm_oil_gas_lease_sales  (BLM Table 15, one row per competitive federal lease sale)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true));
+
+-- T2: FY2018-FY2025 hold 28+28+24+8+5+8+16+20 = 137 sales
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T2_row_count',
+  CASE WHEN n >= 130 THEN 'pass' ELSE 'fail' END,
+  n, 130, 'Expected at least 130 sales across FY2018-FY2025'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true) ORDER BY sale_date DESC LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+-- T5: all_same_value (type is the constant partition column)
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No constant columns' ELSE 'Constant columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT 'fiscal_year' AS column_name, COUNT(DISTINCT fiscal_year) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'state_office', COUNT(DISTINCT state_office) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'total_receipts', COUNT(DISTINCT total_receipts) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'parcels_offered', COUNT(DISTINCT parcels_offered) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'parcels_sold', COUNT(DISTINCT parcels_sold) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+  )
+  WHERE d <= 1
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, state_office or sale_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+      WHERE fiscal_year IS NULL OR state_office IS NULL OR sale_date IS NULL);
+
+-- T7: expected ranges — sold cannot exceed offered, end date not before start, sale date inside its fiscal year
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T7_ranges',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows with sold > offered, negative values, end < start, or sale_date outside the fiscal year'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+      WHERE parcels_sold > parcels_offered OR acres_sold > acres_offered + 1
+         OR total_receipts < 0 OR parcels_offered < 0 OR acres_offered < 0
+         OR sale_end_date < sale_date
+         OR CAST(sale_date AS DATE) < MAKE_DATE(fiscal_year - 1, 10, 1)
+         OR CAST(sale_date AS DATE) > MAKE_DATE(fiscal_year, 9, 30));
+
+-- T8: PK-duplication guard — a repeated (fiscal_year, state_office, sale_date, parcels_offered) is a double load
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T8_pk_duplicates',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate (fiscal_year, state_office, sale_date, parcels_offered, acres_offered) keys'
+FROM (SELECT COUNT(*) AS dups FROM (
+        SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+        GROUP BY fiscal_year, state_office, sale_date, parcels_offered, acres_offered HAVING COUNT(*) > 1));
+
+-- T9: known-value check — BLM reports 203 parcels offered and 153 sold across FY2024's 16 sales
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T9_fy2024_totals',
+  CASE WHEN offered = 203 AND sold = 153 AND sales = 16 THEN 'pass' ELSE 'fail' END,
+  offered, 203, 'FY2024 totals from the BLM workbook footer: 16 sales, 203 parcels offered, 153 sold'
+FROM (SELECT SUM(parcels_offered) AS offered, SUM(parcels_sold) AS sold, COUNT(*) AS sales
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true) WHERE fiscal_year = 2024);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_land_acreage_by_state  (snapshot; CRS R42346, one row per state + DC)
 -- ─────────────────────────────────────────────────────────────
 
