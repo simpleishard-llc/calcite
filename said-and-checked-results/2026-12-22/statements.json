@@ -5457,10 +5457,69 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Treasury or IRS records show more than 70 million Trump Accounts had been set up by Dec. 21, 2026. False if official records show 70 million or fewer. Cannot be determined if no official count apart from the secretary's statement can be found, though Census counts of children under 18 may bound it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No Treasury or IRS record read shows more than 70 million Trump Accounts by Dec. 21; Treasury's Oct. 1 release gives only \"over 60 million\" automatic enrollments, and White House releases said \"nearly 70 million\" on Dec. 1 and \"more than 70 million\" on Dec. 21 without a method. About 73.5 million children under 18 (ACS 2024 5-year, 50 states and DC) means the figure is possible but not established.",
+   "evidence": [
+    {
+     "label": "census.acs_age (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_age-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(under_5_years + age_5_to_17) AS under_18 FROM census.acs_age WHERE geography = 'state' AND \"year\" = 2024 AND state <> '72' GROUP BY \"year\""
+    },
+    {
+     "label": "NPR/AP story",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088651/spacex-shares-children"
+    },
+    {
+     "label": "White House release, Dec. 21",
+     "url": "https://www.whitehouse.gov/releases/2026/12/trump-accounts-top-13-billion-as-president-trump-urges-parents-to-claim-their-childrens-accounts-today/"
+    },
+    {
+     "label": "White House release, Dec. 1",
+     "url": "https://www.whitehouse.gov/releases/2026/12/trump-accounts-top-9-billion-as-millions-of-american-children-gain-a-financial-head-start/"
+    },
+    {
+     "label": "White House release, Oct. 7",
+     "url": "https://www.whitehouse.gov/releases/2026/10/a-financial-stake-in-the-future-for-nearly-70-million-american-children-trump-accounts-made-it-possible/"
+    },
+    {
+     "label": "Treasury release, Oct. 1",
+     "url": "https://home.treasury.gov/news/press-releases/sb0642"
+    },
+    {
+     "label": "Treasury press-release list",
+     "url": "https://home.treasury.gov/news/press-releases"
+    },
+    {
+     "label": "IRS automatic enrollment page",
+     "url": "https://www.irs.gov/newsroom/eligible-children-automatically-enrolled-in-trump-accounts"
+    },
+    {
+     "label": "IRS Trump Accounts page (searched for \"million\", no match)",
+     "url": "https://www.irs.gov/trumpaccounts"
+    },
+    {
+     "label": "trumpaccounts.gov home",
+     "url": "https://trumpaccounts.gov"
+    },
+    {
+     "label": "trumpaccounts.gov SpaceX release, Dec. 21",
+     "url": "https://trumpaccounts.gov/news/trump-accounts-receive-spacex-shares-from-elon-musk/"
+    },
+    {
+     "label": "Federal Register temporary rule (term search: over 60 million created, 73 million children affected)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-09-30/html/2026-20026.htm"
+    },
+    {
+     "label": "Presidential remarks, July 6 (term search)",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202600446/html/DCPD-202600446.htm"
+    },
+    {
+     "label": "Bloomberg Government preview",
+     "url": "https://news.bgov.com/tax-insights-and-commentary/trump-accounts-claimed-by-under-1-of-60-million-auto-enrolled"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
