@@ -418,16 +418,17 @@ dimension_values:
     source: "/ag/fas-commodities.json"
     path: "commodities[*].commodityCode"
 
-  # Census monthly trade data years. Complete calendar years only (dataLag 1); a year is
-  # first fetched from March of the following year, after December's release. The Census
-  # timeseries API starts in 2013.
+  # Census monthly trade data years. The axis reaches the year of the newest published month
+  # (dataMonthLag 2); months Census has not released answer 204 and load as zero rows. The
+  # Census timeseries API starts in 2013.
   ag_trade_year_range: &ag_trade_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2013}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    minYear: 2014
-    dataLag: 1
-    releaseMonth: 3
+    minYear: 2013
+    # Census publishes each month about five weeks after it closes, so the newest published
+    # month is two months back; a whole-year lag would defer the current year.
+    dataMonthLag: 2
     descending: true
 
   # HS chapters holding at least one code the USDA FAS commodity catalog marks
@@ -3448,9 +3449,9 @@ partitionedTables:
       Monthly U.S. agricultural exports by destination country and HS-10 commodity: the
       series behind USDA's "U.S. agricultural exports to <country>" figures (FAS GATS /
       ERS FATUS agricultural total). Value is U.S. DOMESTIC exports (re-exports of foreign
-      goods excluded), FAS value in current U.S. dollars, calendar months, complete years
-      from 2013. Only HS-10 codes that the USDA FAS commodity catalog marks as agricultural
-      products are held, so SUM(value_usd) is an agricultural total; it includes cotton,
+      goods excluded), FAS value in current U.S. dollars, calendar months from 2013
+      through the newest month Census has published. Only HS-10 codes that the USDA FAS
+      commodity catalog marks as agricultural products are held, so SUM(value_usd) is an agricultural total; it includes cotton,
       hides and skins, essential oils, ethanol and distilled spirits and excludes fish,
       forest products and natural rubber. For a country's annual total filter
       geo_level = 'country' and country_name (upper case, e.g. 'THAILAND') and group by
@@ -3606,8 +3607,8 @@ partitionedTables:
     comment: >
       Monthly U.S. agricultural imports by origin country and HS-10 commodity, on the USDA
       agricultural product definition (FAS GATS / ERS FATUS agricultural total). Value is
-      imports for consumption, customs value in current U.S. dollars, calendar months,
-      complete years from 2013. Only HS-10 codes that the USDA FAS commodity catalog marks
+      imports for consumption, customs value in current U.S. dollars, calendar months
+      from 2013 through the newest month Census has published. Only HS-10 codes that the USDA FAS commodity catalog marks
       as agricultural products are held, so SUM(value_usd) is an agricultural total; it
       includes coffee, cocoa, wine and distilled spirits and excludes fish, seafood, forest
       products and natural rubber. For a country's annual total filter geo_level = 'country'
