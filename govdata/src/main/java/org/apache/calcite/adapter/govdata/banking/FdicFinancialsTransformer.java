@@ -43,5 +43,12 @@ public class FdicFinancialsTransformer extends AbstractFdicTransformer {
     putLong(row, "commercial_industrial_loans_thousands", rec, "LNCI");
     putLong(row, "consumer_loans_thousands", rec, "LNCON");
     putLong(row, "agricultural_loans_thousands", rec, "LNAG");
+    putLong(row, "auto_loans_thousands", rec, "LNAUTO");
+    putLong(row, "auto_past_due_30_89_thousands", rec, "P3AUTO");
+    putLong(row, "auto_past_due_90_plus_thousands", rec, "P9AUTO");
+    putLong(row, "auto_nonaccrual_thousands", rec, "NAAUTO");
+    putLong(row, "auto_charge_offs_ytd_thousands", rec, "DRAUTO");
+    putLong(row, "auto_recoveries_ytd_thousands", rec, "CRAUTO");
+    putLong(row, "auto_net_charge_offs_ytd_thousands", rec, "NTAUTO");
   }
 }
