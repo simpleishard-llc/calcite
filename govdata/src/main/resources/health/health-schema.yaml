@@ -11124,8 +11124,10 @@ partitionedTables:
 
   - name: meps_ic_employer_coverage
     timeColumn: survey_year
-    # The HTML state tables are a closed archive (AHRQ's search page says tables are only
-    # available for 1996-2020); later years are PDF-only 3-year averages and are not loaded.
+    # 2008-2020 come from AHRQ's HTML state tables (a closed archive). 2021 onward AHRQ
+    # publishes one Excel workbook per geography (summ_tables/insr/excel/<year>/<State><year>.xlsx,
+    # read by MepsIcStateWorkbookReader); the 3-year-average workbooks are not loaded. The
+    # {year}/{table_id} URL below is only used for the HTML years.
     freshness:
       type: hash
     pattern: "type=meps_ic_employer_coverage/year=*/table_id=*/*.parquet"
@@ -11149,7 +11151,7 @@ partitionedTables:
     comment: >
       Employer-sponsored health insurance in private-sector establishments by firm size and
       state - AHRQ Medical Expenditure Panel Survey Insurance Component (MEPS-IC) state summary
-      tables, survey years 2008-2020. Long format, one row per
+      tables, survey years 2008-2025. Long format, one row per
       survey year, measure, geography (United States or state) and firm-size column.
       **measure** covers: number of establishments, employees and full-time employees; percent
       of establishments that offer insurance and percent of employees in offering
@@ -11160,10 +11162,10 @@ partitionedTables:
       firm_size before aggregating; firm_size mixes six exclusive size bands with two
       overlapping roll-ups (under 50, 50 or more).
 
-      **Coverage**: 2008-2020, all sixteen tables in every year. Not loaded: 1996-2006 (AHRQ's
-      older pages use other layouts; 2007 has no state tables), 2021 onward (AHRQ publishes those
-      only as 3-year-average PDFs), national industry/ownership tables, and the plan-level cost-sharing
-      detail beyond the single-coverage deductible. Estimates are survey-based - use std_error;
+      **Coverage**: 2008-2025, all sixteen tables in every year. Not loaded: 1996-2006 (AHRQ's
+      older pages use other layouts; 2007 has no state tables), the 3-year-average workbooks
+      (2018-2020 through 2023-2025), national industry/ownership tables, and the plan-level
+      cost-sharing detail beyond the single-coverage deductible. Estimates are survey-based - use std_error;
       suppressed cells are NULL and cells AHRQ marks unreliable carry low_reliability.
 
     dimensions:
@@ -11173,7 +11175,9 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2008}"
         minYear: 2008
-        maxYear: 2020
+        # Feed bound: latest survey year AHRQ has published (workbooks probed 2026-12-22);
+        # raise it when AHRQ posts the next vintage.
+        maxYear: 2025
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
       table_id:
         type: list
