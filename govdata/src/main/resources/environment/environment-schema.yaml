@@ -4627,7 +4627,9 @@ partitionedTables:
       Ruedi, Vallecito, Pueblo, Horsetooth and about 75 more. The record starts at each
       station's begin_date (Blue Mesa 1965, Dillon 1963, Lake Granby 1952). Storage is the
       volume in the reservoir that day, not percent of capacity; capacity is not in this
-      table. Values are provisional until reviewed and can be revised. Join
+      table. A few near-empty reservoirs publish small negative values (stage below the gauge
+      datum); they are source values, not errors, and sum to well under 1% of rows. Values are
+      provisional until reviewed and can be revised. Join
       bor_reservoir_stations on station_id for name, county, HUC and coordinates; join
       geo.state_ref on state_abbr. Lake Mead and Lake Powell are in usbr_reservoir_conditions.
 
