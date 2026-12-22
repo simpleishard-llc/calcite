@@ -599,24 +599,6 @@
    "finding": "Section 1(e)(5) of S. 2440 as passed by the Senate reserves to the Secretary of Agriculture a right to retake possession and title if the land is later conveyed to a nonpublic entity or used for purposes other than \"public recreation and fish and wildlife habitat\". The statement omits fish and wildlife habitat as a second permitted use, which does not materially change the triggers, and the right of re-entry is exercisable by the Secretary rather than automatic.",
    "evidence": [
     {
-     "label": "law.bill_text_versions (queried Dec. 22, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_text_versions WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440"
-    },
-    {
-     "label": "law.bills (queried Dec. 22, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440"
-    },
-    {
-     "label": "law.bill_actions (queried Dec. 22, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_actions WHERE congress = 119 AND bill_type = 's' AND bill_number = 2440 ORDER BY action_seq"
-    },
-    {
      "label": "S. 2440 Engrossed in Senate",
      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
     },
@@ -662,10 +644,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the package's text bars sale of the most advanced chips to China, requires location verification and controls remote access, and the evidence shows these stop China from buying, smuggling or remotely using them. False if the text lacks one of the three controls named. Cannot be determined if the provisions exist but whether they will 'make sure' of the outcome is not yet shown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 6088 mandates denial of the top chip tier to China, a diversion-tracking mechanism and licensing of remote access, but lower-tier chips remain licensable, location verification is one optional method, and the tracking and remote-access rules are still to be written. Whether these will stop China from buying, smuggling or remotely using chips is not yet shown.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.effective_on, d.doc_type, d.title, SUBSTRING(t.body_text FROM 1 FOR 3500) AS opening FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON t.document_number = d.document_number WHERE d.\"year\" = 2026 AND d.document_number = '2026-23529'"
+    },
+    {
+     "label": "S. 6088 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "S. 6088 enrolled PDF",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/pdf/BILLS-119s6088enr.pdf"
+    },
+    {
+     "label": "S. 6088 Senate-engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "BIS remote access release",
+     "url": "https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -694,10 +703,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official U.S. findings or records show China seeks advanced AI chips both for civilian uses and for military, cyber or weapons uses. False if the official record shows it seeks them for only one of the two. Cannot be determined if no official source addresses the uses.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Commerce rules state that China seeks advanced computing chips to surpass U.S. military capabilities and list cyber attacks and weapons of mass destruction among the concerns. Official records also show civilian use, through commercial recommender systems run for China-headquartered firms and China's strategy to spread AI across industry.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, SUBSTRING(t.body_text FROM POSITION('military' IN t.body_text) - 600 FOR 1800) AS passage FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON t.document_number = d.document_number WHERE d.\"year\" IN (2022, 2023, 2025, 2026) AND d.document_number IN ('2022-21658', '2023-23055', '2025-00636', '2026-00789') ORDER BY d.publication_date"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.effective_on, d.doc_type, d.title, SUBSTRING(t.body_text FROM 1 FOR 3500) AS opening FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON t.document_number = d.document_number WHERE d.\"year\" = 2026 AND d.document_number = '2026-23529'"
+    },
+    {
+     "label": "BIS rule, Oct. 2023",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2023-10-25/html/2023-23055.htm"
+    },
+    {
+     "label": "BIS rule, Oct. 2022",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2022-10-13/html/2022-21658.htm"
+    },
+    {
+     "label": "AI Diffusion rule, Jan. 2025",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-15/html/2025-00636.htm"
+    },
+    {
+     "label": "BIS remote access rule, Nov. 2026",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-19/html/2026-23529.htm"
+    },
+    {
+     "label": "U.S.-China Commission 2026 report, Chapter 8",
+     "url": "https://www.uscc.gov/sites/default/files/2026-11/Chapter_8--Silicon_to_Sovereignty_Chinas_Bid_to_Control_the_AI_Tech_Stack.pdf"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2139,10 +2185,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a comparison of the package with earlier export control acts of Congress (such as the 1949, 1979 and 2018 acts) shows it is the most comprehensive package. False if an earlier act was broader on every ordinary measure. Cannot be determined if 'comprehensive' can be measured in more than one way and the measures disagree.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 6088 mainly amends the 2018 export control act and concentrates on advanced chips, chipmaking equipment, enforcement and model distillation, while the 1949, 1979 and 2018 acts set general authority over all U.S. exports. By breadth it is narrower than those acts; by detail on advanced chips it goes further, so the answer depends on how \"comprehensive\" is measured.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, status, SUBSTRING(section_text FROM 1 FOR 700) AS opening FROM law.usc_sections WHERE title_number = '50' AND chapter_number = '58' AND section_number IN ('4811','4812','4813','4817','4819','4826','4841','4851') ORDER BY section_number"
+    },
+    {
+     "label": "S. 6088 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "Export Control Act of 1949",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-63/pdf/STATUTE-63-Pg7.pdf"
+    },
+    {
+     "label": "Export Administration Act of 1979",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-93/pdf/STATUTE-93-Pg503.pdf"
+    },
+    {
+     "label": "PBS NewsHour/AP",
+     "url": "https://www.pbs.org/newshour/politics/watch-house-passes-bill-to-limit-ai-chip-exports-in-wake-of-nvidia-hearings-following-the-senate"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
