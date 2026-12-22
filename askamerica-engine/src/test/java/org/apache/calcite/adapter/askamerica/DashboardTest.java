@@ -157,6 +157,31 @@ public class DashboardTest {
         assertTrue(svg.contains("id=\"p2-series-v\""));
     }
 
+    private static String deltaFill(String direction, String tone) {
+        DashboardLayout.Panel p = stat("a", "1");
+        p.deltaDirection = direction;
+        p.deltaTone = tone;
+        String svg = DashboardLayout.compose("t", null, null, Arrays.asList(p), 1, 600, 400)
+            .toSvg();
+        Matcher m = Pattern.compile("class=\"stat-delta\"[^>]* fill=\"(#[0-9a-f]{6})\"")
+            .matcher(svg);
+        assertTrue(m.find(), "the delta should render");
+        return m.group(1);
+    }
+
+    @Test void deltaToneSetsTheColourAndDirectionDoesNot() {
+        assertEquals("#dc2626", deltaFill("up", "bad"));
+        assertEquals("#059669", deltaFill("down", "good"));
+        assertEquals("#059669", deltaFill("up", "good"));
+    }
+
+    @Test void aDeltaWithNoToneIsNeutralWhateverItsDirection() {
+        String muted = "#6b7280";
+        assertEquals(muted, deltaFill("up", null));
+        assertEquals(muted, deltaFill("down", null));
+        assertEquals(muted, deltaFill("up", "neutral"));
+    }
+
     @Test void aStatRowIsShorterThanAChartRow() {
         // Giving every row equal height made three tiles take as much of the board as the
         // chart explaining them, which inverts what the reader should look at first.

@@ -654,6 +654,8 @@ final class MarketLayouts {
             p.put("delta", delta);
         }
         p.put("delta_direction", direction);
+        p.put("delta_tone", "up".equals(direction) ? "good" : "down".equals(direction) ? "bad"
+            : "neutral");
         if (caption != null) {
             p.put("caption", caption);
         }
