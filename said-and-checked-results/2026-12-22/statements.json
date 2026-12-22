@@ -2184,12 +2184,6 @@
      "sql": "SELECT ticker, \"date\", \"close\", cik FROM sec.stock_prices WHERE \"year\" = 2026 AND ticker IN ('SPCX','SPCX.US') AND \"date\" >= '2026-12-01' ORDER BY \"date\""
     },
     {
-     "label": "sec.stock_prices (queried Dec. 22, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/sec/#stock_prices-table",
-     "askamerica": true,
-     "sql": "SELECT ticker, MAX(\"date\") AS last_date FROM sec.stock_prices WHERE \"year\" = 2026 AND ticker = 'SPCX.US' GROUP BY ticker"
-    },
-    {
      "label": "Trump Accounts release, Dec. 21",
      "url": "https://trumpaccounts.gov/news/trump-accounts-receive-spacex-shares-from-elon-musk/"
     },
@@ -2291,10 +2285,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a public admission or official record shows Nvidia CEO Jensen Huang had an extramarital affair with a woman suspected of links to Chinese intelligence. False if an official record rules that out. Cannot be determined if the affair is acknowledged but the suspicion about the woman is not officially confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Jensen Huang acknowledged the affair in a House transcribed interview, and official records show the suspicion: three House chairmen, including Intelligence, wrote to him about her as a \"publicly reported\" Chinese intelligence asset, and Sen. Warner said there are ongoing FBI investigations involving her. Her being a spy is not established (Huang testified he did not believe it, and CBS reported that she had not been charged and that the Attorney General said \"I don't even know that she is a spy\"), and the Banks press release on the December 3 hearing does not mention an affair.",
+   "evidence": [
+    {
+     "label": "House Foreign Affairs and China Committee interview transcript",
+     "url": "https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/12/HFAC-SCC-HUANG-TI-TRANSCRIPT_Redacted.pdf_6029.pdf"
+    },
+    {
+     "label": "House chairmen letter of November 4",
+     "url": "https://foreignaffairs.house.gov/sites/evo-subsites/republicans-foreignaffairs.house.gov/files/evo-media-document/11.4.26nvidialetter.pdf"
+    },
+    {
+     "label": "House chairmen release",
+     "url": "https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-moolenaar-and-crawford-request-jensen-huang-brief-congress-on-link-to-chinese-intelligence-asset"
+    },
+    {
+     "label": "Sen. Warner, Face the Nation transcript",
+     "url": "https://www.cbsnews.com/news/mark-warner-virginia-democrat-face-the-nation-transcript-12-06-2026/"
+    },
+    {
+     "label": "CBS News on the indictment of another person",
+     "url": "https://www.cbsnews.com/news/chinese-executive-indictment-megaspeed-diverting-chips-china/"
+    },
+    {
+     "label": "ABC News hearing account",
+     "url": "https://abcnews.com/Politics/key-takeaways-jensen-huangs-heated-congressional-hearing/story?id=138644278"
+    },
+    {
+     "label": "Banks hearing release",
+     "url": "https://www.banks.senate.gov/news/press-releases/sen-banks-presses-nvidia-ceo-jensen-huang-at-senate-banking-committee-hearing-on-ai-export-controls/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/congress-targets-chinas-ai-ambitions-sweeping-bipartisan-chip-crackdown-headed-trump"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2750,10 +2777,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a comparison with earlier export control acts of Congress shows this package imposes the strongest controls. False if an earlier act was stronger on every ordinary measure. Cannot be determined if 'strongest' can be measured in more than one way and the measures disagree.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On some measures the package goes further than earlier law: it requires license denial for the most powerful chips and raises the maximum civil penalty to the greater of $1.2 million or four times the transaction value, against $300,000 or twice the value under the 2018 Act and $10,000 under the 1979 Act. Earlier acts were broader or tougher elsewhere (the 1949 Act reached \"any articles, materials, or supplies\", the 2018 Act is the general framework that this package amends, the 1979 Act allowed criminal fines of five times export value, and several new provisions expire after five years), so the measures disagree.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('4819','4812','4813') ORDER BY section_number"
+    },
+    {
+     "label": "S. 6088 enrolled text (read in part, plus term searches)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "Export Control Act of 1949 (first page only)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-63/pdf/STATUTE-63-Pg7.pdf"
+    },
+    {
+     "label": "Export Administration Act of 1979 (selected pages and term searches)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-93/pdf/STATUTE-93-Pg503.pdf"
+    },
+    {
+     "label": "NPR story with the Banks quote",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6087207/congress-nvidia-china-export-control-bill"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
