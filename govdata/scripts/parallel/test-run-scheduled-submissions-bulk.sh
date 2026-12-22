@@ -58,10 +58,24 @@ prepare_sec_submissions_bulk "$tmp/w.log" $(( $(date +%s) + 60 )); rc=$?
 [ "$rc" -eq 0 ] && [ "$(cat "$tmp/n")" -eq 1 ] && grep -q "fetched" "$tmp/w.log" \
   && ok "no zip on disk: fetched and logged" || bad "fetch path: rc=$rc"
 
-# 6. daily mode still fetches (conditional GET) and never reuses blindly
-grep -n 'Daily runs fetch submissions live' "$HERE/run-scheduled.sh" >/dev/null \
-  && ! sed -n '/^    else$/,/^    fi$/p' "$HERE/run-scheduled.sh" | grep -q prepare_sec_submissions_bulk \
-  && ok "daily window does not use the reuse path (fetches live per filer)" || bad "daily branch changed"
+# 6. daily: a fresh zip is reused with no fetch; a stale zip is refreshed, and kept when the refresh fails
+eval "$(sed -n '/^prepare_sec_submissions_bulk_daily() {/,/^}/p' "$HERE/run-scheduled.sh")"
+SUBMISSIONS_DAILY_MAX_AGE_MIN=720
+echo 0 > "$tmp/succeed_after"; rm -f "$tmp/n"; : > "$tmp/bulk/submissions.zip"; unset SEC_BULK_SUBMISSIONS_ZIP; : > "$tmp/w.log"
+prepare_sec_submissions_bulk_daily "$tmp/w.log"
+[ "$SEC_BULK_SUBMISSIONS_ZIP" = "$tmp/bulk/submissions.zip" ] && [ ! -e "$tmp/n" ] \
+  && ok "daily: fresh zip reused, no fetch" || bad "daily fresh: zip=${SEC_BULK_SUBMISSIONS_ZIP:-} fetches=$(cat "$tmp/n" 2>/dev/null)"
+touch -d '2 days ago' "$tmp/bulk/submissions.zip"; rm -f "$tmp/n"; echo 1000 > "$tmp/succeed_after"; : > "$tmp/w.log"; : > "$tmp/errors"
+unset SEC_BULK_SUBMISSIONS_ZIP
+prepare_sec_submissions_bulk_daily "$tmp/w.log"
+[ "$(cat "$tmp/n")" -eq 1 ] && [ "$SEC_BULK_SUBMISSIONS_ZIP" = "$tmp/bulk/submissions.zip" ] && grep -q "refresh rc=1" "$tmp/w.log" \
+  && ok "daily: stale zip refreshed once; refresh failure keeps the old zip and is logged" || bad "daily stale: n=$(cat "$tmp/n")"
+rm -f "$tmp/n" "$tmp/bulk/submissions.zip"; unset SEC_BULK_SUBMISSIONS_ZIP; : > "$tmp/w.log"
+prepare_sec_submissions_bulk_daily "$tmp/w.log"
+[ -z "${SEC_BULK_SUBMISSIONS_ZIP:-}" ] && grep -q "WARNING" "$tmp/errors" \
+  && ok "daily: no zip and failed fetch exports nothing and reports it" || bad "daily none"
+sed -n '/^    else$/,/^    fi$/p' "$HERE/run-scheduled.sh" | grep -q prepare_sec_submissions_bulk_daily \
+  && ok "daily branch calls the daily preparation" || bad "daily branch does not call it"
 
 # 3. the run_window call site must stop (not launch the pool) when preparation fails
 grep -q 'prepare_sec_submissions_bulk "\$window_log" "\$window_end" || break' "$HERE/run-scheduled.sh" \
