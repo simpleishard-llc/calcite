@@ -7958,9 +7958,9 @@ public class McpServer {
                     + "needs either a warehouse figure (warehouse_value and the sql that produced "
                     + "it) or an independent figure (independent_value plus at least one entry in "
                     + "sources). If neither exists, the verdict is 'unsupported' when the "
-                    + "piece asserts it as fact and no evidence was found, or 'not checkable "
-                    + "here' when the measure exists but no table carries it, with a reason "
-                    + "naming what was searched.");
+                    + "piece asserts it as fact and no evidence was found, with a reason "
+                    + "naming what was searched. 'Not checkable here' is " + ClaimScoring.NOT_CHECKABLE_MEANING
+                    + ".");
             }
             if (gradedTrueButUnconfirmed(c)) {
                 problems.add("the assertion \"" + assertion
@@ -10941,7 +10941,8 @@ public class McpServer {
         {ClaimScoring.VERDICT_UNSUPPORTED,
             "Stated as fact; no evidence offered and none found"},
         {ClaimScoring.VERDICT_NOT_CHECKABLE,
-            "An opinion or personal attack no evidence can test"},
+            Character.toUpperCase(ClaimScoring.NOT_CHECKABLE_MEANING.charAt(0))
+                + ClaimScoring.NOT_CHECKABLE_MEANING.substring(1)},
         {"stale vintage",
             "Cites a release this corpus has not loaded; a freshness gap, not a falsehood"},
     };
