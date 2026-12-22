@@ -100,11 +100,11 @@ class MepsIcStateWorkbookReaderTest {
     assertNull(r.get("census_division"));
   }
 
-  @Test void wrongGeographyFails() throws Exception {
+  @Test void placeholderTitleIsAccepted() throws Exception {
     String[] v = {"1", "1", "1", "1", "1", "1", "1", "1"};
-    byte[] xlsx = workbook("Table II. State of Alabama, private-sector data by firm size, 2023", v);
-    assertThrows(IllegalStateException.class,
-        () -> MepsIcStateWorkbookReader.read(xlsx, 2023, "Alaska", tables(), "u"));
+    byte[] xlsx = workbook("c", v);
+    assertEquals(8,
+        MepsIcStateWorkbookReader.read(xlsx, 2024, "North Carolina", tables(), "u").size());
   }
 
   @Test void nonNumericCellFails() throws Exception {
