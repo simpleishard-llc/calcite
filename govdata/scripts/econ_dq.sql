@@ -5010,3 +5010,17 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_pat
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
 HAVING COUNT(*) > 0;
+
+-- regional_employment ratio measures: both new LAUS measures present for all 51 jurisdictions, percents in 0-100
+INSERT INTO dq_results
+SELECT 'econ', 'regional_employment', 'measure_coverage', 'fail', 'employment_population_ratio/labor_force_participation_rate', '51 states each', m || ': ' || n || ' states'
+FROM (SELECT m, COUNT(DISTINCT s) AS n FROM (VALUES ('employment_population_ratio'), ('labor_force_participation_rate')) v(m)
+      LEFT JOIN (SELECT measure, state_fips AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment', allow_moved_paths := true) WHERE value IS NOT NULL) r ON r.measure = v.m
+      GROUP BY m)
+WHERE n <> 51;
+
+INSERT INTO dq_results
+SELECT 'econ', 'regional_employment', 'value_range', 'fail', 'value (ratio measures)', '0 < value <= 100', COUNT(*) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment', allow_moved_paths := true)
+WHERE measure IN ('employment_population_ratio', 'labor_force_participation_rate') AND value IS NOT NULL AND (value <= 0 OR value > 100)
+HAVING COUNT(*) > 0;

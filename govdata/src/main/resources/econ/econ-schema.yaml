@@ -8158,10 +8158,11 @@ partitionedTables:
         - name: state_fips
           type: VARCHAR
     comment: >
-      Monthly state-level unemployment rate, unemployment level, employment level, and civilian
-      labor force level (persons) for all 51 U.S. jurisdictions, from BLS Local Area Unemployment
-      Statistics (LAUS). This is labor force size, not the labor force participation rate (see
-      employment_statistics for the national participation rate).
+      Monthly seasonally adjusted state-level unemployment rate, unemployment level, employment
+      level, civilian labor force level (persons), employment-population ratio (percent) and
+      labor force participation rate (percent) for all 51 U.S. jurisdictions, from BLS Local Area
+      Unemployment Statistics (LAUS). Filter on measure: the table mixes percents and person
+      counts. See employment_statistics for the national participation rate.
 
     # Dimension definitions for iteration
     dimensions:
@@ -8190,10 +8191,11 @@ partitionedTables:
           LASST{state FIPS(2)}{area(10)}{measure(2)} — e.g. LASST010000000000003 is the Alabama
           statewide unemployment rate. The trailing measure code selects the statistic:
           03 unemployment rate (percent), 04 unemployment level, 05 employment level,
-          06 civilian labor force level (levels in persons). 204 series are loaded =
-          51 jurisdictions x those 4 measures; the full list is in
+          06 civilian labor force level (levels in persons), 07 employment-population ratio
+          (percent), 08 labor force participation rate (percent). 306 series are loaded =
+          51 jurisdictions x those 6 measures, all seasonally adjusted (LASST); the full list is in
           /bls/regional-employment-series.json. This table is long-format: one row per
-          (series, period) and it mixes a percent with three person counts, so ALWAYS filter
+          (series, period) and it mixes three percents with three person counts, so ALWAYS filter
           on series or the derived measure column before aggregating.
       - name: year
         type: integer
@@ -8215,11 +8217,11 @@ partitionedTables:
       - name: measure
         type: string
         nullable: true
-        expression: "CASE SUBSTRING(series, LENGTH(series), 1) WHEN '3' THEN 'unemployment_rate' WHEN '4' THEN 'unemployment' WHEN '5' THEN 'employment' WHEN '6' THEN 'labor_force' ELSE 'unknown' END"
+        expression: "CASE SUBSTRING(series, LENGTH(series), 1) WHEN '3' THEN 'unemployment_rate' WHEN '4' THEN 'unemployment' WHEN '5' THEN 'employment' WHEN '6' THEN 'labor_force' WHEN '7' THEN 'employment_population_ratio' WHEN '8' THEN 'labor_force_participation_rate' ELSE 'unknown' END"
         comment: Employment measure type derived from series ID
 
     # API Configuration
-    # Full series list (204 total: 51 states x 4 measures) available in /bls/regional-employment-series.json
+    # Full series list (306 total: 51 states x 6 measures) available in /bls/regional-employment-series.json
     download:
       enabled: true
       method: POST
@@ -8230,7 +8232,7 @@ partitionedTables:
         envVar: BLS_API_KEY  # Set API key in environment
 
     # HTTP Source configuration for EtlPipeline
-    # Uses batching to split 204 series into requests of 50 (BLS API limit)
+    # Uses batching to split 306 series into requests of 50 (BLS API limit)
     source:
       type: http
       enabled: true
