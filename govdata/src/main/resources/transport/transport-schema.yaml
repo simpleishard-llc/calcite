@@ -4639,6 +4639,92 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # PORT CONTAINER DWELL — San Pedro Bay (LA + Long Beach) monthly truck and rail dwell, PMSA
+  # ---------------------------------------------------------------------------
+  - name: port_container_dwell
+    timeColumn: report_date  # observation time; this table has no column named 'year'
+    freshness:
+      type: etag   # page 1 of the feed carries a Squarespace ETag that changes when a post is added
+    pattern: "type=port_container_dwell/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Monthly average container dwell time, in days, at the San Pedro Bay port complex (Ports of
+      Los Angeles and Long Beach combined), one row per (month, mode) with mode 'truck' (cargo
+      destined for local delivery by truck) or 'rail' (rail-destined cargo). Source: the Pacific
+      Merchant Shipping Association's monthly "San Pedro Bay Ports Container Dwell Times" press
+      posts (pmsaship.com maritime-insights-blog, Dwell Times category, Squarespace JSON feed),
+      published about the 15th-20th of the following month, so the newest month is current to
+      within weeks. Series starts Aug 2023. This is the only free container dwell series found; it
+      covers the San Pedro Bay complex only, not other U.S. ports, and it is a combined figure for
+      the two ports. The figures exist only in the posts' prose, so PmsaDwellTimesTransformer
+      reads the first "N.NN days" after a truck cue and after a rail cue, and fails the load when a
+      post inside the series window yields neither, or when a title month disagrees with the
+      publish date. May 2025 has a rail row but no truck row: that post gives truck dwell only as
+      "just under 3 days". Earlier posts (before Aug 2023) are not read because their wording does
+      not state comparable per-mode averages. Complements transport.bts_port_teu, which ends Oct
+      2022 and carries volume, not dwell; there is no current port-level TEU series in this table.
+
+    dimensions:
+      type:
+        - port_container_dwell
+
+    columns:
+      - name: report_date
+        type: date
+        nullable: false
+        comment: First of the reported month
+      - name: port_group
+        type: string
+        nullable: false
+        comment: Port complex the average covers; always the combined San Pedro Bay complex
+      - name: mode
+        type: string
+        nullable: false
+        comment: "truck (local-delivery cargo) or rail (rail-destined cargo)"
+      - name: dwell_days
+        type: double
+        nullable: false
+        comment: Average days a container sat at the marine terminal before leaving by that mode
+      - name: source_url
+        type: string
+        nullable: true
+        comment: PMSA post the figure was read from
+
+    source:
+      type: http
+      url: "https://www.pmsaship.com/maritime-insights-blog?category=Dwell%20Times&format=json"
+      method: GET
+      response:
+        format: json   # PmsaDwellTimesTransformer turns each page's posts into rows
+      pagination:
+        type: CURSOR
+        cursorParam: offset
+        cursorPath: pagination.nextPageOffset
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      # Paginated source: the single-response cache would keep only page 1.
+      rawCache:
+        enabled: false
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.transport.PmsaDwellTimesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=port_container_dwell/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/transport"
+        tableName: port_container_dwell
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
   - name: bts_tsi_monthly
     timeColumn: obs_date  # observation time; this table has no column named 'year'
     freshness:
@@ -8094,6 +8180,9 @@ constraints:
 
   bts_port_teu:
     primaryKey: [type, port_code, report_date]
+
+  port_container_dwell:
+    primaryKey: [type, report_date, mode]
 
   faa_opsnet_airport_operations:
     primaryKey: [operation_date, facility_id]
