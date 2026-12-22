@@ -345,10 +345,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record (House debate of Dec. 21, 2026, or the bill's history) shows the bill was first made known to Rep. Thompson after 10 p.m. on Sunday, Dec. 20, and no regional official or developer had contacted him. False if a record shows he was told of, or was contacted about, the bill earlier. Cannot be determined if no public record shows when he learned of it or who contacted him.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No record I read shows when Rep. Thompson first learned of S. 2440 or whether a regional official or developer contacted him. The bill was public from July 2025 and reached the House on Dec. 17, 2026, which does not show that he was told of it; Franklin County is in his district.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (LOWER(title) LIKE '%homochitto%' OR LOWER(title) LIKE '%scenic rivers development%' OR (LOWER(title) LIKE '%convey%' AND LOWER(title) LIKE '%mississippi%')) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "law.lobbying_activity_bills (queried Dec. 22, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_activity_bills-table",
+     "askamerica": true,
+     "sql": "SELECT l.\"year\", l.\"quarter\", f.registrant_name, f.client_name, a.description FROM law.lobbying_activity_bills l JOIN law.lobbying_activities a ON a.filing_uuid = l.filing_uuid AND a.activity_seq = l.activity_seq JOIN law.lobbying_filings f ON f.filing_uuid = l.filing_uuid WHERE l.congress = 119 AND l.bill_type = 's' AND l.bill_number = 2440"
+    },
+    {
+     "label": "Roll Call, Dec. 21, 2026",
+     "url": "https://rollcall.com/2026/12/21/mississippi-lands-bill-rejected-amid-united-democratic-opposition"
+    },
+    {
+     "label": "GovInfo bill status S. 2440",
+     "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s2440.xml"
+    },
+    {
+     "label": "S. 2440 engrossed in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "House bills for week of Dec. 21",
+     "url": "https://docs.house.gov/billsthisweek/20261221/20261221.xml"
+    },
+    {
+     "label": "Census 119th district-county file",
+     "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_county20_natl.txt"
+    },
+    {
+     "label": "Hyde-Smith 2021 release",
+     "url": "https://www.hydesmith.senate.gov/land-acquired-lodge-and-conference-center-lake-okhissa"
+    },
+    {
+     "label": "ByteWire (repeats Roll Call)",
+     "url": "https://bytewire.news/house-fails-pass-hyatt-resort-land-conveyance-bill-159-173/"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-22",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
