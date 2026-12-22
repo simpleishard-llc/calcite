@@ -2163,7 +2163,7 @@ partitionedTables:
       statements; rank a month across years with RANK() OVER (PARTITION BY area_code, element,
       month ORDER BY value DESC). Months not yet published are absent. Recent values are
       revised monthly. Station-level data lives in ghcnd_daily and cdo_monthly_summaries.
-      Source: ncei.noaa.gov/pub/data/cirs/climdiv (statewide files), keyless, public domain.
+      Source: ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current (statewide files), keyless, public domain.
 
     dimensions:
       type:
@@ -2207,7 +2207,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/{release_file}"
+      url: "https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/{release_file}"
       method: GET
       headers:
         User-Agent: "calcite-govdata"
