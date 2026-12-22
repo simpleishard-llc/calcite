@@ -51,6 +51,7 @@ INSERT INTO dq_existence_counts SELECT 'state_industry',       (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'state_wages',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',          allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_wages',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_industry_employment',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment',       allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'national_industry_earnings',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_industry',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_wages',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',          allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'county_qcew',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',          allow_moved_paths := true) LIMIT 1) t);
@@ -129,6 +130,7 @@ INSERT INTO dq_row_count_counts SELECT 'state_industry',        (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'state_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',           allow_moved_paths := true)), 200;
 INSERT INTO dq_row_count_counts SELECT 'national_wages',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',        allow_moved_paths := true)), 2000;  -- ~4531 agglvl/industry/own rows per year confirmed live 2026-09-13 against the real 2023 file; 2000 gives headroom under the DQ sample window
 INSERT INTO dq_row_count_counts SELECT 'national_industry_employment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment', allow_moved_paths := true)), 5000;  -- one year of CES: ~400 industries x 12 months x S/U; 5000 is well under the sample window
+INSERT INTO dq_row_count_counts SELECT 'national_industry_earnings', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true)), 1000;  -- one year of CES hours/earnings series x 12 months
 INSERT INTO dq_row_count_counts SELECT 'metro_industry',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',        allow_moved_paths := true)), 200000;  -- all metros and divisions, all industry detail: ~5.7M rows over full history; floor stays loose for short DQ windows
 INSERT INTO dq_row_count_counts SELECT 'metro_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',           allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'county_qcew',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',           allow_moved_paths := true)), 10000;
@@ -217,6 +219,7 @@ SELECT 'state_industry'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'state_wages'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',            allow_moved_paths := true) LIMIT 1;
 SELECT 'national_wages'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',         allow_moved_paths := true) LIMIT 1;
 SELECT 'national_industry_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment', allow_moved_paths := true) LIMIT 1;
+SELECT 'national_industry_earnings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_industry'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',         allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_wages'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',            allow_moved_paths := true) LIMIT 1;
 SELECT 'county_qcew'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',            allow_moved_paths := true) LIMIT 1;
@@ -370,6 +373,12 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/natio
 WHERE null_percentage = 100.0;
 
 -- metro_industry
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
@@ -1034,6 +1043,14 @@ WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
                           'industry_classification', 'src_line_nbr', 'unit_mult');
 
 -- metro_industry
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  -- footnotes is NULL except the single code 'P' on the latest months: an expected near-constant.
+  AND column_name NOT IN ('footnotes', 'type', 'frequency', 'year', 'latest', 'table_name');
+
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'all_same_value', 'warn',
   column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
@@ -1794,6 +1811,11 @@ INSERT INTO dq_results
 SELECT 'econ', 'state_industry', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
   CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
 FROM (SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_industry', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
 HAVING COUNT(*) > 0;
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
