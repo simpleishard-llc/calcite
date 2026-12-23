@@ -14083,10 +14083,35 @@
    "kind": "factual",
    "test": "True if National Park Service records show Katahdin Woods and Waters National Monument is in Rep. Jared Golden's district and covers about 88,000 acres. False if it lies outside his district or covers a materially different acreage. Cannot be determined if records give differing acreage figures with no basis for deciding between them.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Proclamation 9476 gives approximately 87,500 acres, and the NPS Foundation Document gives 87,563 acres. Both round to about 88,000. The warehouse's geometry intersection puts the monument's boundary inside Maine's 2nd district (cd_fips 2302), and officials.members lists Jared F. Golden as Maine district 2 in the 119th Congress. The district result rests on district boundaries vintage 2024; the Congressional Record text was not used to establish it.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, name_last_first, state_name, district, party_name, current_member FROM officials.members WHERE name_last_first LIKE 'Golden,%' AND state_name='Maine'"
+    },
+    {
+     "label": "geo.congressional_districts (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#congressional_districts-table",
+     "askamerica": true,
+     "sql": "SELECT c.cd_fips, c.cd_name, ST_Intersects(ST_GeomFromText(c.geometry), ST_GeomFromText(n.geometry_wkt)) AS hit FROM geo.congressional_districts c, lands.nps_units n WHERE n.unit_code='KAWW' AND c.cd_fips LIKE '23%' AND c.\"year\"=2024"
+    },
+    {
+     "label": "Proclamation 9476 (Federal Register, 2016-08-29)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2016-08-29/html/2016-20786.htm"
+    },
+    {
+     "label": "NPS Katahdin Woods and Waters Foundation Document",
+     "url": "https://www.nps.gov/kaww/getinvolved/upload/KAWW_FD_508_2023-0224.pdf"
+    },
+    {
+     "label": "Congressional Record H8138",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14117,10 +14142,19 @@
    "kind": "factual",
    "test": "True if the text of S. 282 does not require the federal government to buy any land. False if the text mandates a federal purchase. Cannot be determined if the text is open to more than one reading on whether acquisition is required.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the House-amended S. 282 text (Record H8138-39), Sec. 3(b)(1) says the Secretary \"may acquire\" interests in land \"by purchase from a willing seller, donation, or exchange\", and Sec. 5(a) likewise says \"may acquire\". Nothing in either section requires a purchase, and Sec. 3(b)(2) bars eminent domain. The engrossed Senate text also says \"may acquire\". This is the permissive reading of \"may\", and no provision mandates acquisition.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8138-H8139, S. 282 as amended",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    },
+    {
+     "label": "S. 282 engrossed in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s282es/html/BILLS-119s282es.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14151,10 +14185,23 @@
    "kind": "factual",
    "test": "True if records show the land near the Katahdin monument is currently for sale and that the Penobscot Nation, a federally recognized Tribe, is expected to purchase it. False if the land is not for sale or the Penobscot Nation is not a federally recognized Tribe. Cannot be determined if the expected purchase is not documented, since it is a stated expectation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Federal Register notice of January 30, 2026 (Indian Entities Recognized by and Eligible To Receive Services From the BIA) lists \"Penobscot Nation\", so tribal status is confirmed. Maine Public/NHPR (2026-09-17) says the land \"came up for sale more than three years ago\" and that the Trust for Public Land bought it from timber harvesters. About 11,000 of roughly 30,000 acres have been returned to the Penobscot Nation, with the rest to follow after a further $12 million is raised. So the land was for sale earlier and is now owned by the Trust for Public Land, which is working to transfer it to the Penobscot Nation, rather than currently listed for sale; the NHPR article does not say the land is currently on the market. The Penobscot Nation's expected purchase is documented as a project in progress, and the Congressional Record also says the Nation is expected to receive the land (Hoyle: the Trust \"requested the smaller amount in this bill so that the remaining acreage can be transferred to the Penobscot Nation\"). The speaker's \"already for sale\" wording does not match the Trust-owned status reported in September 2026, and I found no record of what the land's current sale status is.",
+   "evidence": [
+    {
+     "label": "BIA list of recognized tribes, Federal Register 2026-01-30",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-01-30/html/2026-01899.htm"
+    },
+    {
+     "label": "Maine Public via NHPR, land return to Penobscot Nation",
+     "url": "https://www.nhpr.org/new-england-news/2026-09-17/11-000-acres-of-ancestral-homeland-returned-to-the-penobscot-nation"
+    },
+    {
+     "label": "Congressional Record H8138-H8140",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    }
+   ],
+   "check_run": "q287/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
