@@ -2717,10 +2717,23 @@
    },
    "kind": "factual",
    "test": "True if the cost of Trump's stay at Trump National Doral during the G20 was small (peanuts a day) and the cost to the government is published; False if government records show daily costs of a significant amount. Cannot be determined if payment records for the stay are not published, or peanuts is a judgment with no measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is accurately reported by AP/PBS. No published payment record shows what the government or delegations paid Doral, and CREW's FOIA suit says the State Department and Secret Service have released no documents. \"Peanuts\" has no stated measure, so the evidence neither confirms nor rules it out.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "CREW lawsuit page",
+     "url": "https://www.citizensforethics.org/legal-action/lawsuits/crew-sues-state-department-and-secret-service-for-records-on-g20-summit-at-trump-doral/"
+    },
+    {
+     "label": "USAspending recipient autocomplete (zero results for \"Trump National Doral\")",
+     "url": "https://api.usaspending.gov/api/v2/autocomplete/recipient/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2788,10 +2801,19 @@
    },
    "kind": "factual",
    "test": "True if a court has held, or settled precedent establishes, that holding the G20 summit at Trump National Doral violates the Constitution's emoluments clauses. False if a court has held that it does not. Cannot be determined if no court has ruled and the question is a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The PBS/AP story confirms Raskin's letter and his \"clear and blatant violation\" wording. No court ruling on the Doral G20 and the emoluments clauses turned up in a web search. The earlier Trump emoluments suits were dismissed on standing or mootness, not on the merits. The remaining question is a contested legal reading with no holding, so neither the true branch nor the false branch applies. I read no court docket directly, only search-result summaries.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour/AP, Trump says Doral charged 'peanuts' for G20 summit",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "WLRN/AP, Trump mixes his properties with the presidency for the G20",
+     "url": "https://www.wlrn.org/light/government-politics/2026-12-11/trump-mixes-his-properties-with-the-presidency-for-the-g20-and-some-decry-bad-optics"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2856,10 +2878,31 @@
    },
    "kind": "factual",
    "test": "True if federal law (the tax credit scholarship provisions in the 2025 reconciliation act) requires each governor to decide whether to opt in before the end of 2026. False if the law sets a later deadline or no deadline. Cannot be determined if the statute or IRS guidance on the deadline is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The statute (26 U.S.C. 25F(g), as enacted in H.R. 1 section 70411) makes opting in voluntary and sets the state list due \"not later than January 1\" of the credit year, or \"as early as practicable\" for the first year. The Treasury temporary regulations (1.25F-5T) require an advance election on Form 15714 on or before Jan. 1, 2027, with the scholarship-group list due Feb. 15, 2027. So there is a deadline at the turn of the year, but it is Jan. 1, 2027 rather than \"before the end of the year,\" it is set by temporary regulation rather than the statute, and Rev. Proc. 2026-6 had left the date to future guidance.",
+   "evidence": [
+    {
+     "label": "H.R. 1 enrolled, sec. 70411 / new 25F",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "IRS Rev. Proc. 2026-6",
+     "url": "https://www.stayexempt.irs.gov/pub/irs-drop/rp-26-06.pdf"
+    },
+    {
+     "label": "Treasury temporary regulations (Federal Register public inspection 2026-20264)",
+     "url": "https://public-inspection.federalregister.gov/2026-20264.pdf"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    },
+    {
+     "label": "Pennsylvania governor press release",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/shapiro-admin--announces-pa-participation-in-fed--scholarship-ta"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2890,10 +2933,23 @@
    },
    "kind": "factual",
    "test": "True if, under the federal program, taxpayers in a state whose governor has not opted in cannot claim the credit for donations to scholarship groups in their own state but may donate to organizations serving students in opted-in states. False if the statute or IRS rules bar such donations or allow in-state donations without opt-in. Cannot be determined if IRS rules are not final.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Under section 25F, a credit applies only to contributions to scholarship groups on a participating state's list, and those groups fund scholarships \"solely within the State\" where they are listed. The credit goes to any U.S. citizen or resident, and I found no donor-residency limit in the enrolled text. So a Pennsylvania donor gets no credit for in-state giving if Pennsylvania has no list, but can give to groups in opted-in states. This rests on the statute's wording, which I read, and on the absence of a residency rule in the statute and temporary regulations, which I searched. The regulations are temporary and proposed, so details could change, but the statute itself decides this point.",
+   "evidence": [
+    {
+     "label": "H.R. 1 enrolled, new 25F(a), (c)(1), (c)(3), (g)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "Treasury temporary regulations",
+     "url": "https://public-inspection.federalregister.gov/2026-20264.pdf"
+    },
+    {
+     "label": "Education Week",
+     "url": "https://www.edweek.org/policy-politics/federal-school-choice-is-almost-here-how-its-shaping-up-so-far/2026/12"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2924,10 +2980,27 @@
    },
    "kind": "factual",
    "test": "True if Pennsylvania public-school funding rose about 35% during Shapiro's first term (2023-2026) by an official budget measure. False if state budget records show a rise clearly below or above 35%. Cannot be determined if the measure and base year are not given and different readings give different figures.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Pennsylvania's own releases put the increase at \"$3 billion... nearly 35 percent,\" for a total of about $11.85B in 2026-27 (the press release) or $12B (the Dec. 15 release); the 2026-27 enacted budget spreadsheet I read gives Basic Education Funding of $8.32B (+$58M). I could not read a primary 2022-23 baseline, so the 35% is not independently verified. Search snippets I did not open put 2022-23 Basic Education Funding at about $7.3B, which would make that line about 14% higher. Because the measure and base year are not given, different readings give different figures.",
+   "evidence": [
+    {
+     "label": "Pennsylvania governor press release, Dec. 2026",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/shapiro-admin--announces-pa-participation-in-fed--scholarship-ta"
+    },
+    {
+     "label": "Pennsylvania governor 2026-27 budget release",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-celebrates-historic-investments-in-education-in"
+    },
+    {
+     "label": "Pennsylvania Department of Education budget page",
+     "url": "https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/education-budget"
+    },
+    {
+     "label": "Department of Education 2026-27 enacted appropriations spreadsheet",
+     "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/education/documents/schools/grants-and-funding/school-finances/education-budget/2026-27%20pde%20enacted%20budget%20final.xlsx"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -4562,10 +4635,23 @@
    "kind": "factual",
    "test": "True if Trump received gifts, payments or benefits from foreign governments connected to the G20 meeting that count as emoluments. False if records show none were received. Cannot be determined because whether any benefit is an emolument is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The NPR transcript has Raskin saying Trump \"described his recent collection of foreign government emoluments down at the G20 meeting\". It records no such description by Trump. The AP/PBS and WLRN stories report Trump saying the stay cost \"peanuts a day\" and the White House saying Doral charged \"at cost\" with no profit. No record of foreign-government payments, gifts or benefits was found. Whether such payments would be emoluments is a contested legal reading.",
+   "evidence": [
+    {
+     "label": "NPR, Rep. Jamie Raskin talks about Democrats' plan to stop Red Cross headquarters sale",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088834/rep-jamie-raskin-talks-about-democrats-plan-to-stop-red-cross-headquarters-sale"
+    },
+    {
+     "label": "PBS NewsHour/AP",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "WLRN/AP",
+     "url": "https://www.wlrn.org/light/government-politics/2026-12-11/trump-mixes-his-properties-with-the-presidency-for-the-g20-and-some-decry-bad-optics"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
