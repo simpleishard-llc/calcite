@@ -315,7 +315,7 @@ if [ -n "$ONLY_FORMS" ]; then
   _known_forms=$(printf '%s\n' "${FORM_TABLES[@]}" | cut -d: -f1)
   IFS=',' read -ra _req_forms <<< "$ONLY_FORMS"
   for _f in "${_req_forms[@]}"; do
-    printf '%s\n' "$_known_forms" | grep -qxF -- "$_f" \
+    grep -qxF -- "$_f" <<< "$_known_forms" \
       || { echo "fix-sec: --form '$_f' is not a form in FORM_TABLES" >&2; exit 2; }
   done
 fi
@@ -671,7 +671,10 @@ for ys in $YEARS; do
     # enumerated the accessions and then skipped every one of them, which is what a
     # disagreement between the two "already done?" gates looks like from outside — and it
     # is indistinguishable from a batch that legitimately had no work. Read the counts.
-    _wlog=$(ls -t "$SCRIPT_DIR/runs/worker-sec-reprocess"/etl_*.log 2>/dev/null | head -1)
+    # No `| head -1`: under pipefail (common.sh sets -e too) head exiting first SIGPIPEs ls and the
+    # driver dies with rc 141 mid-year (#2373). Take the whole listing, keep its first line.
+    _wlog=$(ls -t "$SCRIPT_DIR/runs/worker-sec-reprocess"/etl_*.log 2>/dev/null || true)
+    _wlog=${_wlog%%$'\n'*}
     _done_line=$(grep -h "Document ETL completed" "$_wlog" 2>/dev/null | tail -1)
     _processed=$(printf '%s' "$_done_line" | sed -nE 's/.*completed: ([0-9]+) processed.*/\1/p')
     _skipped=$(printf '%s' "$_done_line" | sed -nE 's/.*, ([0-9]+) skipped.*/\1/p')
