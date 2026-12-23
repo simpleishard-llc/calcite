@@ -1684,6 +1684,19 @@ final class QuestionDiagnostics {
         return false;
     }
 
+    /**
+     * True when {@code token} is a whole underscore-delimited word of the name: "market_share"
+     * is a proportion, "shares_transacted" is a count of securities.
+     */
+    private static boolean hasToken(String lowerName, String token) {
+        for (String part : lowerName.split("[^a-z0-9]+")) {
+            if (part.equals(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void brokenFields(ArrayNode rows, List<String> columns, ArrayNode warnings) {
         if (rows == null || rows.size() == 0) {
             return;
@@ -1695,7 +1708,7 @@ final class QuestionDiagnostics {
             int outOfDomain = 0;
             Double example = null;
             boolean proportion = (lower.contains("pct") || lower.contains("percent")
-                || lower.contains("share")) && !isSignedChange(lower);
+                || hasToken(lower, "share")) && !isSignedChange(lower);
             boolean count = lower.equals("population") || lower.endsWith("_count")
                 || lower.startsWith("count_") || lower.endsWith("_total")
                 || lower.startsWith("total_");

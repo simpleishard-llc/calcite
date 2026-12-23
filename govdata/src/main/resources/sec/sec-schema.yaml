@@ -1326,10 +1326,9 @@ partitionedTables:
       reporting_person_name as text finds the wrong entities.
 
       COVERAGE: populated by the sec_secondary worker slot (which also covers
-      beneficial_ownership and earnings_transcripts). That slot is not part of the scheduled daily/historical
-      rotation (see the note in govdata/scripts/parallel/run-pool.sh); it is queued
-      explicitly per year (`run-pool.sh sec_secondary:<year>`). Production holds 2024-2026 only; earlier years have not been ingested, so an empty
-      result for a pre-2024 period means "not yet ingested," not "no insider activity."
+      beneficial_ownership and earnings_transcripts). The years held are those in
+      observedCoverage above (2010 through the current year); a period outside that range
+      means "not ingested," not "no insider activity."
 
     columns:
       - *cik_column
