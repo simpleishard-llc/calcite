@@ -892,10 +892,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Trump administration appointed DOJ and federal judicial nominees who lacked the qualifications ordinarily required, such as ABA ratings of not qualified, and chose them for loyalty. False if the ABA ratings and records show nominees were rated qualified at rates similar to prior administrations. Cannot be determined because the terms unqualified and loyalist are judgments with no official measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Across district and appeals judges, one query shows 11 of 280 ABA-rated Trump appointees (3.9%) were Not Qualified, against 4 of 308 for G.W. Bush (1.3%) and 0 for Obama (303) and Biden (219); Trump also has 13 judges with no ABA rating. \"Loyalists\" and DOJ appointees are not measurable in the warehouse, so the data neither confirms nor rules out the statement.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "SELECT appointing_president_1 AS pres, aba_rating_1 AS rating, COUNT(*) AS n FROM officials.federal_judges WHERE (appointing_president_1 ILIKE '%Trump%' OR appointing_president_1 ILIKE '%Biden%' OR appointing_president_1 ILIKE '%Obama%' OR appointing_president_1 ILIKE '%Bush%') AND court_type_1 IN ('U.S. District Court','U.S. Court of Appeals') GROUP BY appointing_president_1, aba_rating_1 ORDER BY 1,3 DESC"
+    },
+    {
+     "label": "Roll Call, End of an era for Trump judicial confirmations",
+     "url": "https://rollcall.com/2026/12/22/end-era-trump-judicial-confirmations"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
