@@ -2420,10 +2420,23 @@
    "kind": "premised_prediction",
    "test": "Test the premise only. True if Commerce, BIS, court filings or credible export-control records show entities in China obtained a large number of Nvidia advanced chips covered by U.S. export controls. False if records show no such controlled chips reached China. Cannot be determined if the quantity is not documented. Do not assess the rhetorical question about enforcement.",
    "premise": "Entities in China obtained a large number of Nvidia advanced chips covered by U.S. export controls.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DOJ's November 20, 2025 indictment release says 400 Nvidia A100 GPUs were exported to the PRC between October 2024 and January 2025 without licenses. The December 2025 DOJ release says Hsu and others exported and attempted to export at least $160 million of export-controlled Nvidia H100 and H200 GPUs between October 2024 and May 2025. That release says Hsu and Hao Global LLC pleaded guilty, and the U.S. seized over $50 million in Nvidia technologies and cash. \"A large number\" is a loose quantifier, but hundreds of A100s plus $160 million of H100/H200s fit it on an ordinary reading. I did not confirm the H100/H200 destination: the \"China-linked\" title is from search results, and I read the release only through keyword matches. The indictment's other exports (ten H100 supercomputers, 50 H200s) were disrupted, so they are not counted. Counts are from DOJ's own releases; the Florida defendants are charged, not convicted. The warehouse has no table on chip diversion. It holds only the Commerce Control List (econ.commerce_control_list) and the restricted-parties list (econ.export_control_restricted_parties), neither of which records shipments. The PBS story fetched fine and states the quote, and says China \"evaded existing export controls to access\" Nvidia chips.",
+   "evidence": [
+    {
+     "label": "DOJ OPA, US Authorities Shut Down Major China-Linked AI Tech Smuggling Network",
+     "url": "https://www.justice.gov/opa/pr/us-authorities-shut-down-major-china-linked-ai-tech-smuggling-network"
+    },
+    {
+     "label": "DOJ OPA, U.S. Citizens and Chinese Nationals Arrested for Exporting AI Technology to China (Nov 20, 2025)",
+     "url": "https://www.justice.gov/opa/pr/us-citizens-and-chinese-nationals-arrested-exporting-artificial-intelligence-technology"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/facing-ai-fears-trump-task-force-says-in-new-memo-it-will-enforce-laws-to-protect-americans"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
