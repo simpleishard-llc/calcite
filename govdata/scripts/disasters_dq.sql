@@ -1492,3 +1492,69 @@ INSERT INTO dq_results
 SELECT 'disasters', 'usda_disaster_designations', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (designation_number, county_fips, crop_year)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) GROUP BY designation_number, county_fips, crop_year HAVING COUNT(*) > 1));
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: nid_dams (static snapshot, new 23 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T2_row_count',
+  CASE WHEN n >= 90000 THEN 'pass' ELSE 'fail' END, n, 90000, 'NID national export held 92,675 rows on 2026-12-17'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+-- The source leaves dam_name blank on ~4,300 records and nid_id blank on 3, and other_structure_id is
+-- legitimately null for main dams, so only the hazard class (always populated) is a not-null key here.
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL hazard_potential_classification rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true)
+      WHERE hazard_potential_classification IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T7_hazard_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose hazard class is not High/Significant/Low/Undetermined'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true)
+      WHERE hazard_potential_classification NOT IN ('High', 'Significant', 'Low', 'Undetermined'));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T7_coordinate_range',
+  CASE WHEN n < 100 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with coordinates outside lat -15..72 / lon -180..180 (territories and Alaska included)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true)
+      WHERE latitude IS NOT NULL AND (latitude NOT BETWEEN -15 AND 72 OR longitude NOT BETWEEN -180 AND 180));
+
+-- worked example: Oroville Dam, CA00035, High hazard, 770 ft (NID file dated 2026-12-17)
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T7_known_value',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'warn' END, n, 1, 'Oroville Dam CA00035 High hazard, 770 ft (NID may revise the record)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true)
+      WHERE nid_id = 'CA00035' AND hazard_potential_classification = 'High' AND nid_height_ft = 770);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'nid_dams', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (nid_id, other_structure_id, dam_name)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/nid_dams', allow_moved_paths := true) GROUP BY nid_id, other_structure_id, dam_name HAVING COUNT(*) > 1));
