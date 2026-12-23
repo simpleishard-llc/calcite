@@ -3823,10 +3823,25 @@
    },
    "kind": "factual",
    "test": "True if the House-passed Stop Insider Trading Act covers only purchases of stock and not holding or sales. False if the text covers holding or selling. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The engrossed House text of H.R. 7008 bars purchases of covered investments (Sec. 13152(a)). It also regulates sales: Sec. 13152(b) requires public notice 7 to 14 days before a sale, and Sec. 13153 enforces it with fees. Holdings are not restricted, so \"only affected buying\" holds only if \"affected\" means \"prohibited outright\".",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, version_type, url FROM law.bill_text_versions WHERE congress = 119 AND bill_type = 'hr' AND bill_number = 7008"
+    },
+    {
+     "label": "H.R. 7008 Engrossed in House (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7008eh/html/BILLS-119hr7008eh.htm"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/senators-odds-congressional-stock-trading-ban-fight-spills-new-congress-totally-corrupt"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
