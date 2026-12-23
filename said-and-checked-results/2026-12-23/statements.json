@@ -9110,10 +9110,23 @@
    "kind": "factual",
    "test": "True if records show President Truman signed the Luce-Celler Act on July 2, 1946, and that it allowed Indian immigrants to become naturalized U.S. citizens for the first time. False if the Act was signed on another date or did not first open naturalization to Indian immigrants. Cannot be determined if records are ambiguous on whether it was the first such opening.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Statutes at Large page shows Public Law 79-483 (H.R. 3517) approved July 2, 1946. It amends Nationality Act section 303 to add \"persons of races indigenous to India\" to those eligible for naturalization. H. Res. 1641's recital also says Truman signed it on that date.",
+   "evidence": [
+    {
+     "label": "60 Stat. 416 (PL 79-483)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-60/pdf/STATUTE-60-Pg416.pdf"
+    },
+    {
+     "label": "H. Res. 1641 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres1641ih/html/BILLS-119hres1641ih.htm"
+    },
+    {
+     "label": "Congressional Record H8118",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8118.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9142,10 +9155,27 @@
    "kind": "factual",
    "test": "True if Census Bureau estimates show the Indian American population is just under 6 million. False if the estimates show it is well below 5 million or above 6 million. Cannot be determined if the figure depends on the survey and definition used (alone or in combination with another race) so that 'almost 6 million' fits one and not another.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "ACS 1-year B02018 (Asian Indian alone or in any combination) is 5,828,538 for 2024 and 5,457,033 for 2023, so \"almost 6 million\" fits the 2024 any-combination figure. The alone-only count B02015 is 4,503,523 for 2024, which does not fit; the result depends on the definition.",
+   "evidence": [
+    {
+     "label": "ACS 2024 1-year B02018",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSDT1Y2024.B02018"
+    },
+    {
+     "label": "ACS 2024 1-year B02015",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSDT1Y2024.B02015"
+    },
+    {
+     "label": "ACS 2023 1-year B02018",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSDT1Y2023.B02018"
+    },
+    {
+     "label": "Congressional Record H8118",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8118.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9174,10 +9204,31 @@
    "kind": "factual",
    "test": "True if congressional records show the Indian American Heritage Month resolution has 274 cosponsors from both parties. False if the cosponsor count is not 274 or the cosponsors come from only one party. Cannot be determined if the cosponsor list changes by the date examined and the count on December 21, 2026 cannot be established.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "AskAmerica's cosponsor records for H. Res. 1641, the Indian American Heritage Month resolution, show 273 active cosponsors (215 Democrats, 58 Republicans), so the support is bipartisan. Counting the sponsor, that makes 274 members, so the figure may include him. The official cosponsor list could not be read directly to confirm the count on Dec. 21.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, cosponsor_count, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%Indian American Heritage%' OR title ILIKE '%Indian-American Heritage%' OR (bill_type='hres' AND bill_number=1705))"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT party, active, COUNT(*) AS n FROM (SELECT SUBSTRING(c.full_name FROM INSTR(c.full_name,'[')+1 FOR 1) AS party, (c.withdrawn_date IS NULL) AS active FROM law.bill_cosponsors c WHERE c.congress=119 AND c.bill_type='hres' AND c.bill_number=1641) t GROUP BY party, active"
+    },
+    {
+     "label": "Congressional Record H8118",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8118.htm"
+    },
+    {
+     "label": "H. Res. 1641 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres1641ih/html/BILLS-119hres1641ih.htm"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
