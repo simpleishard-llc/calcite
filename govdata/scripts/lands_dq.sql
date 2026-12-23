@@ -1461,8 +1461,8 @@ FROM (SELECT SUM(replacement_value_usd) AS total FROM iceberg_scan('s3://${GOVDA
 INSERT INTO dq_results
 SELECT 'lands', 'frpp_real_property', 'T8_condition_index_range',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'condition_index outside 0-100'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE condition_index < 0 OR condition_index > 100);
+  n, 0, 'condition_index above 100 (the source also publishes 2,307 negative values where repair needs exceed replacement value; those are kept as received)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE condition_index > 100);
 
 INSERT INTO dq_results
 SELECT 'lands', 'frpp_real_property', 'T8_withheld_rows',
