@@ -12621,10 +12621,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the House calendar and records show more than 20 percent of the scheduled workdays in that Congress were canceled. False if the share canceled was 20 percent or less under any ordinary way of counting scheduled days. Cannot be determined if the schedule as originally published or the period covered cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Congressional Record page confirms the quote. I could not establish the originally scheduled workdays or the days actually canceled. The Majority Leader's calendar PDFs either exceeded the fetch size limit or came back as bare date text with no session or district-work marking. The warehouse has no House calendar table. Its only floor-activity proxy, `law.bill_recorded_votes`, shows 104 distinct House voting dates in 2025 and 88 in 2026 for the 119th Congress. That counts only votes tied to bills, and \"that Congress\" could mean the 119th (2025-26) or the 2026 session.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT SUBSTR(vote_date,1,4) y, COUNT(DISTINCT SUBSTR(vote_date,1,10)) days FROM law.bill_recorded_votes WHERE vote_chamber='House' AND vote_congress=119 GROUP BY SUBSTR(vote_date,1,4)"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    },
+    {
+     "label": "Scalise 2026 House calendar release",
+     "url": "https://scalise.house.gov/press-releases/Scalise-Releases-2026-House-Calendar"
+    },
+    {
+     "label": "One-page 2026 House calendar (dates only, no session markings)",
+     "url": "https://www.majorityleader.gov/UploadedFiles/119_legislative_schedule_2026_houseofrepresentatives.pdf"
+    },
+    {
+     "label": "Roll Call on the 2026 calendar",
+     "url": "https://rollcall.com/2025/11/18/house-2026-calendar-midterm-elections/"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12653,10 +12676,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Forest Service employment records show the agency lost almost one-third of its staff through the Department of Government Efficiency (DOGE) cuts. False if the records show a materially smaller reduction or one not attributable to DOGE actions. Cannot be determined if the records do not separate DOGE-related departures from other departures.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "OPM workforce data in the warehouse (Forest Service, sub-element AG11) show net headcount down about 16% year over year: 31,665 in December 2024 and 26,596 in December 2025. That is a net change, not a count of departures, and the data do not separate DOGE-related departures from other separations, so neither the one-third share nor the attribution can be settled from them.",
+   "evidence": [
+    {
+     "label": "officials.federal_workforce_by_agency (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT snapshot_month, SUM(headcount) hc FROM officials.federal_workforce_by_agency WHERE agency_subelement_code='AG11' AND year IN (2024,2025,2026) GROUP BY snapshot_month ORDER BY snapshot_month"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12687,10 +12721,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Oregon wildfire acreage records for the previous year show more than 2 million acres burned in Oregon. False if the recorded total was 2 million acres or less. Cannot be determined if the year referred to is unclear or final totals are not yet published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Oregon wildfire acreage differs sharply by year. In December 2026, \"last year\" most naturally means 2025, which does not exceed 2 million acres. 2024 is just under 2 million, and 2026 (the year of the statement, still year to date) is above it. On the perimeters table: 2024 about 1.93M acres, 2025 about 0.36M, 2026 about 2.43M. The incident table gives about 1.97M for 2024, 0.34M for 2025 and 2.49M for 2026. The statement is true only if \"last year\" means the 2026 season, and no year before 2026 exceeds 2 million. The 2026 total is year to date and may not be final.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_occurrence_by_state_year (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_occurrence_by_state_year-table",
+     "askamerica": true,
+     "sql": "SELECT year, incident_type_category, SUM(incident_acres) ia, SUM(final_acres) fa, SUM(fire_count) n FROM disasters.wildfire_occurrence_by_state_year WHERE state_abbr='OR' AND year IN (2023,2024,2025,2026) GROUP BY year, incident_type_category ORDER BY year, incident_type_category"
+    },
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT fire_year, SUM(COALESCE(gis_acres, incident_size_acres)) acres, COUNT(*) n FROM disasters.wildfire_perimeters WHERE (poo_state IN ('OR','US-OR') OR state_fips='41') AND incident_type_category='WF' AND fire_year IN (2024,2025,2026) GROUP BY fire_year ORDER BY fire_year"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q275/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
