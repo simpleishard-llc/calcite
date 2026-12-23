@@ -3510,10 +3510,37 @@
    },
    "kind": "factual",
    "test": "True if the text of the Reform the Court Act introduced by Sen. Slotkin sets 18-year terms and an age limit of 75 for Supreme Court justices. False if the bill text sets other terms or limits. Cannot be determined if the bill text is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows S. 6070, sponsored by Slotkin and introduced 2026-12-18, \"to limit terms of justices of the Supreme Court\", but no bill text is loaded and govinfo's introduced-version pages returned not found. The 18-year and age-75 terms appear only in Slotkin's own press release and in news reports that repeat her office's description, so the bill text is unavailable and the test's \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=6070"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/dem-senator-unveils-supreme-court-overhaul-could-force-3-conservative-justices-off-bench"
+    },
+    {
+     "label": "Slotkin press release (speaker's own)",
+     "url": "https://www.slotkin.senate.gov/2026/12/21/slotkin-introduces-legislation-to-reform-supreme-court-adding-term-limits-and-age-limits/"
+    },
+    {
+     "label": "CBS Detroit",
+     "url": "https://www.cbsnews.com/detroit/news/slotkin-introduces-legislation-add-term-age-limits-supreme-court-justices/"
+    },
+    {
+     "label": "govinfo BILLS-119s6070is html (Page Not Found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6070is/html/BILLS-119s6070is.htm"
+    },
+    {
+     "label": "govinfo BILLS-119s6070is xhtml (Page Not Found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6070is/xhtml/BILLS-119s6070is.html"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
