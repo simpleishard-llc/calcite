@@ -15155,10 +15155,37 @@
    "kind": "factual",
    "test": "True if congressional records show H.R. 9856, the Prediction Markets Are Gambling Act, was introduced by Rep. Horsford and Rep. Amodei. False if the bill number, title or sponsors differ. Cannot be determined if the bill record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The introduced text of H.R. 9856 (119th Congress, July 22, 2026) reads \"Mr. Horsford (for himself and Mr. Amodei of Nevada) introduced the following bill\", and its short title is the \"Prediction Markets Are Gambling Act\". The warehouse lists Horsford as sponsor and Amodei as an original cosponsor (sponsorship date 2026-07-22, is_original_cosponsor true). The Congressional Record page for 2026-12-21 carries the quoted sentence.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, sponsor_full_name, cosponsor_count, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=9856"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=9856"
+    },
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title FROM law.bill_titles WHERE title ILIKE '%Prediction Markets Are Gambling%'"
+    },
+    {
+     "label": "H.R. 9856 introduced text (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9856ih/html/BILLS-119hr9856ih.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-21 pp. H8142-H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q294/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
