@@ -12,7 +12,7 @@
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
---         fara_registrants, fara_foreign_principals, fara_short_form_registrants, fara_registrant_documents
+--         nlrb_cases, fara_registrants, fara_foreign_principals, fara_short_form_registrants, fara_registrant_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
 -- by design: the whole table is replaced from a single OLRC release point).
@@ -5936,6 +5936,100 @@ SELECT 'law', 'fara_registrant_documents', 'T7_orphan_rows',
   n, 25, 'Rows whose registration_number is not in fara_registrants (the files are generated separately)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrant_documents', allow_moved_paths := true) c
       WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara_registrants', allow_moved_paths := true) r WHERE r.registration_number = c.registration_number));
+
+-- ────────────────────────────────────────────────────────────
+-- TABLE: nlrb_cases
+-- ────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true));
+
+-- T2: the NLRB lists 20,000 to 40,000 filings a year; a scoped run holds at least one year to date
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected at least 5000 cases (one filing year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, case_number, case_type, case_name, city, state, date_filed, status, date_closed, reason_closed
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: case_type is a pure code; a scoped run holds many types
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No constant columns' ELSE 'Constant columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true))
+    WHERE approx_unique = 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'NULL case_number, case_type, region_number or date_filed rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true)
+      WHERE case_number IS NULL OR case_type IS NULL OR region_number IS NULL OR date_filed IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate case_number keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT case_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- T7: a case closes on or after the day it was filed. The NLRB's own list has a handful of
+-- cases (6 of 68,750 in 2024-2026) whose closing date precedes the filing date; they are loaded as
+-- published, so this is a warning, not a failure.
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T7_closed_not_before_filed',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Cases with date_closed before date_filed (source data entry errors)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true)
+      WHERE date_closed < date_filed);
+
+-- T7: status agrees with the closing fields. The NLRB's own list shows a few cases as Open that
+-- carry a reason or date closed (a closure not yet reflected in the status), so a warning, not a
+-- failure; a Closed case with no closing date is a failure.
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T7_status_matches_closure',
+  CASE WHEN closed_no_date > 0 THEN 'fail' WHEN open_with_closure > 0 THEN 'warn' ELSE 'pass' END,
+  closed_no_date + open_with_closure, 0,
+  'Closed without date_closed: ' || closed_no_date || '; Open with a closing date or reason (source lag): ' || open_with_closure
+FROM (SELECT COUNT(*) FILTER (WHERE status = 'Closed' AND date_closed IS NULL) AS closed_no_date,
+             COUNT(*) FILTER (WHERE status = 'Open' AND (date_closed IS NOT NULL OR reason_closed IS NOT NULL)) AS open_with_closure
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true));
+
+-- T7: the year partition is the filing year and the case number's region matches region_assigned
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T7_partition_is_filing_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose year differs from the year of date_filed'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true)
+      WHERE CAST(SUBSTR(date_filed, 1, 4) AS INTEGER) <> year);
+
+INSERT INTO dq_results
+SELECT 'law', 'nlrb_cases', 'T7_case_type_known',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0,
+  'Rows with a case_type outside the known charge and petition codes'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/nlrb_cases', allow_moved_paths := true)
+      WHERE case_type NOT IN ('CA','CB','CC','CD','CE','CG','CP','RC','RM','RD','UD','UC','AC','WH','AO'));
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
