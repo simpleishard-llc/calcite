@@ -17761,7 +17761,7 @@
    "premise": null,
    "test": "True if records show S. 277 is supported by the public and the congressional delegation for the area. False if a member of that delegation or a public body is on record opposing it. Cannot be determined if support cannot be documented.",
    "result": "unsettled",
-   "finding": "Both Tennessee senators are on the bill: Sen. Blackburn sponsored it and Sen. Hagerty is an original cosponsor. The Senate passed it by unanimous consent, and the House passed it under suspension with a two-thirds vote. I found no opposition from any member of the delegation or public body. I also found no record documenting public support, and I did not identify or check the Representative for the district.",
+   "finding": "Both Tennessee Senators are on the bill: Sen. Blackburn sponsored it and Sen. Hagerty is an original cosponsor, and the Senate passed it by unanimous consent. No member of the delegation or public body was found on record opposing it, but no record documenting public support was found and the district's Representative was not checked.",
    "evidence": [
     {
      "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
@@ -17809,10 +17809,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Smokehouse Creek fire began in February 2024 in the Texas Panhandle and is the largest wildfire in Texas history by acres burned. False if a larger Texas wildfire is on record or the fire began in another month. Cannot be determined if Texas wildfire acreage records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows Smokehouse Creek discovered 2024-02-26 in Hutchinson County (FIPS 48233, Texas Panhandle) at 1,054,153 GIS acres. That is the largest Texas fire in the table, and the next largest is Windy Deuce at 143,302 acres. Fox Weather (which reports the fire at about 1.058 million acres) calls it the largest in Texas history and gives the East Amarillo Complex (907,245 acres, 2006) as second. The warehouse table only runs from 2016 and is complete from 2020, so the pre-2016 comparison rests on the Fox Weather page.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT incident_name, fire_year, discovery_date, poo_state, county_fips, gis_acres, incident_size_acres, incident_type_category FROM disasters.wildfire_perimeters WHERE (poo_state='TX' OR state_fips='48') AND fire_year IN (2024) ORDER BY COALESCE(gis_acres, incident_size_acres) DESC NULLS LAST FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Fox Weather on Smokehouse Creek containment",
+     "url": "https://www.foxweather.com/extreme-weather/smokehouse-creek-fire-texas-fully-contained"
+    },
+    {
+     "label": "Congressional Record H.R. 6504 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17843,10 +17858,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official acreage figures show the Smokehouse Creek and Windy Deuce fires together burned more than 1.2 million acres. False if the combined official figure is 1.2 million acres or less. Cannot be determined if the official figures cannot be read or differ by source in a way that straddles 1.2 million.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse NIFC perimeter acres are 1,054,153 for Smokehouse Creek and 143,302 for Windy Deuce, together 1,197,455, just under 1.2 million. Fox Weather reports Smokehouse Creek at about 1.058 million acres, which with the same Windy Deuce figure would be just over 1.2 million, so the available figures straddle the threshold. Another member in the same debate said the fires burned over 1.1 million acres.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT incident_name, fire_year, discovery_date, poo_state, county_fips, gis_acres, incident_size_acres, incident_type_category FROM disasters.wildfire_perimeters WHERE (poo_state='TX' OR state_fips='48') AND fire_year IN (2024) ORDER BY COALESCE(gis_acres, incident_size_acres) DESC NULLS LAST FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H.R. 6504 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Fox Weather on Smokehouse Creek containment",
+     "url": "https://www.foxweather.com/extreme-weather/smokehouse-creek-fire-texas-fully-contained"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17881,10 +17911,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal law in question excludes qualified wildfire relief payments from federal income tax for victims of federally declared wildfire disasters. False if the statute has no such exclusion or a different eligibility basis. Cannot be determined if the statute's text cannot be read or its reading is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The law is the Federal Disaster Tax Relief Act of 2023, Public Law 118-148, which added 26 U.S.C. 139M. It excludes \"qualified wildfire relief payments\" from gross income. These are payments for losses from a \"qualified wildfire disaster\", defined as a federally declared disaster (as in 165(i)(5)(A)) declared after 2014 as a result of a forest or range fire; the Code text in the warehouse also ends this at 1/1/2027. The definition says \"federally declared disaster\", not \"major disaster declaration\". Section 165(i)(5)(A) defines that as a disaster the President determines warrants Stafford Act assistance, so whether a fire management assistance declaration counts is not settled by the text I read. The statement as made matches the statute.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text FROM law.usc_sections WHERE title_number='26' AND section_number IN ('139M','165') FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Public Law 118-148",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
+    },
+    {
+     "label": "Congressional Record H.R. 6504 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17915,10 +17960,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA and presidential disaster declaration records show no major disaster declaration was issued for the Smokehouse Creek and Windy Deuce fires. False if a major disaster declaration was issued for either fire. Cannot be determined if the declaration records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The FEMA table shows only two Texas declarations for Feb-Apr 2024 tied to these fires, and both are fire management assistance declarations (type FM): FM-5488-TX (Smokehouse Creek) and FM-5487-TX (Windy Deuce), both dated 2024-02-27. There is no DR (major disaster) record for either fire. The Senate amendment in the Record text says each fire had \"a Fire Management Assistance Declaration\" and deems them qualified wildfire disasters for section 139M. The \"needed to qualify\" part is a legal reading that the Record text is consistent with. I did not read the statute or any other source on whether a fire management assistance declaration alone would already qualify.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT fema_declaration_string, declaration_type, declaration_title, incident_type, declaration_date, incident_begin_date, designated_area FROM disasters.disaster_declarations WHERE state_fips='48' AND declaration_date BETWEEN DATE '2024-02-01' AND DATE '2024-04-30' ORDER BY declaration_date FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H.R. 6504 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Public Law 118-148",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
+    }
+   ],
+   "check_run": "q308/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17949,10 +18009,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 6504 gives victims of both fires the same tax relief as other wildfire victims, covering payments received in 2024 and 2025. False if the text excludes either fire or either year. Cannot be determined if the bill text cannot be read or its coverage is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate amendment to H.R. 6504 names both the Texas Smokehouse Creek Fire and the Texas Windy Deuce Fire as qualified wildfire disasters for section 139M. It also treats amounts received in taxable years beginning after 12/31/2023 and before 1/1/2026 (2024 and 2025) as received after 2025, solely for section 3(c) of the LaMalfa Act, whose effective date is payments received in years beginning after 12/31/2025. Both fires and both years are included, so the test's True branch applies, though 2024 and 2025 payments get relief through a deemed-receipt rule rather than directly.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record H8150-H8152, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "H.R. 6504 Engrossed Amendment Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
+    },
+    {
+     "label": "H.R. 5366 Enrolled (Doug LaMalfa Act, new section 139M)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5366enr/html/BILLS-119hr5366enr.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17983,10 +18062,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional bill records as of December 21, 2026 show no bill filed in Congress to extend this tax relief to California wildfire victims lacking a disaster declaration. False if any such bill had been introduced by that date. Cannot be determined if bill records cannot be searched.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On the Record page, \"this\" means tax relief for California fire survivors whose fires lacked a federal declaration, such as the Kincade fire. A title search of 119th Congress bills introduced through 12/21/2026 found none extending section 139M to state-declared or undeclared fires. The related bills H.R. 5225, H.R. 7825 and S. 3372 (extension of the section 139M exclusion) use \"federally declared disaster\" definitions, and H.R. 6645 is about earned income and child tax credits. The search covered titles, not full bill text, so it cannot prove that no such bill exists, and the test needs records to show none was filed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title FROM law.bills WHERE congress=119 AND introduced_date <= '2026-12-21' AND (title ILIKE '%wildfire%' OR title ILIKE '%fire%') AND (title ILIKE '%tax%' OR title ILIKE '%gross income%' OR title ILIKE '%Internal Revenue%' OR title ILIKE '%settlement%' OR title ILIKE '%relief payment%') ORDER BY introduced_date"
+    },
+    {
+     "label": "Congressional Record H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "H.R. 7825 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7825ih/html/BILLS-119hr7825ih.htm"
+    },
+    {
+     "label": "H.R. 5225 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5225ih/html/BILLS-119hr5225ih.htm"
+    },
+    {
+     "label": "H.R. 6645 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6645ih/html/BILLS-119hr6645ih.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18017,10 +18119,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Senate had adjourned and that amending H.R. 6504 would have meant Texas received no relief this session. False if the Senate was still in session or amendments were procedurally possible without that effect. Cannot be determined if the procedural consequence is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate floor record for Dec 21 2026 shows it adjourned at 10:01 a.m. until 7 a.m. Dec 24, before the House debate (around 1:40 p.m.), so the adjournment is confirmed. It was an adjournment to a set date, not sine die. The Senate had passed the amendment on Dec 11 by unanimous consent. Whether any House change would have left Texas with nothing this session is a procedural prediction that no record read here settles. The Senate was due back Dec 24.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
+    },
+    {
+     "label": "Senate Floor Activity Dec 21 2026",
+     "url": "https://www.senate.gov/legislative/LIS/floor_activity/12_21_2026_Senate_Floor.htm"
+    },
+    {
+     "label": "Congressional Record H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "H.R. 6504 Engrossed Amendment Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18052,10 +18173,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Texas Panhandle fires lacked a federal disaster declaration because of cattle outnumbering people and lower home values than in California. False if the denial record cites a different basis. Cannot be determined if no record states the reason for the lack of a declaration.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record read states why the Texas Panhandle fires lacked a major disaster declaration. The warehouse shows only the two Fire Management Assistance declarations (FM-5487-TX and FM-5488-TX, 2024-02-27), and no denial record turned up in the warehouse or in two web searches. The cattle-versus-people and home-value reasons appear only in Smith's own remarks (and Smith's own earlier remark in the Record refers to damage not adding up on paper). I did not test the cattle and home-value comparison against census or USDA data.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT fema_declaration_string, declaration_type, declaration_title, declaration_date, incident_begin_date FROM disasters.disaster_declarations WHERE state_fips='48' AND incident_type ILIKE '%fire%' AND declaration_date >= '2024-01-01' AND declaration_date < '2025-01-01'"
+    },
+    {
+     "label": "Congressional Record H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q309/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18086,10 +18218,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal wildfire tax relief law covers the Los Angeles fires that destroyed numerous homes because they received a federal disaster declaration. False if those fires lacked a declaration or are outside the law's coverage. Cannot be determined if the law's coverage of those fires is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows DR-4856-CA, \"Wildfires and Straight-Line Winds\", incident type Fire, declared 2025-01-08 for Los Angeles County. 26 U.S.C. 139M, as in the H.R. 5366 enrolled text and the warehouse code, defines a qualified wildfire disaster as a federally declared disaster declared after Dec 31, 2014 and before Jan 1, 2027 as a result of any forest or range fire. A January 2025 declaration falls inside that window. The Congressional Record text carries the quoted sentence. Public Law 118-148 has the same definition with no end date.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT fema_declaration_string, declaration_type, declaration_title, declaration_date, incident_type, incident_begin_date, designated_area, ih_program_declared FROM disasters.disaster_declarations WHERE state_fips = '06' AND declaration_date >= DATE '2025-01-01' AND declaration_date < DATE '2025-02-01' AND designated_area ILIKE '%Los Angeles%'"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number = 26 AND section_number = '139M' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8150, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "H.R. 5366 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5366enr/html/BILLS-119hr5366enr.htm"
+    },
+    {
+     "label": "Public Law 118-148",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
+    }
+   ],
+   "check_run": "q310/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
