@@ -18552,10 +18552,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the stated protocol of the current House majority requires the author of a bill considered under suspension of the rules to be present and participate in the debate. False if no such protocol exists. Cannot be determined if the protocol is unwritten and not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Majority Leader's 119th Congress Floor Protocols page has a \"Member Presence During Consideration of Sponsored Measures\" protocol. It says \"In order for legislation to be considered on the House floor, the original sponsor of the specific bill or resolution must be present during – and participate in – debate on the measure.\" The protocol is written for all floor legislation, not only suspension bills, and the page says suspension resolutions are the most common case. It excludes privileged Rules Committee measures and bills introduced by committee chairmen within their committee's jurisdiction. The Record page quotes Thompson saying the majority reiterated the rule \"strictly enforced\" on Friday. I did not find a source for that Friday statement, so I did not check it. The House Republican Conference suspension guidelines on the same page contain no sponsor-presence requirement.",
+   "evidence": [
+    {
+     "label": "119th Congress Floor Protocols, Majority Leader",
+     "url": "https://www.majorityleader.gov/schedule/floor-protocols.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q316/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18584,10 +18593,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record for the December 21, 2026 debate on H.R. 6504 shows its author neither present in the chamber nor taking part. False if the record shows the author present or speaking. Cannot be determined if the record does not show attendance.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "law.bills lists the sponsor of H.R. 6504 (119th Congress) as Rep. Gregory F. Murphy (R-NC-3). The Record page for the debate (H8150-H8152) has no match for \"Murphy\" anywhere. The speakers are Smith of Missouri, Thompson, Van Duyne and Jackson of Texas, so the sponsor did not participate in this debate. The Record records speakers, not attendance, so it does not show whether Murphy was physically in the chamber. The \"not participating\" part is confirmed and the \"not present\" part is not documented. I read only this one Record page (all three H8150-H8152 pages in a single document). I did not read any other Record pages for the H.R. 6504 debate, so a Murphy statement printed elsewhere in the Record is not ruled out. The Record text I read was truncated near the end of the page. A search of the whole document for \"Murphy\" still returned nothing.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE bill_type='hr' AND congress=119 AND bill_number='6504' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q316/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19185,10 +19205,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the McKinney fire burned in Siskiyou County, within the district of a Republican House member named Gallagher. False if the fire was elsewhere or outside that member's district. Cannot be determined if records cannot confirm the location or the district.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The McKinney fire (2022) is listed by CAL FIRE as burning in one county, Siskiyou, and the warehouse perimeter intersects only California's 2024-vintage CD-01, with a share of 1.0 of the perimeter area. CD-01's current member in the 119th Congress is James Gallagher, a Republican. The fire predates the current district lines, so this reflects today's district only, not the 2022 representation.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT incident_name, fire_year, state_fips, county_fips, gis_acres, centroid_lat, centroid_lon, length(geometry_wkt) AS len FROM disasters.wildfire_perimeters WHERE incident_name ILIKE 'MCKINNEY' AND fire_year=2022"
+    },
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, name_last_first, party_name, district, current_member FROM officials.members WHERE congress=119 AND state_name='California' AND (district=1 OR name_last_first ILIKE 'Gallagher%')"
+    },
+    {
+     "label": "CAL FIRE McKinney Fire incident page",
+     "url": "https://www.fire.ca.gov/incidents/2022/7/29/mckinney-fire"
+    },
+    {
+     "label": "Congressional Record H8150 (statement text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q315/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
