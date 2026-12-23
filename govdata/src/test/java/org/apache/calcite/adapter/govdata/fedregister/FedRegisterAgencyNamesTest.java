@@ -53,4 +53,13 @@ class FedRegisterAgencyNamesTest {
             + "<FRDOC>[FR Doc. 2016-04001 Filed 3-1-16; 8:45 am]</FRDOC></PRESDOCU></PRESDOCS>",
             "PRESDOC"));
   }
+
+  @Test void testSubAgencyHoldingADocketIsNotAnAgency() throws Exception {
+    assertEquals("Securities And Exchange Commission",
+        agencyNames("<NOTICES><NOTICE><PREAMB><AGENCY TYPE=\"N\">SECURITIES AND EXCHANGE "
+            + "COMMISSION</AGENCY><SUBAGY>Release No. 34-105334; File No. SR-NYSEAMER-2026-17]"
+            + "</SUBAGY><SUBJECT>Notice</SUBJECT></PREAMB>"
+            + "<FRDOC>[FR Doc. 2016-04002 Filed 3-1-16; 8:45 am]</FRDOC></NOTICE></NOTICES>",
+            "NOTICE"));
+  }
 }
