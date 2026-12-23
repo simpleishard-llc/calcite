@@ -1293,10 +1293,19 @@
    "kind": "factual",
    "test": "True if the White House was in very poor condition in January 2025, has been restored to a level of physical excellence not seen since its 1792 construction, and 23 months have passed since Trump took office. False if records show the building was in good condition in January 2025, or the 1792 date is not its creation. Cannot be determined because physical excellence has no official measure.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 23-month figure fits (Jan. 20, 2025 to Dec. 22, 2026), and Trump's earlier Fox-reported post cites \"1792\" for the building's construction. I found no published measurement of the White House's condition in January 2025, or of \"physical excellence\" now, and my attempts to fetch a 1792 construction-date source returned 404, so that date was not independently confirmed. The test's \"False\" branch (1792 is not its creation) is a poor fit, since 1792 is when construction began and the building was finished later.",
+   "evidence": [
+    {
+     "label": "Fox News, Trump says White House was a 'dump'",
+     "url": "https://www.foxnews.com/politics/trump-touts-white-house-renovations-says-building-very-bad-condition"
+    },
+    {
+     "label": "Fox News, Red Cross deal story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1327,10 +1336,15 @@
    "kind": "factual",
    "test": "True if records show Trump held the Red Cross Ball at Mar-a-Lago more than a few times and the events raised record amounts for the Red Cross. False if he held it only once or twice, or Red Cross records show larger sums raised elsewhere. Cannot be determined if the number of events and amounts raised are not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Chronicle of Philanthropy's Mar-a-Lago event database lists Red Cross Greater Palm Beach Area Chapter events in 2009, 2011, 2015, 2016 and 2017, with raised totals of about $1.06M, $1.07M, $1.13M, $1.75M and $0.93M. That supports \"many times\" (at least five), but nothing I read shows these were record amounts for the Red Cross. 2016 was the highest of the five listed. The 2009 and 2011 rows predate his presidency.",
+   "evidence": [
+    {
+     "label": "Chronicle of Philanthropy, Mar-a-Lago events database",
+     "url": "https://www.philanthropy.com/news/chronicle-database-shows-how-lucrative-mar-a-lago-events-can-be/"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1361,10 +1375,23 @@
    "kind": "factual",
    "test": "True if Trump suggested to Eric Trump that his library foundation buy the Red Cross building, according to the foundation, the White House or Eric Trump. False if a primary account shows the idea originated elsewhere or Trump made no such suggestion. Cannot be determined if no primary account of who proposed the purchase exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Fox and Monitor stories give only Trump's own post for this claim. NBC Washington says the foundation is led by Eric Trump, and a search summary quoted Trump as saying Eric was \"really involved\". I found no foundation, White House or Eric Trump account that Trump suggested the purchase, and no account that the idea came from elsewhere.",
+   "evidence": [
+    {
+     "label": "Fox News, Red Cross deal story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "Christian Science Monitor (Reuters)",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1222/Sale-of-Red-Cross-HQ-to-Trump-presidential-library-foundation-sparks-pushback"
+    },
+    {
+     "label": "NBC Washington",
+     "url": "https://www.nbcwashington.com/news/local/trump-library-foundation-red-cross-hq-white-house-post-reports/4190839/"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1717,10 +1744,27 @@
    "kind": "factual",
    "test": "True if an Act of Congress or the Red Cross charter record from 1913 gave the Red Cross permanent use of its headquarters. False if no 1913 federal law granted use, or granted it for a limited term. Cannot be determined if the meaning of permanent use under the law is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Act of Oct. 22, 1913 (38 Stat. 233) provides that the memorial building \"shall be used as the permanent headquarters of the American Red Cross,\" with title in the United States and the Red Cross responsible for its upkeep. The text designates a permanent headquarters use. Whether that bars the announced sale is a separate, contested legal question that this statement does not make.",
+   "evidence": [
+    {
+     "label": "Statutes at Large vol. 38 (Act of Oct. 22, 1913), govinfo",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg208.pdf"
+    },
+    {
+     "label": "36 U.S.C. 300108, uscode.house.gov",
+     "url": "https://uscode.house.gov/us/usc/t36/s300108/"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "National Trust letter to GSA",
+     "url": "https://savingplaces.org/stories/letter-to-gsa-transfer-red-cross-square"
+    }
+   ],
+   "check_run": "q208/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3379,10 +3423,19 @@
    },
    "kind": "factual",
    "test": "True if Trump announced on Tuesday an agreement to sell the Red Cross headquarters for $25 million to the foundation building his library, and the property's assessed value is far higher than $25 million. False if the price or buyer differs, or the assessed value is near the price. Cannot be determined if a fraction of its value has no single measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Both outlets report the $25 million sale to the Donald J. Trump Presidential Library Foundation, which is led by Eric Trump. The Monitor says Trump announced it Tuesday, Dec. 22, and that the price is under a quarter of the $111.8 million D.C. assessment for 2027. Fox gives a $111 million tax-assessed value and says GSA's appraisal was $17.2 million. The agreement was signed Monday and GSA confirmed it that day, but Trump's announcement was Tuesday. The sale has not closed. GSA disputes that the assessment reflects actual value, and the Monitor notes that assessments are often lower than market value. I read both articles, not D.C.'s property tax records directly.",
+   "evidence": [
+    {
+     "label": "Christian Science Monitor (Reuters)",
+     "url": "https://www.csmonitor.com/USA/Politics/2026/1222/Sale-of-Red-Cross-HQ-to-Trump-presidential-library-foundation-sparks-pushback"
+    },
+    {
+     "label": "Fox News, Red Cross deal story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3908,10 +3961,27 @@
    "kind": "factual",
    "test": "True if a contract for the Trump Library/Museum foundation to buy the Red Cross headquarters, which is next to the White House, was signed on or before Dec. 22, 2026. False if no contract was signed by then or the building is not adjacent to the White House. Cannot be determined if the contract is not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CBS reports GSA spokesperson Michael Tammero confirmed GSA struck \"a Purchase and Sale Agreement for the sale of the Red Cross Square property\" to the Trump Presidential Library Foundation for $25 million, and Sen. Hassan's Dec. 22 letter refers to \"the executed purchase and sale agreement\". The deal is expected to close after a 90-day due-diligence period. The agreement text itself is unpublished, and \"directly adjacent\" is the speaker's wording. The building sits at 17th and D Streets NW, a block from the White House grounds, so the adjacency part is an ordinary loose reading rather than a measured fact.",
+   "evidence": [
+    {
+     "label": "CBS News, Trump says government signed deal to sell Red Cross headquarters",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Hassan letter to GSA, Dec. 22, 2026",
+     "url": "https://www.hassan.senate.gov/imo/media/doc/senator_hassan_letter_to_gsa_on_red_cross.pdf"
+    },
+    {
+     "label": "Truth Social post",
+     "url": "https://truthsocial.com/@realDonaldTrump/posts/117830967571222140"
+    },
+    {
+     "label": "NPS National Historic Landmark nomination",
+     "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/66000853_text"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3942,10 +4012,27 @@
    "kind": "factual",
    "test": "True if GSA's records show the Red Cross building needs substantial repair and has produced zero rental income while costing the agency to operate. False if GSA records show rental income or minor repair needs. Cannot be determined if GSA records are not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "GSA's statement, relayed by CBS, says the property has been \"generating no revenue for taxpayers\" for more than 100 years, which fits the zero-rental-income part. No published GSA record shows the building's repair needs or operating cost. The $17.2 million appraisal and the Red Cross's continued occupancy are reported, but the appraisal and any condition report are unpublished. The \"needs a lot of work\" and \"very expensive to operate\" parts therefore rest only on the speaker and an agency spokesperson, not on GSA records. By the test's own wording this falls under \"cannot be determined if GSA records are not published\".",
+   "evidence": [
+    {
+     "label": "CBS News, Trump says government signed deal to sell Red Cross headquarters",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "NPR, Rep. Jamie Raskin talks about Democrats' plan to stop Red Cross headquarters sale",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088834/rep-jamie-raskin-talks-about-democrats-plan-to-stop-red-cross-headquarters-sale"
+    },
+    {
+     "label": "Hassan letter to GSA, Dec. 22, 2026",
+     "url": "https://www.hassan.senate.gov/imo/media/doc/senator_hassan_letter_to_gsa_on_red_cross.pdf"
+    },
+    {
+     "label": "GSA news releases page",
+     "url": "https://www.gsa.gov/about-us/newsroom/news-releases"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
