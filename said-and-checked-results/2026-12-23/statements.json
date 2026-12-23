@@ -12804,10 +12804,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Arkansas Valley Conduit was authorized in 1962 to address water quality concerns, has never been completed, and that rising construction costs and financial constraints on project beneficiaries are the reasons. False if the project was authorized in a different year, has been completed, or has been delayed for another main reason. Cannot be determined if the causes of delay are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reclamation and Public Law 87-590 support the 1962 authorization, non-completion, and a cost-affordability reason. Reclamation says the project was not built with the original Fry-Ark Project primarily because beneficiaries could not repay 100 percent of construction costs, and the cost increases it documents (a $1.4B estimate, roughly double the 2016 figure) came later. The water-quality purpose appears on Reclamation's page, but not in the statute text I read.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 296"
+    },
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Public Law 87-590 (76 Stat. 389)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg389.pdf"
+    },
+    {
+     "label": "Congressional Record, House, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12838,10 +12857,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 296 does not reduce water contractor repayment obligations on other Bureau of Reclamation projects or set a rule that would apply to them. False if the bill text contains language that applies the changed repayment terms to other projects. Cannot be determined if whether the terms set a precedent turns on a contested legal reading of the bill.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The engrossed S. 296 text amends only Public Law 87-590 as it applies to the conduit and contains no clause on precedent or application to other projects, so it does not by its terms change other projects' repayment. Whether it would serve as precedent is a legal and predictive question the text does not decide.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 296"
+    },
+    {
+     "label": "S. 296 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s296es/html/BILLS-119s296es.htm"
+    },
+    {
+     "label": "Public Law 87-590 (76 Stat. 389)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg389.pdf"
+    },
+    {
+     "label": "Congressional Record, House, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q276/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12872,10 +12910,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show President John F. Kennedy visited Pueblo, Colorado, on August 17, 1962, and signed the law authorizing the Fryingpan-Arkansas project the day before. False if the visit or the signing took place on other dates. Cannot be determined if the dates cannot be established from presidential records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Public Law 87-590 (the Fryingpan-Arkansas authorization) is stamped \"Approved August 16, 1962\". The American Presidency Project lists Kennedy's \"Remarks in Pueblo, Colorado Following Approval of the Fryingpan-Arkansas Project\" as August 17, 1962. Both dates match the statement.",
+   "evidence": [
+    {
+     "label": "Public Law 87-590, 76 Stat. 389",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg389.pdf"
+    },
+    {
+     "label": "Kennedy remarks in Pueblo, American Presidency Project",
+     "url": "https://www.presidency.ucsb.edu/documents/remarks-pueblo-colorado-following-approval-the-fryingpan-arkansas-project"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12906,10 +12957,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show President Kennedy signed the original authorization in 1962 and that groundbreaking on the Arkansas Valley Conduit took place in 2020 during President Trump's first administration. False if either date is wrong. Cannot be determined if the groundbreaking date cannot be established from Bureau of Reclamation or press records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Public Law 87-590, approved August 16, 1962, authorized the project. Reclamation's AVC page says the AVC was authorized in that 1962 law. A Department of the Interior release dated October 3, 2020 (Trump administration) says Secretary Bernhardt was in Pueblo \"to officially mark the groundbreaking for the construction of the Arkansas Valley Conduit\". Both dates match.",
+   "evidence": [
+    {
+     "label": "Public Law 87-590",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg389.pdf"
+    },
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "DOI release, Trump Administration breaks ground on the Arkansas Valley Conduit, Oct. 3, 2020",
+     "url": "https://www.doi.gov/pressreleases/trump-administration-breaks-ground-long-awaited-arkansas-valley-conduit-bring-safe"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12940,10 +13008,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Reclamation records state the Arkansas Valley Conduit will serve 38 communities in southeastern Colorado and ultimately 50,000 people. False if the records give a different number of communities or people. Cannot be determined if the records give differing counts, for example 39 communities, without a basis for deciding between them.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reclamation's AVC page (last updated 9/29/26) says 38 communities in Southeastern Colorado and up to 50,000 people in the future, which matches the statement. Other Interior and Reclamation records give different community counts: Reclamation's May 30, 2024 release says 39 communities and 50,000 people, and the DOI October 2020 release says 40 communities and 50,000 people. The Congressional Record itself carries 39 in another speaker's remarks. The 50,000 figure is consistent across the sources, but the community count differs between records.",
+   "evidence": [
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Reclamation release 4859, May 30, 2024",
+     "url": "https://www.usbr.gov/newsroom/news-release/4859"
+    },
+    {
+     "label": "DOI release, Oct. 3, 2020",
+     "url": "https://www.doi.gov/pressreleases/trump-administration-breaks-ground-long-awaited-arkansas-valley-conduit-bring-safe"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-23",
    "counter_statements": [
     281
    ],
@@ -12976,10 +13061,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 296 keeps the existing 35 percent repayment obligation for the Arkansas Valley Conduit and provides a 100-year, interest-free repayment arrangement. False if the text changes the percentage or sets a different term or interest rate. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed S. 296 text amends Public Law 87-590 to insert \", without interest,\" and \"over a period of 100 years\", and strikes \"plus interest\" in section 2(b)(3)(A). It does not amend the 35 percent figure. Public Law 111-11, section 9115, sets the AVC cost share at \"35 percent of the cost of the conduit\", and Reclamation's AVC page describes the existing terms as 35 percent repaid over no more than 50 years. So the 35 percent stays and the term becomes 100 years, interest-free. The bill also rewrites the revenue-source wording of that payment, which the statement does not mention.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=296"
+    },
+    {
+     "label": "S. 296 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s296es/html/BILLS-119s296es.htm"
+    },
+    {
+     "label": "Public Law 111-11",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-111publ11/html/PLAW-111publ11.htm"
+    },
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q277/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13010,10 +13118,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 296 neither expands the Arkansas Valley Conduit project nor authorizes additional construction. False if the bill text expands the project's scope or authorizes new construction. Cannot be determined if the text is ambiguous on scope.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed text of S. 296 only amends repayment terms in Public Law 87-590. It adds \", without interest,\", limits the payment to funding provided during construction by anyone other than the Secretary, adds \"over a period of 100 years\", and strikes \"plus interest\". It has no new facilities, no new service area and no new construction authorization, so it does not expand the project or authorize additional construction. The bill's title (\"modifications to the repayment\") and Reclamation's page agree, since Reclamation credits the 1962 Act, not this bill, with authorizing the conduit's construction.",
+   "evidence": [
+    {
+     "label": "S. 296 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s296es/html/BILLS-119s296es.htm"
+    },
+    {
+     "label": "Reclamation AVC page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Congressional Record H8135-H8137, 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13044,10 +13165,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if water quality records show a substantial number of the southeastern Colorado communities the Arkansas Valley Conduit would serve rely on groundwater with naturally occurring radium and uranium. False if records show few or none do, ruling out every ordinary reading of many. Cannot be determined if only some communities are documented and many is a matter of interpretation.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows 63 community water systems in ZIPs mapped to the six AVC counties, and 51 of them use groundwater. 28 of the 63 have a recorded radionuclide violation (radium, uranium or gross alpha), and 27 of those 28 are groundwater systems. Reclamation's AVC page says \"many people in these areas rely on groundwater supplies that may contain naturally occurring radium and uranium\", so the quantifier \"many\" fits on any ordinary reading. SDWIS records violations, not \"naturally occurring\" origin, and the \"naturally occurring\" part comes only from Reclamation's wording. The \"many\" in the speaker's statement cannot be tested exactly, but 27 groundwater systems with radionuclide violations is not \"few or none\", so the false branch is ruled out.",
+   "evidence": [
+    {
+     "label": "geo.zip_county_crosswalk (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#zip_county_crosswalk-table",
+     "askamerica": true,
+     "sql": "WITH z AS (SELECT zip, county_fips FROM (SELECT zip, county_fips, row_number() OVER (PARTITION BY zip ORDER BY tot_ratio DESC) rn FROM geo.zip_county_crosswalk WHERE \"year\"=2023) WHERE rn=1 AND county_fips IN ('08011','08025','08061','08089','08099','08101')), s AS (SELECT d.pwsid, d.pws_name, d.gw_sw_code, d.pws_type_code, d.population_served_count, z.county_fips FROM environment.drinking_water d JOIN z ON substr(d.zip_code,1,5)=z.zip WHERE d.state_abbr='CO' AND d.pws_type_code='CWS'), v AS (SELECT pwsid, count(*) nv FROM environment.drinking_water_violations WHERE contaminant_code IN ('4000','4006','4010','4020','4030') GROUP BY pwsid) SELECT count(*) cws, sum(CASE WHEN gw_sw_code='GW' THEN 1 ELSE 0 END) gw, sum(CASE WHEN v.nv>0 THEN 1 ELSE 0 END) rad_viol, sum(CASE WHEN gw_sw_code='GW' AND v.nv>0 THEN 1 ELSE 0 END) gw_rad FROM s LEFT JOIN v ON v.pwsid=s.pwsid"
+    },
+    {
+     "label": "Reclamation AVC page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Congressional Record H8135-H8137, 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q278/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13076,10 +13212,23 @@
    "kind": "factual",
    "test": "True if public health data show rural residents, especially in Indian Country, have higher rates of exposure to rabies and other animal-transmitted diseases than other populations. False if the data show equal or lower rates. Cannot be determined if no comparable exposure data are found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The HHS/IHS testimony says rabies risk is highest on Tribal Lands and that gaps in rabies vaccines for rural pets mean \"a higher risk of rabies exposure in humans and animals\". It also reports high dog-bite hospitalization counts at IHS clinics and rabies testing and reporting up to 15 times lower in several Tribal communities than in adjacent non-Tribal ones. These are risk assessments and counts from an agency that supports the bill, not measured exposure rates compared with other populations. The testing gap also means reported rates may understate exposure. The CDC statement I loaded does not mention Tribal or rural populations.",
+   "evidence": [
+    {
+     "label": "HHS IHS testimony on veterinary services in rural public health",
+     "url": "https://www.hhs.gov/about/agencies/asl/testimony/2026/06/09/ihs-testimony-veterinary-services-improve-rural-public-health.html"
+    },
+    {
+     "label": "CDC statement on increases in animal rabies activity",
+     "url": "https://cdc.gov/media/releases/2026/cdc-statement-on-increases-in-recent-animal-rabies-activity-and-associated-human-exposures.html"
+    },
+    {
+     "label": "Congressional Record H8137",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8137.htm"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13108,10 +13257,23 @@
    "kind": "factual",
    "test": "True if the text of S. 620 authorizes the Department of Health and Human Services to use already appropriated funds for public health veterinary services. False if the text requires new appropriations or does not authorize this use. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed text of S. 620 adds IHCIA section 224, which lets the Secretary, acting through IHS, \"expend funds\" for public health veterinary services. The text contains no authorization of appropriations and no new-funding requirement, so the use is of existing funds, which the Record's \"already appropriated\" wording summarizes. The bill never says the words \"already appropriated\". The IHS testimony I read says the bill language would authorize \"such sums as may be necessary\", which differs from the engrossed text I read.",
+   "evidence": [
+    {
+     "label": "S. 620 engrossed in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s620es/html/BILLS-119s620es.htm"
+    },
+    {
+     "label": "Congressional Record H8137",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8137.htm"
+    },
+    {
+     "label": "HHS IHS testimony on veterinary services in rural public health",
+     "url": "https://www.hhs.gov/about/agencies/asl/testimony/2026/06/09/ihs-testimony-veterinary-services-improve-rural-public-health.html"
+    }
+   ],
+   "check_run": "q279/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13174,10 +13336,25 @@
    "kind": "factual",
    "test": "True if Senate records show the Senate passed S. 282 by unanimous consent and sent it to the House. False if it passed by a recorded vote or has not passed the Senate. Cannot be determined if the Senate passage record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows S. 282 was discharged from committee by unanimous consent and passed the Senate on 2025-06-18 \"without amendment by Voice Vote\", with no recorded vote. A message was sent to the House on 2025-06-23. Passage was therefore not by recorded vote, but the record labels it a voice vote, not passage \"under unanimous consent\". The amended bill the House considered on 2026-12-21 is not covered by the warehouse, and no Senate record of that later action was found.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, action_seq, action_date, text, source_system FROM law.bill_actions WHERE congress=119 AND bill_number=282 AND upper(bill_type) IN ('S','SENATE') ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record H8138 (House floor debate on S. 282)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    },
+    {
+     "label": "S. 282 engrossed text, \"Passed the Senate June 18, 2025\"",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s282es/html/BILLS-119s282es.htm"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13208,10 +13385,19 @@
    "kind": "factual",
    "test": "True if the text of S. 282 does not allow the National Park Service to acquire fee simple title to the land near the Katahdin Woods and Waters National Monument. False if the text authorizes acquisition of fee simple title. Cannot be determined if the text is open to more than one legal reading on the type of interest acquired.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The amended S. 282 text printed in the Congressional Record changes Sec. 3(b)(1) to \"interests in land\" and adds Sec. 3(b)(3): \"The Secretary may not acquire fee simple title to land within the authorized acquisition area.\" The engrossed Senate-passed text instead says \"land or interests in land\" and has no such bar, so the statement holds only for the amended text. Sec. 5 separately lets the Secretary acquire up to 10 acres of \"land or interests in land\" for administrative sites outside the monument boundaries. That is outside the authorized acquisition area, and the statement is about the road-access land.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8138, bill text as amended",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    },
+    {
+     "label": "S. 282 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s282es/html/BILLS-119s282es.htm"
+    }
+   ],
+   "check_run": "q280/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13242,10 +13428,25 @@
    "kind": "factual",
    "test": "True if the text of S. 1514 places approximately 72 acres of U.S. Forest Service land, known as allotment 1157, into trust for the Quinault Indian Nation. False if the text gives a different acreage, a different allotment, or a different beneficiary. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2(a)(1) of engrossed S. 1514 transfers \"approximately 72 acres\" depicted as \"Allotment 1157\" from the Forest Service to Interior, to be taken into trust for the Quinault Indian Nation. Acreage, allotment number, agency and beneficiary all match.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, b.bill_type, b.bill_number, t.title FROM law.bills b JOIN law.bill_titles t ON t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number WHERE b.congress=119 AND b.bill_type='s' AND b.bill_number=1514 FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "S. 1514 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1514es/html/BILLS-119s1514es.htm"
+    },
+    {
+     "label": "Congressional Record H8140",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13276,10 +13477,27 @@
    "kind": "factual",
    "test": "True if historical records show the Quinault reservation lands were divided into 2,340 allotments of 80 acres each to individual Tribal members after the General Allotment Act. False if records show a different number of allotments or a different size. Cannot be determined if no record of the allotment count is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House Natural Resources Committee hearing memo of April 30, 2025 states that the Quinault lands were \"separated into 2,340 80-acre allotments to individual members\" after the General Allotment Act, matching both the count and the size. The memo's source (footnote 38) is an unpublished September 2024 briefing paper \"on file,\" which I could not read. The Senate testimony pages I searched had no allotment count, and I did not find the Senate committee report.",
+   "evidence": [
+    {
+     "label": "House Natural Resources hearing memo (4/30/25)",
+     "url": "https://naturalresources.house.gov/UploadedFiles/Hearing_Memo_--_Leg_Hrg_on_4_tribal_bills_04.30.25.pdf"
+    },
+    {
+     "label": "Mercier testimony (no count found)",
+     "url": "https://www.indian.senate.gov/hearings/legislative-hearing-to-receive-testimony-on-several-bills/06-03-26-testimony-bryan-mercier/"
+    },
+    {
+     "label": "Crockett testimony (no count found)",
+     "url": "https://www.indian.senate.gov/hearings/legislative-hearing-to-receive-testimony-on-several-bills/06-03-26-testimony-john-crockett/"
+    },
+    {
+     "label": "Congressional Record H8140",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13310,10 +13528,19 @@
    "kind": "factual",
    "test": "True if the text of S. 1514 prohibits gaming under the Indian Gaming Regulatory Act on the land to be taken into trust. False if the text does not prohibit gaming on that land. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sec. 2(c), \"Gaming Prohibited,\" of engrossed S. 1514 says the land taken into trust under subsection (a)(1) \"shall not be eligible for gaming under the Indian Gaming Regulatory Act (25 U.S.C. 2701 et seq.).\" The Record page prints the same section.",
+   "evidence": [
+    {
+     "label": "S. 1514 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1514es/html/BILLS-119s1514es.htm"
+    },
+    {
+     "label": "Congressional Record H8140",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    }
+   ],
+   "check_run": "q281/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
