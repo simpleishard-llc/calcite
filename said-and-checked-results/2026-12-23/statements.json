@@ -13571,10 +13571,29 @@
    "kind": "factual",
    "test": "True if records of veterinary locations in rural Alaska show many communities with no veterinarian in town or within hundreds of miles. False if records show most rural Alaska communities have a veterinarian within a short distance, ruling out every ordinary reading of much of rural Alaska. Cannot be determined if no veterinary coverage data are found or the term is a matter of interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Census CBP 2023 shows veterinary establishments (NAICS 541940) in only 7 Alaska boroughs, all road-system or Southeast: Anchorage, Fairbanks North Star, Juneau, Kenai Peninsula, Ketchikan Gateway, Matanuska-Susitna and Sitka. Other areas have no row (not tabulated). That is consistent with the claim, but CBP says nothing about distance to a vet, so \"hundreds of miles\" and \"much of rural Alaska\" are not tested. The Alaska Beacon article says vet care is \"difficult to obtain in wide swaths of Alaska\" and that shortages are \"particularly dire\" in the Yukon-Kuskokwim region. The IHS testimony says reservation residents have \"little to no access to veterinary care\". Neither gives distances.",
+   "evidence": [
+    {
+     "label": "census.cbp_establishments (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#cbp_establishments-table",
+     "askamerica": true,
+     "sql": "SELECT geo_name, county_fips, year, establishments FROM census.cbp_establishments WHERE state='02' AND naics_code='541940' AND year=2023 ORDER BY geo_name"
+    },
+    {
+     "label": "Alaska Beacon/ADN article",
+     "url": "https://www.adn.com/politics/alaska-legislature/2026/05/09/lawmakers-pursue-vet-care-access-to-ease-alaskas-chronic-problems-with-abandoned-and-loose-dogs/"
+    },
+    {
+     "label": "HHS IHS testimony",
+     "url": "https://www.hhs.gov/about/agencies/asl/testimony/2026/06/09/ihs-testimony-veterinary-services-improve-rural-public-health.html"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8137.htm"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13605,10 +13624,19 @@
    "kind": "factual",
    "test": "True if Alaska public health records show rabies circulates in fox populations in northern and western Alaska every year and has passed from wildlife to village dogs and from dogs to people. False if records show rabies is not present in those fox populations each year, or that it has not passed to dogs or to people. Cannot be determined if the records cover only some years or do not document spread to people.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Alaska Beacon article says rabies is \"endemic in wild canines in Alaska\" and cites 11 wildlife cases last year and 10 confirmed plus 2 suspected in Feb-Mar 2026, mostly in red foxes. It says human cases \"have been rare\". I found no loaded Alaska public health record documenting yearly circulation in northern and western fox populations, or spread from dogs to people. The IHS testimony mentions rabies outbreaks but not Alaska specifics.",
+   "evidence": [
+    {
+     "label": "Alaska Beacon/ADN article",
+     "url": "https://www.adn.com/politics/alaska-legislature/2026/05/09/lawmakers-pursue-vet-care-access-to-ease-alaskas-chronic-problems-with-abandoned-and-loose-dogs/"
+    },
+    {
+     "label": "HHS IHS testimony",
+     "url": "https://www.hhs.gov/about/agencies/asl/testimony/2026/06/09/ihs-testimony-veterinary-services-improve-rural-public-health.html"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13639,10 +13667,15 @@
    "kind": "factual",
    "test": "True if hospitalization data show Alaska Native children are hospitalized for dog bites at about twice the national rate. False if the data show a rate materially different from twice the national rate. Cannot be determined if no comparable hospitalization data are found or the period is unclear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Alaska Epidemiology Bulletin No. 29 (2001-2011) gives an Alaska Native dog-bite hospitalization rate of 7.2 per 100,000 for all ages against a cited national 3.1 (about 2.3 times), and 12.0 per 100,000 for Alaska Native people aged 0-19, but it cites no national rate for children, so the child comparison cannot be made from it. The peer-reviewed study on Alaska Native children could not be read.",
+   "evidence": [
+    {
+     "label": "Alaska Epidemiology Bulletin No. 29",
+     "url": "https://epi.alaska.gov/bulletins/docs/b2015_29.pdf"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13673,10 +13706,19 @@
    "kind": "factual",
    "test": "True if hospitalization data show the dog-bite hospitalization rate for children in the Yukon-Kuskokwim Delta is seven to nine times the national average. False if the data show a rate outside that range. Cannot be determined if no regional data are found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bulletin reports no Yukon-Kuskokwim rate. Its regions are labor-market regions: Southwest at 7.0 per 100,000 (about 2.3 times the cited national 3.1) and Northern at 8.5 (about 2.7 times). These are all-ages rates for 2001-2011, so they do not directly test a child-specific, Y-K figure of 7-9 times. The Alaska Beacon article cites \"two to three times\" for Southwest and northern Alaska. It does not support 7-9 times, but it does not cover Y-K children either. The 7-9 times figure remains undocumented in what I read.",
+   "evidence": [
+    {
+     "label": "Alaska Epidemiology Bulletin No. 29",
+     "url": "https://epi.alaska.gov/bulletins/docs/b2015_29.pdf"
+    },
+    {
+     "label": "Alaska Beacon/ADN article",
+     "url": "https://www.adn.com/politics/alaska-legislature/2026/05/09/lawmakers-pursue-vet-care-access-to-ease-alaskas-chronic-problems-with-abandoned-and-loose-dogs/"
+    }
+   ],
+   "check_run": "q282/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13705,10 +13747,29 @@
    "kind": "factual",
    "test": "True if Senate records show S. 620 passed the Senate by unanimous consent. False if it passed by a recorded vote or has not passed the Senate. Cannot be determined if the Senate passage record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows two Senate-sourced action rows dated 2025-12-11, \"Passed Senate without amendment by Unanimous Consent\" (consideration and text at CR S8687). law.bill_recorded_votes has no rows for S. 620. The engrossed text reads \"Passed the Senate December 11, 2025.\" The Congressional Record page S8687 records the bill as read the third time and passed, with no vote tally.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress = 119 AND bill_type = 's' AND bill_number = 620 ORDER BY action_date"
+    },
+    {
+     "label": "S. 620 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s620es/html/BILLS-119s620es.htm"
+    },
+    {
+     "label": "Congressional Record, Senate, Dec. 11, 2025, p. S8687",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2025-12-11/html/CREC-2025-12-11-pt1-PgS8687.htm"
+    },
+    {
+     "label": "Congressional Record, House, Dec. 21, 2026, pp. H8137-H8138",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8137.htm"
+    }
+   ],
+   "check_run": "q283/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
