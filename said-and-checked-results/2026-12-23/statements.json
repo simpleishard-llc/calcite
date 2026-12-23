@@ -13832,10 +13832,25 @@
    "kind": "factual",
    "test": "True if health and census data show many Tribal communities are in rural areas with limited access to both medical and veterinary care. False if the data show most Tribal communities have ready access to both, ruling out every ordinary reading of many. Cannot be determined if the data do not measure access to both kinds of care or many is a matter of interpretation.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In 47 counties with at least 25% American Indian and Alaska Native residents (ACS 2024), 45 are nonmetro and all 47 have a primary-care shortage designation, and 36 have no veterinary establishment (NAICS 541940, 2023). The IHS testimony of June 9, 2026 states reservation residents often have little to no access to veterinary care, and nothing read shows most Tribal communities have ready access to both.",
+   "evidence": [
+    {
+     "label": "census.acs_race_ethnicity (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_race_ethnicity-table",
+     "askamerica": true,
+     "sql": "WITH a AS (SELECT county_fips, american_indian_alone ai, (white_alone+black_alone+american_indian_alone+asian_alone+pacific_islander_alone+other_race_alone+two_or_more_races) tot FROM census.acs_race_ethnicity WHERE year=2024 AND county_fips IS NOT NULL), c AS (SELECT county_fips FROM a WHERE tot>0 AND ai*1.0/tot>=0.25 AND ai>=500), h AS (SELECT DISTINCT county_fips FROM health.hrsa_hpsa_designations WHERE status_code IN ('D','P') AND discipline='Primary Care'), v AS (SELECT county_fips, SUM(establishments) e FROM census.cbp_establishments WHERE year=2023 AND naics_code='541940' GROUP BY county_fips) SELECT COUNT(*) n_counties, SUM(CASE WHEN r.metro_nonmetro ILIKE 'non%' THEN 1 ELSE 0 END) nonmetro, SUM(CASE WHEN h.county_fips IS NOT NULL THEN 1 ELSE 0 END) with_pc_hpsa, SUM(CASE WHEN v.e IS NULL THEN 1 ELSE 0 END) no_vet_estab, SUM(CASE WHEN r.metro_nonmetro ILIKE 'non%' AND h.county_fips IS NOT NULL AND v.e IS NULL THEN 1 ELSE 0 END) nonmetro_hpsa_novet, SUM(CASE WHEN r.metro_nonmetro ILIKE 'non%' AND h.county_fips IS NOT NULL THEN 1 ELSE 0 END) nonmetro_hpsa FROM c LEFT JOIN geo.rural_urban_continuum r ON r.county_fips=c.county_fips LEFT JOIN h ON h.county_fips=c.county_fips LEFT JOIN v ON v.county_fips=c.county_fips"
+    },
+    {
+     "label": "IHS testimony on veterinary services, June 9, 2026",
+     "url": "https://www.hhs.gov/about/agencies/asl/testimony/2026/06/09/ihs-testimony-veterinary-services-improve-rural-public-health.html"
+    },
+    {
+     "label": "Congressional Record, Dec 21, 2026, S. 620 debate",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8137.htm"
+    }
+   ],
+   "check_run": "q284/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13866,10 +13881,31 @@
    "kind": "factual",
    "test": "True if the presidential proclamation record shows President Obama proclaimed Katahdin Woods and Waters National Monument in 2016. False if it was proclaimed in another year or by someone else. Cannot be determined if the proclamation cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Proclamation 9476, \"Establishment of the Katahdin Woods and Waters National Monument\", was signed August 24, 2016 and published in the Federal Register on August 29, 2016 (document 2016-20786); the govinfo text of the proclamation carries the signature of Barack Obama.",
+   "evidence": [
+    {
+     "label": "Proclamation 9476, Federal Register, Aug. 29, 2016",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2016-08-29/html/2016-20786.htm"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date, signing_date FROM fedregister.fr_documents WHERE doc_type='PRESDOC' AND year=2016 AND title ILIKE '%Katahdin%'"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT substr(body_text,1,1500) AS t FROM fedregister.fr_document_text WHERE document_number='2016-20786'"
+    },
+    {
+     "label": "Congressional Record H8138 (floor remarks, the statement under test, not independent)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13900,10 +13936,33 @@
    "kind": "factual",
    "test": "True if records show the Trust for Public Land owns most of the remaining property and requested the smaller acquisition amount in S. 282. False if records show another owner holds most of the property or that the request came from someone else. Cannot be determined if no record of ownership or of the request is found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Maine Public (NHPR, 2026-09-17) reports the Trust for Public Land bought the roughly 30,000-acre tract and had returned about 11,000 acres, with the rest to follow once $12 million more is raised, which fits the Trust holding most of the remaining land. No independent record shows the Trust requested the smaller acquisition amount in S. 282, and the only source for that is the speaker's own floor remarks.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=282"
+    },
+    {
+     "label": "NHPR/Maine Public, 11,000 acres returned to Penobscot Nation",
+     "url": "https://www.nhpr.org/new-england-news/2026-09-17/11-000-acres-of-ancestral-homeland-returned-to-the-penobscot-nation"
+    },
+    {
+     "label": "Congressional Record H8138 (speaker's own remarks, not independent)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    },
+    {
+     "label": "NPCA position on S. 282 (no mention of the Trust)",
+     "url": "https://www.npca.org/articles/11466-position-on-s-282-katahdin-woods-and-waters-national-monument-access-act"
+    },
+    {
+     "label": "Sen. King press release (no mention of the Trust)",
+     "url": "https://www.king.senate.gov/newsroom/press-releases/energy-committee-passes-end-of-congress-public-lands-bills-including-king-backed-legislation-benefitting-maine"
+    }
+   ],
+   "check_run": "q285/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13934,10 +13993,19 @@
    "kind": "factual",
    "test": "True if land records for the Quinault allotment show it was sold to a private logging company in the 1960s and acquired by the U.S. Forest Service in 1996. False if the dates or the buyers differ. Cannot be determined if the land records for the 1960s sale cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The House Natural Resources hearing memo says Allotment 1157 was sold in the 1960s to the Anderson and Middleton Logging Company. It says the Trust for Public Land bought the land in 1996 and sold it to the U.S. Forest Service for about $3 million. That matches the statement on dates and buyers, but the memo is a committee document citing an unpublished \"on file\" briefing paper. The only other source I read, Rep. Westerman's own floor remarks, says the same. I found no independent land record: the Trust for Public Land page returned 403 and the warehouse has no land-sale table for this parcel.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8140 (Hoyle and Westerman remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    },
+    {
+     "label": "House Natural Resources hearing memo, April 30, 2025",
+     "url": "https://naturalresources.house.gov/UploadedFiles/Hearing_Memo_--_Leg_Hrg_on_4_tribal_bills_04.30.25.pdf"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -13968,10 +14036,29 @@
    "kind": "factual",
    "test": "True if records show heavy snowfall had closed the Seattle airport on December 21, 2026, and that this was why Representative Emily Randall was absent. False if the airport was open or she was absent for another reason. Cannot be determined if the airport status or the reason for her absence cannot be established.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Port of Seattle (dated December 21, 2026) and FOX 13 report that a severe snow and ice storm closed SEA runways on Sunday, December 20, including all three at once that evening. The Port says all three runways and all taxiways were open on the morning of December 21, so the airport was not closed on the day of the remarks. I found no source on why Rep. Randall was absent, so that half of the test is undetermined.",
+   "evidence": [
+    {
+     "label": "weather.ghcnd_daily (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/weather/#ghcnd_daily-table",
+     "askamerica": true,
+     "sql": "SELECT \"date\", station_id, snow_mm, snwd_mm, prcp_mm, tmax_c, tmin_c FROM weather.ghcnd_daily WHERE station_id='USW00024233' AND \"date\" >= '2026-12-14' ORDER BY \"date\""
+    },
+    {
+     "label": "Port of Seattle, All SEA Runways Open, December 21, 2026",
+     "url": "https://portseattle.org/node/44171"
+    },
+    {
+     "label": "FOX 13 Seattle, Runways reopen at Sea-Tac",
+     "url": "https://www.fox13seattle.com/news/sea-tac-runways-reopen"
+    },
+    {
+     "label": "Congressional Record H8140",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    }
+   ],
+   "check_run": "q286/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
