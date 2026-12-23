@@ -14709,10 +14709,19 @@
    "kind": "factual",
    "test": "True if records show a U.S. Army soldier made more than $400,000 betting on the operation to capture Venezuela's former leader Nicolas Maduro in January. False if no such bet or profit is on record, or the amount was $400,000 or less. Cannot be determined if the bettor and amount are not publicly documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The DOJ press release of April 23, 2026 charges Army soldier Gannon Ken Van Dyke over Polymarket bets on the operation to capture Maduro. It says he \"allegedly profited approximately $409,881\", and the FBI official quoted says he \"profited more than $400,000\". The charge is an unsealed indictment, so the profit is alleged and not proven. The bets were placed from late December through early January, and the capture was on Jan. 3.",
+   "evidence": [
+    {
+     "label": "DOJ Office of Public Affairs press release",
+     "url": "https://www.justice.gov/opa/pr/us-soldier-charged-using-classified-information-profit-prediction-market-bets"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14741,10 +14750,19 @@
    "kind": "factual",
    "test": "True if prediction-market records show platforms facilitated tens of millions of dollars in bets on whether the Iranian Supreme Leader would be killed and whether the U.S. would strike Iran. False if reported volume on those contracts was under ten million dollars. Cannot be determined if no volume data are found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Covers (Mar 1, 2026) reports that the Khamenei-out-as-Supreme-Leader market on Kalshi alone exceeded $54.5 million in trading volume. It also reports that Polymarket's \"U.S. strikes Iran\" market, which settled after the Feb. 28 strikes, saw more than $529 million. Both figures are far above ten million dollars, and the markets were on whether Khamenei would be out and whether the U.S. would strike Iran. The \"month later\" timing is about right, since the strikes were Feb. 28.",
+   "evidence": [
+    {
+     "label": "Covers, U.S. strikes on Iran prediction markets",
+     "url": "https://www.covers.com/industry/us-strikes-on-iran-prediction-markets-march-1-2026"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14773,10 +14791,15 @@
    "kind": "factual",
    "test": "True if prediction-market records show users were allowed to place bets in April on the fate of American pilots downed over Iran. False if no such contracts were offered. Cannot be determined if the existence of such contracts is not documented.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Fortune (Apr 6, 2026) reports that Polymarket removed a market that let users wager on what day the downed U.S. pilots would be rescued, after two U.S. planes were shot down over Iran on Apr 3. Polymarket said \"It should not have been posted.\" The market was live in early April and was later deleted. This matches \"in April, users were allowed to place bets on the fate of American pilots downed over Iran.\"",
+   "evidence": [
+    {
+     "label": "Fortune, Polymarket apologizes after letting users bet on downed U.S. pilots",
+     "url": "https://fortune.com/2026/04/06/polymarket-apology-market-downed-f-15-us-pilot-insider-trading-iran-war/"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14805,10 +14828,25 @@
    "kind": "factual",
    "test": "True if current federal law, including the Commodity Exchange Act and CFTC rules, does not prohibit contracts that involve an individual's death. False if current law explicitly prohibits them. Cannot be determined if whether current law prohibits them turns on a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The text of 7 U.S.C. 7a-2(c)(5)(C) lets the CFTC find a contract contrary to the public interest if it involves unlawful activity, terrorism, assassination, war, gaming, or similar activity. It then bars listing contracts the CFTC has so determined. That text has no stand-alone prohibition on death contracts. The CFTC's Dec. 9, 2026 final rule treats contracts on intentional killings outside the U.S. as involving assassination. It also treats contracts on a foreign leader's death by attack as assassination, and contracts on natural-death exits as not assassination. The bill's own text (S. 4035 as engrossed) adds a new ban on contracts \"reasonably expected to resolve principally based on a death of an individual\". So there is no explicit current-law ban on death contracts, but the CFTC has discretion and the rule covers some killings. For that reason I land on unsettled and not on supported or contradicted.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT substr(section_text, 6000, 1100) AS t FROM law.usc_sections WHERE title_number = '7' AND section_number = '7a–2'"
+    },
+    {
+     "label": "CFTC final rule, Federal Register 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "S. 4035 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4035es/html/BILLS-119s4035es.htm"
+    }
+   ],
+   "check_run": "q291/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14837,10 +14875,25 @@
    "kind": "factual",
    "test": "True if the Commodity Exchange Act gives the CFTC significant discretion over contracts related to war, assassination and terrorism. False if the law sets a mandatory rule that leaves the CFTC no discretion. Cannot be determined if the extent of discretion turns on a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "7 U.S.C. 7a-2(c)(5)(C)(i) says the Commission \"may determine\" that event contracts involving terrorism, assassination or war are contrary to the public interest. Clause (ii) bars listing only after such a determination is made. The December 2026 final rule itself says \"may determine\" \"confers discretion\". The statute therefore leaves the CFTC discretion. This was the law before S. 4035 would add a mandatory ban.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number='7' AND section_number='7a–2'"
+    },
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14869,10 +14922,25 @@
    "kind": "factual",
    "test": "True if CFTC records show Chairman Selig finalized new rules in December 2026. False if no rules were finalized that month or the chairman is not Selig. Cannot be determined if the date of finalization cannot be established.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CFTC press release 9334-26, dated December 4, 2026, says the Commission approved the final rule and quotes \"Chairman Michael S. Selig\". The rule was published in the Federal Register on December 9, 2026 (91 FR 80646, document 2026-25000, type RULE). Both dates fall in December 2026. Whether the Commission \"finalized\" it on December 4 or by publication on December 9, it was finalized that month.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, effective_on FROM fedregister.fr_documents WHERE year=2026 AND month=12 AND agency_names LIKE '%Commodity Futures%' ORDER BY publication_date"
+    },
+    {
+     "label": "CFTC press release 9334-26",
+     "url": "https://www.cftc.gov/pressroom/pressreleases/9334-26"
+    },
+    {
+     "label": "Final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14954,10 +15022,25 @@
    "kind": "factual",
    "test": "True if the law and the record show states and tribes, not the CFTC, are the nation's gaming regulators. False if the CFTC is the primary regulator of gaming. Cannot be determined if the allocation of authority turns on contested litigation or a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "IGRA (25 U.S.C. 2701-2710) gives tribes a statutory basis to regulate gaming on Indian lands, and class I and class II gaming sit within tribal jurisdiction. The Final Rule's own discussion records \"ongoing litigation and conflicting court rulings\" over whether the CEA preempts state and tribal gaming law as applied to these event contracts. The rule says the CFTC has argued in litigation that CEA 12(e)(2) preempts state gambling laws as applied to OTC swaps. The test therefore turns on a contested preemption question. The statement is also written as a general claim about all gaming, and the warehouse sections I read do not show states as regulators generally, so only part of it is confirmed.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, substr(section_text,1,700) AS t FROM law.usc_sections WHERE title_number='25' AND section_number IN ('2701','2702','2710')"
+    },
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14986,10 +15069,23 @@
    "kind": "factual",
    "test": "True if court records show cases over event contracts and gaming law are pending in federal and state courts in multiple jurisdictions. False if no such cases are pending or they are confined to one jurisdiction. Cannot be determined if pending case records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Foley appellate tracker, last updated December 8, 2026, lists pending appeals over Kalshi and Polymarket event contracts and state gaming law in several federal circuits. Examples: Second Circuit (Connecticut and New York matters), Sixth Circuit (Michigan appeal pending; Ohio and Tennessee), Ninth Circuit (Nevada state-court remand appeal 26-1304 pending), Tenth Circuit (Utah), Eighth Circuit, Seventh Circuit (Wisconsin). It also records a Third Circuit decision for Kalshi against New Jersey, a Fourth Circuit decision against Kalshi on Maryland's case (November 18, 2026), and a pending Supreme Court cert petition (No. 26-299). The tracker covers appellate cases only, but the Nevada Ninth Circuit appeals arise from state-court enforcement actions that were removed to federal court and remanded. State-court actions are therefore also in the record. The Final Rule also refers to ongoing litigation among prediction markets, States, Tribes and the Commission. The test's branch (multiple jurisdictions) is met.",
+   "evidence": [
+    {
+     "label": "Foley prediction markets appellate tracker",
+     "url": "https://www.foley.com/sectors/sports/prediction-markets-litigation-tracker-appellate/"
+    },
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q292/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
