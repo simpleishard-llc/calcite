@@ -5681,10 +5681,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Jarrod Agen led the National Energy Dominance Council, which secured permitting reform legislation and billions of dollars in energy deals. False if no permitting reform law was enacted or no such deals were made. Cannot be determined because key and massive are judgments.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Agen is confirmed as Executive Director of the National Energy Dominance Council. The warehouse shows the SPEED Act (H.R. 4776) passed the House and sits in Senate committee, and no permitting reform law had been enacted as of 2026-12-20. \"Legislation\" does not require enactment, and no primary source was read on the energy deals, so the claim is neither confirmed nor ruled out.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND ((bill_type='hr' AND bill_number=4776) OR title ILIKE '%SPEED Act%' OR title ILIKE '%Standardizing Permitting%' OR title ILIKE '%National Environmental Policy Act%' OR title ILIKE '%environmental review%' OR title ILIKE '%Energy Permitting%') ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "Fox News story (statement quoted, Agen titled NEDC executive director)",
+     "url": "https://www.foxnews.com/politics/trump-taps-jarrod-agen-white-house-communications-director-replacing-steven-cheung"
+    },
+    {
+     "label": "White House fact sheet establishing the NEDC (mandate only)",
+     "url": "https://www.whitehouse.gov/factsheets/2025/02/fact-sheet-president-donald-j-trump-establishes-the-national-energy-dominance-council/"
+    },
+    {
+     "label": "Agen OGE 278e disclosure (title Executive Director of the NEDC)",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/02/Agen-Jarrod.pdf"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
