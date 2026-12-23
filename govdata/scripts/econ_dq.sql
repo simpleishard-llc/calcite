@@ -67,6 +67,7 @@ INSERT INTO dq_existence_counts SELECT 'usgs_mineral_commodity_stats', (SELECT C
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'chinese_military_companies_1260h', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1) t);
@@ -145,6 +146,7 @@ INSERT INTO dq_row_count_counts SELECT 'usgs_mineral_commodity_stats', (SELECT C
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true)), 1000;  -- Virginia list carries ~1,145 notices since 2010
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
+INSERT INTO dq_row_count_counts SELECT 'chinese_military_companies_1260h', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true)), 300;  -- 357 entity rows across 11 Federal Register notices 2021-2026
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
 INSERT INTO dq_row_count_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)), 123876;  -- 27 groups x 31 items x 148 quarters (1989Q3-2026Q2)
 INSERT INTO dq_row_count_counts SELECT 'childcare_prices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true)), 980000;  -- NDCP 2008-2022 release: 984,982 priced (county, year, provider, age) rows
@@ -230,6 +232,7 @@ SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'warn_notices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
+SELECT 'chinese_military_companies_1260h' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true) LIMIT 1;
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_wealth_distribution' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1;
 SELECT 'childcare_prices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/childcare_prices', allow_moved_paths := true) LIMIT 1;
@@ -582,6 +585,49 @@ SELECT 'econ', 'medicare_part_b_premiums', 'value_range', 'fail', 'standard_prem
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)
 HAVING COUNT(*) FILTER (WHERE standard_premium <= 0 OR annual_deductible <= 0) > 0
     OR MAX(year) - MIN(year) + 1 <> COUNT(*);
+
+-- chinese_military_companies_1260h
+INSERT INTO dq_results
+SELECT 'econ', 'chinese_military_companies_1260h', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- chinese_military_companies_1260h PK uniqueness (notice_document_number, action, entity_name)
+INSERT INTO dq_results
+SELECT 'econ', 'chinese_military_companies_1260h', 'pk_duplicates', 'fail', 'notice_document_number,action,entity_name', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT notice_document_number, action, entity_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true) GROUP BY 1,2,3 HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- chinese_military_companies_1260h known values from the notices: the 2026-06-10 list (2026-11571) names 80 entities;
+-- Alibaba and Tencent are on it; WuXi AppTec (2026-11-10) and Novogene (2026-12-16) were delisted afterwards
+INSERT INTO dq_results
+SELECT 'econ', 'chinese_military_companies_1260h', 'known_value', 'fail', '2026-11571 list and delistings',
+  '80 LIST rows on 2026-11571; Tencent, Alibaba listed; WuXi AppTec and Novogene not currently listed',
+  CAST(COUNT(*) FILTER (WHERE notice_document_number = '2026-11571' AND action = 'LIST') AS VARCHAR) || ' LIST rows; Tencent listed='
+  || CAST(COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Tencent%' AND action = 'LIST'), false) AS VARCHAR)
+  || '; Alibaba listed=' || CAST(COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Alibaba%' AND action = 'LIST'), false) AS VARCHAR)
+  || '; WuXi listed=' || CAST(COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'WuXi%' AND action = 'LIST'), false) AS VARCHAR)
+  || '; Novogene listed=' || CAST(COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Novogene%' AND action = 'LIST'), false) AS VARCHAR)
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true)
+HAVING COUNT(*) FILTER (WHERE notice_document_number = '2026-11571' AND action = 'LIST') <> 80
+    OR NOT COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Tencent%' AND action = 'LIST'), false)
+    OR NOT COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Alibaba%' AND action = 'LIST'), false)
+    OR COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'WuXi%' AND action = 'LIST'), false)
+    OR COALESCE(BOOL_OR(currently_listed) FILTER (WHERE entity_name LIKE 'Novogene%' AND action = 'LIST'), false);
+
+-- chinese_military_companies_1260h: all four published full lists present, every notice yields entities, no markup residue in names
+INSERT INTO dq_results
+SELECT 'econ', 'chinese_military_companies_1260h', 'notice_coverage', 'fail', 'notice_document_number / entity_name',
+  '4 full lists, >= 11 notices, no entity_name with markup or over 200 chars',
+  CAST(COUNT(DISTINCT notice_document_number) FILTER (WHERE action = 'LIST') AS VARCHAR) || ' full lists, '
+  || CAST(COUNT(DISTINCT notice_document_number) AS VARCHAR) || ' notices, '
+  || CAST(COUNT(*) FILTER (WHERE entity_name LIKE '%<%' OR entity_name LIKE '%[[%' OR LENGTH(entity_name) > 200) AS VARCHAR) || ' malformed names'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true)
+HAVING COUNT(DISTINCT notice_document_number) FILTER (WHERE action = 'LIST') <> 4
+    OR COUNT(DISTINCT notice_document_number) < 11
+    OR COUNT(*) FILTER (WHERE entity_name LIKE '%<%' OR entity_name LIKE '%[[%' OR LENGTH(entity_name) > 200) > 0;
 
 -- international_interest_rates
 INSERT INTO dq_results
