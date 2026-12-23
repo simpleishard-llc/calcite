@@ -19767,10 +19767,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Xcel Energy acknowledged that some of its electric lines were faulty and responsible for igniting the Smokehouse Creek fire. False if Xcel made no such acknowledgment or denied responsibility. Cannot be determined if the content of Xcel's statement is contested or cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Xcel's March 7, 2024 statement, as quoted by NBC, said its facilities \"appear to have been involved in an ignition\" and that it \"disputes claims that it acted negligently\". Its 2026 10-Q says the complaints \"allege\" its equipment ignited the fire. It cites a Texas A&M Forest Service finding that power lines failed, and it did not admit fault. Xcel therefore acknowledged involvement, but I found no acknowledgment that lines were \"faulty\" or \"responsible\". The Xcel statement was read through NBC's quotation, because the Business Wire page returned a 403 error.",
+   "evidence": [
+    {
+     "label": "sec.filing_metadata (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#filing_metadata-table",
+     "askamerica": true,
+     "sql": "SELECT accession_number, filing_type, filing_date FROM sec.filing_metadata WHERE cik='0000072903' AND year>=2024 AND filing_type IN ('10-K','10-Q') ORDER BY filing_date"
+    },
+    {
+     "label": "NBC News on Xcel statement",
+     "url": "https://www.nbcnews.com/news/us-news/xcel-energy-says-facilities-may-started-largest-texas-wildfire-state-h-rcna142260"
+    },
+    {
+     "label": "Xcel 10-Q for the quarter ended Sept. 30, 2026",
+     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000181/xel-20260930.htm"
+    },
+    {
+     "label": "Xcel 10-K for 2025",
+     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000009/xel-20251231.htm"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19801,10 +19824,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Xcel Energy has paid $400 million in settlements to those affected by the Texas Panhandle fires since the fire. False if the documented payments are materially different. Cannot be determined if payment totals are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Xcel's 10-Q for the quarter ended Sept. 30, 2026 says Southwestern Public Service (SPS), its Texas utility subsidiary, reached Smokehouse Creek settlements of $410 million in expected loss payments. Of that, $405 million had been paid through Sept. 30, 2026, which matches \"$400 million\" within rounding. The payments are by the subsidiary and cover Smokehouse Creek Fire Complex claims (the 10-Q does not mention Windy Deuce), and the statement says \"fires\" generally.",
+   "evidence": [
+    {
+     "label": "sec.filing_metadata (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#filing_metadata-table",
+     "askamerica": true,
+     "sql": "SELECT accession_number, filing_type, filing_date FROM sec.filing_metadata WHERE cik='0000072903' AND year>=2024 AND filing_type IN ('10-K','10-Q') ORDER BY filing_date"
+    },
+    {
+     "label": "Xcel 10-Q for the quarter ended Sept. 30, 2026",
+     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000181/xel-20260930.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19835,10 +19869,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if under current federal tax law, as of December 21, 2026, wildfire settlement payments to Texas Panhandle fire victims are treated as taxable income. False if current law already excludes them from income. Cannot be determined if the law's treatment is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "26 U.S.C. 139M, as loaded in the warehouse, excludes \"qualified wildfire relief payments\" only for a \"Federally declared disaster\" under section 165(i)(5)(A). The Congressional Record says these two fires never received the major disaster declaration needed to qualify, and that H.R. 6504 was still being voted on as the Senate-amended bill on Dec. 21, 2026. So these payments were outside the section 139M exclusion on that date. I did not establish a blanket rule that all such payments are taxable, because section 139 and personal-injury exclusions may cover some portions. That is a legal reading I did not resolve.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number = 26 AND (section_number LIKE '139M%' OR section_number LIKE '139%M' OR heading ILIKE '%wildfire%') FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE bill_type='hr' AND bill_number=6504 AND congress=119 AND source_system<>'Library of Congress' ORDER BY action_date, action_seq FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19867,10 +19918,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show the Doug LaMalfa Federal Disaster Tax Relief Certainty Act passed the House by voice vote. False if the House passed it by recorded vote or did not pass it. Cannot be determined if the House action history cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows H.R. 5366, the Doug LaMalfa Federal Disaster Tax Relief Certainty Act, \"On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote\" in the House on 2026-04-27. It passed the Senate without amendment on 2026-08-07 and became Public Law 119-108 on 2026-09-11. I read the voice vote from the warehouse, not from the Congressional Record page cited for the House action (CR H3107-3108), which I did not fetch.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE bill_type='hr' AND bill_number=5366 AND congress=119 ORDER BY action_date FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, congress, title FROM law.bills WHERE title ILIKE '%LaMalfa%' OR title ILIKE '%Disaster Tax Relief%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8150-H8152 (speaker's statement and context)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q319/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19901,10 +19969,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show the Senate passed the legislation with no Senator objecting and the Finance Committee leadership of both parties clearing the language. False if a Senator objected or the vote was contested. Cannot be determined if the Senate record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate Congressional Record for Dec 11, 2026 (S6400) shows H.R. 6504 passed by unanimous consent, with each unanimous-consent request granted \"without objection\". Sen. Cruz called it 100-to-nothing and thanked Finance Chairman Crapo and Ranking Member Wyden for supporting the provision. The Finance Committee was discharged by unanimous consent. The record shows no Senator objecting and no contested vote. The Crapo and Wyden support rests on Cruz's floor statement, not on a separate committee record I read.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record Senate Dec 11 2026 S6400",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
+    },
+    {
+     "label": "Congressional Record House Dec 21 2026 H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19935,10 +20018,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 6504 gives victims of the Smokehouse Creek and Windy Deuce fires the same tax treatment as other wildfire victims and the change is a modest fix. False if the bill text gives them a different tax treatment than other wildfire victims. Cannot be determined if the word modest rests on a judgment that no measure decides.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate-passed text deems the two fires \"qualified wildfire disasters\" for purposes of 26 U.S.C. 139M. That is the same exclusion other wildfire victims get, since 139M covers only federally declared disasters. This part is confirmed. The bill also treats payments received in 2024-2025 as received after 2025 for purposes of section 3(c) of the LaMalfa Act, a timing rule the statute text I read does not show for other victims. \"Modest\" is a judgment no measure decides. Rep. Thompson also argued on the floor that the bill leaves out other states' victims, such as Kincade fire victims in California. So \"same tax treatment\" is confirmed in substance, and \"modest\" is not decidable.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number='26' AND section_number LIKE '139M%'"
+    },
+    {
+     "label": "Senate-passed text H.R. 6504 (EAS)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
+    },
+    {
+     "label": "Congressional Record House Dec 21 2026 H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q320/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
