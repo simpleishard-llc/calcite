@@ -8939,10 +8939,29 @@
    "kind": "factual",
    "test": "True if the text of S. 71 as amended by the Senate extends the baby changing table requirement to other intercity passenger railroads that receive federal funding, beyond what the House bill covered. False if S. 71 does not apply to other federally funded intercity railroads. Cannot be determined if the bill text is open to differing readings.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 71 as amended by the Senate defines a covered passenger rail car to include cars owned and operated by \"another intercity passenger rail service provider\" that is a recipient or subrecipient of federal financial assistance, or a primary beneficiary of it. The House-passed H.R. 248 covered only Amtrak-owned and operated trains, so the Senate text extends the requirement beyond Amtrak to federally funded intercity railroads.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND ((bill_type='s' AND bill_number=71) OR (bill_type='hr' AND bill_number=248)) ORDER BY bill_type, version_date"
+    },
+    {
+     "label": "S. 71 Engrossed in Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s71es/html/BILLS-119s71es.htm"
+    },
+    {
+     "label": "H.R. 248 Engrossed in House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr248eh/html/BILLS-119hr248eh.htm"
+    },
+    {
+     "label": "Congressional Record H8117",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8117-2.htm"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
