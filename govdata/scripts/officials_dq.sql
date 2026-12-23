@@ -4,7 +4,7 @@
 -- Tables: members, nominations, federal_judges, committees, committee_membership,
 -- electoral_college_votes, presidential_election_results, house_election_results,
 -- senate_election_results, presidential_state_returns, federal_workforce_by_agency,
--- federal_workforce_flows
+-- federal_workforce_flows, federal_workforce_by_occupation
 -- All tables are Iceberg; reads via iceberg_scan.
 -- No `year` dimension anywhere in this schema — members/nominations partition by
 -- `congress` (bounded by GOVDATA_START_CONGRESS/GOVDATA_END_CONGRESS, default 117-119,
@@ -55,6 +55,8 @@ FROM (
   SELECT 'federal_workforce_by_agency', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency')
   UNION ALL
   SELECT 'federal_workforce_flows', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_flows')
+  UNION ALL
+  SELECT 'federal_workforce_by_occupation', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation')
 );
 
 -- ─────────────────────────────────────────────────────────────
@@ -1612,6 +1614,110 @@ FROM (SELECT SUM(personnel_actions) AS total FROM iceberg_scan('s3://${GOVDATA_D
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: federal_workforce_by_occupation (OPM Federal Workforce Data, Status snapshot by occupational series)
+-- Grain: snapshot_month x agency_code x agency_subelement_code x agency_subelement x occupational_series_code.
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true));
+
+-- T2: row_count (one month aggregates to about 25,000 rows)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T2_row_count',
+  CASE WHEN n >= 10000 THEN 'pass' ELSE 'fail' END,
+  n, 10000, 'Expected at least 10000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (year is single-valued when the DQ run covers one year)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL snapshot_month, agency_code or headcount rows, or rows with neither sub-element code nor name'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+      WHERE snapshot_month IS NULL OR agency_code IS NULL OR headcount IS NULL
+         OR (agency_subelement_code IS NULL AND agency_subelement IS NULL));
+
+-- T6: pk_duplicates
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T6_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicated grain keys (NULL codes compare equal)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+        GROUP BY snapshot_month, agency_code, agency_subelement_code, agency_subelement,
+                 occupational_series_code
+        HAVING COUNT(*) > 1));
+
+-- T7: headcount_positive
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_headcount_positive',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with headcount below 1'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) WHERE headcount < 1);
+
+-- T7: totals_match_agency_table (per snapshot_month, occupation totals equal federal_workforce_by_agency totals)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_totals_match_agency',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Snapshot months whose total headcount differs from federal_workforce_by_agency'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT snapshot_month, SUM(headcount) AS h
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) GROUP BY snapshot_month) o
+      JOIN (
+        SELECT snapshot_month, SUM(headcount) AS h
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency', allow_moved_paths := true) GROUP BY snapshot_month) a
+        USING (snapshot_month)
+      WHERE o.h <> a.h);
+
+-- T7: vets_present (APHIS veterinarians series 0701 are reported in the issue's source article)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_aphis_veterinarians',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'warn' END,
+  n, 1, 'APHIS series 0701 rows (only meaningful when the DQ run covers 2025)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+      WHERE occupational_series_code = '0701' AND agency_subelement LIKE '%ANIMAL AND PLANT%');
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: governor_election_results
