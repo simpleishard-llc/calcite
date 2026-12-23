@@ -12335,10 +12335,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record or Senate records show the Fix Our Forests Act was blocked in the Senate by an objection from a single Senator. False if the records show the objection came from more than one Senator, or that the bill failed for another reason. Cannot be determined if no record of the objection or its source is found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the Senate Record of Dec 19, 2026, Sen. Curtis asked unanimous consent to pass S. 1462, the Senate Fix Our Forests Act. Sen. Merkley offered an amendment and then said \"Therefore, I object.\" A single objection is recorded, and I found no other Senator objecting. I read the Record text through search matches, not page by page. The Record excerpt also shows Sen. Padilla referring to \"my colleague from Oregon\" objecting. Common Dreams (secondary) reports the same sequence. The Record is silent on why the bill failed beyond the objection, and the bill is S. 1462 while the debate was on S. 296.",
+   "evidence": [
+    {
+     "label": "Congressional Record Senate Dec 19 2026 (PDF, pp. 68-70)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/pdf/CREC-2026-12-19.pdf"
+    },
+    {
+     "label": "Westerman remarks, House Record Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    },
+    {
+     "label": "Common Dreams, secondary",
+     "url": "https://www.commondreams.org/news/fix-our-forests-act"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12367,10 +12380,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House roll call records show the Fix Our Forests Act passed the House with a large bipartisan margin. False if the vote was narrow or largely along party lines. Cannot be determined if the vote cannot be found or if what counts as huge bipartisan support is contested at the margin actually recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 471 passed the House on 2025-01-23 by 279-141 (Roll 25). Republicans voted 215 Yea with 0 Nay. Democrats voted 64 Yea and 141 Nay. About two-thirds voted yes, with 64 Democrats joining. \"Huge\" is a loose quantifier, but the recorded margin meets the test's \"large bipartisan margin\".",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_date, action_text, vote_chamber, session_number, roll_number, url FROM law.bill_recorded_votes WHERE congress=119 AND bill_type IN ('hr','s') AND bill_number IN (471,1462) AND amendment_type IS NULL"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, COUNT(*) AS n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND session_number=1 AND roll_number=25 AND year=2025 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "Westerman remarks, House Record Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12399,10 +12429,25 @@
    "kind": "premised_prediction",
    "premise": "During wildfires, air quality can reach levels 20 times above the amount the EPA says is safe to breathe.",
    "test": "True if the EPA's standards for particulate matter or the Air Quality Index and wildfire-smoke measurements show air quality during wildfires can reach 20 times the level EPA considers safe to breathe. False if measured wildfire-smoke levels have never reached that multiple of the EPA standard. Cannot be determined if the standard referred to is not identified or the measurements do not settle the multiple.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The EPA 24-hour PM2.5 standard is 35 µg/m3 (40 CFR 50.20). In environment.air_quality_daily (PM2.5 FRM/FEM, parameter 88101, 24-hour averages, 2009-2025), 7 site-day rows reach at least 20 times that (700 µg/m3 or more). Six are at one Mono County, CA monitor on 2020-09-14, 16 and 17, during the September 2020 California fires, peaking at 824.1, about 23.5 times the standard. The highest row, 833.8 at an Essex County, MA monitor on 2024-11-10, was not tied to a wildfire or checked for a data error. The speaker did not name the standard; the 24-hour standard is the natural reading.",
+   "evidence": [
+    {
+     "label": "environment.air_quality_daily (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/environment/#air_quality_daily-table",
+     "askamerica": true,
+     "sql": "SELECT MAX(arithmetic_mean) AS mx_mean, MAX(first_max_value) AS mx_hr, MAX(aqi) AS mx_aqi, SUM(CASE WHEN arithmetic_mean>=700 THEN 1 ELSE 0 END) AS n_ge_20x35, SUM(CASE WHEN arithmetic_mean>=180 THEN 1 ELSE 0 END) AS n_ge_20x9, COUNT(*) AS n FROM environment.air_quality_daily WHERE parameter_code='88101' AND sample_duration LIKE '24%'"
+    },
+    {
+     "label": "40 CFR 50.20, PM2.5 national ambient air quality standards",
+     "url": "https://www.law.cornell.edu/cfr/text/40/50.20"
+    },
+    {
+     "label": "Westerman remarks, House Record Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q273/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12433,10 +12478,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Reclamation records describe the Arkansas Valley Conduit as a 130-mile pipeline serving 39 communities and 50,000 people east of Pueblo, Colorado. False if the records give a different length or a different number of communities or people. Cannot be determined if the records give differing figures that depend on project phase or on what is counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reclamation's May 30, 2024 release describes the project as \"more than 103 miles of pipeline\" serving an estimated 50,000 people in 39 rural communities; its project page says 38 communities and up to 50,000 people. The 50,000 figure matches; the 130-mile length does not appear in either page, though it is not ruled out by \"more than 103 miles\", and Reclamation's own community count differs between pages (38 versus 39).",
+   "evidence": [
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Reclamation news release, May 30, 2024",
+     "url": "https://www.usbr.gov/newsroom/news-release/4859"
+    },
+    {
+     "label": "Congressional Record H8135",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8135.htm"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-23",
    "counter_statements": [
     292
    ],
@@ -12469,10 +12527,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Congress authorized the Arkansas Valley Conduit as part of the Fryingpan-Arkansas Project in 1962. False if the authorization was in a different year or was not part of that project. Cannot be determined if the authorizing law cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Reclamation's page says the conduit \"was authorized in the original Fry-Ark Project legislation in 1962 (Public Law 87-590)\". The Statutes at Large PDF shows Public Law 87-590 as the Fryingpan-Arkansas project act, approved August 16, 1962. That text covers the project's municipal and industrial works but does not name the conduit, so the conduit link rests on Reclamation's statement.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_text, latest_action_date FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 296"
+    },
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Public Law 87-590, 76 Stat. 389",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg389.pdf"
+    },
+    {
+     "label": "S. 296 engrossed text, which amends Public Law 87-590",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s296es/html/BILLS-119s296es.htm"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12503,10 +12580,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Reclamation records show construction on the Arkansas Valley Conduit has barely started more than 60 years after authorization, and that cost increases that outpaced the beneficiaries' ability to pay are the main reason. False if records show most of the construction is complete, or that another cause is the main reason. Cannot be determined if the extent of construction or the cause is not documented, or if barely started and largely due to are read differently.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Reclamation's page says the conduit was not built with the original project \"primarily because of the beneficiaries' inability to repay 100 percent of construction costs\". It also says revised estimates put the cost at $1.4B, roughly double the 2016 estimates. The page lists construction on Boone Reach 1 and 2 and Crowley Reach 1, with groundbreaking in 2023 per the 2024 release. It gives no percent complete, so \"barely started\" is not measured. Its stated reason for the early delay was repayment ability, and the later cost doubling is a separate factor. The records do not say that cost increases outpacing ability to pay is the main reason construction is still early.",
+   "evidence": [
+    {
+     "label": "Reclamation Arkansas Valley Conduit page",
+     "url": "https://www.usbr.gov/gp/ecao/avc/"
+    },
+    {
+     "label": "Reclamation news release, May 30, 2024",
+     "url": "https://www.usbr.gov/newsroom/news-release/4859"
+    }
+   ],
+   "check_run": "q274/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
