@@ -21,6 +21,9 @@ import org.apache.calcite.adapter.govdata.GovDataException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
@@ -45,7 +48,11 @@ import java.util.NoSuchElementException;
  */
 public class RegulationsPostedCountsProvider implements DataProvider {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(RegulationsPostedCountsProvider.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  /** Documents between progress lines; at the throttle's pace this is a few minutes. */
+  private static final int PROGRESS_EVERY = 25;
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables) throws IOException {
@@ -96,12 +103,15 @@ public class RegulationsPostedCountsProvider implements DataProvider {
     private final Deque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
     private final int docLimit;
     private final long intervalMs;
+    private final YearMonth month;
+    private final int total;
     private int read;
 
     RowIterator(String baseUrl, YearMonth month, Map<String, String> headers,
         HttpSourceConfig.RateLimitConfig rateLimit, int docLimit, long intervalMs)
         throws IOException {
       this.intervalMs = intervalMs;
+      this.month = month;
       this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
       this.headers = headers;
       this.rateLimit = rateLimit;
@@ -128,6 +138,9 @@ public class RegulationsPostedCountsProvider implements DataProvider {
         }
       }
       documentIds.addAll(distinct);
+      this.total = distinct.size();
+      LOGGER.info("Regulations.gov posted counts {}: {} documents to read at one request every {} ms",
+          month, total, intervalMs);
     }
 
     @Override public boolean hasNext() {
@@ -138,6 +151,10 @@ public class RegulationsPostedCountsProvider implements DataProvider {
           }
           read++;
           Map<String, Object> row = rowFor(documentIds.poll());
+          if (read % PROGRESS_EVERY == 0) {
+            LOGGER.info("Regulations.gov posted counts {}: read {} of {} documents", month, read,
+                total);
+          }
           if (row != null) {
             pending.add(row);
           }
