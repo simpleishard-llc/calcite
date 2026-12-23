@@ -3914,10 +3914,25 @@
    },
    "kind": "factual",
    "test": "True if members of Congress must disclose their stock trades within about a month of each trade (the STOCK Act's periodic transaction reports). False if no disclosure of individual trades is required more often than annually. Cannot be determined if 'monthly' could mean either the 30-to-45-day deadline or a fixed monthly report.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The STOCK Act's section 103(l) requires disclosure of each covered trade within 30 days of notice and no later than 45 days after the transaction, and 84% of 2025 Senate periodic transaction report rows met the 45-day limit. This is a per-trade deadline, not a fixed monthly report, so \"monthly disclosure\" fits the 30-to-45-day deadline reading but not the fixed-monthly-report reading, and the statement does not say which was meant.",
+   "evidence": [
+    {
+     "label": "law.fd_transactions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#fd_transactions-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN lag <= 45 THEN 1 ELSE 0 END) AS within45, SUM(CASE WHEN lag <= 30 THEN 1 ELSE 0 END) AS within30, MAX(lag) AS maxlag FROM (SELECT TIMESTAMPDIFF(DAY, CAST(transaction_date AS DATE), CAST(filing_date AS DATE)) AS lag FROM law.fd_transactions WHERE source_part = 'ptr' AND \"year\" = 2025 AND transaction_date IS NOT NULL AND filing_date IS NOT NULL) x"
+    },
+    {
+     "label": "Fox News article (Wicker quote)",
+     "url": "https://www.foxnews.com/politics/senators-odds-congressional-stock-trading-ban-fight-spills-new-congress-totally-corrupt"
+    },
+    {
+     "label": "STOCK Act, Pub. L. 112-105 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-112publ105/html/PLAW-112publ105.htm"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
