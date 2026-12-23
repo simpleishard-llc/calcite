@@ -65,6 +65,8 @@ class DischargePetitionsProviderTest {
       + "<tr><td>2.</td><td><a href=\"/Members/F000483\">Laura Friedman</a></td>"
       + "<td>Laura Friedman</td><td>California</td><td>CA</td><td></td><td>Democratic</td>"
       + "<td><span>03/11/2025 00:00:00</span> March 11th, 2025</td><td>x</td></tr>"
+      + "<tr id=\"nomatch\" style=\"display:none;\"><td></td><td></td><td></td><td></td><td></td>"
+      + "<td colspan=\"6\">No data found</td><td></td><td></td><td></td></tr>"
       + "</tbody></table>";
 
   @Test void parsesListRowWithPetitionPage() throws IOException {
