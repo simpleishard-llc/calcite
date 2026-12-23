@@ -276,7 +276,7 @@ public class DischargePetitionsProvider implements DataProvider {
   /** Parses a petition page's signature table, one map per signature. */
   static List<Map<String, Object>> parseSignatures(Document doc) throws IOException {
     List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
-    for (Element tr : doc.select("table#signatures-table tbody tr")) {
+    for (Element tr : doc.select("table#signatures-table tbody tr:not(#nomatch)")) {
       Elements td = tr.select("td");
       if (td.size() < 8) {
         throw new IOException("Signature row with " + td.size() + " cells; the page changed shape");
