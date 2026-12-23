@@ -16,6 +16,7 @@ the theory and [../testing/plan.md](../testing/plan.md) for the build-out plan.
 | [servicenow.yaml](servicenow.yaml) | `servicenow` | `SNOW-` | a capability; the adapter is on branch `feat/servicenow-adapter`, not on `main` |
 | [jira.yaml](jira.yaml) | `jira` | `JIRA-` | a capability of the Jira Cloud adapter or of its pgwire packaging |
 | [askamerica.yaml](askamerica.yaml) | `askamerica` | `ASKAM-` | a capability of AskAmerica as distributed (the engine and the pg-wire server bundle it installs) |
+| [cloud-ops.yaml](cloud-ops.yaml) | `cloud-ops` | `CLOUDOPS-` | a capability of the cloud inventory adapter or of a packaging (pgwire, Trino) |
 
 IDs are `<PREFIX>-NNN`, unique within their file.
 

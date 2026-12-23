@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Transport Topics article's claims about November container imports, the Los Angeles-Long Beach rail backlog and port volumes are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t3-s1:checked ~ table tbody.s0{display:none}
+#s2-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"]{color:var(--link)}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"] .srtcue{opacity:1}
+#s2-t3-s1:checked ~ .srtreset{display:inline-block}
+#s2-t3-s2:checked ~ table tbody.s0{display:none}
+#s2-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"]{color:var(--link)}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"] .srtcue{opacity:1}
+#s2-t3-s2:checked ~ .srtreset{display:inline-block}
+#s2-t3-s3:checked ~ table tbody.s0{display:none}
+#s2-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"]{color:var(--link)}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"] .srtcue{opacity:1}
+#s2-t3-s3:checked ~ .srtreset{display:inline-block}
+#s2-t3-s4:checked ~ table tbody.s0{display:none}
+#s2-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"]{color:var(--link)}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"] .srtcue{opacity:1}
+#s2-t3-s4:checked ~ .srtreset{display:inline-block}
+#s2-t5-s1:checked ~ table tbody.s0{display:none}
+#s2-t5-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t5-s1:checked ~ table label[for="s2-t5-s1"]{color:var(--link)}
+#s2-t5-s1:checked ~ table label[for="s2-t5-s1"] .srtcue{opacity:1}
+#s2-t5-s1:checked ~ .srtreset{display:inline-block}
+#s2-t5-s2:checked ~ table tbody.s0{display:none}
+#s2-t5-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t5-s2:checked ~ table label[for="s2-t5-s2"]{color:var(--link)}
+#s2-t5-s2:checked ~ table label[for="s2-t5-s2"] .srtcue{opacity:1}
+#s2-t5-s2:checked ~ .srtreset{display:inline-block}
+#s2-t5-s3:checked ~ table tbody.s0{display:none}
+#s2-t5-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t5-s3:checked ~ table label[for="s2-t5-s3"]{color:var(--link)}
+#s2-t5-s3:checked ~ table label[for="s2-t5-s3"] .srtcue{opacity:1}
+#s2-t5-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Transport Topics article's claims about November container imports, the Los Angeles-Long Beach rail backlog and port volumes are mostly accurate.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://www.ttnews.com/articles/port-truckers-rail-backlogs">https://www.ttnews.com/articles/port-truckers-rail-backlogs</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 590" width="880" height="590" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="590" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Ports, rail dwell and freight demand</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">PMSA dwell, port TEU releases, BTS historical TEU and Transportation Services Index</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Rail dwell, LA/Long Beach, Nov 2026</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">10.26 days</text>
+  <text class="stat-delta" x="36" y="168" fill="#059669">from 8.16 in Oct</text>
+  </g>
+  <text class="caption" x="24" y="203" fill="#6b7280">PMSA; omitted by the article</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Truck dwell, LA/Long Beach, Nov 2026</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">3.51 days</text>
+  <text class="stat-delta" x="464" y="168" fill="#dc2626">from 3.60 in Oct</text>
+  </g>
+  <text class="caption" x="452" y="203" fill="#6b7280">PMSA</text>
+  <rect class="panel-edge" x="20" y="238" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="238" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">November TEUs</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="101" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="93" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="101" y1="163.20" x2="390" y2="163.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="93" y="167.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200,000</text>
+      <line class="grid" x1="101" y1="136.40" x2="390" y2="136.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="93" y="140.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400,000</text>
+      <line class="grid" x1="101" y1="109.60" x2="390" y2="109.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="93" y="113.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600,000</text>
+      <line class="grid" x1="101" y1="82.80" x2="390" y2="82.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="93" y="86.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800,000</text>
+      <line class="grid" x1="101" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="93" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000,000</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="101" y1="56" x2="101" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="101" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="123" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 123)">TEUs</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-2019" class="tick" x="125.08" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2019</text>
+      <text id="p3-xtick-2020" class="tick" x="173.25" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2020</text>
+      <text id="p3-xtick-2021" class="tick" x="221.42" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2021</text>
+      <text id="p3-xtick-2024" class="tick" x="269.58" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p3-xtick-2025" class="tick" x="317.75" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+      <text id="p3-xtick-2026" class="tick" x="365.92" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+    </g>
+    <g id="p3-series-los-angeles" class="series">
+      <g class="hover">
+        <title>2019 — Los Angeles: 728,918</title>
+        <rect id="p3-mark-los-angeles-2019" class="bar" x="109.67" y="92.32" width="14.41" height="97.68" fill="#2563eb"/>
+        <rect class="hit" x="108.88" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Los Angeles: 889,748</title>
+        <rect id="p3-mark-los-angeles-2020" class="bar" x="157.84" y="70.77" width="14.41" height="119.23" fill="#2563eb"/>
+        <rect class="hit" x="157.04" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Los Angeles: 811,460</title>
+        <rect id="p3-mark-los-angeles-2021" class="bar" x="206.00" y="81.26" width="14.41" height="108.74" fill="#2563eb"/>
+        <rect class="hit" x="205.21" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Los Angeles: 884,315</title>
+        <rect id="p3-mark-los-angeles-2024" class="bar" x="254.17" y="71.50" width="14.41" height="118.50" fill="#2563eb"/>
+        <rect class="hit" x="253.38" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Los Angeles: 782,249</title>
+        <rect id="p3-mark-los-angeles-2025" class="bar" x="302.34" y="85.18" width="14.41" height="104.82" fill="#2563eb"/>
+        <rect class="hit" x="301.54" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — Los Angeles: 974,089</title>
+        <rect id="p3-mark-los-angeles-2026" class="bar" x="350.50" y="59.47" width="14.41" height="130.53" fill="#2563eb"/>
+        <rect class="hit" x="349.71" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-long-beach" class="series">
+      <g class="hover">
+        <title>2019 — Long Beach: 599,985</title>
+        <rect id="p3-mark-long-beach-2019" class="bar" x="125.08" y="109.60" width="14.41" height="80.40" fill="#ea580c"/>
+        <rect class="hit" x="124.29" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Long Beach: 783,523</title>
+        <rect id="p3-mark-long-beach-2020" class="bar" x="173.25" y="85.01" width="14.41" height="104.99" fill="#ea580c"/>
+        <rect class="hit" x="172.46" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Long Beach: 745,488</title>
+        <rect id="p3-mark-long-beach-2021" class="bar" x="221.42" y="90.10" width="14.41" height="99.90" fill="#ea580c"/>
+        <rect class="hit" x="220.62" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Long Beach: 884,154</title>
+        <rect id="p3-mark-long-beach-2024" class="bar" x="269.58" y="71.52" width="14.41" height="118.48" fill="#ea580c"/>
+        <rect class="hit" x="268.79" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Long Beach: 817,561</title>
+        <rect id="p3-mark-long-beach-2025" class="bar" x="317.75" y="80.45" width="14.41" height="109.55" fill="#ea580c"/>
+        <rect class="hit" x="316.96" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — Long Beach: 897,859</title>
+        <rect id="p3-mark-long-beach-2026" class="bar" x="365.92" y="69.69" width="14.41" height="120.31" fill="#ea580c"/>
+        <rect class="hit" x="365.12" y="56" width="16" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-los-angeles" x="119" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-los-angeles" class="legend-label" x="135" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Los Angeles</text>
+      <rect id="p3-legend-swatch-long-beach" x="216" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-long-beach" class="legend-label" x="232" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Long Beach</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="519" fill="#6b7280">2019-2021 BTS warehouse; 2024-2026 port figures. 2022-2023 not shown.</text>
+  <rect class="panel-edge" x="448" y="238" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="238" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Rail intermodal units (SA)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="101" y1="196.08" x2="390" y2="196.08" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="93" y="200.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="101" y1="176.07" x2="390" y2="176.07" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="93" y="180.07" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200,000</text>
+      <line class="grid" x1="101" y1="156.06" x2="390" y2="156.06" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="93" y="160.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400,000</text>
+      <line class="grid" x1="101" y1="136.05" x2="390" y2="136.05" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="93" y="140.05" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600,000</text>
+      <line class="grid" x1="101" y1="116.03" x2="390" y2="116.03" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="93" y="120.03" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800,000</text>
+      <line class="grid" x1="101" y1="96.02" x2="390" y2="96.02" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="93" y="100.02" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000,000</text>
+      <line class="grid" x1="101" y1="76.01" x2="390" y2="76.01" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="93" y="80.01" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,200,000</text>
+      <line class="grid" x1="101" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-7" class="tick" x="93" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,400,000</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="101" y1="56" x2="101" y2="196.08" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="101" y1="196.08" x2="390" y2="196.08" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="126.04" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 126.04)">Units</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-jul25" class="tick" x="110.03" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 110.03 210.08)">Jul25</text>
+      <text id="p4-xtick-aug25" class="tick" x="128.09" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 128.09 210.08)">Aug25</text>
+      <text id="p4-xtick-sep25" class="tick" x="146.16" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 146.16 210.08)">Sep25</text>
+      <text id="p4-xtick-oct25" class="tick" x="164.22" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 164.22 210.08)">Oct25</text>
+      <text id="p4-xtick-nov25" class="tick" x="182.28" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 182.28 210.08)">Nov25</text>
+      <text id="p4-xtick-dec25" class="tick" x="200.34" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 200.34 210.08)">Dec25</text>
+      <text id="p4-xtick-jan26" class="tick" x="218.41" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 218.41 210.08)">Jan26</text>
+      <text id="p4-xtick-feb26" class="tick" x="236.47" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 236.47 210.08)">Feb26</text>
+      <text id="p4-xtick-mar26" class="tick" x="254.53" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 254.53 210.08)">Mar26</text>
+      <text id="p4-xtick-apr26" class="tick" x="272.59" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 272.59 210.08)">Apr26</text>
+      <text id="p4-xtick-may26" class="tick" x="290.66" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 290.66 210.08)">May26</text>
+      <text id="p4-xtick-jun26" class="tick" x="308.72" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 308.72 210.08)">Jun26</text>
+      <text id="p4-xtick-jul26" class="tick" x="326.78" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 326.78 210.08)">Jul26</text>
+      <text id="p4-xtick-aug26" class="tick" x="344.84" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 344.84 210.08)">Aug26</text>
+      <text id="p4-xtick-sep26" class="tick" x="362.91" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 362.91 210.08)">Sep26</text>
+      <text id="p4-xtick-oct26" class="tick" x="380.97" y="210.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 380.97 210.08)">Oct26</text>
+    </g>
+    <g id="p4-series-intermodal" class="series">
+      <path id="p4-line-intermodal" class="line" d="M 110.03 77.45 L 128.09 77.31 L 146.16 78.40 L 164.22 80.62 L 182.28 81.27 L 200.34 77.32 L 218.41 78.29 L 236.47 75.04 L 254.53 73.88 L 272.59 74.29 L 290.66 72.85 L 308.72 71.97 L 326.78 70.18 L 344.84 71.50 L 362.91 70.87 L 380.97 70.48" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jul25 — Intermodal: 1,185,667</title>
+        <circle id="p4-mark-intermodal-jul25" class="point" cx="110.03" cy="77.45" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="110.03" cy="77.45" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug25 — Intermodal: 1,187,030</title>
+        <circle id="p4-mark-intermodal-aug25" class="point" cx="128.09" cy="77.31" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="128.09" cy="77.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep25 — Intermodal: 1,176,146</title>
+        <circle id="p4-mark-intermodal-sep25" class="point" cx="146.16" cy="78.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="146.16" cy="78.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct25 — Intermodal: 1,153,940</title>
+        <circle id="p4-mark-intermodal-oct25" class="point" cx="164.22" cy="80.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="164.22" cy="80.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov25 — Intermodal: 1,147,460</title>
+        <circle id="p4-mark-intermodal-nov25" class="point" cx="182.28" cy="81.27" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="182.28" cy="81.27" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec25 — Intermodal: 1,186,910</title>
+        <circle id="p4-mark-intermodal-dec25" class="point" cx="200.34" cy="77.32" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="200.34" cy="77.32" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan26 — Intermodal: 1,177,186</title>
+        <circle id="p4-mark-intermodal-jan26" class="point" cx="218.41" cy="78.29" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="218.41" cy="78.29" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb26 — Intermodal: 1,209,703</title>
+        <circle id="p4-mark-intermodal-feb26" class="point" cx="236.47" cy="75.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="236.47" cy="75.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar26 — Intermodal: 1,221,332</title>
+        <circle id="p4-mark-intermodal-mar26" class="point" cx="254.53" cy="73.88" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="254.53" cy="73.88" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr26 — Intermodal: 1,217,169</title>
+        <circle id="p4-mark-intermodal-apr26" class="point" cx="272.59" cy="74.29" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="272.59" cy="74.29" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May26 — Intermodal: 1,231,621</title>
+        <circle id="p4-mark-intermodal-may26" class="point" cx="290.66" cy="72.85" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="290.66" cy="72.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun26 — Intermodal: 1,240,415</title>
+        <circle id="p4-mark-intermodal-jun26" class="point" cx="308.72" cy="71.97" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="308.72" cy="71.97" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul26 — Intermodal: 1,258,299</title>
+        <circle id="p4-mark-intermodal-jul26" class="point" cx="326.78" cy="70.18" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="326.78" cy="70.18" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug26 — Intermodal: 1,245,074</title>
+        <circle id="p4-mark-intermodal-aug26" class="point" cx="344.84" cy="71.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="344.84" cy="71.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep26 — Intermodal: 1,251,404</title>
+        <circle id="p4-mark-intermodal-sep26" class="point" cx="362.91" cy="70.87" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="362.91" cy="70.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct26 — Intermodal: 1,255,319</title>
+        <circle id="p4-mark-intermodal-oct26" class="point" cx="380.97" cy="70.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="380.97" cy="70.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="519" fill="#6b7280">BTS Transportation Services Index</text>
+  <g id="brand">
+  <svg x="20" y="549" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="564" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:57609/a/bfbf088dc58bc5cdfdf7b37387c9cda5.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The central claim holds. November imports fell 10% from October's record to 2,407,104 TEUs (Descartes), and a rail backlog persisted at Los Angeles and Long Beach, with 47,490 containers waiting for on-dock trains on Nov. 25.</p><p>Three things need correcting or qualifying. The Port of Oakland <em>had</em> released its November volume on Dec. 16, five days before the article said it had not. A PMSA quote is cut off mid-sentence, dropping the words about the rail side. And WiseTech's vessel-time figures could not be confirmed from any public WiseTech page.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 93/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>11 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>9</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>11</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #7 — supported<br>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a>; <a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a>; <a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></td></tr><tr class="verdict-partially-false"><td>30</td><td>The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a>; <a href="https://scspa.com/news/">SC Ports newsroom</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>He had predicted early in that period that rail would be the pressure point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>23</td><td>The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>24</td><td>This capped the strongest six-month stretch for container volumes in its history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>25</td><td>The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>26</td><td>Los Angeles has surpassed 10 million TEUs so far this year</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>27</td><td>Long Beach is on course to reach that mark by the end of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></td></tr><tr class="verdict-true"><td>28</td><td>Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</td><td><strong>true</strong></td><td>Checked against: <a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a>; <a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></td></tr><tr class="verdict-true"><td>29</td><td>Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></td></tr><tr class="verdict-true"><td>33</td><td>The drop in imports from October did not bring the relief Southern California truckers might have expected</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>33</td><td>The drop in imports from October did not bring the relief Southern California truckers might have expected</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></td></tr><tr class="verdict-partially-false"><td>30</td><td>The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a>; <a href="https://scspa.com/news/">SC Ports newsroom</a></td></tr><tr class="verdict-true"><td>29</td><td>Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></td></tr><tr class="verdict-true"><td>28</td><td>Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</td><td><strong>true</strong></td><td>Checked against: <a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a>; <a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></td></tr><tr class="verdict-true"><td>27</td><td>Long Beach is on course to reach that mark by the end of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></td></tr><tr class="verdict-true"><td>26</td><td>Los Angeles has surpassed 10 million TEUs so far this year</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>25</td><td>The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>24</td><td>This capped the strongest six-month stretch for container volumes in its history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>23</td><td>The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>He had predicted early in that period that rail would be the pressure point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>1</td><td>U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #7 — supported<br>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a>; <a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a>; <a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>8</td><td>He had predicted early in that period that rail would be the pressure point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>27</td><td>Long Beach is on course to reach that mark by the end of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></td></tr><tr class="verdict-true"><td>26</td><td>Los Angeles has surpassed 10 million TEUs so far this year</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>28</td><td>Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</td><td><strong>true</strong></td><td>Checked against: <a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a>; <a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></td></tr><tr class="verdict-true"><td>29</td><td>Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></td></tr><tr class="verdict-true"><td>33</td><td>The drop in imports from October did not bring the relief Southern California truckers might have expected</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></td></tr><tr class="verdict-true"><td>25</td><td>The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>23</td><td>The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-partially-false"><td>30</td><td>The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a>; <a href="https://scspa.com/news/">SC Ports newsroom</a></td></tr><tr class="verdict-true"><td>24</td><td>This capped the strongest six-month stretch for container volumes in its history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>1</td><td>U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #7 — supported<br>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a>; <a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a>; <a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>8</td><td>He had predicted early in that period that rail would be the pressure point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-partially-false"><td>30</td><td>The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a>; <a href="https://scspa.com/news/">SC Ports newsroom</a></td></tr><tr class="verdict-true"><td>23</td><td>The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>24</td><td>This capped the strongest six-month stretch for container volumes in its history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>25</td><td>The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>26</td><td>Los Angeles has surpassed 10 million TEUs so far this year</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>27</td><td>Long Beach is on course to reach that mark by the end of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></td></tr><tr class="verdict-true"><td>28</td><td>Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</td><td><strong>true</strong></td><td>Checked against: <a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a>; <a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></td></tr><tr class="verdict-true"><td>29</td><td>Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></td></tr><tr class="verdict-true"><td>33</td><td>The drop in imports from October did not bring the relief Southern California truckers might have expected</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></td></tr><tr class="verdict-true"><td>1</td><td>U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #7 — supported<br>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a>; <a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a>; <a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>1</td><td>U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #7 — supported<br>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a>; <a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a>; <a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></td></tr><tr class="verdict-true"><td>33</td><td>The drop in imports from October did not bring the relief Southern California truckers might have expected</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></td></tr><tr class="verdict-true"><td>29</td><td>Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></td></tr><tr class="verdict-true"><td>24</td><td>This capped the strongest six-month stretch for container volumes in its history.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>26</td><td>Los Angeles has surpassed 10 million TEUs so far this year</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></td></tr><tr class="verdict-true"><td>23</td><td>The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-true"><td>28</td><td>Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</td><td><strong>true</strong></td><td>Checked against: <a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a>; <a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></td></tr><tr class="verdict-true"><td>25</td><td>The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></td></tr><tr class="verdict-partially-false"><td>30</td><td>The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a>; <a href="https://scspa.com/news/">SC Ports newsroom</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>He had predicted early in that period that rail would be the pressure point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>27</td><td>Long Beach is on course to reach that mark by the end of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Cory Petersen — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 95/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>5 claims graded, 1 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>4</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> not checkable here &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s0" checked><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s1"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s2"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s3"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s4"><table><thead><tr><th><label class="srth" for="s2-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>5</td><td>The challenge is that the inland transportation network was still working through the record volumes.</td><td><strong>true</strong> &middot; central claim</td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#17 — supported<br>Checked against: <code>transport.bts_tsi_monthly</code>; <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Petersen said the record volumes arrived in September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a>; <a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></td></tr><tr class="verdict-true"><td>32</td><td>Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-not-checkable-here"><td>31</td><td>If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>32</td><td>Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-not-checkable-here"><td>31</td><td>If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#17 — supported<br>Checked against: <code>transport.bts_tsi_monthly</code>; <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>Petersen said the record volumes arrived in September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a>; <a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></td></tr><tr class="verdict-true"><td>5</td><td>The challenge is that the inland transportation network was still working through the record volumes.</td><td><strong>true</strong> &middot; central claim</td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></td></tr><tr class="verdict-true"><td>4</td><td>Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-not-checkable-here"><td>31</td><td>If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></td></tr><tr class="verdict-true"><td>32</td><td>Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>6</td><td>Petersen said the record volumes arrived in September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a>; <a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></td></tr><tr class="verdict-true"><td>5</td><td>The challenge is that the inland transportation network was still working through the record volumes.</td><td><strong>true</strong> &middot; central claim</td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#17 — supported<br>Checked against: <code>transport.bts_tsi_monthly</code>; <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>16</td><td>What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#17 — supported<br>Checked against: <code>transport.bts_tsi_monthly</code>; <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-not-checkable-here"><td>31</td><td>If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Petersen said the record volumes arrived in September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a>; <a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></td></tr><tr class="verdict-true"><td>32</td><td>Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>5</td><td>The challenge is that the inland transportation network was still working through the record volumes.</td><td><strong>true</strong> &middot; central claim</td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>5</td><td>The challenge is that the inland transportation network was still working through the record volumes.</td><td><strong>true</strong> &middot; central claim</td><td>#7 — supported<br>Checked against: <a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a>; <a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></td></tr><tr class="verdict-true"><td>4</td><td>Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></td></tr><tr class="verdict-not-checkable-here"><td>31</td><td>If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#17 — supported<br>Checked against: <code>transport.bts_tsi_monthly</code>; <a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></td></tr><tr class="verdict-true"><td>32</td><td>Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></td></tr><tr class="verdict-true"><td>6</td><td>Petersen said the record volumes arrived in September and October.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a>; <a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></td></tr></tbody></table><label class="srtreset" for="s2-t3-s0">reset order</label>
+<h3>Claims by Jon Charles — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>2 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> unsupported &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>14</td><td>High import volumes, combined with deteriorating on-time performance</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.freightwaves.com/news/global-container-ship-schedule-reliability-falls-to-22-lowest-since-june-2022">FreightWaves on schedule reliability</a></td></tr>
+<tr class="verdict-unsupported"><td>15</td><td>over the last two weeks (weeks 48 and 49), we saw a spike in the average time vessels spent at port, including time waiting for a berth.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.wisetechglobal.com/ocean-freight-risk-outlook/">WiseTech Ocean Freight Risk Outlook</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>12</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>2</strong> unsupported &middot; <strong>15</strong> assertions checked</p>
+<input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s0" checked><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s1"><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s2"><input type="radio" name="s2-t5" class="srtbox" id="s2-t5-s3"><table><thead><tr><th><label class="srth" for="s2-t5-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t5-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t5-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>U.S. container import volume fell 10% from October’s all-time high but rose 10.3% from November 2025 to 2,407,104 20-foot-equivalent units.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>It was the second-highest November volume on record, 0.7% below the record set in 2021.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>His data suggests about 47,500 containers were waiting for rail at the ports of Los Angeles and Long Beach by Nov. 25. This included 15,700 that had sat for nine days or longer.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The Pacific Merchant Shipping Association reported that dwell time for truck-bound cargo at the two ports fell to 3.51 days from 3.60 days in October, the highest in two years.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>10</td><td>“November’s numbers show truck-bound cargo beginning to move more quickly,” said Natasha Villa</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“Our marine terminals are working hand in hand with ocean carriers, equipment providers and our railroad partners to bring rail dwell times back down as we head into the new year.”</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>12</td><td>WiseTech Global data showed that vessels spent 45.9 hours longer than the 12-month average at Los Angeles and 30.2 hours longer at Long Beach.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>13</td><td>The logistics software company also found that more containers were taking longer to leave terminals after vessels arrival.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>17</td><td>The Cass Freight Index reported shipments increased 6.9% to 1.073 from 1.004 last year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>18</td><td>Shipments also rose 1.6% from October’s 1.056.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>The report highlighted that recent shipment gains came against weak prior-year comparisons but still indicated growth.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>20</td><td>Descartes also reported that imports through November were 2.9% higher than in the same period in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>21</td><td>Year-to-date imports trailed prior-year levels through August before moving 0.8% ahead in September.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>“November volumes help demonstrate the underlying strength of U.S. container imports,” said Jackson Wood, vice president of product management and trade regulations at Descartes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>34</td><td>“Monitoring maritime security and changes in carrier shipping routes remains important, alongside assessing sourcing exposure and reviewing tariff treatment on key commodities.”</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>34</td><td>“Monitoring maritime security and changes in carrier shipping routes remains important, alongside assessing sourcing exposure and reviewing tariff treatment on key commodities.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>“November volumes help demonstrate the underlying strength of U.S. container imports,” said Jackson Wood, vice president of product management and trade regulations at Descartes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>21</td><td>Year-to-date imports trailed prior-year levels through August before moving 0.8% ahead in September.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>20</td><td>Descartes also reported that imports through November were 2.9% higher than in the same period in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>The report highlighted that recent shipment gains came against weak prior-year comparisons but still indicated growth.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>18</td><td>Shipments also rose 1.6% from October’s 1.056.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>The Cass Freight Index reported shipments increased 6.9% to 1.073 from 1.004 last year.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>13</td><td>The logistics software company also found that more containers were taking longer to leave terminals after vessels arrival.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>12</td><td>WiseTech Global data showed that vessels spent 45.9 hours longer than the 12-month average at Los Angeles and 30.2 hours longer at Long Beach.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>11</td><td>“Our marine terminals are working hand in hand with ocean carriers, equipment providers and our railroad partners to bring rail dwell times back down as we head into the new year.”</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>10</td><td>“November’s numbers show truck-bound cargo beginning to move more quickly,” said Natasha Villa</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The Pacific Merchant Shipping Association reported that dwell time for truck-bound cargo at the two ports fell to 3.51 days from 3.60 days in October, the highest in two years.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>His data suggests about 47,500 containers were waiting for rail at the ports of Los Angeles and Long Beach by Nov. 25. This included 15,700 that had sat for nine days or longer.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>It was the second-highest November volume on record, 0.7% below the record set in 2021.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>U.S. container import volume fell 10% from October’s all-time high but rose 10.3% from November 2025 to 2,407,104 20-foot-equivalent units.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>20</td><td>Descartes also reported that imports through November were 2.9% higher than in the same period in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>His data suggests about 47,500 containers were waiting for rail at the ports of Los Angeles and Long Beach by Nov. 25. This included 15,700 that had sat for nine days or longer.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>It was the second-highest November volume on record, 0.7% below the record set in 2021.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>18</td><td>Shipments also rose 1.6% from October’s 1.056.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>The Cass Freight Index reported shipments increased 6.9% to 1.073 from 1.004 last year.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>13</td><td>The logistics software company also found that more containers were taking longer to leave terminals after vessels arrival.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>9</td><td>The Pacific Merchant Shipping Association reported that dwell time for truck-bound cargo at the two ports fell to 3.51 days from 3.60 days in October, the highest in two years.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>The report highlighted that recent shipment gains came against weak prior-year comparisons but still indicated growth.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>U.S. container import volume fell 10% from October’s all-time high but rose 10.3% from November 2025 to 2,407,104 20-foot-equivalent units.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>12</td><td>WiseTech Global data showed that vessels spent 45.9 hours longer than the 12-month average at Los Angeles and 30.2 hours longer at Long Beach.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>21</td><td>Year-to-date imports trailed prior-year levels through August before moving 0.8% ahead in September.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>34</td><td>“Monitoring maritime security and changes in carrier shipping routes remains important, alongside assessing sourcing exposure and reviewing tariff treatment on key commodities.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>“November volumes help demonstrate the underlying strength of U.S. container imports,” said Jackson Wood, vice president of product management and trade regulations at Descartes.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>10</td><td>“November’s numbers show truck-bound cargo beginning to move more quickly,” said Natasha Villa</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“Our marine terminals are working hand in hand with ocean carriers, equipment providers and our railroad partners to bring rail dwell times back down as we head into the new year.”</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>10</td><td>“November’s numbers show truck-bound cargo beginning to move more quickly,” said Natasha Villa</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>U.S. container import volume fell 10% from October’s all-time high but rose 10.3% from November 2025 to 2,407,104 20-foot-equivalent units.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>It was the second-highest November volume on record, 0.7% below the record set in 2021.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>His data suggests about 47,500 containers were waiting for rail at the ports of Los Angeles and Long Beach by Nov. 25. This included 15,700 that had sat for nine days or longer.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The Pacific Merchant Shipping Association reported that dwell time for truck-bound cargo at the two ports fell to 3.51 days from 3.60 days in October, the highest in two years.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“Our marine terminals are working hand in hand with ocean carriers, equipment providers and our railroad partners to bring rail dwell times back down as we head into the new year.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>The Cass Freight Index reported shipments increased 6.9% to 1.073 from 1.004 last year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>18</td><td>Shipments also rose 1.6% from October’s 1.056.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>The report highlighted that recent shipment gains came against weak prior-year comparisons but still indicated growth.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>20</td><td>Descartes also reported that imports through November were 2.9% higher than in the same period in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>21</td><td>Year-to-date imports trailed prior-year levels through August before moving 0.8% ahead in September.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>“November volumes help demonstrate the underlying strength of U.S. container imports,” said Jackson Wood, vice president of product management and trade regulations at Descartes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>34</td><td>“Monitoring maritime security and changes in carrier shipping routes remains important, alongside assessing sourcing exposure and reviewing tariff treatment on key commodities.”</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>12</td><td>WiseTech Global data showed that vessels spent 45.9 hours longer than the 12-month average at Los Angeles and 30.2 hours longer at Long Beach.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-unsupported"><td>13</td><td>The logistics software company also found that more containers were taking longer to leave terminals after vessels arrival.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s2-t5-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; U.S. container imports fell in November from October’s record, but a rail backlog persisted at the ports of Los Angeles and Long Beach.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>-10.0% imports; 47,490 containers awaiting rail<ul class="claim-sources"><li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li><li><a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a></li><li><a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #7</dd>
+<dt>What that evidence found</dt><dd>Descartes: imports down 10.0% from October's record. Daily port rail reports: 47,490 containers waiting on Nov. 25.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Both parts are confirmed. PMSA also shows rail dwell rising to 10.26 days from 8.16.</dd>
+<dt>Warehouse searched for</dt><dd>port container volume TEU monthly Los Angeles Long Beach imports</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; U.S. container import volume fell 10% from October’s all-time high but rose 10.3% from November 2025 to 2,407,104 20-foot-equivalent units.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>2,407,104 TEUs; -10.0% m/m; +10.3% y/y<ul class="claim-sources"><li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Descartes exactly.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; It was the second-highest November volume on record, 0.7% below the record set in 2021.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>0.7% (16,348 TEUs) below 2,423,452<ul class="claim-sources"><li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Descartes.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Los Angeles and Long Beach accounted for more than half of the national month-over-month decline</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>51.4%<ul class="claim-sources"><li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>Descartes: the two ports accounted for 51.4% of the total U.S. import decrease.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; The challenge is that the inland transportation network was still working through the record volumes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Rail dwell 10.26 days, November 2026<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li><li><a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves on the rail backlog</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>47,490 containers waiting for rail on Nov. 25, a third of them nine days or more.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>PMSA and FreightWaves both tie the backlog to record volumes. FreightWaves adds a late-October flood outage on BNSF as a further cause.</dd>
+<dt>Warehouse searched for</dt><dd>Los Angeles Long Beach container dwell time rail truck days</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Petersen said the record volumes arrived in September and October.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>September 2,546,261 TEUs (September record); October 2,674,808 TEUs (all-time)<ul class="claim-sources"><li><a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></li><li><a href="https://www.ttnews.com/articles/port-truckers-hurdles-import-record">TT, Nov. 23</a></li></ul></dd>
+<dt>Why</dt><dd>September was the highest September on record nationally and an all-time month at both ports; October was the national all-time high.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; His data suggests about 47,500 containers were waiting for rail at the ports of Los Angeles and Long Beach by Nov. 25. This included 15,700 that had sat for nine days or longer.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>47,490 waiting; 15,686 nine days or more<ul class="claim-sources"><li><a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 snapshot</a></li><li><a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the daily inventory for Nov. 25. These are counts from the ports' own rail reports, not only Petersen's data.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; He had predicted early in that period that rail would be the pressure point.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Oct. 29 statement: rail is the pressure point<ul class="claim-sources"><li><a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says he predicted it early in the September-October period; the only statement found is dated Oct. 29, near the end of that period, and describes current conditions ('The pressure point right now is rail').</dd>
+<dt>Why</dt><dd>He did identify rail as the pressure point; the early timing is not documented.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The Pacific Merchant Shipping Association reported that dwell time for truck-bound cargo at the two ports fell to 3.51 days from 3.60 days in October, the highest in two years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>3.51 days; October 3.60<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li></ul></dd>
+<dt>Why</dt><dd>Matches PMSA; 3.60 was the highest monthly truck dwell in two years.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; “November’s numbers show truck-bound cargo beginning to move more quickly,” said Natasha Villa</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Original sentence continues with the rail side still working through the peak<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li></ul></dd>
+<dt>Why</dt><dd>The words are accurate, but the quote is closed with no ellipsis. The original continues 'while the rail side of the system is still working through the tail end of a record-breaking peak season.'</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; “Our marine terminals are working hand in hand with ocean carriers, equipment providers and our railroad partners to bring rail dwell times back down as we head into the new year.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same wording in PMSA release<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the PMSA release.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#12 &middot; <strong>unsupported</strong> &mdash; WiseTech Global data showed that vessels spent 45.9 hours longer than the 12-month average at Los Angeles and 30.2 hours longer at Long Beach.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.wisetechglobal.com/ocean-freight-risk-outlook/">WiseTech Ocean Freight Risk Outlook</a></li><li><a href="https://wisetechglobal.com/news/">WiseTech news page</a></li></ul></dd>
+<dt>Why</dt><dd>No public WiseTech page or other outlet carried these figures. Descartes' transit-delay measure is defined differently and neither confirms nor refutes them.</dd>
+<dt>Warehouse searched for</dt><dd>Los Angeles Long Beach container dwell time rail truck days</dd>
+<dt>Web searches run</dt><dd>WiseTech Global December 2026 vessels Los Angeles 45.9 hours longer than 12-month average Long Beach 30.2 hours Jon Charles drayage; &quot;WiseTech&quot; Jon Charles statement &quot;deteriorating on-time performance&quot; drayage weeks 48 and 49 vessels time at port</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#13 &middot; <strong>unsupported</strong> &mdash; The logistics software company also found that more containers were taking longer to leave terminals after vessels arrival.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.wisetechglobal.com/ocean-freight-risk-outlook/">WiseTech Ocean Freight Risk Outlook</a></li><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li></ul></dd>
+<dt>Why</dt><dd>WiseTech's finding was not located. PMSA shows rail dwell up and truck dwell down, which is only partly comparable.</dd>
+<dt>Warehouse searched for</dt><dd>Los Angeles Long Beach container dwell time rail truck days</dd>
+<dt>Web searches run</dt><dd>WiseTech Global December 2026 vessels Los Angeles 45.9 hours longer than 12-month average Long Beach 30.2 hours Jon Charles drayage</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; High import volumes, combined with deteriorating on-time performance</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jon Charles — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Global schedule reliability 22% in November, sixth straight monthly fall<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/global-container-ship-schedule-reliability-falls-to-22-lowest-since-june-2022">FreightWaves on schedule reliability</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Xeneta data show reliability deteriorating, and import volumes remain above year-earlier levels.</dd>
+<dt>Warehouse searched for</dt><dd>port container volume TEU monthly Los Angeles Long Beach imports</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#15 &middot; <strong>unsupported</strong> &mdash; over the last two weeks (weeks 48 and 49), we saw a spike in the average time vessels spent at port, including time waiting for a berth.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jon Charles — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.wisetechglobal.com/ocean-freight-risk-outlook/">WiseTech Ocean Freight Risk Outlook</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No public WiseTech weekly series was found.</dd>
+<dt>Warehouse searched for</dt><dd>Los Angeles Long Beach container dwell time rail truck days</dd>
+<dt>Web searches run</dt><dd>&quot;WiseTech&quot; Jon Charles statement &quot;deteriorating on-time performance&quot; drayage weeks 48 and 49 vessels time at port</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; What has changed since July, he said, is that stronger freight demand is starting to compete for that smaller pool of capacity.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Truck tonnage index 113.3 (Jul 2026), 114.2 (Oct 2026) <code>transport.bts_tsi_monthly</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#17</dd>
+<dt>What that evidence found</dt><dd>Cass: seasonally adjusted shipments up 8.6% from the July low; driver availability nearly as tight as during the pandemic.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says stronger demand since July; Cass shipments support it, but official BTS truck tonnage rose only 0.8% from July to October.</dd>
+<dt>Why</dt><dd>Cass supports both rising demand and tight capacity; the official tonnage series shows a smaller rise.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT obs_date, truck_d11, rail_frt_intermodal_d11 FROM transport.bts_tsi_monthly WHERE obs_date &gt;= DATE '2025-07-01' ORDER BY obs_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; The Cass Freight Index reported shipments increased 6.9% to 1.073 from 1.004 last year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>1.073 vs 1.004, +6.9%<ul class="claim-sources"><li><a href="https://www.cassinfo.com/hubfs/Cass%20Indexes%20Historical%20Data.xlsx">Cass historical data</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Cass report and historical data file.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Shipments also rose 1.6% from October’s 1.056.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>1.056 to 1.073, +1.6%<ul class="claim-sources"><li><a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Cass (unadjusted).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; The report highlighted that recent shipment gains came against weak prior-year comparisons but still indicated growth.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Easy comparisons; 8.6% SA rise from July low<ul class="claim-sources"><li><a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Cass commentary.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Descartes also reported that imports through November were 2.9% higher than in the same period in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>26,613,299 TEUs, +2.9%<ul class="claim-sources"><li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Descartes.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; Year-to-date imports trailed prior-year levels through August before moving 0.8% ahead in September.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>+0.8% Sept, +2.3% Oct, +2.9% Nov<ul class="claim-sources"><li><a href="https://www.dcvelocity.com/transportation/maritime-ocean/ports/u-s-container-imports-posted-second-highest-november-on-record">DC Velocity</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Jackson Wood's statement.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; “November volumes help demonstrate the underlying strength of U.S. container imports,” said Jackson Wood, vice president of product management and trade regulations at Descartes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same wording and title<ul class="claim-sources"><li><a href="https://www.dcvelocity.com/transportation/maritime-ocean/ports/u-s-container-imports-posted-second-highest-november-on-record">DC Velocity</a></li></ul></dd>
+<dt>Why</dt><dd>The printed quote drops an opening clause about trade volatility without changing the meaning.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; The Port of Los Angeles reported that total container volume in November increased 25% to 974,089 TEUs from 782,249 in November 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>974,089 vs 782,249 TEUs<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></li><li><a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></li></ul></dd>
+<dt>Why</dt><dd>FreightWaves reports 974,089, up 25%; the 2025 figure was 782,249. The port's page refused access.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; This capped the strongest six-month stretch for container volumes in its history.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Strongest six-month stretch in 119-year history<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></li></ul></dd>
+<dt>Why</dt><dd>Reported from the port's December briefing. As a partial check, the best six months in the warehouse (2019-2022) total 5,638,220 TEUs, below the roughly 6 million now.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; The Port of Long Beach reported that total volume increased 9.8% to 897,859 TEUs from 817,561 a year earlier. This marked its busiest November on record.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>897,859 TEUs, +9.8%, busiest November<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li><li><a href="https://www.ttnews.com/articles/ports-track-record-year-2025">TT, Dec. 2025</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed by PMSA; the earlier high among compared years was 884,154 in November 2024.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; Los Angeles has surpassed 10 million TEUs so far this year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>10,082,586 TEUs through November<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/port-of-los-angeles-passes-10-million-teus-in-11-months-for-the-first-time">FreightWaves on Port of Los Angeles</a></li></ul></dd>
+<dt>Why</dt><dd>Matches reported port figures.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; Long Beach is on course to reach that mark by the end of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Port projects more than 10 million; 2025 record 9.9 million<ul class="claim-sources"><li><a href="https://www.ttnews.com/articles/port-long-beach-november">TT/Bloomberg on Long Beach</a></li></ul></dd>
+<dt>Why</dt><dd>This is the port's own projection.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; Northwest Seaport Alliance volume increased 7.2% to 271,677 TEUs from 253,532.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>271,677 vs 253,532 TEUs, +7.2%<ul class="claim-sources"><li><a href="https://s3.us-west-2.amazonaws.com/nwseaportalliance.com.if-us-west-2-or/s3fs-public/2026-12/NWSA_Full_Mty_by_Month_2026vs2025YTDNov26.pdf">NWSA monthly TEU report</a></li><li><a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the alliance's monthly TEU report.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; Port Houston container volume increased 13% to 379,407 TEUs from 335,275.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>379,407 vs 335,275 TEUs<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/texas-port-sets-november-container-record-as-imports-surge-28">FreightWaves on Port Houston</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Port Houston figures as reported.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#30 &middot; <strong>partially false</strong> &mdash; The Port of Oakland, the South Carolina Ports Authority and the Port Authority of New York and New Jersey did not have their monthly volume numbers available at press time.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Oakland: 177,302 TEUs, released 2026-12-16<ul class="claim-sources"><li><a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland release, Dec. 16</a></li><li><a href="https://scspa.com/news/">SC Ports newsroom</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says Oakland's numbers were not available at press time; the Port of Oakland published them (177,302 TEUs, +1.8%) on Dec. 16, five days before the article.</dd>
+<dt>Why</dt><dd>SC Ports' newsroom shows no November release; New York-New Jersey status was not confirmed either way.</dd>
+<dt>Only one window because</dt><dd>A dated release either existed before publication or did not.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#31 &middot; <strong>not checkable here</strong> &mdash; If demand continues to strengthen, I would expect that pressure to become more widespread and considerably more expensive to manage.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass November 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is a conditional personal forecast about early 2027 that no present evidence can test.</dd>
+<dt>Why</dt><dd>This is a conditional personal forecast about early 2027 that no present evidence can test.</dd>
+<dt>Warehouse searched for</dt><dd>port container volume TEU monthly Los Angeles Long Beach imports</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#32 &middot; <strong>true</strong> &mdash; Petersen said he had attributed much of the pricing pressure earlier in the year to capacity leaving the market.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cory Petersen — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Oct. 29: 'Pricing is firming because trucking capacity has contracted'<ul class="claim-sources"><li><a href="https://www.ttnews.com/articles/ports-west-coast-records">TT, Oct. 29</a></li></ul></dd>
+<dt>Why</dt><dd>His earlier published statement says this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#33 &middot; <strong>true</strong> &mdash; The drop in imports from October did not bring the relief Southern California truckers might have expected</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Rail dwell 10.26 days, up from 8.16<ul class="claim-sources"><li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell</a></li></ul></dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>47,490 containers waiting for rail on Nov. 25.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Rail measures worsened in November even as truck dwell eased slightly.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#34 &middot; <strong>true</strong> &mdash; “Monitoring maritime security and changes in carrier shipping routes remains important, alongside assessing sourcing exposure and reviewing tariff treatment on key commodities.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same words, preceded by 'As importers plan for early 2027'<ul class="claim-sources"><li><a href="https://www.dcvelocity.com/transportation/maritime-ocean/ports/u-s-container-imports-posted-second-highest-november-on-record">DC Velocity</a></li></ul></dd>
+<dt>Why</dt><dd>The dropped opening clause does not change the meaning.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What the article left out</h2>
+<ul><li><strong>A second cause of the backlog.</strong> FreightWaves reports that flooding halted BNSF's Southern Transcon line in New Mexico and Arizona for about 60 hours in late October, that the backlog was still being cleared, and that BNSF held about 81% of boxes waiting nine days or more. The article attributes the backlog only to record volumes. BNSF's railroad-wide terminal dwell (STB weekly) shows no jump after the outage (22.3 to 23.3 hours through November), so it does not measure the effect.</li><li><strong>Rail dwell hit a two-year high.</strong> The PMSA release the article links says rail dwell averaged 10.26 days in November, up from 8.16. The article reports only the truck improvement.</li><li><strong>A later backlog count.</strong> Los Angeles (18,616, Nov. 30) and Long Beach (24,978, Dec. 1) together held 43,594 containers, about 8% fewer than on Nov. 25. Those waiting nine days or more rose slightly, from 15,686 to 16,098.</li><li><strong>The quote's second half.</strong> PMSA's sentence continues: "...while the rail side of the system is still working through the tail end of a record-breaking peak season."</li><li><strong>Seasonality.</strong> Descartes says imports fell from October to November in all 11 years from 2016 through 2026.</li><li><strong>Two-year Cass comparison.</strong> Cass shipments were up 6.9% from November 2025 but down 1.2% on a two-year stacked basis.</li></ul>
+</section>
+<section>
+<h2>Independent warehouse checks</h2>
+<p>The warehouse does not hold November 2026 port volumes (its port TEU series ends in 2022), so port and Descartes figures were checked against the publishers and port releases.</p><ul><li><strong>November history:</strong> the 2026 figures (Los Angeles 974,089; Long Beach 897,859) are above the Novembers of 2019-2021 (BTS) and of 2024-2025 (port figures as reported by TT). Long Beach's prior high among these was 884,154 in 2024, about 1.6% lower. November 2022 and 2023 were not compared.</li><li><strong>Six-month record:</strong> Los Angeles' best six months in the warehouse (2019-2022) total 5,638,220 TEUs, below the roughly 6 million implied for 2026. 2023-2025 were not checked this way.</li><li><strong>Freight demand (BTS):</strong> seasonally adjusted truck tonnage was 114.2 in October 2026, against 113.3 in July (+0.8%) and 112.3 a year earlier (+1.7%). Rail intermodal was up 8.8% year over year.</li><li><strong>Railroad terminal dwell (STB, September-November):</strong> BNSF averaged 22.5 hours against 21.3 a year earlier; Union Pacific 19.7 against 19.8. These are railroad-wide averages, not port container dwell.</li></ul>
+</section>
+<section>
+<h2>Limits</h2>
+<p>The Port of Los Angeles statistics page refused access and the Port of Long Beach page carried no figures, so their totals were checked against PMSA and trade press. The New York-New Jersey port's release status could not be confirmed either way. The wording of the Petersen and Charles quotes appears only in this article, so their substance was tested, not their wording. WiseTech's figures may come from a private statement to the reporter; not finding them is not evidence that they are wrong.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 10768 ms</summary><pre><code>SELECT series, COUNT(*) n, MAX(&quot;date&quot;) maxd, MIN(&quot;date&quot;) mind FROM econ.fred_indicators WHERE series IN ('FRGSHPUSM649NCIS','FRGEXPUSM649NCIS','RAILFRTINTERMODAL','TSIFRGHT') GROUP BY series ORDER BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 4828 ms</summary><pre><code>SELECT * FROM transport.bts_tsi_monthly ORDER BY 1 DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 21 rows — 4926 ms</summary><pre><code>SELECT &quot;year&quot;, &quot;month&quot;, SUM(value_usd) v FROM econ.trade_imports WHERE geo_level = 'world' AND &quot;year&quot; IN (2025, 2026) GROUP BY &quot;year&quot;, &quot;month&quot; ORDER BY &quot;year&quot;, &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 8089 ms</summary><pre><code>SELECT obs_date, truck_d11, tsi_freight, rail_frt_intermodal_d11 FROM transport.bts_tsi_monthly WHERE obs_date &gt;= DATE '2025-07-01' ORDER BY obs_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 17 rows — 2827 ms</summary><pre><code>SELECT port_code, report_date, teu FROM transport.bts_port_teu WHERE port_code IN ('los_angeles_ca','long_beach_ca') AND (EXTRACT(MONTH FROM report_date) = 11 OR (port_code='los_angeles_ca' AND EXTRACT(YEAR FROM report_date)=2021)) ORDER BY port_code, report_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1234 ms</summary><pre><code>SELECT railroad_mark, &quot;year&quot;, AVG(fact_value_analytics) avg_hours, COUNT(*) n, MAX(report_period_start_date) last_week FROM transport.rail_service_performance WHERE measure_name_analytics LIKE '%terminal_dwell%' AND railroad_mark IN ('BNSF','UP') AND (LOWER(sub_measure) LIKE '%system%' OR LOWER(sub_measure) LIKE '%entire%') AND &quot;year&quot; IN (2025,2026) AND EXTRACT(MONTH FROM report_period_start_date) BETWEEN 9 AND 11 GROUP BY railroad_mark, &quot;year&quot; ORDER BY railroad_mark, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 22 rows — 3359 ms</summary><pre><code>SELECT railroad_mark, report_period_start_date, fact_value_analytics FROM transport.rail_service_performance WHERE measure_name_analytics LIKE '%terminal_dwell%' AND railroad_mark IN ('BNSF','UP') AND (LOWER(sub_measure) LIKE '%system%' OR LOWER(sub_measure) LIKE '%entire%') AND &quot;year&quot; = 2026 AND report_period_start_date &gt;= DATE '2026-09-26' ORDER BY railroad_mark, report_period_start_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 2085 ms</summary><pre><code>SELECT MAX(s6) AS best_six_month_teu FROM (SELECT report_date, SUM(teu) OVER (ORDER BY report_date ROWS BETWEEN 5 PRECEDING AND CURRENT ROW) AS s6, COUNT(*) OVER (ORDER BY report_date ROWS BETWEEN 5 PRECEDING AND CURRENT ROW) AS n FROM transport.bts_port_teu WHERE port_code = 'los_angeles_ca') t WHERE n = 6</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>BTS Transportation Services Index (AskAmerica)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT obs_date, truck_d11, rail_frt_intermodal_d11 FROM transport.bts_tsi_monthly WHERE obs_date &gt;= DATE '2025-07-01' ORDER BY obs_date</code></pre></details></li>
+<li>BTS port TEU, 2019-2022 (AskAmerica)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT MAX(s6) AS best_six_month_teu FROM (SELECT report_date, SUM(teu) OVER (ORDER BY report_date ROWS BETWEEN 5 PRECEDING AND CURRENT ROW) AS s6, COUNT(*) OVER (ORDER BY report_date ROWS BETWEEN 5 PRECEDING AND CURRENT ROW) AS n FROM transport.bts_port_teu WHERE port_code = 'los_angeles_ca') t WHERE n = 6</code></pre></details></li>
+<li>STB rail terminal dwell, weekly (AskAmerica)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT railroad_mark, report_period_start_date, fact_value_analytics FROM transport.rail_service_performance WHERE measure_name_analytics LIKE '%terminal_dwell%' AND railroad_mark IN ('BNSF','UP') AND (LOWER(sub_measure) LIKE '%system%' OR LOWER(sub_measure) LIKE '%entire%') AND &quot;year&quot; = 2026 AND report_period_start_date &gt;= DATE '2026-09-26' ORDER BY railroad_mark, report_period_start_date</code></pre></details></li>
+<li><a href="https://www.portofoakland.com/port-of-oakland-moves-177302-teus-in-november-as-imports-rebound">Port of Oakland November 2026 release</a></li>
+<li><a href="https://www.pmsaship.com/maritime-insights-blog/san-pedro-bay-ports-container-dwell-times-for-november-2026">PMSA November 2026 dwell times</a></li>
+<li><a href="https://www.descartes.com/resources/knowledge-center/global-shipping-report-november-2026-container-imports-fall-seasonally">Descartes November 2026 report</a></li>
+<li><a href="https://www.cassinfo.com/freight-audit-payment/cass-transportation-indexes/november-2026">Cass Transportation Index, November 2026</a></li>
+<li><a href="https://www.freightwaves.com/news/more-than-a-third-of-port-of-long-beach-import-containers-wait-9-days-or-more-for-rail">FreightWaves, rail backlog and BNSF outage</a></li>
+<li><a href="https://www.shipuniverse.com/nearly-16000-containers-waiting-nine-days-or-more-inside-la-long-beachs-rail-crisis/">ShipUniverse, Nov. 25 rail inventory</a></li>
+<li><a href="https://gcaptain.com/trade-at-rest-west-coast-rail-delays-hit-holiday-replenishment/">gCaptain, Nov. 30</a></li>
+<li><a href="https://www.dcvelocity.com/transportation/maritime-ocean/ports/u-s-container-imports-posted-second-highest-november-on-record">DC Velocity on Descartes</a></li>
+<li><a href="https://www.nwseaportalliance.com/about-us/cargo-statistics">NWSA cargo statistics</a></li>
+<li><a href="https://www.wisetechglobal.com/ocean-freight-risk-outlook/">WiseTech Ocean Freight Risk Outlook</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Checked 2026-12-22</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

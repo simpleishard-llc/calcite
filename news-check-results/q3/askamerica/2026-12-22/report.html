@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Eye on Housing article's claims about remodeler employment, wages and input costs are mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s4:checked ~ table tbody.s0{display:none}
+#s5-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"]{color:var(--link)}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"] .srtcue{opacity:1}
+#s5-t1-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Eye on Housing article's claims about remodeler employment, wages and input costs are mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Third quarter 2026; BLS CES (employment from the warehouse, earnings from data.bls.gov) and BLS PPI (warehouse), checked 2026-12-22</p>
+<p class="under-review"><span>Article under review</span><a href="https://eyeonhousing.org/2026/12/negative-employment-growth-high-input-costs-for-remodelers-during-third-quarter/">https://eyeonhousing.org/2026/12/negative-employment-growth-high-input-costs-for-remodelers-during-third-quarter/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Remodeling: what the federal data show</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">BLS CES and PPI, 2025-2026</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Year-over-year input costs, matched periods</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="60" y1="228" x2="818" y2="228" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="52" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="199.33" x2="818" y2="199.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="52" y="203.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="60" y1="170.67" x2="818" y2="170.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="52" y="174.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="60" y1="142" x2="818" y2="142" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="52" y="146" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="60" y1="113.33" x2="818" y2="113.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="52" y="117.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="60" y1="84.67" x2="818" y2="84.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="52" y="88.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="228" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="228" x2="818" y2="228" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="142" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 142)">% change</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-q3-2026-average" class="tick" x="249.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2026 average</text>
+      <text id="p1-xtick-september-2026" class="tick" x="628.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">September 2026</text>
+    </g>
+    <g id="p1-series-remodeling-index" class="series">
+      <g class="hover">
+        <title>Q3 2026 average — Remodeling index: 8.57</title>
+        <rect id="p1-mark-remodeling-index-q3-2026-average" class="bar" x="128.22" y="105.16" width="79.85" height="122.84" fill="#2563eb"/>
+        <rect class="hit" x="128.22" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-remodeling-index-q3-2026-average" class="value-label" x="168.15" y="101.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">8.57</text>
+      <g class="hover">
+        <title>September 2026 — Remodeling index: 10.46</title>
+        <rect id="p1-mark-remodeling-index-september-2026" class="bar" x="507.22" y="78.07" width="79.85" height="149.93" fill="#2563eb"/>
+        <rect class="hit" x="507.22" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-remodeling-index-september-2026" class="value-label" x="547.15" y="74.07" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">10.46</text>
+    </g>
+    <g id="p1-series-new-residential-inputs" class="series">
+      <g class="hover">
+        <title>Q3 2026 average — New residential inputs: 8.46</title>
+        <rect id="p1-mark-new-residential-inputs-q3-2026-average" class="bar" x="209.07" y="106.74" width="79.85" height="121.26" fill="#ea580c"/>
+        <rect class="hit" x="209.07" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-new-residential-inputs-q3-2026-average" class="value-label" x="249" y="102.74" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">8.46</text>
+      <g class="hover">
+        <title>September 2026 — New residential inputs: 10.35</title>
+        <rect id="p1-mark-new-residential-inputs-september-2026" class="bar" x="588.07" y="79.65" width="79.85" height="148.35" fill="#ea580c"/>
+        <rect class="hit" x="588.07" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-new-residential-inputs-september-2026" class="value-label" x="628" y="75.65" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">10.35</text>
+    </g>
+    <g id="p1-series-final-demand" class="series">
+      <g class="hover">
+        <title>Q3 2026 average — Final demand: 5.6</title>
+        <rect id="p1-mark-final-demand-q3-2026-average" class="bar" x="289.93" y="147.73" width="79.85" height="80.27" fill="#059669"/>
+        <rect class="hit" x="289.93" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-final-demand-q3-2026-average" class="value-label" x="329.85" y="143.73" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">5.6</text>
+      <g class="hover">
+        <title>September 2026 — Final demand: 6.35</title>
+        <rect id="p1-mark-final-demand-september-2026" class="bar" x="668.93" y="136.98" width="79.85" height="91.02" fill="#059669"/>
+        <rect class="hit" x="668.93" y="56" width="79.85" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-final-demand-september-2026" class="value-label" x="708.85" y="132.98" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">6.35</text>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-remodeling-index" x="237.50" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-remodeling-index" class="legend-label" x="253.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Remodeling index</text>
+      <rect id="p1-legend-swatch-new-residential-inputs" x="365.50" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-new-residential-inputs" class="legend-label" x="381.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">New residential inputs</text>
+      <rect id="p1-legend-swatch-final-demand" x="515.50" y="272" width="11" height="11" fill="#059669"/>
+      <text id="p1-legend-label-final-demand" class="legend-label" x="531.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Final demand</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Remodeler employment, year over year</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="69" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="61" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-1.0</text>
+      <line class="grid" x1="69" y1="203" x2="390" y2="203" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="61" y="207" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-0.5</text>
+      <line class="grid" x1="69" y1="154" x2="390" y2="154" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="61" y="158" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.0</text>
+      <line class="grid" x1="69" y1="105" x2="390" y2="105" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="61" y="109" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.5</text>
+      <line class="grid" x1="69" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="61" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1.0</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="69" y1="56" x2="69" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="69" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="154" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 154)">% change</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-q1-25" class="tick" x="91.93" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q1 25</text>
+      <text id="p2-xtick-q2-25" class="tick" x="137.79" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q2 25</text>
+      <text id="p2-xtick-q3-25" class="tick" x="183.64" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 25</text>
+      <text id="p2-xtick-q4-25" class="tick" x="229.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q4 25</text>
+      <text id="p2-xtick-q1-26" class="tick" x="275.36" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q1 26</text>
+      <text id="p2-xtick-q2-26" class="tick" x="321.21" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q2 26</text>
+      <text id="p2-xtick-q3-26" class="tick" x="367.07" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 26</text>
+    </g>
+    <g id="p2-series-change" class="series">
+      <g class="hover">
+        <title>Q1 25 — % change: 0.87</title>
+        <rect id="p2-mark-change-q1-25" class="bar" x="77.25" y="68.74" width="28.35" height="85.26" fill="#2563eb"/>
+        <rect class="hit" x="77.25" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q2 25 — % change: 0.44</title>
+        <rect id="p2-mark-change-q2-25" class="bar" x="123.11" y="110.88" width="28.35" height="43.12" fill="#2563eb"/>
+        <rect class="hit" x="123.11" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q3 25 — % change: 0.5</title>
+        <rect id="p2-mark-change-q3-25" class="bar" x="168.97" y="105" width="28.35" height="49" fill="#2563eb"/>
+        <rect class="hit" x="168.97" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q4 25 — % change: 0.53</title>
+        <rect id="p2-mark-change-q4-25" class="bar" x="214.83" y="102.06" width="28.35" height="51.94" fill="#2563eb"/>
+        <rect class="hit" x="214.83" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q1 26 — % change: 0.37</title>
+        <rect id="p2-mark-change-q1-26" class="bar" x="260.68" y="117.74" width="28.35" height="36.26" fill="#2563eb"/>
+        <rect class="hit" x="260.68" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q2 26 — % change: -1</title>
+        <rect id="p2-mark-change-q2-26" class="bar" x="306.54" y="154" width="28.35" height="98" fill="#2563eb"/>
+        <rect class="hit" x="306.54" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q3 26 — % change: -0.59</title>
+        <rect id="p2-mark-change-q3-26" class="bar" x="352.40" y="154" width="28.35" height="57.82" fill="#2563eb"/>
+        <rect class="hit" x="352.40" y="56" width="28.35" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Remodeler hourly earnings growth, year over year</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="53" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="45" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="53" y1="212.80" x2="390" y2="212.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="45" y="216.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="53" y1="173.60" x2="390" y2="173.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="45" y="177.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="53" y1="134.40" x2="390" y2="134.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="45" y="138.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="53" y1="95.20" x2="390" y2="95.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="45" y="99.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="53" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="45" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="53" y1="56" x2="53" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="53" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="154" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 154)">% change</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-q2-25" class="tick" x="81.08" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q2 25</text>
+      <text id="p3-xtick-q3-25" class="tick" x="137.25" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 25</text>
+      <text id="p3-xtick-q4-25" class="tick" x="193.42" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q4 25</text>
+      <text id="p3-xtick-q1-26" class="tick" x="249.58" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q1 26</text>
+      <text id="p3-xtick-q2-26" class="tick" x="305.75" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q2 26</text>
+      <text id="p3-xtick-q3-26" class="tick" x="361.92" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 26</text>
+    </g>
+    <g id="p3-series-change" class="series">
+      <path id="p3-line-change" class="line" d="M 81.08 88.14 L 137.25 62.66 L 193.42 123.42 L 249.58 131.26 L 305.75 161.06 L 361.92 196.34" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Q2 25 — % change: 4.18</title>
+        <circle id="p3-mark-change-q2-25" class="point" cx="81.08" cy="88.14" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="81.08" cy="88.14" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q3 25 — % change: 4.83</title>
+        <circle id="p3-mark-change-q3-25" class="point" cx="137.25" cy="62.66" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="137.25" cy="62.66" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q4 25 — % change: 3.28</title>
+        <circle id="p3-mark-change-q4-25" class="point" cx="193.42" cy="123.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="193.42" cy="123.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q1 26 — % change: 3.08</title>
+        <circle id="p3-mark-change-q1-26" class="point" cx="249.58" cy="131.26" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="249.58" cy="131.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q2 26 — % change: 2.32</title>
+        <circle id="p3-mark-change-q2-26" class="point" cx="305.75" cy="161.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="305.75" cy="161.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Q3 26 — % change: 1.42</title>
+        <circle id="p3-mark-change-q3-26" class="point" cx="361.92" cy="196.34" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="361.92" cy="196.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:59210/a/e19e4386f886f5d6ef2f10025e68553f.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Most of the article's figures reproduce from federal data, including NAHB's own 8.6% input price index. Three things do not hold. The article says remodeler input costs rose less than new-home construction input costs (8.6% vs 10.3%), but it sets a third-quarter average against a September-only figure; on the same basis the two are essentially equal (8.57% vs 8.46% for the quarter, 10.46% vs 10.35% for September), with remodeling slightly higher. The employment level printed as 454,300 should be 455,300. Wage growth has slowed for four quarters in a row, not five. The headline holds.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The article compares a third-quarter average input cost index with September-only producer price figures. This makes remodeling costs look well below new residential construction input costs when on matched periods they are essentially equal and slightly higher.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias -9/100 — no consistent lean</strong></p><p>16 claims graded, 0 not gradable, 6 fell short. In this article only. <strong>Citejacking:</strong> #17 leans on cited evidence that does not carry it.</p></div>
+<p><strong>10</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>2</strong> partially false &middot; <strong>1</strong> false &middot; <strong>16</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#8, #14 — supported<br>Checked against: <code>econ.national_industry_employment; econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-false"><td>17</td><td>but lower than the 10.3% experienced by the new residential construction sector</td><td><strong>false</strong></td><td>#16 — contradicted<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>representing five consecutive quarters of decelerating growth</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>accounting for over 49% of the total residential building construction employment (923,000).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>The RIPI is higher than the 6.3% increase for final demand</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></td></tr><tr class="verdict-true"><td>3</td><td>while inflation pressures from rising energy prices persist</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a>; <a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></td></tr><tr class="verdict-true"><td>8</td><td>Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>9</td><td>This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>10</td><td>The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>11</td><td>Wages only grew 1.4% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>13</td><td>and lowest rate since COVID.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>14</td><td>As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>18</td><td>Nevertheless, this is the highest rate since the third quarter of 2022</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>19</td><td>the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>20</td><td>Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>20</td><td>Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></td></tr><tr class="verdict-true"><td>19</td><td>the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>18</td><td>Nevertheless, this is the highest rate since the third quarter of 2022</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-false"><td>17</td><td>but lower than the 10.3% experienced by the new residential construction sector</td><td><strong>false</strong></td><td>#16 — contradicted<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>The RIPI is higher than the 6.3% increase for final demand</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></td></tr><tr class="verdict-true"><td>14</td><td>As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>13</td><td>and lowest rate since COVID.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>representing five consecutive quarters of decelerating growth</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>11</td><td>Wages only grew 1.4% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>10</td><td>The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>9</td><td>This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>8</td><td>Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>accounting for over 49% of the total residential building construction employment (923,000).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>3</td><td>while inflation pressures from rising energy prices persist</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a>; <a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#8, #14 — supported<br>Checked against: <code>econ.national_industry_employment; econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>7</td><td>accounting for over 49% of the total residential building construction employment (923,000).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></td></tr><tr class="verdict-true"><td>13</td><td>and lowest rate since COVID.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>14</td><td>As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-false"><td>17</td><td>but lower than the 10.3% experienced by the new residential construction sector</td><td><strong>false</strong></td><td>#16 — contradicted<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>18</td><td>Nevertheless, this is the highest rate since the third quarter of 2022</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>8</td><td>Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>representing five consecutive quarters of decelerating growth</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>10</td><td>The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#8, #14 — supported<br>Checked against: <code>econ.national_industry_employment; econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>19</td><td>the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>The RIPI is higher than the 6.3% increase for final demand</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></td></tr><tr class="verdict-true"><td>9</td><td>This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>11</td><td>Wages only grew 1.4% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>3</td><td>while inflation pressures from rising energy prices persist</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a>; <a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>17</td><td>but lower than the 10.3% experienced by the new residential construction sector</td><td><strong>false</strong></td><td>#16 — contradicted<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>accounting for over 49% of the total residential building construction employment (923,000).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>The RIPI is higher than the 6.3% increase for final demand</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#8, #14 — supported<br>Checked against: <code>econ.national_industry_employment; econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>representing five consecutive quarters of decelerating growth</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>3</td><td>while inflation pressures from rising energy prices persist</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a>; <a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></td></tr><tr class="verdict-true"><td>8</td><td>Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>9</td><td>This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>10</td><td>The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>11</td><td>Wages only grew 1.4% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>13</td><td>and lowest rate since COVID.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>14</td><td>As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>18</td><td>Nevertheless, this is the highest rate since the third quarter of 2022</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>19</td><td>the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>20</td><td>Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-partially-false"><td>12</td><td>representing five consecutive quarters of decelerating growth</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>10</td><td>The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>11</td><td>Wages only grew 1.4% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>13</td><td>and lowest rate since COVID.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></td></tr><tr class="verdict-true"><td>20</td><td>Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></td></tr><tr class="verdict-false"><td>17</td><td>but lower than the 10.3% experienced by the new residential construction sector</td><td><strong>false</strong></td><td>#16 — contradicted<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>accounting for over 49% of the total residential building construction employment (923,000).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>8</td><td>Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-true"><td>9</td><td>This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</td><td><strong>true</strong></td><td>Checked against: <code>econ.national_industry_employment</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#8, #14 — supported<br>Checked against: <code>econ.national_industry_employment; econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>The RIPI is higher than the 6.3% increase for final demand</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></td></tr><tr class="verdict-true"><td>3</td><td>while inflation pressures from rising energy prices persist</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a>; <a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></td></tr><tr class="verdict-true"><td>14</td><td>As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>18</td><td>Nevertheless, this is the highest rate since the third quarter of 2022</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr><tr class="verdict-true"><td>19</td><td>the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</td><td><strong>true</strong></td><td>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>Remodelers continue to cite labor shortages as a major headwind</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>4</td><td>NAHB expects remodeling spending to finish the year negative in real terms (i.e., adjusted for inflation).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>NAHB Economics will be providing a quarterly update on the labor market and input prices for the remodeling industry in between the releases of their Remodeling Market Index (RMI) and State Projections of Remodeling (SPR).</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>the 6.3% increase for final demand, but lower than the 10.3% experienced by the new residential construction sector from the Producer Price Index (PPI).</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>16</td><td>the 6.3% increase for final demand, but lower than the 10.3% experienced by the new residential construction sector from the Producer Price Index (PPI).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>NAHB Economics will be providing a quarterly update on the labor market and input prices for the remodeling industry in between the releases of their Remodeling Market Index (RMI) and State Projections of Remodeling (SPR).</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>4</td><td>NAHB expects remodeling spending to finish the year negative in real terms (i.e., adjusted for inflation).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Remodelers continue to cite labor shortages as a major headwind</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>5</td><td>NAHB Economics will be providing a quarterly update on the labor market and input prices for the remodeling industry in between the releases of their Remodeling Market Index (RMI) and State Projections of Remodeling (SPR).</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>4</td><td>NAHB expects remodeling spending to finish the year negative in real terms (i.e., adjusted for inflation).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Remodelers continue to cite labor shortages as a major headwind</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>the 6.3% increase for final demand, but lower than the 10.3% experienced by the new residential construction sector from the Producer Price Index (PPI).</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>4</td><td>NAHB expects remodeling spending to finish the year negative in real terms (i.e., adjusted for inflation).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>the 6.3% increase for final demand, but lower than the 10.3% experienced by the new residential construction sector from the Producer Price Index (PPI).</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Remodelers continue to cite labor shortages as a major headwind</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>NAHB Economics will be providing a quarterly update on the labor market and input prices for the remodeling industry in between the releases of their Remodeling Market Index (RMI) and State Projections of Remodeling (SPR).</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; The remodeling industry experienced negative employment growth and higher input costs during the third quarter of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>negative employment growth; higher input costs</dd>
+<dt>Warehouse says</dt><dd>-0.6% y/y employment, +0.26% q/q; inputs +8.57% y/y <code>econ.national_industry_employment; econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#8, #14</dd>
+<dt>What that evidence found</dt><dd>Employment was 455.3 thousand in Q3 2026 against 458.0 a year earlier and 454.13 the quarter before; the input index rose 8.57% year over year.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The employment decline is year over year only; employment rose 1,200 from the second quarter.</dd>
+<dt>Why</dt><dd>Both facts hold year over year. Employment also rose each month from June to September.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.national_industry_employment WHERE series='CES2023611801' AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Remodelers continue to cite labor shortages as a major headwind</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Q3 2026 RMI release<ul class="claim-sources"><li><a href="https://www.nahb.org/-/media/NAHB/news-and-economics/docs/housing-economics/rmi/2026-q3/rmi-full-report-q3-2026.pdf?rev=9e88f34fd3104d258210d5fd8b8f7f5d&amp;hash=E8B5DB2F3CCBFFB92E2884C15DD65C84">NAHB Q3 2026 RMI full report</a></li></ul></dd>
+<dt>Why</dt><dd>NAHB's October 8 release says remodelers report difficulty finding enough labor, and its chief economist cites labor shortages.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; while inflation pressures from rising energy prices persist</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>PPI fuels (WPU05) 283.1 in Nov 2026 vs 217.5 in Nov 2025 <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd>CPI energy +13.9% y/y, November 2026<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CUUR0000SA0E?output_view=pct_12mths">BLS CPI energy, 12-month change</a></li><li><a href="https://eyeonhousing.org/2026/10/pce-inflation-accelerated-in-september/">PCE Inflation Accelerated in September</a></li></ul></dd>
+<dt>Why</dt><dd>The CPI energy index was up 13.9% year over year in November. Monthly energy prices have eased since September; the linked PCE post covers September.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series='WPU05' AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; NAHB expects remodeling spending to finish the year negative in real terms (i.e., adjusted for inflation).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>flat-to-down (Nov 9)<ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/11/remodeling-activity-holds-flat-in-second-quarter-amid-housing-slowdown/">Eye on Housing, Nov 9 2026</a></li><li><a href="https://www.nahb.org/news-and-economics/press-releases/2026/02/nahb-expects-remodeling-growth-2026">NAHB February 2026 release</a></li><li><a href="https://www.nahb.org/news-and-economics/housing-economics-plus">NAHB Housing Economics PLUS</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>Public NAHB statements stop at flat-to-down rather than negative.</dd>
+<dt>Why</dt><dd>The linked subscriber page shows no forecast. NAHB's latest public wording (November 9) is 'flat-to-down'; October 8 said 'remain stable'; February forecast +3%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; NAHB Economics will be providing a quarterly update on the labor market and input prices for the remodeling industry in between the releases of their Remodeling Market Index (RMI) and State Projections of Remodeling (SPR).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>announced September 2026<ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/09/q2-2026-remodeling-market-update-labor-and-nonlabor-input-costs/">Q2 2026 Remodeling Market Update</a></li></ul></dd>
+<dt>Why</dt><dd>NAHB's September post and the index methodology document say the same.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#6 &middot; <strong>partially false</strong> &mdash; The number of employees that are on the payrolls for residential remodelers during the third quarter of 2026 was seasonally adjusted at 454,300</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>454,300</dd>
+<dt>Warehouse says</dt><dd>455,300 <code>econ.national_industry_employment</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The Q3 average is 455,300 (452.2, 455.3, 458.4), 1,000 more than printed. The article's own quarterly and annual changes follow from 455,300.</dd>
+<dt>Why</dt><dd>Likely a typo.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT AVG(&quot;value&quot;) FROM econ.national_industry_employment WHERE series='CES2023611801' AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M07','M08','M09')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; accounting for over 49% of the total residential building construction employment (923,000).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>over 49% of 923,000</dd>
+<dt>Warehouse says</dt><dd>455.3 of 918.67 thousand = 49.6% <code>econ.national_industry_employment</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/10/u-s-economy-adds-29000-jobs-in-september-as-prior-months-are-revised-down/">Eye on Housing jobs post, Oct 2 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>923,000 is September's first-print single month, not the third quarter, which averaged 918,700.</dd>
+<dt>Why</dt><dd>The share is 49.6% on matched quarterly figures, so 'over 49%' holds.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, AVG(&quot;value&quot;) FROM econ.national_industry_employment WHERE series IN ('CES2023611801','CES2023610001') AND &quot;year&quot;=2026 AND &quot;period&quot; IN ('M07','M08','M09') GROUP BY series</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Remodeling employment was up 1,200 jobs from the previous quarter, but experienced a loss of 2,700, or down 0.6%, compared to the same quarter a year ago.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+1,200; -2,700; -0.6%</dd>
+<dt>Warehouse says</dt><dd>+1,170; -2,700; -0.59% <code>econ.national_industry_employment</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></li></ul></dd>
+<dt>Why</dt><dd>455.30 against 454.13 (Q2 2026) and 458.00 (Q3 2025).</dd>
+<dt>Windows tested</dt><dd>Q3 2026 vs Q2 2026: +1,170; Q3 2026 vs Q3 2025: -2,700; Q3 2026 vs Q3 2024: -430</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.national_industry_employment WHERE series='CES2023611801' AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; This is the second consecutive quarter where the remodeling industry has recorded negative year-over-year employment growth.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Q1 +0.37%, Q2 -1.00%, Q3 -0.59% <code>econ.national_industry_employment</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611801">BLS CES2023611801</a></li></ul></dd>
+<dt>Why</dt><dd>Q1 2026 was +0.4% year over year, Q2 -1.0%, Q3 -0.6%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.national_industry_employment WHERE series='CES2023611801' AND &quot;year&quot;&gt;=2024</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The average hourly earnings in nominal terms (i.e., not adjusted for inflation) for employees of residential remodelers during the third quarter of 2026 was $38.23, an increase of $0.32 or 0.8% compared to the previous quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$38.23; +$0.32; 0.8%</dd>
+<dt>Independent evidence</dt><dd>$38.23; +$0.32; 0.84%<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></li></ul></dd>
+<dt>Why</dt><dd>Q3 months 38.06, 38.25, 38.37 average 38.23; Q2 averaged 37.91.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Wages only grew 1.4% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>1.4%</dd>
+<dt>Independent evidence</dt><dd>1.42%<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></li></ul></dd>
+<dt>Why</dt><dd>38.23 against 37.69 in Q3 2025.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#12 &middot; <strong>partially false</strong> &mdash; representing five consecutive quarters of decelerating growth</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>five quarters</dd>
+<dt>Independent evidence</dt><dd>four quarters<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>It is four consecutive decelerations. Year-over-year growth rose from 4.2% in Q2 2025 to 4.8% in Q3 2025 before slowing.</dd>
+<dt>Why</dt><dd>Computed from BLS quarterly averages.</dd>
+<dt>Windows tested</dt><dd>Q3 2025 vs Q2 2025 growth rate: 4.18% to 4.83%, acceleration; Q4 2025 to Q3 2026: 3.28, 3.08, 2.32, 1.42%: four decelerations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; and lowest rate since COVID.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>1.42%, lowest since Q4 2019<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023611803">BLS CES2023611803</a></li></ul></dd>
+<dt>Why</dt><dd>1.4% is below every quarter from Q1 2020 (1.5%) onward; the last lower reading was Q4 2019 (-0.6%).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; As of the third quarter of 2026, the NAHB Remodeling Input Price Index (RIPI) 1 shows that input costs for remodelers rose 8.6% on a year-on-year basis, up from the 6.7% increase in the previous quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>8.6%; 6.7%</dd>
+<dt>Warehouse says</dt><dd>8.57%; 6.70% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></li></ul></dd>
+<dt>Why</dt><dd>Rebuilt from NAHB's published formula: 8.57% and 6.70%. The September post had printed 6.6% for Q2. The index covers materials and services, not labor.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100') AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; The RIPI is higher than the 6.3% increase for final demand</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>8.6% &gt; 6.3%</dd>
+<dt>Warehouse says</dt><dd>8.57% &gt; 5.60% (Q3); 10.46% &gt; 6.35% (Sep) <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>6.3% is September alone; the third-quarter average is 5.6%.</dd>
+<dt>Why</dt><dd>The index is higher on either basis.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPUIP231130','WPUIP232100') AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; the 6.3% increase for final demand, but lower than the 10.3% experienced by the new residential construction sector from the Producer Price Index (PPI).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>6.3%; 10.3%</dd>
+<dt>Warehouse says</dt><dd>6.35%; 10.35% (September); 5.60%; 8.46% (Q3) <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>Both are September-only; the third-quarter averages are 5.6% and 8.46%.</dd>
+<dt>Why</dt><dd>Both figures match the linked October 15 post and the PPI data for September 2026. The article omits that they are September figures when setting them beside a third-quarter average.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUFD4','WPUIP231100') AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-false"><summary>#17 &middot; <strong>false</strong> &mdash; but lower than the 10.3% experienced by the new residential construction sector</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>8.6% lower than 10.3%</dd>
+<dt>Warehouse says</dt><dd>Q3: 8.57% vs 8.46%; September: 10.46% vs 10.35% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">Building Material Price Inflation Nears Four Year High</a></li><li><a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></li></ul></dd>
+<dt>Rests on</dt><dd>#16</dd>
+<dt>What that evidence found</dt><dd>The cited source's 10.3% is a September-only reading; on that month the remodeling index was 10.46%, and on the Q3 average new residential inputs rose 8.46% against 8.57% for remodeling.</dd>
+<dt>Evidence support</dt><dd>contradicted — the evidence's own finding runs against the claim</dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>On matched periods remodeling input costs rose slightly more than new residential input costs, not 1.7 points less.</dd>
+<dt>Why</dt><dd>The comparison sets a quarterly average against one month.</dd>
+<dt>Evidence found and set aside because</dt><dd>The passage confirms 10.3% as the September change. The claim graded here is the ordering against the third-quarter remodeling figure, which is reversed on either matched period.</dd>
+<dt>Windows tested</dt><dd>Q3 2026 average: remodeling 8.57, new residential 8.46; September 2026: remodeling 10.46, new residential 10.35</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUIP231100','WPUIP231130','WPUIP232100') AND &quot;year&quot;&gt;=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Nevertheless, this is the highest rate since the third quarter of 2022</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Q3 2022 9.25%; Q4 2022 7.94%; Q3 2026 8.57% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></li></ul></dd>
+<dt>Why</dt><dd>Q3 2022 was 9.25%; every later quarter before Q3 2026 was below 8.57%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100') AND &quot;year&quot;&gt;=2021</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; the RIPI has shown rising input costs for remodelers (i.e., greater than 0%) for 12 consecutive quarters.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>12 quarters <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">RIPI methodology</a></li></ul></dd>
+<dt>Why</dt><dd>Positive in every quarter from Q4 2023 through Q3 2026; Q3 2023 was -0.8%.</dd>
+<dt>Windows tested</dt><dd>Q3 2023: -0.80%; Q4 2023 to Q3 2026: all positive, 0.53% to 8.57%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;year&quot;,&quot;period&quot;,&quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100') AND &quot;year&quot;&gt;=2022</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Additionally, this is lower than the overall residential building construction sector for the third quarter of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>sector 1.98%, remodelers 1.42%<ul class="claim-sources"><li><a href="https://data.bls.gov/timeseries/CES2023610003">BLS CES2023610003</a></li></ul></dd>
+<dt>Why</dt><dd>Sector earnings grew 2.0% year over year (to $40.42) against 1.4% for remodelers; the wage level is also higher.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>The input cost comparison</h2>
+<p>NAHB publishes the index's formula: 77% of BLS series WPUIP231130 plus 23% of WPUIP232100. We rebuilt it from the warehouse's PPI table and compared it with final demand (WPUFD4) and inputs to new residential construction (WPUIP231100).</p><table><tr><th>Year-over-year change</th><th>Remodeling index</th><th>New residential inputs</th><th>Final demand</th></tr><tr><td>Q2 2026 average</td><td>6.70%</td><td>6.55%</td><td>5.74%</td></tr><tr><td>Q3 2026 average</td><td>8.57%</td><td>8.46%</td><td>5.60%</td></tr><tr><td>September 2026 only</td><td>10.46%</td><td>10.35%</td><td>6.35%</td></tr></table><p>The 6.3% and 10.3% figures are correct for September. They are not third-quarter figures. "Higher than final demand" survives on either basis; "lower than new residential construction" does not. NAHB's September post on the second quarter used the same mix (6.6% against August-only figures of 5.4% and 7.8%), and on a quarterly basis the ordering there also reverses.</p>
+</section>
+<section>
+<h2>Employment and wages</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s4"><table><tr><th><label class="srth" for="s5-t1-s1">Residential remodelers<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s2">Employees (thousands, SA)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">Average hourly earnings<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s4">Earnings, year over year<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Q3 2024</td><td>455.73</td><td>$35.95</td><td>+7.0%</td></tr><tr><td>Q2 2025</td><td>458.73</td><td>$37.05</td><td>+4.2%</td></tr><tr><td>Q3 2025</td><td>458.00</td><td>$37.69</td><td>+4.8%</td></tr><tr><td>Q4 2025</td><td>458.70</td><td>$37.59</td><td>+3.3%</td></tr><tr><td>Q1 2026</td><td>459.23</td><td>$37.59</td><td>+3.1%</td></tr><tr><td>Q2 2026</td><td>454.13</td><td>$37.91</td><td>+2.3%</td></tr><tr><td>Q3 2026</td><td>455.30</td><td>$38.23</td><td>+1.4%</td></tr></tbody><tbody class="srt s1"><tr><td>Q4 2025</td><td>458.70</td><td>$37.59</td><td>+3.3%</td></tr><tr><td>Q3 2026</td><td>455.30</td><td>$38.23</td><td>+1.4%</td></tr><tr><td>Q3 2025</td><td>458.00</td><td>$37.69</td><td>+4.8%</td></tr><tr><td>Q3 2024</td><td>455.73</td><td>$35.95</td><td>+7.0%</td></tr><tr><td>Q2 2026</td><td>454.13</td><td>$37.91</td><td>+2.3%</td></tr><tr><td>Q2 2025</td><td>458.73</td><td>$37.05</td><td>+4.2%</td></tr><tr><td>Q1 2026</td><td>459.23</td><td>$37.59</td><td>+3.1%</td></tr></tbody><tbody class="srt s2"><tr><td>Q1 2026</td><td>459.23</td><td>$37.59</td><td>+3.1%</td></tr><tr><td>Q2 2025</td><td>458.73</td><td>$37.05</td><td>+4.2%</td></tr><tr><td>Q4 2025</td><td>458.70</td><td>$37.59</td><td>+3.3%</td></tr><tr><td>Q3 2025</td><td>458.00</td><td>$37.69</td><td>+4.8%</td></tr><tr><td>Q3 2024</td><td>455.73</td><td>$35.95</td><td>+7.0%</td></tr><tr><td>Q3 2026</td><td>455.30</td><td>$38.23</td><td>+1.4%</td></tr><tr><td>Q2 2026</td><td>454.13</td><td>$37.91</td><td>+2.3%</td></tr></tbody><tbody class="srt s3"><tr><td>Q3 2026</td><td>455.30</td><td>$38.23</td><td>+1.4%</td></tr><tr><td>Q2 2026</td><td>454.13</td><td>$37.91</td><td>+2.3%</td></tr><tr><td>Q3 2025</td><td>458.00</td><td>$37.69</td><td>+4.8%</td></tr><tr><td>Q4 2025</td><td>458.70</td><td>$37.59</td><td>+3.3%</td></tr><tr><td>Q1 2026</td><td>459.23</td><td>$37.59</td><td>+3.1%</td></tr><tr><td>Q2 2025</td><td>458.73</td><td>$37.05</td><td>+4.2%</td></tr><tr><td>Q3 2024</td><td>455.73</td><td>$35.95</td><td>+7.0%</td></tr></tbody><tbody class="srt s4"><tr><td>Q3 2024</td><td>455.73</td><td>$35.95</td><td>+7.0%</td></tr><tr><td>Q3 2025</td><td>458.00</td><td>$37.69</td><td>+4.8%</td></tr><tr><td>Q2 2025</td><td>458.73</td><td>$37.05</td><td>+4.2%</td></tr><tr><td>Q4 2025</td><td>458.70</td><td>$37.59</td><td>+3.3%</td></tr><tr><td>Q1 2026</td><td>459.23</td><td>$37.59</td><td>+3.1%</td></tr><tr><td>Q2 2026</td><td>454.13</td><td>$37.91</td><td>+2.3%</td></tr><tr><td>Q3 2026</td><td>455.30</td><td>$38.23</td><td>+1.4%</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>The third quarter of 2025 was an acceleration, so the slowdown runs four quarters: Q4 2025 through Q3 2026. The article's own changes (+1,200 and -2,700) follow from 455.3, not from 454.3.</p><p>The headline's "negative employment growth" is a year-over-year statement. Employment rose from the second quarter to the third, and rose each month from June (451,800) to September (458,400). It was also nearly unchanged from two years earlier (455,700).</p>
+</section>
+<section>
+<h2>The remodeling forecast</h2>
+<p>The article links a subscriber page that shows no forecast. NAHB's public statements moved over the year: growth of 3% after inflation (February 18), "remain stable" (October 8, in a post this article links) and "flat-to-down" (November 9). "Negative" is at the low end of the latest public wording. Census data reported by NAHB show improvement spending down 18.0% year over year in September.</p>
+</section>
+<section>
+<h2>Method and limits</h2>
+<p>Employment and producer prices come from the AskAmerica warehouse. Hourly earnings are not loaded there, so they were read from BLS series CES2023611803 and CES2023610003 on data.bls.gov. All values are current revised figures; recent months are preliminary or subject to revision. The article contains no direct quotations.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 106 rows — 28108 ms</summary><pre><code>SELECT series, industry_code, seasonal, &quot;year&quot;, &quot;period&quot;, &quot;value&quot;, footnotes FROM econ.national_industry_employment WHERE industry_code LIKE '202361%' AND ((&quot;year&quot; IN (2024,2025,2026))) AND &quot;period&quot; IN ('M01','M02','M03','M04','M05','M06','M07','M08','M09','M10','M11') AND seasonal='S' AND &quot;year&quot;&gt;=2025 ORDER BY series, &quot;year&quot;, &quot;period&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 23468 ms</summary><pre><code>SELECT * FROM econ_reference.ppi_commodity_series WHERE LOWER(series_title) LIKE '%new residential construction%' OR series_title LIKE '%Final demand' FETCH FIRST 40 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 426 rows — 10743 ms</summary><pre><code>SELECT series, &quot;year&quot;, &quot;period&quot;, &quot;value&quot; FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100','WPUIP231100','WPUFD4','WPUIP2321001','WPUIP2311001') AND &quot;year&quot;&gt;=2021 AND &quot;period&quot; &lt;&gt; 'M13' ORDER BY series, &quot;year&quot;, &quot;period&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 71 rows — 1811 ms</summary><pre><code>WITH m AS (SELECT &quot;year&quot; y, CAST(SUBSTRING(&quot;period&quot;,2,2) AS INTEGER) mon, SUM(CASE WHEN series='WPUIP231130' THEN 0.77*&quot;value&quot; WHEN series='WPUIP232100' THEN 0.23*&quot;value&quot; END) ripi, SUM(CASE WHEN series='WPUFD4' THEN &quot;value&quot; END) fd, SUM(CASE WHEN series='WPUIP231100' THEN &quot;value&quot; END) newres FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100','WPUFD4','WPUIP231100') AND &quot;year&quot;&gt;=2018 AND &quot;period&quot;&lt;&gt;'M13' GROUP BY &quot;year&quot;,&quot;period&quot;), q AS (SELECT y, (mon-1)/3+1 qtr, AVG(ripi) ripi, AVG(fd) fd, AVG(newres) newres, COUNT(*) n FROM m GROUP BY y,(mon-1)/3+1) SELECT a.y, a.qtr, a.n, ROUND(100*(a.ripi/b.ripi-1),2) ripi_yoy, ROUND(100*(a.fd/b.fd-1),2) fd_yoy, ROUND(100*(a.newres/b.newres-1),2) newres_yoy FROM q a JOIN q b ON a.y=b.y+1 AND a.qtr=b.qtr WHERE a.y&gt;=2021 ORDER BY a.y, a.qtr</code></pre></details>
+<details class="sqltoggle"><summary>query — 24 rows — 16559 ms</summary><pre><code>WITH m AS (SELECT &quot;year&quot; y, &quot;period&quot; p, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END qtr, SUM(CASE WHEN series='WPUIP231130' THEN 0.77*&quot;value&quot; WHEN series='WPUIP232100' THEN 0.23*&quot;value&quot; END) ripi, SUM(CASE WHEN series='WPUFD4' THEN &quot;value&quot; END) fd, SUM(CASE WHEN series='WPUIP231100' THEN &quot;value&quot; END) newres FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100','WPUFD4','WPUIP231100') AND &quot;year&quot;&gt;=2018 AND &quot;period&quot;&lt;&gt;'M13' GROUP BY &quot;year&quot;,&quot;period&quot;), q AS (SELECT y, qtr, AVG(ripi) ripi, AVG(fd) fd, AVG(newres) newres, COUNT(*) n FROM m GROUP BY y, qtr) SELECT a.y, a.qtr, a.n, ROUND(100*(a.ripi/b.ripi-1),2) ripi_yoy, ROUND(100*(a.fd/b.fd-1),2) fd_yoy, ROUND(100*(a.newres/b.newres-1),2) newres_yoy FROM q a JOIN q b ON a.y=b.y+1 AND a.qtr=b.qtr WHERE a.y&gt;=2021 ORDER BY a.y, a.qtr</code></pre></details>
+<details class="sqltoggle"><summary>query — 14 rows — 1833 ms</summary><pre><code>SELECT series, &quot;year&quot;, &quot;period&quot;, &quot;value&quot; FROM econ.ppi_commodity WHERE series='WPU05' AND ((&quot;year&quot;=2026) OR (&quot;year&quot;=2025 AND &quot;period&quot; IN ('M09','M10','M11'))) ORDER BY &quot;year&quot;,&quot;period&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 133298 ms</summary><pre><code>SELECT * FROM econ.private_fixed_investment WHERE LOWER(line_description) LIKE '%improvement%' AND frequency='Q' AND &quot;year&quot;&gt;=2025 AND tablename IN ('T50303','T50306','T50305') ORDER BY tablename, &quot;year&quot;, time_period</code></pre></details>
+<details class="sqltoggle"><summary>query — 24 rows — 85481 ms</summary><pre><code>SELECT industry_code, &quot;year&quot;, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END AS qtr, ROUND(AVG(&quot;value&quot;),2) AS emp_thousands, COUNT(*) AS months FROM econ.national_industry_employment WHERE series IN ('CES2023611801','CES2023610001') AND &quot;year&quot;&gt;=2024 GROUP BY industry_code, &quot;year&quot;, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END ORDER BY industry_code, &quot;year&quot;, qtr</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.bls.gov/ppi/">AskAmerica econ.ppi_commodity (BLS PPI)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH m AS (SELECT &quot;year&quot; y, &quot;period&quot; p, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END qtr, SUM(CASE WHEN series='WPUIP231130' THEN 0.77*&quot;value&quot; WHEN series='WPUIP232100' THEN 0.23*&quot;value&quot; END) ripi, SUM(CASE WHEN series='WPUFD4' THEN &quot;value&quot; END) fd, SUM(CASE WHEN series='WPUIP231100' THEN &quot;value&quot; END) newres FROM econ.ppi_commodity WHERE series IN ('WPUIP231130','WPUIP232100','WPUFD4','WPUIP231100') AND &quot;year&quot;&gt;=2018 AND &quot;period&quot;&lt;&gt;'M13' GROUP BY &quot;year&quot;,&quot;period&quot;), q AS (SELECT y, qtr, AVG(ripi) ripi, AVG(fd) fd, AVG(newres) newres FROM m GROUP BY y, qtr) SELECT a.y, a.qtr, 100*(a.ripi/b.ripi-1), 100*(a.fd/b.fd-1), 100*(a.newres/b.newres-1) FROM q a JOIN q b ON a.y=b.y+1 AND a.qtr=b.qtr ORDER BY a.y, a.qtr</code></pre></details></li>
+<li><a href="https://data.bls.gov/timeseries/CES2023611801">AskAmerica econ.national_industry_employment (BLS CES)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT industry_code, &quot;year&quot;, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END AS qtr, AVG(&quot;value&quot;), COUNT(*) FROM econ.national_industry_employment WHERE series IN ('CES2023611801','CES2023610001') AND &quot;year&quot;&gt;=2024 GROUP BY industry_code, &quot;year&quot;, CASE WHEN &quot;period&quot; IN ('M01','M02','M03') THEN 1 WHEN &quot;period&quot; IN ('M04','M05','M06') THEN 2 WHEN &quot;period&quot; IN ('M07','M08','M09') THEN 3 ELSE 4 END ORDER BY industry_code, &quot;year&quot;, qtr</code></pre></details></li>
+<li><a href="https://data.bls.gov/timeseries/CES2023611803">BLS remodeler average hourly earnings</a></li>
+<li><a href="https://data.bls.gov/timeseries/CES2023610003">BLS residential building construction average hourly earnings</a></li>
+<li><a href="https://eyeonhousing.org/wp-content/uploads/2026/09/RIPI_Methodology_Document-FINAL.pdf">NAHB RIPI methodology</a></li>
+<li><a href="https://eyeonhousing.org/2026/09/q2-2026-remodeling-market-update-labor-and-nonlabor-input-costs/">Q2 2026 Remodeling Market Update</a></li>
+<li><a href="https://eyeonhousing.org/2026/10/building-material-price-inflation-nears-four-year-high/">September PPI post</a></li>
+<li><a href="https://eyeonhousing.org/2026/10/remodeling-market-sentiment-remains-stable-in-third-quarter-despite-headwinds/">Q3 2026 RMI post</a></li>
+<li><a href="https://eyeonhousing.org/2026/11/remodeling-activity-holds-flat-in-second-quarter-amid-housing-slowdown/">Nov 9 2026 State Projections post</a></li>
+<li><a href="https://eyeonhousing.org/2026/11/private-residential-construction-slips-as-remodeling-weakens/">Nov 2 2026 construction spending post</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-22</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

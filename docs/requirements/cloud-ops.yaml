@@ -1,0 +1,50 @@
+# Cloud inventory adapter (cloud-ops) - requirements ledger. Schema: README.md.
+#
+# Unit of work = a capability of the adapter or of a packaging (pgwire, Trino).
+# AI-drafted 2026-12-23 at the owner's request; nothing here is implemented.
+
+- id: CLOUDOPS-001
+  module: cloud-ops
+  status: proposed
+  group: database_resources
+  category: Endpoints
+  priority: SHOULD
+  type: behavioral
+  description: >
+    `database_resources` says where each resource is connected to and what it belongs to, in four
+    new nullable columns. `endpoint_host` and `endpoint_port` are the primary address clients use.
+    `other_hosts` is a JSON array, in a VARCHAR, of every other address the resource answers on,
+    such as a cluster's reader and custom endpoints, or a Cloud SQL instance's IP addresses.
+    `parent_resource_id` is the `resource_id` of the resource it belongs to: an RDS instance's
+    cluster, an Azure SQL database's server. Each value comes from the cloud's answer and is never
+    composed from the resource's name. A resource with no address of its own yet, such as one
+    being created, has null; so has a DynamoDB table, which is reached at its region's shared
+    address. No column carries a user name, a password or a key. The new columns come last, so a
+    statement that names existing columns reads as before.
+  scenario: >
+    Given an Aurora cluster with one writer and one reader instance and an Azure SQL server with
+    one database, when `database_resources` is read, then the cluster's row has its writer
+    endpoint and port and its reader endpoint in `other_hosts`, both instances name the cluster in
+    `parent_resource_id`, and the database names its server.
+  source: owner request 2026-12-23, for Provisa REQ-2453 (draft)
+  tests: []
+
+- id: CLOUDOPS-002
+  module: cloud-ops
+  status: proposed
+  group: database_resources
+  category: Coverage
+  priority: SHOULD
+  type: behavioral
+  description: >
+    `database_resources` also lists Amazon Redshift clusters and serverless workgroups, and Google
+    BigQuery datasets, with their `database_type`, `engine`, `region` and `resource_id`, and for
+    Redshift the endpoint columns of CLOUDOPS-001. A BigQuery dataset has no endpoint; its project
+    is its `account_id`. As for every service, a listing that fails fails the query with the
+    cloud's error.
+  scenario: >
+    Given an AWS account with a Redshift cluster and a GCP project with a BigQuery dataset, when
+    `database_resources` is read, then each is a row with its type, and the Redshift row has its
+    endpoint and port.
+  source: owner request 2026-12-23, for Provisa REQ-2453 (draft)
+  tests: []

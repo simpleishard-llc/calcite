@@ -2,7 +2,7 @@
 
 > Generated from `docs/requirements/*.yaml` by `gen_requirements_md.py`. Do not hand-edit.
 > Status: `[x]` complete `[~]` in-progress `[ ]` accepted `[.]` proposed `[-]` rejected.
-**351 requirements across 8 adapters.**
+**353 requirements across 9 adapters.**
 
 
 ## askamerica  (11: 9 accepted, 1 complete, 1 proposed)
@@ -20,6 +20,13 @@
 | [ ] | ASKAM-007 | MUST | constraint | installer / Thin engine jar | The engine jar carries no embedder: no ONNX Runtime and no embedding model. Semantic search (the semantic_sea… | — |
 | [ ] | ASKAM-008 | MUST | constraint | engine / One mode | The engine has one mode: it serves data through the data server. There is no in-process query mode. No code p… | — |
 | [ ] | ASKAM-009 | MUST | constraint | installer / Thin engine jar | The engine jar is thin: the MCP protocol, the tools, a pg-wire client and the setup wizard. It contains no go… | — |
+
+## cloud-ops  (2: 2 proposed)
+
+| | ID | Pri | Type | Group / Category | Guarantee | Tests |
+|---|---|---|---|---|---|---|
+| [.] | CLOUDOPS-001 | SHOULD | behavioral | database_resources / Endpoints | `database_resources` says where each resource is connected to and what it belongs to, in four new nullable co… | — |
+| [.] | CLOUDOPS-002 | SHOULD | behavioral | database_resources / Coverage | `database_resources` also lists Amazon Redshift clusters and serverless workgroups, and Google BigQuery datas… | — |
 
 ## file  (191: 162 complete, 12 in-progress, 14 proposed, 3 rejected)
 
