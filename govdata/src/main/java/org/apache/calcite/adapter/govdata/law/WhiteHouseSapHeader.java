@@ -25,7 +25,7 @@ final class WhiteHouseSapHeader {
 
   private static final Pattern HEADER = Pattern.compile(
       "(" + WhiteHouseSapListing.DATE.pattern()
-          + ")\\s*(?:\\(([^)\\n]*)\\)\\s*)?STATEMENT OF\\s+ADMINISTRATION\\s+POLICY");
+          + ")\\s*(?:\\(([^)\\n]*)\\)\\s*)?(?:FOLLOW-ON TO\\s+)?STATEMENT OF\\s+ADMINISTRATION\\s+POLICY");
 
   final LocalDate date;
   /** The text in parentheses under the date, null when the statement has none. */
