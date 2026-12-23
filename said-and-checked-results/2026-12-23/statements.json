@@ -12215,10 +12215,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records (Bureau of Industry and Security or Commerce Department figures) show 11 law enforcement agents dedicated to overseas end-use checks at the time of the statement. False if the records show a different number of such agents, with the same definition of the role. Cannot be determined if no published count of these agents is found or counts differ by definition.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The BIS ECO program page says BIS \"currently has eleven ECO positions\", and that ECOs are BIS Special Agents who conduct end-use checks abroad. That matches the count of 11. The page is undated and counts positions, not filled posts. The same Record debate also says BIS has had \"10 to 12\" deployed, which is consistent with 11.",
+   "evidence": [
+    {
+     "label": "BIS Export Control Officer Program",
+     "url": "https://www.bis.gov/about-bis/bis-leadership-and-offices/OEA/export-control-office-program"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12247,10 +12256,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the Export Controls Enforcement Act as included in S. 6088 codifies the Export Control Officer Program and requires BIS to maintain at least 30 Export Control Officers stationed abroad. False if the text omits the codification or sets a different minimum number. Cannot be determined if the bill text as included in S. 6088 cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The S. 6088 engrossed text, section (c), says the Secretary of Commerce, acting through the Under Secretary for Industry and Security, shall \"establish for a period of 5 years an Export Control Officer Program ... to station not less than 30 export control officers at United States diplomatic or consular posts.\" That puts the program in statute with a 30-officer minimum. The text sets a 5-year period and says \"station\", not \"maintain\", which is a small difference in wording from the statement.",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title FROM law.bill_titles WHERE title ILIKE '%Export Controls Enforcement%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "S. 6088 Senate engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q272/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
