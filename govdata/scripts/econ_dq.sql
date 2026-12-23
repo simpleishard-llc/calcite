@@ -620,13 +620,15 @@ HAVING COUNT(*) FILTER (WHERE notice_document_number = '2026-11571' AND action =
 -- chinese_military_companies_1260h: all four published full lists present, every notice yields entities, no markup residue in names
 INSERT INTO dq_results
 SELECT 'econ', 'chinese_military_companies_1260h', 'notice_coverage', 'fail', 'notice_document_number / entity_name',
-  '4 full lists, >= 11 notices, no entity_name with markup or over 200 chars',
+  '4 full lists, >= 11 notices, 50-120 currently_listed rows, no entity_name with markup or over 200 chars',
   CAST(COUNT(DISTINCT notice_document_number) FILTER (WHERE action = 'LIST') AS VARCHAR) || ' full lists, '
   || CAST(COUNT(DISTINCT notice_document_number) AS VARCHAR) || ' notices, '
+  || CAST(COUNT(*) FILTER (WHERE currently_listed) AS VARCHAR) || ' currently listed, '
   || CAST(COUNT(*) FILTER (WHERE entity_name LIKE '%<%' OR entity_name LIKE '%[[%' OR LENGTH(entity_name) > 200) AS VARCHAR) || ' malformed names'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/chinese_military_companies_1260h', allow_moved_paths := true)
 HAVING COUNT(DISTINCT notice_document_number) FILTER (WHERE action = 'LIST') <> 4
     OR COUNT(DISTINCT notice_document_number) < 11
+    OR COUNT(*) FILTER (WHERE currently_listed) NOT BETWEEN 50 AND 120
     OR COUNT(*) FILTER (WHERE entity_name LIKE '%<%' OR entity_name LIKE '%[[%' OR LENGTH(entity_name) > 200) > 0;
 
 -- international_interest_rates

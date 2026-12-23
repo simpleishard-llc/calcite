@@ -193,7 +193,7 @@ public class Section1260hProvider implements CachingDataProvider {
     Matcher m = ALIAS.matcher(head);
     if (m.matches() && !m.group(2).startsWith("formerly")) {
       name = m.group(1).trim();
-      shortName = m.group(2).trim();
+      shortName = m.group(2).trim().replaceFirst("^also known as ", "");
     }
     if (name.endsWith(".") && !ABBREVIATION_END.matcher(name).find()) {
       name = name.substring(0, name.length() - 1);
@@ -284,7 +284,8 @@ public class Section1260hProvider implements CachingDataProvider {
 
   /**
    * Replays the rows in publication order and sets {@code currently_listed}. A full list
-   * replaces the set, an addition adds, a removal removes. On one publication date removals are
+   * replaces the set, an addition adds, a removal removes; the flag lands on the latest LIST or
+   * ADD row of each entity left in the set. On one publication date removals are
    * applied before additions: the 2024-10-23 Hesai notices were published in the wrong order and
    * the Department's supplemental notice (2024-25167) states the removal comes first.
    */
@@ -315,8 +316,18 @@ public class Section1260hProvider implements CachingDataProvider {
         current.remove(key);
       }
     }
+    // True only on the entity's latest listing row, so WHERE currently_listed names each listed
+    // entity once even though older notices spell it differently.
+    Set<String> marked = new HashSet<String>();
     for (Map<String, Object> r : rows) {
-      r.put("currently_listed", current.contains(normalize((String) r.get("entity_name"))));
+      r.put("currently_listed", Boolean.FALSE);
+    }
+    for (int i = ordered.size() - 1; i >= 0; i--) {
+      Map<String, Object> r = ordered.get(i);
+      String key = normalize((String) r.get("entity_name"));
+      if (!"REMOVE".equals(r.get("action")) && current.contains(key) && marked.add(key)) {
+        r.put("currently_listed", Boolean.TRUE);
+      }
     }
   }
 
