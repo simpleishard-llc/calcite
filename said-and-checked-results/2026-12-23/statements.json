@@ -10465,10 +10465,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if technical documentation shows chip location verification can be done with technology already present in GPU chips today, cheaply, with little effect on operators. False if technical evidence shows existing chips lack the needed capability or that it would be costly or burdensome. Cannot be determined if feasibility and cost are contested among technical experts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The arXiv paper says delay-based verification uses chips' built-in attestation, costs under $1M in firmware plus $2.5M to $12.5M a year for landmark servers, and was prototyped on H100s. That supports \"existing capability\" and \"low cost\" in part. The same paper says it needs a firmware update, secret keys and on-chip software, that it can be evaded, and that Nvidia is only \"developing\" it. Nvidia's blog says its fleet software is opt-in and that its GPUs have no hardware tracking technology. IEEE Spectrum cites a CSET report saying the approach is costly. Feasibility and cost are contested, and no source I read speaks to operator impact.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "Near-Term Verification Methods for AI Chip Exports (arXiv)",
+     "url": "https://arxiv.org/pdf/2609.07637"
+    },
+    {
+     "label": "ASF and GeoComply, Chip Security Act",
+     "url": "https://www.geocomply.com/wp-content/uploads/ASF-and-GeoComply-Leveraging-Existing-Location-Verification-Technology-to-Adapt-Export-Controls-to-the-Artificial-Intelligence-Age.pdf"
+    },
+    {
+     "label": "Nvidia blog, Opt-In Fleet Management",
+     "url": "https://blogs.nvidia.com/blog/optional-data-center-fleet-management-software"
+    },
+    {
+     "label": "The Register on Nvidia chip tracking",
+     "url": "https://www.theregister.com/2025/12/10/nvidia_chip_tracking/"
+    },
+    {
+     "label": "IEEE Spectrum, Find My AI Chip",
+     "url": "https://spectrum.ieee.org/find-my-ai-chip"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10497,10 +10522,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if published technical work shows a handheld satellite downlink with a packet timing device can locate thousands of GPUs in a data center within a mile or two. False if technical evidence shows the method cannot do so or is less precise. Cannot be determined if no published test establishes it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Record text matches the statement's wording. None of the pages I read mentions satellite timing, GPS or a packet-timing dongle for locating GPUs. The ASF/GeoComply paper says GPS suits personal devices and that AI chips need latency-based (ping) methods, which it calls technically challenging. A search summary put ping-based methods at roughly 50 miles, but I did not read that source. I found no published demonstration of a satellite-downlink method locating thousands of GPUs within a mile or two.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "Near-Term Verification Methods for AI Chip Exports (arXiv)",
+     "url": "https://arxiv.org/pdf/2609.07637"
+    },
+    {
+     "label": "ASF and GeoComply, Chip Security Act",
+     "url": "https://www.geocomply.com/wp-content/uploads/ASF-and-GeoComply-Leveraging-Existing-Location-Verification-Technology-to-Adapt-Export-Controls-to-the-Artificial-Intelligence-Age.pdf"
+    },
+    {
+     "label": "IEEE Spectrum, Find My AI Chip",
+     "url": "https://spectrum.ieee.org/find-my-ai-chip"
+    }
+   ],
+   "check_run": "q261/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
