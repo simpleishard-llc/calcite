@@ -7141,10 +7141,25 @@
    "kind": "factual",
    "test": "True if National Weather Service records show it gave Kerr County, Texas, 201 minutes of advance warning of flash flooding on the Guadalupe River in July 2025. False if the warning lead time recorded was materially different. Cannot be determined if the NWS timeline is unavailable or has more than one reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Commerce OIG report (OIG-26-017-I) puts NWS's estimated lead time for the 1:14 a.m. July 4 Kerr County flash flood warning at 106 minutes (to flood stage at the Hunt gauge, about 3 a.m.). It puts the 5:34 a.m. warning for Kerrville at 26 minutes, and it does not state 201. A search summary of the NWS alert timeline, which I could not load, ties 201 minutes to the first sheriff flooding report at 4:35 a.m. (1:14 to 4:35 is 201 minutes). The NWS timeline and OIG give different lead times under different endpoints, so no single reading decides the claim.",
+   "evidence": [
+    {
+     "label": "disasters.storm_events (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#storm_events-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, begin_date, end_date, cz_type, cz_name, deaths_direct, deaths_indirect, injuries_direct, damage_property FROM disasters.storm_events WHERE \"year\"=2025 AND state_fips='48' AND begin_date>=DATE '2025-07-03' AND begin_date<=DATE '2025-07-06' AND event_type='Flash Flood' AND county_fips='48265'"
+    },
+    {
+     "label": "Congressional Record H8072 (Babin text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "Commerce OIG-26-017-I Kerr County NWS review",
+     "url": "https://www.oversight.gov/sites/default/files/documents/reports/2026-04/OIG-26-017-I%20%28SECURED%29.pdf"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7175,10 +7190,33 @@
    "kind": "factual",
    "test": "True if 27 campers and counselors at Camp Mystic, Texas, died in the July 2025 flood. False if official counts differ. Cannot be determined if official counts are not final.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Camp Mystic confirmed that 27 campers and counselors died, reported by PBS and KTVU in July 2025. KHOU's recent lawsuit coverage still describes \"27 campers and counselors who died in the flood\", with camper Cile Steward the one not recovered. I found no official count that differs, but the 27 comes from the camp and media, not a state final tally.",
+   "evidence": [
+    {
+     "label": "disasters.storm_events (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#storm_events-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, begin_date, end_date, cz_type, cz_name, deaths_direct, deaths_indirect, injuries_direct, damage_property FROM disasters.storm_events WHERE \"year\"=2025 AND state_fips='48' AND begin_date>=DATE '2025-07-03' AND begin_date<=DATE '2025-07-06' AND event_type='Flash Flood' AND county_fips='48265'"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/nation/toll-in-central-texas-floods-rises-to-82-as-authorities-says-10-campers-still-missing"
+    },
+    {
+     "label": "KTVU",
+     "url": "https://www.ktvu.com/news/camp-mystic-confirms-27-campers-counselors-die-guadalupe-river-flooding"
+    },
+    {
+     "label": "KHOU",
+     "url": "https://www.khou.com/article/news/state/texas-news/texas-flood/camp-mystic-wrongful-death-lawsuits-state-court/285-f66a5ea6-da40-408f-8ce4-e70793d46a98"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7207,10 +7245,33 @@
    "kind": "factual",
    "test": "True if the Weather Research and Forecasting Innovation Reauthorization Act came from months of negotiations among both parties and both chambers. False if the record shows one party or chamber wrote it alone. Cannot be determined because months is not specified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House acted on S. 3923, sponsored by Sen. Cruz (R) with Sen. Cantwell (D) among 11 cosponsors, 6 Republicans and 5 Democrats. It was reported Sept 28, 2026 and passed the Senate with an amendment on Nov 10, 2026. The House Record shows Rep. Lofgren (D) supporting it and Babin crediting a House bill from the 118th Congress, which passed the House 394-19. Introduction in February 2026 to House floor action in December is about ten months, which fits \"months\". The negotiating itself is described only in floor remarks, not in a record I could read directly.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, sponsor_party, introduced_date, cosponsor_count, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND (title ILIKE '%Weather Research and Forecasting%' OR title ILIKE '%Weather Act%Reauth%') FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT party, state, is_original_cosponsor, full_name FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=3923"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=3923 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
