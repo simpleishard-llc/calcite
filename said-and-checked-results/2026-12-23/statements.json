@@ -10571,10 +10571,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show Bill Huizenga is the lead sponsor of two bills in the S. 6088 export controls package. False if records show he leads more or fewer than two of them. Cannot be determined if the package contents or sponsor lists are not established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In law.bills (119th Congress), Huizenga is first-listed sponsor of H.R. 3447 (Chip Security Act) and H.R. 8283 (Deterring American AI Model Theft Act of 2026). These map to S. 6088 Sec. 4 \"Chip Security\" and Sec. 6 \"Blocking Large-Scale Adversarial Distillation Efforts.\" The other sources named on the floor are Mast (AI OVERWATCH), Baumgartner (MATCH), Lawler (Remote Access Security) and Stanton (Semiconductor Controls Effectiveness). Huizenga's third export-control bill, H.R. 11251 (Office of Technology Security), is not in the S. 6088 text, so the count is two. Two caveats: the pairing of H.R. 8283 with \"BLADE Act\" rests on his own floor remark that BLADE was \"originally called\" that bill (the Senate BLADE Act is S. 5252 by Hagerty), and the Sec. 4 text is derived from H.R. 3447 only on the strength of the floor statements and title match.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_text FROM law.bills WHERE congress=119 AND sponsor_full_name LIKE '%Huizenga%' AND (LOWER(title) LIKE '%chip%' OR LOWER(title) LIKE '%export%' OR LOWER(title) LIKE '%integrated circuit%' OR LOWER(title) LIKE '%theft%' OR LOWER(title) LIKE '%remote access%' OR LOWER(title) LIKE '%distill%' OR LOWER(title) LIKE '%semiconductor%' OR LOWER(title) LIKE '%blade%') ORDER BY introduced_date"
+    },
+    {
+     "label": "Congressional Record H8119-H8134, 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "S. 6088 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10603,10 +10618,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if evidence shows Chinese AI companies use information extracted from U.S. models to build their own models and thereby circumvent restrictions on computing power. False if evidence shows they do not do this. Cannot be determined if evidence shows it only for some firms or only alleges it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Anthropic's 2026-02-23 post says DeepSeek, Moonshot and MiniMax ran campaigns using about 24,000 fraudulent accounts and over 16 million exchanges \"to improve their own models.\" It says this lets such labs close the competitive advantage export controls are meant to preserve \"through other means.\" The post also says the extraction itself requires advanced chips, so it does not describe the practice as circumventing compute limits. I did not fetch OpenAI's February 2026 memo to the House China Select Committee, which accuses DeepSeek of the same. These are company allegations about three named labs, not a general finding about PRC firms, and I found no independent confirmation. The speaker's \"typically\" is not tested by this evidence.",
+   "evidence": [
+    {
+     "label": "Anthropic, Detecting and preventing distillation attacks",
+     "url": "https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks"
+    },
+    {
+     "label": "Congressional Record H8119-H8134 (statement text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10635,10 +10659,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show the package grew out of more than two years of engagement with industry, trade associations, government witnesses and think-tank experts. False if hearing and meeting records show less than two years of such engagement. Cannot be determined if the records do not cover the whole period or the nature of the engagement.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "law.committee_meetings and law.committee_meeting_witnesses show House hearings with the listed witness types, but they do not establish a continuous package-specific effort of more than two years. Government witnesses: Estevez (BIS) on 2024-03-21, Kessler (BIS) on 2025-06-12, Peters (BIS) on 2026-02-24. Think-tank and law-firm witnesses on export controls: CFR, Akin Gump and FAI on 2025-11-20. Trade-association witnesses: ITI, with Intel and CSIS, on 2026-04-15. The only 2024 hearings that fit are broader China-technology hearings; the 2024-06-26 one included AEI and an alliance of manufacturers. All package bills were introduced from March 2025 on, so the specific engagement the records show spans roughly 18 months, with earlier 2024 hearings related only in subject. The warehouse holds hearing titles and witnesses, not whether any of them concerned these bills, and it does not cover private industry meetings. The only other \"2 years\" statement in the record is Krishnamoorthi's own remark that he began investigating \"nearly 2 years ago,\" which is not independent evidence.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.meeting_date, m.event_id, m.title, w.witness_name, w.organization FROM law.committee_meetings m LEFT JOIN law.committee_meeting_witnesses w ON w.event_id=m.event_id AND w.chamber=m.chamber AND w.congress=m.congress WHERE m.congress=119 AND m.chamber='House' AND (LOWER(m.title) LIKE '%export control%' OR LOWER(m.title) LIKE '%chip%' OR LOWER(m.title) LIKE '%semiconductor%' OR LOWER(m.title) LIKE '%bureau of industry%' OR LOWER(m.title) LIKE '%model theft%' OR LOWER(m.title) LIKE '%distillation%' OR LOWER(m.title) LIKE '%remote access%') ORDER BY m.meeting_date, w.witness_seq"
+    },
+    {
+     "label": "law.committee_meeting_witnesses (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, witness_name, position, organization FROM law.committee_meeting_witnesses WHERE congress=118 AND event_id IN ('117003','117481','116887') ORDER BY event_id, witness_seq"
+    },
+    {
+     "label": "Congressional Record H8119-H8134 (statement text)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q262/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
