@@ -278,6 +278,17 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # Calendar years of the House Clerk's discharge petitions: the list begins with the 105th
+  # Congress (petition dated 1997-09-11; verified live 2026-12-23, the 104th and earlier answer
+  # with no list). The year is the year of the petition date. The end follows GOVDATA_END_YEAR,
+  # else the current year, whose petitions accrue continuously.
+  discharge_petition_year_range: &discharge_petition_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1997}"
+    minYear: 1997  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Filing years of the Senate eFD system's electronic reports. 2012-2013 are scanned paper only
   # (verified live 2026-10-09: every 2012-2013 listing row is a /search/view/paper/ page), and 2014
   # is the first year with HTML annual reports and PTRs. The year is the year a report was filed,
@@ -5644,6 +5655,208 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/law"
         tableName: member_roll_call_votes
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # Source: the House Clerk's discharge petition pages (clerk.house.gov/DischargePetition), read as
+  # HTML by DischargePetitionsProvider; see discharge_petitions for coverage.
+  - name: discharge_petitions
+    pattern: "type=discharge_petitions/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      House discharge petitions, one row per petition, from the House Clerk's discharge petition
+      pages (clerk.house.gov/DischargePetition), 105th Congress (1997) onward. A discharge
+      petition is a member's motion to pull a bill out of a committee that has not reported it;
+      it needs 218 signatures (a majority of the House) to be discharged. Carries the petition
+      number within the Congress, the committee it would discharge, the special rule or bill it
+      would bring to the floor (`bill_number`, e.g. H.Res. 164, which in turn names the measure
+      to be considered in `description`), the sponsor, and the petition and committee-referral
+      dates. `signature_count` and `reached_threshold` are counted from the signature table and
+      exist only from the 112th Congress (2011), the first for which the Clerk publishes one;
+      earlier petitions have no signature detail and those two columns are null. A petition
+      still open at its Congress's end simply never reached 218; `reached_threshold` is true
+      when the signatures on the Clerk's page number 218 or more. Joins to
+      discharge_petition_signatures on (congress, petition_number), and `bill_number` to
+      law.bills for the resolution. `year` is the calendar year of the petition date. The
+      Clerk's sponsor link is missing on petitions before the 114th Congress, so
+      `sponsor_bioguide_id` is null there.
+
+    dimensions:
+      type:
+        - discharge_petitions
+      year: *discharge_petition_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: congress
+        type: integer
+        nullable: false
+        comment: Congress the petition was filed in (e.g. 119)
+      - name: petition_number
+        type: integer
+        nullable: false
+        comment: Petition number within the Congress, as the Clerk numbers it (Discharge Petition No. 1)
+      - name: description
+        type: string
+        nullable: true
+        comment: The Clerk's one-line description of what the petition would bring to the floor
+      - name: committee
+        type: string
+        nullable: true
+        comment: Committee the petition would discharge (e.g. Committee on Rules), read from the petition text; null when the Clerk's text does not name one
+      - name: bill_number
+        type: string
+        nullable: true
+        comment: Resolution or bill number the petition would discharge, as the Clerk prints it (e.g. H.Res. 164)
+      - name: bill_url
+        type: string
+        nullable: true
+        comment: congress.gov page for that resolution or bill
+      - name: petition_date
+        type: string
+        nullable: false
+        comment: Date the petition was filed (YYYY-MM-DD)
+      - name: referral_date
+        type: string
+        nullable: true
+        comment: Date the measure was referred to the committee (YYYY-MM-DD); null where the Clerk prints none
+      - name: sponsor_name
+        type: string
+        nullable: true
+        comment: Member who filed the petition, as the Clerk prints the name; null where the Clerk prints none
+      - name: sponsor_bioguide_id
+        type: string
+        nullable: true
+        comment: Bioguide id of the sponsor; null where the Clerk gives no member link
+      - name: signature_count
+        type: integer
+        nullable: true
+        comment: Signatures on the Clerk's petition page; null before the 112th Congress, which has no signature page
+      - name: reached_threshold
+        type: boolean
+        nullable: true
+        comment: True when signature_count is at least 218, the majority needed to discharge the committee; null before the 112th Congress
+      - name: petition_url
+        type: string
+        nullable: true
+        comment: Clerk page for the petition (a signature page from the 112th Congress, a scanned petition before it)
+
+    source:
+      type: http
+      url: "https://clerk.house.gov/DischargePetition/DischargePetitions?Page=1&CongressNum=119"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.DischargePetitionsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=discharge_petitions/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: discharge_petitions
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: discharge_petition_signatures
+    pattern: "type=discharge_petition_signatures/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Which House members signed which discharge petition and when, one row per signature, from
+      the signature table on each petition's page at clerk.house.gov/DischargePetition, 112th
+      Congress (2011) onward (earlier petitions have no signature table). `signature_number`
+      is the order of signing; a petition is discharged when it reaches 218. Joins to
+      discharge_petitions on (congress, petition_number). `bioguide_id` joins to the member
+      tables; `state_code` is the two-letter postal code and `state` the name; `district` is
+      the number the Clerk prints, or At Large / a territory's delegate seat as it words them.
+      `party` is the member's party as the Clerk lists it. `year` is the calendar year of the
+      petition date, not of the signature, so a petition filed in December and signed in
+      January keeps all its signatures in the filing year.
+
+    dimensions:
+      type:
+        - discharge_petition_signatures
+      year: *discharge_petition_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: congress
+        type: integer
+        nullable: false
+        comment: Congress the petition was filed in; matches discharge_petitions.congress
+      - name: petition_number
+        type: integer
+        nullable: false
+        comment: Petition number within the Congress; matches discharge_petitions.petition_number
+      - name: signature_number
+        type: integer
+        nullable: false
+        comment: Order in which the member signed (1 is the sponsor)
+      - name: bioguide_id
+        type: string
+        nullable: true
+        comment: Bioguide id of the signing member, from the Clerk's member link
+      - name: member_name
+        type: string
+        nullable: false
+        comment: Member's name as the Clerk prints it
+      - name: state
+        type: string
+        nullable: true
+        comment: State name the member represents
+      - name: state_code
+        type: string
+        nullable: true
+        comment: Two-letter state or territory postal code
+      - name: district
+        type: string
+        nullable: true
+        comment: Congressional district as the Clerk prints it (a number, or At Large for a single-seat state)
+      - name: party
+        type: string
+        nullable: true
+        comment: Member's party as the Clerk lists it (Republican, Democratic, Independent)
+      - name: signed_date
+        type: string
+        nullable: false
+        comment: Date the member signed (YYYY-MM-DD)
+
+    source:
+      type: http
+      url: "https://clerk.house.gov/DischargePetition/DischargePetitions?Page=1&CongressNum=119"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.DischargePetitionsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=discharge_petition_signatures/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: discharge_petition_signatures
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true

@@ -8,7 +8,8 @@
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
---         member_roll_call_votes, committee_meetings, committee_meeting_committees,
+--         member_roll_call_votes, discharge_petitions, discharge_petition_signatures,
+--         committee_meetings, committee_meeting_committees,
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
@@ -5943,3 +5944,230 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/fara
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: discharge_petitions
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year (petition date); one row per House discharge petition from the 105th Congress.
+-- T4/T5 exclude the partition column 'year'.
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL congress, petition_number, petition_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+      WHERE congress IS NULL OR petition_number IS NULL OR petition_date IS NULL);
+
+-- T6: a petition appears once per Congress
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (congress, petition_number) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT congress, petition_number
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+        GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- T7: petition numbers run 1..N within each Congress (a gap means a skipped petition)
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T7_petition_numbers_contiguous',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Congresses in scope whose petition numbers are not 1..N (a scoped run holds only some years of a Congress, so a warn here is expected then)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT congress
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+        GROUP BY 1
+        HAVING MAX(petition_number) <> COUNT(*)));
+
+-- T7: from the 112th Congress every petition has a signature count; before it none do
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T7_signature_count_coverage',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Petitions from the 112th Congress with no signature count, or earlier ones with one'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+      WHERE (congress >= 112 AND signature_count IS NULL)
+         OR (congress < 112 AND signature_count IS NOT NULL));
+
+-- T7: reached_threshold agrees with signature_count and counts are within House size
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T7_threshold_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Petitions whose reached_threshold disagrees with signature_count >= 218, or with a count over 435'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+      WHERE signature_count IS NOT NULL
+        AND (reached_threshold <> (signature_count >= 218) OR signature_count > 435));
+
+-- T7: referral precedes (or equals) the petition date, and the date falls in its year partition
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petitions', 'T7_dates_ordered',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Petitions referred after they were filed, or dated outside their year partition'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true)
+      WHERE (referral_date IS NOT NULL AND referral_date > petition_date)
+         OR CAST(SUBSTR(petition_date, 1, 4) AS INTEGER) <> year);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: discharge_petition_signatures
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year (petition date); one row per signature, 112th Congress onward.
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL congress, petition_number, signature_number, member_name, signed_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+      WHERE congress IS NULL OR petition_number IS NULL OR signature_number IS NULL OR member_name IS NULL OR signed_date IS NULL);
+
+-- T6: a member signs a petition once, and signature numbers do not repeat
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (congress, petition_number, signature_number) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT congress, petition_number, signature_number
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+        GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T6_member_signs_once',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Members listed twice on one petition'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT congress, petition_number, COALESCE(bioguide_id, member_name)
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+        GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+-- T7: signature numbers run 1..N within each petition
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T7_signature_numbers_contiguous',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Petitions whose signature numbers are not exactly 1..N'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT congress, petition_number
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+        GROUP BY 1, 2
+        HAVING MIN(signature_number) <> 1 OR MAX(signature_number) <> COUNT(*)));
+
+-- T7: every signature belongs to a petition row, and its count matches signature_count
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T7_matches_petitions',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Petitions whose signature rows do not match discharge_petitions.signature_count'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT p.congress, p.petition_number
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true) p
+        LEFT JOIN (SELECT congress, petition_number, COUNT(*) AS c
+                   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+                   GROUP BY 1, 2) s
+          ON s.congress = p.congress AND s.petition_number = p.petition_number
+        WHERE p.signature_count IS NOT NULL AND COALESCE(s.c, 0) <> p.signature_count));
+
+-- T7: the sponsor signed first, on the petition date
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T7_sponsor_signs_first',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Petitions whose first signature is not the sponsor on the petition date'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true) s
+      JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petitions', allow_moved_paths := true) p
+        ON s.congress = p.congress AND s.petition_number = p.petition_number
+      WHERE s.signature_number = 1
+        AND (s.bioguide_id IS DISTINCT FROM p.sponsor_bioguide_id OR s.signed_date <> p.petition_date));
+
+-- T7: parties are the known vocabulary
+INSERT INTO dq_results
+SELECT 'law', 'discharge_petition_signatures', 'T7_party_vocabulary',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Signatures with a party outside Republican, Democratic, Independent'
+FROM (SELECT COUNT(*) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/discharge_petition_signatures', allow_moved_paths := true)
+      WHERE party IS NOT NULL AND party NOT IN ('Republican', 'Democratic', 'Independent', 'Democrat'));
