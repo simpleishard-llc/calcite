@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Transforms NAEP GetAdhocData ALD stattype responses into naep_achievement_levels rows.
  *
- * <p>Each call returns one level (BA/BC/PR/AD) for a given subject/grade/year combination.
+ * <p>Each call returns one level (BB/BA/PR/AD) for a given subject/grade/year combination.
  * The {@code level} dimension value is mapped to the human-readable string stored in the table.
  */
 public class NaepAchievementLevelsResponseTransformer implements ResponseTransformer {
@@ -50,9 +50,9 @@ public class NaepAchievementLevelsResponseTransformer implements ResponseTransfo
 
   /** Maps ALD stattype suffix to the level string stored in the table. */
   private static String levelCode(String code) {
-    if ("BA".equals(code)) {
+    if ("BB".equals(code)) {
       return "below_basic";
-    } else if ("BC".equals(code)) {
+    } else if ("BA".equals(code)) {
       return "basic";
     } else if ("PR".equals(code)) {
       return "proficient";
