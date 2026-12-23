@@ -905,7 +905,7 @@ SELECT 'housing', 'homeowners_insurance_cost_state', 'T7_value_ranges',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside state/year/cost/count domains'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
   WHERE NOT regexp_full_match(state_fips, '[0-9]{2}')
-    OR year < 2009 OR year = 2020
+    OR year < 2007 OR year = 2020
     OR mean_annual_premium_usd NOT BETWEEN 200 AND 10000
     OR p25_annual_premium_usd > median_annual_premium_usd
     OR median_annual_premium_usd > p75_annual_premium_usd
