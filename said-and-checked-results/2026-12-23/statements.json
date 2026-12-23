@@ -638,10 +638,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, at the Senate hearing, Secretary Lutnick described his role in export controls as a coordinator and implementer of the President's decisions, and the statutes and delegations governing export controls give final licensing authority to the Commerce Department only as directed by the President. False if the hearing record shows he described a different role, or the governing authority gives the Secretary independent decision power. Cannot be determined if the allocation of authority is a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR reports that at the Dec. 17 Senate Banking hearing Lutnick called himself \"a coordinator and implementer of the president of the United States\", but I did not read the hearing record, and his written testimony does not contain the phrase. I did not read the statutes or delegations, and whether final licensing authority runs only as directed by the President is a legal reading, which the test itself treats as undeterminable.",
+   "evidence": [
+    {
+     "label": "NPR, stalled rule story",
+     "url": "https://www.npr.org/2026/12/22/g-s1-160673/commerce-export-controls-stalled-rule"
+    },
+    {
+     "label": "NPR, hearing takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    },
+    {
+     "label": "Lutnick written testimony",
+     "url": "https://www.banking.senate.gov/wp-content/uploads/meetings/637c9382-a7ce-4c99-91e9-bb59a37d4491/Lutnick-Testimony-12-17-26_673b2038-195c-48cc-b5cb-d68d830fa1f0.pdf"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -670,10 +683,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Commerce, BIS or court records show Megaspeed was the end user of Nvidia chips and routed purchases through a chain of shell or sham companies. False if the records show Megaspeed was not the end user or the intermediaries were real operating firms. Cannot be determined if no official record describes the chain of companies.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The superseding indictment, as the NYT reports it, says Shao's companies \"acted as a front\" to conceal that servers bought for Megaspeed and its customers went to China. It says Megaspeed \"purports to provide legitimate cloud computing services but also facilitates the diversion\" of controlled technology. Megaspeed is uncharged and denies wrongdoing, and the Entity List rule I could not read in full. No record I read describes Megaspeed as the end user or a chain of four layers of shell companies.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT name, source_list, country, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR name ILIKE '%mega speed%'"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM fedregister.fr_documents WHERE title ILIKE '%entity list%' AND publication_date >= '2026-11-01' FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "NPR, DOJ indictment story",
+     "url": "https://www.npr.org/2026/12/09/nx-s1-6069866/doj-accuses-businessman-of-working-with-megaspeed-to-smuggle-nvidia-chips-into-china"
+    },
+    {
+     "label": "Star-Advertiser (NYT Dec. 8)",
+     "url": "https://www.staradvertiser.com/2026/12/08/breaking-news/u-s-charges-executive-in-scheme-to-divert-nvidia-chips-to-china/"
+    },
+    {
+     "label": "Federal Register, Additions to the Entity List",
+     "url": "https://www.federalregister.gov/documents/2026/11/25/2026-23999/additions-to-the-entity-list"
+    },
+    {
+     "label": "NPR, stalled rule story",
+     "url": "https://www.npr.org/2026/12/22/g-s1-160673/commerce-export-controls-stalled-rule"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -702,10 +744,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS or court records show BIS agents routinely checked suspicious firms and that Megaspeed or Nvidia's suppliers deliberately misled them. False if official records show BIS did not check such firms or found no deception. Cannot be determined if no official record of the checks or findings can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NPR's sentence is its paraphrase that Lutnick said BIS agents routinely check suspicious firms and were deliberately misled, not a quote. No record shows how often BIS checks firms. NPR's source interviews say Commerce began looking at Megaspeed in 2024, and the indictment as reported alleges concealment by Shao's front companies working for Megaspeed. Megaspeed itself is uncharged and denies wrongdoing, and I found no official finding that Megaspeed or Nvidia's suppliers deliberately misled BIS.",
+   "evidence": [
+    {
+     "label": "NPR, stalled rule story",
+     "url": "https://www.npr.org/2026/12/22/g-s1-160673/commerce-export-controls-stalled-rule"
+    },
+    {
+     "label": "NPR, BIS explainer",
+     "url": "https://www.npr.org/2026/12/16/nx-s1-6075958/at-center-of-lutnick-hearing-in-congress-is-a-powerful-agency-you-may-not-know-about"
+    },
+    {
+     "label": "Star-Advertiser (NYT Dec. 8)",
+     "url": "https://www.staradvertiser.com/2026/12/08/breaking-news/u-s-charges-executive-in-scheme-to-divert-nvidia-chips-to-china/"
+    },
+    {
+     "label": "NPR, hearing takeaways",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
