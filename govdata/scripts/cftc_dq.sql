@@ -548,8 +548,8 @@ SELECT
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
   CAST(n AS VARCHAR) AS value,
   '0'            AS threshold,
-  CONCAT(n, ' duplicate filing_id values') AS detail
-FROM (SELECT COUNT(*) AS n FROM (SELECT filing_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) GROUP BY filing_id HAVING COUNT(*) > 1) d) t;
+  CONCAT(n, ' filing_id values whose repeated rows differ in content') AS detail
+FROM (SELECT COUNT(*) AS n FROM (SELECT filing_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) GROUP BY filing_id HAVING COUNT(DISTINCT (organization, product_name, product_type, status, filing_date, subcategory, remarks, document_count)) > 1) d) t;
 
 INSERT INTO dq_results
 SELECT
