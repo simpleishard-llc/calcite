@@ -60,8 +60,11 @@ abstract class NceiNormalsTransformer implements StreamingResponseTransformer {
   /** Normals period carried on every row. */
   static final String NORMALS_PERIOD = "1991-2020";
 
-  /** Stations per request; keeps the URL well under server limits. */
-  private static final int STATION_BATCH = 100;
+  /**
+   * Stations per request. Bounds the URL length and the response size: a full year of daily
+   * records for 100 stations is about 11 MB, and responses that large were cut short mid-body.
+   */
+  abstract int stationBatch();
 
   static final double MM_PER_INCH = 25.4;
   private static final double MISSING = -9999.0;
@@ -94,8 +97,8 @@ abstract class NceiNormalsTransformer implements StreamingResponseTransformer {
       }
     }
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    for (int i = 0; i < stations.size(); i += STATION_BATCH) {
-      List<String> batch = stations.subList(i, Math.min(i + STATION_BATCH, stations.size()));
+    for (int i = 0; i < stations.size(); i += stationBatch()) {
+      List<String> batch = stations.subList(i, Math.min(i + stationBatch(), stations.size()));
       String url = context.getUrl() + "&stations=" + String.join(",", batch);
       JsonNode root = fetch(url, headers, context);
       if (!root.isArray()) {

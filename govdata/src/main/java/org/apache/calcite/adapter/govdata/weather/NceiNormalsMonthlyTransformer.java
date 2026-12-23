@@ -19,6 +19,10 @@ import java.util.Map;
 /** NCEI 1991-2020 monthly normals: one row per station per month. */
 public class NceiNormalsMonthlyTransformer extends NceiNormalsTransformer {
 
+  @Override int stationBatch() {
+    return 100;
+  }
+
   @Override String accessDirectoryUrl() {
     return "https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/";
   }
