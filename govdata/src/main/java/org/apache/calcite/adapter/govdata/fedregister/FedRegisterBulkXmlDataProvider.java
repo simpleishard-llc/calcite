@@ -264,6 +264,12 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     }
   }
 
+  /**
+   * Presidential documents carry no AGENCY element in the bulk XML; the Federal Register API
+   * lists every one of them under this agency.
+   */
+  private static final String PRESDOC_AGENCY_NAME = "Executive Office Of The President";
+
   private Map<String, Object> extractDocument(Element doc, String docType, String pubDate) {
     Map<String, Object> row = new HashMap<String, Object>();
 
@@ -313,7 +319,8 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     // action: text inside ACT (may be wrapped in <P>)
     row.put("action", cleanText(deepText(firstChildElement(preamb, "ACT"))));
 
-    // agency_names: all <AGENCY> direct children of PREAMB, title-cased
+    // agency_names: all <AGENCY> and <SUBAGY> direct children of PREAMB in document order,
+    // title-cased (a sub-agency such as the Bureau of Industry and Security is a separate agency)
     List<String> agencyNames = new ArrayList<String>();
     NodeList agencyNodes = preamb.getChildNodes();
     for (int i = 0; i < agencyNodes.getLength(); i++) {
@@ -321,7 +328,7 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
         continue;
       }
       Element el = (Element) agencyNodes.item(i);
-      if ("AGENCY".equals(el.getTagName())) {
+      if ("AGENCY".equals(el.getTagName()) || "SUBAGY".equals(el.getTagName())) {
         String name = el.getTextContent();
         if (name != null && !name.trim().isEmpty()) {
           agencyNames.add(toTitleCase(name.trim()));
@@ -376,7 +383,7 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
     row.put("president",     null);
     row.put("effective_on",  null);
     row.put("action",        null);
-    row.put("agency_names",  null);
+    row.put("agency_names",  PRESDOC_AGENCY_NAME);
     row.put("cfr_references", null);
     row.put("rin",           null);
     row.put("docket_ids",    null);
