@@ -18763,10 +18763,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate of the Kincade fire's economic loss exceeds $600 million. False if published estimates are all $600 million or less. Cannot be determined if no estimate is found, or estimates differ across sources in a way that straddles $600 million.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Sonoma County's after-action report says Moody's Analytics estimated the Kincade Fire cost about $620 million ($235 million in lost economic output and $385 million in property damage). That is above $600 million, and I found no lower published estimate that would straddle the threshold. The Cal Fire incident page lists no dollar loss.",
+   "evidence": [
+    {
+     "label": "Sonoma County 2019 Kincade Fire AAR (p.10)",
+     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
+    },
+    {
+     "label": "Congressional Record 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18797,10 +18806,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the official investigation finds the Kincade fire was caused by a utility company's equipment. False if the official cause is something other than utility equipment. Cannot be determined if the cause finding is not published or is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "ABC7 (July 31, 2020) reports that CAL FIRE determined the fire was caused by electrical transmission lines owned and operated by PG&E northeast of Geyserville. The report was forwarded to the Sonoma County DA, and PG&E said only that it had not yet seen the report. The Sonoma AAR (March 2020) still said the cause was under investigation, so it predates the finding. I did not read CAL FIRE's own release: its incident page I loaded still says \"Under Investigation\", and the release URLs I tried returned a 404 or no matching text. The cause finding therefore rests on a news report of that release.",
+   "evidence": [
+    {
+     "label": "ABC7 report of CAL FIRE finding",
+     "url": "https://abc7news.com/kincade-fire-pge-cal-sonoma-county/6320672/"
+    },
+    {
+     "label": "CAL FIRE Kincade incident page",
+     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
+    },
+    {
+     "label": "Sonoma County AAR",
+     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18831,10 +18853,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Kincade fire did not receive a federal disaster declaration and survivors were therefore excluded from the federal wildfire tax relief law. False if the fire received a declaration or the exclusion rested on another basis. Cannot be determined if the law's reading on exclusion is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows only FM-5295-CA (Fire Management Assistance, declared 2019-10-24) for Sonoma County in that window, and no major-disaster or emergency declaration. 26 U.S.C. 139M(b)(2), enacted in P.L. 118-148 §3 and repeated in the warehouse text, defines a qualified wildfire disaster as a \"federally declared disaster (as defined in section 165(i)(5)(A))\" declared after 2014. Section 165(i)(5)(A) defines that as a disaster \"subsequently determined by the President ... to warrant assistance by the Federal Government under the Robert T. Stafford Disaster Relief and Emergency Assistance Act\". Neither text mentions Fire Management Assistance Declarations, so whether an FM declaration counts is a legal reading the statutes do not state. On the House floor, Rep. Smith said the Texas fires \"never received the major disaster declaration needed to qualify\", and the Senate amendment (to H.R. 6504) treats Texas FM-declared fires as qualified wildfire disasters by special rule. That points toward FM declarations not qualifying on their own, but those are floor statements, not law text. The Kincade fire lacking a major-disaster declaration is confirmed; the statutory reading that this excluded survivors is not decided by the text I read.",
+   "evidence": [
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM disasters.disaster_declarations WHERE declaration_title ILIKE '%KINCADE%'"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number = 26 AND (section_number LIKE '139M%' OR section_number LIKE '139%M') FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "P.L. 118-148",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18863,10 +18906,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2017 tax law changed the treatment of wildfire survivor benefits so they became taxable, and that law was enacted by the Republican party's majority. False if the 2017 law made no such change or was not enacted under a Republican majority. Cannot be determined if attribution of the change to a party is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "P.L. 115-97 passed with Republican majorities. The House conference report vote (roll 692) was 227 yea, all Republican, and 203 nay, 191 Democrats and 12 Republicans. The Senate's final concurrence (roll 323) was 51 Republican yeas against 46 Democratic and 2 independent nays. What I read of the Act changed deductions, not the gross-income treatment of settlement payments. Section 11044 limits personal casualty loss deductions for 2018–2025 to federally declared disasters, and section 11045 suspends miscellaneous itemized deductions. A search of the Act for \"wildfire\" found nothing. The exclusion for wildfire payments was created later, by P.L. 118-148 §3. Whether losing those deductions counts as letting survivor benefits \"be taxed\" is a characterization, so only the party-majority half of the test is confirmed.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_chamber, session_number, roll_number, action_date, action_text FROM law.bill_recorded_votes WHERE vote_congress=115 AND bill_type='hr' AND bill_number=1 ORDER BY action_date"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, party, vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=115 AND session_number=1 AND roll_number IN (692,699) GROUP BY roll_number, party, vote_cast ORDER BY roll_number, party, vote_cast"
+    },
+    {
+     "label": "P.L. 115-97",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm"
+    },
+    {
+     "label": "P.L. 118-148",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q313/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18897,10 +18965,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Kincade fire burned in the district of Rep. Jared Huffman on the California north coast. False if the fire's area lay in other districts. Cannot be determined if district and fire-perimeter records cannot be compared.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cal Fire lists the Kincade fire (77,758 acres) as a Sonoma County fire, with its origin northeast of Geyserville at 38.7925,-122.7801. That point lies in California's 2nd district on the 2024 map (cd_fips 0602), and the 119th-Congress member for district 2 who is marked current is Jared Huffman (D). The warehouse has no 2019 perimeter (the wildfire table is complete only from 2020), so I checked only the ignition point, not the full burn area. The Record text says Kincade \"tore through Sonoma County\" and calls it north coast. The 2024 map is the latest district vintage loaded, not the 2019 lines.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
+    },
+    {
+     "label": "geo.congressional_districts (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#congressional_districts-table",
+     "askamerica": true,
+     "sql": "SELECT cd_fips, cd_name, year FROM geo.congressional_districts WHERE state_fips='06' AND year=2024 AND ST_Contains(ST_GeomFromText(geometry), ST_Point(-122.780053, 38.792458))"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Cal Fire Kincade Fire",
+     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18931,10 +19020,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Zogg fire burned in Shasta County, within the district of a Republican House member named Gallagher. False if Shasta County was not in that member's district or no such member holds the seat. Cannot be determined if records cannot confirm the district or the member.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse perimeter for the Zogg fire (2020, 56,338 acres, origin county 06089 Shasta) falls 100% inside California's 1st district on the 2024 map. The current member for district 1 is James Gallagher (R, current_member true). Cal Fire lists the fire in Shasta and Tehama counties, so the statement is correct as far as it goes, and it does not mention Tehama. The Zogg fire year (2020) predates the district vintage loaded (2021-2024), so I used the current map, as the notes asked.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
+    },
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Cal Fire Zogg Fire",
+     "url": "https://www.fire.ca.gov/incidents/2020/9/27/zogg-fire"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18965,10 +19075,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Mill fire burned in Siskiyou County, within the district of a Republican House member named Gallagher. False if the fire was elsewhere or the county was not in that member's district. Cannot be determined if records cannot confirm the location or the district.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Mill fire (2022, 3,939 acres) is listed by Cal Fire as a one-county Siskiyou fire (origin in the City of Weed). Its warehouse perimeter is 100% inside California's 1st district on the 2024 map, whose current member is James Gallagher (R). The 2022-vintage district lines were not separately loaded, so this tests the current map only.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
+    },
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Cal Fire Mill Fire",
+     "url": "https://www.fire.ca.gov/incidents/2022/9/2/mill-fire"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18999,10 +19130,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Mesquite fire burned in Placer and El Dorado counties, within the district of Congressman McClintock, a Republican. False if the fire was elsewhere or outside his district. Cannot be determined if the fire's location or district cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record's \"Mesquite\" fire in Placer and El Dorado counties matches Cal Fire's 2022 Mosquito fire (76,788 acres, El Dorado and Placer). On the district map in effect from 2023 (2024 vintage in the warehouse) its perimeter lies entirely in California's 3rd district, now held by Kevin Kiley, while McClintock holds the 5th. The fire burned in September 2022, before those lines took effect, and the earlier district lines are not in the warehouse, so whether it burned in McClintock's district at the time cannot be settled from the records read.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
+    },
+    {
+     "label": "officials.members (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND district IN (3,4)"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Cal Fire Mosquito Fire",
+     "url": "https://www.fire.ca.gov/incidents/2022/9/6/mosquito-fire"
+    }
+   ],
+   "check_run": "q314/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
