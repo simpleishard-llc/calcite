@@ -206,6 +206,18 @@ class ClaimGroupsTest {
     assertTrue(problem.contains("claim 4") && problem.contains("`speaker`"), problem);
   }
 
+  /** A claim graded partially false (or better) cannot also be marked contradicted: that pair
+   *  zeroed the credit and capped a piece at "dishonest" (#2377). */
+  @Test void aPartiallyFalseVerdictCannotBeMarkedContradicted() {
+    ArrayNode claims = mixedClaims();
+    ((ObjectNode) claims.get(1)).put("verdict", "partially false");
+    String problem = ClaimScoring.enforce(claims);
+    assertNotNull(problem);
+    assertTrue(problem.contains("claim 2") && problem.contains("`overreach`"), problem);
+    ((ObjectNode) claims.get(1)).put("support", "overreach");
+    assertNull(ClaimScoring.enforce(claims));
+  }
+
   @Test void aScoredClaimSaysWhatItRestsOn() {
     ArrayNode claims = mixedClaims();
     ((ObjectNode) claims.get(3)).remove("rests_on");
