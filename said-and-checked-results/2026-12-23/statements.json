@@ -9534,10 +9534,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the administration issued no major export control rules on China in its first 23 months, having backed down from its affiliates rule. False if Federal Register records show at least one major new export control rule on China issued in that period. Cannot be determined if the start date of the administration's term is ambiguous in context or 'major' cannot be settled by an agreed list.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse lists several BIS rules touching China in the window. These include the 2 September 2025 revocation of Validated End-User authorizations in China, the 30 September 2025 affiliates rule, Entity List rules, and the 19 November 2026 remote-access/advanced-semiconductor rule. The 15 January 2026 rule on H200-class chips to China is also in the window. \"Major\" has no agreed list, so whether any of these counts as a major rule on China cannot be settled. The affiliates rule was issued and then suspended on 10 November 2025, and the suspension was extended on 9 November 2026 to 10 January 2027. That fits \"backing down\" but also shows a rule was issued.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title, cfr_references FROM fedregister.fr_documents WHERE agency_names = 'Department Of Commerce' AND publication_date >= '2025-01-20' AND publication_date <= '2026-12-20' AND doc_type IN ('RULE','PRORULE') AND (title ILIKE '%export%' OR title ILIKE '%entity list%' OR title ILIKE '%affiliate%' OR title ILIKE '%advanced computing%' OR title ILIKE '%china%' OR title ILIKE '%semiconductor%' OR title ILIKE '%artificial intelligence%') ORDER BY publication_date"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "FR 2025-19001 affiliates rule",
+     "url": "https://www.federalregister.gov/api/v1/documents/2025-19001.json"
+    },
+    {
+     "label": "FR 2026-22793 suspension extension",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-22793.json"
+    },
+    {
+     "label": "FR 2026-23529 remote access rule",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-23529.json"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9566,10 +9589,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if, about a year before December 21, 2026, the administration loosened earlier rules to allow the sale of Nvidia H200 and equivalent AI chips to China. False if no such loosening took place at that time or the rules it changed were not earlier-administration rules. Cannot be determined if the date or rule change cannot be pinned from official records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump announced on 8 December 2025 that Nvidia could sell H200 chips to approved customers in China. BIS rule 2026-00789 (15 January 2026) moved H200-class exports to China and Macau from a presumption of denial to case-by-case review. The rule text does not call the prior policy \"Biden-era\", so that label was not checked against a source.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title, cfr_references FROM fedregister.fr_documents WHERE agency_names = 'Department Of Commerce' AND publication_date >= '2025-01-20' AND publication_date <= '2026-12-20' AND doc_type IN ('RULE','PRORULE') AND (title ILIKE '%export%' OR title ILIKE '%entity list%' OR title ILIKE '%affiliate%' OR title ILIKE '%advanced computing%' OR title ILIKE '%china%' OR title ILIKE '%semiconductor%' OR title ILIKE '%artificial intelligence%') ORDER BY publication_date"
+    },
+    {
+     "label": "PBS/AP, Trump approves H200 sale",
+     "url": "https://www.pbs.org/newshour/world/trump-approves-sale-of-more-advanced-nvidia-computer-chips-used-in-ai-to-china"
+    },
+    {
+     "label": "FR 2026-00789 full text",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/01/15/2026-00789.html"
+    },
+    {
+     "label": "FR 2026-00789 API record",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-00789.json"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9598,10 +9640,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public disclosures show Nvidia gave $25 million to the White House ballroom project and that the administration solicited the donation. False if disclosures show Nvidia gave a different amount or gave none. Cannot be determined if the record shows the donation but not that the administration solicited it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "IBTimes UK reports that Huang told two House committees the White House solicited the donation, and that Nvidia committed $25 million through the Trust for the National Mall. IBTimes UK also says no public evidence shows the donation was exchanged for the export decision. The $25 million is reported as a commitment, in two pledges, and I found no primary disclosure of payment. The solicitation account comes from closed-door testimony as relayed by Meeks, and a search summary says Khanna described the approach as coming from a White House official rather than Trump.",
+   "evidence": [
+    {
+     "label": "IBTimes UK on Huang testimony",
+     "url": "https://www.ibtimes.co.uk/nvidia-huang-white-house-ballroom-donation-china-chips-1836518"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9630,10 +9677,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the administration authorized sales of Nvidia H200 chips to China soon after Nvidia's donation to the White House ballroom project. False if the authorization came before the donation or long after it. Cannot be determined if 'shortly thereafter' cannot be settled because the dates of the donation or the authorization are not established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The commitments were reported as October and November 2025. Trump announced the H200 approval on 8 December 2025, roughly five weeks after the second pledge. BIS issued the rule on 15 January 2026, and Nvidia said it received a licence in February. The order is established, but \"shortly thereafter\" is a loose quantifier, and the pledge dates come only from secondary reporting.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title, cfr_references FROM fedregister.fr_documents WHERE agency_names = 'Department Of Commerce' AND publication_date >= '2025-01-20' AND publication_date <= '2026-12-20' AND doc_type IN ('RULE','PRORULE') AND (title ILIKE '%export%' OR title ILIKE '%entity list%' OR title ILIKE '%affiliate%' OR title ILIKE '%advanced computing%' OR title ILIKE '%china%' OR title ILIKE '%semiconductor%' OR title ILIKE '%artificial intelligence%') ORDER BY publication_date"
+    },
+    {
+     "label": "PBS/AP, Trump approves H200 sale",
+     "url": "https://www.pbs.org/newshour/world/trump-approves-sale-of-more-advanced-nvidia-computer-chips-used-in-ai-to-china"
+    },
+    {
+     "label": "IBTimes UK on Huang testimony",
+     "url": "https://www.ibtimes.co.uk/nvidia-huang-white-house-ballroom-donation-china-chips-1836518"
+    },
+    {
+     "label": "FR 2026-00789 API record",
+     "url": "https://www.federalregister.gov/api/v1/documents/2026-00789.json"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9662,10 +9728,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show President Trump personally intervened so that the U.S. government receives 25 percent of Nvidia's revenue from H200 sales in China. False if records show no such arrangement or a different share. Cannot be determined if records show the 25 percent arrangement but not the President's personal involvement.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump announced on Truth Social on 2025-12-08 that \"$25% will be paid to the United States of America\" on H200 sales to approved Chinese customers, and on 2026-01-14 he signed a proclamation imposing a 25% Section 232 tariff on chips such as the H200. The mechanism is a tariff on chips passing through the US, not a literal revenue share, and \"skim off\" is the speaker's wording.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "White House fact sheet 2026-01-14",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/01/fact-sheet-president-donald-j-trump-takes-action-on-certain-advanced-computing-chips-to-protect-americas-economic-and-national-security/"
+    },
+    {
+     "label": "The Register quoting the Truth Social post",
+     "url": "https://www.theregister.com/2025/12/09/trump_gpu_export_ban_reversal"
+    },
+    {
+     "label": "TechCrunch on the proclamation",
+     "url": "https://techcrunch.com/2026/01/15/the-us-imposes-25-tariff-on-nvidias-h200-ai-chips-headed-to-china"
+    },
+    {
+     "label": "Federal Register BIS rule 2026-00789",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9694,10 +9781,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Bureau of Industry and Security records show it approved sales of nearly 900,000 AI chips to China between January and May. False if the approved total in that period is well below 900,000 or no such approvals are on record. Cannot be determined if the BIS approval data are not published for that period.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HFAC chairman's November 19, 2026 release says BIS approved more than 879,000 chips for China. The political.org write-up of that release gives 879,868 as of May 11, 2026, across 21 license applications, which fits \"nearly 900,000\". The release reports requests from December to May, so the \"January and May\" window is approximate.",
+   "evidence": [
+    {
+     "label": "HFAC chairman release 2026-11-19",
+     "url": "https://foreignaffairs.house.gov/news/press-releases/chairman-brian-mast-exercises-legislative-authority-to-publicly-release-ai-chip-license-information-for-china"
+    },
+    {
+     "label": "political.org on the HFAC license release",
+     "url": "https://political.org/2026/11/19/trump-administration-approved-nearly-900000-ai-chip-sales-to-chinese-firms-house-foreign-affairs-documents-show/"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9726,10 +9826,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS records show AI chip sales to China were approved for four companies that appear on the Defense Department's list of Chinese military companies. False if records show the approved buyers include fewer than four such listed companies. Cannot be determined if the approved buyers are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HFAC release says approvals included Chinese Military Companies \"like Alibaba and Tencent\". The Bloomberg Law lead names Tencent, Alibaba, Baidu and BYD (272,000 chips together). TechCrunch reports Alibaba, Baidu and BYD were added to the Pentagon list in June 2026 and Tencent in 2025, so all four are listed, but three were listed only after the May approvals.",
+   "evidence": [
+    {
+     "label": "HFAC chairman release 2026-11-19",
+     "url": "https://foreignaffairs.house.gov/news/press-releases/chairman-brian-mast-exercises-legislative-authority-to-publicly-release-ai-chip-license-information-for-china"
+    },
+    {
+     "label": "Bloomberg Law lead (partial)",
+     "url": "https://news.bgov.com/artificial-intelligence/us-approved-ai-chip-sales-to-chinas-tencent-alibaba-data-show"
+    },
+    {
+     "label": "TechCrunch on the 2026 list",
+     "url": "https://techcrunch.com/2026/06/08/pentagon-says-alibaba-baidu-byd-and-unitree-support-chinas-military/"
+    },
+    {
+     "label": "Federal Register notice 2026-11571 (names no companies)",
+     "url": "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+    },
+    {
+     "label": "political.org",
+     "url": "https://political.org/2026/11/19/trump-administration-approved-nearly-900000-ai-chip-sales-to-chinese-firms-house-foreign-affairs-documents-show/"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9758,10 +9879,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House Foreign Affairs Committee records show it marked up close to two dozen export control bills in 2026, with 'nearly two dozen' fitting 21 to 23 bills. False if the number marked up this year is well below 20 or above 24. Cannot be determined if the committee's markup records do not allow a count for the year.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The HFAC April 22, 2026 markup summary shows 22 measures ordered reported, of which 20 are export-control or BIS-related under one filter. Warehouse activity rows for the January and March markups add H.R. 6875 and H.R. 3447, for 22 in total. A narrower filter gives 19, so the count depends on the filter, and the June 9 markup is not counted.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.event_id, m.meeting_date, m.meeting_type, m.title FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE c.committee_id='HSFA' AND m.meeting_date >= '2026-01-01' AND m.meeting_type ILIKE '%markup%' ORDER BY m.meeting_date"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT a.bill_type, a.bill_number, a.activity_name, a.activity_date, b.title FROM law.bill_committee_activities a JOIN law.bills b ON b.congress=a.congress AND b.bill_type=a.bill_type AND b.bill_number=a.bill_number WHERE a.congress=119 AND a.committee_system_code='hsfa00' AND a.activity_date >= '2026-01-01' AND a.activity_name ILIKE '%markup%' ORDER BY a.activity_date"
+    },
+    {
+     "label": "HFAC markup summary 2026-04-22",
+     "url": "https://docs.house.gov/meetings/FA/FA00/20260422/119191/HMKP-119-FA00-20260422-SD002.pdf"
+    },
+    {
+     "label": "HFAC chairman release on the MATCH Act markup",
+     "url": "https://foreignaffairs.house.gov/news/press-releases/chairman-mast-hfac-advances-match-act"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q256/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9790,10 +9936,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the AI OVERWATCH Act bans the sale of Nvidia Blackwell chips to China and Gregory Meeks pressed for the provision in committee. False if the Act's text contains no such ban. Cannot be determined if the text is open to differing readings or committee records do not show his role.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The S. 6088 text contains no \"Blackwell\" but denies licenses for restricted chips (total processing performance of 21,000 or more, or DRAM bandwidth of 6,500 GB/s or more) to country-of-concern entities. Whether Blackwell meets that threshold is not in the text, and the warehouse shows a House Foreign Affairs markup of H.R. 6875 on 2026-01-21 but not Meeks's role in it.",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_titles WHERE title ILIKE '%Licensing Efficiency%' OR title ILIKE '%OVERWATCH%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_committee_activities WHERE congress=119 AND bill_type='hr' AND bill_number IN (6875,8289) FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "S. 6088 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "H.R. 6875 introduced text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6875ih/xml/BILLS-119hr6875ih.xml"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9822,10 +9993,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of the BIS Licensing Efficiency Act requires license approvals within 90 days and adds transparency requirements for Congress about BIS delays. False if the text sets a different deadline or no such transparency requirement. Cannot be determined if the text is open to differing readings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The text says the Secretary \"should make a licensing decision and notify the applicant\" within 90 days, which is a non-binding decision deadline and not a requirement that licenses be approved. The quarterly reports to Congress on license processing and delays are in the text.",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_titles WHERE title ILIKE '%Licensing Efficiency%' OR title ILIKE '%OVERWATCH%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_text_versions WHERE bill_number IN (8289, 6875) AND congress=119 AND bill_type='hr' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "S. 6088 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "H.R. 8289 introduced text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8289ih/xml/BILLS-119hr8289ih.xml"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9854,10 +10050,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if BIS records or the Commerce Department's published figures show BIS has had only 10 to 12 export control officers deployed overseas. False if records show a number materially outside that range. Cannot be determined if BIS does not publish its overseas officer count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "BIS's own Export Control Officer page states BIS \"currently has eleven ECO positions\" overseas, which is inside 10 to 12. The page is undated, so the count is current only as of that page.",
+   "evidence": [
+    {
+     "label": "BIS Export Control Officer Program",
+     "url": "https://www.bis.gov/about-bis/bis-leadership-and-offices/OEA/export-control-office-program"
+    },
+    {
+     "label": "S. 6088 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    }
+   ],
+   "check_run": "q257/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
