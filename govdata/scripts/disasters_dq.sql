@@ -678,6 +678,30 @@ FROM (SELECT AVG(CASE WHEN geometry_wkt IS NOT NULL THEN 1.0 ELSE 0.0 END) AS pc
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_perimeters', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: wildfire_perimeter_history (static snapshot)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_perimeter_history', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_perimeter_history', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_perimeter_history', 'T2_row_count',
+  CASE WHEN n >= 90000 THEN 'pass' ELSE 'fail' END, n, 90000, 'Expected >=90000 perimeter rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_perimeter_history', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_perimeter_history', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL incident_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_perimeter_history', allow_moved_paths := true) WHERE incident_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'wildfire_perimeter_history', 'T7_kincade_2019_present',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Kincade 2019 perimeter (>70000 acres)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/wildfire_perimeter_history', allow_moved_paths := true)
+      WHERE UPPER(incident_name) = 'KINCADE' AND fire_year = 2019 AND gis_acres > 70000);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: wildfire_risk_by_county (static snapshot, new 5 Sep 2026)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
