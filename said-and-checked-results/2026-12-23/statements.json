@@ -3071,10 +3071,25 @@
    },
    "kind": "factual",
    "test": "True if New Jersey residents' federal tax payments exceeded federal spending returned to New Jersey in the latest year, by a wide margin, per Rockefeller Institute or IRS and Census data. False if federal spending in New Jersey is equal to or greater than taxes paid. Cannot be determined because far more has no definition and the margin could be read differently.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Rockefeller Institute's preliminary FFY2023 analysis puts New Jersey at $153.8B in federal receipts against $134.9B in expenditures. That is a balance of -$18.9B, or $0.88 of spending per dollar paid, and the worst of the 50 states; only NJ, MA and WA were net donors. The warehouse holds IRS collections for NJ but no state federal-spending series matching this measure, so the figure comes from the Rockefeller report.",
+   "evidence": [
+    {
+     "label": "fiscal.irs_gross_collections_by_state_year (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#irs_gross_collections_by_state_year-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, state_abbr, total_collections FROM fiscal.irs_gross_collections_by_state_year WHERE state_abbr = 'NJ' ORDER BY fiscal_year"
+    },
+    {
+     "label": "Rockefeller Institute 2025 Balance of Payments report (FFY2023, preliminary)",
+     "url": "https://rockinst.org/wp-content/uploads/2025/07/2025-bop-report-web.pdf"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3105,10 +3120,23 @@
    },
    "kind": "factual",
    "test": "True if the Trump administration froze or withheld millions of dollars in federal education funds meant for New Jersey schools, per Education Department or state records. False if no such freeze occurred or the amount was below $1 million. Cannot be determined if the funds were later released and the record is unclear on amounts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Education Department withheld federal K-12 funds that were due July 1, 2025. The NJ Attorney General's office says over $158M of New Jersey's was frozen, and Chalkbeat reported more than $140M at the time, both well above $1M. The funds were later released, with a settlement requiring the rest by October 3, 2025. The statement says only that they were frozen, so the later release does not contradict it.",
+   "evidence": [
+    {
+     "label": "NJ Attorney General press release via InsiderNJ",
+     "url": "https://www.insidernj.com/press-release/attorney-general-platkin-secures-full-relief-for-new-jersey-schools-in-lawsuit-challenging-withholding-of-education-funding"
+    },
+    {
+     "label": "Chalkbeat Newark, July 11, 2025",
+     "url": "https://www.chalkbeat.org/newark/2025/07/11/trump-federal-freeze-140-million-new-jersey-schools-gov-phil-murphy-urges-release"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
