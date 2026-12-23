@@ -8779,10 +8779,25 @@
    "kind": "factual",
    "test": "True if the text of S. 71, the Baby Changing on Board Act, requires intercity passenger rail providers receiving federal financial assistance to install baby changing tables in ADA-accessible restrooms on newly built passenger cars. False if the bill text omits the funding condition, the ADA-accessible restriction or the newly-built condition. Cannot be determined if the bill text is open to differing readings.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 71 (Engrossed in Senate) covers newly built cars solicited after enactment, requires a baby changing table in at least one restroom per covered car, and requires one in an ADA-compliant restroom when present. The Federal-financial-assistance condition attaches only to non-Amtrak intercity providers, since Amtrak-owned cars are covered outright, so the statement's single funding condition and \"all ADA-accessible restrooms\" are a loose paraphrase rather than an exact match or a contradiction.",
+   "evidence": [
+    {
+     "label": "law.bill_text_versions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='s' AND bill_number=71 ORDER BY version_date"
+    },
+    {
+     "label": "S. 71 Engrossed in Senate text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s71es/html/BILLS-119s71es.htm"
+    },
+    {
+     "label": "Congressional Record H8117 (Taylor statement, bill text as read)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8117-2.htm"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
