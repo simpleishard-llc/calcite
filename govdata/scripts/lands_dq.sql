@@ -1385,6 +1385,92 @@ SELECT 'lands', 'nps_deferred_maintenance', 'T8_national_mall',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance', allow_moved_paths := true) WHERE park_name = 'National Mall and Memorial Parks' AND dmr_total_usd BETWEEN 1e9 AND 2e9);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: frpp_real_property  (snapshot; one row per federal building / structure / land parcel)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T2_row_count',
+  CASE WHEN n >= 300000 THEN 'pass' ELSE 'fail' END,
+  n, 300000, 'FY2025 civilian public data set has 307,109 asset rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (fiscal_year is one value by design: a single-vintage snapshot)
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'fiscal_year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, reporting_agency_code or real_property_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE fiscal_year IS NULL OR reporting_agency_code IS NULL OR real_property_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T7_pk_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate (fiscal_year, reporting_agency_code, real_property_id, real_property_type, using_agency_code, using_bureau_code) keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) GROUP BY fiscal_year, reporting_agency_code, real_property_id, COALESCE(real_property_type, ''), COALESCE(using_agency_code, ''), COALESCE(using_bureau_code, '') HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_building_square_feet',
+  CASE WHEN total BETWEEN 0.9e9 AND 1.4e9 THEN 'pass' ELSE 'fail' END,
+  total, 1.12e9, 'Sum of square_feet over buildings; FY2025 civilian public file totals about 1.12 billion sq ft'
+FROM (SELECT SUM(square_feet) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE real_property_type = 'Building');
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_replacement_value',
+  CASE WHEN total BETWEEN 0.5e12 AND 1.0e12 THEN 'pass' ELSE 'fail' END,
+  total, 0.72e12, 'Sum of replacement_value_usd; FY2025 civilian public file totals about $0.72 trillion'
+FROM (SELECT SUM(replacement_value_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_condition_index_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'condition_index outside 0-100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE condition_index < 0 OR condition_index > 100);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_withheld_rows',
+  CASE WHEN n BETWEEN 400 AND 900 THEN 'pass' ELSE 'fail' END,
+  n, 612, 'FOIA/national-security withheld rows (real_property_type NULL); FY2025 file has 612'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE real_property_type IS NULL);
+
+-- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
 SELECT schema, tbl, test, status, value, threshold, detail
