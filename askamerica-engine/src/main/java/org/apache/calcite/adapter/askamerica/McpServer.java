@@ -16773,6 +16773,47 @@ public class McpServer {
     }
 
     /**
+     * Absolute URLs of the documents a page shows in an embedded viewer (iframe, embed or
+     * object). The viewer elements themselves are dropped before the page is converted, and an
+     * agency order page often holds nothing else, so without this the document's address is lost.
+     * A viewer that takes the document as a query parameter (pdf.js {@code viewer.html?file=...})
+     * yields the document's own address, not the viewer's.
+     */
+    static java.util.List<String> embeddedDocuments(org.jsoup.nodes.Document doc) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (org.jsoup.nodes.Element el
+                : doc.select("iframe[src], iframe[data-src], embed[src], object[data]")) {
+            for (String attr : new String[] {"src", "data-src", "data"}) {
+                String abs = el.absUrl(attr);
+                if (abs.isEmpty()) {
+                    continue;
+                }
+                String noFragment = abs.replaceFirst("#.*$", "");
+                int q = noFragment.indexOf('?');
+                if (DOCUMENT_PATH.matcher(q < 0 ? noFragment : noFragment.substring(0, q)).find()) {
+                    found.add(noFragment);
+                    continue;
+                }
+                if (q < 0) {
+                    continue;
+                }
+                for (String param : noFragment.substring(q + 1).split("&")) {
+                    String raw = param.substring(param.indexOf('=') + 1);
+                    // A bare % is not an escape; keep it literal so decoding cannot fail.
+                    String value = java.net.URLDecoder.decode(
+                        raw.replaceAll("%(?![0-9a-fA-F]{2})", "%25"),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                    String target = org.jsoup.internal.StringUtil.resolve(abs, value);
+                    if (DOCUMENT_PATH.matcher(target.replaceFirst("[?#].*$", "")).find()) {
+                        found.add(target);
+                    }
+                }
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    /**
      * Converts fetched HTML bytes to Markdown directly, with no intermediate summarization
      * step, using jsoup (already a govdata dependency for the same purpose during ETL
      * scraping).
@@ -16782,6 +16823,7 @@ public class McpServer {
             org.jsoup.nodes.Document doc =
                 org.jsoup.Jsoup.parse(new ByteArrayInputStream(bytes), null, urlStr);
             DOCUMENT_LINKS.put(normalizeUrlForMatch(urlStr), documentLinks(doc));
+            java.util.List<String> embedded = embeddedDocuments(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
             java.util.List<String> referenced = referencedLinks(doc, urlStr);
@@ -16810,6 +16852,15 @@ public class McpServer {
             }
             out.put("markdown", markdown);
             out.put("truncated", truncated);
+            if (!embedded.isEmpty()) {
+                ArrayNode docs = out.putArray("embedded_documents");
+                for (String d : embedded) {
+                    docs.add(d);
+                }
+                out.put("embedded_documents_note", "This page shows these files in an embedded "
+                    + "viewer, so their text is NOT in the markdown above. MUST web_fetch each "
+                    + "one before grading a claim about what the document says.");
+            }
             if (!referenced.isEmpty()) {
                 ArrayNode refs = out.putArray("referenced_links");
                 for (String r : referenced) {
