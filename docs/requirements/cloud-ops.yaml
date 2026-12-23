@@ -48,3 +48,30 @@
     endpoint and port.
   source: owner request 2026-12-23, for Provisa REQ-2453 (draft)
   tests: []
+
+- id: CLOUDOPS-003
+  module: cloud-ops
+  status: proposed
+  group: database_resources
+  category: Statement logs
+  priority: SHOULD
+  type: behavioral
+  description: >
+    `database_resources` says whether each database logs the statements run on it, in four new
+    nullable columns placed last. `statement_log_enabled` is whether statement logging is on.
+    `statement_log_setting` is the setting that controls it, with its value.
+    `statement_log_destination` is where the log goes, such as a CloudWatch log group, a Cloud
+    Logging sink or an Azure diagnostic setting. `statement_log_error` is the cloud's error, with
+    the permission it names, when the settings of that database could not be read; the other three
+    are then null, and the other rows are unaffected. When all four are null, the service has no
+    such log or setting. Each value comes from the cloud's answer. A listing of the databases
+    themselves that fails still fails the query. Only the right to read settings is needed, and no
+    log content is read.
+  scenario: >
+    Given an RDS PostgreSQL instance whose statement log goes to CloudWatch, an RDS MySQL instance
+    with its statement log off, and an instance whose settings the account may not read, when
+    `database_resources` is read, then the first row is on and names its log group, the second is
+    off and names the setting that controls it, and the third has null in those three columns and
+    the cloud's error in `statement_log_error`.
+  source: owner request 2026-12-23, for Provisa REQ-2458
+  tests: []

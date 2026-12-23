@@ -2,7 +2,7 @@
 
 > Generated from `docs/requirements/*.yaml` by `gen_requirements_md.py`. Do not hand-edit.
 > Status: `[x]` complete `[~]` in-progress `[ ]` accepted `[.]` proposed `[-]` rejected.
-**353 requirements across 9 adapters.**
+**354 requirements across 9 adapters.**
 
 
 ## askamerica  (11: 9 accepted, 1 complete, 1 proposed)
@@ -21,12 +21,13 @@
 | [ ] | ASKAM-008 | MUST | constraint | engine / One mode | The engine has one mode: it serves data through the data server. There is no in-process query mode. No code p… | — |
 | [ ] | ASKAM-009 | MUST | constraint | installer / Thin engine jar | The engine jar is thin: the MCP protocol, the tools, a pg-wire client and the setup wizard. It contains no go… | — |
 
-## cloud-ops  (2: 2 proposed)
+## cloud-ops  (3: 3 proposed)
 
 | | ID | Pri | Type | Group / Category | Guarantee | Tests |
 |---|---|---|---|---|---|---|
 | [.] | CLOUDOPS-001 | SHOULD | behavioral | database_resources / Endpoints | `database_resources` says where each resource is connected to and what it belongs to, in four new nullable co… | — |
 | [.] | CLOUDOPS-002 | SHOULD | behavioral | database_resources / Coverage | `database_resources` also lists Amazon Redshift clusters and serverless workgroups, and Google BigQuery datas… | — |
+| [.] | CLOUDOPS-003 | SHOULD | behavioral | database_resources / Statement logs | `database_resources` says whether each database logs the statements run on it, in four new nullable columns p… | — |
 
 ## file  (191: 162 complete, 12 in-progress, 14 proposed, 3 rejected)
 
