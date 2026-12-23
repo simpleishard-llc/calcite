@@ -16529,10 +16529,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Deli, Inc. of Millston, Wisconsin is the only domestic harvester and fabricator of long-fiber sphagnum moss. False if the record shows another domestic harvester and fabricator of long-fiber sphagnum moss. Cannot be determined if no industry record establishes the count of domestic producers.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse has no industry table counting domestic long-fiber sphagnum moss producers, so it cannot test the count. Mosser Lee, Deli, Inc.'s operating brand, calls itself the largest producer and fabricator of sphagnum moss products. WPR calls Mosser Lee in Millston the largest producer in the U.S. and says Wisconsin is the only state that commercially harvests sphagnum moss. S. 1262 describes Deli, Inc. as \"a sphagnum moss production business located in Millston, Wisconsin.\" None of these pages says Deli is the only domestic producer, and I found no other producer. A company's own page is not independent evidence of the count.",
+   "evidence": [
+    {
+     "label": "Mosser Lee long fiber sphagnum moss page",
+     "url": "https://www.mosserlee.com/about-us/long-fiber-sphagnum-moss/"
+    },
+    {
+     "label": "WPR sphagnum moss article",
+     "url": "https://www.wpr.org/agriculture/5-things-you-might-not-know-about-sphagnum-moss-wisconsins-invisible-industry"
+    },
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16563,10 +16576,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 1262 releases the federal reversionary interest in approximately 31 acres of Black River State Forest land in Wisconsin. False if the bill text covers a materially different acreage or interest. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 1262 as engrossed releases the U.S. reversionary interest in \"State forest land,\" which section 1(a)(5) defines as \"approximately 31.83 acres\" in the Black River State Forest in Millston, Wisconsin. That fits \"approximately 31 acres\" (31.83 acres is nearer 32, but the statement is a loose \"approximately\"). The 37.27-acre Deli parcel comes to the State in exchange, which matches the speaker's \"37-acre\" figure. The release is conditional on the State offering the exchange in a written agreement.",
+   "evidence": [
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8147-H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16597,10 +16619,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show the Agriculture, Nutrition, and Forestry Committee reported S. 1262 in October 2026 and the full Senate passed it unanimously in the week before December 21, 2026. False if the committee report date or the Senate passage date or vote differs. Cannot be determined if the Senate action history cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The test's \"October 2026\" is wrong, so I read the statement as written (\"in October\") against the record. The warehouse shows the Senate Agriculture Committee ordered S. 1262 reported on 2025-10-21 and reported it on 2025-10-27, without written report, so the October is 2025. It shows the Senate passed it on 2026-12-11 \"without amendment by Unanimous Consent.\" That is the Friday of the week before the Dec. 21 debate, and the engrossed text also reads \"Passed the Senate December 11 ... 2026.\" The warehouse has no recorded-vote rows for the bill, which fits a voice or unanimous-consent passage with no roll call.",
+   "evidence": [
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_committee_activities WHERE congress=119 AND bill_type='s' AND bill_number=1262"
+    },
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8147-H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16631,10 +16668,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 1262 was offered by Congressman Van Orden of Wisconsin and adopted as an amendment during the House Agriculture Committee's 2024 farm bill markup. False if the provision came from a different sponsor or was not adopted at that markup. Cannot be determined if the markup record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Two parts of the statement are unchecked or in tension with the record. S. 1262 was introduced on 2025-04-02 by Sen. Ron Johnson [R-WI], not by Van Orden. The speaker's own earlier sentence says it was \"sponsored by Senator Johnson and Representative Derrick Van Orden.\" A separate bill, H.R. 5866, was introduced by Van Orden on 2025-10-28, per the warehouse. I could not confirm that Van Orden offered the provision as an amendment at the May 23-24, 2024 markup of H.R. 8467, which the warehouse shows as \"Ordered to be Reported (Amended) ... 33 - 21.\" Full-text searches of the introduced H.R. 8467 and of a govinfo copy of the reported version found no \"Black River\", \"reversionary interest\", \"Millston\" or \"sphagnum.\" The reported-version copy loaded as a single page, so I cannot tell whether it is the full text. I did not read the markup amendment list or the committee report. Another Representative also says in the debate that the provision was in the farm bill package.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, introduced_date, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1262"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=118 AND bill_type='hr' AND bill_number=8467 ORDER BY action_date, action_seq"
+    },
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8147-H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    },
+    {
+     "label": "H.R. 8467 introduced text",
+     "url": "https://www.congress.gov/118/bills/hr8467/BILLS-118hr8467ih.pdf"
+    },
+    {
+     "label": "H.R. 8467 reported-in-House text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118hr8467rh/html/BILLS-118hr8467rh.htm"
+    },
+    {
+     "label": "CRS report R48167, H.R. 8467 compared with current law",
+     "url": "https://www.everycrsreport.com/reports/R48167.html"
+    }
+   ],
+   "check_run": "q301/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16663,10 +16733,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published bipartisanship ranking for the 119th Congress places Rep. Zachary Nunn among the top three most bipartisan House Members. False if the ranking places him lower or he does not appear among the top three in any ordinary ranking. Cannot be determined if the reading depends on which ranking or period is used and none decides it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Bridge Grades 119th Congress House list, which I read directly, scores Nunn 99.3. Only Jimmy Panetta (99.6) and Brian Fitzpatrick (99.4) score higher, so he is third; no other member scored 99.3 or above. The Lugar Center page I read has no 119th ranking. Its 2023 (118th Congress) list puts him 10th, and the claim does not name a ranking. The test asks for a published ranking for the 119th that places him in the top three, and Bridge Grades is one. Bridge Grades rated him 99.4 in his office's August 2026 release, which put him third, and the live page now shows 99.3, still third.",
+   "evidence": [
+    {
+     "label": "Bridge Grades 119th House scores",
+     "url": "https://www.bridgegrades.org/119/house"
+    },
+    {
+     "label": "Lugar Center Bipartisan Index (118th Congress, 2023 House scores; no 119th)",
+     "url": "https://www.thelugarcenter.org/ourwork-Bipartisan-Index.html"
+    },
+    {
+     "label": "Nunn office release citing Bridge Grades (self-published, context only)",
+     "url": "https://nunn.house.gov/2026/08/13/nunn-ranked-third-most-bipartisan-member-of-the-u-s-house-by-nonpartisan-scorecard/"
+    },
+    {
+     "label": "Congressional Record H8147-H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16729,10 +16816,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the farm bill containing the S. 1262 language passed both the House and the Senate with unanimous support. False if either chamber's vote on the farm bill was not unanimous or the language was not in the farm bill. Cannot be determined if the vote records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The farm bill is H.R. 11270, the Farm, Food, and National Security Act of 2026. Warehouse actions show it passed the House 376-43 on 12/11/26 and the Senate 88-9 on 12/18/26, so neither vote was unanimous. S. 1262 passed the Senate by unanimous consent on 12/11/26 and was before the House on 12/21 under suspension. In the Record page, Rep. Salinas says S. 1262 and the other land bills \"were left out of the final farm bill,\" and Nunn replies \"the gentlewoman is right that this was left off.\" That is a statement in the debate, not a reading of the enrolled text. I did not read the enrolled bill, so I did not use \"false\".",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_titles WHERE title ILIKE '%farm bill%' OR title ILIKE '%Farm, Food, and National Security%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1262 FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=11270 ORDER BY 1"
+    },
+    {
+     "label": "Congressional Record H8147-H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q302/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
