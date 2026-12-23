@@ -8031,10 +8031,21 @@
    "kind": "factual",
    "test": "True if Census Bureau data show the Charlotte, North Carolina metro area is among the fastest-growing U.S. metro areas by population growth in recent years. False if the data show Charlotte's growth rate and numeric growth are well below those of most large metro areas. Cannot be determined if the result depends on the period or the measure (percent or numeric growth) chosen for 'fastest-growing'.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Charlotte-Concord-Gastonia grew by 270,488 people (+10.14%) from 2020 to 2025. That ranks 7th by numeric growth and 7th by percent growth among the 56 metros with at least 1 million people. Using 2024 to 2025 only, it ranks 5th by number and 3rd by percent.",
+   "evidence": [
+    {
+     "label": "census.pep_population_estimates (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#pep_population_estimates-table",
+     "askamerica": true,
+     "sql": "WITH m AS (SELECT d.cbsa_code, d.cbsa_title, p.\"year\" AS yr, SUM(p.population) AS pop FROM census.pep_population_estimates p JOIN geo.county_cbsa_delineation d ON d.county_fips = p.county_fips AND d.vintage = 2023 WHERE p.geography = 'county' AND d.cbsa_type = 'metropolitan' AND p.\"year\" IN (2020, 2024, 2025) GROUP BY d.cbsa_code, d.cbsa_title, p.\"year\"), w AS (SELECT cbsa_code, cbsa_title, MAX(CASE WHEN yr=2020 THEN pop END) p20, MAX(CASE WHEN yr=2024 THEN pop END) p24, MAX(CASE WHEN yr=2025 THEN pop END) p25 FROM m GROUP BY cbsa_code, cbsa_title) SELECT cbsa_title, p20, p24, p25, p25-p20 AS n5, ROUND(100.0*(p25-p20)/p20,2) AS pct5, p25-p24 AS n1, ROUND(100.0*(p25-p24)/p24,2) AS pct1, RANK() OVER (ORDER BY p25-p20 DESC) AS rk_n5, RANK() OVER (ORDER BY (p25-p20)*1.0/p20 DESC) AS rk_p5, RANK() OVER (ORDER BY p25-p24 DESC) AS rk_n1, RANK() OVER (ORDER BY (p25-p24)*1.0/p24 DESC) AS rk_p1 FROM w WHERE p25 >= 1000000 ORDER BY p25-p20 DESC"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8066,10 +8077,27 @@
    "kind": "factual",
    "test": "True if the distance from Charlotte, North Carolina, to the nearest federal (National Weather Service) weather radar, at the radar site outside Greenville, South Carolina, is more than 90 miles. False if the nearest government radar is 90 miles or less from Charlotte, or is at another location. Cannot be determined if the location of the radar or the measuring point in Charlotte is not established.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The NWS radar record puts KGSP (Greer, SC) at 34.8833, -82.21983, about 81.4 miles in a straight line from central Charlotte, which is under 90. The TCLT airport radar at Charlotte is about 8 miles away, and the NWS point lookup for Charlotte lists KGSP as its radar station.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "NWS radar station KGSP",
+     "url": "https://api.weather.gov/radar/stations/KGSP"
+    },
+    {
+     "label": "NWS radar station TCLT",
+     "url": "https://api.weather.gov/radar/stations/TCLT"
+    },
+    {
+     "label": "NWS point lookup for Charlotte",
+     "url": "https://api.weather.gov/points/35.2271,-80.8431"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
