@@ -84,7 +84,7 @@ public class DischargePetitionsProvider implements DataProvider {
   private static final Pattern COMMITTEE =
       Pattern.compile("discharge the\\s+(.+?)\\s+from the consideration", Pattern.DOTALL);
   private static final Pattern BIOGUIDE = Pattern.compile("/Members/([A-Z]\\d{6})");
-  private static final Pattern DETAIL_ID = Pattern.compile("^/DischargePetition/(\\d{8,10})$");
+  private static final Pattern DETAIL_ID = Pattern.compile("^/DischargePetition/(\\d{8,10})(?:\\?.*)?$");
 
   /** One petition as the list shows it. */
   static final class Petition {
@@ -124,15 +124,21 @@ public class DischargePetitionsProvider implements DataProvider {
         continue;
       }
       List<Map<String, Object>> signatures = null;
+      String committee = committeeOf(p.description);
       if (p.detailId != null) {
-        signatures = parseSignatures(load(SITE + "/DischargePetition/" + p.detailId));
+        Document detail = load(SITE + "/DischargePetition/" + p.detailId);
+        String named = committeeOf(detail.text());
+        if (named != null) {
+          committee = named;
+        }
+        signatures = parseSignatures(detail);
         if (signatures.isEmpty()) {
           throw new IOException(p.petitionUrl + ": petition page has no signatures; the page"
               + " changed shape");
         }
       }
       if (PETITIONS.equals(table)) {
-        rows.add(petitionRow(p, signatures));
+        rows.add(petitionRow(p, signatures, committee));
       } else if (signatures != null) {
         for (Map<String, Object> s : signatures) {
           Map<String, Object> row = new LinkedHashMap<String, Object>();
@@ -147,12 +153,13 @@ public class DischargePetitionsProvider implements DataProvider {
     return rows.iterator();
   }
 
-  static Map<String, Object> petitionRow(Petition p, List<Map<String, Object>> signatures) {
+  static Map<String, Object> petitionRow(Petition p, List<Map<String, Object>> signatures,
+      String committee) {
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     row.put("congress", p.congress);
     row.put("petition_number", p.number);
     row.put("description", p.description);
-    row.put("committee", committeeOf(p.description));
+    row.put("committee", committee);
     row.put("bill_number", p.billNumber);
     row.put("bill_url", p.billUrl);
     row.put("petition_date", p.petitionDate.toString());
@@ -239,7 +246,7 @@ public class DischargePetitionsProvider implements DataProvider {
         Matcher d = DETAIL_ID.matcher(a.attr("href"));
         if (d.matches()) {
           p.detailId = d.group(1);
-          p.petitionUrl = SITE + a.attr("href");
+          p.petitionUrl = SITE + "/DischargePetition/" + p.detailId;
           break;
         }
       }
