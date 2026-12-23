@@ -9022,10 +9022,27 @@
    "kind": "factual",
    "test": "True if a Census Bureau estimate published in 2023 puts the Indian American population in the U.S. above 5.2 million. False if the 2023 Census Bureau estimate is 5.2 million or less. Cannot be determined if the Census Bureau figure depends on the survey and definition used and the cited estimate cannot be identified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Pew reports that the Census Bureau's 2023 ACS tabulations put the Indian-alone-or-in-any-combination population at about 5.2 million. I could not read Census's own B02018 table, and the rounded figure cannot show whether it exceeds 5.2 million. The Census 2023 ACS profile I did read (a Maryland state-planning copy) lists Asian Indian alone at 4,713,643, which is a different measure from alone-or-in-combination.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8118",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8118.htm"
+    },
+    {
+     "label": "Pew Research Indians fact sheet",
+     "url": "https://www.pewresearch.org/race-and-ethnicity/fact-sheet/asian-americans-indians-in-the-u-s/"
+    },
+    {
+     "label": "ACS 2023 US profile (Maryland State Data Center copy)",
+     "url": "https://planning.maryland.gov/MSDC/Documents/American_Community_Survey/2023/US_ACS_2023.pdf"
+    },
+    {
+     "label": "Census API B02018 variable list",
+     "url": "https://api.census.gov/data/2023/acs/acs1/groups/B02018.html"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9056,10 +9073,15 @@
    "kind": "factual",
    "test": "True if data show that residents of Rich McCormick's Georgia district who are Indian American belong to a group with the highest income relative to government spending burden of any U.S. demographic over the last 30 years, and that his district has a large share of them. False if data show another demographic ranks higher on that measure, or his district has a small Indian American population. Cannot be determined if no published measure of income to government spending burden by demographic exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no published measure of income relative to government spending burden by demographic over 30 years. I also found no Indian American population count for McCormick's Georgia district. Neither the ranking nor the district's share can be checked from what I read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8118",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8118.htm"
+    }
+   ],
+   "check_run": "q251/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
