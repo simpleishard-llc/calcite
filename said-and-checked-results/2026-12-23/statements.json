@@ -15460,10 +15460,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 2440 directs the Secretary of Agriculture to convey approximately 310 acres of National Forest System land in Franklin County, Mississippi, to the Scenic Rivers Development Alliance. False if the text gives a different acreage, location or recipient. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed S. 2440 says the Secretary of Agriculture \"shall convey by quitclaim deed to the Alliance\" the National Forest System land in Franklin County, Mississippi. The Alliance is defined as the Scenic Rivers Development Alliance. The land is two tracts of approximately 137.7 acres and approximately 173 acres, about 310.7 acres combined, and subsection (c)(2) leaves the exact acreage to a survey.",
+   "evidence": [
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15494,10 +15503,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show S. 2440 was approved by unanimous consent in the Senate Committee on Agriculture, Nutrition, and Forestry and by the full Senate that weekend, and that local support exists. False if either approval was by a recorded vote or on a different timeline. Cannot be determined if the records or the local support are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The warehouse shows the Senate passed S. 2440 by unanimous consent on Thursday 2026-12-17 (\"Passed Senate with an amendment by Unanimous Consent\"), and the engrossed text says \"Passed the Senate December 17\". That is not \"this weekend\" relative to a Monday, December 21 debate. The committee \"Ordered to be reported\" on 2025-10-21 and reported 2025-10-27, so it was not \"recently\" approved. The warehouse does not record whether the committee vote was by unanimous consent. Hyde-Smith's release says the committee approved the bill \"last October\" without saying how. Nunn's Record remarks and Rep. Thompson's, who said no local official had contacted him, are not independent evidence of local support, and I found no independent documentation of it. Only the floor unanimous-consent passage is confirmed.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_time, text, action_type, source_system FROM law.bill_actions WHERE bill_type='s' AND bill_number=2440 AND congress=119 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_committee_activities WHERE bill_type='s' AND bill_number=2440 AND congress=119"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    },
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Hyde-Smith release 2026-02-20",
+     "url": "https://www.hydesmith.senate.gov/node/7853"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15528,10 +15562,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Senator Hyde-Smith highlighted a $2 million investment and the economic opportunity it would create in connection with S. 2440. False if the Senator made no such statement or the investment figure differs. Cannot be determined if the Senator's remarks cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hyde-Smith's 2026-02-20 release says that, as chair of the Senate T-HUD Appropriations Subcommittee, she \"secured $2.0 million in the FY2026 T-HUD Appropriations Bill for the entrance road project\" at Okhissa Lake. That matches the figure and the economic-development theme, but it is an appropriations item for the entrance road, not something she highlighted \"in connection with S. 2440\". I did not find a Hyde-Smith remark on S. 2440 itself that mentions $2 million, and I did not read the Senate Record for December 17.",
+   "evidence": [
+    {
+     "label": "Hyde-Smith release 2026-02-20",
+     "url": "https://www.hydesmith.senate.gov/node/7853"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15562,10 +15605,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the information about the bill became available on a Friday night shortly before the December 21, 2026 debate. False if it was available earlier. Cannot be determined if the timing of release cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "In the Record, \"this information\" refers to the House's placing S. 2440 on the suspension calendar, which Rep. Thompson said he learned at 10 o'clock the night before. Nunn says it \"came out on Friday night\" and was shared with all Members, prefaced \"As I understand it\". The warehouse shows House actions only on 2026-12-17 (\"Received in the House\"; \"Held at the desk\"). It has no suspension-calendar or scheduling notice, and I found no independent record of a Friday night release, so the timing cannot be established beyond Nunn's own statement.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_time, text, action_type, source_system FROM law.bill_actions WHERE bill_type='s' AND bill_number=2440 AND congress=119 ORDER BY action_seq"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q296/askamerica/2026-12-23",
    "counter_statements": [
     365
    ],
