@@ -18509,10 +18509,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Rep. Mike Thompson made good-faith efforts to reach an agreement including the additional survivors. False if the record shows he made no such effort. Cannot be determined if the efforts occurred in private and are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In the same debate Rep. Smith of Missouri said he and Thompson \"have been texting over the weekend asking to be included\", and Thompson said the effort was made in the Senate and dismissed. That is some corroboration of an effort, but no document I read establishes what Thompson negotiated or whether it was in good faith. A law.bills search of the 119th Congress found no Thompson wildfire tax-relief bill. Smith also said no California legislation had been filed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%wildfire%') AND (sponsor_full_name ILIKE '%Thompson%' OR sponsor_full_name ILIKE '%LaMalfa%') FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8150-H8152",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18607,10 +18618,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if fire records show the Kincade fire burned in Sonoma County, California in October 2019, burned nearly 78,000 acres and was California's largest wildfire that year. False if the acreage differs materially or another 2019 California fire was larger. Cannot be determined if Cal Fire records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cal Fire's incident page lists the Kincade Fire at 77,758 acres in Sonoma County, started 10/23/2019. That fits \"nearly 78,000 acres\" in October 2019. That it was California's largest 2019 fire rests only on Wikipedia (\"the largest of the 2019 California wildfire season\"). The warehouse could not test it, because wildfire_perimeters holds only five California 2019 rows (largest EASY, 1,806 acres) and no Kincade row.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT incident_name, fire_year, state_fips, county_fips, gis_acres, incident_size_acres, discovery_date FROM disasters.wildfire_perimeters WHERE fire_year=2019 AND (state_fips='06' OR poo_state='CA') ORDER BY COALESCE(gis_acres,incident_size_acres) DESC FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM disasters.disaster_declarations WHERE declaration_title ILIKE '%KINCADE%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Cal Fire Kincade Fire incident page",
+     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
+    },
+    {
+     "label": "Wikipedia Kincade Fire",
+     "url": "https://en.wikipedia.org/wiki/Kincade_Fire"
+    },
+    {
+     "label": "Sonoma County Kincade AAR (77,758 acres)",
+     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18641,10 +18677,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show more than 190,000 residents were ordered to evacuate during the 2019 Kincade fire. False if the official evacuation figure is 190,000 or fewer. Cannot be determined if no official evacuation figure can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Sonoma County's after-action report on the Kincade fire says \"over 186,000 people were evacuated from their homes\"; its table of Cal Fire evacuation orders peaks at 186,651 people on October 27, when all ten zones were under orders. That is below the 190,000 the statement gives. Wikipedia's \"about 190,000\" combines orders and warnings and is not an official count.",
+   "evidence": [
+    {
+     "label": "Sonoma County Kincade AAR",
+     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
+    },
+    {
+     "label": "Wikipedia Kincade Fire",
+     "url": "https://en.wikipedia.org/wiki/Kincade_Fire"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18675,10 +18720,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Cal Fire records show nearly 375 structures were destroyed in the Kincade fire, including 175 homes. False if the official counts differ materially. Cannot be determined if the official counts cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Cal Fire and the county AAR both give 374 structures destroyed and 60 damaged, which matches \"nearly 375\". Neither page gave a count of 175 homes, so that half of the claim is not decided.",
+   "evidence": [
+    {
+     "label": "Cal Fire Kincade Fire incident page",
+     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
+    },
+    {
+     "label": "Sonoma County Kincade AAR",
+     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
+    }
+   ],
+   "check_run": "q312/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
