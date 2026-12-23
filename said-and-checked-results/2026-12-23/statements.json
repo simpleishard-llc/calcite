@@ -11999,10 +11999,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Biden administration enacted unilateral export controls on semiconductor manufacturing equipment and tools, and that the resulting regime was the strictest in the world. False if another country's controls were stricter or the Biden administration did not enact such controls. Cannot be determined if 'strictest' cannot be settled by comparing regimes.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Federal Register shows the Biden Commerce Department issued semiconductor manufacturing equipment controls on October 13, 2022, and expanded them in October 2023 and December 2024. Nothing in the warehouse or the pages read compares the strictness of other countries' regimes, so \"strictest in the world\" cannot be decided here, and the first Dutch and Japanese controls came later through the 2023 agreement.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, agency_names FROM fedregister.fr_documents WHERE year IN (2022,2023,2024) AND (title ILIKE '%advanced computing%' OR title ILIKE '%semiconductor manufacturing items%') ORDER BY publication_date"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "Mayer Brown on the Japan and Netherlands agreement",
+     "url": "https://www.mayerbrown.com/en/insights/publications/2023/02/japan-and-the-netherlands-agree-to-new-restrictions-on-exports-of-chipmaking-equipment-to-china"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12031,10 +12046,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if industry data show U.S. tooling and equipment companies lost global market share and lost leadership in innovation after the controls, while allied and Chinese companies grew. False if data show U.S. toolmakers' market share rose or held and leadership was kept. Cannot be determined if the data do not tie the change to the controls or 'leadership in innovation' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "On one consistent filter (HS 8486, reporter exports to the world), the U.S. share among the U.S., Netherlands and Japan fell from about 34% in 2022 to 24% in 2025 and was about 30% in 2019. The Netherlands rose, and Japan's share fell from about 44% in 2019 to about 38.5% in 2025. This proxy leaves out China and other exporters and company market shares. It does not measure \"leadership in innovation\" or tie any change to the controls, so the claim is not decided.",
+   "evidence": [
+    {
+     "label": "econ.comtrade_flows (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#comtrade_flows-table",
+     "askamerica": true,
+     "sql": "SELECT reporter_code, year, SUM(trade_value_usd) v FROM econ.comtrade_flows WHERE hs6 LIKE '8486%' AND partner_code='WLD' AND flow_desc='Export' AND reporter_code IN ('USA','NLD','JPN') AND year BETWEEN 2019 AND 2025 GROUP BY reporter_code, year ORDER BY year, reporter_code"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12063,10 +12089,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Biden administration announced a multilateral agreement with the Netherlands and Japan on certain semiconductor manufacturing equipment (SME) controls, and that this came years after the first U.S. restrictions on such equipment. False if records show no such announcement, or that it came within a year of the first restrictions or was made by a different administration. Cannot be determined if the announcement is on record but the dates of the first restrictions or of the agreement cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Netherlands and Japan agreed with the U.S. on January 27, 2023, as reported by Bloomberg and Mayer Brown, which I read, and Mayer Brown says this followed the October 2022 U.S. rules. That is about three months after the October 2022 U.S. rules, not years. It would be years only if earlier U.S. restrictions on this equipment count as \"the first restrictions.\" The Federal Register results I read did not show any, and I did not read any rule from before 2022. The reports I read describe a reported agreement, not a formal Biden administration announcement, so the test turns on how the first restrictions and the announcement are counted.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, agency_names FROM fedregister.fr_documents WHERE year IN (2022,2023,2024) AND (title ILIKE '%advanced computing%' OR title ILIKE '%semiconductor manufacturing items%') ORDER BY publication_date"
+    },
+    {
+     "label": "Mayer Brown on the Japan and Netherlands agreement",
+     "url": "https://www.mayerbrown.com/en/insights/publications/2023/02/japan-and-the-netherlands-agree-to-new-restrictions-on-exports-of-chipmaking-equipment-to-china"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12095,10 +12136,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the MATCH Act text gives allied countries 150 days to match U.S. controls and makes countries that do not subject to the foreign direct product rule extending U.S. jurisdiction to foreign-produced items. False if the bill text sets a different period or a different consequence. Cannot be determined if the bill text cannot be read or the consequence is stated in terms that support more than one reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 6088 requires certification and U.S. controls \"not later than 150 days after the date of the enactment,\" with a one-time waiver of up to 90 days. It extends U.S. jurisdiction over chokepoint semiconductor manufacturing equipment to allied countries that certify, and it defines applicable items to include foreign-produced direct products. The phrase \"foreign direct product rule\" does not appear in the text I could search. I did not read paragraph (B), the exception, or the rest of subparagraph (A), so I cannot confirm what happens to countries that do not come into line. The 150-day figure matches; the stated consequence is a paraphrase I could not confirm.",
+   "evidence": [
+    {
+     "label": "S. 6088 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q271/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
