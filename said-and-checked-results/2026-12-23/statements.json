@@ -8858,10 +8858,27 @@
    "kind": "factual",
    "test": "True if House records show the House passed its version of the Baby Changing on Board Act in the year before December 2026. False if the House did not pass such a bill in that year. Cannot be determined if the records do not show the date or chamber of passage.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's House floor actions for H.R. 248 (119th Congress, the House companion to S. 71) record \"Passed/agreed to in House: On motion to suspend the rules and pass the bill Agreed to by voice vote\" on 2025-06-09, which is the year before December 2026. The House's 118th Congress version, H.R. 8995, was only reported and placed on the calendar and never passed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE title ILIKE '%Baby Changing%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=248 ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, S. 71 debate (H8117-H8118)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8117-2.htm"
+    }
+   ],
+   "check_run": "q249/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
