@@ -268,6 +268,9 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
    * Presidential documents carry no AGENCY element in the bulk XML; the Federal Register API
    * lists every one of them under this agency.
    */
+  private static final java.util.regex.Pattern DIGIT_PATTERN =
+      java.util.regex.Pattern.compile("\\d");
+
   private static final String PRESDOC_AGENCY_NAME = "Executive Office Of The President";
 
   private Map<String, Object> extractDocument(Element doc, String docType, String pubDate) {
@@ -330,7 +333,11 @@ public class FedRegisterBulkXmlDataProvider implements StorageAwareDataProvider 
       Element el = (Element) agencyNodes.item(i);
       if ("AGENCY".equals(el.getTagName()) || "SUBAGY".equals(el.getTagName())) {
         String name = el.getTextContent();
-        if (name != null && !name.trim().isEmpty()) {
+        // Some notices put a docket, release number or street address in SUBAGY; an agency
+        // name never contains a digit.
+        boolean notAName = "SUBAGY".equals(el.getTagName()) && name != null
+            && DIGIT_PATTERN.matcher(name).find();
+        if (name != null && !name.trim().isEmpty() && !notAName) {
           agencyNames.add(toTitleCase(name.trim()));
         }
       }
