@@ -16905,10 +16905,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of the farm bill negotiations show S. 1262 and the other land bills in question were first considered as part of a package of 13 land bills. False if the record shows a different package size or origin. Cannot be determined if no public record of the negotiated package exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Congressional Record shows Salinas saying it, and Nunn agrees only that the bill \"was left off\" the farm bill. I found no public record of a 13-bill land package. Nunn says S. 1262 began as a Van Orden amendment in the 2024 House Agriculture markup, which does not describe a 13-bill package. The warehouse has no farm-bill package data. The test's \"cannot be determined\" branch is close, but I found no evidence either way, so I graded it unsupported.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, sponsor_full_name, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1262"
+    },
+    {
+     "label": "Congressional Record H8147-H8148, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    },
+    {
+     "label": "Roll Call farm bill, Dec 8 2026 (searched for \"land bills\" and \"13\"; no relevant match)",
+     "url": "https://rollcall.com/2026/12/08/08farmbill"
+    },
+    {
+     "label": "E&E News Senate farm bill (no match)",
+     "url": "https://www.eenews.net/articles/senate-rolls-out-farm-bill-with-forest-conservation-programs/"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16943,10 +16962,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the 13-bill land package collapsed because Republicans objected to small wilderness designations in bills led by Democrats. False if the record shows a different cause for the package falling apart. Cannot be determined if the cause rests on private negotiations with no record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no record of why a land package fell apart. The only account of the cause is Salinas's own statement, and Nunn's reply (\"this was left off\") neither confirms nor disputes it. The warehouse shows Democratic-sponsored wilderness bills (S. 1680 Virginia Wilderness Additions, sponsor D, held at the desk on 12/16; S. 2548 Shawnee National Forest Conservation, sponsor D, held at the desk on 12/16). That does not show why a package collapsed. The test's \"cannot be determined\" branch is nearly right, but I graded unsupported because I found no evidence for or against.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.sponsor_full_name, b.sponsor_party, b.latest_action_date, b.latest_action_text, b.law_number FROM law.bills b WHERE b.congress=119 AND (b.title ILIKE '%wilderness%' OR EXISTS (SELECT 1 FROM law.bill_titles t WHERE t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number AND t.title ILIKE '%wilderness%')) AND b.latest_action_date >= '2026-11-01' ORDER BY b.latest_action_date"
+    },
+    {
+     "label": "Congressional Record H8147-H8148, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    },
+    {
+     "label": "Roll Call farm bill (searched for \"wilderness\"; no match)",
+     "url": "https://rollcall.com/2026/12/08/08farmbill"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16981,10 +17015,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show a Republican-sponsored wilderness bill had passed Congress and was awaiting the President's signature on December 21, 2026. False if no such bill was pending at the President's desk that day. Cannot be determined if the status of such a bill cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "H.R. 1612, the Flatside Wilderness Additions Act, has a Republican sponsor (Rep. French Hill, R-AR-2). It passed the Senate without amendment by unanimous consent on 2026-12-11, and its action record shows \"Presented to President\" on 2026-12-18. Nothing later is recorded in the warehouse through 12/21, so it was pending at the President's desk that day. The warehouse does not show whether it was signed after 12/18. The test's true branch holds.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.sponsor_full_name, b.sponsor_party, b.latest_action_date, b.latest_action_text, b.law_number FROM law.bills b WHERE b.congress=119 AND (b.title ILIKE '%wilderness%' OR EXISTS (SELECT 1 FROM law.bill_titles t WHERE t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number AND t.title ILIKE '%wilderness%')) AND b.latest_action_date >= '2026-11-01' ORDER BY b.latest_action_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=1612 ORDER BY action_seq DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8147-H8148, Dec 21 2026 (Salinas statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17013,10 +17064,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Republican objections in the farm bill land package were directed at wilderness bills with Democratic sponsors. False if the record shows objections also or instead to bills with Republican sponsors. Cannot be determined if the objections were not recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "No record of the objections was found. The Congressional Record has only Salinas's own characterization, and Nunn does not dispute it. The warehouse shows both Democratic-sponsored (S. 1680, S. 2548) and Republican-sponsored (S. 1350 Talladega National Forest boundaries) land bills held at the desk, but that does not show who objected or why. The test's \"cannot be determined\" branch is nearly right, but I graded unsupported because I found no evidence for or against.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_party, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND latest_action_date >= '2026-12-10' AND (title ILIKE '%wilderness%' OR title ILIKE '%forest%' OR title ILIKE '%land%') ORDER BY latest_action_date FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8147-H8148, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q303/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17133,10 +17195,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 1262 provides for a land exchange in Wisconsin that helps a local farmer producing peat moss. False if the bill text describes no land exchange or a different beneficiary. Cannot be determined if the bill text cannot be read or whether it is an exchange is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The engrossed text of S. 1262 releases the federal reversionary interest in 31.83 acres of Black River State Forest land if the State of Wisconsin agrees to convey it to Deli, Inc. in exchange for Deli's 37.27 acres, so it does facilitate a land exchange benefiting a local business. The bill calls Deli, Inc. \"a sphagnum moss production business\" and the Record calls it a harvester and fabricator of long-fiber sphagnum moss; no source read describes its product as peat moss or the business as a farm.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=1262) OR title ILIKE '%Black River State Forest%')"
+    },
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    },
+    {
+     "label": "Congressional Record H8147",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    }
+   ],
+   "check_run": "q304/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17167,10 +17244,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 1262 is supported by the local community, the State of Wisconsin, both Wisconsin Senators and the Congressman for the district. False if any of those named parties is on record opposing or not supporting it. Cannot be determined if support by each party cannot be documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no party on record opposing the bill. Sen. Johnson is the sponsor, Sen. Baldwin is an original cosponsor (law.bill_cosponsors), and Rep. Van Orden sponsored the House bill H.R. 5866. Rep. Nunn's floor remarks in the Record say the Senate passed S. 1262 unanimously. No document I loaded states that \"the local community\" or \"the State\" supports it. The bill text says the State and Deli, Inc. \"have agreed\" to the exchange. The only Wisconsin DNR page that loaded is a hearing notice about a 31.83-acre exchange for 30.61 acres owned by Millston Investors, Ltd. That notice does not name Deli, Inc., and I did not establish that it is the same transaction or give a date. Support from the two Senators and the Congressman is documented, but support from the State and the community is not, so the test lands in \"cannot be determined,\" not \"True\" or \"False.\" The speaker's own later remark that the bill is \"supported by the community and the congressional delegation\" is not independent evidence.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=1262) OR title ILIKE '%Black River State Forest%')"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=1262"
+    },
+    {
+     "label": "Congressional Record H8147",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
+    },
+    {
+     "label": "S. 1262 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
+    },
+    {
+     "label": "Wisconsin DNR hearing notice",
+     "url": "https://dnr.wisconsin.gov/taxonomy/term/5326"
+    }
+   ],
+   "check_run": "q304/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17201,10 +17303,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 authorizes transfer of roughly half an acre of land within Tennessee's Chickasaw State Forest to the State of Tennessee. False if the bill text covers a materially different acreage or recipient. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 277 defines the parcel as \"approximately 0.62-acre\" in Chickasaw State Forest and names the State of Tennessee as the recipient. The bill does not transfer the land itself, because the State already holds it. It directs the Secretary of Agriculture to release the federal reversionary interest and to convey the federal mineral interest to the State by quitclaim deed. \"Roughly half an acre\" for 0.62 acre is a loose quantifier, and \"transfer of parcel land\" is looser than the bill's actual operation, so the evidence does not decide the claim either way.",
+   "evidence": [
+    {
+     "label": "S. 277 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
+    },
+    {
+     "label": "S. 277 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-21 H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q305/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17235,10 +17350,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if land records show the Forest Service conveyed the parcel to the State of Tennessee in 1955 and retained a reversionary interest. False if the conveyance year or the retained interest differs. Cannot be determined if the 1955 conveyance record cannot be located.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 277 sec. 1(a)(2) finds the parcel \"was conveyed to the State by the Department of Agriculture, which retained a reversionary interest\". Sec. 1(c)(2) describes the interest as created by a deed \"from the United States to the State\", dated August 12, 1955, and recorded at pages 588-591 of book 48 of the Chester County deed records. The bill's recital therefore confirms a 1955 conveyance with a retained reversion. The bill names USDA rather than the Forest Service as grantor. I did not locate or read the 1955 deed itself, so the confirmation rests on the statute's recital.",
+   "evidence": [
+    {
+     "label": "S. 277 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
+    },
+    {
+     "label": "S. 277 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    }
+   ],
+   "check_run": "q305/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17269,10 +17393,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show the Agriculture, Nutrition, and Forestry Committee reported S. 277 without amendment in October 2026 and the full Senate passed it by unanimous consent in the week before December 21, 2026. False if the reporting date, the lack of amendment or the passage method differs. Cannot be determined if the action history cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows the committee ordered S. 277 reported without amendment on 2025-10-21 and reported it by Sen. Boozman on 2025-10-27, \"without amendment. Without written report.\" The Senate passed it \"without amendment by Unanimous Consent\" on 2026-12-15, six days before the December 21, 2026 floor debate. The October in the record is October 2025, not October 2026. The statement says only \"in October\", so it fits; the test's \"October 2026\" does not match the record, and the test's premise is wrong on the year. Amendment status and passage method both match.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text, action_type FROM law.bill_actions WHERE bill_type='s' AND congress=119 AND bill_number=277 ORDER BY action_date"
+    },
+    {
+     "label": "S. 277 reported text (Oct 27, 2025, reported without amendment)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    },
+    {
+     "label": "S. 277 engrossed text (Passed the Senate December 15, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
+    },
+    {
+     "label": "Congressional Record 2026-12-21 H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q305/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17377,10 +17520,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a measurement of congressional votes or legislation shows both sides agree on 80 percent of matters and the House moves forward on 80 percent of them. False if available measurements give a materially different share. Cannot be determined if no measurement of this share exists, as a rule-of-thumb figure cannot be tested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record has Nunn calling this the \"Reagan rule\", a rule of thumb. No published measurement of \"things both sides agree on\" exists. As a proxy, I measured the 742 House roll calls in the 119th Congress with both parties voting. A majority of Democrats and a majority of Republicans were on the same side in 235 of them (31.7%), and the House majority voted yea in 576 (77.6%). The first figure is far from 80 percent and the second is close to it. Roll calls over-represent contested votes, and neither number measures \"things\" or \"moving forward\", so neither decides the claim.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (d_yea*2>d_tot AND r_yea*2>r_tot) OR (d_yea*2<d_tot AND r_yea*2<r_tot) THEN 1 ELSE 0 END) AS same_side, SUM(CASE WHEN d_yea*2>d_tot AND r_yea*2>r_tot THEN 1 ELSE 0 END) AS both_yea, SUM(CASE WHEN yea*2>tot THEN 1 ELSE 0 END) AS passed FROM (SELECT session_number, roll_number, COUNT(*) AS tot, SUM(CASE WHEN vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS yea, SUM(CASE WHEN party='D' AND vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS d_yea, SUM(CASE WHEN party='D' THEN 1 ELSE 0 END) AS d_tot, SUM(CASE WHEN party='R' AND vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS r_yea, SUM(CASE WHEN party='R' THEN 1 ELSE 0 END) AS r_tot FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND vote_cast IN ('Yea','Aye','Nay','No') GROUP BY session_number, roll_number) r"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q306/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17412,10 +17566,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA soybean production statistics show Iowa and Illinois tied in soybean production in every year of the period meant. False if any year shows different production totals or ranks for the two states. Cannot be determined if the period meant is not specified and the record does not settle it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse copy of USDA NASS annual state soybean production shows Iowa and Illinois with different totals in every year from 2015 to 2025: Iowa higher only in 2015 (553.7 million vs 544.3 million bushels) and Illinois higher every year from 2016 to 2025 (for example 688.0 million vs 597.6 million in 2024). The published NASS reports could not be read directly to confirm these figures, and in the Record the remark reads as a figure of speech about close competition.",
+   "evidence": [
+    {
+     "label": "ag.nass_crop_production (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_production-table",
+     "askamerica": true,
+     "sql": "SELECT state_alpha, \"year\", value, unit_desc FROM ag.nass_crop_production WHERE commodity_desc='SOYBEANS' AND statisticcat_desc='PRODUCTION' AND unit_desc='BU' AND agg_level_desc='STATE' AND state_alpha IN ('IA','IL') AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' AND source_desc='SURVEY' AND reference_period_desc='YEAR' AND \"year\">=2015 ORDER BY \"year\", state_alpha"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q306/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17444,10 +17609,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show a bipartisan coalition on biofuels in the 119th Congress overrode the positions of both parties' leadership to get the matter onto the floor. False if the floor record shows leadership of either party supported or scheduled it. Cannot be determined if the record does not show leadership positions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows the biofuel-related bill H.R. 1346 (the ethanol RVP waiver bill, also titled the Nationwide Consumer and Fuel Retailer Choice Act) reached the floor through the Rules Committee. Rule H.Res. 1224 passed 216-210 on 2026-04-29, and H.R. 1346 passed 218-203 on 2026-05-13. The bill-action records list no discharge-petition action, and they do not show whether either party's leadership supported or opposed bringing it up. The Rules Committee route points toward scheduling through the usual process, but the records do not settle what the leaders' positions were or whether a coalition overrode them. That is the point the claim turns on.",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title FROM law.bill_titles WHERE congress=119 AND (title ILIKE '%E15%' OR title ILIKE '%Fuel Retailer Choice%' OR title ILIKE '%biofuel%' OR title ILIKE '%ethanol%') FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, action_type, \"text\" FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (1346,1768)) OR (bill_type='hres' AND bill_number=1224)) AND action_type IN ('Discharge','Floor','Calendars') ORDER BY bill_type, bill_number, action_seq"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q306/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
