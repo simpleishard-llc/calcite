@@ -78,7 +78,7 @@ public class DuckDBSqlDialect extends PostgresqlSqlDialect {
       .withNullCollation(NullCollation.LAST)
       .withDataTypeSystem(TYPE_SYSTEM);
 
-  /** DuckDB's {@code /} is always fractional; {@code //} is its truncating integer
+  /** DuckDB's {@code /} is always fractional; its double-slash operator is the truncating integer
    * division (toward zero, like SQL). */
   public static final SqlBinaryOperator INTEGER_DIVIDE =
       new SqlBinaryOperator("//", SqlKind.DIVIDE, 60, true,

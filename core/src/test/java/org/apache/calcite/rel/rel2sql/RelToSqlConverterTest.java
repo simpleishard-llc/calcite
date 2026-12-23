@@ -5772,7 +5772,7 @@ class RelToSqlConverterTest {
         .withMysql().ok(expectedMysql);
   }
 
-  /** Tests that integer division is emitted as DuckDB's truncating {@code //}
+  /** Tests that integer division is emitted as the DuckDB double-slash operator, which truncates
    * (DuckDB's {@code /} is fractional), in GROUP BY, aggregates, join keys and
    * with negative operands, and that fractional division and MOD are unchanged. */
   @Test void testDuckDBIntegerDivision() {
