@@ -14362,10 +14362,37 @@
    "kind": "factual",
    "test": "True if land records show the 72 acres were part of the Quinault Reservation, allotted to an individual Tribal member in 1928, later acquired by a logging company and purchased by the federal government in 1996. False if any of those events is dated differently or did not occur. Cannot be determined if the land records for the 1928 allotment cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only account I found of the history is the House Natural Resources Committee hearing memo, which is not independent of the floor managers. It says Allotment 1157 was part of the reservation when formed and was allotted in 1928. It says the allottee sold it to the Anderson and Middleton Logging Company in the 1960s. It says that in 1996 the Trust for Public Land bought the A&M land with federal funds and sold it to the Forest Service for about $3 million. That matches the sequence in the statement. The memo's \"1996 purchase\" was by the Trust for Public Land, which then sold to the Forest Service, so \"purchased by the Federal Government in 1996\" is a simplification. No Forest Service, BIA, Senate Indian Affairs or Quinault source I opened (the Cantwell support letters, KUOW) states the 1928 or 1996 dates. The bill text itself says only that the land is \"Allotment 1157\" in the Forest Service's hands and is to be part of the reservation.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1514"
+    },
+    {
+     "label": "Congressional Record H8140 (Hurd and Hoyle remarks)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    },
+    {
+     "label": "House Natural Resources Committee hearing memo (page 6)",
+     "url": "https://naturalresources.house.gov/UploadedFiles/Hearing_Memo_--_Leg_Hrg_on_4_tribal_bills_04.30.25.pdf"
+    },
+    {
+     "label": "Cantwell support-letter packet (no dates)",
+     "url": "https://www.cantwell.senate.gov/imo/media/doc/quinault_los.pdf"
+    },
+    {
+     "label": "KUOW article (no dates)",
+     "url": "https://www.kuow.org/stories/western-washington-tribe-could-get-back-72-acres-of-old-growth-forest-under-congressional-bill"
+    },
+    {
+     "label": "S. 1514 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1514es/html/BILLS-119s1514es.htm"
+    }
+   ],
+   "check_run": "q289/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14396,10 +14423,25 @@
    "kind": "factual",
    "test": "True if the text of S. 1514 preserves existing property and access rights, prohibits gaming on the land, and leaves existing treaty rights unchanged. False if the text omits any of the three provisions. Cannot be determined if the text is open to more than one legal reading on any of them.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed S. 1514 contains all three provisions. Sec. 2(a)(1) makes the transfer \"subject to valid existing rights.\" Sec. 2(a)(2) says valid existing rights, including easements, rights-of-way, permits, utility corridors and access rights, \"shall remain in effect\" unless modified, relinquished or terminated under applicable Federal law. Sec. 2(c) says the land \"shall not be eligible for gaming\" under the Indian Gaming Regulatory Act. Sec. 2(d) says \"Nothing in this Act affects treaty rights\" under the Treaty of Olympia. The preservation of property and access rights is limited to valid existing rights and can be ended under other federal law. That is a normal reading of \"preserves existing rights\" and not a second legal reading that decides the claim differently.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1514"
+    },
+    {
+     "label": "S. 1514 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1514es/html/BILLS-119s1514es.htm"
+    },
+    {
+     "label": "Congressional Record H8140 (bill text as read in the House, and the statement)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8140.htm"
+    }
+   ],
+   "check_run": "q289/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
