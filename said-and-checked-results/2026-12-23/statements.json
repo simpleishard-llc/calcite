@@ -10740,10 +10740,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record of Commerce Secretary Howard Lutnick's testimony before the Senate the week before December 21, 2026, shows him confirming that the Chinese Communist Party and entities it controls were receiving smuggled chips. False if the testimony shows him saying otherwise or not addressing that. Cannot be determined if the transcript is unavailable or open to differing readings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Lutnick testified on Dec 17, 2026, which is the week before Dec 21. He said Megaspeed diverted \"some percentage\" of the chips it bought to China. I found no passage where he says the Chinese Communist Party or entities it controls received smuggled chips. Kennedy's remarks about the Communist Party of China coveting the chips drew only \"Right.\" Lutnick also said Chinese companies work for the Chinese military because of a Chinese law. That is an inference, not an explicit confirmation, so the claim is partly supported (smuggled chips reached China) and partly unconfirmed (receipt by the CCP or its controlled entities).",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.event_id, m.meeting_date, m.title, m.meeting_type FROM law.committee_meetings m WHERE LOWER(m.chamber) = 'senate' AND m.meeting_date >= '2026-12-01' ORDER BY m.meeting_date"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "Singju Post full transcript of the Dec 17 hearing",
+     "url": "https://singjupost.com/full-transcript-of-howard-lutnicks-testimony-at-senate-hearing-dec-17-2026/"
+    },
+    {
+     "label": "NPR takeaways from Lutnick's Senate testimony",
+     "url": "https://www.npr.org/2026/12/17/nx-s1-6078568/takeaways-lutnick-commerce-senate-nvidia"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10772,10 +10791,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Raja Krishnamoorthi began investigating illegal flows of advanced Nvidia chips to China nearly two years before December 21, 2026. False if records show he began in a distinctly different year. Cannot be determined if the start of his investigation is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "On Jan 30, 2025, Krishnamoorthi and Moolenaar wrote to Waltz asking for tighter controls on Nvidia chips used by DeepSeek and on third-country diversion to China. About 23 months before Dec 21, 2026, that is \"nearly 2 years\". On Apr 16, 2025 the Select Committee wrote to Nvidia about possible diversion of restricted chips to China through third countries. Those letters are his committee's own documents, so they date his actions but do not independently confirm his description. I found no document that places the start in a distinctly different year.",
+   "evidence": [
+    {
+     "label": "Select Committee letter to NSA Waltz, Jan 30 2025",
+     "url": "https://selectcommitteeontheccp.house.gov/media/letters/letter-nsa-waltz-calling-tightening-export-controls-chips-critical-chinas-ai-platform"
+    },
+    {
+     "label": "Select Committee letter to Nvidia CEO Huang, dated Apr 16 2025",
+     "url": "https://chinaselectcommittee.house.gov/media/letters/nvidia-letter-mr-jensen-huang-ceo"
+    },
+    {
+     "label": "Krishnamoorthi press release, Aug 15 2025",
+     "url": "https://democrats-selectcommitteeontheccp.house.gov/media/press-releases/ranking-member-krishnamoorthi-warns-trumps-reckless-policy-ai-chip-exports"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q263/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
