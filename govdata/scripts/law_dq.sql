@@ -3954,7 +3954,7 @@ SELECT 'law', 'sap_statements', 'T7_text_is_a_sap',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'Rows whose text lacks STATEMENT OF ADMINISTRATION POLICY or is under 500 characters'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
-      WHERE statement_text NOT LIKE '%STATEMENT OF ADMINISTRATION POLICY%' OR LENGTH(statement_text) < 500);
+      WHERE NOT regexp_matches(statement_text, 'STATEMENT OF\s+ADMINISTRATION\s+POLICY') OR LENGTH(statement_text) < 500);
 
 -- T7: the same measure and date is not listed under two URLs (the two index pages overlapping)
 INSERT INTO dq_results

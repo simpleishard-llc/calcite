@@ -72,6 +72,30 @@ class WhiteHouseSapParsingTest {
     assertEquals("House", h.stage);
   }
 
+  @Test void headerWithDoubleSpaceAfterComma() throws IOException {
+    String text = "WASHINGTON,  D.C.  20503\nJuly 20, 2026\n(House)\nSTATEMENT OF ADMINISTRATION POLICY\n";
+    assertEquals(LocalDate.of(2026, 7, 20), WhiteHouseSapHeader.parse(text, "u").date);
+  }
+
+  @Test void hyphenSeparatesDesignationFromTitle() throws IOException {
+    String html = "<p><a href=\"/a/HConRes-113-SAP.pdf\">H.Con.Res. 113 - Establishing the congressional budget for FY 2027</a> (July 20, 2026)</p>";
+    WhiteHouseSapListing.Entry e = WhiteHouseSapListing.parse(html, PAGE).get(0);
+    assertEquals("H.Con.Res. 113", e.designation);
+    assertEquals("Establishing the congressional budget for FY 2027", e.title);
+  }
+
+  @Test void followOnStatementHeader() throws IOException {
+    String text = "WASHINGTON, D.C.  20503\nJuly 27, 2023\n(Senate)\nFOLLOW-ON TO STATEMENT OF \nADMINISTRATION POLICY\nS. 2226";
+    WhiteHouseSapHeader h = WhiteHouseSapHeader.parse(text, "u");
+    assertEquals(LocalDate.of(2023, 7, 27), h.date);
+    assertEquals("Senate", h.stage);
+  }
+
+  @Test void nonBreakingSpaceBeforeDash() throws IOException {
+    String html = "<p><a href=\"/a/x.pdf\">H.R. 4365\u00a0\u00a0\u2014 Department of Defense Appropriations Act, 2024</a> (September 12, 2023)</p>";
+    assertEquals("H.R. 4365", WhiteHouseSapListing.parse(html, PAGE).get(0).designation);
+  }
+
   @Test void headerWithoutStage() throws IOException {
     String text = "WASHINGTON, D.C.  20503 \nFebruary 23, 2021 \nSTATEMENT OF ADMINISTRATION POLICY \nH.R. 5 \u2013 Equality Act";
     WhiteHouseSapHeader h = WhiteHouseSapHeader.parse(text, "u");
