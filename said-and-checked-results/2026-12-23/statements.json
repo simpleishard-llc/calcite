@@ -11004,10 +11004,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if credible estimates show the United States and its allies produce more than 25 times the AI computing power China can build on its own at present. False if estimates show the ratio is 25 or less. Cannot be determined if no published estimate measures this ratio.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "I found no published estimate of the ratio of US-plus-allies AI compute production to China's own production. The IFP report I read gives a roughly 16x US training-compute advantage today, which is a different measure. A search snippet cited a 21–49x scenario figure, but I could not locate that figure in the IFP page when I fetched it.",
+   "evidence": [
+    {
+     "label": "IFP, How to Increase America's AI Lead Over China",
+     "url": "https://ifp.org/how-to-increase-americas-ai-lead-over-china/"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11036,10 +11045,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public statements by Chinese technology leaders say chips are their top bottleneck. False if those leaders name another constraint as their top one or deny chip limits. Cannot be determined if the statements are by a few firms and do not settle 'leaders' in general.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Semafor article I read says Chinese tech leaders cited US export controls on chips as constraints, and the Caixin article reports chip supply constraints at several firms. Neither page has an executive naming chips their top bottleneck, and the evidence covers a few firms rather than leaders in general. The one statement naming chip-manufacturing capacity as the primary bottleneck (Tencent's Yao Shunyu) came from a search snippet I did not open.",
+   "evidence": [
+    {
+     "label": "Semafor, Chinese AI leaders warn US lead is widening",
+     "url": "https://www.semafor.com/article/01/11/2026/chinese-ai-leaders-warn-the-us-lead-is-widening"
+    },
+    {
+     "label": "Caixin, Computing shortage forces Chinese AI firms to ration services",
+     "url": "https://www.caixinglobal.com/2026-04-21/computing-shortage-forces-chinese-ai-firms-to-ration-services-102436452.html"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11068,10 +11086,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if outside estimates from published sources put about 70 percent of China's AI computing power on U.S. chips, whether smuggled or accessed remotely. False if published estimates are materially lower or higher. Cannot be determined if no such estimate has been published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "IFP estimates US-origin chips will be about 65% of China's total AI chip stock by the end of 2027. That is a projection, and it includes legally imported chips alongside smuggled and remotely accessed ones. Epoch AI estimates smuggled chips fell from 9% of world compute supply in early 2025 to below 2% in 2026. I found no published estimate of about 70% for China's current compute.",
+   "evidence": [
+    {
+     "label": "IFP, How to Increase America's AI Lead Over China",
+     "url": "https://ifp.org/how-to-increase-americas-ai-lead-over-china/"
+    },
+    {
+     "label": "Epoch AI, Chips smuggled to China are a shrinking share of global compute",
+     "url": "https://epoch.ai/data-insights/china-chip-smuggling-shrinking-share"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11100,10 +11127,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 6088 includes verifying where exported chips end up, quadrupling maximum civil fines and stationing at least 30 enforcement officers abroad. False if the bill text omits any of these or sets different figures. Cannot be determined if the bill text is open to differing readings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed text of S. 6088 amends 50 U.S.C. 4819(c)(1)(A) by striking $300,000 and inserting $1,200,000 (a fourfold increase, and also \"twice\" to \"four times\" the value of the transaction). It requires an Export Control Officer Program to station \"not less than 30 export control officers at United States diplomatic or consular posts\". It authorizes the Under Secretary to \"verify... the ownership and location of a covered integrated circuit product\" and sets up chip-security and location-verification mechanisms. The verification provision is permissive (\"may\"), not a mandate.",
+   "evidence": [
+    {
+     "label": "S. 6088 Senate-engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q265/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11132,10 +11168,23 @@
    "kind": "premised_prediction",
    "premise": "Estimates put America's lead over China in AI at roughly six to nine months today.",
    "test": "Premise only. True if published estimates put America's AI lead over China at roughly six to nine months today. False if published estimates put the lead well outside six to nine months. Cannot be determined if no published estimate of the lead exists or estimates conflict widely.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The two published estimates I read directly put the US lead at about 6.5 months (IFP, on the Epoch Capabilities Index; 6.6 months on METR time horizons) and an average of 7 months since 2023 (Epoch AI, range 4 to 14). Both sit within or near \"roughly six to nine months\", and the speaker's own statement was not counted as evidence. Other methods, such as Stanford's performance-gap measure, reportedly show a smaller gap, but I did not read them directly.",
+   "evidence": [
+    {
+     "label": "Institute for Progress, How to Increase America's AI Lead Over China",
+     "url": "https://ifp.org/how-to-increase-americas-ai-lead-over-china/"
+    },
+    {
+     "label": "Epoch AI, Chinese AI models have lagged the US frontier by 7 months on average since 2023",
+     "url": "https://epoch.ai/data-insights/us-vs-china-eci"
+    },
+    {
+     "label": "Congressional Record, 2026-12-21, H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q266/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
