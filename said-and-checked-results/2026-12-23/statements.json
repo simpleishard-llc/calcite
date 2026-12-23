@@ -15214,10 +15214,23 @@
    "kind": "factual",
    "test": "True if records show contracts on war and death are not currently offered on CFTC-regulated exchanges and are offered only on offshore platforms. False if any CFTC-regulated exchange currently lists such contracts. Cannot be determined if listings of all exchanges cannot be established.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Covers report (March 1, 2026) says Kalshi, a CFTC-registered exchange, carried a \"Khamenei out as Supreme Leader\" market that resolves on his death and several U.S.-Iran war markets. That contradicts the \"only offshore\" part for earlier in 2026. The CFTC rule's own examples (Maduro dying in an attack, an armed attack in Baghdad) and Rep. Levin's floor remarks about bets on downed pilots in April are consistent with that. Nothing I read lists what was on any CFTC-regulated exchange on December 21, 2026. The rule, effective February 8, 2027, treats these contracts as case-by-case \"highly likely\" contrary to the public interest, not as already barred. That leaves the current-listings claim undecided.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8142-44",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    },
+    {
+     "label": "Covers, U.S. strikes on Iran prediction markets",
+     "url": "https://www.covers.com/industry/us-strikes-on-iran-prediction-markets-march-1-2026"
+    },
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15246,10 +15259,23 @@
    "kind": "factual",
    "test": "True if the CFTC rule finalized in December 2026 addresses the contracts that S. 4035 targets. False if the rule does not cover them. Cannot be determined if whether the rule covers them turns on a contested reading of the rule and bill.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The final rule covers the terrorism, assassination and war part of the bill. Section II.D.2 and the public-interest factors say such contracts are \"highly likely\" contrary to the public interest, with examples and a \"multiple causal pathways\" anti-evasion test. But the rule works case by case and is effective only from February 8, 2027. The bill instead bans listing outright and adds a ban on contracts that resolve principally on an individual's death. The rule text mentions death only in examples, in commenter views and in an assassination example, so whether it addresses the death prong turns on a contested reading.",
+   "evidence": [
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "S. 4035 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4035es/html/BILLS-119s4035es.htm"
+    },
+    {
+     "label": "Congressional Record H8142-44",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15310,10 +15336,27 @@
    "kind": "factual",
    "test": "True if House committee records show the committees with jurisdiction held no markup of S. 4035. False if either committee held a markup or hearing on the bill. Cannot be determined if committee records cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Warehouse actions for S. 4035 show it was introduced March 10, 2026 and referred to Senate Agriculture. The Senate discharged that committee by unanimous consent on November 19 and passed the bill by voice vote the same day. In the House it was \"Held at the desk.\" It was never referred to a House committee. No markup or hearing is recorded for S. 4035; the only committee activities are \"Referred To\" and \"Discharged From\". The House companions (H.R. 7942, H.R. 11160) show only referrals, including one to the Agriculture subcommittee on April 3. The warehouse has no markup or hearing record for the companions or the Senate bill, so a hearing or markup the table does not record cannot be ruled out.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, action_type, source_system, text FROM law.bill_actions WHERE bill_type='s' AND bill_number=4035 AND congress=119 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, committee_system_code, activity_name, activity_date FROM law.bill_committee_activities WHERE congress=119 AND bill_type IN ('hr','s') AND bill_number IN (7942,11160,4035) ORDER BY bill_number, activity_date"
+    },
+    {
+     "label": "Congressional Record H8142-44",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15342,10 +15385,19 @@
    "kind": "factual",
    "test": "True if the text and legislative history of the Commodity Exchange Act show it was enacted to be broad in coverage and comprehensive in scope. False if the act is narrow in coverage. Cannot be determined if the scope of the act is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The CFTC final rule's own text calls the CEA a \"comprehensive federal regulatory scheme\", says the definition of commodity is \"extremely broad\", and says the CFTC has \"exclusive jurisdiction\" over swaps and futures. That is the agency's view in a rule being litigated. Rep. Levin said on the same floor that whether these contracts fall within the CFTC's exclusive jurisdiction is \"being actively litigated\". I did not read a court opinion or the Act's legislative history. The breadth claim is therefore a contested legal reading, not an established fact.",
+   "evidence": [
+    {
+     "label": "CFTC final rule 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Congressional Record H8142-44",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q295/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
