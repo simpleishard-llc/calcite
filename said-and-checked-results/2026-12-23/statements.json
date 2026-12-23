@@ -453,10 +453,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Sen. McCormick's bill on remote access to chips is a bipartisan bill (sponsors from both parties) and is included in the chip export package the House passed in December 2026. False if the bill has sponsors from one party only, or is not in the House-passed package. Cannot be determined if the bill text or package contents cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "S. 3519 (McCormick) is bipartisan, with Republican and Democratic sponsors and cosponsors, and the House passed S. 6088 331-0 on Dec. 21. The Senate-engrossed text of S. 6088 contains its own remote-access license provision but not S. 3519's text or title, and no source I read says S. 3519 was folded in, so inclusion of McCormick's bill is not shown.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%remote access%' OR title ILIKE '%Remote Access Security%') FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT c.bill_type, c.bill_number, c.full_name, c.party, c.is_original_cosponsor FROM law.bill_cosponsors c WHERE c.congress=119 AND ((c.bill_type='s' AND c.bill_number=3519) OR (c.bill_type='hr' AND c.bill_number=2683)) ORDER BY 1,2,3"
+    },
+    {
+     "label": "Roll Call, House members cast final votes",
+     "url": "https://rollcall.com/2026/12/22/house-members-cast-final-votes-of-trumps-gop-majority"
+    },
+    {
+     "label": "Roll Call, Chips export package cleared",
+     "url": "https://rollcall.com/2026/12/21/chips-export-package-cleared-for-trumps-signature"
+    },
+    {
+     "label": "S. 3519 as introduced (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3519is/html/BILLS-119s3519is.htm"
+    },
+    {
+     "label": "S. 6088 engrossed in Senate (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "TechTarget on S. 6088",
+     "url": "https://www.techtarget.com/news/senate-passes-sweeping-expansion-of-ai-chip-export-controls/886481/"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
