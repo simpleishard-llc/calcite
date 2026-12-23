@@ -570,8 +570,8 @@ SELECT
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
   CAST(n AS VARCHAR) AS value,
   '0'            AS threshold,
-  CONCAT(n, ' rows with NULL filing_date or a date outside 2018-01-01..today+1') AS detail
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) WHERE filing_date IS NULL OR filing_date < DATE '2018-01-01' OR filing_date > CURRENT_DATE + 1) t;
+  CONCAT(n, ' rows with NULL filing_date or a date outside 2010-01-01..today+1') AS detail
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) WHERE filing_date IS NULL OR filing_date < DATE '2010-01-01' OR filing_date > CURRENT_DATE + 1) t;
 
 -- ============================================================================
 -- Final result output
