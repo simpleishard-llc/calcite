@@ -20407,10 +20407,25 @@
    "kind": "factual",
    "test": "True if statute shows the current diversion of September 11 Security Fee revenue is scheduled to end in 2027, the year after December 21, 2026, regardless of H.R. 8770. False if the diversion's end date differs or depends on this bill. Cannot be determined if the statute's end date cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse text of 49 U.S.C. 44940(i)(4) lists the general-fund deposit amounts through (N) $1,680,000,000 for fiscal year 2027, and no later fiscal year. The diversion therefore ends with FY2027, which closes on Sept. 30, 2027. The House-passed text (Sec. 2(4)) also says the diversion should end no later than 2027 under existing law. The Senate amendment only adds new funds that apply after the 44940(i) requirement ends. Note that \"next year\" is read as fiscal year 2027.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT substr(section_text, position('(i)' in section_text), 100) AS x, section_text FROM law.usc_sections WHERE title_number=49 AND section_number='44940'"
+    },
+    {
+     "label": "Congressional Record H8071-72",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    },
+    {
+     "label": "H.R. 8770 EH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20439,10 +20454,15 @@
    "kind": "factual",
    "test": "True if records show thousands of TSA screening lanes need modernized technology and Congress has at times struggled to fund recapitalization across all airports. False if the record shows no such shortage or full funding was provided. Cannot be determined if thousands and struggled are loose terms the data cannot settle.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The pages I read did not decide the claim. A GAO page (GAO product 591697) says about 2,300 checkpoint lanes at about 450 airports, which is a dated figure. It has no recapitalization or \"thousands of lanes need modernized technology\" finding. The TSA capital investment plan returned HTTP 403, so I did not read it. \"Thousands\" and \"struggled\" are loose terms.",
+   "evidence": [
+    {
+     "label": "GAO product 591697",
+     "url": "https://www.gao.gov/pdf/product/591697"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20471,10 +20491,21 @@
    "kind": "factual",
    "test": "True if House records show H.R. 8770 passed the House in July of the current Congress, before the December 21, 2026 debate. False if the House passed it in another month or did not pass it. Cannot be determined if the House action history cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse action history shows the House passed H.R. 8770 on 2026-07-13 by voice vote under suspension. The engrossed House text says \"Passed the House of Representatives July 13, 2026.\"",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
+    },
+    {
+     "label": "H.R. 8770 EH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20503,10 +20534,29 @@
    "kind": "factual",
    "test": "True if the Senate-passed version of H.R. 8770 differs from the House-passed version in ways that create significant concern. False if the Senate passed the House version unchanged. Cannot be determined if the concern is a judgment, which no record measures, so only the differences can be checked.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Only the differences can be checked, and they exist. The Senate passed an amendment on Dec. 16, 2026 that struck all after the enacting clause. Compared with the House version, it drops the sense-of-Congress section. It sets the Capital Fund at $250M through FY2027 and $400M for FY2028-2038, where the House set $500M each year beginning FY2028 with no end date. It ends the checkpoint-technology fund after FY2038 and lists specific technologies. It adds reports and Inspector General audits. Whether those differences create \"significant concern\" is a judgment that no record measures.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
+    },
+    {
+     "label": "H.R. 8770 EAS",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eas/html/BILLS-119hr8770eas.htm"
+    },
+    {
+     "label": "H.R. 8770 EH",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
+    },
+    {
+     "label": "Congressional Record H8071-72",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    }
+   ],
+   "check_run": "q323/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
