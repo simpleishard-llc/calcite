@@ -24,8 +24,8 @@ import java.util.regex.Pattern;
 final class WhiteHouseSapHeader {
 
   private static final Pattern HEADER = Pattern.compile(
-      "WASHINGTON, D\\.C\\.\\s+20503\\s+(" + WhiteHouseSapListing.DATE.pattern()
-          + ")\\s*(?:\\(([^)\\n]*)\\)\\s*)?STATEMENT OF ADMINISTRATION\\s+POLICY");
+      "(" + WhiteHouseSapListing.DATE.pattern()
+          + ")\\s*(?:\\(([^)\\n]*)\\)\\s*)?STATEMENT OF\\s+ADMINISTRATION\\s+POLICY");
 
   final LocalDate date;
   /** The text in parentheses under the date, null when the statement has none. */

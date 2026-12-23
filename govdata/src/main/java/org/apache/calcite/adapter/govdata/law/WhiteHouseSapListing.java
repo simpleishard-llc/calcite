@@ -21,8 +21,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,6 +48,10 @@ final class WhiteHouseSapListing {
       Pattern.compile("^(.*?)\\s*\\((" + DATE.pattern() + ")\\)\\s*$", Pattern.DOTALL);
   private static final Pattern LEADING_DATE_NODE =
       Pattern.compile("^\\s*\\((" + DATE.pattern() + ")\\)");
+  /** The listing separates the measure from its title with a dash: an en dash, or a hyphen in some entries. */
+  private static final Pattern DESIGNATION_SPLIT =
+      Pattern.compile("^((?:H|S|Senate|House)[^\\u2013\\u2014]{0,59}?\\d)\\s*[\\u2013\\u2014-]\\s*(.+)$",
+          Pattern.DOTALL);
   private static final DateTimeFormatter LONG_DATE =
       DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
 
@@ -71,30 +78,43 @@ final class WhiteHouseSapListing {
   static List<Entry> parse(String html, String pageUrl) throws IOException {
     Document doc = Jsoup.parse(html, pageUrl);
     List<Entry> entries = new ArrayList<Entry>();
+    // A statement whose title is split across several links (S.J. Res. 39 - "A " + "joint" + " resolution ...")
+    // links the same PDF from each piece; the pieces are joined in page order.
+    Map<String, StringBuilder> texts = new LinkedHashMap<String, StringBuilder>();
+    Map<String, LocalDate> dates = new HashMap<String, LocalDate>();
     for (Element a : doc.select("a[href$=.pdf]")) {
-      String text = a.text().trim();
-      LocalDate date = null;
+      String url = a.absUrl("href");
+      String text = a.wholeText().replaceAll("[\\s\\u00a0]+", " ");
       Matcher inside = TRAILING_DATE.matcher(text);
       if (inside.matches()) {
-        text = inside.group(1).trim();
-        date = parseDate(inside.group(2));
+        text = inside.group(1);
+        dates.put(url, parseDate(inside.group(2)));
       } else {
         Node next = a.nextSibling();
         if (next instanceof TextNode) {
           Matcher after = LEADING_DATE_NODE.matcher(((TextNode) next).getWholeText());
           if (after.find()) {
-            date = parseDate(after.group(1));
+            dates.put(url, parseDate(after.group(1)));
           }
         }
       }
+      StringBuilder acc = texts.get(url);
+      if (acc == null) {
+        texts.put(url, new StringBuilder(text));
+      } else {
+        acc.append(text);
+      }
+    }
+    for (Map.Entry<String, StringBuilder> e : texts.entrySet()) {
+      String text = e.getValue().toString().replaceAll("[\\s\\u00a0]+", " ").trim();
       String designation = null;
       String title = text;
-      int dash = text.indexOf(" \u2013 ");
-      if (dash > 0) {
-        designation = text.substring(0, dash).trim();
-        title = text.substring(dash + 3).trim();
+      Matcher split = DESIGNATION_SPLIT.matcher(text);
+      if (split.matches()) {
+        designation = split.group(1).trim();
+        title = split.group(2).trim();
       }
-      entries.add(new Entry(a.absUrl("href"), designation, title, date));
+      entries.add(new Entry(e.getKey(), designation, title, dates.get(e.getKey())));
     }
     if (entries.isEmpty()) {
       throw new IOException(pageUrl + ": no statement PDFs found; the page layout has changed");
