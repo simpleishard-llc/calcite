@@ -18319,10 +18319,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of the negotiations over the federal wildfire tax relief law show the Senate insisted that relief be limited to victims of federally declared disasters. False if the record shows the Senate did not insist on that limit. Cannot be determined if the negotiations were not recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The statement is in the House record only as Thompson's own words. The warehouse holds no negotiation record. The Senate Congressional Record of December 11, 2026 (page S6400) shows only Cruz's substitute amendment (No. 7078) and nothing about a federally-declared-disaster limit. The test's \"cannot be determined if the negotiations were not recorded\" branch is the closest fit. I found no record of the negotiations and nothing that contradicts it.",
+   "evidence": [
+    {
+     "label": "Congressional Record House 2026-12-21 H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Congressional Record Senate 2026-12-11 S6400",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
+    }
+   ],
+   "check_run": "q311/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18353,10 +18362,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show a discharge petition was used to bring the wildfire tax relief law to a vote before it went to the Senate and was signed into law. False if the bill was taken up without a discharge petition. Cannot be determined if the legislative history cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse action history for H.R. 5366, the 2026 Doug LaMalfa Act (Public Law 119-108), shows a committee report on April 9, House passage under suspension of the rules by voice vote on April 27, Senate passage by unanimous consent on August 7 and signing on September 11, with no discharge motion recorded; the 2023 Act (H.R. 5863) shows the same pattern. Bill action records do not list discharge petitions filed or signed, and the House Clerk's discharge petition list could not be read, so whether a petition was used to prompt floor action cannot be settled.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_date, text FROM law.bill_actions WHERE ((congress=118 AND bill_number=5863) OR (congress=119 AND bill_number IN (5366,6504))) AND (text ILIKE '%discharge%' OR text ILIKE '%petition%' OR text ILIKE '%amend%' OR text ILIKE '%Senate%') ORDER BY congress, bill_number, action_date FETCH FIRST 100 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21 H8151",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "House Clerk discharge petitions page, loaded with no petition list",
+     "url": "https://clerk.house.gov/DischargePetition"
+    }
+   ],
+   "check_run": "q311/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18387,10 +18411,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the California Senators sought to add these provisions to H.R. 6504 and did not succeed. False if the provisions were included or the Senators made no such attempt. Cannot be determined if no record of Senate negotiations exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The Senate record for December 11, 2026 (page S6400) has no mention of Padilla or Schiff, and its only California reference is Cruz's remark that California and Oregon wildfire victims already get the exclusion. The warehouse lists only two Senate amendments to H.R. 6504, both by Cruz (Nos. 7078 and 7079), and none by a California Senator. The test's \"cannot be determined\" branch fits: the record has no attempt by the California Senators, but it also does not exclude off-the-floor negotiating.",
+   "evidence": [
+    {
+     "label": "law.bill_amendments (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_full_name, latest_action_date, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=6504 FETCH FIRST 50 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record Senate 2026-12-11 S6400",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21 H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q311/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18421,10 +18460,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show an attempt was made in the Senate to include California survivors' relief in H.R. 6504 and it was dismissed. False if no such attempt was made or it was accepted. Cannot be determined if no record of such an attempt exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The record shows no attempt in the Senate to add California survivors' relief to H.R. 6504, and no dismissal of one. The Senate passed Cruz's substitute (No. 7078) by unanimous consent on December 11, and Thompson himself prefaced the statement with \"as I understand it\". The House record shows only Thompson's statement that the Senate \"chose to go home\" and Smith's statement that the Senate adjourned. Neither describes an attempt that was dismissed.",
+   "evidence": [
+    {
+     "label": "law.bill_amendments (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT amendment_type, amendment_number, sponsor_full_name, latest_action_date, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=6504 FETCH FIRST 50 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record Senate 2026-12-11 S6400",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
+    },
+    {
+     "label": "Congressional Record House 2026-12-21 H8151",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q311/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
