@@ -2280,6 +2280,120 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # WILDFIRE PERIMETER HISTORY — NIFC Interagency Fire Perimeter History, all years
+  # ---------------------------------------------------------------------------
+  - name: wildfire_perimeter_history
+    timeColumn: fire_year  # observation time; this table has no column named 'year'
+    pattern: "type=wildfire_perimeter_history/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      NIFC Interagency Fire Perimeter History — one row per historical fire perimeter
+      (~98k features) across all fire years the layer holds, from the 1800s to the present
+      (dense from about 1980), with a simplified WGS84 perimeter polygon (geometry_wkt),
+      gis_acres burned area, the reporting agency/unit and the mapping method. Use it for
+      long-run comparisons that wildfire_perimeters (complete only from 2020) cannot answer,
+      e.g. ranking the largest fires on record by gis_acres (the 2019 Kincade fire is here at
+      about 77,762 acres). Snapshot table with no year partition (refreshed via
+      overwritePartitions). Attributes are thinner than wildfire_perimeters: there is no
+      discovery date, cause, county or land-ownership field, and incident_name and
+      unique_fire_identifier are null for many older perimeters. fire_year is as reported by
+      NIFC; a few hundred perimeters carry the placeholder year 9999 (undated) and a handful
+      carry years before 1880 — filter fire_year BETWEEN 1900 AND the current year for
+      time-series use. The same fire can appear more than once (re-mapped perimeters, and
+      incidents also present in wildfire_perimeters for recent years), so de-duplicate by
+      incident_name and fire_year (take MAX(gis_acres)) before ranking. Prescribed burns are
+      included (feature_category). Source:
+      InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0.
+
+    dimensions:
+      type:
+        - wildfire_perimeter_history
+
+    columns:
+      - name: incident_id
+        type: string
+        nullable: false
+        comment: IRWIN id where the perimeter has one, else a NIFC-<objectid> surrogate (PK)
+      - name: incident_name
+        type: string
+        nullable: true
+        comment: Fire incident name as reported by NIFC; null for many older perimeters
+      - name: unique_fire_identifier
+        type: string
+        nullable: true
+        comment: NIFC unique fire identifier (year-unit-localnumber), where reported
+      - name: fire_year
+        type: integer
+        nullable: true
+        comment: Fire year as reported by NIFC; 9999 marks an undated perimeter
+      - name: gis_acres
+        type: double
+        nullable: true
+        comment: GIS-calculated perimeter area in acres — the burned-area measure for ranking
+      - name: unit_id
+        type: string
+        nullable: true
+        comment: Reporting unit code (state or agency unit) as reported by NIFC
+      - name: agency
+        type: string
+        nullable: true
+        comment: Agency that reported the perimeter (USFS, BLM, NPS, BIA, state agencies, etc.)
+      - name: feature_category
+        type: string
+        nullable: true
+        comment: NIFC feature category (wildfire, prescribed fire, etc.)
+      - name: map_method
+        type: string
+        nullable: true
+        comment: How the perimeter was mapped (GPS ground, aerial sketch, imagery, etc.)
+      - name: source
+        type: string
+        nullable: true
+        comment: Originating dataset or agency contributing the perimeter
+      - name: centroid_lat
+        type: double
+        nullable: true
+        comment: Perimeter centroid latitude (WGS84)
+      - name: centroid_lon
+        type: double
+        nullable: true
+        comment: Perimeter centroid longitude (WGS84)
+      - <<: *geometry_wkt_column
+
+    source:
+      type: http
+      url: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/InterAgencyFirePerimeterHistory_All_Years_View/FeatureServer/0/query"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.NifcPerimeterHistoryStreamingTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=wildfire_perimeter_history/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: wildfire_perimeter_history
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # WILDFIRE OCCURRENCE BY STATE x YEAR — NIFC WFIGS Incident Locations
   # (server-side GROUP BY on the ArcGIS FeatureServer, one request per discovery year)
   # ---------------------------------------------------------------------------
