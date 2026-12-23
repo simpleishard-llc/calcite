@@ -11598,10 +11598,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House Foreign Affairs Committee records show Michael McCaul, while chairman, launched a 90-day review of the Commerce Department's Bureau of Industry and Security and that it started the congressional conversation on export controls. False if records show no such review or an earlier congressional inquiry on export controls. Cannot be determined if 'started the conversation' cannot be settled by records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "HFAC records confirm a McCaul-led 90-day review of BIS in 2023, with hearings and a final report on 2023-12-07. Nothing in the records shows it \"started the conversation on export controls in Congress\", which cannot be settled from records. The report itself cites the 2018 Export Control Reform Act as earlier congressional action.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.title, m.meeting_date, m.chamber FROM law.committee_meetings m WHERE m.chamber='House' AND m.meeting_date >= '2023-01-01' AND m.meeting_date < '2024-01-01' AND (m.title ILIKE '%Industry and Security%' OR m.title ILIKE '%export control%') ORDER BY m.meeting_date"
+    },
+    {
+     "label": "HFAC press release, 2023-12-07",
+     "url": "https://foreignaffairs.house.gov/press-release/mccaul-releases-90-day-review-report-of-commerce-departments-bis"
+    },
+    {
+     "label": "HFAC 90-Day Review report PDF",
+     "url": "https://foreignaffairs.house.gov/sites/evo-subsites/republicans-foreignaffairs.house.gov/files/migrated/uploads/2024/01/1.2.24-BIS-Report.pdf"
+    },
+    {
+     "label": "House hearing transcript CHRG-118hhrg52616",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-118hhrg52616/html/CHRG-118hhrg52616.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11630,10 +11653,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Foreign Affairs Committee review's published findings show BIS approved the majority of controlled technology licenses to China and to entities on the Entity List. False if the findings show BIS approved a minority of such licenses or denied most. Cannot be determined if the review's figures are unavailable or 'majority' depends on the category counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The committee report (the committee's own document) says BIS approved nearly 90 percent of CCL export applications to China in 2021, and approved more than $23 billion in licenses while denying only 8 percent of applications for PRC Entity List companies in Q1 2022. I did not check these figures against BIS data, and the report mixes application shares and dollar values.",
+   "evidence": [
+    {
+     "label": "HFAC 90-Day Review report PDF",
+     "url": "https://foreignaffairs.house.gov/sites/evo-subsites/republicans-foreignaffairs.house.gov/files/migrated/uploads/2024/01/1.2.24-BIS-Report.pdf"
+    },
+    {
+     "label": "HFAC press release, 2023-12-07",
+     "url": "https://foreignaffairs.house.gov/press-release/mccaul-releases-90-day-review-report-of-commerce-departments-bis"
+    },
+    {
+     "label": "Mayer Brown summary",
+     "url": "https://www.mayerbrown.com/en/insights/publications/2024/01/house-foreign-affairs-committee-chairman-releases-report-on-90-day-review-of-bis-and-emphasizes-need-to-overhaul-and-modernize-us-export-control-restrictions-targeting-china"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11662,10 +11698,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Nvidia Blackwell chips were diverted to China recently and that this diversion occurred because enforcement was inadequate. False if no diversion of Blackwell chips is on record or it was not tied to enforcement gaps. Cannot be determined if the diversion is alleged and not established, or the cause is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "TechCrunch reports a Dec. 2026 SDNY indictment alleging three men diverted about $2.5 billion of servers with B200 (Blackwell) and H200 GPUs to Megaspeed in China. These are allegations by prosecutors, not established findings, and the article says nothing about inadequate enforcement as the cause.",
+   "evidence": [
+    {
+     "label": "TechCrunch, 2026-12-08",
+     "url": "https://techcrunch.com/2026/12/08/us-charges-three-men-with-diverting-nvidia-gpus-to-sell-to-megaspeed/"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q269/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
