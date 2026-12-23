@@ -19,6 +19,10 @@ import java.util.Map;
 /** NCEI 1991-2020 daily normals: one row per station per calendar day (366 with Feb 29). */
 public class NceiNormalsDailyTransformer extends NceiNormalsTransformer {
 
+  @Override int stationBatch() {
+    return 20;
+  }
+
   @Override String accessDirectoryUrl() {
     return "https://www.ncei.noaa.gov/data/normals-daily/1991-2020/access/";
   }
