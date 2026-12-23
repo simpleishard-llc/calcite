@@ -11809,10 +11809,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if industry data show the United States leads the world in advanced semiconductor design and fabrication. False if data show another country leads in advanced design or in advanced fabrication. Cannot be determined if the lead depends on the measure used for design and for fabrication.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The design half holds. The SIA/BCG 2024 summary says the U.S. \"continues to lead the world\" in its contribution to the global value chain, including chip design, EDA and fab equipment. The fabrication half does not. The same report puts the U.S. at 10% of global fab capacity in 2022 and at 0% of advanced logic in 2022, with the most advanced chips made overseas. The report says Taiwan is second only to the U.S. in projected capex, which does not identify who leads fabrication today. The report is 2022 capacity data with 2032 projections, not a 2026 measurement, and I read no page naming the current leading-edge fabrication leader.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8119, S. 6088 floor statement",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "SIA Emerging Resilience in the Semiconductor Supply Chain, summary",
+     "url": "https://www.semiconductors.org/wp-content/uploads/2024/05/Emerging-Resilience-in-the-Semiconductor-Supply-Chain_SIA-Summary.pdf"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11841,10 +11850,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show Zoe Lofgren voted for the CHIPS and Science Act, enacted in 2022, which aimed to re-shore semiconductor manufacturing. False if the roll call shows she voted against it or did not vote. Cannot be determined if the roll-call record is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows Lofgren voted Yea on H.R. 4346 (the CHIPS and Science Act) on House roll no. 404, \"Agreed to by the Yeas and Nays: 243 - 187, 1 Present\". The Clerk XML for 2022 roll 404 lists \"Lofgren Yea\". The warehouse join returned two rows for that one roll; both are the same vote.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT m.member_last_name, m.vote_cast, m.party, m.state, m.source_url, b.bill_number, b.action_text FROM law.member_roll_call_votes m LEFT JOIN law.bill_recorded_votes b ON b.vote_chamber=m.chamber AND b.vote_congress=m.congress AND b.session_number=m.session_number AND b.roll_number=m.roll_number WHERE m.chamber='House' AND m.\"year\"=2022 AND m.member_last_name='Lofgren' AND b.bill_number='4346' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "House Clerk 2022 roll 404 XML",
+     "url": "https://clerk.house.gov/evs/2022/roll404.xml"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11873,10 +11897,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if export records show the United States and its allies have exported advanced semiconductor manufacturing equipment to China. False if the records show no such exports of advanced equipment by the United States or its allies. Cannot be determined if the records do not define 'advanced' equipment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The U.S., Japan, South Korea and the Netherlands all exported HS 8486 semiconductor manufacturing equipment to China in 2024 under one filter. Census data put U.S. exports to China at about $5.12 billion in 2022 and $4.18 billion in 2024. UN Comtrade shows the 2024 U.S. total at about $4.16 billion, Japan about $14.2 billion, South Korea about $3.9 billion and the Netherlands about $10.06 billion. HS 8486 does not separate \"advanced\" from other equipment. Tom's Hardware says ASML, Applied Materials and Tokyo Electron can no longer supply their most advanced tools to China, so the \"advanced\" part is not settled either way.",
+   "evidence": [
+    {
+     "label": "econ.trade_exports (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_exports-table",
+     "askamerica": true,
+     "sql": "SELECT country_name, \"year\", SUM(value_usd) AS v FROM econ.trade_exports WHERE hs6 LIKE '8486%' AND geo_level='country' AND \"year\" IN (2022,2024) AND country_name ILIKE '%china%' GROUP BY country_name, \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "econ.comtrade_flows (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#comtrade_flows-table",
+     "askamerica": true,
+     "sql": "SELECT reporter_code, partner_code, \"year\", hs6, SUM(trade_value_usd) AS v FROM econ.comtrade_flows WHERE hs6 LIKE '8486%' AND partner_code='CHN' AND flow_desc='Export' AND reporter_code IN ('NLD','JPN','KOR','USA') AND \"year\"=2024 GROUP BY reporter_code, partner_code, \"year\", hs6 ORDER BY reporter_code, hs6 FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Tom's Hardware, Big Fund III",
+     "url": "https://www.tomshardware.com/tech-industry/china-pours-more-money-into-big-fund-iii-dollar475-billion-and-counting"
+    },
+    {
+     "label": "TrendForce, China chip equipment imports",
+     "url": "https://www.trendforce.com/news/2024/08/26/news-chinas-import-of-chip-making-equipment-hit-new-high-this-year-with-mature-nodes-driving-the-demand/"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -11905,10 +11954,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public records show the Chinese government invested billions of dollars in subsidizing its domestic chips industry, including for buying foreign tools and developing its own. False if records show subsidies of less than a billion dollars or none. Cannot be determined if the official subsidy totals are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Tom's Hardware, relaying Reuters, reports Big Fund III registered capital of 344 billion yuan ($47.5 billion), with the Ministry of Finance contributing 60 billion yuan. The article describes the earlier funds as about $100 billion (2014-2018) and about $41 billion (2019-2023), and says Big Fund III focuses on domestic chipmaking equipment. That is billions in state-backed investment for the chips industry. The figure is registered capital reported secondhand, not an audited subsidy total, and the article's earlier-fund dollar figures are its own.",
+   "evidence": [
+    {
+     "label": "Tom's Hardware, Big Fund III",
+     "url": "https://www.tomshardware.com/tech-industry/china-pours-more-money-into-big-fund-iii-dollar475-billion-and-counting"
+    },
+    {
+     "label": "TrendForce, China chip equipment imports",
+     "url": "https://www.trendforce.com/news/2024/08/26/news-chinas-import-of-chip-making-equipment-hit-new-high-this-year-with-mature-nodes-driving-the-demand/"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q270/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
