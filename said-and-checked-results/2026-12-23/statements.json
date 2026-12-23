@@ -20099,10 +20099,21 @@
    "kind": "factual",
    "test": "True if TSA and statute records show the September 11 Security Fee is $5.60 per one-way trip as of December 21, 2026. False if the fee is a different amount. Cannot be determined if the current fee cannot be confirmed.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse text of 49 U.S.C. 44940(c)(1) (release point 119-154) sets the fee at $5.60 per one-way trip, with round trips capped at $11.20. The Congressional Record page carries the statement. The TSA fee page returned HTTP 403 and the uscode.house.gov URL returned 404, so the statute was read from the warehouse table only, not from a page.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8071",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20131,10 +20142,21 @@
    "kind": "factual",
    "test": "True if official budget or GAO records show an estimated $15 billion in September 11 Security Fee revenue was diverted to purposes other than aviation security over the past decade. False if estimates show a materially different total. Cannot be determined if only estimates exist and differ in a way that straddles $15 billion.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "49 U.S.C. 44940(i)(4), as loaded in the warehouse, lists the fee amounts deposited to the general fund for FY2018 through FY2027 (including a reduced $760 million for FY2024), but the text read omits the earlier years, so a decade total could not be computed. No official or GAO total for the amount diverted was read, and the statute calls these deposits offsetting receipts, not diversions.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8071",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20163,10 +20185,21 @@
    "kind": "factual",
    "test": "True if budget records show that since 2014 billions of dollars collected through the September 11 Security Fee were diverted each year to purposes unrelated to aviation security. False if any year since 2014 shows no diversion. Cannot be determined if the year-by-year diverted amounts cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 44940(i)(4) shows deposits of $0.76B to $1.68B in every fiscal year from 2018 through 2027, so those years show no zero-diversion year. The FY2014 to FY2017 amounts were not in the text I read and no budget record was read, so the year-by-year claim is not fully confirmed.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8071",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20195,10 +20228,21 @@
    "kind": "factual",
    "test": "True if the text of H.R. 8770 directs a portion of fee revenue beginning in fiscal year 2028 to baggage screening modernization and checkpoint upgrades, when the current diversion expires. False if the bill text has no such direction or a different start year. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The bill text in the Congressional Record (Sec. 2 and Sec. 3) directs, for fiscal years 2028 through 2038, the first $400M of fee receipts to the Aviation Security Capital Fund and the next $250M to a new Aviation Security Checkpoint Technology Fund. That second fund covers checkpoint technology including CT scanners and explosives detection. Section 44940(c)(3) in the warehouse starts offsetting collections to TSA on Oct. 1, 2027 (FY2028). A Representative's remarks in the same Record page say the diversion is \"scheduled to end next year\". The Record text does not name baggage screening as such, and I did not read the Aviation Security Capital Fund's statutory purposes.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8071 (bill text and debate)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    }
+   ],
+   "check_run": "q321/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20227,10 +20271,25 @@
    "kind": "factual",
    "test": "True if the text of H.R. 8770 does not raise the September 11 Security Fee or any other charge paid by travelers. False if the bill raises the fee or adds a charge. Cannot be determined if the bill's effect on traveler costs is contested.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate-amended text of H.R. 8770, read on the Congressional Record page, only redirects the first $400M and then $250M a year of existing 49 U.S.C. 44940(a)(1) fee receipts into two security funds, starting in FY2028. It sets no new fee, raises no rate and adds no traveler charge. The $5.60 September 11 Security Fee is described as existing and unchanged. One caveat: the text tells TSA to impose the fee so as to collect at least those amounts, but the bill does not change the fee rate. I read that as a floor on collections, not an increase.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026, H8071-H8072 (Senate amendment text and debate)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    },
+    {
+     "label": "Airports Council International-North America (ACI-NA) blog, Airports Support SAFEGUARDS Act",
+     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20259,10 +20318,35 @@
    "kind": "factual",
    "test": "True if records show H.R. 8770 passed both chambers with votes from both parties and has backing from the administration and the aviation industry. False if the vote record shows it was not bipartisan in both chambers or the administration or industry opposed it. Cannot be determined if the meaning of broad bipartisan support is not settled by the votes.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Industry backing is confirmed: the sponsor's press release names Airlines for America, American Airlines, Southwest, U.S. Travel, ACI-NA and AAAE, and ACI-NA's own page endorses the bill. The votes are weaker support for \"broad bipartisan support in both Chambers\". The House passed it by voice vote on 2026-07-13, the Senate passed it with an amendment by voice vote on 2026-12-16, and the House concurred on Dec. 21 by a two-thirds vote with no tally in the record. The committee vote was 26-3, and the cosponsors are 5 Republicans and 1 Democrat (Kennedy). Voice votes record no party breakdown. I found no Statement of Administration Policy or other source stating administration backing. ACI-NA says only that the Biden and Trump administrations proposed ending the fee diversions. Industry support is confirmed; the votes are consistent with, but do not settle, the bipartisan claim; administration backing is not found.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
+    },
+    {
+     "label": "Strong press release, July 14, 2026",
+     "url": "https://strong.house.gov/media/press-releases/strong-delivers-house-victory-aviation-security"
+    },
+    {
+     "label": "ACI-NA blog, July 15, 2026",
+     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
+    }
+   ],
+   "check_run": "q322/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
