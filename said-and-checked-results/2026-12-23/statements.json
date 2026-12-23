@@ -7895,10 +7895,33 @@
    "kind": "factual",
    "test": "True if NOAA or other official evaluations show that since the 2017 Weather Act, hurricane track forecast accuracy improved by 10 to 20 percent and average tornado warning lead times grew by more than 10 minutes. False if official verification data show a track-accuracy gain outside 10 to 20 percent or a tornado lead-time gain of 10 minutes or less over the same period. Cannot be determined if no published evaluation attributes these gains to the period since 2017.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "NHC's verification table shows Atlantic track errors down 13.5 to 17.1 percent between 2010-19 and 2020-25 at 24, 48 and 72 h, which fits the 10 to 20 percent range. But the gain is only about 3 percent at 120 h, and NHC does not attribute it to the 2017 Act. I could not read any primary NWS or Commerce OIG tornado lead-time series (OIG returned 403, IDA returned 404), so the gain of more than 10 minutes is neither confirmed nor ruled out. The test itself is ambiguous on baseline, horizon and attribution.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE title ILIKE '%Weather Research and Forecasting%' FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "NHC Atlantic annual track errors 1989-present",
+     "url": "https://www.nhc.noaa.gov/verification/pdfs/1989-present_OFCL_ATL_annual_trk_errors.pdf"
+    },
+    {
+     "label": "NHC 5-year average errors 2021-2025",
+     "url": "https://www.nhc.noaa.gov/verification/pdfs/OFCL_5-yr_averages.pdf"
+    },
+    {
+     "label": "NHC verification official error trends",
+     "url": "https://www.nhc.noaa.gov/verification/verify5.shtml"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7927,10 +7950,25 @@
    "kind": "factual",
    "test": "True if congressional records show Frank Lucas introduced, in 2023, a bill to reauthorize the Weather Act and it was the first such reauthorization bill introduced. False if records show an earlier reauthorization bill was introduced before his in 2023, or that he introduced none in 2023. Cannot be determined if the records do not establish which reauthorization bill was introduced first.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows H.R. 6093, \"Weather Act Reauthorization Act of 2023\", sponsored by Rep. Lucas and introduced 2023-10-26. The only earlier Weather Act-titled bill in the 118th and 119th Congress rows is Kean's H.R. 4069 (2023-06-13), a coastal-resilience bill rather than a reauthorization. The later reauthorization-titled bills are Welch's S. 3401 (2023-12-05), Cantwell's S. 5601 (2024-12-18) and Lucas's own 2025 bills. The Science Committee press release dated October 26, 2023 describes the introduction.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, sponsor_full_name FROM law.bills WHERE congress IN (118,119) AND (title ILIKE '%Weather Act%' OR title ILIKE '%Weather Research and Forecasting%' OR title ILIKE '%Weather Forecasting%Reauthoriz%') ORDER BY introduced_date"
+    },
+    {
+     "label": "House Science Committee press release",
+     "url": "https://science.house.gov/2023/10/lucas-lofgren-and-science-committee-members-introduce-weather-act-reauthorization-to-advance-national-weather-forecasting"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
