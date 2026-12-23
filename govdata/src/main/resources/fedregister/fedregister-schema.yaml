@@ -16,6 +16,10 @@
 schemaName: "${SCHEMA_NAME:fedregister}"
 networkOutageWaitMinutes: "${NETWORK_OUTAGE_WAIT_MINUTES:25}"
 dataLagYears: 0
+# Idle limit for a pool worker. The largest month of regulations_document_posted_counts is 1,880
+# documents (2025-07), 3,760 Regulations.gov requests at min_request_interval_ms 3,700 = 232 min;
+# 25% on top for request latency and retries gives 290.
+workerTimeoutMinutes: 290
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
