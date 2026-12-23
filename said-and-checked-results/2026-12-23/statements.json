@@ -1208,10 +1208,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if about one-third of active federal judgeships (counted in December 2026) were filled by Trump nominees and the Senate Judiciary Committee's confirmation pace in this period was the fastest since the Reagan administration. False if Trump nominees hold clearly less than or more than about one-third of active seats, or an administration after Reagan had a faster pace. Cannot be determined if the pace comparison depends on the measure chosen.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Warehouse FJC data shows 299 of about 863 active Article III judges (about 34.6%) were appointed by Trump, which fits \"about one-third\". The \"fastest pace since Reagan\" wording appears only as Grassley's own claim, based on time from nomination to confirmation, and I found no independent measure or per-Congress count comparison that settles it.",
+   "evidence": [
+    {
+     "label": "officials.federal_judges (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_judges-table",
+     "askamerica": true,
+     "sql": "WITH c AS (SELECT jid, CASE WHEN court_name_6 IS NOT NULL THEN 6 WHEN court_name_5 IS NOT NULL THEN 5 WHEN court_name_4 IS NOT NULL THEN 4 WHEN court_name_3 IS NOT NULL THEN 3 WHEN court_name_2 IS NOT NULL THEN 2 ELSE 1 END g, * FROM officials.federal_judges), d AS (SELECT jid, g, CASE g WHEN 1 THEN appointing_president_1 WHEN 2 THEN appointing_president_2 WHEN 3 THEN appointing_president_3 WHEN 4 THEN appointing_president_4 WHEN 5 THEN appointing_president_5 ELSE appointing_president_6 END pres, CASE g WHEN 1 THEN termination_date_1 WHEN 2 THEN termination_date_2 WHEN 3 THEN termination_date_3 WHEN 4 THEN termination_date_4 WHEN 5 THEN termination_date_5 ELSE termination_date_6 END term, CASE g WHEN 1 THEN senior_status_date_1 WHEN 2 THEN senior_status_date_2 WHEN 3 THEN senior_status_date_3 WHEN 4 THEN senior_status_date_4 WHEN 5 THEN senior_status_date_5 ELSE senior_status_date_6 END sen FROM c) SELECT pres, COUNT(*) n, MAX(sen) FROM d WHERE (term IS NULL OR term='') AND (sen IS NULL OR sen='') GROUP BY pres ORDER BY n DESC FETCH FIRST 12 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call, End of an era for Trump judicial confirmations",
+     "url": "https://rollcall.com/2026/12/22/end-era-trump-judicial-confirmations"
+    },
+    {
+     "label": "Senate Judiciary Committee release (06.24.2026), Grassley highlights historic pace",
+     "url": "https://www.judiciary.senate.gov/press/rep/releases/grassley-opens-senate-judiciary-committee-nominations-hearing-highlights-historic-pace-of-judicial-confirmations"
+    },
+    {
+     "label": "FJC federal judicial history page (loaded, no counts)",
+     "url": "https://www.fjc.gov/history/judges/appointing-president-and-court-type"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
