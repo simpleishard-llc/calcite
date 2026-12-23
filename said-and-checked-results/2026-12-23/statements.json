@@ -14470,10 +14470,23 @@
    "kind": "factual",
    "test": "True if trading records show prediction-market contracts tied to war, terrorism, assassination and death drew millions of dollars in trading over the past year. False if reported trading volume on such contracts was under one million dollars. Cannot be determined if no volume data for such contracts are found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Covers (a news site, not a primary record) reports the Kalshi \"Khamenei out as Supreme Leader\" market alone exceeded $54.5 million in trading volume, and a Polymarket \"U.S. strikes Iran\" market exceeded $529 million. These were in February–March 2026, inside the past year. Gizmodo separately reports more than $54 million bet on Kalshi's market on the Iranian leader. The figures are news reports, not exchange records, and a death or war contract clearly exceeded $1 million.",
+   "evidence": [
+    {
+     "label": "Covers, US strikes on Iran prediction markets",
+     "url": "https://www.covers.com/industry/us-strikes-on-iran-prediction-markets-march-1-2026"
+    },
+    {
+     "label": "Gizmodo on S. 4035",
+     "url": "https://gizmodo.com/a-bill-to-ban-prediction-market-bets-on-death-and-war-awaits-trumps-signature-2000855409"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14502,10 +14515,33 @@
    "kind": "factual",
    "test": "True if Commodity Futures Trading Commission records show the CFTC finalized a rulemaking in late November 2026 that all but prohibits listing contracts related to war, terrorism and assassination. False if no such rule was finalized or the rule does not restrict such contracts. Cannot be determined if the rule's effect depends on a contested reading of its text.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The CFTC press release dated December 4, 2026 says the Commission \"today approved\" the final rule amending Regulation 40.11 and adding Appendix F to part 40; it was published in the Federal Register on December 9, 2026 (91 FR 80646), so it was finalized in early December, not late November. The rule sets out factors and a process for deciding, contract by contract, whether an event contract involving terrorism, assassination, war, gaming or unlawful activity is contrary to the public interest; only contracts the Commission so determines may not be listed.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, effective_on, action FROM fedregister.fr_documents WHERE agency_names LIKE '%Commodity Futures%' AND publication_date >= '2026-10-15' ORDER BY publication_date"
+    },
+    {
+     "label": "CFTC press release 9334-26",
+     "url": "https://www.cftc.gov/pressroom/pressreleases/9334-26"
+    },
+    {
+     "label": "Federal Register 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Federal Register 2026-24209",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/11/30/2026-24209.html"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14534,10 +14570,23 @@
    "kind": "factual",
    "test": "True if the text of S. 4035 does not address gaming contracts. False if the text covers gaming contracts. Cannot be determined if the bill text cannot be read or covers gaming contracts only under a contested reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed text of S. 4035 prohibits listing of contracts that expressly reference terrorism, assassination, war or U.S. military operations, or that resolve principally on an individual's death. The word \"gaming\" does not appear in the bill. Section 3 is a rule of construction that leaves unaffected the permissibility of contracts involving activities listed in section 5c(c)(5)(C)(i) other than those the bill bans. Per the CFTC rule text, that list includes gaming. So the bill does not regulate gaming contracts but expressly preserves their status quo. A reader could call that \"addressing\" gaming, which is a legal-reading caveat.",
+   "evidence": [
+    {
+     "label": "S. 4035 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4035es/html/BILLS-119s4035es.htm"
+    },
+    {
+     "label": "Federal Register 2026-25000",
+     "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/09/2026-25000.html"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14566,10 +14615,29 @@
    "kind": "factual",
    "test": "True if Senate records show S. 4035 passed the Senate with unanimous support. False if any Senator voted against it, or if it passed by voice vote without a recorded tally and no unanimity is documented. Cannot be determined if the Senate passage record cannot be found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows the Senate discharged the committee by unanimous consent on November 19, 2026, laid the measure before the Senate by unanimous consent, and passed it \"with an amendment by Voice Vote\". law.bill_recorded_votes holds no roll call for S. 4035. Passage was therefore by voice vote with no recorded tally, and no document I read records unanimity (no source states that no Senator objected or voted no). The \"by unanimous consent\" steps cover the discharge and the floor consideration, not passage. Whether that makes \"unanimous support\" true depends on whether a voice vote without a recorded dissent counts as unanimity.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text, action_type, source_system FROM law.bill_actions WHERE bill_type='s' AND bill_number=4035 AND congress=119 ORDER BY action_seq"
+    },
+    {
+     "label": "S. 4035 engrossed text (passed Senate November 19, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4035es/html/BILLS-119s4035es.htm"
+    },
+    {
+     "label": "Gizmodo (passed Senate November 19)",
+     "url": "https://gizmodo.com/a-bill-to-ban-prediction-market-bets-on-death-and-war-awaits-trumps-signature-2000855409"
+    },
+    {
+     "label": "Congressional Record H8142",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8142.htm"
+    }
+   ],
+   "check_run": "q290/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
