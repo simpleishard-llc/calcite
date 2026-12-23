@@ -1865,10 +1865,29 @@
    "kind": "factual",
    "test": "True if Congress in 1913 passed a law granting the Red Cross permanent use of the headquarters property. False if the 1913 law grants no use right or a limited one. Cannot be determined if what the 1913 law grants is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 1913 Act (38 Stat. 233) provides that the memorial \"shall be used as the permanent headquarters of the American Red Cross,\" and 36 U.S.C. 300108 calls the site the corporation's \"permanent headquarters\" built \"for the use of the corporation.\" The Act keeps title in the United States and makes the Red Cross's care of the building \"subject to such further direction and control as may be provided by law,\" and whether it bars the sale is contested.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233 (govinfo, p. 26)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg208.pdf"
+    },
+    {
+     "label": "CBS News story with GSA statement",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1905,10 +1924,23 @@
    "kind": "factual",
    "test": "True if the sale contract or official statements show the sale of the Red Cross headquarters does not close until 90 days after the signing. False if the closing date is sooner or later than 90 days. Cannot be determined if the contract terms are not published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fox says the sale is \"subject to a standard 90-day due diligence period and has not yet closed,\" and CBS quotes an official saying it will be finalized \"after\" that period. Hassan's letter says GSA expects a close \"within 90 days,\" and the agreement itself is not published, so the closing date is not confirmed.",
+   "evidence": [
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Hassan letter to GSA",
+     "url": "https://www.hassan.senate.gov/imo/media/doc/senator_hassan_letter_to_gsa_on_red_cross.pdf"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1945,10 +1977,33 @@
    "kind": "factual",
    "test": "True if the law governing the Red Cross headquarters can be amended or repealed only by an Act of Congress. False if the executive branch, GSA or a court can change its operation. Cannot be determined if that is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Amending or repealing the 1913 Act takes an Act of Congress, but GSA says Section 412 of the 2005 Consolidated Appropriations Act (\"notwithstanding any other provision of law\") already allows the sale. CBS says the challenge \"will likely hinge on which law takes precedence,\" and the Red Cross sees \"no legal basis\" for the sale, so this is a contested legal reading.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg208.pdf"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "Public Law 108-447, partial read",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    }
+   ],
+   "check_run": "q209/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
