@@ -9,13 +9,9 @@
  * permission from the copyright holder.
  */
 package org.apache.calcite.adapter.govdata.law;
-// storage-provider-guard:ignore-file - audited: the only filesystem op is deleting a local temp
-// file from StagingDirectory.newTempFile, never an object-store URI.
 
-import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.DataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
-import org.apache.calcite.adapter.govdata.ZipDownloadUtils;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -25,10 +21,11 @@ import org.jsoup.select.Elements;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -74,6 +71,8 @@ public class DischargePetitionsProvider implements DataProvider {
   private static final String SITE = "https://clerk.house.gov";
   private static final long REQUEST_PAUSE_MS = 500L;
   private static final int PAGE_SIZE = 10;
+  private static final int FETCH_ATTEMPTS = 4;
+  private static final String USER_AGENT = "Mozilla/5.0 (compatible; govdata-etl)";
 
   private static final DateTimeFormatter LONG_DATE =
       DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.US);
@@ -309,18 +308,36 @@ public class DischargePetitionsProvider implements DataProvider {
   }
 
   private Document load(String url) throws IOException {
-    try {
-      Thread.sleep(REQUEST_PAUSE_MS);
-    } catch (InterruptedException ie) {
-      Thread.currentThread().interrupt();
-      throw new IOException("Interrupted before requesting " + url, ie);
+    IOException last = null;
+    for (int attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+      try {
+        Thread.sleep(REQUEST_PAUSE_MS * attempt);
+      } catch (InterruptedException ie) {
+        Thread.currentThread().interrupt();
+        throw new IOException("Interrupted before requesting " + url, ie);
+      }
+      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+      try {
+        conn.setRequestProperty("User-Agent", USER_AGENT);
+        conn.setConnectTimeout(30000);
+        conn.setReadTimeout(60000);
+        int status = conn.getResponseCode();
+        if (status != HttpURLConnection.HTTP_OK) {
+          last = new IOException("HTTP " + status + " from " + url);
+          if (status == HttpURLConnection.HTTP_NOT_FOUND) {
+            throw last;
+          }
+          continue;
+        }
+        try (InputStream in = conn.getInputStream()) {
+          return Jsoup.parse(in, StandardCharsets.UTF_8.name(), SITE);
+        }
+      } catch (java.net.SocketException | java.net.SocketTimeoutException e) {
+        last = e;
+      } finally {
+        conn.disconnect();
+      }
     }
-    File html = StagingDirectory.newTempFile("discharge-petition-", ".html");
-    try {
-      ZipDownloadUtils.downloadToFile(url, null, html);
-      return Jsoup.parse(html, StandardCharsets.UTF_8.name(), SITE);
-    } finally {
-      Files.deleteIfExists(html.toPath());
-    }
+    throw new IOException("Failed after " + FETCH_ATTEMPTS + " attempts: " + url, last);
   }
 }
