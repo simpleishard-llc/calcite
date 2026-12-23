@@ -3273,10 +3273,35 @@
    },
    "kind": "factual",
    "test": "True if the United States has been at war with Iran for about ten months (since about February 2026) and no House or Senate committee has held a public hearing on the war's rationale, costs, conduct or end state in that time. False if any committee held such a public hearing. Cannot be determined if the start date or scope of hearings is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse lists a public House Armed Services hearing on Apr. 29, 2026 on the Defense budget request, with Secretary Hegseth, Gen. Caine and the acting comptroller as witnesses, and CBS reports the comptroller testified there that the Iran war had cost about $25 billion and that members questioned the war strategy. The hearing transcript could not be read directly, and whether a budget hearing counts as a hearing on the war's costs or conduct is a matter of reading, so the record does not decide the statement.",
+   "evidence": [
+    {
+     "label": "law.committee_meeting_witnesses (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+     "askamerica": true,
+     "sql": "SELECT w.witness_name, w.position, m.meeting_date, m.title FROM law.committee_meeting_witnesses w JOIN law.committee_meetings m ON m.congress=w.congress AND m.chamber=w.chamber AND m.event_id=w.event_id WHERE m.meeting_date >= '2026-03-01' AND (LOWER(w.witness_name) LIKE '%hegseth%' OR LOWER(w.witness_name) LIKE '%caine%' OR LOWER(w.witness_name) LIKE '%cooper%' OR LOWER(w.witness_name) LIKE '%hurst%') ORDER BY m.meeting_date"
+    },
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT congress, chamber, event_id, meeting_date, meeting_type, meeting_status, title FROM law.committee_meetings WHERE meeting_date >= '2026-01-01' AND (LOWER(title) LIKE '%iran%' OR LOWER(title) LIKE '%epic fury%' OR LOWER(title) LIKE '%war powers%' OR LOWER(title) LIKE '%hormuz%' OR LOWER(title) LIKE '%middle east%' OR LOWER(title) LIKE '%central command%' OR LOWER(title) LIKE '%military operations%') ORDER BY meeting_date"
+    },
+    {
+     "label": "CBS - Reed announces Iran war hearings",
+     "url": "https://www.cbsnews.com/news/hegseth-senate-armed-services-january-12-2027/"
+    },
+    {
+     "label": "CBS - Iran war cost $25B at House Armed Services hearing",
+     "url": "https://www.cbsnews.com/amp/news/iran-war-25-billion-hegseth-congress/"
+    },
+    {
+     "label": "CBS - House war powers vote (war \"more than nine-month-long\")",
+     "url": "https://www.cbsnews.com/news/house-war-powers-iran-resolution-vote/"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3311,10 +3336,23 @@
    },
    "kind": "factual",
    "test": "True if Pentagon leaders have placed billions of dollars into investments that are opaque, per Defense Department or GAO records. False if records show no such investments of billions, or they are publicly itemized. Cannot be determined if opaque is a judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Government Executive reports the Pentagon has taken equity stakes worth more than $1 billion, including a $1 billion L3Harris stake. The Prospect reports a further $775 million and an Office of Strategic Capital request of more than $20 billion, so \"billions\" holds. Whether those investments are \"opaque\" is a judgment: the Prospect says there was no external oversight and the Economic Defense Unit has no congressional authorization, but the deals are named publicly. I found no GAO or Defense Department record that either itemizes or fails to itemize them.",
+   "evidence": [
+    {
+     "label": "Government Executive - Pentagon's growing role as an investor",
+     "url": "https://www.govexec.com/defense/2026/06/pentagons-growing-role-investor-scrutiny-capitol-hill/414304/"
+    },
+    {
+     "label": "American Prospect - Pentagon equity deals",
+     "url": "https://prospect.org/2026/10/22/as-lawmakers-scrutinize-pentagon-equity-deals-pentagon-keeps-making-them/"
+    },
+    {
+     "label": "CBS - Reed statement",
+     "url": "https://www.cbsnews.com/news/hegseth-senate-armed-services-january-12-2027/"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
