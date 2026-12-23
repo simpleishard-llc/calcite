@@ -8158,10 +8158,31 @@
    "kind": "factual",
    "test": "True if records show National Weather Service staffing shortages exist that resulted from firings and pressure from the administration in 2025. False if records show NWS staffing did not fall in 2025, or that the shortages stem from other causes such as retirements or hiring limits unrelated to firings. Cannot be determined if the records show reduced staffing but do not settle its cause, or if 'haphazard' is a judgment the record cannot settle.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "OPM headcount for NOAA as a whole fell from 12,441 in December 2024 to 9,984 in December 2025 (about 20 percent). NOAA 2025 separations were 979 voluntary retirements, 538 early-out retirements, 503 terminations (expired appointments/other), 501 quits and 59 transfers out. The OPM tables do not break out the National Weather Service, and they do not say whether administration firings or pressure caused the departures. The bill text does include NWS direct-hire authority and a protection-from-hiring-freeze section. The record shows reduced staffing, but it does not settle the cause or what \"haphazard\" means.",
+   "evidence": [
+    {
+     "label": "officials.federal_workforce_by_agency (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT snapshot_month, SUM(headcount) h FROM officials.federal_workforce_by_agency WHERE agency_code='CM' AND agency_subelement='NATIONAL OCEANIC AND ATMOSPHERIC ADMINISTRATION' AND snapshot_month >= '2024-12-01' GROUP BY snapshot_month ORDER BY snapshot_month"
+    },
+    {
+     "label": "officials.federal_workforce_flows (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_flows-table",
+     "askamerica": true,
+     "sql": "SELECT category, SUM(personnel_actions) n FROM officials.federal_workforce_flows WHERE agency_subelement='NATIONAL OCEANIC AND ATMOSPHERIC ADMINISTRATION' AND flow_type='separation' AND effective_month >= '202501' AND effective_month <= '202512' GROUP BY category ORDER BY n DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "S. 3923 Senate-passed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3923es/html/BILLS-119s3923es.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8190,10 +8211,19 @@
    "kind": "factual",
    "test": "True if the FY2026 President's Budget Request for NOAA proposed that NASA no longer serve as the acquisition agent for NOAA satellite systems. False if the FY2026 request kept NASA as acquisition agent or did not address satellite acquisition. Cannot be determined if the budget documents are ambiguous on who would acquire the satellites.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The House Democratic staff report (April 2026) says the FY26 President's Budget Request called for ending NASA's role as acquisition agent for NOAA satellites. It quotes the NOAA budget justification as saying NOAA \"will also assume the role of acquisition agent\" and \"become the acquisition agent for these programs instead of NASA\". The primary budget PDF returned 403, so this rests on those quotations from a minority-staff report. The same report says NASA still serves as acquisition agent today.",
+   "evidence": [
+    {
+     "label": "House Science Democratic staff report, NASA implementation of FY26 PBR",
+     "url": "https://democrats-science.house.gov/imo/media/doc/SST%20Minority%20Staff%20Report%20-%20NASA%20Implementation%20of%20FY26%20PBR%20-%20April%202026.pdf"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8222,10 +8252,35 @@
    "kind": "factual",
    "test": "True if a hearing was held on January 13, 2026, at which NOAA stated it lacks the same procurement authorities as NASA. False if no such hearing took place on that date, or NOAA testified at it that it holds the same procurement authorities as NASA. Cannot be determined if the hearing record is unavailable or the testimony is ambiguous.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A House Science Environment Subcommittee hearing was held January 13, 2026, \"From Orbit to Operations: How Weather Satellites Support the National Security Mission\". The witnesses were NOAA NESDIS's Irene Parker, an Air Force colonel and a Navy official. I could not read any transcript or testimony text, so I could not confirm that NOAA stated it lacks NASA's procurement authorities. The Parker testimony page loaded but showed no document text, and the download link returned HTTP 410. The only source for the specific statement is Lofgren's own remarks, which are not independent evidence.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT meeting_date, title, meeting_status, chamber, event_id FROM law.committee_meetings WHERE meeting_date = '2026-01-13' ORDER BY chamber"
+    },
+    {
+     "label": "law.committee_meeting_witnesses (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+     "askamerica": true,
+     "sql": "SELECT witness_name, position, organization FROM law.committee_meeting_witnesses WHERE event_id='118802'"
+    },
+    {
+     "label": "House Science Democrats hearing page",
+     "url": "https://democrats-science.house.gov/hearings/from-orbit-to-operations-how-weather-satellites-support-the-national-security-mission"
+    },
+    {
+     "label": "House Science Republicans hearing page",
+     "url": "https://republicans-science.house.gov/2026/1/subcommittee-environment-hearing"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8254,10 +8309,19 @@
    "kind": "factual",
    "test": "True if the text of S. 3923 contains no provision authorizing a change in NOAA's satellite acquisition strategy. False if the text of S. 3923 contains a provision that authorizes or directs a change in how NOAA acquires satellites. Cannot be determined if the bill text is open to differing readings on whether a provision changes acquisition strategy.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Senate-passed (engrossed) text of S. 3923 has no provision that moves satellite acquisition away from NASA. Section 110 requires reports, including on acquisition models and on any planned changes to the NOAA-NASA management agreement. It also directs the Under Secretary to determine, early in the acquisition process for any future NOAA satellite system, whether a commercial capability is suitable. Whether those commercial-capability and acquisition-model provisions count as authorizing a \"change in acquisition strategy\" is a matter of reading, so the text does not settle it. The Congressional Record shows the sentence is Lofgren's own floor statement (\"S. 3923 does not authorize a change in NOAA's satellite acquisition strategy\").",
+   "evidence": [
+    {
+     "label": "S. 3923 Senate-passed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s3923es/html/BILLS-119s3923es.htm"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8286,10 +8350,23 @@
    "kind": "factual",
    "test": "True if CDC or other official data show roughly 4,000 fatal unintentional drowning deaths in the U.S. per year, with 'nearly 4,000' fitting a figure just under 4,000. False if official annual counts are well below 4,000 (for example about 3,000 or fewer) or above 4,000 in the recent years on record. Cannot be determined if the figure varies by year so that 'nearly 4,000' fits some years and not others.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "CDC reports an average of 4,083 unintentional drowning deaths per year for 2012-2021 and 4,345 per year for 2018-2021. It describes this as \"over 4,000\" per year (the Drowning Facts page says \"an estimated 4,000\"). The figure is roughly 4,000 but at or above it, not just under, so whether \"nearly 4,000\" fits depends on how loosely the quantifier is read.",
+   "evidence": [
+    {
+     "label": "CDC Drowning Facts",
+     "url": "https://www.cdc.gov/drowning/data-research/facts/index.html"
+    },
+    {
+     "label": "CDC Drowning Data",
+     "url": "https://www.cdc.gov/drowning/data-research/index.html"
+    },
+    {
+     "label": "Congressional Record H8114",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8114.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8318,10 +8395,23 @@
    "kind": "factual",
    "test": "True if CDC data show drowning is the leading cause of unintentional injury death for children aged 1 to 4 in the U.S. in recent years. False if CDC data show another cause, such as motor vehicle crashes, ranks first for ages 1 to 4 in the recent years on record. Cannot be determined if the ranking differs by year or by the cause-of-death grouping used.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CDC's Drowning Data page states \"More children ages 1-4 die from drowning than any other cause of death.\" Drowning therefore ranks first among all causes, and so first among unintentional causes, for ages 1-4. CDC cites WISQARS for this, and the page does not give a year-by-year ranking.",
+   "evidence": [
+    {
+     "label": "CDC Drowning Facts",
+     "url": "https://www.cdc.gov/drowning/data-research/facts/index.html"
+    },
+    {
+     "label": "CDC Drowning Data",
+     "url": "https://www.cdc.gov/drowning/data-research/index.html"
+    },
+    {
+     "label": "Congressional Record H8114",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8114.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -8350,10 +8440,35 @@
    "kind": "factual",
    "test": "True if official data show the number of pool and spa drain entrapment deaths fell substantially after the Virginia Graeme Baker Pool and Spa Safety Act became law in 2007. False if the Consumer Product Safety Commission's counts show no decrease or an increase after 2007. Cannot be determined if the data are too sparse to compare or 'significantly' cannot be settled from the counts.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CPSC counted 9 circulation-entrapment deaths in 1999–2007 (about 1 per year), versus 2 in 2008–2012 and 2 in 2014–2018 (about 0.4 per year). CPSC also reports no child entrapment death on a suction outlet cover in a public pool or spa since December 2008. The counts are small, so \"significantly\" is not tested statistically, but the decline is consistent across both later periods.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8114",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8114.htm"
+    },
+    {
+     "label": "CPSC circulation entrapment 1999-2007 (entrap08)",
+     "url": "https://www.Cpsc.Gov/s3fs-public/pdfs/entrap08.pdf"
+    },
+    {
+     "label": "CPSC circulation entrapment 2008-2012 memorandum",
+     "url": "https://www.poolsafely.gov/wp-content/uploads/2016/05/Circulation-Entrapment-Memorandum-2008-2012.pdf"
+    },
+    {
+     "label": "CPSC 2014-2018 circulation entrapment report (May 2019)",
+     "url": "https://www.cpsc.gov/s3fs-public/2019_Circulation_Entrapment.pdf"
+    },
+    {
+     "label": "CPSC 2019 news release",
+     "url": "https://www.cpsc.gov/Newsroom/News-Releases/2019/New-CPSC-Report-Finds-Fatal-Child-Drownings-Are-On-the-Rise"
+    },
+    {
+     "label": "CPSC 2008 news release",
+     "url": "https://www.cpsc.gov/Newsroom/News-Releases/2008/New-Report-Shows-Increase-In-Pool-and-Spa-DrowningsNew-Federal-Law-Aims-to-Make-Millions-of-Pools-and-Spas-Safer"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
