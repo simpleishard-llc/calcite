@@ -37,7 +37,7 @@ class DischargePetitionsProviderTest {
       + "<div class=\"first-row heading\">Discharge Petition No. 1</div>"
       + "<p><label>Description:</label> Providing for the consideration of the resolution"
       + " (H. Res. 23) permitting parental remote voting by proxy.</p>"
-      + "<a href=\"/DischargePetition/2025031001\">View Petition</a>"
+      + "<a href=\"/DischargePetition/2025031001?Page=2\">View Petition</a>"
       + "<p><label>Bill Number:</label>"
       + "<a aria-label=\"Bill Number: H.Res. 164\" href=https://www.congress.gov/bill/119/HRes/164>"
       + "H.Res. 164</a></p>"
@@ -91,7 +91,7 @@ class DischargePetitionsProviderTest {
     assertNull(p.referralDate);
     assertNull(p.detailId);
     assertEquals("https://clerk.house.gov/dp/105/lrc/pd/petitions/Dis1.htm", p.petitionUrl);
-    Map<String, Object> row = DischargePetitionsProvider.petitionRow(p, null);
+    Map<String, Object> row = DischargePetitionsProvider.petitionRow(p, null, DischargePetitionsProvider.committeeOf(p.description));
     assertNull(row.get("signature_count"));
     assertNull(row.get("reached_threshold"));
     assertEquals("Committee on Rules", row.get("committee"));
@@ -114,13 +114,13 @@ class DischargePetitionsProviderTest {
     DischargePetitionsProvider.Petition p =
         DischargePetitionsProvider.parseList(Jsoup.parse(LIST_NEW), 119).get(0);
     List<Map<String, Object>> two = DischargePetitionsProvider.parseSignatures(Jsoup.parse(DETAIL));
-    assertEquals(2, DischargePetitionsProvider.petitionRow(p, two).get("signature_count"));
-    assertFalse((Boolean) DischargePetitionsProvider.petitionRow(p, two).get("reached_threshold"));
+    assertEquals(2, DischargePetitionsProvider.petitionRow(p, two, null).get("signature_count"));
+    assertFalse((Boolean) DischargePetitionsProvider.petitionRow(p, two, null).get("reached_threshold"));
     List<Map<String, Object>> many = new java.util.ArrayList<Map<String, Object>>();
     for (int i = 0; i < DischargePetitionsProvider.DISCHARGE_THRESHOLD; i++) {
       many.add(two.get(0));
     }
-    assertTrue((Boolean) DischargePetitionsProvider.petitionRow(p, many).get("reached_threshold"));
+    assertTrue((Boolean) DischargePetitionsProvider.petitionRow(p, many, null).get("reached_threshold"));
   }
 
   @Test void committeeIsReadFromThePetitionText() {
