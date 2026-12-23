@@ -14266,10 +14266,23 @@
    "kind": "factual",
    "test": "True if National Park Service records show the Katahdin Woods and Waters National Monument is 87,500 acres and was designated by President Obama 10 years ago. False if the acreage or the designation date differs. Cannot be determined if records give differing acreage figures with no basis for deciding between them.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Proclamation 9476, signed by President Obama on August 24, 2016, reserves \"approximately 87,500 acres\", which is about 10 years before December 2026. The NPS Foundation Document gives 87,563 acres and also says Obama designated it on that date, so the two figures are consistent.",
+   "evidence": [
+    {
+     "label": "Proclamation 9476 (Federal Register)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2016-08-29/html/2016-20786.htm"
+    },
+    {
+     "label": "NPS KAWW Foundation Document",
+     "url": "https://www.nps.gov/kaww/getinvolved/upload/KAWW_FD_508_2023-0224.pdf"
+    },
+    {
+     "label": "Congressional Record H8138",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -14300,10 +14313,25 @@
    "kind": "factual",
    "test": "True if National Park Service visitation data show tens of thousands of annual visitors and records show access is limited, particularly from the south. False if visitation is far below ten thousand or far above one hundred thousand a year, or if access from the south is not limited. Cannot be determined if no visitation or access data are found.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The visitation limb is met: recreation visits at KAWW were 33,835 to 43,231 a year over 2020–2025. The access limb is not shown by NPS records, since the Foundation Document has no text on limited or southern access. The south-access statements come from other members in the debate (Westerman, Hoyle, Golden), whose remarks are not independent evidence.",
+   "evidence": [
+    {
+     "label": "lands.nps_visitation (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/lands/#nps_visitation-table",
+     "askamerica": true,
+     "sql": "SELECT visit_year, SUM(recreation_visits) AS rec, SUM(non_recreation_visits) AS nonrec, COUNT(*) AS months FROM lands.nps_visitation WHERE unit_code = 'KAWW' GROUP BY visit_year ORDER BY visit_year"
+    },
+    {
+     "label": "Congressional Record H8138 (S. 282 text and debate)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8138.htm"
+    },
+    {
+     "label": "NPS KAWW Foundation Document",
+     "url": "https://www.nps.gov/kaww/getinvolved/upload/KAWW_FD_508_2023-0224.pdf"
+    }
+   ],
+   "check_run": "q288/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
