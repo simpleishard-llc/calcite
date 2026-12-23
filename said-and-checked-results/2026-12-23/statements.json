@@ -9257,10 +9257,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no earlier single congressional package of export controls was larger or broader than S. 6088, the Export Controls Modernization Act of 2026, across the history of Congress. False if an earlier enacted or passed export control law or package is on record as broader or larger by number of provisions. Cannot be determined if 'comprehensive' cannot be compared across eras by any agreed measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Mast's sentence is on the Record page. No agreed measure of \"comprehensive\" exists across eras, and I did not compare S. 6088 with earlier export-control laws. S. 6088 has six operative sections (2 to 7) plus a short-title section.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "S. 6088 Senate-engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9305,10 +9314,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 6088 includes the AI OVERWATCH Act, the Chip Security Act, the MATCH Act, the Remote Access Security Act and the BLADE Act, and increased penalties for export control violations. False if the bill text omits any of those measures. Cannot be determined if the bill text is open to differing readings on what counts as including a measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Senate-engrossed text has a section for each named measure, but it never uses the short titles (AI OVERWATCH, MATCH, Remote Access Security and BLADE do not appear; only \"Chip Security\" does, as the section 4 heading). Mast's floor remarks map section 2 to AI Overwatch, section 3 to MATCH and section 4 to Chip Security. Section 6 (adversarial distillation) is BLADE by his account. Section 5 amends 50 U.S.C. 4819(c)(1)(A), raising the civil penalty from $300,000 to $1,200,000 and from twice to four times the transaction value. Remote access is covered within section 2 (a know-your-customer rule against unauthorized remote access, and a network or cloud access provision). I confirmed that remote-access provision only from search snippets.",
+   "evidence": [
+    {
+     "label": "law.bill_titles (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT title_type, title FROM law.bill_titles WHERE congress=119 AND bill_type='s' AND bill_number=6088"
+    },
+    {
+     "label": "law.bill_text_versions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_text_versions-table",
+     "askamerica": true,
+     "sql": "SELECT version_type, version_date, url FROM law.bill_text_versions WHERE congress=119 AND bill_type='s' AND bill_number=6088"
+    },
+    {
+     "label": "S. 6088 Senate-engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Congressional Record H8119",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9337,10 +9367,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if reporting and government records show advanced AI chips of the kind covered by the bill were used in hacks that penetrated the network security of national and local banks and of systems at the Pentagon and the CIA. False if records show no such intrusions or show they were not enabled by these chips. Cannot be determined if public records do not link particular chips to named intrusions.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The reports I read describe AI-software intrusions, not chips. Anthropic's report says a Chinese state-sponsored group used its Claude Code tool against roughly thirty targets, including financial institutions, and succeeded in a small number of cases. NYT-based reports say China-linked hackers suspected of using the Artex AI tool breached unclassified CIA and FBI networks, and NBC-sourced reports say a foreign adversary breached two Cyber Command networks. No page I read names a bank, a local bank or a Pentagon system breached, and none mentions chips or GPUs, so the chip link is not decided. The CIA and Cyber Command attributions are anonymous-source reports, not government records.",
+   "evidence": [
+    {
+     "label": "Anthropic, Disrupting AI espionage",
+     "url": "https://www.anthropic.com/news/disrupting-AI-espionage"
+    },
+    {
+     "label": "CFR on the Anthropic hack",
+     "url": "https://www.cfr.org/articles/chinas-ai-powered-anthropic-hack-is-just-the-beginning"
+    },
+    {
+     "label": "Korea Times (NYT report)",
+     "url": "https://www.koreatimes.co.kr/world/20261205/china-linked-hackers-used-ai-to-breach-us-agencies-nyt-reports"
+    },
+    {
+     "label": "Malwarebytes on Cyber Command",
+     "url": "https://malwarebytes.com/blog/ai/2026/12/hackers-reportedly-breached-two-pentagon-networks"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9401,10 +9448,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Peace Corps Act as currently in force limits use of the Peace Corps name and seal to programs authorized under that Act. False if the statute permits other uses of the name and seal without that limit. Cannot be determined if the statutory text is open to differing readings.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "22 U.S.C. 2518(b)(1) says use of the official seal or emblem and of the name \"Peace Corps\" \"shall be restricted exclusively to designate programs authorized under this chapter.\" That matches the statement. The warehouse is at release point 119-154, which includes the 2518 text.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text, source_credit, release_point FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('2518','2518a')"
+    },
+    {
+     "label": "Congressional Record H8134",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8134.htm"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -9433,10 +9491,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if current federal law prohibits other uses of the Peace Corps name and seal, including on a gravestone, with a penalty of a fine up to $500, up to 6 months in prison, or both. False if the statute sets a different penalty or does not reach such uses. Cannot be determined if the statute's reach to gravestones is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 2518(b)(2) penalizes use of the seal, the words \"Peace Corps,\" or colorable imitations \"other than to designate programs authorized under this chapter\" with \"not more than $500 or imprisoned not more than six months, or both.\" Its plain text reaches a gravestone, but no gravestone case is cited, so that reach is a plain-text reading only. The $500 and six-month figures are the statute's own. 18 U.S.C. 3571(b)(6) and (c)(6) raise the maximum fine for a Class B or C misdemeanor to $5,000 for an individual and $10,000 for an organization, unless the offense statute specifically opts out under 3571(e), and 2518 has no such opt-out. A six-month maximum is a Class B misdemeanor, so the effective fine ceiling is likely $5,000 rather than $500. The \"$500\" is therefore accurate as the statute's stated figure but not as the effective maximum. I did not read 18 U.S.C. 3559 (the offense-class grading provision), so the Class B classification is inferred.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text, source_credit, release_point FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('2518','2518a')"
+    },
+    {
+     "label": "Congressional Record H8134",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8134.htm"
+    }
+   ],
+   "check_run": "q254/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
