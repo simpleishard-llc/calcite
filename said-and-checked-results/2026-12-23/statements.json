@@ -17660,10 +17660,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 releases the federal interest in less than an acre in Chester County, Tennessee and conveys the mineral rights to the State. False if the bill text covers a different area or does not convey mineral rights. Cannot be determined if the bill text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The engrossed bill defines the \"State forest land\" as an approximately 0.62-acre parcel in Chickasaw State Forest in Henderson, Chester County, Tennessee. Subsection (c) releases the federal reversionary interest in it, and subsection (d) directs the Secretary of Agriculture to convey the federal mineral interest to the State of Tennessee by quitclaim deed.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE bill_type='s' AND congress=119 AND CAST(bill_number AS VARCHAR)='277'"
+    },
+    {
+     "label": "S. 277 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
+    },
+    {
+     "label": "S. 277 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17694,10 +17713,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 and its committee report show no mining is at issue and the bill resolves a property-line question. False if the bill or report shows an active mining interest or a different purpose. Cannot be determined if the reading of the bill's purpose is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The bill's findings say the purpose is to resolve a church encroaching about 19 inches onto State forest land, which fits the property-line part of the statement. The text never says whether mining is at issue. It conveys the federal mineral interest and waives any exploratory program or findings on mineral values, and no committee report was available to read.",
+   "evidence": [
+    {
+     "label": "S. 277 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
+    },
+    {
+     "label": "S. 277 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17728,10 +17760,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 277 is supported by the public and the congressional delegation for the area. False if a member of that delegation or a public body is on record opposing it. Cannot be determined if support cannot be documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Both Tennessee senators are on the bill: Sen. Blackburn sponsored it and Sen. Hagerty is an original cosponsor. The Senate passed it by unanimous consent, and the House passed it under suspension with a two-thirds vote. I found no opposition from any member of the delegation or public body. I also found no record documenting public support, and I did not identify or check the Representative for the district.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_cosponsors WHERE bill_type='s' AND congress=119 AND bill_number=277"
+    },
+    {
+     "label": "S. 277 reported text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
+    },
+    {
+     "label": "Congressional Record H8148",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
+    }
+   ],
+   "check_run": "q307/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
