@@ -1353,7 +1353,7 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
-  # CLIMATE NORMALS MONTHLY - NOAA 1981-2010 normals (requires NOAA_CDO_TOKEN)
+  # CLIMATE NORMALS MONTHLY - NOAA 1981-2010 normals (superseded; requires NOAA_CDO_TOKEN)
   # ---------------------------------------------------------------------------
   - name: climate_normals_monthly
     # Static dataset: one metadata request skips the whole table while the dataset's maxdate is
@@ -1373,8 +1373,12 @@ partitionedTables:
       ClimateNormalsTransformer converts each to metric with the correct formula
       per field (absolute temperatures use (°F-32)×5/9; the two stddev columns
       are a delta and use ×5/9 with no -32 offset). county_fips is joined
-      from ghcnd_stations_with_county. Requires NOAA_CDO_TOKEN. Static dataset —
-      update logic is not needed until NOAA releases a new 30-year period.
+      from ghcnd_stations_with_county. Requires NOAA_CDO_TOKEN. SUPERSEDED: NOAA
+      replaced the 1981-2010 normals with the 1991-2020 normals in 2021, and those are
+      the baseline NWS and news reports mean by "above normal". Use
+      climate_normals_monthly_1991_2020 (monthly) and climate_normals_daily_1991_2020
+      (daily, with month-to-date precipitation and snow) for current comparisons; this
+      table is kept as the 1981-2010 reference only.
       Cross-references ghcnd_stations_with_county via station_id.
 
     dimensions:
@@ -1456,6 +1460,223 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
         tableName: climate_normals_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # CLIMATE NORMALS 1991-2020 - NCEI U.S. Climate Normals, monthly and daily (no auth)
+  # ---------------------------------------------------------------------------
+  - name: climate_normals_monthly_1991_2020
+    # Static dataset (published 2021): the station file's Last-Modified is unchanged unless NCEI
+    # republishes, so the whole table is skipped on every later run.
+    freshness:
+      type: last_modified
+      probe_url: "https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014740.csv"
+    pattern: "type=climate_normals_1991_2020_monthly/state_fips=*/*.parquet"
+    partitions: *normals_partitions
+    comment: >
+      NOAA NCEI U.S. Climate Normals for 1991-2020, monthly: the current 30-year baseline that
+      NWS offices and news reports mean by "above normal" (it replaced 1981-2010, still held in
+      climate_normals_monthly). One row per station per month (12 per station). Carries
+      normals_period = '1991-2020' so it cannot be mixed with another period. Values are metric
+      (°C, mm): normal_tmax_c/tmin_c/tavg_c, normal_prcp_mm (total for the month),
+      normal_snow_mm (total), tmax_stddev/tmin_stddev (°C deltas), plus heating and cooling
+      degree days (°F-days, base 65). A missing value is NULL and a trace amount is 0.
+      Source is the keyless NCEI Data Service (dataset normals-monthly-1991-2020), fetched in
+      standard units and converted here. Join to ghcnd_stations_with_county on station_id for
+      name, location and county_fips. For a part-month departure use
+      climate_normals_daily_1991_2020.
+
+    dimensions:
+      type:
+        - climate_normals_1991_2020_monthly
+      state_fips: *all_state_fips
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "GHCND station ID"
+      - <<: *state_fips_column
+      - name: normals_period
+        type: string
+        nullable: false
+        comment: "Normals period; always '1991-2020' in this table"
+      - name: month
+        type: integer
+        nullable: false
+        comment: Month (1-12)
+      - name: normal_tmax_c
+        type: double
+        nullable: true
+        comment: "Normal daily maximum temperature for the month (°C)"
+      - name: normal_tmin_c
+        type: double
+        nullable: true
+        comment: "Normal daily minimum temperature for the month (°C)"
+      - name: normal_tavg_c
+        type: double
+        nullable: true
+        comment: "Normal daily mean temperature for the month (°C)"
+      - name: normal_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal total precipitation for the month (mm)"
+      - name: normal_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal total snowfall for the month (mm); NULL where the station reports none"
+      - name: tmax_stddev
+        type: double
+        nullable: true
+        comment: "Standard deviation of monthly mean daily maximum temperature (°C delta)"
+      - name: tmin_stddev
+        type: double
+        nullable: true
+        comment: "Standard deviation of monthly mean daily minimum temperature (°C delta)"
+      - name: heating_degree_days_f
+        type: double
+        nullable: true
+        comment: "Normal heating degree days, base 65 °F (°F-days)"
+      - name: cooling_degree_days_f
+        type: double
+        nullable: true
+        comment: "Normal cooling degree days, base 65 °F (°F-days)"
+
+    source:
+      type: http
+      url: "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&startDate=2010-01-01&endDate=2010-12-01&dataTypes=MLY-TMAX-NORMAL,MLY-TMIN-NORMAL,MLY-TAVG-NORMAL,MLY-PRCP-NORMAL,MLY-SNOW-NORMAL,MLY-TMAX-STDDEV,MLY-TMIN-STDDEV,MLY-HTDD-NORMAL,MLY-CLDD-NORMAL&units=standard&format=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NceiNormalsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=climate_normals_1991_2020_monthly/state_fips=*/"
+      partition:
+        columns: [type, state_fips]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: climate_normals_monthly_1991_2020
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: climate_normals_daily_1991_2020
+    freshness:
+      type: last_modified
+      probe_url: "https://www.ncei.noaa.gov/data/normals-daily/1991-2020/access/USW00014740.csv"
+    pattern: "type=climate_normals_1991_2020_daily/state_fips=*/*.parquet"
+    partitions: *normals_partitions
+    comment: >
+      NOAA NCEI U.S. Climate Normals for 1991-2020, daily. One row per station per calendar day
+      (month, day; 366 days including Feb 29). Carries normals_period = '1991-2020'. Values are
+      metric: normal_tmax_c/tmin_c/tavg_c are the normal daily temperatures for that date;
+      mtd_prcp_mm / mtd_snow_mm are the normal accumulation from the 1st of the month through
+      that day, and ytd_prcp_mm / ytd_snow_mm from Jan 1. Use the month-to-date values to
+      compare a part-month total (e.g. Dec 1-16) with normal, and the daily temperatures
+      averaged over the days in question for a temperature departure. NULL means NCEI
+      publishes no value (the accumulations on Feb 29, snowfall at stations that report none);
+      a trace amount is 0. Source is the keyless NCEI Data Service (dataset
+      normals-daily-1991-2020), fetched in standard units and converted here. Join to
+      ghcnd_stations_with_county on station_id for name, location and county_fips.
+
+    dimensions:
+      type:
+        - climate_normals_1991_2020_daily
+      state_fips: *all_state_fips
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "GHCND station ID"
+      - <<: *state_fips_column
+      - name: normals_period
+        type: string
+        nullable: false
+        comment: "Normals period; always '1991-2020' in this table"
+      - name: month
+        type: integer
+        nullable: false
+        comment: Month (1-12)
+      - name: day
+        type: integer
+        nullable: false
+        comment: Day of month (1-31)
+      - name: normal_tmax_c
+        type: double
+        nullable: true
+        comment: "Normal maximum temperature for the date (°C)"
+      - name: normal_tmin_c
+        type: double
+        nullable: true
+        comment: "Normal minimum temperature for the date (°C)"
+      - name: normal_tavg_c
+        type: double
+        nullable: true
+        comment: "Normal mean temperature for the date (°C)"
+      - name: mtd_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal precipitation accumulated from the 1st of the month through this date (mm); NULL on Feb 29"
+      - name: mtd_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal snowfall accumulated from the 1st of the month through this date (mm); NULL on Feb 29 and where the station reports none"
+      - name: ytd_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal precipitation accumulated from Jan 1 through this date (mm); NULL on Feb 29"
+      - name: ytd_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal snowfall accumulated from Jan 1 through this date (mm); NULL on Feb 29 and where the station reports none"
+
+    source:
+      type: http
+      url: "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&startDate=2010-01-01&endDate=2010-12-31&dataTypes=DLY-TMAX-NORMAL,DLY-TMIN-NORMAL,DLY-TAVG-NORMAL,MTD-PRCP-NORMAL,MTD-SNOW-NORMAL,YTD-PRCP-NORMAL,YTD-SNOW-NORMAL&units=standard&format=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NceiNormalsDailyTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=climate_normals_1991_2020_daily/state_fips=*/"
+      partition:
+        columns: [type, state_fips]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: climate_normals_daily_1991_2020
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -3604,6 +3825,28 @@ constraints:
         targetSchema: geo
         targetTable: counties
         targetColumns: [county_fips]
+      - columns: [station_id]
+        targetTable: ghcnd_stations_with_county
+        targetColumns: [station_id]
+
+  climate_normals_monthly_1991_2020:
+    primaryKey: [station_id, month]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [station_id]
+        targetTable: ghcnd_stations_with_county
+        targetColumns: [station_id]
+
+  climate_normals_daily_1991_2020:
+    primaryKey: [station_id, month, day]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
       - columns: [station_id]
         targetTable: ghcnd_stations_with_county
         targetColumns: [station_id]
