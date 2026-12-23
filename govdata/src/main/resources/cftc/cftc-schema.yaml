@@ -1671,7 +1671,7 @@ partitionedTables:
       and filing_date is the CFTC's filing date. product_name is the contract template (for
       example "Will <team> score the first goal of <Serie A match>?"), not one market;
       organization is the DCM code (KEX, ...). Event rows start in 2017 (a few weather binary options) and the bulk are
-      2024 onward. The list pages unstably (ties on date re-order between requests), so a crawl returns some filings twice and may miss others; see the DQ notes. Source: cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts.
+      2024 onward. The list pages unstably (ties on date re-order between requests), so each crawl returns some filings twice and misses others. The table holds the union of crawls under eight sort orders, so a filing can appear on several rows with identical content; use dcm_event_contract_filings_unique for one row per filing. Source: cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts.
 
     dimensions:
       type:
@@ -1683,6 +1683,19 @@ partitionedTables:
         type: range
         start: 0
         end: "${CFTC_EVENT_FILINGS_END_PAGE:320}"
+      # The list does not page deterministically (rows tied on the sort column re-order between
+      # requests), so one sort order returns some filings twice and misses others. Each sort column
+      # breaks ties differently; the union of the crawls is the complete set. Category puts all
+      # Event rows on adjacent pages, the others scatter them.
+      sort:
+        - Category
+        - Subcategory
+        - Organization
+        - ProductName
+        - Type
+        - Status
+        - Remarks
+        - Date
 
     columns:
       - name: filing_id
@@ -1733,7 +1746,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts?page={page}"
+      url: "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts?col={sort}&dir=ASC&page={page}"
       method: GET
       headers:
         User-Agent: "Mozilla/5.0 (compatible; govdata)"
@@ -1767,6 +1780,13 @@ partitionedTables:
         overwritePartitions: true
 
 views:
+
+  - name: dcm_event_contract_filings_unique
+    type: view
+    sql: "SELECT DISTINCT filing_id, organization, product_name, product_type, status, filing_date, category, subcategory, remarks, document_count, detail_url FROM ${CFTC_SCHEMA_NAME:cftc}.dcm_event_contract_filings"
+    comment: >
+      One row per CFTC event-contract filing. The base table holds the union of several crawls of
+      an unstably ordered source list, so the same filing can repeat; this view removes the repeats.
 
   - name: rate_swaps
     type: view
