@@ -165,6 +165,19 @@ class Section1260hProviderTest {
     assertEquals("REMOVE", rows.get(1).get("action"));
   }
 
+  @Test void alsoKnownAsIsTheShortName() {
+    String text = pre(
+        "    The Deputy Secretary of Defense has determined that the following entities \n"
+        + "qualify for designation:\n"
+        + "Hesai Group (also known as Hesai Technology Co., Ltd.)\n"
+        + "    <bullet> Hesai Group is directly affiliated with MIIT.\n"
+        + "    Dated: June 5, 2026.\n");
+    List<Map<String, Object>> rows =
+        Section1260hProvider.parseNotice(LIST_TITLE, "2026-11571", "2026-06-10", text);
+    assertEquals("Hesai Group", rows.get(0).get("entity_name"));
+    assertEquals("Hesai Technology Co., Ltd.", rows.get(0).get("short_name"));
+  }
+
   @Test void singularEntityIsAnAddition() {
     String text = pre(
         "    The Deputy Secretary of Defense has determined that the following entity \n"
@@ -217,9 +230,12 @@ class Section1260hProviderTest {
     rows.add(row("F", "2026-11-10", "REMOVE", "Wuxi Apptec Co Ltd"));
     Section1260hProvider.markCurrent(rows);
     assertFalse((Boolean) rows.get(0).get("currently_listed"));
-    assertTrue((Boolean) rows.get(1).get("currently_listed"));
-    assertTrue((Boolean) rows.get(3).get("currently_listed"));
+    // Older rows of an entity still listed are not flagged; only its latest listing row is.
+    assertFalse((Boolean) rows.get(1).get("currently_listed"));
+    assertFalse((Boolean) rows.get(3).get("currently_listed"));
+    assertFalse((Boolean) rows.get(4).get("currently_listed"));
     assertTrue((Boolean) rows.get(5).get("currently_listed"));
+    assertTrue((Boolean) rows.get(6).get("currently_listed"));
     assertFalse((Boolean) rows.get(7).get("currently_listed"));
     assertFalse((Boolean) rows.get(8).get("currently_listed"));
   }
