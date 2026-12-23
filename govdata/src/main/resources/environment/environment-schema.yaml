@@ -538,8 +538,14 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       EPA AirData daily-summary air quality by monitoring site — one row per
-      site per day per pollutant standard, with mean concentration, peak value,
-      AQI, and observation count (plus site lat/lon). Unlike air_quality_annual
+      site, monitor (poc), day, pollutant, sample duration, pollutant standard
+      and event_type, with mean concentration, peak value, AQI, and observation
+      count (plus site lat/lon). A site-day has several rows: each monitor (poc)
+      reports separately, and a pollutant can carry both 1-HOUR and 24-HR rows
+      (the 24-HR row holds the AQI). event_type is None, Included or Excluded:
+      EPA flags days affected by exceptional events (wildfire smoke, fireworks)
+      and the value is kept in the file either way; filter event_type = 'None'
+      for routine conditions. Unlike air_quality_annual
       (county-level, no AQI), this table retains site_number and a real AQI
       value. Keyless national bulk files daily_<param>_<year>.zip, one per
       pollutant-year. Moved here from the weather schema. Joins
@@ -567,6 +573,10 @@ partitionedTables:
         type: string
         nullable: true
         comment: "Pollutant name"
+      - name: poc
+        type: string
+        nullable: true
+        comment: "Parameter occurrence code: distinguishes monitors of the same pollutant at one site"
       - <<: *year_column
       - name: date
         type: string
@@ -576,6 +586,14 @@ partitionedTables:
         type: string
         nullable: true
         comment: "Sample duration (e.g. '24-HR BLK AVG', '1 HOUR')"
+      - name: units_of_measure
+        type: string
+        nullable: true
+        comment: "Unit of the concentration values (e.g. 'Micrograms/cubic meter (LC)')"
+      - name: event_type
+        type: string
+        nullable: true
+        comment: "Exceptional-event flag: None, Included (event-affected data kept in the statistics) or Excluded (event-affected data removed)"
       - name: pollutant_standard
         type: string
         nullable: true
@@ -4525,7 +4543,7 @@ constraints:
         targetColumns: [county_fips]
 
   air_quality_daily:
-    primaryKey: [county_fips, site_number, parameter_code, date]
+    primaryKey: [county_fips, site_number, parameter_code, poc, date, sample_duration, pollutant_standard, event_type]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
