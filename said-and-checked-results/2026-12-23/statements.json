@@ -15692,10 +15692,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show S. 2440 passed with the support of both Mississippi Senators and all 100 Senators. False if any Senator opposed it or did not vote, or if it passed by voice vote with no recorded tally. Cannot be determined if the vote record cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows S. 2440 (sponsor Sen. Hyde-Smith, no cosponsors) \"Passed Senate with an amendment by Unanimous Consent\" on 2026-12-17, with no recorded roll-call vote in law.bill_recorded_votes. This is consistent with no Senator objecting, but it is not a recorded tally of each Senator's support, and no record I read shows Sen. Wicker's position or that all 100 Senators were present.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT action_seq, action_date, text, action_type, source_system FROM law.bill_actions WHERE bill_type='s' AND bill_number=2440 AND congress=119 ORDER BY action_seq"
+    },
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE bill_type='s' AND bill_number=2440 AND congress=119"
+    },
+    {
+     "label": "Congressional Record House debate 2026-12-21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    },
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    }
+   ],
+   "check_run": "q297/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15726,10 +15747,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 2440 and prior law show it would transfer an additional 308 acres on top of 150 acres transferred 8 years ago. False if either acreage or the earlier transfer's timing differs. Cannot be determined if the bill text or the earlier transfer record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The 2018 farm bill (Pub. L. 115-334, section 8631, enacted Dec. 20, 2018) authorized an \"approximately 150 acres\" tract, so \"150 acres\" and \"8 years ago\" hold. S. 2440 conveys \"approximately 137.7 acres\" plus \"approximately 173 acres\" (about 310.7 total), subject to a survey. The House sponsors on the same floor said 310 acres, so \"308\" differs by a few acres from the text and is not confirmed, though the bill's figures are approximate.",
+   "evidence": [
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record H8144-H8147",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    },
+    {
+     "label": "Pub. L. 115-334",
+     "url": "https://www.congress.gov/115/plaws/publ334/PLAW-115publ334.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15760,10 +15794,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the land conveyed under S. 2440 would support a project to build a resort, conference center and golf course operated by Hyatt in Franklin County, Mississippi. False if the project or operator is different. Cannot be determined if the project plans are not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hyatt's Jan. 28, 2025 release, with the Scenic Rivers Development Alliance, says Okhissa Lake Lodge in Franklin County is a Hyatt-operated hotel with a 200-room lodge and a 1,000-person conference center. Senator Hyde-Smith's Feb. 2026 release ties the additional land transfer to the lodge and conference center project. Neither page documents a Hyatt-operated golf course, and S. 2440's text names no Hyatt or resort and limits use to public recreation and fish and wildlife habitat. Part of the statement is confirmed (lodge, conference center, Hyatt) and part is not (golf course operated by Hyatt).",
+   "evidence": [
+    {
+     "label": "Hyatt newsroom release",
+     "url": "https://newsroom.hyatt.com/OkhissaLakeLodge"
+    },
+    {
+     "label": "Hyde-Smith release",
+     "url": "https://www.hydesmith.senate.gov/node/7853"
+    },
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15794,10 +15841,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal dam inventory records classify the Okhissa Lake Dam as high-hazard and place it about a mile from a town of approximately 1,000 people. False if the dam is not classified high-hazard or the distance or population differs materially. Cannot be determined if the classification or the town population cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "A mirror of NID data (damsoftheworld.com) lists Okhissa Dam as Hazard Potential \"High\" and \"about 1.5 miles from Bude.\" The warehouse (geo.gazetteer_places, ACS-based) puts Bude at 947 residents in 2025, and the 2020 Census count was 780 per Wikipedia. \"A mile\" versus 1.5 miles and \"approximately 1,000\" versus 780 to 947 are loose matches. The hazard class and distance come from a secondary mirror, not from NID itself.",
+   "evidence": [
+    {
+     "label": "geo.gazetteer_places (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#gazetteer_places-table",
+     "askamerica": true,
+     "sql": "SELECT place_name, place_type, population, \"year\" FROM geo.gazetteer_places WHERE place_name ILIKE 'Bude%' AND place_fips LIKE '28%' ORDER BY \"year\" DESC FETCH FIRST 5 ROWS ONLY"
+    },
+    {
+     "label": "Okhissa Dam page (NID-derived mirror)",
+     "url": "https://damsoftheworld.com/usa/mississippi/okhissa-dam"
+    },
+    {
+     "label": "Bude, Mississippi (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Bude,_Mississippi"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15828,10 +15890,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if inspection records show a 2019 inspection report on the Okhissa Lake Dam identified several maintenance issues in need of action. False if no 2019 inspection exists or it found no maintenance issues. Cannot be determined if the report cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no 2019 inspection report for Okhissa Lake Dam in the warehouse, on the pages I could load, or in two web searches. The NID mirror shows the dam's condition assessment as \"Not Rated,\" which also does not document a 2019 inspection.",
+   "evidence": [
+    {
+     "label": "Okhissa Dam page (NID-derived mirror)",
+     "url": "https://damsoftheworld.com/usa/mississippi/okhissa-dam"
+    }
+   ],
+   "check_run": "q298/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15862,10 +15929,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Mississippi law caps liability damages for public entities at $500,000. False if the cap is a different amount or does not exist. Cannot be determined if the cap's application to this situation turns on a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A law-firm summary I read states that Miss. Code Ann. § 11-46-15 caps liability against a governmental entity at $500,000 for all claims from a single occurrence. I could not load the statute text, and I did not test whether the cap applies to the Alliance.",
+   "evidence": [
+    {
+     "label": "Lewis Brisbois Mississippi transportation claims cheat sheet",
+     "url": "https://lewisbrisbois.com/assets/uploads/files/Mississippi_-_Transportation_Claims_Cheat_Sheet.pdf"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15896,10 +15972,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House and Senate committee records show S. 2440 never received a hearing. False if any committee held a hearing on the bill. Cannot be determined if committee records cannot be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse shows S.2440 was referred to the Senate Agriculture Committee, taken up in a business meeting and markup on 2025-10-21, and reported on 2025-10-27 without a written report. No hearing row exists for it, and no action in the bill's history mentions a House committee. The Congress.gov record could not be read.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE bill_type='s' AND bill_number=2440 AND congress=119 ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_committee_activities (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_committee_activities-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_committee_activities WHERE bill_type='s' AND bill_number=2440 AND congress=119"
+    },
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.committee_meetings WHERE lower(title) LIKE '%2440%' OR lower(title) LIKE '%okhissa%' FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15930,10 +16029,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the maps attached to S. 2440 were prepared by a private entity rather than the Forest Service, and that this departs from standard practice. False if the Forest Service prepared the maps. Cannot be determined if the maps' preparer or standard practice cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The engrossed text says both maps were \"prepared for the Alliance by Marling Surveying, LLC,\" dated September 16, 2024, so a private surveyor prepared them, not the Forest Service. Nothing I read establishes whether that departs from standard practice.",
+   "evidence": [
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -15964,10 +16072,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 2440 states that the only environmental analysis necessary is a report prepared 28 years ago for a different parcel. False if the text requires new analysis or relies on a different report. Cannot be determined if the bill text cannot be read or the report's age cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Section 1(h)(1) directs use of the final EIS for \"Porter Creek Recreational Lake and Complex\" (63 Fed. Reg. 33651, June 19, 1998), 28 years before 2026. It also directs use of \"subsequent environmental site assessments\" for the 150-acre tract. The bill therefore does not rely on one 1998 report alone, and the text does not say whether the 1998 EIS covers a different parcel.",
+   "evidence": [
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q299/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16038,10 +16155,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Forest Service records show the transfer is 310 acres out of nearly 192,000 acres of the Homochitto National Forest, less than one-tenth of 1 percent. False if the forest's total acreage differs enough that 310 acres is one-tenth of 1 percent or more. Cannot be determined if the forest's acreage cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "S. 2440 conveys approximately 137.7 and 173 acres (about 310.7 acres). PAD-US lists Homochitto National Forest at 191,846 acres, so \"nearly 192,000 acres\" holds, but 310 acres is about 0.16 percent of that total, more than one-tenth of 1 percent (0.1 percent would be about 192 acres). The same holds using the speaker's own figures: 310 of 192,000 is 0.16 percent.",
+   "evidence": [
+    {
+     "label": "lands.padus_federal_fee_lands (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/lands/#padus_federal_fee_lands-table",
+     "askamerica": true,
+     "sql": "SELECT unit_name, mang_name, designation_type, state_abbr, acres FROM lands.padus_federal_fee_lands WHERE LOWER(unit_name) LIKE '%homochitto%'"
+    },
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16072,10 +16204,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the legislative record shows S. 2440 was introduced in the Senate in July 2025. False if the record shows an introduction date in any other month or year. Cannot be determined if no official record of the introduction date can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The introduced text of S. 2440 is dated \"IN THE SENATE OF THE UNITED STATES July 24, 2025\" (Mrs. Hyde-Smith). The warehouse has introduced_date 2025-07-24 and origin chamber Senate.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_number, introduced_date, origin_chamber, sponsor_full_name FROM law.bills WHERE bill_type='s' AND congress=119 AND bill_number=2440"
+    },
+    {
+     "label": "S. 2440 introduced text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440is/html/BILLS-119s2440is.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16106,10 +16249,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 2440 provides that the Secretary may reclaim the Franklin County, Mississippi land if it is transferred to a private entity or used for purposes other than those the bill specifies. False if the bill text has no such reversion or reclaim provision. Cannot be determined if the bill text cannot be read or the provision's scope is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Engrossed S. 2440 sec. 1(e)(5) reserves to the Secretary \"a right of re-entry ... to retake possession and title to the conveyed land in the event the land is subsequently conveyed to a nonpublic entity or used for purposes other than public recreation and fish and wildlife habitat.\" This is the Senate-passed text. The introduced version had no such clause. The bill says \"nonpublic entity\" where the speaker said \"private entity,\" and the bill names the permitted purposes where the speaker said \"specified in the legislation.\"",
+   "evidence": [
+    {
+     "label": "S. 2440 engrossed text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2440es/html/BILLS-119s2440es.htm"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q300/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
