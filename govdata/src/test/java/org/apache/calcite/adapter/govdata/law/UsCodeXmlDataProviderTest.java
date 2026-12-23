@@ -167,6 +167,12 @@ class UsCodeXmlDataProviderTest {
     assertNull(row.get("section_text"));
   }
 
+  @Test void testEnDashInSectionNumberIsStoredAsAsciiHyphen() throws Exception {
+    String xml = APPENDIX_XML.replace("<num value=\"1\">", "<num value=\"7a\u20132\">");
+    List<Map<String, Object>> rows = parse(xml, tempDir());
+    assertEquals("7a-2", rows.get(0).get("section_number"));
+  }
+
   @Test void testTempDirIsDeletedOnceStreamIsExhausted() throws Exception {
     File dir = tempDir();
     parse(TITLE_XML, dir);

@@ -745,7 +745,7 @@ public class UsCodeXmlDataProvider implements StorageAwareDataProvider {
       // Inside a top-level section.
       if (uslm && depth == sectionDepth + 1) {
         if ("num".equals(name)) {
-          sectionNumber = reader.getAttributeValue(null, "value");
+          sectionNumber = asciiHyphens(reader.getAttributeValue(null, "value"));
           startCapture(Capture.SECTION_NUM, null);
           return;
         }
@@ -872,6 +872,14 @@ public class UsCodeXmlDataProvider implements StorageAwareDataProvider {
       }
       capture = Capture.NONE;
       captureFrame = null;
+    }
+
+    /**
+     * OLRC prints section ranges with an en dash (7a&ndash;2); the key is stored with an ASCII
+     * hyphen so a citation typed as 7a-2 matches.
+     */
+    private String asciiHyphens(String value) {
+      return value == null ? null : value.replace('\u2013', '-');
     }
 
     private SectionData buildSection() throws IOException {
