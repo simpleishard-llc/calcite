@@ -4095,10 +4095,33 @@
    },
    "kind": "factual",
    "test": "True if the State Department determined last week that Somali nationals admitted as refugees and lacking permanent resident status present serious adverse foreign policy consequences for the U.S. False if no such determination was made. Cannot be determined if the determination is not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The State Department announced on Dec. 18, 2026 that Rubio determined Somali nationals admitted as refugees who have not obtained lawful permanent resident status \"present serious adverse foreign policy consequences for the United States.\" PBS NewsHour quotes the department's statement saying so, and a legal commentator quotes the same language from the Johnson release. I could not load the state.gov release (HTTP 403), and nothing appears in the Federal Register, so it rests on the announcement as reported by independent outlets.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, agency_names FROM fedregister.fr_documents WHERE year = 2026 AND month = 12 AND (LOWER(title) LIKE '%somali%' OR LOWER(title) LIKE '%refugee%' OR LOWER(title) LIKE '%foreign policy consequences%') ORDER BY publication_date DESC FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour, Rubio determines Somali refugees without permanent residence can be deported",
+     "url": "https://pbs.org/newshour/politics/somali-refugees-without-permanent-residence-can-be-deported-rubio-determines"
+    },
+    {
+     "label": "Fox News, DHS sets Feb. 15 self-deportation deadline for Somali refugees",
+     "url": "https://www.foxnews.com/politics/dhs-secretary-mullin-sets-self-deportation-deadline-somali-refugees"
+    },
+    {
+     "label": "Fox News, Marco Rubio's move sets stage for deportation of Somali refugees in US",
+     "url": "https://www.foxnews.com/politics/thousands-somalis-accused-failing-integrate-american-society-face-removal-under-rubio-order"
+    },
+    {
+     "label": "Insightful Immigration Blog (Cyrus Mehta), Targeting a Whole Community",
+     "url": "https://blog.cyrusmehta.com/2026/12/targeting-a-whole-community-rubios-use-of-the-foreign-policy-deportation-ground-against-somali-refugees.html"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
