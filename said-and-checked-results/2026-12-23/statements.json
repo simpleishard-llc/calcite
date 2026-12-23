@@ -19342,10 +19342,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show Rep. Beth Van Duyne is a cosponsor of H.R. 1169 in the 119th Congress. False if she is not listed as a cosponsor. Cannot be determined if the cosponsor list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "law.bill_cosponsors lists Rep. Van Duyne (V000134, R-TX-24) as a cosponsor of H.R. 1169 (119th Congress, \"Wildfire Victim Tax Relief and Recovery Act\") from 2025-02-25, with no withdrawal date. The Record passage says she cosponsored it. I did not verify that Rep. Ronny Jackson is also a cosponsor or the sponsor, because my name-match query returned only Van Duyne.",
+   "evidence": [
+    {
+     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT c.bioguide_id, c.full_name, c.sponsorship_date, c.withdrawn_date FROM law.bill_cosponsors c WHERE c.congress=119 AND c.bill_type='hr' AND c.bill_number=1169 AND (c.full_name ILIKE '%Duyne%' OR c.full_name ILIKE '%Jackson%')"
+    },
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT title, introduced_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1169"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19376,10 +19393,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the 2024 Texas Panhandle wildfires burned more than 1.1 million acres and claimed three lives. False if the official acreage is 1.1 million or less or the death toll differs. Cannot be determined if the official figures cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The acreage part holds. Warehouse perimeters for the Texas Feb-Mar 2024 fires over 5,000 acres total 1,232,338 acres (Smokehouse Creek 1,054,153; Windy Deuce 143,302; Grape Vine Creek 34,883), and the Smokehouse Creek article reports about 1,058,482 acres. The death toll is split between sources. Wikipedia's Smokehouse Creek page lists 2 confirmed deaths (Blankenship, Owen). The Texas Tribune, reporting the Texas Attorney General's December 2025 suit, says three people were killed, and the Wikipedia citation title also says \"Deaths of Three Texans\". I did not read the Attorney General's own release or a state fatality table, and the warehouse has no fire-fatality table that I queried. So \"three lives\" is not settled by a primary record I read.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
+     "askamerica": true,
+     "sql": "SELECT incident_name, discovery_date, county_fips, incident_type_category, gis_acres, incident_size_acres FROM disasters.wildfire_perimeters WHERE state_fips='48' AND fire_year=2024 AND discovery_date BETWEEN DATE '2024-02-01' AND DATE '2024-03-31' AND COALESCE(gis_acres,incident_size_acres)>5000 ORDER BY COALESCE(gis_acres,incident_size_acres) DESC"
+    },
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Wikipedia Smokehouse Creek Fire",
+     "url": "https://en.wikipedia.org/wiki/Smokehouse_Creek_Fire"
+    },
+    {
+     "label": "Texas Tribune on the AG suit",
+     "url": "https://www.texastribune.org/2025/12/16/texas-ag-ken-paxton-seeks-damages-from-energy-company-linked-to-texas-largest-wildfire/"
+    },
+    {
+     "label": "Texas Tribune on containment",
+     "url": "https://www.texastribune.org/2024/03/16/texas-wildfire-containment-smokehouse-creek"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19410,10 +19450,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the most recent Texas statewide election results show Democrats winning its statewide offices, the ordinary meaning of a blue State. False if Republicans won those offices. Cannot be determined if the meaning of blue State is contested and no ordinary reading decides it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In the Record passage the remark reads as a literal assertion (\"anybody who watched the elections realizes that Texas, by the way, is now a blue State\"), so I tested it literally. Wikipedia's 2026 Texas elections page shows Democrats winning governor (Hinojosa, 52.81% to 45.65%), lieutenant governor, attorney general, comptroller, agriculture commissioner, land commissioner and railroad commissioner. The Ballotpedia news item shows Talarico (D) winning the U.S. Senate seat. The results are preliminary; I did not read the Secretary of State's certified canvass. Whether Texas \"is\" a blue state beyond one election is a characterization, but the test as written (Democrats winning statewide offices) is met.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8150",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
+    },
+    {
+     "label": "Wikipedia 2026 Texas elections",
+     "url": "https://en.wikipedia.org/wiki/2026_Texas_elections"
+    },
+    {
+     "label": "Ballotpedia, Talarico wins Senate",
+     "url": "https://news.ballotpedia.org/2026/11/06/james-talarico-d-defeated-ken-paxton-r-and-five-other-candidates-to-win-the-general-election-for-u-s-senate-in-texas/"
+    }
+   ],
+   "check_run": "q317/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
