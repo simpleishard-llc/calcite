@@ -7332,10 +7332,15 @@
    "kind": "factual",
    "test": "True if U.S. weather forecasts cost about $5 billion a year and return more than $31 billion in benefits, as published by NOAA or a published economic study. False if the published cost and benefit figures differ materially. Cannot be determined if the figures come from studies that use different methods.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The speaker's remarks contain this sentence, but I read no NOAA or study page giving the $31.5 billion benefit, $5.1 billion cost or 6-to-1 ratio. NOAA's page, the Lazo et al. paper on journals.ametsoc.org and the UNT archive copy all failed to load. Web-search summaries (not read as pages) trace $31.5 billion and $5.1 billion to a 2009 study, with 2007 cost data and a 2006 willingness-to-pay survey, and give a ratio of 6.2.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7364,10 +7369,19 @@
    "kind": "factual",
    "test": "True if NWS or NOAA sources say forecasters rely on radar data for about 90 percent of severe weather warnings. False if the published share is clearly different. Cannot be determined if no published figure exists.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "I found no NWS or NOAA source stating that forecasters rely on radar data for about 90 percent of severe weather warnings. The pages that loaded (weather.gov/about, weather.gov/about/nws, the NSSL radar fact sheet) contained no such share, and roc.noaa.gov returned 403. This is not evidence against the figure.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "NSSL radar fact sheet",
+     "url": "https://www.nssl.noaa.gov/news/factsheets/NSSL_Radar_092020.pdf"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7396,10 +7410,21 @@
    "kind": "factual",
    "test": "True if the 2024 version of the bill passed the House by a vote of 394 to 19 per the House roll call. False if the vote tally differs. Cannot be determined if the bill cannot be identified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The 2024 House vote on H.R. 6093 (118th Congress), as amended, was 394-19 (Roll 158, April 30, 2024, suspension of the rules). That matches the statement, and the bill is identified. The Clerk XML page loaded but my searches for its tally fields returned nothing, so the tally rests on the warehouse rows. The speaker's own statement is not counted as evidence.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, congress, vote_date, roll_number, action_text FROM law.bill_recorded_votes WHERE vote_congress=118 AND vote_chamber='House' AND roll_number=158 AND url LIKE '%2024/roll158%'"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7430,10 +7455,33 @@
    "kind": "factual",
    "test": "True if official counts show the July 2025 Hill Country floods killed more than 135 people. False if the official death count is 135 or fewer. Cannot be determined if the official toll is not final.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse's Storm Events rows for Texas flood events beginning July 3-9, 2025 sum to 124 deaths (123 direct, 1 indirect). The county-level rows are Kerr 117, Burnet 5, Travis 1, Tom Green 1. That falls short of 135, and the Texas rows appear incomplete: Travis shows 1 against 10 in Wikipedia's county table, and Williamson County has no deaths in the pull. Wikipedia lists at least 136 confirmed dead (Kerr 117, Travis 10, Burnet 5, Williamson 3, Tom Green 1), and says earlier counts reached 135. I found no official final count, so the evidence does not decide the \"more than 135\" claim.",
+   "evidence": [
+    {
+     "label": "disasters.storm_events (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#storm_events-table",
+     "askamerica": true,
+     "sql": "SELECT state_name, cz_name, county_fips, event_type, begin_date, SUM(deaths_direct) d, SUM(deaths_indirect) i FROM disasters.storm_events WHERE year=2025 AND state_fips='48' AND begin_date BETWEEN DATE '2025-07-02' AND DATE '2025-07-08' AND (deaths_direct>0 OR deaths_indirect>0) GROUP BY state_name, cz_name, county_fips, event_type, begin_date ORDER BY d DESC"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "Wikipedia July 2025 Central Texas floods",
+     "url": "https://en.wikipedia.org/wiki/July_2025_Central_Texas_floods"
+    },
+    {
+     "label": "Fox 7 Austin one-year report",
+     "url": "https://www.fox7austin.com/news/july-4th-deadly-texas-floods-anniversary"
+    },
+    {
+     "label": "KSAT/Texas Tribune",
+     "url": "https://www.ksat.com/news/texas/2025/08/08/texas-identifies-the-119-people-killed-in-hill-country-floods/"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7464,10 +7512,29 @@
    "kind": "factual",
    "test": "True if the earthquake off Russia gave Oregon coastal communities about 7 hours of tsunami warning, per NOAA tsunami warning records. False if records show a different lead time. Cannot be determined if the earthquake cannot be identified.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The M8.7-8.8 quake struck at 16:25 PDT on July 29, 2025, and the NTWC message projects the first Oregon arrivals at 23:40 PDT (Port Orford). That is about 7 hours 15 minutes later. The Tsunami Watch was issued at 17:19 (about 6.3 hours before arrival) and the Advisory at 18:27 (about 5.2 hours before). The roughly 7 hours holds when measured from the quake, and runs shorter if measured from the alert. The warehouse holds no tsunami event for that date.",
+   "evidence": [
+    {
+     "label": "disasters.storm_events (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#storm_events-table",
+     "askamerica": true,
+     "sql": "SELECT begin_date, event_type, cz_name, state_fips FROM disasters.storm_events WHERE \"year\" = 2025 AND state_fips = '41' AND begin_date BETWEEN DATE '2025-07-29' AND DATE '2025-07-31' ORDER BY begin_date"
+    },
+    {
+     "label": "NTWC Kamchatka messages 29 Jul 2025",
+     "url": "https://www.weather.gov/media/itic-car/tsunami_events/2025/29jul2025_Kamchatka/messages/NTWC_messages_Kamchatka_20250729.docx"
+    },
+    {
+     "label": "Oregon Dept of Emergency Management 2025 Tsunami Summary of Conclusions",
+     "url": "https://www.oregon.gov/oem/Documents/2025-Tsunami-SOC.pdf"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7538,10 +7605,19 @@
    "kind": "factual",
    "test": "True if public health records show toxic algae on the Oregon coast in 2024 sickened more than 40 people with paralytic shellfish poisoning. False if the recorded cases number 40 or fewer. Cannot be determined if no case count is published.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The peer-reviewed outbreak abstract states \"Forty-two cases were identified\" for May 23 to June 6, 2024, with 7 hospitalizations. That is more than 40. An OHA tally of 44 (40 May-June plus 4 January) appears only in a search summary, so it is not independent confirmation. Under that OHA tally the May-June count alone would be exactly 40, but the published case definition gives 42.",
+   "evidence": [
+    {
+     "label": "Paralytic Shellfish Poisoning Outbreak, Oregon 2024 (Journal of Food Protection abstract record)",
+     "url": "https://agris.fao.org/search/fr/records/68caca3cf61e5b80b5e91c42"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7572,10 +7648,29 @@
    "kind": "factual",
    "test": "True if temperatures in northwest Oregon reached 116 degrees in June 2021, per NWS records. False if the recorded maximum was lower or higher. Cannot be determined if stations differ and no reading reached 116.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Portland airport (GHCN USW00024229) recorded a 116.1 F maximum on 2021-06-28, and Climate.gov states \"116 on June 28\" as an all-time record for the city. Salem airport (USW00024232) reached 117.0 F and Estacada reached 117 F that day, so 116 was reached in northwest Oregon and was not the regional maximum.",
+   "evidence": [
+    {
+     "label": "weather.ghcnd_daily (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/weather/#ghcnd_daily-table",
+     "askamerica": true,
+     "sql": "SELECT d.station_id, d.\"date\", d.tmax_c, ROUND(d.tmax_c*9/5+32,1) AS tmax_f FROM weather.ghcnd_daily d WHERE d.station_id IN ('USW00024229','USW00024232') AND d.\"date\" BETWEEN DATE '2021-06-25' AND DATE '2021-06-30' ORDER BY d.station_id, d.\"date\""
+    },
+    {
+     "label": "Climate.gov, Astounding heat obliterates all-time records across the Pacific Northwest",
+     "url": "https://www.climate.gov/news-features/event-tracker/astounding-heat-obliterates-all-time-records-across-pacific-northwest"
+    },
+    {
+     "label": "OPB, Multnomah County reports 6 additional deaths from June heat wave",
+     "url": "https://www.opb.org/article/2021/12/02/multnomah-county-6-more-deaths-from-june-heat-wave/"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7606,10 +7701,33 @@
    "kind": "factual",
    "test": "True if more than 100 people in Oregon died from the June 2021 heat in four days, per state health records. False if official counts are 100 or fewer. Cannot be determined if the count is revised.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The \"more than 100\" part is supported. OPB's 2026 retrospective states 102 people died in Oregon due to the heat dome, and the warehouse's NCEI storm_events rows for Oregon heat events from June 25 to July 2, 2021 sum to 116 direct plus 4 indirect deaths. The \"in just 4 days\" part is not supported. NCEI event windows run June 26-29, but OPB lists heat deaths dated June 28 through July 9, and the Medical Examiner's August record release covered 96 people confirmed \"so far\", so the count rose over weeks. I found no state record that counts deaths within a four-day window. Neither the 102 nor the 116 is a primary Oregon Health Authority or Medical Examiner document I read.",
+   "evidence": [
+    {
+     "label": "disasters.storm_events (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#storm_events-table",
+     "askamerica": true,
+     "sql": "SELECT SUM(deaths_direct) d, SUM(deaths_indirect) i, COUNT(*) n FROM disasters.storm_events WHERE \"year\" = 2021 AND state_fips = '41' AND event_type = 'Excessive Heat' AND begin_date BETWEEN DATE '2021-06-25' AND DATE '2021-07-02'"
+    },
+    {
+     "label": "OPB, five years since the heat dome",
+     "url": "https://www.opb.org/article/2026/06/29/oregon-heat-dome-fifth-anniversary/"
+    },
+    {
+     "label": "OPB, Medical Examiner releases names of June heat wave victims",
+     "url": "https://www.opb.org/article/2021/08/06/oregon-june-heat-wave-deaths-names-revealed-medical-examiner/"
+    },
+    {
+     "label": "Oregon Emergency Management June 2021 Excessive Heat After-Action Review",
+     "url": "https://www.oregon.gov:443/oem/Documents/2021_June_Excessive_Heat_Event_AAR.pdf"
+    },
+    {
+     "label": "Congressional Record",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7638,10 +7756,21 @@
    "kind": "factual",
    "test": "True if NOAA's national records show summer 2026 was the hottest on record in the contiguous U.S., and July 2026 was the hottest month recorded. False if NOAA records show another summer or month was hotter. Cannot be determined if the NOAA records are not final or cover a different region.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's nClimDiv contiguous-US series (area code 110) ranks summer (June to August) 2026 first at 74.36 F, ahead of 2021 and 1936 at 73.98 F. July 2026 at 76.91 F is the warmest of all months in the record, ahead of July 1936 at 76.77 F and July 2012 at 76.73 F. The July margin is only 0.14 F, and the NCEI report pages I fetched returned no rank text.",
+   "evidence": [
+    {
+     "label": "weather.climate_area_monthly (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/weather/#climate_area_monthly-table",
+     "askamerica": true,
+     "sql": "WITH s AS (SELECT \"year\", AVG(value) AS v FROM weather.climate_area_monthly WHERE area_type='national' AND element='tmpc' AND month IN (6,7,8) GROUP BY \"year\" HAVING COUNT(*)=3) SELECT \"year\", v, RANK() OVER (ORDER BY v DESC) rk FROM s ORDER BY v DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7672,10 +7801,25 @@
    "kind": "factual",
    "test": "True if the 2026 Oregon wildfire season burned more than 2 million acres, which is a state record, per the Oregon Department of Forestry and NIFC. False if the burned area was 2 million acres or less, or a past season burned more. Cannot be determined if the acreage is not final.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse's NIFC WFIGS wildfire acres for Oregon in 2026 total 2,488,559, against 1,967,014 for 2024, the previous high among the years 2014 to 2026. OPB reports Oregon Department of Forestry figures of more than 2.1 million acres in 2026, a record over 2024's 1.9 million. Search-result text, which I did not open, gives about 2.34 million acres from the NWCC. The sources differ on the exact total, but every figure exceeds 2 million and every one exceeds the 2024 total.",
+   "evidence": [
+    {
+     "label": "disasters.wildfire_occurrence_by_state_year (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_occurrence_by_state_year-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_abbr, incident_type_category, fire_count, incident_acres, final_acres FROM disasters.wildfire_occurrence_by_state_year WHERE state_abbr='OR' AND incident_type_category='WF' ORDER BY \"year\""
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "OPB, Oregon 2026 wildfire season by the numbers",
+     "url": "https://opb.org/article/2026/10/24/oregon-2026-wildfire-season-by-the-numbers"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7704,10 +7848,25 @@
    "kind": "factual",
    "test": "True if the current El Nino event is classed as a super El Nino (a peak ocean-temperature anomaly in the strong-to-very-strong range) and ranks among the strongest on NOAA's record, which begins in 1950. False if NOAA's record shows the current event is not classed as strong or ranks well below the strongest events since 1950. Cannot be determined if the event is still developing so its final strength is not yet measured, or if 'one of the strongest' depends on which index is used.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The warehouse ONI for September to November 2026 is +2.73 C. That is the highest of any season since 1950, ahead of 2015-16 at +2.59 C and 1997-98 at +2.37 C. NOAA's Climate Prediction Center (CPC) discussion of 10 December 2026 calls it a strong-to-very strong El Nino that \"already rivals the strongest events\". The CPC does not use the label \"super El Nino\", but an ONI of +2.0 C or more is the usual threshold for it.",
+   "evidence": [
+    {
+     "label": "weather.enso_oni_seasonal (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/weather/#enso_oni_seasonal-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", season, oni_c FROM weather.enso_oni_seasonal ORDER BY oni_c DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Congressional Record H8072",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8072.htm"
+    },
+    {
+     "label": "NOAA CPC ENSO Diagnostic Discussion, 10 Dec 2026",
+     "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
