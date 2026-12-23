@@ -5772,6 +5772,44 @@ class RelToSqlConverterTest {
         .withMysql().ok(expectedMysql);
   }
 
+  /** Tests that integer division is emitted as DuckDB's truncating {@code //}
+   * (DuckDB's {@code /} is fractional), in GROUP BY, aggregates, join keys and
+   * with negative operands, and that fractional division and MOD are unchanged. */
+  @Test void testDuckDBIntegerDivision() {
+    final String groupBy = "SELECT \"employee_id\" / 2, COUNT(*)\n"
+        + "FROM \"employee\"\nGROUP BY \"employee_id\" / 2";
+    sql(groupBy).withDuckDB().ok("SELECT \"employee_id\" // 2, COUNT(*)\n"
+        + "FROM \"foodmart\".\"employee\"\nGROUP BY \"employee_id\" // 2");
+
+    final String sum = "SELECT SUM(\"employee_id\" / 2) FROM \"employee\"";
+    sql(sum).withDuckDB().ok("SELECT SUM(\"employee_id\" // 2)\n"
+        + "FROM \"foodmart\".\"employee\"");
+
+    final String join = "SELECT 1 FROM \"employee\" e JOIN \"department\" d\n"
+        + "ON e.\"employee_id\" / 2 = d.\"department_id\" / 2";
+    sql(join).withDuckDB().ok("SELECT 1\nFROM (SELECT \"employee_id\", \"full_name\", "
+        + "\"first_name\", \"last_name\", \"position_id\", \"position_title\", \"store_id\", "
+        + "\"department_id\", \"birth_date\", \"hire_date\", \"end_date\", \"salary\", "
+        + "\"supervisor_id\", \"education_level\", \"marital_status\", \"gender\", "
+        + "\"management_role\", \"employee_id\" // 2 AS \"$f17\"\n"
+        + "FROM \"foodmart\".\"employee\") AS \"t\"\n"
+        + "INNER JOIN (SELECT \"department_id\", \"department_description\", "
+        + "\"department_id\" // 2 AS \"$f2\"\n"
+        + "FROM \"foodmart\".\"department\") AS \"t0\" ON \"t\".\"$f17\" = \"t0\".\"$f2\"");
+
+    final String negative = "SELECT (-\"employee_id\") / 2 FROM \"employee\"";
+    sql(negative).withDuckDB().ok("SELECT - \"employee_id\" // 2\n"
+        + "FROM \"foodmart\".\"employee\"");
+
+    final String fractional = "SELECT \"salary\" / 2, MOD(\"employee_id\", 2)\n"
+        + "FROM \"employee\"";
+    sql(fractional).withDuckDB().ok("SELECT \"salary\" / 2, MOD(\"employee_id\", 2)\n"
+        + "FROM \"foodmart\".\"employee\"");
+
+    sql(groupBy).withPostgresql().ok("SELECT \"employee_id\" / 2, COUNT(*)\n"
+        + "FROM \"foodmart\".\"employee\"\nGROUP BY \"employee_id\" / 2");
+  }
+
   /** Test case for
    * <a href="https://issues.apache.org/jira/browse/CALCITE-6949">[CALCITE-6949]
    * ClickHouse not support floor date to SECOND/MILLISECOND/MICROSECOND/NANOSECOND</a>,

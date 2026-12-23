@@ -21,14 +21,19 @@ import org.apache.calcite.avatica.util.TimeUnitRange;
 import org.apache.calcite.config.NullCollation;
 import org.apache.calcite.rel.type.RelDataTypeSystem;
 import org.apache.calcite.rel.type.RelDataTypeSystemImpl;
+import org.apache.calcite.sql.SqlBinaryOperator;
 import org.apache.calcite.sql.SqlCall;
 import org.apache.calcite.sql.SqlDialect;
 import org.apache.calcite.sql.SqlIntervalQualifier;
 import org.apache.calcite.sql.SqlKind;
 import org.apache.calcite.sql.SqlLiteral;
+import org.apache.calcite.sql.SqlOperator;
 import org.apache.calcite.sql.SqlWriter;
 import org.apache.calcite.sql.fun.SqlLibraryOperators;
 import org.apache.calcite.sql.parser.SqlParserPos;
+import org.apache.calcite.sql.type.InferTypes;
+import org.apache.calcite.sql.type.OperandTypes;
+import org.apache.calcite.sql.type.ReturnTypes;
 import org.apache.calcite.sql.type.SqlTypeName;
 
 /**
@@ -73,6 +78,13 @@ public class DuckDBSqlDialect extends PostgresqlSqlDialect {
       .withNullCollation(NullCollation.LAST)
       .withDataTypeSystem(TYPE_SYSTEM);
 
+  /** DuckDB's {@code /} is always fractional; {@code //} is its truncating integer
+   * division (toward zero, like SQL). */
+  public static final SqlBinaryOperator INTEGER_DIVIDE =
+      new SqlBinaryOperator("//", SqlKind.DIVIDE, 60, true,
+          ReturnTypes.INTEGER_QUOTIENT_NULLABLE, InferTypes.FIRST_KNOWN,
+          OperandTypes.DIVISION_OPERATOR);
+
   public static final SqlDialect DEFAULT = new DuckDBSqlDialect(DEFAULT_CONTEXT);
 
   /** Creates a DuckDBSqlDialect. */
@@ -82,6 +94,10 @@ public class DuckDBSqlDialect extends PostgresqlSqlDialect {
 
   @Override public boolean supportsApproxCountDistinct() {
     return true;
+  }
+
+  @Override public SqlOperator integerDivisionOperator() {
+    return INTEGER_DIVIDE;
   }
 
   @Override public boolean supportsAliasedValues() {
