@@ -520,10 +520,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows the Mississippi land conveyance bill (S. 2440) was first brought to Rep. Thompson's attention only hours before the Dec. 21, 2026 House vote, and the land lies in his district. False if a record shows he was told of or consulted about the bill earlier, or the land is outside his district. Cannot be determined if no public record shows when he learned of it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Franklin County, where the land lies, is in Thompson's district, and Roll Call and the Congressional Record both report him saying he learned of S. 2440 only hours before the vote. The only evidence of when he learned of it is his own floor statement. The warehouse log shows only that the bill was received in the House on 2026-12-17. It has no entry showing when he or his office were told, so the test's \"cannot be determined\" branch applies to the timing.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "select action_seq, action_date, action_time, action_type, text from law.bill_actions where congress=119 and bill_type='s' and bill_number=2440 order by action_seq"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/22/house-members-cast-final-votes-of-trumps-gop-majority"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    },
+    {
+     "label": "Mississippi's 2nd district",
+     "url": "https://en.wikipedia.org/wiki/Mississippi%27s_2nd_congressional_district"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12888,10 +12907,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional district records show Franklin County, Mississippi lies wholly within the district of Rep. Bennie Thompson and no other House district. False if any part of Franklin County lies in another House district. Cannot be determined if district boundary records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Wikipedia's page for Mississippi's 2nd district describes the district as 28 whole counties plus parts of Hinds and Madison, and lists Franklin County among the whole counties. Franklin is not one of the two split counties, so only Thompson represents it.",
+   "evidence": [
+    {
+     "label": "Mississippi's 2nd district",
+     "url": "https://en.wikipedia.org/wiki/Mississippi%27s_2nd_congressional_district"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -12922,10 +12950,21 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 2440 was first placed on the House suspension calendar the evening before the December 21, 2026 debate and that Rep. Thompson had no earlier discussion of it. False if the record shows earlier notice or discussion of the bill with Rep. Thompson's office. Cannot be determined if no record of his office's communications is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Record confirms Thompson said he had no discussion of the bill until 10 o'clock the night before, when he learned it was on the suspension calendar. The bill had been in the House since 2026-12-17, and no record I found shows when it was put on the suspension calendar or whether his office was contacted earlier.",
+   "evidence": [
+    {
+     "label": "law.bill_actions (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "select action_seq, action_date, action_time, action_type, text from law.bill_actions where congress=119 and bill_type='s' and bill_number=2440 order by action_seq"
+    },
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-23",
    "counter_statements": [
     348
    ],
@@ -12958,10 +12997,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show no elected official from the Franklin County, Mississippi area contacted Rep. Thompson's office about the S. 2440 land conveyance project. False if the record shows at least one such contact. Cannot be determined if the office's contact records are not public.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsupported",
+   "finding": "The only evidence is Thompson's own floor statement. No public record of contacts to his office exists in the warehouse or in the sources I read.",
+   "evidence": [
+    {
+     "label": "Congressional Record H8144",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
