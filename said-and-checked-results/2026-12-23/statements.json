@@ -10166,10 +10166,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the administration and technology industry leaders argued during the past year against regulating AI development on the ground of competition with China. False if records show no such argument from the administration or tech leaders. Cannot be determined if the record shows some individuals making the argument but not 'we have been told' in a general sense.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "EO 14365 and the AI Action Plan argue against onerous AI regulation on a \"race with adversaries\" and \"global AI dominance\" rationale. The EO text has no match for \"China\", and the Action Plan's China mentions are about other topics. The only explicit China-race argument against regulation I read is Altman's May 2025 testimony, a single executive outside the past-year window, so the general \"we have been told\" claim is neither confirmed nor contradicted.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, publication_date, signing_date FROM fedregister.fr_documents WHERE doc_type = 'PRESDOC' AND year >= 2025 AND LOWER(title) LIKE '%artificial intelligence%' ORDER BY publication_date"
+    },
+    {
+     "label": "Congressional Record H8119, Dec 21 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "Federal Register EO 14365",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2025-12-16/html/2025-23092.htm"
+    },
+    {
+     "label": "America's AI Action Plan PDF",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf"
+    },
+    {
+     "label": "Fortune on Altman Senate testimony (May 2025)",
+     "url": "https://fortune.com/2025/05/08/sam-altman-openai-senate-hearing-testimony-china-ai-regulations/"
+    }
+   ],
+   "check_run": "q258/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10230,10 +10253,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Peace Corps records show more than 240,000 Americans have served in its 65-year history, in more than 60 countries. False if Peace Corps records show 240,000 or fewer volunteers, or service in 60 or fewer countries. Cannot be determined if the records do not give totals matching 'more than 60 countries' across the whole history.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Peace Corps fast-facts sheet dated 12/25 says \"more than 240,000 Peace Corps Volunteers have served in 144 countries\" since 1961. The 06/26 sheet says \"close to 250,000\", also in 144 countries. Both sheets also show 60+ countries served today, which is a separate figure. Both parts of the test are met.",
+   "evidence": [
+    {
+     "label": "Peace Corps Fast Facts 12/25",
+     "url": "https://files.peacecorps.gov/documents/202601_Peace_Corps_Fast_Facts.pdf"
+    },
+    {
+     "label": "Peace Corps Fast Facts 06/26",
+     "url": "https://files.peacecorps.gov/documents/20260630_PC_FastFacts.pdf"
+    },
+    {
+     "label": "Congressional Record H8134",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8134.htm"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10264,10 +10300,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Peace Corps data show 5 current volunteers from Gregory Meeks's New York district and 155 from New York State. False if Peace Corps data show different current counts for the district or the state. Cannot be determined if the Peace Corps does not publish counts for that date.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Peace Corps' September 2024 home-states table lists New York at 177 currently serving, not 155. The table is 15 months older than the December 2026 debate, and I found no current-date count for New York State or for NY-5. The speaker's 5 for NY-5 is not published in any page I could read. Neither number can be confirmed or refuted.",
+   "evidence": [
+    {
+     "label": "Home States of Peace Corps Volunteers (as of September 2024)",
+     "url": "https://files.peacecorps.gov/documents/Home_states_of_Peace_Corps_volunteers.pdf"
+    },
+    {
+     "label": "Congressional Record H8134",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8134.htm"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -10298,10 +10343,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Peace Corps data show 13,461 volunteers from New York State have served since 1961. False if the Peace Corps' count of New York volunteers since 1961 differs from 13,461. Cannot be determined if the Peace Corps does not publish a cumulative state count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Peace Corps' September 2024 home-states table lists New York at 13,461 volunteers since 1961, matching the statement. A June 2026 delegation document on peacecorpsconnect.org, which is not a Peace Corps page, lists 13,546. The 13,461 figure is therefore the official count as of September 2024, and the document I could read for a later date gives a higher total. I treat that as unsettled rather than contradicted, since the later figure is not a Peace Corps publication.",
+   "evidence": [
+    {
+     "label": "Home States of Peace Corps Volunteers (as of September 2024)",
+     "url": "https://files.peacecorps.gov/documents/Home_states_of_Peace_Corps_volunteers.pdf"
+    },
+    {
+     "label": "New York Congressional Delegation June 2026 (peacecorpsconnect.org)",
+     "url": "https://www.peacecorpsconnect.org/wp-content/uploads/2026/07/New-York-Congressional-Delegation-June-2026.pdf"
+    },
+    {
+     "label": "Congressional Record H8134",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8134.htm"
+    }
+   ],
+   "check_run": "q259/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
