@@ -2717,10 +2717,23 @@
    },
    "kind": "factual",
    "test": "True if the cost of Trump's stay at Trump National Doral during the G20 was small (peanuts a day) and the cost to the government is published; False if government records show daily costs of a significant amount. Cannot be determined if payment records for the stay are not published, or peanuts is a judgment with no measure.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The quote is accurately reported by AP/PBS. No published payment record shows what the government or delegations paid Doral, and CREW's FOIA suit says the State Department and Secret Service have released no documents. \"Peanuts\" has no stated measure, so the evidence neither confirms nor rules it out.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "CREW lawsuit page",
+     "url": "https://www.citizensforethics.org/legal-action/lawsuits/crew-sues-state-department-and-secret-service-for-records-on-g20-summit-at-trump-doral/"
+    },
+    {
+     "label": "USAspending recipient autocomplete (zero results for \"Trump National Doral\")",
+     "url": "https://api.usaspending.gov/api/v2/autocomplete/recipient/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2788,10 +2801,19 @@
    },
    "kind": "factual",
    "test": "True if a court has held, or settled precedent establishes, that holding the G20 summit at Trump National Doral violates the Constitution's emoluments clauses. False if a court has held that it does not. Cannot be determined if no court has ruled and the question is a contested legal reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The PBS/AP story confirms Raskin's letter and his \"clear and blatant violation\" wording. No court ruling on the Doral G20 and the emoluments clauses turned up in a web search. The earlier Trump emoluments suits were dismissed on standing or mootness, not on the merits. The remaining question is a contested legal reading with no holding, so neither the true branch nor the false branch applies. I read no court docket directly, only search-result summaries.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour/AP, Trump says Doral charged 'peanuts' for G20 summit",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "WLRN/AP, Trump mixes his properties with the presidency for the G20",
+     "url": "https://www.wlrn.org/light/government-politics/2026-12-11/trump-mixes-his-properties-with-the-presidency-for-the-g20-and-some-decry-bad-optics"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2856,10 +2878,31 @@
    },
    "kind": "factual",
    "test": "True if federal law (the tax credit scholarship provisions in the 2025 reconciliation act) requires each governor to decide whether to opt in before the end of 2026. False if the law sets a later deadline or no deadline. Cannot be determined if the statute or IRS guidance on the deadline is contested.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The statute (26 U.S.C. 25F(g), as enacted in H.R. 1 section 70411) makes opting in voluntary and sets the state list due \"not later than January 1\" of the credit year, or \"as early as practicable\" for the first year. The Treasury temporary regulations (1.25F-5T) require an advance election on Form 15714 on or before Jan. 1, 2027, with the scholarship-group list due Feb. 15, 2027. So there is a deadline at the turn of the year, but it is Jan. 1, 2027 rather than \"before the end of the year,\" it is set by temporary regulation rather than the statute, and Rev. Proc. 2026-6 had left the date to future guidance.",
+   "evidence": [
+    {
+     "label": "H.R. 1 enrolled, sec. 70411 / new 25F",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "IRS Rev. Proc. 2026-6",
+     "url": "https://www.stayexempt.irs.gov/pub/irs-drop/rp-26-06.pdf"
+    },
+    {
+     "label": "Treasury temporary regulations (Federal Register public inspection 2026-20264)",
+     "url": "https://public-inspection.federalregister.gov/2026-20264.pdf"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    },
+    {
+     "label": "Pennsylvania governor press release",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/shapiro-admin--announces-pa-participation-in-fed--scholarship-ta"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2890,10 +2933,23 @@
    },
    "kind": "factual",
    "test": "True if, under the federal program, taxpayers in a state whose governor has not opted in cannot claim the credit for donations to scholarship groups in their own state but may donate to organizations serving students in opted-in states. False if the statute or IRS rules bar such donations or allow in-state donations without opt-in. Cannot be determined if IRS rules are not final.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Under section 25F, a credit applies only to contributions to scholarship groups on a participating state's list, and those groups fund scholarships \"solely within the State\" where they are listed. The credit goes to any U.S. citizen or resident, and I found no donor-residency limit in the enrolled text. So a Pennsylvania donor gets no credit for in-state giving if Pennsylvania has no list, but can give to groups in opted-in states. This rests on the statute's wording, which I read, and on the absence of a residency rule in the statute and temporary regulations, which I searched. The regulations are temporary and proposed, so details could change, but the statute itself decides this point.",
+   "evidence": [
+    {
+     "label": "H.R. 1 enrolled, new 25F(a), (c)(1), (c)(3), (g)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "Treasury temporary regulations",
+     "url": "https://public-inspection.federalregister.gov/2026-20264.pdf"
+    },
+    {
+     "label": "Education Week",
+     "url": "https://www.edweek.org/policy-politics/federal-school-choice-is-almost-here-how-its-shaping-up-so-far/2026/12"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2924,10 +2980,27 @@
    },
    "kind": "factual",
    "test": "True if Pennsylvania public-school funding rose about 35% during Shapiro's first term (2023-2026) by an official budget measure. False if state budget records show a rise clearly below or above 35%. Cannot be determined if the measure and base year are not given and different readings give different figures.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Pennsylvania's own releases put the increase at \"$3 billion... nearly 35 percent,\" for a total of about $11.85B in 2026-27 (the press release) or $12B (the Dec. 15 release); the 2026-27 enacted budget spreadsheet I read gives Basic Education Funding of $8.32B (+$58M). I could not read a primary 2022-23 baseline, so the 35% is not independently verified. Search snippets I did not open put 2022-23 Basic Education Funding at about $7.3B, which would make that line about 14% higher. Because the measure and base year are not given, different readings give different figures.",
+   "evidence": [
+    {
+     "label": "Pennsylvania governor press release, Dec. 2026",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/shapiro-admin--announces-pa-participation-in-fed--scholarship-ta"
+    },
+    {
+     "label": "Pennsylvania governor 2026-27 budget release",
+     "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-celebrates-historic-investments-in-education-in"
+    },
+    {
+     "label": "Pennsylvania Department of Education budget page",
+     "url": "https://www.pa.gov/agencies/education/programs-and-services/schools/grants-and-funding/school-finances/education-budget"
+    },
+    {
+     "label": "Department of Education 2026-27 enacted appropriations spreadsheet",
+     "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/education/documents/schools/grants-and-funding/school-finances/education-budget/2026-27%20pde%20enacted%20budget%20final.xlsx"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -2998,10 +3071,25 @@
    },
    "kind": "factual",
    "test": "True if New Jersey residents' federal tax payments exceeded federal spending returned to New Jersey in the latest year, by a wide margin, per Rockefeller Institute or IRS and Census data. False if federal spending in New Jersey is equal to or greater than taxes paid. Cannot be determined because far more has no definition and the margin could be read differently.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Rockefeller Institute's preliminary FFY2023 analysis puts New Jersey at $153.8B in federal receipts against $134.9B in expenditures. That is a balance of -$18.9B, or $0.88 of spending per dollar paid, and the worst of the 50 states; only NJ, MA and WA were net donors. The warehouse holds IRS collections for NJ but no state federal-spending series matching this measure, so the figure comes from the Rockefeller report.",
+   "evidence": [
+    {
+     "label": "fiscal.irs_gross_collections_by_state_year (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#irs_gross_collections_by_state_year-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, state_abbr, total_collections FROM fiscal.irs_gross_collections_by_state_year WHERE state_abbr = 'NJ' ORDER BY fiscal_year"
+    },
+    {
+     "label": "Rockefeller Institute 2025 Balance of Payments report (FFY2023, preliminary)",
+     "url": "https://rockinst.org/wp-content/uploads/2025/07/2025-bop-report-web.pdf"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3032,10 +3120,23 @@
    },
    "kind": "factual",
    "test": "True if the Trump administration froze or withheld millions of dollars in federal education funds meant for New Jersey schools, per Education Department or state records. False if no such freeze occurred or the amount was below $1 million. Cannot be determined if the funds were later released and the record is unclear on amounts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Education Department withheld federal K-12 funds that were due July 1, 2025. The NJ Attorney General's office says over $158M of New Jersey's was frozen, and Chalkbeat reported more than $140M at the time, both well above $1M. The funds were later released, with a settlement requiring the rest by October 3, 2025. The statement says only that they were frozen, so the later release does not contradict it.",
+   "evidence": [
+    {
+     "label": "NJ Attorney General press release via InsiderNJ",
+     "url": "https://www.insidernj.com/press-release/attorney-general-platkin-secures-full-relief-for-new-jersey-schools-in-lawsuit-challenging-withholding-of-education-funding"
+    },
+    {
+     "label": "Chalkbeat Newark, July 11, 2025",
+     "url": "https://www.chalkbeat.org/newark/2025/07/11/trump-federal-freeze-140-million-new-jersey-schools-gov-phil-murphy-urges-release"
+    },
+    {
+     "label": "Fox News story containing the quote",
+     "url": "https://www.foxnews.com/politics/trump-causes-dem-rift-move-top-party-figures-splintering"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3172,10 +3273,35 @@
    },
    "kind": "factual",
    "test": "True if the United States has been at war with Iran for about ten months (since about February 2026) and no House or Senate committee has held a public hearing on the war's rationale, costs, conduct or end state in that time. False if any committee held such a public hearing. Cannot be determined if the start date or scope of hearings is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse lists a public House Armed Services hearing on Apr. 29, 2026 on the Defense budget request, with Secretary Hegseth, Gen. Caine and the acting comptroller as witnesses, and CBS reports the comptroller testified there that the Iran war had cost about $25 billion and that members questioned the war strategy. The hearing transcript could not be read directly, and whether a budget hearing counts as a hearing on the war's costs or conduct is a matter of reading, so the record does not decide the statement.",
+   "evidence": [
+    {
+     "label": "law.committee_meeting_witnesses (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meeting_witnesses-table",
+     "askamerica": true,
+     "sql": "SELECT w.witness_name, w.position, m.meeting_date, m.title FROM law.committee_meeting_witnesses w JOIN law.committee_meetings m ON m.congress=w.congress AND m.chamber=w.chamber AND m.event_id=w.event_id WHERE m.meeting_date >= '2026-03-01' AND (LOWER(w.witness_name) LIKE '%hegseth%' OR LOWER(w.witness_name) LIKE '%caine%' OR LOWER(w.witness_name) LIKE '%cooper%' OR LOWER(w.witness_name) LIKE '%hurst%') ORDER BY m.meeting_date"
+    },
+    {
+     "label": "law.committee_meetings (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT congress, chamber, event_id, meeting_date, meeting_type, meeting_status, title FROM law.committee_meetings WHERE meeting_date >= '2026-01-01' AND (LOWER(title) LIKE '%iran%' OR LOWER(title) LIKE '%epic fury%' OR LOWER(title) LIKE '%war powers%' OR LOWER(title) LIKE '%hormuz%' OR LOWER(title) LIKE '%middle east%' OR LOWER(title) LIKE '%central command%' OR LOWER(title) LIKE '%military operations%') ORDER BY meeting_date"
+    },
+    {
+     "label": "CBS - Reed announces Iran war hearings",
+     "url": "https://www.cbsnews.com/news/hegseth-senate-armed-services-january-12-2027/"
+    },
+    {
+     "label": "CBS - Iran war cost $25B at House Armed Services hearing",
+     "url": "https://www.cbsnews.com/amp/news/iran-war-25-billion-hegseth-congress/"
+    },
+    {
+     "label": "CBS - House war powers vote (war \"more than nine-month-long\")",
+     "url": "https://www.cbsnews.com/news/house-war-powers-iran-resolution-vote/"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3210,10 +3336,23 @@
    },
    "kind": "factual",
    "test": "True if Pentagon leaders have placed billions of dollars into investments that are opaque, per Defense Department or GAO records. False if records show no such investments of billions, or they are publicly itemized. Cannot be determined if opaque is a judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Government Executive reports the Pentagon has taken equity stakes worth more than $1 billion, including a $1 billion L3Harris stake. The Prospect reports a further $775 million and an Office of Strategic Capital request of more than $20 billion, so \"billions\" holds. Whether those investments are \"opaque\" is a judgment: the Prospect says there was no external oversight and the Economic Defense Unit has no congressional authorization, but the deals are named publicly. I found no GAO or Defense Department record that either itemizes or fails to itemize them.",
+   "evidence": [
+    {
+     "label": "Government Executive - Pentagon's growing role as an investor",
+     "url": "https://www.govexec.com/defense/2026/06/pentagons-growing-role-investor-scrutiny-capitol-hill/414304/"
+    },
+    {
+     "label": "American Prospect - Pentagon equity deals",
+     "url": "https://prospect.org/2026/10/22/as-lawmakers-scrutinize-pentagon-equity-deals-pentagon-keeps-making-them/"
+    },
+    {
+     "label": "CBS - Reed statement",
+     "url": "https://www.cbsnews.com/news/hegseth-senate-armed-services-january-12-2027/"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -3371,10 +3510,37 @@
    },
    "kind": "factual",
    "test": "True if the text of the Reform the Court Act introduced by Sen. Slotkin sets 18-year terms and an age limit of 75 for Supreme Court justices. False if the bill text sets other terms or limits. Cannot be determined if the bill text is not available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The warehouse shows S. 6070, sponsored by Slotkin and introduced 2026-12-18, \"to limit terms of justices of the Supreme Court\", but no bill text is loaded and govinfo's introduced-version pages returned not found. The 18-year and age-75 terms appear only in Slotkin's own press release and in news reports that repeat her office's description, so the bill text is unavailable and the test's \"cannot be determined\" branch applies.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 23, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=6070"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/dem-senator-unveils-supreme-court-overhaul-could-force-3-conservative-justices-off-bench"
+    },
+    {
+     "label": "Slotkin press release (speaker's own)",
+     "url": "https://www.slotkin.senate.gov/2026/12/21/slotkin-introduces-legislation-to-reform-supreme-court-adding-term-limits-and-age-limits/"
+    },
+    {
+     "label": "CBS Detroit",
+     "url": "https://www.cbsnews.com/detroit/news/slotkin-introduces-legislation-add-term-age-limits-supreme-court-justices/"
+    },
+    {
+     "label": "govinfo BILLS-119s6070is html (Page Not Found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6070is/html/BILLS-119s6070is.htm"
+    },
+    {
+     "label": "govinfo BILLS-119s6070is xhtml (Page Not Found)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6070is/xhtml/BILLS-119s6070is.html"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-23",
    "premise": null,
    "counter_statements": [],
    "counter_documents": [],
@@ -4562,10 +4728,23 @@
    "kind": "factual",
    "test": "True if Trump received gifts, payments or benefits from foreign governments connected to the G20 meeting that count as emoluments. False if records show none were received. Cannot be determined because whether any benefit is an emolument is a contested legal reading.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The NPR transcript has Raskin saying Trump \"described his recent collection of foreign government emoluments down at the G20 meeting\". It records no such description by Trump. The AP/PBS and WLRN stories report Trump saying the stay cost \"peanuts a day\" and the White House saying Doral charged \"at cost\" with no profit. No record of foreign-government payments, gifts or benefits was found. Whether such payments would be emoluments is a contested legal reading.",
+   "evidence": [
+    {
+     "label": "NPR, Rep. Jamie Raskin talks about Democrats' plan to stop Red Cross headquarters sale",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088834/rep-jamie-raskin-talks-about-democrats-plan-to-stop-red-cross-headquarters-sale"
+    },
+    {
+     "label": "PBS NewsHour/AP",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-doral-charged-peanuts-for-g20-summit-top-democrat-wants-the-receipts"
+    },
+    {
+     "label": "WLRN/AP",
+     "url": "https://www.wlrn.org/light/government-politics/2026-12-11/trump-mixes-his-properties-with-the-presidency-for-the-g20-and-some-decry-bad-optics"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-23",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
