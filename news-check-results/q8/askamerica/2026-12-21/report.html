@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Banking Dive article's claims about big-bank headcount cuts, reinvestment and M&amp;T's workforce reductions are mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t3-s1:checked ~ table tbody.s0{display:none}
+#s2-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"]{color:var(--link)}
+#s2-t3-s1:checked ~ table label[for="s2-t3-s1"] .srtcue{opacity:1}
+#s2-t3-s1:checked ~ .srtreset{display:inline-block}
+#s2-t3-s2:checked ~ table tbody.s0{display:none}
+#s2-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"]{color:var(--link)}
+#s2-t3-s2:checked ~ table label[for="s2-t3-s2"] .srtcue{opacity:1}
+#s2-t3-s2:checked ~ .srtreset{display:inline-block}
+#s2-t3-s3:checked ~ table tbody.s0{display:none}
+#s2-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"]{color:var(--link)}
+#s2-t3-s3:checked ~ table label[for="s2-t3-s3"] .srtcue{opacity:1}
+#s2-t3-s3:checked ~ .srtreset{display:inline-block}
+#s2-t3-s4:checked ~ table tbody.s0{display:none}
+#s2-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"]{color:var(--link)}
+#s2-t3-s4:checked ~ table label[for="s2-t3-s4"] .srtcue{opacity:1}
+#s2-t3-s4:checked ~ .srtreset{display:inline-block}
+#s2-t7-s1:checked ~ table tbody.s0{display:none}
+#s2-t7-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t7-s1:checked ~ table label[for="s2-t7-s1"]{color:var(--link)}
+#s2-t7-s1:checked ~ table label[for="s2-t7-s1"] .srtcue{opacity:1}
+#s2-t7-s1:checked ~ .srtreset{display:inline-block}
+#s2-t7-s2:checked ~ table tbody.s0{display:none}
+#s2-t7-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t7-s2:checked ~ table label[for="s2-t7-s2"]{color:var(--link)}
+#s2-t7-s2:checked ~ table label[for="s2-t7-s2"] .srtcue{opacity:1}
+#s2-t7-s2:checked ~ .srtreset{display:inline-block}
+#s2-t7-s3:checked ~ table tbody.s0{display:none}
+#s2-t7-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t7-s3:checked ~ table label[for="s2-t7-s3"]{color:var(--link)}
+#s2-t7-s3:checked ~ table label[for="s2-t7-s3"] .srtcue{opacity:1}
+#s2-t7-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Banking Dive article's claims about big-bank headcount cuts, reinvestment and M&amp;T's workforce reductions are mostly accurate.</h1>
+<p class="subtitle">&quot;Big banks whittle headcounts&quot;, Banking Dive, published Dec. 14, 2026. Checked Dec. 21, 2026.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.bankingdive.com/news/wells-fargo-citi-bofa-bank-headcount-severance-ai/877216/">https://www.bankingdive.com/news/wells-fargo-citi-bofa-bank-headcount-severance-ai/877216/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Headcount checks</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">FDIC call reports (bank subsidiaries) and M&amp;T company filings</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="280" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="280" viewBox="0 0 412 280" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="280" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="13" style="font-size:13px" font-weight="600" text-anchor="middle">Bank-subsidiary FTE change, Q3 2025 to Q3 2026</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="164" y1="56" x2="164" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="164" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-8.0%</text>
+      <line class="grid" x1="220.50" y1="56" x2="220.50" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="220.50" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-6.0%</text>
+      <line class="grid" x1="277" y1="56" x2="277" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="277" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-4.0%</text>
+      <line class="grid" x1="333.50" y1="56" x2="333.50" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="333.50" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-2.0%</text>
+      <line class="grid" x1="390" y1="56" x2="390" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="390" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0%</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="390" y1="56" x2="390" y2="226" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="164" y1="226" x2="390" y2="226" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-wells-fargo-bank" class="tick" x="113" y="81.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Wells Fargo Bank</text>
+      <text id="p1-xtick-citibank" class="tick" x="113" y="123.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Citibank</text>
+      <text id="p1-xtick-m-t-bank" class="tick" x="113" y="166.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">M&amp;T Bank</text>
+      <text id="p1-xtick-bank-of-america-na" class="tick" x="113" y="208.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Bank of America NA</text>
+    </g>
+    <g id="p1-series-percent-change" class="series">
+      <g class="hover">
+        <title>Wells Fargo Bank — Percent change: -7.7%</title>
+        <rect id="p1-mark-percent-change-wells-fargo-bank" class="bar" x="172.48" y="63.65" width="217.53" height="26.20" fill="#2563eb"/>
+        <rect class="hit" x="164" y="63.65" width="226" height="26.20" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-percent-change-wells-fargo-bank" class="value-label" x="168.48" y="81.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-7.7%</text>
+      <g class="hover">
+        <title>Citibank — Percent change: -5.0%</title>
+        <rect id="p1-mark-percent-change-citibank" class="bar" x="248.75" y="106.15" width="141.25" height="26.20" fill="#2563eb"/>
+        <rect class="hit" x="164" y="106.15" width="226" height="26.20" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-percent-change-citibank" class="value-label" x="244.75" y="123.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-5.0%</text>
+      <g class="hover">
+        <title>M&amp;T Bank — Percent change: -4.3%</title>
+        <rect id="p1-mark-percent-change-m-t-bank" class="bar" x="268.53" y="148.65" width="121.48" height="26.20" fill="#2563eb"/>
+        <rect class="hit" x="164" y="148.65" width="226" height="26.20" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-percent-change-m-t-bank" class="value-label" x="264.53" y="166.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-4.3%</text>
+      <g class="hover">
+        <title>Bank of America NA — Percent change: -1.8%</title>
+        <rect id="p1-mark-percent-change-bank-of-america-na" class="bar" x="339.15" y="191.15" width="50.85" height="26.20" fill="#2563eb"/>
+        <rect class="hit" x="164" y="191.15" width="226" height="26.20" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-percent-change-bank-of-america-na" class="value-label" x="335.15" y="208.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-1.8%</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="375" fill="#6b7280">Subsidiary FTEs, not company headcount. FDIC, banking.financials.</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="280" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="280" viewBox="0 0 412 280" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="280" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">M&amp;T company FTE decline vs the article's 1,000</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="129" y1="56" x2="129" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-0" class="tick" x="129" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="173" y1="56" x2="173" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-1" class="tick" x="173" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">200</text>
+      <line class="grid" x1="217" y1="56" x2="217" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-2" class="tick" x="217" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">400</text>
+      <line class="grid" x1="261" y1="56" x2="261" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-3" class="tick" x="261" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">600</text>
+      <line class="grid" x1="305" y1="56" x2="305" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-4" class="tick" x="305" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">800</text>
+      <line class="grid" x1="349" y1="56" x2="349" y2="226" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-value-tick-5" class="tick" x="349" y="242" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1,000</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="129" y1="56" x2="129" y2="226" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="129" y1="226" x2="349" y2="226" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-category-axis-labels">
+      <text id="p2-xtick-article-this-year" class="tick" x="121" y="88.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Article: 'this year'</text>
+      <text id="p2-xtick-filed-12-months" class="tick" x="121" y="145" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Filed: 12 months</text>
+      <text id="p2-xtick-filed-since-dec-2025" class="tick" x="121" y="201.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Filed: since Dec 2025</text>
+    </g>
+    <g id="p2-series-fte-decline" class="series">
+      <g class="hover">
+        <title>Article: 'this year' — FTE decline: 1,000</title>
+        <rect id="p2-mark-fte-decline-article-this-year" class="bar" x="129" y="66.20" width="220" height="35.27" fill="#2563eb"/>
+        <rect class="hit" x="129" y="66.20" width="220" height="35.27" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fte-decline-article-this-year" class="value-label" x="353" y="88.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">1,000</text>
+      <g class="hover">
+        <title>Filed: 12 months — FTE decline: 821</title>
+        <rect id="p2-mark-fte-decline-filed-12-months" class="bar" x="129" y="122.87" width="180.62" height="35.27" fill="#2563eb"/>
+        <rect class="hit" x="129" y="122.87" width="220" height="35.27" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fte-decline-filed-12-months" class="value-label" x="313.62" y="145" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">821</text>
+      <g class="hover">
+        <title>Filed: since Dec 2025 — FTE decline: 518</title>
+        <rect id="p2-mark-fte-decline-filed-since-dec-2025" class="bar" x="129" y="179.53" width="113.96" height="35.27" fill="#2563eb"/>
+        <rect class="hit" x="129" y="179.53" width="220" height="35.27" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fte-decline-filed-since-dec-2025" class="value-label" x="246.96" y="201.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">518</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="375" fill="#6b7280">M&amp;T Q3 2026 earnings release, periods ending Sept. 30, 2026.</text>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:50174/a/4c459c485fa60c2963516e4e9a752b34.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Verdict: 1 Pinocchio.</strong> The headline and the main finding hold. Headcount is down at Wells Fargo, Bank of America and Citi, and executives did say savings are being reinvested. The bank filing figures check out: Wells 210,821 to 194,369, Citi 227,000 to 217,000, and Bank of America at about 210,000 against 213,207 at year-end 2025.</p><p><strong>The one clear problem is M&amp;T.</strong> The article says headcount has fallen by about 1,000 <em>this year</em>. CFO Daryl Bible's November remark, "our headcount's down 1,000 FTEs", named no time window. M&amp;T's own release shows full-time equivalents down <strong>518</strong> from December 2025 to September 2026, and 821 over the 12 months to September.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 94/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>9 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>8</strong> true &middot; <strong>1</strong> partially false &middot; <strong>9</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</td><td><strong>true</strong> &middot; central claim</td><td>#6, #9, #14 — supported<br>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</td><td><strong>partially false</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a>; <a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></td></tr><tr class="verdict-true"><td>5</td><td>He indicated that number will fall further.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></td></tr><tr class="verdict-true"><td>6</td><td>From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>9</td><td>Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>13</td><td>BofA plans to double its AI budget next year, the CEO said in September.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></td></tr><tr class="verdict-true"><td>14</td><td>The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a>; <a href="https://www.citigroup.com/global/investors">Citi investor relations</a></td></tr><tr class="verdict-true"><td>15</td><td>Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a>; <a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></td></tr><tr class="verdict-true"><td>17</td><td>Citi is investing in talent and cyber, among other things.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-partially-false"><td>18</td><td>Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</td><td><strong>partially false</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a>; <a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></td></tr><tr class="verdict-true"><td>17</td><td>Citi is investing in talent and cyber, among other things.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-true"><td>15</td><td>Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a>; <a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></td></tr><tr class="verdict-true"><td>14</td><td>The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a>; <a href="https://www.citigroup.com/global/investors">Citi investor relations</a></td></tr><tr class="verdict-true"><td>13</td><td>BofA plans to double its AI budget next year, the CEO said in September.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></td></tr><tr class="verdict-true"><td>9</td><td>Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>6</td><td>From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>5</td><td>He indicated that number will fall further.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></td></tr><tr class="verdict-true"><td>1</td><td>As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</td><td><strong>true</strong> &middot; central claim</td><td>#6, #9, #14 — supported<br>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>9</td><td>Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>6</td><td>From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>15</td><td>Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a>; <a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</td><td><strong>partially false</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a>; <a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></td></tr><tr class="verdict-true"><td>14</td><td>The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a>; <a href="https://www.citigroup.com/global/investors">Citi investor relations</a></td></tr><tr class="verdict-true"><td>1</td><td>As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</td><td><strong>true</strong> &middot; central claim</td><td>#6, #9, #14 — supported<br>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-true"><td>5</td><td>He indicated that number will fall further.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></td></tr><tr class="verdict-true"><td>13</td><td>BofA plans to double its AI budget next year, the CEO said in September.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></td></tr><tr class="verdict-true"><td>17</td><td>Citi is investing in talent and cyber, among other things.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-partially-false"><td>18</td><td>Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</td><td><strong>partially false</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a>; <a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></td></tr><tr class="verdict-true"><td>5</td><td>He indicated that number will fall further.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></td></tr><tr class="verdict-true"><td>6</td><td>From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>9</td><td>Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>13</td><td>BofA plans to double its AI budget next year, the CEO said in September.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></td></tr><tr class="verdict-true"><td>14</td><td>The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a>; <a href="https://www.citigroup.com/global/investors">Citi investor relations</a></td></tr><tr class="verdict-true"><td>15</td><td>Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a>; <a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></td></tr><tr class="verdict-true"><td>17</td><td>Citi is investing in talent and cyber, among other things.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-true"><td>1</td><td>As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</td><td><strong>true</strong> &middot; central claim</td><td>#6, #9, #14 — supported<br>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>1</td><td>As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</td><td><strong>true</strong> &middot; central claim</td><td>#6, #9, #14 — supported<br>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-true"><td>9</td><td>Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a>; <a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>14</td><td>The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a>; <a href="https://www.citigroup.com/global/investors">Citi investor relations</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</td><td><strong>partially false</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a>; <a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></td></tr><tr class="verdict-true"><td>6</td><td>From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</td><td><strong>true</strong></td><td>Checked against: <code>banking.financials</code>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></td></tr><tr class="verdict-true"><td>13</td><td>BofA plans to double its AI budget next year, the CEO said in September.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></td></tr><tr class="verdict-true"><td>17</td><td>Citi is investing in talent and cyber, among other things.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr><tr class="verdict-true"><td>15</td><td>Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a>; <a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></td></tr><tr class="verdict-true"><td>5</td><td>He indicated that number will fall further.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Charlie Scharf — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 85/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — very biased</strong></p><p>5 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s0" checked><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s1"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s2"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s3"><input type="radio" name="s2-t3" class="srtbox" id="s2-t3-s4"><table><thead><tr><th><label class="srth" for="s2-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a>; <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a>; <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>8</td><td>The bank has invested in salespeople, bankers, marketing and technology, he said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>25</td><td>To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a>; <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>8</td><td>The bank has invested in salespeople, bankers, marketing and technology, he said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a>; <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>2</td><td>Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a>; <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a>; <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>8</td><td>The bank has invested in salespeople, bankers, marketing and technology, he said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>7</td><td>Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a>; <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a>; <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>8</td><td>The bank has invested in salespeople, bankers, marketing and technology, he said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-true"><td>2</td><td>Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>8</td><td>The bank has invested in salespeople, bankers, marketing and technology, he said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a>; <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr><tr class="verdict-true"><td>2</td><td>Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a>; <a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a>; <a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></td></tr></tbody></table><label class="srtreset" for="s2-t3-s0">reset order</label>
+<h3>Claims by Brian Moynihan — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>10</td><td>the Charlotte, North Carolina-based bank made 13,000 external hires this year, CEO Brian Moynihan noted last week.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page (transcript PDF linked)</a></td></tr>
+<tr class="verdict-true"><td>12</td><td>The company is investing in marketing, branch builds and the addition of 1,000 relationship managers, Moynihan said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page (transcript PDF linked)</a></td></tr>
+</tbody></table>
+<h3>Claims by Gonzalo Luchetti — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>16</td><td>CFO Gonzalo Luchetti said the bank expects to log about $14.5 billion in expenses for the fourth quarter, “taking advantage to layer in some additional severance and investments, that position us well going into the year.”</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></td></tr>
+</tbody></table>
+<h3>Claims by Daryl Bible — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>2 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>2</strong> mostly true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>20</td><td>The CFO expects “we'll continue to see [headcount] come down again, this next year and probably for the years to come,” he said, “as we go through the company and remake and automate what we're doing.”</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.investing.com/news/transcripts/mt-bank-at-goldman-sachs-conference-aims-for-durable-17-return-93CH-5077040">Investing.com transcript (read with own fetch tool)</a></td></tr>
+<tr class="verdict-mostly-true"><td>21</td><td>He said he expects savings generated for reinvestment “will be in the hundreds of millions of dollars” for 2027.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.investing.com/news/transcripts/mt-bank-at-goldman-sachs-conference-aims-for-durable-17-return-93CH-5077040">Investing.com transcript (read with own fetch tool)</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>6</strong> true &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s2-t7" class="srtbox" id="s2-t7-s0" checked><input type="radio" name="s2-t7" class="srtbox" id="s2-t7-s1"><input type="radio" name="s2-t7" class="srtbox" id="s2-t7-s2"><input type="radio" name="s2-t7" class="srtbox" id="s2-t7-s3"><table><thead><tr><th><label class="srth" for="s2-t7-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t7-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t7-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>3</td><td>“We'll likely have some severance in the fourth quarter just because as we've done our budgets in detail, we do see continued significant opportunities to increase the efficiency,” Scharf said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“We're managing our headcount very carefully, letting attrition be our friend as retirements happen,” he said Wednesday. “As people left, you didn't replace the jobs.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>“When we target areas,” he said, the “first thing we ask people there is, what can you stop doing? What isn't necessary, to try to simplify what we do?” then “how can we do this more automated with what tools that you have, with less [full-time employees]?”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>Efforts to become more efficient are “like peeling an onion back,” he said. “We look at the company and the reality is, we still aren't on to common platforms, we're still in the middle of some of the conversions of things that we're doing, we're bringing call center platforms together, we're working together more closely across the business”.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>“The amount of money that we need to spend to create AI solutions and agents inside the company is a fraction of what a big technology product would have been historically, and the payoff is multiple times what you spend,” the CEO said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Wells executives are confident in their ability to “continue to run a better, more efficient company at a cost base which is either lower or allows us to significantly increase the level of investment, and those are levers we can decide and pull on a regular basis,” Scharf said.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>24</td><td>Wells executives are confident in their ability to “continue to run a better, more efficient company at a cost base which is either lower or allows us to significantly increase the level of investment, and those are levers we can decide and pull on a regular basis,” Scharf said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>“The amount of money that we need to spend to create AI solutions and agents inside the company is a fraction of what a big technology product would have been historically, and the payoff is multiple times what you spend,” the CEO said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>Efforts to become more efficient are “like peeling an onion back,” he said. “We look at the company and the reality is, we still aren't on to common platforms, we're still in the middle of some of the conversions of things that we're doing, we're bringing call center platforms together, we're working together more closely across the business”.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>“When we target areas,” he said, the “first thing we ask people there is, what can you stop doing? What isn't necessary, to try to simplify what we do?” then “how can we do this more automated with what tools that you have, with less [full-time employees]?”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“We're managing our headcount very carefully, letting attrition be our friend as retirements happen,” he said Wednesday. “As people left, you didn't replace the jobs.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>“We'll likely have some severance in the fourth quarter just because as we've done our budgets in detail, we do see continued significant opportunities to increase the efficiency,” Scharf said.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>22</td><td>Efforts to become more efficient are “like peeling an onion back,” he said. “We look at the company and the reality is, we still aren't on to common platforms, we're still in the middle of some of the conversions of things that we're doing, we're bringing call center platforms together, we're working together more closely across the business”.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Wells executives are confident in their ability to “continue to run a better, more efficient company at a cost base which is either lower or allows us to significantly increase the level of investment, and those are levers we can decide and pull on a regular basis,” Scharf said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>“The amount of money that we need to spend to create AI solutions and agents inside the company is a fraction of what a big technology product would have been historically, and the payoff is multiple times what you spend,” the CEO said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>“We'll likely have some severance in the fourth quarter just because as we've done our budgets in detail, we do see continued significant opportunities to increase the efficiency,” Scharf said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“We're managing our headcount very carefully, letting attrition be our friend as retirements happen,” he said Wednesday. “As people left, you didn't replace the jobs.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>“When we target areas,” he said, the “first thing we ask people there is, what can you stop doing? What isn't necessary, to try to simplify what we do?” then “how can we do this more automated with what tools that you have, with less [full-time employees]?”</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>3</td><td>“We'll likely have some severance in the fourth quarter just because as we've done our budgets in detail, we do see continued significant opportunities to increase the efficiency,” Scharf said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“We're managing our headcount very carefully, letting attrition be our friend as retirements happen,” he said Wednesday. “As people left, you didn't replace the jobs.”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>“When we target areas,” he said, the “first thing we ask people there is, what can you stop doing? What isn't necessary, to try to simplify what we do?” then “how can we do this more automated with what tools that you have, with less [full-time employees]?”</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>22</td><td>Efforts to become more efficient are “like peeling an onion back,” he said. “We look at the company and the reality is, we still aren't on to common platforms, we're still in the middle of some of the conversions of things that we're doing, we're bringing call center platforms together, we're working together more closely across the business”.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>“The amount of money that we need to spend to create AI solutions and agents inside the company is a fraction of what a big technology product would have been historically, and the payoff is multiple times what you spend,” the CEO said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Wells executives are confident in their ability to “continue to run a better, more efficient company at a cost base which is either lower or allows us to significantly increase the level of investment, and those are levers we can decide and pull on a regular basis,” Scharf said.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s2-t7-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; As headcounts decline at large lenders Bank of America, Wells Fargo and Citi, those savings are being channeled into marketing, technology and banker hires, executives said last week.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Bank-subsidiary FTE Q3 2025 to Q3 2026: Wells -7.7%, Citibank -5.0%, BofA N.A. -1.8% <code>banking.financials</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page</a></li><li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#6, #9, #14</dd>
+<dt>What that evidence found</dt><dd>Wells 10-Q: headcount 194,369 vs 210,821 a year earlier. BofA: about 210,000 vs 213,207 at year-end 2025. Citi 10-Q: direct staff 217,000 vs 227,000.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>All three declines are confirmed in filings. On reinvestment: Wells and BofA say it directly; Citi's CFO said investments are self-funded from efficiencies.</dd>
+<dt>Warehouse searched for</dt><dd>bank headcount employees Wells Fargo Bank of America Citigroup</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (588,3510,3511,7213) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY cert, repdte</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Wells Fargo CEO Charlie Scharf, speaking Wednesday at a Goldman Sachs investor conference, said the bank's headcount has dropped from 275,000 people when he joined the bank in 2019, to 194,000 people as of the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Charlie Scharf — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Filed headcount 271,924 at year-end 2019; 194,369 at Sept. 30, 2026<ul class="claim-sources"><li><a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a></li><li><a href="https://www.wellsfargo.com/about/investor-relations/filings/">Wells filings page</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>The starting figure is about 1% above the filed year-end 2019 number, within rounding of a spoken figure; 30% is 28.5% on the filed pair.</dd>
+<dt>Warehouse searched for</dt><dd>bank headcount employees Wells Fargo Bank of America Citigroup</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; “We'll likely have some severance in the fourth quarter just because as we've done our budgets in detail, we do see continued significant opportunities to increase the efficiency,” Scharf said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same wording in the San Francisco Chronicle<ul class="claim-sources"><li><a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></li></ul></dd>
+<dt>Why</dt><dd>The Investing.com transcript reads 'We will likely'.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Businesses the bank has sold are responsible for only “a couple thousand of that” 30% decrease since 2019, he said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Charlie Scharf — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>About 2,000 Corporate Trust employees expected to transfer; overall decline about 81,000<ul class="claim-sources"><li><a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Corporate Trust alone was expected to transfer about 2,000 employees, and the asset-management business was also sold, so the total is likely somewhat more than 'a couple thousand'.</dd>
+<dt>Why</dt><dd>Divestitures remain a small share of the decline. No full count of divested staff was found.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; He indicated that number will fall further.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Scharf: continued significant opportunities for efficiency; likely Q4 severance<ul class="claim-sources"><li><a href="https://www.sfchronicle.com/bayarea/article/wells-fargo-layoffs-christmas-22573491.php">San Francisco Chronicle</a></li></ul></dd>
+<dt>Why</dt><dd>This is an indication, not an explicit headcount forecast.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; From September 2025 to September 2026, Wells Fargo trimmed about 8% of its workforce, according to the bank's most recent quarterly securities filing.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Wells Fargo Bank N.A. FTE -7.7% <code>banking.financials</code></dd>
+<dt>Independent evidence</dt><dd>210,821 to 194,369 = -7.8%<ul class="claim-sources"><li><a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Q3 2026 10-Q</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the 10-Q.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (3511) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY repdte</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; Wells has shaved between $13 billion and $15 billion from its expense base on a gross basis, Scharf said last week, and added between $7 billion and $9 billion in spending.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Charlie Scharf — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Noninterest expense $58,178M (2019) to $54,842M (2025)<ul class="claim-sources"><li><a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/annual-reports/2020-annual-report.pdf">Wells 2020 annual report</a></li><li><a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/earnings/fourth-quarter-2025-earnings.pdf">Wells Q4 2025 earnings release</a></li><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Reported noninterest expense fell $3.3B net from 2019 to 2025, below the $4-8B net the two ranges imply; the gross figures are internal and not in the filings read.</dd>
+<dt>Why</dt><dd>The figures match the transcript excerpt. The gross amounts cannot be rebuilt from filings, and definitions or base year may differ.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; The bank has invested in salespeople, bankers, marketing and technology, he said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Charlie Scharf — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Transcript: 'salespeople, bankers, increased marketing, increased technology spend'<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Why</dt><dd>Company statement, read in the transcript excerpt.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Bank of America's headcount has dropped from about 213,000 employees at the outset of the year, to 210,000.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>BofA N.A. FTE 136,379 to 133,239 <code>banking.financials</code></dd>
+<dt>Independent evidence</dt><dd>213,207 at Dec. 31, 2025; about 210,000 at Sept. 30, 2026<ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000020/bac-12312025ex993.htm">BofA Q4 2025 supplement</a></li><li><a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">BofA Q3 2026 10-Q</a></li></ul></dd>
+<dt>Why</dt><dd>Matches both filings.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (3510) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY repdte</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; the Charlotte, North Carolina-based bank made 13,000 external hires this year, CEO Brian Moynihan noted last week.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Brian Moynihan — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'we hired 13,000 people from outside'<ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page (transcript PDF linked)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>The company's own count; no independent series measures hires.</dd>
+<dt>Warehouse searched for</dt><dd>bank headcount employees Wells Fargo Bank of America Citigroup</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; “We're managing our headcount very carefully, letting attrition be our friend as retirements happen,” he said Wednesday. “As people left, you didn't replace the jobs.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>'...as people left, you didn't replace the jobs and stuff'<ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page (transcript PDF linked)</a></li></ul></dd>
+<dt>Why</dt><dd>Both passages are in the official transcript; the second is a mid-sentence fragment presented as a full sentence, with no change of meaning.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; The company is investing in marketing, branch builds and the addition of 1,000 relationship managers, Moynihan said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Brian Moynihan — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'Marketing, branch build out, relationship -- 1,000 relationship managers'<ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20261209-bank-of-america-ceo-brian-moynihan-at-goldman-sachs">BofA Goldman conference page (transcript PDF linked)</a></li></ul></dd>
+<dt>Why</dt><dd>Stated in the official transcript.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; BofA plans to double its AI budget next year, the CEO said in September.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Sept. 14: 'we expect to double the expense budget for it next year'<ul class="claim-sources"><li><a href="https://investor.bankofamerica.com/events-and-presentations/events/detail/20260914-bank-of-america-ceo-brian-moynihan-at-barclays-global">BofA Barclays conference page (transcript PDF linked)</a></li></ul></dd>
+<dt>Why</dt><dd>Official Barclays conference transcript.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; The New York-based bank's headcount stood at 217,000 as of the end of the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Citibank N.A. FTE 175,706 to 166,980 <code>banking.financials</code></dd>
+<dt>Independent evidence</dt><dd>Direct staff 217 thousand vs 227 thousand a year earlier (10-Q p.11)<ul class="claim-sources"><li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a></li><li><a href="https://www.citigroup.com/global/investors">Citi investor relations</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the 10-Q.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (7213) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY repdte</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Citi has made a concerted effort to trim its employee base, pledging in January 2024 to shed 20,000 jobs by the end of this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>20,000 net reduction; Citi slide says 'medium-term', contemporaneous press says by end of 2026<ul class="claim-sources"><li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/2023ptqtr4fn.pdf">Citi Q4 2023 presentation</a></li><li><a href="https://uk.finance.yahoo.com/news/citigroup-cut-20-000-jobs-162531273.html">Yahoo/Guardian, Jan. 12, 2024</a></li></ul></dd>
+<dt>Why</dt><dd>Citi's deck gives the 20,000; the end-2026 date is from press coverage of the same announcement.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; CFO Gonzalo Luchetti said the bank expects to log about $14.5 billion in expenses for the fourth quarter, “taking advantage to layer in some additional severance and investments, that position us well going into the year.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Gonzalo Luchetti — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'about $14.5 billion on expenses'<ul class="claim-sources"><li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches the official transcript (the article drops a filler 'right').</dd>
+<dt>Warehouse searched for</dt><dd>bank headcount employees Wells Fargo Bank of America Citigroup</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Citi is investing in talent and cyber, among other things.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>CFO described investing in M&amp;A talent and coverage, and in cyber<ul class="claim-sources"><li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/2026-citigroup-goldman-sachs-financial-services-conference-transcript.pdf">Citi Goldman conference transcript</a></li></ul></dd>
+<dt>Why</dt><dd>Official transcript.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#18 &middot; <strong>partially false</strong> &mdash; Buffalo, New York-based M&amp;T Bank's headcount has fallen by about 1,000 this year, CFO Daryl Bible said at a November conference appearance.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>M&amp;T Bank subsidiary FTE: -578 since Dec. 2025; -912 year over year; -1,129 since June 2025 <code>banking.financials</code></dd>
+<dt>Independent evidence</dt><dd>22,080 (Dec. 2025), 21,562 (Sept. 2026)<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release, SEC (read with own fetch tool)</a></li><li><a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">Nov. 5 conference transcript</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Bible said headcount is down 1,000 FTEs without saying 'this year'. M&amp;T's filed FTEs fell 518 from Dec. 2025 to Sept. 2026 (22,080 to 21,562), and 821 over 12 months.</dd>
+<dt>Why</dt><dd>The 1,000 figure is real as a quote but the calendar-year window is added and the filings do not support it. Quarterly declines of 100 to 214 make a further 480 by early November implausible.</dd>
+<dt>Evidence found and set aside because</dt><dd>The '1,000' matched in the BofA 10-Q is a '1/1,000th interest' in preferred stock, unrelated to M&amp;T headcount.</dd>
+<dt>Windows tested</dt><dd>Dec. 31, 2025 to Sept. 30, 2026 (company): -518; Sept. 30, 2025 to Sept. 30, 2026 (company): -821; June 30, 2025 to Sept. 30, 2026 (bank subsidiary): -1,129</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (588) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY repdte</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; “When we target areas,” he said, the “first thing we ask people there is, what can you stop doing? What isn't necessary, to try to simplify what we do?” then “how can we do this more automated with what tools that you have, with less [full-time employees]?”</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Each phrase appears in the Dec. 9 transcript<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/mt-bank-at-goldman-sachs-conference-aims-for-durable-17-return-93CH-5077040">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Why</dt><dd>Excerpts read with own fetch tool.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#20 &middot; <strong>mostly true</strong> &mdash; The CFO expects “we'll continue to see [headcount] come down again, this next year and probably for the years to come,” he said, “as we go through the company and remake and automate what we're doing.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Daryl Bible — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'Probably we will continue to see that come down again this next year'<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/mt-bank-at-goldman-sachs-conference-aims-for-durable-17-return-93CH-5077040">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The transcript sentence begins 'Probably we will continue to see that come down again'; the leading hedge is dropped.</dd>
+<dt>Why</dt><dd>Meaning preserved, hedge partly kept in 'probably for the years to come'.</dd>
+<dt>Warehouse searched for</dt><dd>bank headcount employees Wells Fargo Bank of America Citigroup</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#21 &middot; <strong>mostly true</strong> &mdash; He said he expects savings generated for reinvestment “will be in the hundreds of millions of dollars” for 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Daryl Bible — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'it will be in the hundreds of millions of dollars'<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/mt-bank-at-goldman-sachs-conference-aims-for-durable-17-return-93CH-5077040">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Bible said capacity will 'more than double in 2027' and that it 'will be in the hundreds of millions', without tying that amount to 2027 in the quoted sentence.</dd>
+<dt>Why</dt><dd>The quote is accurate; the year attached to it is inferred.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Efforts to become more efficient are “like peeling an onion back,” he said. “We look at the company and the reality is, we still aren't on to common platforms, we're still in the middle of some of the conversions of things that we're doing, we're bringing call center platforms together, we're working together more closely across the business”.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Each phrase in the transcript excerpts; 'onion' also in the Chronicle<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Why</dt><dd>Verbatim match.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; “The amount of money that we need to spend to create AI solutions and agents inside the company is a fraction of what a big technology product would have been historically, and the payoff is multiple times what you spend,” the CEO said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Quoted wording appears in the transcript<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Why</dt><dd>Checks the relay only; the AI payoff itself is the CEO's forecast.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Wells executives are confident in their ability to “continue to run a better, more efficient company at a cost base which is either lower or allows us to significantly increase the level of investment, and those are levers we can decide and pull on a regular basis,” Scharf said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Each phrase appears in the transcript excerpts<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li></ul></dd>
+<dt>Why</dt><dd>Checks the quotation only.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#25 &middot; <strong>mostly true</strong> &mdash; To bring down the San Francisco-based bank's headcount, the CEO cited “efficiency, year after year, broadly across the entire franchise.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Charlie Scharf — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Transcript: 'efficiency, kind of year after year, broadly across the entire franchise'; Corporate Trust sale about 2,000 of about 81,000<ul class="claim-sources"><li><a href="https://www.investing.com/news/transcripts/wells-fargo-at-goldman-sachs-conference-returns-rise-risks-stay-93CH-5076571">Investing.com transcript (read with own fetch tool)</a></li><li><a href="https://finance.yahoo.com/news/wells-fargo-agrees-sell-business-140012905.html">Yahoo Finance: Wells agrees to sell Corporate Trust</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>No filing read breaks the decline down by cause; divestitures account for part of it, though a small share.</dd>
+<dt>Why</dt><dd>The small divestiture share supports efficiency and attrition as the main cause.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What a reader should know</h2>
+<ul><li><strong>Hedges and timing tightened.</strong> Bible's Dec. 9 sentence begins "Probably we will continue to see that come down again"; the article's quote starts at "we'll continue". He said capacity will "more than double in 2027" and, separately, that it "will be in the hundreds of millions of dollars". Attaching that amount to 2027 is the article's reading.</li><li><strong>Wells' cost figures are the CEO's own.</strong> The $13-15 billion gross cut and $7-9 billion added back appear in Scharf's remarks. Reported noninterest expense went from $58.18 billion (2019) to $54.84 billion (2025), a $3.3 billion net fall. The two ranges imply a net of $4-8 billion. The definitions may differ, so this does not disprove the figures, but it does not reproduce them either.</li><li><strong>Divestitures.</strong> Scharf put sold businesses at "a couple thousand" of the drop. The Corporate Trust sale alone was expected to move about 2,000 employees, before the asset-management sale. The share of an 81,000 decline is still small.</li><li><strong>Citi's 20,000.</strong> Citi's January 2024 slide says "medium-term"; the end-2026 date comes from press coverage of the announcement. The fall from 239,000 to 217,000 since then includes divestitures, so it should not all be credited to that plan.</li></ul>
+</section>
+<section>
+<h2>Independent check from FDIC call reports</h2>
+<p>These are <strong>bank-subsidiary</strong> full-time equivalents, not whole-company headcount, so they confirm direction and rough size only. Q3 2025 to Q3 2026: Wells Fargo Bank 186,018 to 171,632 (-7.7%); Citibank 175,706 to 166,980 (-5.0%); Bank of America N.A. 135,643 to 133,239 (-1.8%); M&amp;T Bank 21,371 to 20,459 (-4.3%). FDIC publishes the same Bank of America N.A. count for June and September 2025; from December 2025 its fall is 2.3% (-3,140). M&amp;T Bank fell 578 since December 2025.</p><p>For M&amp;T Bank, the drop since June 2025 is 1,129. A figure of about 1,000 is plausible over a window longer than the calendar year.</p>
+</section>
+<section>
+<h2>How the text was checked</h2>
+<p>The article, the Wells and Citi 10-Qs, the BofA 10-Q, and the BofA and Citi conference transcripts were read with the connector's fetch. The Investing.com transcripts of Wells and M&amp;T at the Dec. 9 Goldman conference, and M&amp;T's SEC-filed Q3 release, returned HTTP 403 to the connector. They were read with this analyst's own fetch tool, which returns excerpts, and the transcripts are third-party renderings, not official ones. The severance and "onion" quotes also appear in the San Francisco Chronicle.</p><p>Not graded: the line that a Wells spokesperson declined to comment. It is the outlet's own reporting and no public record can test it. "Regionals, too" is illustrated by one bank only, M&amp;T.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>4 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 4 rows — 3098 ms</summary><pre><code>SELECT cik, ticker, title FROM ref.sec_company_tickers WHERE as_of = (SELECT MAX(as_of) FROM ref.sec_company_tickers) AND ticker IN ('WFC','BAC','C','MTB') ORDER BY ticker</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 3544 ms</summary><pre><code>SELECT cert, name, total_assets_thousands FROM banking.institutions WHERE cert IN (3511, 3510, 7213, 588) ORDER BY total_assets_thousands DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 60 rows — 29809 ms</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (3511, 3510, 7213, 588) AND (CAST(repdte AS VARCHAR) LIKE '%12-31' OR CAST(repdte AS VARCHAR) LIKE '%12-31%' OR CAST(repdte AS VARCHAR) LIKE '%09-30' OR CAST(repdte AS VARCHAR) LIKE '%1231' OR CAST(repdte AS VARCHAR) LIKE '%0930') AND CAST(repdte AS VARCHAR) &gt;= '2019' ORDER BY cert, repdte</code></pre></details>
+<details class="sqltoggle"><summary>query — 32 rows — 1210 ms</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (588,3510,3511,7213) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY cert, repdte</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://api.fdic.gov/banks/financials">FDIC call reports, AskAmerica banking.financials</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT cert, repdte, num_employees FROM banking.financials WHERE cert IN (588,3510,3511,7213) AND CAST(repdte AS VARCHAR) &gt;= '2024-12-01' ORDER BY cert, repdte</code></pre></details></li>
+<li><a href="https://www.wellsfargo.com/assets/pdf/about/investor-relations/sec-filings/2026/third-quarter-10q.pdf">Wells Fargo Q3 2026 10-Q</a></li>
+<li><a href="https://www.citigroup.com/rcs/citigpa/storage/public/citi-3q26-10-q.pdf">Citi Q3 2026 10-Q</a></li>
+<li><a href="https://investor.bankofamerica.com/regulatory-and-other-filings/select-sec-filings/content/0000070858-26-000548/bac-20260930.htm">Bank of America Q3 2026 10-Q</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/ex991release3q26.htm">M&amp;T Q3 2026 release</a> <span class="note">— Read with own fetch tool after engine 403</span></li>
+<li><a href="https://stockanalysis.com/stocks/mtb/transcripts/780108-the-bancanalysts-association-of-boston-conference-2026/">M&amp;T BancAnalysts transcript</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

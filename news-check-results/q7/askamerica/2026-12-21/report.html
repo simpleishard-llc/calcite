@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CT Mirror article's claims about Connecticut's outage rankings, outage causes and Eversource's performance are balanced and mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s2-t8-s1:checked ~ table tbody.s0{display:none}
+#s2-t8-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t8-s1:checked ~ table label[for="s2-t8-s1"]{color:var(--link)}
+#s2-t8-s1:checked ~ table label[for="s2-t8-s1"] .srtcue{opacity:1}
+#s2-t8-s1:checked ~ .srtreset{display:inline-block}
+#s2-t8-s2:checked ~ table tbody.s0{display:none}
+#s2-t8-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t8-s2:checked ~ table label[for="s2-t8-s2"]{color:var(--link)}
+#s2-t8-s2:checked ~ table label[for="s2-t8-s2"] .srtcue{opacity:1}
+#s2-t8-s2:checked ~ .srtreset{display:inline-block}
+#s2-t8-s3:checked ~ table tbody.s0{display:none}
+#s2-t8-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t8-s3:checked ~ table label[for="s2-t8-s3"]{color:var(--link)}
+#s2-t8-s3:checked ~ table label[for="s2-t8-s3"] .srtcue{opacity:1}
+#s2-t8-s3:checked ~ .srtreset{display:inline-block}
+#s4-t1-s1:checked ~ table tbody.s0{display:none}
+#s4-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"]{color:var(--link)}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"] .srtcue{opacity:1}
+#s4-t1-s1:checked ~ .srtreset{display:inline-block}
+#s4-t1-s2:checked ~ table tbody.s0{display:none}
+#s4-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"]{color:var(--link)}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"] .srtcue{opacity:1}
+#s4-t1-s2:checked ~ .srtreset{display:inline-block}
+#s4-t1-s3:checked ~ table tbody.s0{display:none}
+#s4-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"]{color:var(--link)}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"] .srtcue{opacity:1}
+#s4-t1-s3:checked ~ .srtreset{display:inline-block}
+#s4-t1-s4:checked ~ table tbody.s0{display:none}
+#s4-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s4-t1-s4:checked ~ table label[for="s4-t1-s4"]{color:var(--link)}
+#s4-t1-s4:checked ~ table label[for="s4-t1-s4"] .srtcue{opacity:1}
+#s4-t1-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The CT Mirror article's claims about Connecticut's outage rankings, outage causes and Eversource's performance are balanced and mostly accurate.</h1>
+<p class="subtitle">EIA-861 reliability data for 2025 (AskAmerica warehouse), PURA's Dec. 16, 2026 report and release, and company and state sources. State ranks exclude DC; ranks with DC are shown in the report.</p>
+<p class="under-review"><span>Article under review</span><a href="https://ctmirror.org/2026/12/17/ct-among-states-with-fewest-electric-outages-report-finds/">https://ctmirror.org/2026/12/17/ct-among-states-with-fewest-electric-outages-report-finds/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Connecticut's outage record in 2025</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">EIA-861, IEEE basis, customer-weighted; ranks among 50 states, DC excluded (with DC: 3, 7, 10, 17, 33)</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">Connecticut's rank among states (DC excluded)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="133" y1="56" x2="133" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="133" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="166.57" y1="56" x2="166.57" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="166.57" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">5</text>
+      <line class="grid" x1="200.14" y1="56" x2="200.14" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="200.14" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="233.71" y1="56" x2="233.71" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="233.71" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">15</text>
+      <line class="grid" x1="267.29" y1="56" x2="267.29" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="267.29" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20</text>
+      <line class="grid" x1="300.86" y1="56" x2="300.86" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="300.86" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">25</text>
+      <line class="grid" x1="334.43" y1="56" x2="334.43" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="334.43" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30</text>
+      <line class="grid" x1="368" y1="56" x2="368" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-7" class="tick" x="368" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">35</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="133" y1="56" x2="133" y2="244" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="133" y1="244" x2="368" y2="244" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-value-axis-title" class="axis-title" x="250.50" y="288" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Rank</text>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-frequency-no-storms" class="tick" x="125" y="78.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Frequency, no storms</text>
+      <text id="p1-xtick-frequency-all" class="tick" x="125" y="116.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Frequency, all</text>
+      <text id="p1-xtick-duration-no-storms" class="tick" x="125" y="154" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Duration, no storms</text>
+      <text id="p1-xtick-duration-all" class="tick" x="125" y="191.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Duration, all</text>
+      <text id="p1-xtick-time-per-outage" class="tick" x="125" y="229.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Time per outage</text>
+    </g>
+    <g id="p1-series-rank" class="series">
+      <g class="hover">
+        <title>Frequency, no storms — Rank: 2</title>
+        <rect id="p1-mark-rank-frequency-no-storms" class="bar" x="133" y="62.77" width="13.43" height="23.06" fill="#2563eb"/>
+        <rect class="hit" x="133" y="62.77" width="235" height="23.06" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-rank-frequency-no-storms" class="value-label" x="150.43" y="78.80" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">2</text>
+      <g class="hover">
+        <title>Frequency, all — Rank: 6</title>
+        <rect id="p1-mark-rank-frequency-all" class="bar" x="133" y="100.37" width="40.29" height="23.06" fill="#2563eb"/>
+        <rect class="hit" x="133" y="100.37" width="235" height="23.06" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-rank-frequency-all" class="value-label" x="177.29" y="116.40" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">6</text>
+      <g class="hover">
+        <title>Duration, no storms — Rank: 9</title>
+        <rect id="p1-mark-rank-duration-no-storms" class="bar" x="133" y="137.97" width="60.43" height="23.06" fill="#2563eb"/>
+        <rect class="hit" x="133" y="137.97" width="235" height="23.06" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-rank-duration-no-storms" class="value-label" x="197.43" y="154" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">9</text>
+      <g class="hover">
+        <title>Duration, all — Rank: 16</title>
+        <rect id="p1-mark-rank-duration-all" class="bar" x="133" y="175.57" width="107.43" height="23.06" fill="#2563eb"/>
+        <rect class="hit" x="133" y="175.57" width="235" height="23.06" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-rank-duration-all" class="value-label" x="244.43" y="191.60" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">16</text>
+      <g class="hover">
+        <title>Time per outage — Rank: 32</title>
+        <rect id="p1-mark-rank-time-per-outage" class="bar" x="133" y="213.17" width="214.86" height="23.06" fill="#2563eb"/>
+        <rect class="hit" x="133" y="213.17" width="235" height="23.06" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-rank-time-per-outage" class="value-label" x="351.86" y="229.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">32</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="280" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="280" viewBox="0 0 412 280" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="280" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="12" style="font-size:12px" font-weight="600" text-anchor="middle">Eversource (CL&amp;P) blue-sky interruptions per customer</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="63" y1="213.84" x2="390" y2="213.84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="55" y="217.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.0</text>
+      <line class="grid" x1="63" y1="182.27" x2="390" y2="182.27" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="55" y="186.27" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.2</text>
+      <line class="grid" x1="63" y1="150.70" x2="390" y2="150.70" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="55" y="154.70" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.4</text>
+      <line class="grid" x1="63" y1="119.14" x2="390" y2="119.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="55" y="123.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.6</text>
+      <line class="grid" x1="63" y1="87.57" x2="390" y2="87.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="55" y="91.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.8</text>
+      <line class="grid" x1="63" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="55" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1.0</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="63" y1="56" x2="63" y2="213.84" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="63" y1="213.84" x2="390" y2="213.84" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="134.92" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 134.92)">Per customer</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2015" class="tick" x="77.86" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 77.86 227.84)">2015</text>
+      <text id="p2-xtick-2016" class="tick" x="107.59" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 107.59 227.84)">2016</text>
+      <text id="p2-xtick-2017" class="tick" x="137.32" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 137.32 227.84)">2017</text>
+      <text id="p2-xtick-2018" class="tick" x="167.05" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 167.05 227.84)">2018</text>
+      <text id="p2-xtick-2019" class="tick" x="196.77" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 196.77 227.84)">2019</text>
+      <text id="p2-xtick-2020" class="tick" x="226.50" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 226.50 227.84)">2020</text>
+      <text id="p2-xtick-2021" class="tick" x="256.23" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 256.23 227.84)">2021</text>
+      <text id="p2-xtick-2022" class="tick" x="285.95" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 285.95 227.84)">2022</text>
+      <text id="p2-xtick-2023" class="tick" x="315.68" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 315.68 227.84)">2023</text>
+      <text id="p2-xtick-2024" class="tick" x="345.41" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 345.41 227.84)">2024</text>
+      <text id="p2-xtick-2025" class="tick" x="375.14" y="227.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 375.14 227.84)">2025</text>
+    </g>
+    <g id="p2-series-storms-excluded" class="series">
+      <path id="p2-line-storms-excluded" class="line" d="M 77.86 103.35 L 107.59 70.21 L 137.32 98.14 L 167.05 98.62 L 196.77 111.56 L 226.50 104.93 L 256.23 105.56 L 285.95 107.77 L 315.68 108.56 L 345.41 111.40 L 375.14 105.72" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2015 — Storms excluded: 0.7</title>
+        <circle id="p2-mark-storms-excluded-2015" class="point" cx="77.86" cy="103.35" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="77.86" cy="103.35" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Storms excluded: 0.91</title>
+        <circle id="p2-mark-storms-excluded-2016" class="point" cx="107.59" cy="70.21" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="107.59" cy="70.21" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Storms excluded: 0.733</title>
+        <circle id="p2-mark-storms-excluded-2017" class="point" cx="137.32" cy="98.14" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="137.32" cy="98.14" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Storms excluded: 0.73</title>
+        <circle id="p2-mark-storms-excluded-2018" class="point" cx="167.05" cy="98.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="167.05" cy="98.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Storms excluded: 0.648</title>
+        <circle id="p2-mark-storms-excluded-2019" class="point" cx="196.77" cy="111.56" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="196.77" cy="111.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Storms excluded: 0.69</title>
+        <circle id="p2-mark-storms-excluded-2020" class="point" cx="226.50" cy="104.93" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="226.50" cy="104.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Storms excluded: 0.686</title>
+        <circle id="p2-mark-storms-excluded-2021" class="point" cx="256.23" cy="105.56" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="256.23" cy="105.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Storms excluded: 0.672</title>
+        <circle id="p2-mark-storms-excluded-2022" class="point" cx="285.95" cy="107.77" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="285.95" cy="107.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Storms excluded: 0.667</title>
+        <circle id="p2-mark-storms-excluded-2023" class="point" cx="315.68" cy="108.56" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="315.68" cy="108.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Storms excluded: 0.649</title>
+        <circle id="p2-mark-storms-excluded-2024" class="point" cx="345.41" cy="111.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="345.41" cy="111.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Storms excluded: 0.685</title>
+        <circle id="p2-mark-storms-excluded-2025" class="point" cx="375.14" cy="105.72" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="375.14" cy="105.72" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="375" fill="#6b7280">The 2016 base year was a one-year spike.</text>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:63861/a/d4cfbc91aa6b60563c6ea3f6d73d6afb.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio (out of 4).</strong> The headline and every state ranking and outage-time figure check out against EIA-861 utility data recomputed here. The errors are in supporting details: the 6% municipal share is of Connecticut's <em>territory</em>, not its customers; the 421,000 tree figure counts customers interrupted, outside major storms, not outages; and PURA's report does not contain several of the rankings the article says were published in it.</p><p><strong>Treat with caution:</strong> Eversource's claim of a 29% improvement in blue-sky outages "between 2016 and 2026". The year 2026 is not over, the public series shows about 25% from 2016 to 2025, and 2016 was an unusually high year: 2025 is only about 2% below 2015.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 92/100 — honest</strong> &middot; <strong>Bias 0/100 — no consistent lean</strong></p><p>13 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>10</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>13</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></td></tr><tr class="verdict-true"><td>17</td><td>a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</td><td><strong>true</strong></td><td>Checked against: <a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a>; <a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></td></tr><tr class="verdict-true"><td>20</td><td>Eversource, which serves 1.3 million customers spread out over 87% of the state</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></td></tr><tr class="verdict-true"><td>21</td><td>also reported more outages and longer restoration windows on average than UI</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr><tr class="verdict-true"><td>22</td><td>UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_annual</code></td></tr><tr class="verdict-true"><td>28</td><td>Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></td></tr><tr class="verdict-true"><td>29</td><td>In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a>; <a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></td></tr><tr class="verdict-true"><td>30</td><td>That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a>; <a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></td></tr><tr class="verdict-true"><td>31</td><td>UI completed its most recent rate case in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>34</td><td>Coleman’s office is in charge of representing utility customers in cases before PURA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>34</td><td>Coleman’s office is in charge of representing utility customers in cases before PURA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>31</td><td>UI completed its most recent rate case in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>30</td><td>That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a>; <a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></td></tr><tr class="verdict-true"><td>29</td><td>In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a>; <a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></td></tr><tr class="verdict-true"><td>28</td><td>Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></td></tr><tr class="verdict-true"><td>22</td><td>UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_annual</code></td></tr><tr class="verdict-true"><td>21</td><td>also reported more outages and longer restoration windows on average than UI</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr><tr class="verdict-true"><td>20</td><td>Eversource, which serves 1.3 million customers spread out over 87% of the state</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></td></tr><tr class="verdict-true"><td>17</td><td>a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</td><td><strong>true</strong></td><td>Checked against: <a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a>; <a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr><tr class="verdict-true"><td>1</td><td>Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>17</td><td>a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</td><td><strong>true</strong></td><td>Checked against: <a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a>; <a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></td></tr><tr class="verdict-true"><td>21</td><td>also reported more outages and longer restoration windows on average than UI</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></td></tr><tr class="verdict-true"><td>34</td><td>Coleman’s office is in charge of representing utility customers in cases before PURA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>1</td><td>Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Eversource, which serves 1.3 million customers spread out over 87% of the state</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></td></tr><tr class="verdict-true"><td>29</td><td>In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a>; <a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></td></tr><tr class="verdict-true"><td>28</td><td>Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></td></tr><tr class="verdict-true"><td>30</td><td>That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a>; <a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr><tr class="verdict-true"><td>31</td><td>UI completed its most recent rate case in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>22</td><td>UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_annual</code></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>15</td><td>One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr><tr class="verdict-true"><td>17</td><td>a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</td><td><strong>true</strong></td><td>Checked against: <a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a>; <a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></td></tr><tr class="verdict-true"><td>20</td><td>Eversource, which serves 1.3 million customers spread out over 87% of the state</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></td></tr><tr class="verdict-true"><td>21</td><td>also reported more outages and longer restoration windows on average than UI</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr><tr class="verdict-true"><td>22</td><td>UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_annual</code></td></tr><tr class="verdict-true"><td>28</td><td>Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></td></tr><tr class="verdict-true"><td>29</td><td>In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a>; <a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></td></tr><tr class="verdict-true"><td>30</td><td>That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a>; <a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></td></tr><tr class="verdict-true"><td>31</td><td>UI completed its most recent rate case in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>34</td><td>Coleman’s office is in charge of representing utility customers in cases before PURA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>1</td><td>Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>29</td><td>In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a>; <a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></td></tr><tr class="verdict-true"><td>30</td><td>That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a>; <a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></td></tr><tr class="verdict-true"><td>28</td><td>Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Eversource, which serves 1.3 million customers spread out over 87% of the state</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></td></tr><tr class="verdict-true"><td>31</td><td>UI completed its most recent rate case in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-true"><td>34</td><td>Coleman’s office is in charge of representing utility customers in cases before PURA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></td></tr><tr class="verdict-true"><td>1</td><td>Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr><tr class="verdict-true"><td>17</td><td>a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</td><td><strong>true</strong></td><td>Checked against: <a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a>; <a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></td></tr><tr class="verdict-true"><td>21</td><td>also reported more outages and longer restoration windows on average than UI</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr><tr class="verdict-true"><td>22</td><td>UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_utility_annual</code></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Janice Beecher — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>11</td><td>this report shows that the state’s utilities compare very well nationally along key reliability performance metrics</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr>
+<tr class="verdict-true"><td>12</td><td>Still, the geographic distribution of customer experiences across the state is uneven</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, town data</a>; <a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></td></tr>
+</tbody></table>
+<h3>Claims by Jaime Foster — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>2</strong> unsupported &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>13</td><td>one of the biggest drivers related to outages is trees</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, outage causes</a></td></tr>
+<tr class="verdict-unsupported"><td>14</td><td>it’s not the dated infrastructure, which we hear about all the time and sort of consider a crisis</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, outage causes</a></td></tr>
+<tr class="verdict-unsupported"><td>16</td><td>the report highlighted the work of her predecessors through laws such as the Take Back Our Grid Act</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched for 'Take Back')</a></td></tr>
+</tbody></table>
+<h3>Claims by Cliff Williams — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 2 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>2</strong> unsupported &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-unsupported"><td>25</td><td>Eversource saw a 29% improvement in the number of blue sky outages between 2016 and 2026.</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <code>energy.eia_utility_reliability</code>; <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, Table 3</a></td></tr>
+<tr class="verdict-unsupported"><td>26</td><td>As a result of those investments</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://today.uconn.edu/2021/12/study-tree-trimming-pays-dividends-for-eversource-customers/">UConn Today on the 2009-2015 tree-trimming study</a>; <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report</a></td></tr>
+<tr class="verdict-true"><td>27</td><td>Trees are the main culprit</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 15</a></td></tr>
+</tbody></table>
+<h3>Claims by Claire Coleman — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>32</td><td>the system-wide averages do not reflect the experiences of all customers</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 5</a></td></tr>
+</tbody></table>
+<h3>Claims by Frank Reynolds — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>33</td><td>We are proud to contribute to Connecticut’s strong reliability performance</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>energy.eia_utility_reliability</code></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>10</strong> true &middot; <strong>2</strong> partially false &middot; <strong>12</strong> assertions checked</p>
+<input type="radio" name="s2-t8" class="srtbox" id="s2-t8-s0" checked><input type="radio" name="s2-t8" class="srtbox" id="s2-t8-s1"><input type="radio" name="s2-t8" class="srtbox" id="s2-t8-s2"><input type="radio" name="s2-t8" class="srtbox" id="s2-t8-s3"><table><thead><tr><th><label class="srth" for="s2-t8-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t8-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t8-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>Among all states, Connecticut ranked second in the nation last year — behind only Nebraska — in the number of “blue sky” outages</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>When including impacts from those major storms, Connecticut’s ranking fell to sixth, with the typical utility customer experiencing fewer than one outage per year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Across Connecticut, customers experienced an average of three hours and five minutes total in power outages in 2025 — 16th in the nation.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>That figure fell to 77 minutes, or ninth in the nation, when excluding major storms.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The average duration of each reported outage last year was more than three hours and 18 minutes, 32nd in the nation and only slightly better than the national average of three hours, 21 minutes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The report, which is required by state law, is intended to provide an annual overview of the reliability of Connecticut’s electric distribution system.</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>9</td><td>The report does not include data from municipal electric utilities, which serve about 6% of customers.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>10</td><td>This year’s report was the first in which PURA adopted a national standard developed by the Institute of Electrical and Electronics Engineers for identifying and excluding major storms from its weather-adjusted reliability metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>the small towns of Hampton, Woodstock and Washington all stood out has having the most outage minutes per customer</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>23</td><td>Trees are by far the largest cause of outages within Eversource’s territory, according to both PURA and company officials, resulting in more than 421,000 outages last year alone.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>24</td><td>Within UI’s territory, equipment failures were the largest source of outages last year, followed by trees.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>35</td><td>Previously, PURA used its own methodology for calculating those metrics.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>35</td><td>Previously, PURA used its own methodology for calculating those metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Within UI’s territory, equipment failures were the largest source of outages last year, followed by trees.</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>23</td><td>Trees are by far the largest cause of outages within Eversource’s territory, according to both PURA and company officials, resulting in more than 421,000 outages last year alone.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>19</td><td>the small towns of Hampton, Woodstock and Washington all stood out has having the most outage minutes per customer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>This year’s report was the first in which PURA adopted a national standard developed by the Institute of Electrical and Electronics Engineers for identifying and excluding major storms from its weather-adjusted reliability metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>9</td><td>The report does not include data from municipal electric utilities, which serve about 6% of customers.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>8</td><td>The report, which is required by state law, is intended to provide an annual overview of the reliability of Connecticut’s electric distribution system.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The average duration of each reported outage last year was more than three hours and 18 minutes, 32nd in the nation and only slightly better than the national average of three hours, 21 minutes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>That figure fell to 77 minutes, or ninth in the nation, when excluding major storms.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Across Connecticut, customers experienced an average of three hours and five minutes total in power outages in 2025 — 16th in the nation.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>When including impacts from those major storms, Connecticut’s ranking fell to sixth, with the typical utility customer experiencing fewer than one outage per year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Among all states, Connecticut ranked second in the nation last year — behind only Nebraska — in the number of “blue sky” outages</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>4</td><td>Across Connecticut, customers experienced an average of three hours and five minutes total in power outages in 2025 — 16th in the nation.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Among all states, Connecticut ranked second in the nation last year — behind only Nebraska — in the number of “blue sky” outages</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>35</td><td>Previously, PURA used its own methodology for calculating those metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>That figure fell to 77 minutes, or ninth in the nation, when excluding major storms.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The average duration of each reported outage last year was more than three hours and 18 minutes, 32nd in the nation and only slightly better than the national average of three hours, 21 minutes.</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>9</td><td>The report does not include data from municipal electric utilities, which serve about 6% of customers.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>8</td><td>The report, which is required by state law, is intended to provide an annual overview of the reliability of Connecticut’s electric distribution system.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>the small towns of Hampton, Woodstock and Washington all stood out has having the most outage minutes per customer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>This year’s report was the first in which PURA adopted a national standard developed by the Institute of Electrical and Electronics Engineers for identifying and excluding major storms from its weather-adjusted reliability metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>23</td><td>Trees are by far the largest cause of outages within Eversource’s territory, according to both PURA and company officials, resulting in more than 421,000 outages last year alone.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>3</td><td>When including impacts from those major storms, Connecticut’s ranking fell to sixth, with the typical utility customer experiencing fewer than one outage per year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Within UI’s territory, equipment failures were the largest source of outages last year, followed by trees.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-partially-false"><td>9</td><td>The report does not include data from municipal electric utilities, which serve about 6% of customers.</td><td><strong>partially false</strong></td></tr><tr class="verdict-partially-false"><td>23</td><td>Trees are by far the largest cause of outages within Eversource’s territory, according to both PURA and company officials, resulting in more than 421,000 outages last year alone.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>2</td><td>Among all states, Connecticut ranked second in the nation last year — behind only Nebraska — in the number of “blue sky” outages</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>When including impacts from those major storms, Connecticut’s ranking fell to sixth, with the typical utility customer experiencing fewer than one outage per year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Across Connecticut, customers experienced an average of three hours and five minutes total in power outages in 2025 — 16th in the nation.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>That figure fell to 77 minutes, or ninth in the nation, when excluding major storms.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The average duration of each reported outage last year was more than three hours and 18 minutes, 32nd in the nation and only slightly better than the national average of three hours, 21 minutes.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The report, which is required by state law, is intended to provide an annual overview of the reliability of Connecticut’s electric distribution system.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>This year’s report was the first in which PURA adopted a national standard developed by the Institute of Electrical and Electronics Engineers for identifying and excluding major storms from its weather-adjusted reliability metrics.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>19</td><td>the small towns of Hampton, Woodstock and Washington all stood out has having the most outage minutes per customer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>Within UI’s territory, equipment failures were the largest source of outages last year, followed by trees.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>35</td><td>Previously, PURA used its own methodology for calculating those metrics.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s2-t8-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Connecticut’s electrical grid is one of the best in the country at avoiding power outages, according to a new report released Wednesday by state regulators.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2nd of 50 storm-adjusted, 6th all-in (interruptions per customer, 2025) <code>energy.eia_utility_reliability</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #3</dd>
+<dt>What that evidence found</dt><dd>PURA (Dec. 16, 2026) finds Connecticut 2nd among states in storm-adjusted outage frequency; EIA-861 data put it 6th with storms.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Holds on frequency. Duration ranks are weaker, which the article says.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saifi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_without_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Among all states, Connecticut ranked second in the nation last year — behind only Nebraska — in the number of “blue sky” outages</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>0.656 interruptions; Nebraska 0.614; DC 0.309 <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>2nd among states; 3rd if DC is counted.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saifi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_without_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; When including impacts from those major storms, Connecticut’s ranking fell to sixth, with the typical utility customer experiencing fewer than one outage per year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>6th of 50; 0.93 interruptions per customer <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saifi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_with_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Across Connecticut, customers experienced an average of three hours and five minutes total in power outages in 2025 — 16th in the nation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>185.8 minutes; 16th of 50 <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>Within a minute of 3h05m; rank matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; That figure fell to 77 minutes, or ninth in the nation, when excluding major storms.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>77.0 minutes; 9th of 50 <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; The average duration of each reported outage last year was more than three hours and 18 minutes, 32nd in the nation and only slightly better than the national average of three hours, 21 minutes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>198.7 minutes; 32nd of 50; U.S. about 201 <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>Matches, storms included.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) / (SUM(ieee_saifi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_with_med IS NOT NULL THEN ieee_customers END)) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#7 &middot; <strong>partially false</strong> &mdash; Those figures, as well as the state rankings, were compiled by the U.S. Energy Information Administration and published as part of Wednesday’s report from Connecticut’s Public Utilities Regulatory Authority</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Report publishes storm-adjusted ranks only<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched in full)</a></li><li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The report's state comparison gives only the storm-adjusted duration and frequency ranks (9th and 2nd). A search of all 31 pages found no 32nd, 16th or sixth.</dd>
+<dt>Why</dt><dd>The numbers are right and derivable from EIA data, but the report did not publish all of them.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; The report, which is required by state law, is intended to provide an annual overview of the reliability of Connecticut’s electric distribution system.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Required by Conn. Gen. Stat. 16-245y(a)<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, introduction</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the report.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#9 &middot; <strong>partially false</strong> &mdash; The report does not include data from municipal electric utilities, which serve about 6% of customers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>6% of customers</dd>
+<dt>Warehouse says</dt><dd>four municipals about 63,000; CL&amp;P plus UI about 1.66 million <code>energy.eia_utility_annual</code></dd>
+<dt>Independent evidence</dt><dd>about 4% of customers (roughly 77,000); the report's 6% is of territory<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></li><li><a href="https://ctmirror.org/2026/03/16/ct-municipal-electric-utilities-cost/">CT Mirror on municipal utilities, March 2026</a></li></ul></dd>
+<dt>Why</dt><dd>PURA says the remaining 6% of Connecticut territory is served by municipal utilities. The EIA state figures behind the rankings do include some municipals.</dd>
+<dt>Evidence found and set aside because</dt><dd>The '5.6%' passage on page 10 is the share of Eversource customers with three or more blue-sky outages, unrelated to municipal utilities. The report's only municipal 6% is on page 26 and is a share of territory.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT utility_name, entity_type, customers_total FROM energy.eia_utility_annual WHERE state_abbr='CT' AND report_year=2025 AND customers_total&gt;0</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; This year’s report was the first in which PURA adopted a national standard developed by the Institute of Electrical and Electronics Engineers for identifying and excluding major storms from its weather-adjusted reliability metrics.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>First report to rely primarily on IEEE<ul class="claim-sources"><li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></li><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, pp. 6-7 and 21</a></li></ul></dd>
+<dt>Why</dt><dd>It replaced the state-developed TDRP method.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; this report shows that the state’s utilities compare very well nationally along key reliability performance metrics</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Janice Beecher — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>2nd in frequency and 9th in duration, storm-adjusted; 32nd in restoration time <code>energy.eia_utility_reliability</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>True for frequency and total duration, not for restoration time per outage.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) AS v FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY v</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Still, the geographic distribution of customer experiences across the state is uneven</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Janice Beecher — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Eversource town all-in minutes range from 24 to 2,103<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, town data</a></li><li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release</a></li></ul></dd>
+<dt>Why</dt><dd>The release's wording lacks 'across the state'; the substance holds.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; one of the biggest drivers related to outages is trees</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jaime Foster — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Trees lead at Eversource (421,000 customers) and rank second at UI<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, outage causes</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches the report.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#14 &middot; <strong>unsupported</strong> &mdash; it’s not the dated infrastructure, which we hear about all the time and sort of consider a crisis</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jaime Foster — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, outage causes</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The report does not measure equipment age. Equipment failure was the top cause at UI (about 60,300 customers) and second at Eversource (about 158,000), so infrastructure is not a negligible factor.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; One of the incoming co-chairs of the state legislature’s Energy and Technology Committee, Rep. Jaime Foster, D-Ellington</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Co-chair of a revamped Energy Committee<ul class="claim-sources"><li><a href="https://ctmirror.org/2026/12/04/rep-jaime-foster-to-take-over-as-energy-committee-co-chair/">CT Mirror, Dec. 4, 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>She was named co-chair of a revamped Energy Committee; the Energy and Technology Committee is being split.</dd>
+<dt>Why</dt><dd>Person, party and town are right; the committee name is outdated.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#16 &middot; <strong>unsupported</strong> &mdash; the report highlighted the work of her predecessors through laws such as the Take Back Our Grid Act</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jaime Foster — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report (searched for 'Take Back')</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>The report never mentions the act and attributes no result to it. This is Foster's interpretation.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; a series of reforms intended to bolster utilities’ response to storms following the widely-panned handling of Tropical Storm Isaias in 2020</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>H.B. 7006, 2020 special session after Isaias<ul class="claim-sources"><li><a href="https://housedems.ct.gov/node/14956">CT House Democrats, Oct. 2, 2020</a></li><li><a href="https://ctmirror.org/2020/09/30/energy-bill-takes-on-storm-response-and-grid-reform-challenges/">CT Mirror, Sept. 30, 2020</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#18 &middot; <strong>mostly true</strong> &mdash; Among the disparities highlighted in the report was the difference in grid reliability along the state’s densely-populated coasts and central corridor compared with more rural areas in the northwest and east.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Central corridor lower than eastern and western regions<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 26</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The report contrasts the central corridor with the eastern and western regions; it does not name the coasts as a group.</dd>
+<dt>Why</dt><dd>Substance matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; the small towns of Hampton, Woodstock and Washington all stood out has having the most outage minutes per customer</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>2,103, 2,016 and 1,943 all-in minutes<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, pp. 7 and 26</a></li></ul></dd>
+<dt>Why</dt><dd>True with storms included. With storm days removed the top three are North Canaan, Hampton and Sharon.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Eversource, which serves 1.3 million customers spread out over 87% of the state</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>about 1.3 million customers; 87% of area<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 3</a></li></ul></dd>
+<dt>Why</dt><dd>87% is of geographic area.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; also reported more outages and longer restoration windows on average than UI</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2025 all-in interruptions 1.005 vs 0.66; minutes per interruption 216 vs 111 <code>energy.eia_utility_reliability</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT utility_name, ieee_saifi_with_med, ieee_caidi_with_med FROM energy.eia_utility_reliability WHERE state_abbr='CT' AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; UI serves about 349,000 customers mostly in the areas around greater New Haven and Bridgeport.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>348,263 <code>energy.eia_utility_annual</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT SUM(customers_total) FROM energy.eia_utility_annual WHERE state_abbr='CT' AND report_year=2025 AND utility_name='United Illuminating Co'</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#23 &middot; <strong>partially false</strong> &mdash; Trees are by far the largest cause of outages within Eversource’s territory, according to both PURA and company officials, resulting in more than 421,000 outages last year alone.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>more than 421,000 outages</dd>
+<dt>Independent evidence</dt><dd>service interruptions for 421,000 customers, major storms not counted<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 15</a></li></ul></dd>
+<dt>Why</dt><dd>The ranking is right (equipment failure was about 158,000). The figure counts customers interrupted, not outage events, and leaves out major storms.</dd>
+<dt>Evidence found and set aside because</dt><dd>The page 15 passage is the evidence for the grade: it gives 421,000 as customers whose service was interrupted, and the next paragraph says major storms are not in the breakdown.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Within UI’s territory, equipment failures were the largest source of outages last year, followed by trees.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>about 60,300 vs 26,900 customers, storm days removed<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 24</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#25 &middot; <strong>unsupported</strong> &mdash; Eversource saw a 29% improvement in the number of blue sky outages between 2016 and 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cliff Williams — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>storm-adjusted interruptions per customer: 0.91 (2016), 0.649 (2024, -29%), 0.685 (2025, -25%); 0.70 in 2015 <code>energy.eia_utility_reliability</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, Table 3</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>No source found for the figure through 2026, a year not yet complete, and the report does not contain '29%'. The company may use a different count. The public series reaches 29% only through 2024, and the 2016 base was a one-year spike.</dd>
+<dt>Evidence found and set aside because</dt><dd>The Courant page carrying '29%' is a republication of this same CT Mirror story, so it is not independent evidence.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_year, ieee_saifi_without_med FROM energy.eia_utility_reliability WHERE state_abbr='CT' AND utility_name='Connecticut Light &amp; Power Co' ORDER BY report_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#26 &middot; <strong>unsupported</strong> &mdash; As a result of those investments</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cliff Williams — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://today.uconn.edu/2021/12/study-tree-trimming-pays-dividends-for-eversource-customers/">UConn Today on the 2009-2015 tree-trimming study</a></li><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>A UConn study from the Eversource Energy Center supports the mechanism for 2009-2015, but nothing found isolates the effect on the 2016-2026 change.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; Trees are the main culprit</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Cliff Williams — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Trees are the leading cause in Eversource territory<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 15</a></li></ul></dd>
+<dt>Why</dt><dd>True for Eversource's territory.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; Still, the company failed to meet its 2025 targets for improving restoration times and reducing overall outage minutes, the report noted.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>81.3 vs 73.9 minutes; 134 vs 117.8 minutes<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 9</a></li></ul></dd>
+<dt>Why</dt><dd>The frequency target was met.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; In July, Eversource filed a request with PURA to increase its base distribution rates starting in 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Filed July 14, 2026; rates from July 2027<ul class="claim-sources"><li><a href="https://portal.ct.gov/ag/press-releases/2026-press-releases/attorney-general-tong-statement-regarding-eversource-rate-hike-filing">Attorney General statement, July 14, 2026</a></li><li><a href="https://www.wfsb.com/2026/07/15/eversource-seeks-18-rate-increase-attorney-general-calls-it-tone-deaf-insult/">WFSB, July 15, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; That request includes a proposal to spend $3.9 billion on its electrical grid, including infrastructure and tree removal, over the next five years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>over $3.9 billion in five years<ul class="claim-sources"><li><a href="https://www.eversource.com/residential/about/reliability/ct-energy-future">Eversource plan page</a></li><li><a href="https://ctnewsjunkie.com/2026/12/09/eversource-makes-case-for-rate-hike-in-final-public-hearing/">CT News Junkie, Dec. 9, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; UI completed its most recent rate case in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Decided Oct. 28, 2025<ul class="claim-sources"><li><a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></li></ul></dd>
+<dt>Why</dt><dd>PURA approved a $66 million increase.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#32 &middot; <strong>true</strong> &mdash; the system-wide averages do not reflect the experiences of all customers</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Claire Coleman — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>PURA says the same<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 5</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>The report shows wide town-level variation.</dd>
+<dt>Warehouse searched for</dt><dd>electric power outages reliability SAIDI SAIFI by state utility (EIA-861)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#33 &middot; <strong>true</strong> &mdash; We are proud to contribute to Connecticut’s strong reliability performance</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Frank Reynolds — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>UI storm-adjusted 39.2 minutes and 0.51 interruptions vs Connecticut 77.0 and 0.66 <code>energy.eia_utility_reliability</code></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>UI's figures are better than the state average.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT utility_name, ieee_saidi_without_med, ieee_saifi_without_med FROM energy.eia_utility_reliability WHERE state_abbr='CT' AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#34 &middot; <strong>true</strong> &mdash; Coleman’s office is in charge of representing utility customers in cases before PURA.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>OCC represents utility customers before PURA<ul class="claim-sources"><li><a href="https://ctmirror.org/2025/10/28/pura-united-illuminating-rate-hike/">CT Mirror, Oct. 28, 2025</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#35 &middot; <strong>true</strong> &mdash; Previously, PURA used its own methodology for calculating those metrics.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>TDRP method, developed by PURA's predecessor<ul class="claim-sources"><li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA report, p. 6</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>3,000</strong> &mdash; CT Mirror's fundraising banner (member count), not part of the story.</li><li><strong>$15</strong> &mdash; CT Mirror's donation request, not part of the story.</li></ul>
+</section>
+<section>
+<h2>The rankings, recomputed</h2>
+<p><strong>Excluded unit: DC.</strong> DC (District of Columbia) is excluded from the state ranks and from the 2015-2025 Connecticut rank history (state_abbr &lt;&gt; 'DC'), because the article ranks states. It is the only unit removed. Without DC, Connecticut's storm-excluded frequency rank is 2nd; with DC it is 3rd. Without DC, its all-in duration rank went from 10th in 2024 to 16th in 2025; with DC, from 11th to 17th.</p><p>Customer-weighted averages of IEEE-basis utility filings for 2025 reproduce PURA's U.S. figures (125.3 minutes and 1.080 interruptions, storms excluded) and Connecticut's (77.0 minutes and 0.656).</p><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s0" checked><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s1"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s2"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s3"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s4"><table><tr><th><label class="srth" for="s4-t1-s1">Measure, 2025<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s4-t1-s2">Connecticut<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s3">Rank without DC<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s4">Rank with DC<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Interruptions per customer, storms excluded</td><td>0.66</td><td>2nd (behind Nebraska)</td><td>3rd</td></tr><tr><td>Interruptions per customer, storms included</td><td>0.93</td><td>6th</td><td>7th</td></tr><tr><td>Minutes per customer, storms included</td><td>185.8</td><td>16th</td><td>17th</td></tr><tr><td>Minutes per customer, storms excluded</td><td>77.0</td><td>9th</td><td>10th</td></tr><tr><td>Minutes per interruption, storms included</td><td>198.7 (U.S. about 201)</td><td>32nd</td><td>33rd</td></tr></tbody><tbody class="srt s1"><tr><td>Interruptions per customer, storms excluded</td><td>0.66</td><td>2nd (behind Nebraska)</td><td>3rd</td></tr><tr><td>Interruptions per customer, storms included</td><td>0.93</td><td>6th</td><td>7th</td></tr><tr><td>Minutes per customer, storms excluded</td><td>77.0</td><td>9th</td><td>10th</td></tr><tr><td>Minutes per customer, storms included</td><td>185.8</td><td>16th</td><td>17th</td></tr><tr><td>Minutes per interruption, storms included</td><td>198.7 (U.S. about 201)</td><td>32nd</td><td>33rd</td></tr></tbody><tbody class="srt s2"><tr><td>Minutes per customer, storms included</td><td>185.8</td><td>16th</td><td>17th</td></tr><tr><td>Minutes per customer, storms excluded</td><td>77.0</td><td>9th</td><td>10th</td></tr><tr><td>Interruptions per customer, storms included</td><td>0.93</td><td>6th</td><td>7th</td></tr><tr><td>Interruptions per customer, storms excluded</td><td>0.66</td><td>2nd (behind Nebraska)</td><td>3rd</td></tr><tr><td>Minutes per interruption, storms included</td><td>198.7 (U.S. about 201)</td><td>32nd</td><td>33rd</td></tr></tbody><tbody class="srt s3"><tr><td>Minutes per interruption, storms included</td><td>198.7 (U.S. about 201)</td><td>32nd</td><td>33rd</td></tr><tr><td>Minutes per customer, storms included</td><td>185.8</td><td>16th</td><td>17th</td></tr><tr><td>Minutes per customer, storms excluded</td><td>77.0</td><td>9th</td><td>10th</td></tr><tr><td>Interruptions per customer, storms included</td><td>0.93</td><td>6th</td><td>7th</td></tr><tr><td>Interruptions per customer, storms excluded</td><td>0.66</td><td>2nd (behind Nebraska)</td><td>3rd</td></tr></tbody><tbody class="srt s4"><tr><td>Minutes per interruption, storms included</td><td>198.7 (U.S. about 201)</td><td>32nd</td><td>33rd</td></tr><tr><td>Minutes per customer, storms included</td><td>185.8</td><td>16th</td><td>17th</td></tr><tr><td>Minutes per customer, storms excluded</td><td>77.0</td><td>9th</td><td>10th</td></tr><tr><td>Interruptions per customer, storms included</td><td>0.93</td><td>6th</td><td>7th</td></tr><tr><td>Interruptions per customer, storms excluded</td><td>0.66</td><td>2nd (behind Nebraska)</td><td>3rd</td></tr></tbody></table><label class="srtreset" for="s4-t1-s0">reset order</label><p>EIA's own table page refused our fetch (HTTP 403), so these come from the EIA-861 data in the warehouse.</p>
+</section>
+<section>
+<h2>Context the article leaves out</h2>
+<ul><li>Eversource's frequency and duration both rose in 2025, according to PURA. In PURA's figures, storm-adjusted minutes went from 77 to 85 and all-in minutes from 152 to 208 (the EIA filing shows all-in 158.8 to 216.6).</li><li>Eversource missed its duration targets but did meet its 2025 frequency target.</li><li>PURA prints United Illuminating's 2025 all-in minutes as 35, below its storm-adjusted 39, while UI's EIA filing shows 73.3 all-in. PURA's all-in figures leave out scheduled and customer-caused outages, which may explain part of the gap. We could not resolve it, and it does not affect the article's claims.</li><li>A <a href="https://today.uconn.edu/2021/12/study-tree-trimming-pays-dividends-for-eversource-customers/">UConn study</a> from the Eversource Energy Center found trimming reduced tree-caused outages in 2009-2015. It supports the mechanism but predates the 2016-2026 window, so it does not establish the 29% figure or its cause.</li><li>The article's link to Eversource's $3.9 billion plan is broken (a stray apostrophe). The working page confirms the figure.</li></ul>
+</section>
+<section>
+<h2>Quotes</h2>
+<p>PURA's Dec. 16 release carries Commissioner Janice Beecher's quote. The first sentence matches word for word. In the second, the article has "customer experiences <em>across the state</em> is uneven", and the release has no "across the state". The meaning is unchanged, but the words were inside quotation marks. The exact wording of the Coleman, Reynolds, Williams and Foster remarks was found only in this story and copies of it, so it is unconfirmed. Coleman's support for performance incentives, her wish for more accountability, and Williams's "that's exactly what we're asking for" are positions, not testable facts.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Independent confirmation of the wording of the Coleman, Reynolds, Williams and Foster quotes</strong>: Their exact wording was found only in CT Mirror and copies of its story, so it is unconfirmed. The checkable assertions inside them are graded.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 51 rows — 1122 ms</summary><pre><code>WITH s AS (
+SELECT state_abbr,
+ SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) saidi_w,
+ SUM(ieee_saifi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_with_med IS NOT NULL THEN ieee_customers END) saifi_w,
+ SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) saidi_wo,
+ SUM(ieee_saifi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_without_med IS NOT NULL THEN ieee_customers END) saifi_wo,
+ COUNT(*) n
+FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr),
+r AS (SELECT state_abbr, n, saidi_w, saifi_w, saidi_wo, saifi_wo, saidi_w/saifi_w caidi_w, saidi_wo/saifi_wo caidi_wo FROM s)
+SELECT *, RANK() OVER (ORDER BY saidi_w) rk_saidi_w, RANK() OVER (ORDER BY saifi_w) rk_saifi_w, RANK() OVER (ORDER BY saidi_wo) rk_saidi_wo, RANK() OVER (ORDER BY saifi_wo) rk_saifi_wo, RANK() OVER (ORDER BY caidi_w) rk_caidi_w, RANK() OVER (ORDER BY caidi_wo) rk_caidi_wo FROM r ORDER BY rk_saifi_wo</code></pre></details>
+<details class="sqltoggle"><summary>query — 66 rows — 897 ms</summary><pre><code>SELECT &quot;report_year&quot;, utility_name, ieee_saidi_with_med, ieee_saifi_with_med, ieee_caidi_with_med, ieee_saidi_without_med, ieee_saifi_without_med, ieee_caidi_without_med, ieee_customers, other_saidi_without_med, other_saifi_without_med, other_saifi_with_med, other_saidi_with_med, other_customers FROM energy.eia_utility_reliability WHERE state_abbr='CT' AND report_year&gt;=2015 ORDER BY utility_name, report_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 706 ms</summary><pre><code>SELECT SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) saidi_w,
+SUM(ieee_saifi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_with_med IS NOT NULL THEN ieee_customers END) saifi_w,
+SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) saidi_wo,
+SUM(ieee_saifi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_without_med IS NOT NULL THEN ieee_customers END) saifi_wo FROM energy.eia_utility_reliability WHERE report_year=2025</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 2381 ms</summary><pre><code>WITH s AS (SELECT state_abbr, report_year,
+ SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) saidi_w,
+ SUM(ieee_saifi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_with_med IS NOT NULL THEN ieee_customers END) saifi_w,
+ SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) saidi_wo,
+ SUM(ieee_saifi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saifi_without_med IS NOT NULL THEN ieee_customers END) saifi_wo,
+ SUM(ieee_customers) cust
+FROM energy.eia_utility_reliability WHERE report_year BETWEEN 2015 AND 2025 GROUP BY state_abbr, report_year),
+r AS (SELECT *, RANK() OVER (PARTITION BY report_year ORDER BY saifi_wo) rk_saifi_wo, RANK() OVER (PARTITION BY report_year ORDER BY saifi_w) rk_saifi_w, RANK() OVER (PARTITION BY report_year ORDER BY saidi_w) rk_saidi_w, RANK() OVER (PARTITION BY report_year ORDER BY saidi_wo) rk_saidi_wo FROM s WHERE state_abbr &lt;&gt; 'DC')
+SELECT * FROM r WHERE state_abbr='CT' ORDER BY report_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 41 rows — 802 ms</summary><pre><code>SELECT utility_name, entity_type, service_type, data_type, activity_distribution, customers_total FROM energy.eia_utility_annual WHERE state_abbr='CT' AND report_year=2025 AND customers_total &gt; 0 ORDER BY customers_total DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1232 ms</summary><pre><code>WITH s AS (SELECT state_abbr, report_year, SUM(ieee_saidi_with_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_with_med IS NOT NULL THEN ieee_customers END) saidi_w FROM energy.eia_utility_reliability WHERE report_year IN (2024,2025) GROUP BY state_abbr, report_year), r AS (SELECT state_abbr, report_year, saidi_w, RANK() OVER (PARTITION BY report_year ORDER BY saidi_w) rk FROM s) SELECT * FROM r WHERE state_abbr IN ('CT','DC') ORDER BY report_year, state_abbr</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.pura.ct.gov/DOCKCURR.NSF/0/d05e6f8f9ff986fc85258ecf004a7b09/$FILE/26-08-09%20Final%20Legislative%20Report.pdf">PURA 2025 Electric System Reliability report</a></li>
+<li><a href="https://www.einpresswire.com/article/963094797/pura-report-ranks-connecticut-among-top-states-for-electric-reliability">PURA press release, Dec. 16, 2026 (EIN Presswire)</a></li>
+<li><a href="https://today.uconn.edu/2021/12/study-tree-trimming-pays-dividends-for-eversource-customers/">UConn Today, tree-trimming study (2009-2015)</a></li>
+<li>AskAmerica energy.eia_utility_reliability (EIA-861, 2025)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_abbr, SUM(ieee_saidi_without_med*ieee_customers)/SUM(CASE WHEN ieee_saidi_without_med IS NOT NULL THEN ieee_customers END) FROM energy.eia_utility_reliability WHERE report_year=2025 GROUP BY state_abbr ORDER BY 2</code></pre></details></li>
+<li>AskAmerica energy.eia_utility_annual (CT customers, 2025)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT utility_name, entity_type, customers_total FROM energy.eia_utility_annual WHERE state_abbr='CT' AND report_year=2025 AND customers_total&gt;0</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
