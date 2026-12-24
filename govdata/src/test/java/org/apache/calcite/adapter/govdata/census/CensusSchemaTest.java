@@ -96,6 +96,7 @@ public class CensusSchemaTest {
       // ACS 1-year estimates
       "acs1_population",
       "acs1_income",
+      "acs1_real_estate_taxes",
       "acs1_nativity",
       "acs_living_arrangements",
       "acs1_living_arrangements",
@@ -527,7 +528,7 @@ public class CensusSchemaTest {
           "acs_veterans", "acs_migration", "acs_occupation", "acs_industry", "acs_internet",
           "acs_nativity", "acs_marital_status", "acs_household_type", "acs_housing_tenure", "acs_mortgage_status", "acs_real_estate_taxes",
           "acs_income_distribution", "acs_race_ethnicity", "acs_age",
-          "acs1_population", "acs1_income", "acs1_nativity",
+          "acs1_population", "acs1_income", "acs1_real_estate_taxes", "acs1_nativity",
           "acs_living_arrangements", "acs1_living_arrangements",
           "decennial_population", "decennial_housing",
           "economic_census", "cbp_establishments", "pep_population",
