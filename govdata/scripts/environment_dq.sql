@@ -405,6 +405,58 @@ FROM (SELECT SUM(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}
   WHERE pollutant = 'SO2' AND year = 1990);
 
 -- ------------------------------------------------------------
+-- TABLE: epa_nonattainment_counties (partition col: type)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T2_row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END, n, 1500, 'Expected >=1500 rows (2,095 at the 2026-11-30 export)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'source_export_date')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) WHERE county_fips IS NULL OR pollutant_standard IS NULL OR area_name IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (county_fips, pollutant_standard, area_name) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT county_fips, pollutant_standard, area_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) GROUP BY county_fips, pollutant_standard, area_name HAVING COUNT(*) > 1));
+-- T7: FIPS shape, the 14 pollutant standards, and a known designation: Los Angeles County (06037)
+-- is in the South Coast nonattainment area for the 2015 8-hour ozone standard.
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_fips_shape',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'county_fips not 5 digits or not starting with state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) WHERE length(county_fips) <> 5 OR NOT starts_with(county_fips, state_fips));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_standard_count',
+  CASE WHEN n = 14 THEN 'pass' ELSE 'fail' END, n, 14, 'Expected 14 pollutant standards'
+FROM (SELECT COUNT(DISTINCT pollutant_standard) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_los_angeles_ozone_2015',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Los Angeles County (06037) in a 2015 8-hour ozone area'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true)
+  WHERE county_fips = '06037' AND pollutant_standard = '8-Hour Ozone (2015)' AND currently_nonattainment);
+
+-- ------------------------------------------------------------
 -- TABLE: water_sites (partition cols: type, state)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
