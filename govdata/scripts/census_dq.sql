@@ -94,6 +94,7 @@ INSERT INTO dq_existence_counts SELECT 'acs1_population',         (SELECT COUNT(
 INSERT INTO dq_existence_counts SELECT 'acs1_income',             (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_income',             allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_real_estate_taxes',             (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_real_estate_taxes',             allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_place_income_poverty', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_place_income_poverty', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'acs_place_population', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_nativity',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_nativity',             allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_foreign_born_origin', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_foreign_born_origin', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_foreign_born_origin', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true) LIMIT 1) t);
@@ -192,6 +193,7 @@ INSERT INTO dq_row_count_counts SELECT 'acs1_population',         (SELECT COUNT(
 INSERT INTO dq_row_count_counts SELECT 'acs1_income',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_income',             allow_moved_paths := true)), 250;
 INSERT INTO dq_row_count_counts SELECT 'acs1_real_estate_taxes',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_real_estate_taxes',             allow_moved_paths := true)), 200;
 INSERT INTO dq_row_count_counts SELECT 'acs1_place_income_poverty', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_place_income_poverty', allow_moved_paths := true)), 5000;
+INSERT INTO dq_row_count_counts SELECT 'acs_place_population', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)), 20000;
 INSERT INTO dq_row_count_counts SELECT 'acs1_nativity',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_nativity',             allow_moved_paths := true)), 250;
 INSERT INTO dq_row_count_counts SELECT 'acs1_foreign_born_origin', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_foreign_born_origin', allow_moved_paths := true)), 20000;
 INSERT INTO dq_row_count_counts SELECT 'acs_foreign_born_origin', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)), 20000;
@@ -289,6 +291,7 @@ SELECT 'acs1_population'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'acs1_income'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_income',            allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_real_estate_taxes'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_real_estate_taxes',            allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_place_income_poverty' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_place_income_poverty', allow_moved_paths := true) LIMIT 1;
+SELECT 'acs_place_population' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_nativity'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_nativity',            allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_foreign_born_origin' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_foreign_born_origin', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_foreign_born_origin' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true) LIMIT 1;
@@ -377,6 +380,7 @@ INSERT INTO dq_results SELECT 'census', 'acs1_population', 'all_null_cols', 'fai
 INSERT INTO dq_results SELECT 'census', 'acs1_income', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_income', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_real_estate_taxes', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_real_estate_taxes', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_place_income_poverty', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_place_income_poverty', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_place_population', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_foreign_born_origin', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_foreign_born_origin', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_foreign_born_origin', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -467,6 +471,7 @@ INSERT INTO dq_results SELECT 'census', 'acs1_population', 'all_same_value', 'wa
 INSERT INTO dq_results SELECT 'census', 'acs1_income', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_income', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs1_real_estate_taxes', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_real_estate_taxes', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs1_place_income_poverty', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_place_income_poverty', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'geography');
+INSERT INTO dq_results SELECT 'census', 'acs_place_population', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'geography');
 INSERT INTO dq_results SELECT 'census', 'acs1_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs1_foreign_born_origin', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_foreign_born_origin', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_foreign_born_origin', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -2014,6 +2019,38 @@ FROM (
     AND ((year = 2025 AND foreign_born = 96614) OR (year = 2024 AND foreign_born = 98079))
 );
 
+
+-- acs_place_population: no duplicate (year, state, place) keys; state is 2 chars and place 5 chars
+INSERT INTO dq_results
+SELECT
+  'census', 'acs_place_population', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'duplicate (year, state, place) keys plus rows whose state is not 2 characters or place is not 5 characters'
+FROM (
+  SELECT
+    (SELECT COUNT(*) FROM (SELECT year, state, place FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true) GROUP BY year, state, place HAVING COUNT(*) > 1))
+    + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true) WHERE state IS NULL OR place IS NULL OR LENGTH(state) != 2 OR LENGTH(place) != 5)
+    AS bad
+);
+
+-- acs_place_population: Camden city, NJ (state 34, place 10000) is present in the latest vintage with a population
+-- in the published range (2023 vintage: 71,471), male + female equals the total on every row, and no population is negative
+INSERT INTO dq_results
+SELECT
+  'census', 'acs_place_population', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'missing Camden NJ row, Camden population outside 60,000-90,000, male+female != total, or negative population'
+FROM (
+  SELECT
+    (SELECT 1 - COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)
+       WHERE state = '34' AND place = '10000' AND total_population BETWEEN 60000 AND 90000
+         AND year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)))
+    + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_place_population', allow_moved_paths := true)
+         WHERE male_population + female_population != total_population OR total_population < 0)
+    AS bad
+);
 
 -- Schema-level summary
 SELECT
