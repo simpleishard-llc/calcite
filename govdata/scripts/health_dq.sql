@@ -4723,7 +4723,7 @@ INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'NULL key or required values'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE year IS NULL OR cause_113 IS NULL OR age_group IS NULL OR (icd_codes IS NULL AND cause_113 <> 'All other diseases (Residual)') OR hierarchy_level IS NULL OR is_rankable IS NULL OR is_suppressed IS NULL OR population IS NULL);
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE year IS NULL OR cause_113 IS NULL OR age_group IS NULL OR (icd_codes IS NULL AND cause_113 <> 'All other diseases (Residual)') OR hierarchy_level IS NULL OR is_rankable IS NULL OR is_suppressed IS NULL OR (population IS NULL AND age_group <> 'Not Stated'));
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T8_pk_duplication',

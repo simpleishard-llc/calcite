@@ -5915,8 +5915,8 @@ partitionedTables:
         comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
       - name: population
         type: bigint
-        nullable: false
-        comment: "National population denominator for the year"
+        nullable: true
+        comment: "National population denominator for the year. NULL for age_group Not Stated: WONDER publishes no population for deaths of unknown age"
       - name: crude_rate
         type: double
         nullable: true

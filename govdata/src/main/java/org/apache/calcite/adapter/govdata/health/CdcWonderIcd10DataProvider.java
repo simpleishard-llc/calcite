@@ -500,10 +500,17 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     boolean suppressed = "Suppressed".equals(deaths);
     row.put("deaths", suppressed ? null : parseCount(deaths));
     row.put("is_suppressed", suppressed);
-    row.put("population", parseCount(requireText(r, "population")));
+    String population = requireText(r, "population");
+    row.put("population", NOT_APPLICABLE.equals(population) ? null : parseCount(population));
     row.put("crude_rate", parseRate(requireText(r, "crude_rate")));
     row.put("wonder_database", db);
   }
+
+  /**
+   * WONDER's value for a measure with no denominator: deaths of unknown age ("Not Stated") carry
+   * no population and no rate. Only tables that can return such rows declare population nullable.
+   */
+  private static final String NOT_APPLICABLE = "Not Applicable";
 
   private static Long parseCount(String value) throws IOException {
     if (!value.matches("\\d+")) {
@@ -517,7 +524,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
    * "Unreliable" (fewer than 20 deaths).
    */
   private static Double parseRate(String value) throws IOException {
-    if ("Suppressed".equals(value) || "Unreliable".equals(value)) {
+    if ("Suppressed".equals(value) || "Unreliable".equals(value) || NOT_APPLICABLE.equals(value)) {
       return null;
     }
     if (!value.matches("\\d+(\\.\\d+)?")) {
