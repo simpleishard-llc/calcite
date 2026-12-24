@@ -287,6 +287,7 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:current}"
+    dataLag: 0
 
   # Drought Monitor year range. USDM county statistics begin 2000-01-04. The start is literal,
   # not GOVDATA_START_YEAR, so the pool's 2010 history floor does not cut off 2000-2009.
@@ -303,6 +304,7 @@ dimension_values:
     type: yearRange
     start: "1843"
     end: "${GOVDATA_END_YEAR:current}"
+    dataLag: 0
 
   # SNOTEL: states with NRCS SNOTEL stations (AWDB /stations?stationTriplets=*:*:SNTL).
   snotel_state_abbrs: &snotel_state_abbrs
@@ -325,6 +327,7 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:1980}"
     end: "${GOVDATA_END_YEAR:current}"
+    dataLag: 0
 
 # ============================================================================
 # PARTITIONED TABLES
