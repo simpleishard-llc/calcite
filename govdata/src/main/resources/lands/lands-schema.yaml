@@ -1943,6 +1943,98 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NPS DEFERRED MAINTENANCE HISTORY — service-wide DM&R by fiscal year (CRS R48136 Table 2)
+  # ---------------------------------------------------------------------------
+  - name: nps_deferred_maintenance_history
+    # CRS re-issues the report as a new version number (R48136.<n>.pdf) when it updates the
+    # series; probe Last-Modified and skip re-ingest while the PDF is unchanged. year is a
+    # cache-buster only.
+    freshness:
+      type: last_modified
+    pattern: "type=nps_deferred_maintenance_history/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      National Park Service service-wide deferred maintenance and repairs (DM&R) backlog by
+      federal fiscal year, FY2016 through FY2025 (one row per year, ten rows), nominal and
+      inflation-adjusted. The series is Table 2 of Congressional Research Service report R48136
+      "National Park Service Deferred Maintenance: Overview and Issues": FY2016-FY2018 archived by
+      CRS from the NPS website, FY2019-FY2022 supplied to CRS by NPS, FY2023-FY2025 from NPS
+      "Infrastructure: By the Numbers". Use it to test growth claims; read method_changed first,
+      because NPS changed how it estimates DM&R in FY2021 (35% markup on non-transportation assets;
+      +60% nominal that year), FY2022 (condition assessments replace open work-order costs) and
+      FY2023 (asset portfolio re-based, new road model), so part of the FY2020-FY2023 rise is
+      method, not new backlog. Service-wide only: park-level and region-level history before
+      FY2025 is not retained upstream (NPS overwrites its pages; the current park fact sheets are
+      in nps_deferred_maintenance, and the NPS page shows region totals for FY2023-FY2025 only).
+      Amounts are published to three decimals of a billion dollars. The CRS PDF URL is version-
+      pinned (R48136.6 updated 2026-10-15); when CRS issues a newer version, update the source URL.
+
+    dimensions:
+      type:
+        - nps_deferred_maintenance_history
+      year: ["${GOVDATA_CURRENT_YEAR}"]
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: 'Federal fiscal year the backlog estimate is as of (e.g. 2025)'
+      - name: dmr_nominal_usd
+        type: bigint
+        nullable: false
+        comment: 'Service-wide NPS deferred maintenance and repairs in nominal US dollars of that fiscal year, published to three decimals of a billion (precision $1M)'
+      - name: dmr_real_usd
+        type: bigint
+        nullable: false
+        comment: 'The same estimate restated in constant dollars of real_dollar_year, using the BEA nondefense-structures price index as applied by CRS'
+      - name: real_dollar_year
+        type: integer
+        nullable: false
+        comment: 'Base year of dmr_real_usd (2025 in the current CRS report)'
+      - name: method_changed
+        type: boolean
+        nullable: false
+        comment: 'True when NPS changed its DM&R estimating method starting with this fiscal year, so the change from the prior year mixes method and backlog'
+      - name: method_change_note
+        type: string
+        nullable: true
+        comment: 'What changed in the estimating method this year (NULL when method_changed is false)'
+      - name: source_url
+        type: string
+        nullable: false
+        comment: 'URL of the CRS report PDF the row was parsed from'
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always ''nps_deferred_maintenance_history'''
+
+    source:
+      type: http
+      url: "https://www.congress.gov/crs_external_products/R/PDF/R48136/R48136.6.pdf"
+      method: GET
+      response:
+        format: TEXT   # NpsDeferredMaintenanceHistoryTransformer re-downloads the PDF itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.NpsDeferredMaintenanceHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nps_deferred_maintenance_history/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: nps_deferred_maintenance_history
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # BLM FIELD OFFICES — BLM administrative unit boundaries (static reference)
   # ---------------------------------------------------------------------------
   - name: blm_field_offices
