@@ -88,6 +88,18 @@ class NpsDeferredMaintenanceTransformerTest {
     assertEquals(732000L, r.get("dmr_buildings").asLong());
   }
 
+  @Test void csvKeepsQuotedStateListAndParkNameWhole() {
+    java.util.List<String> f = NpsDeferredMaintenanceTransformer.parseCsvLine(
+        "Yellowstone National Park,\"Idaho, Montana, Wyoming\",\"<a href=\"\"u.pdf\"\">x</a>\"");
+    assertEquals(3, f.size());
+    assertEquals("Idaho, Montana, Wyoming", f.get(1));
+    assertEquals("<a href=\"u.pdf\">x</a>", f.get(2));
+    f = NpsDeferredMaintenanceTransformer.parseCsvLine(
+        "\"Martin Luther King, Jr. National Historical Park\",Georgia,\"l\"");
+    assertEquals("Martin Luther King, Jr. National Historical Park", f.get(0));
+    assertEquals("Georgia", f.get(1));
+  }
+
   @Test void dollarsParsesUnits() {
     assertEquals(1300000000L, NpsDeferredMaintenanceTransformer.dollars("$1.3 B"));
     assertEquals(149000L, NpsDeferredMaintenanceTransformer.dollars("$149 K"));
