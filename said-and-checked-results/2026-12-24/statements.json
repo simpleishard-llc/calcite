@@ -1164,10 +1164,57 @@
    "kind": "premised_prediction",
    "premise": "DeSantis had earlier removed a duly elected State Attorney from office, and the Dec. 21 suspension came with days left in his administration.",
    "test": "True if records show DeSantis had earlier removed or suspended an elected state attorney, that Worrell was elected, and that his term ends in the weeks after Dec. 21, 2026. False if records show no earlier suspension of an elected state attorney, that Worrell was not elected, or that his term does not end in January 2027. Cannot be determined if the dates or the election cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "DeSantis had suspended elected State Attorney Worrell in 2023 (and State Attorney Warren in 2022) before suspending Worrell again on Dec. 21, 2026. AskAmerica's election data show he last won the office in 2022, and that term ends Jan. 5, 2027. The earlier actions were suspensions, not Senate removals.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", candidate, party_major, won, candidate_votes, total_votes FROM officials.governor_election_results WHERE state_fips = '12' AND \"year\" IN (2018, 2022) AND won = true ORDER BY \"year\""
+    },
+    {
+     "label": "Executive Order 26-265",
+     "url": "https://www.flgov.com/eog/sites/default/files/executive-orders/2026/EO%2026-265.pdf"
+    },
+    {
+     "label": "Executive Order 23-160",
+     "url": "https://www.flgov.com/eog/sites/default/files/executive-orders/2024/EO-23-160.pdf"
+    },
+    {
+     "label": "Governor's 2023 Worrell suspension release",
+     "url": "https://www.flgov.com/eog/news/press/2023/governor-ron-desantis-suspends-state-attorney-monique-worrell-neglect-duty-and"
+    },
+    {
+     "label": "Governor's 2022 Warren suspension release",
+     "url": "https://www.flgov.com/eog/news/press/2022/governor-ron-desantis-suspends-state-attorney-andrew-warren-refusing-enforce"
+    },
+    {
+     "label": "Florida Senate letter on Worrell, Jan. 8, 2025",
+     "url": "https://www.flsenate.gov/usercontent/session/executivesuspensions/Worrell_Monique/20250108LetterfromSecretary.pdf"
+    },
+    {
+     "label": "Florida Senate letter on Warren, Jan. 8, 2025",
+     "url": "https://flsenate.gov/usercontent/session/executivesuspensions/Warren_Andrew/20250108LetterfromSecretary.pdf"
+    },
+    {
+     "label": "Florida Constitution",
+     "url": "https://www.flsenate.gov/Laws/Constitution"
+    },
+    {
+     "label": "Florida Politics, 2024 election",
+     "url": "https://floridapolitics.com/archives/705340-monique-worrell-wins-state-attorneys-race-in-orange-osceola-counties"
+    },
+    {
+     "label": "Frost statement",
+     "url": "https://frost.house.gov/media/press-releases/congressman-maxwell-frost-statement-on-gov-desantis-suspension-of-state-attorney-monique-worrell"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/desantis-delivers-crushing-blow-dem-prosecutor-two-weeks-left-governor"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
