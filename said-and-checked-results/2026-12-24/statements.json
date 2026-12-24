@@ -662,20 +662,8 @@
    "premise": null,
    "test": "True if official election results give Democrats majorities in both the House and the Senate of the Congress convening Jan. 3, 2027, so they could bring Iran legislation to a vote from the first day. False if Republicans hold a majority in either chamber of that Congress. Cannot be determined if 'complete control' or 'can pass legislation' is read to mean enactment over a presidential veto, which majorities alone do not settle.",
    "result": "supported",
-   "finding": "Democrats will hold the House 260 to 175 and the Senate 54 to 44, plus 2 independents, in the Congress convening January 3, 2027, so they will control both chambers. Majorities alone do not guarantee passage, since Senate cloture generally takes 60 votes and a veto is a separate matter.",
+   "finding": "Compiled 2026 election results give Democrats the House 260 to 175 and the Senate 54 to 44 plus 2 independents in the Congress convening Jan. 3, 2027, so they will control both chambers; official certifications were not read for every state. Majorities alone do not guarantee passage, since Senate cloture generally takes 60 votes and a veto is a separate matter.",
    "evidence": [
-    {
-     "label": "officials.house_election_results (queried Dec. 24, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#house_election_results-table",
-     "askamerica": true,
-     "sql": "SELECT 'house' AS tbl, MAX(\"year\") AS max_year, COUNT(*) AS n_rows FROM officials.house_election_results UNION ALL SELECT 'senate', MAX(\"year\"), COUNT(*) FROM officials.senate_election_results UNION ALL SELECT 'members_congress', MAX(congress), COUNT(*) FROM officials.members"
-    },
-    {
-     "label": "officials.election_seats_won (queried Dec. 24, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#election_seats_won-view",
-     "askamerica": true,
-     "sql": "SELECT * FROM officials.election_seats_won WHERE cycle_year IN (2022, 2024) ORDER BY 1,2,3"
-    },
     {
      "label": "Roll Call story",
      "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
@@ -793,10 +781,65 @@
    "kind": "factual",
    "premise": null,
    "test": "True if without the fiscal 2027 defense authorization act, law would leave all service members with lower basic pay, housing allowance and incentive and hazard pay than the bill provides or than they now receive. False if the law gives the January 2027 pay raise and keeps housing allowance and special pays without the act. Cannot be determined if some of the listed pays would fall or lapse and others would not, or it depends on what 'less' is compared with.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Without the act, basic pay and housing allowance still rise on January 1, 2027: the President's August 26 alternative plan sets raises of 7/6/5 percent (the bill caps them at 6 and 5), and 2027 housing rates are up 2.3 percent on average, although Senator Wicker is reported as saying the raise would fall to 3.6 percent. The hazard pay part holds, because 37 U.S.C. 351(h) bars hazardous duty pay after December 31, 2026 and the bill would extend it; older hostile fire and hazardous duty provisions (sections 301 and 310, the latter capped at $225 a month) show no end date, and several bonus and incentive authorities stop allowing new agreements.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number='37' AND section_number IN ('1009','403','351','310') ORDER BY section_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND (title LIKE '%National Defense Authorization Act for Fiscal Year 2027%' OR title LIKE '%fiscal year 2027 for military activities%' OR (title LIKE '%2027%' AND (title LIKE '%continuing appropriations%' OR title LIKE '%Department of Defense%' OR title LIKE '%pay%' OR title LIKE '%Appropriations Act, 2027%'))) ORDER BY latest_action_date DESC FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "econ.employment_cost_index (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#employment_cost_index-table",
+     "askamerica": true,
+     "sql": "SELECT series, \"date\", \"value\" FROM econ.employment_cost_index WHERE series IN ('CIU2020000000000I','CIU2020000000000A') AND \"date\" >= '2024-07-01' ORDER BY series, \"date\""
+    },
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    },
+    {
+     "label": "House Document 119-189, alternative pay plan",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc189/html/CDOC-119hdoc189.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced, secs. 601, 602, 606, 611",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "P.L. 119-163 enrolled text (no \"title 37\" match)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "P.L. 119-103 enrolled text (no \"title 37\" match)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6500enr/html/BILLS-119hr6500enr.htm"
+    },
+    {
+     "label": "DoD memo raising hostile fire and imminent danger pay to $450 and $275",
+     "url": "https://media.defense.gov/2026/Oct/01/2004009763/-1/-1/1/INCREASE-IN-MONTHLY-AMOUNTS-OF-HOSTILE-FIRE-PAY-AND-IMMINENT-DANGER-PAY.PDF"
+    },
+    {
+     "label": "Military.com on 2027 housing rates",
+     "url": "https://www.military.com/2027-military-bah-payments-to-go-up-2-percent-after-years-of-plus-4-increases"
+    },
+    {
+     "label": "Military.com on the Senate vote, Wicker's 3.6 percent and no Pentagon confirmation of January rates",
+     "url": "https://www.military.com/senate-failure-advance-defense-bill-ndaa-may-impact-what-pay-raise-troops-get-january-1"
+    },
+    {
+     "label": "Stars and Stripes on expiring special pays",
+     "url": "https://www.stripes.com/theaters/us/2026-12-18/ndaa-military-bonus-pay-23795530.html"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -825,10 +868,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official or primary reporting documents that U.S. stocks of cruise missiles, Patriot interceptors and other key munitions are below stated requirements. False if official figures show those stocks at or above requirements. Cannot be determined if stock levels are classified or 'dangerously low' cannot be measured from public records.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Shortfalls are documented in part: the Pentagon's acquisition office reported \"strategic inventory shortfalls\" from the Iran campaign, GAO reports persistent munitions shortages, and the Army had bought about 4,000 Patriot PAC-3 MSE interceptors through FY2026, before any use, against an acquisition objective of 13,773 (a procurement target, not a stock count). I found no official statement that cruise missile stocks are below a requirement; GAO's public report omits inventory trends as classified or sensitive, Defense officials have said supplies are sufficient, and \"dangerously low\" has no public measure.",
+   "evidence": [
+    {
+     "label": "DoD Inspector General quarterly report on Operation Epic Fury, pp. 18-19",
+     "url": "https://media.defense.gov/2026/Sep/09/2003993626/-1/-1/1/OEF_Q3_JUN2026_FINAL_508%20SECURE.PDF"
+    },
+    {
+     "label": "GAO-27-109420 summary",
+     "url": "https://www.gao.gov/products/gao-27-109420"
+    },
+    {
+     "label": "GAO-27-109420 full report",
+     "url": "https://www.gao.gov/assets/gao-27-109420.pdf"
+    },
+    {
+     "label": "Army FY2027 missile procurement justification book, PAC-3 MSE pages",
+     "url": "https://www.asafm.army.mil/Portals/72/Documents/BudgetMaterial/2027/Discretionary%20Budget/Procurement/Missile%20Procurement%20Army.pdf"
+    },
+    {
+     "label": "CRS Insight IN12668 (mirror)",
+     "url": "https://www.everycrsreport.com/reports/IN12668.html"
+    },
+    {
+     "label": "CBS Face the Nation transcript, September 13",
+     "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-09-13-2026/"
+    },
+    {
+     "label": "House Armed Services report 119-698, directing a Patriot inventory briefing",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt698/pdf/CRPT-119hrpt698.pdf"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
