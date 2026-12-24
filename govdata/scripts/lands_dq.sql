@@ -1385,6 +1385,90 @@ SELECT 'lands', 'nps_deferred_maintenance', 'T8_national_mall',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance', allow_moved_paths := true) WHERE park_name = 'National Mall and Memorial Parks' AND dmr_total_usd BETWEEN 1e9 AND 2e9);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: nps_deferred_maintenance_history  (service-wide DM&R by fiscal year, CRS R48136 Table 2)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T2_row_count',
+  CASE WHEN n >= 10 THEN 'pass' ELSE 'fail' END,
+  n, 10, 'Expected FY2016-FY2025, one row per fiscal year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) ORDER BY fiscal_year LIMIT 12;
+
+-- T4: all_null_cols (method_change_note is NULL for years without a method change, not all years)
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (real_dollar_year and source_url are one value by design: one report, one base year)
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'real_dollar_year', 'source_url')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, dmr_nominal_usd or method_changed rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) WHERE fiscal_year IS NULL OR dmr_nominal_usd IS NULL OR method_changed IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T7_pk_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate fiscal_year rows'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT fiscal_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T7_method_note_consistent',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows where method_changed disagrees with method_change_note being present'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true)
+      WHERE method_changed <> (method_change_note IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T8_fy2025_matches_nps_page',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'FY2025 nominal DM&R within 1% of the NPS page grand total ($24,237M)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true)
+      WHERE fiscal_year = 2025 AND dmr_nominal_usd BETWEEN 24237000000 * 0.99 AND 24237000000 * 1.01);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T8_fy2021_jump',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'FY2021 nominal DM&R is 1.5x-1.7x FY2020 (NPS-reported +60%, the method-change year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) a
+      JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) b ON b.fiscal_year = a.fiscal_year - 1
+      WHERE a.fiscal_year = 2021 AND a.dmr_nominal_usd BETWEEN 1.5 * b.dmr_nominal_usd AND 1.7 * b.dmr_nominal_usd);
+
+-- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
 SELECT schema, tbl, test, status, value, threshold, detail

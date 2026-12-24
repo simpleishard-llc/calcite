@@ -278,7 +278,7 @@ public class NpsDeferredMaintenanceTransformer implements ResponseTransformer {
     return t;
   }
 
-  private static byte[] download(String url) throws IOException {
+  static byte[] download(String url) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
@@ -306,7 +306,7 @@ public class NpsDeferredMaintenanceTransformer implements ResponseTransformer {
   }
 
   /** HTTP 404 on a fact-sheet download, distinct from every other failure (which is fatal). */
-  private static final class NotFoundException extends IOException {
+  static final class NotFoundException extends IOException {
     NotFoundException(String message) {
       super(message);
     }
