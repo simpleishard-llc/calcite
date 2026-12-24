@@ -661,10 +661,67 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official election results give Democrats majorities in both the House and the Senate of the Congress convening Jan. 3, 2027, so they could bring Iran legislation to a vote from the first day. False if Republicans hold a majority in either chamber of that Congress. Cannot be determined if 'complete control' or 'can pass legislation' is read to mean enactment over a presidential veto, which majorities alone do not settle.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Democrats will hold the House 260 to 175 and the Senate 54 to 44, plus 2 independents, in the Congress convening January 3, 2027, so they will control both chambers. Majorities alone do not guarantee passage, since Senate cloture generally takes 60 votes and a veto is a separate matter.",
+   "evidence": [
+    {
+     "label": "officials.house_election_results (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#house_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT 'house' AS tbl, MAX(\"year\") AS max_year, COUNT(*) AS n_rows FROM officials.house_election_results UNION ALL SELECT 'senate', MAX(\"year\"), COUNT(*) FROM officials.senate_election_results UNION ALL SELECT 'members_congress', MAX(congress), COUNT(*) FROM officials.members"
+    },
+    {
+     "label": "officials.election_seats_won (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#election_seats_won-view",
+     "askamerica": true,
+     "sql": "SELECT * FROM officials.election_seats_won WHERE cycle_year IN (2022, 2024) ORDER BY 1,2,3"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    },
+    {
+     "label": "House Armed Services release with Rogers statement",
+     "url": "https://armedservices.house.gov/news/documentsingle.aspx?DocumentID=6798"
+    },
+    {
+     "label": "Wikipedia 2026 Senate elections",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+    },
+    {
+     "label": "Wikipedia 2026 House elections",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections"
+    },
+    {
+     "label": "NPR post-election analysis",
+     "url": "https://www.npr.org/2026/12/21/nx-s1-6053024/election-results-lessons-democrats-republicans"
+    },
+    {
+     "label": "Senator Barrasso release",
+     "url": "https://www.barrasso.senate.gov/barrasso-elected-republican-whip-for-the-120th-congress/"
+    },
+    {
+     "label": "Senator Schatz release",
+     "url": "https://www.schatz.senate.gov/news/press-releases/schatz-announces-senate-democratic-whip-team-for-120th-congress"
+    },
+    {
+     "label": "Speaker Johnson release",
+     "url": "https://mikejohnson.house.gov/news/documentsingle.aspx?DocumentID=2953"
+    },
+    {
+     "label": "Leader Jeffries release",
+     "url": "https://democraticleader.house.gov/media/press-releases/speaker-designate-jeffries-announces-co-chairs-steering-policy-committee"
+    },
+    {
+     "label": "North Carolina certification",
+     "url": "https://s3.amazonaws.com/dl.ncsbe.gov/State_Board_Meeting_Docs/2026-11-24/Canvass/State_Certification_of_Winner-redacted_NCH62_DA21.pdf"
+    },
+    {
+     "label": "Senate cloture page",
+     "url": "https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
