@@ -418,6 +418,22 @@ dimension_values:
     source: "/ag/fas-commodities.json"
     path: "commodities[*].commodityCode"
 
+  # FAS PSD marketYear (first calendar year of the marketing year for dairy). PSD dairy
+  # returns rows from marketYear 1964 (1961 returns an empty array); the current year is
+  # published, and its next-year forecast appears once WASDE carries it.
+  fas_psd_year_range: &fas_psd_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1960
+    end: "${GOVDATA_END_YEAR:current}"
+
+  # PSD commodities onboarded: the five dairy series. PSD covers ~60 commodities with the
+  # same response shape; add codes here (and to fas-psd-catalogs.json, which already holds
+  # every PSD commodity) to widen the table.
+  fas_psd_commodities: &fas_psd_commodities
+    type: list
+    values: ['0230000', '0240000', '0224400', '0223000', '0224200']
+
   # Census monthly trade data years. Complete calendar years only (dataLag 1); a year is
   # first fetched from March of the following year, after December's release. The Census
   # timeseries API starts in 2013.
@@ -2888,6 +2904,155 @@ partitionedTables:
         # Each fetch returns the marketYear's ENTIRE weekly series to date (not
         # just new weeks), so re-running mid-season must REPLACE the year
         # partition, not append -- same reasoning as ers_farm_income above.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FAS_PSD — USDA FAS Production, Supply and Distribution (dairy)
+  # ---------------------------------------------------------------------------
+  # Live-verified 2026-12-24: /api/psd/commodity/{code}/country/all/year/{marketYear} with the
+  # shared API_DATA_GOV key returns every country x attribute x estimate vintage for one
+  # commodity and market year in a single call (butter 2023: 162 rows, 18 countries).
+  - name: fas_psd
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=fas_psd/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA FAS PSD (Production, Supply and Distribution) balance sheets for dairy: butter
+      (0230000), cheese (0240000), dry whole milk powder (0224400), fluid milk (0223000) and
+      nonfat dry milk (0224200), by country and marketing year, in tall form: one row per
+      commodity x country x year x attribute x estimate vintage. Attributes include Beginning
+      Stocks, Production, Imports, Total Supply, Exports, Domestic Consumption, Ending Stocks and
+      Total Distribution (attribute_name); filter attribute_name = 'Exports' for exports by
+      country, 'Ending Stocks' for stocks. Quantities are thousand metric tons (unit_name
+      '(1000 MT)'), except fluid milk's Cows In Milk attribute ('(1000 HEAD)'); check unit_name
+      before summing across attributes. Fluid milk (0223000) has no stock attributes: it carries
+      milk production, cow numbers and use, while the four products carry Beginning and Ending Stocks.
+      year is the PSD market year (dairy: the calendar year it starts in). Each market year
+      carries several WASDE estimate vintages (estimate_calendar_year, estimate_month): the same
+      attribute appears once per vintage, so for the latest figure take the row with the largest
+      (estimate_calendar_year, estimate_month) per commodity_code, country_code, year and
+      attribute_id; never sum across vintages. Later market years hold forecasts. country_code is
+      the FAS PSD two-letter code (Algeria = 'AG', not ISO); country_iso3 carries the GENC/ISO
+      alpha-3 where FAS publishes one and is null for groupings such as European Union ('E4').
+      The table is built to take further PSD commodities (grains, oilseeds, meat, cotton) by
+      adding codes to the commodity dimension. Joins to ag.fas_export_sales (weekly sales) and
+      ag.nass_livestock_slaughter-style NASS production on commodity and year.
+
+    dimensions:
+      type:
+        - fas_psd
+      commodity_code: *fas_psd_commodities
+      year: *fas_psd_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: PSD market year (partition column); dairy market years start in the calendar year
+      - name: commodity_code
+        type: string
+        source: commodity_code
+        nullable: false
+        comment: PSD commodity code, seven digits as a string (0230000 butter, 0240000 cheese)
+      - name: commodity_name
+        type: string
+        source: commodity_name
+        nullable: false
+        comment: PSD commodity name from the bundled catalog, e.g. 'Dairy, Butter'
+      - name: country_code
+        type: string
+        source: country_code
+        nullable: false
+        comment: FAS PSD two-letter country or grouping code (own system, e.g. AG = Algeria, E4 = European Union)
+      - name: country_name
+        type: string
+        source: country_name
+        nullable: false
+        comment: PSD country or grouping name from the bundled catalog
+      - name: country_iso3
+        type: string
+        source: country_iso3
+        nullable: true
+        comment: GENC / ISO 3166-1 alpha-3 where FAS publishes one (best-effort join to ref.countries.iso_alpha3); null for groupings
+      - name: region_code
+        type: string
+        source: region_code
+        nullable: false
+        comment: FAS PSD region code of the country (R01 North America etc.)
+      - name: attribute_id
+        type: int
+        source: attribute_id
+        nullable: false
+        comment: PSD attribute id (20 Beginning Stocks, 28 Production, 57 Imports, 88 Exports, 176 Ending Stocks)
+      - name: attribute_name
+        type: string
+        source: attribute_name
+        nullable: false
+        comment: PSD attribute name, e.g. Beginning Stocks, Production, Imports, Total Supply, Exports, Domestic Consumption, Ending Stocks
+      - name: unit_id
+        type: int
+        source: unit_id
+        nullable: false
+        comment: PSD unit-of-measure id
+      - name: unit_name
+        type: string
+        source: unit_name
+        nullable: false
+        comment: PSD unit of measure of value; '(1000 MT)' except fluid milk Cows In Milk, '(1000 HEAD)'
+      - name: estimate_calendar_year
+        type: int
+        source: estimate_calendar_year
+        nullable: false
+        comment: Calendar year of the WASDE estimate vintage this value belongs to
+      - name: estimate_month
+        type: int
+        source: estimate_month
+        nullable: false
+        comment: Month (1-12) of the WASDE estimate vintage this value belongs to
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: Attribute value in unit_name units (thousand metric tons, or thousand head for Cows In Milk)
+
+    source:
+      type: http
+      url: "https://api.fas.usda.gov/api/psd/commodity/{commodity_code}/country/all/year/{effective_year}"
+      method: GET
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 5
+        retryBackoffMs: 2000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.FasPsdTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=fas_psd/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns every vintage of the market year, so a rerun replaces the year.
         <<: *nass_iceberg
         overwritePartitions: true
 

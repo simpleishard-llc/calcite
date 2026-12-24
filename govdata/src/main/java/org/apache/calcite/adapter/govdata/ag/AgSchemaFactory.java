@@ -71,6 +71,7 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> FAS_TABLES = new HashSet<>(Arrays.asList(
       "fas_export_sales",
+      "fas_psd",
       "agricultural_exports",
       "agricultural_imports"
   ));

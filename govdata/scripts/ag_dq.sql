@@ -921,6 +921,67 @@ FROM (SELECT COUNT(DISTINCT commodity_code) AS n
   WHERE commodity_code IN (107, 401, 801, 1404)
     AND CAST(week_ending_date AS DATE) >= current_date - INTERVAL 28 DAY);
 
+-- ------------------------------------------------------------
+-- TABLE: fas_psd (partition cols: type, year; PK: year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows (scheduled window: three market years of five commodities)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+-- unit_id/unit_name: every dairy attribute is (1000 MT) by PSD design, not an ingestion gap.
+SELECT 'ag', 'fas_psd', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'unit_id', 'unit_name')));
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key column rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+  WHERE commodity_code IS NULL OR country_code IS NULL OR attribute_id IS NULL
+     OR estimate_calendar_year IS NULL OR estimate_month IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+    SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+    GROUP BY year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month
+    HAVING COUNT(*) > 1));
+-- T7: the four dairy products carry US Exports and Ending Stocks (fluid milk has no stock attributes).
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T7_us_exports_stocks_all_commodities',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4,
+  'of 4 dairy products with US Exports and Ending Stocks rows'
+FROM (SELECT COUNT(*) AS n FROM (
+    SELECT commodity_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+    WHERE country_code = 'US' AND attribute_name IN ('Exports', 'Ending Stocks')
+      AND commodity_code <> '0223000'
+    GROUP BY commodity_code HAVING COUNT(DISTINCT attribute_name) = 2));
+-- T8: US cheese 2025 Exports (latest vintage) is plausible: 300-900 thousand MT (USDA reports ~610).
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T8_us_cheese_exports_range',
+  CASE WHEN v BETWEEN 300 AND 900 THEN 'pass' ELSE 'fail' END, v, 900,
+  'US cheese 2025 exports (1000 MT), latest vintage'
+FROM (SELECT arg_max(value, estimate_calendar_year * 100 + estimate_month) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+  WHERE commodity_code = '0240000' AND country_code = 'US' AND attribute_id = 88 AND year = 2025);
+
 -- ============================================================================
 -- T1/T2 — tables previously absent from this file entirely.
 -- A table with no checks emits no dq rows, which reads as healthy rather than as
