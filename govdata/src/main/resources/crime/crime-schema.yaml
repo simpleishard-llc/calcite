@@ -4071,91 +4071,91 @@ partitionedTables:
       - name: year
         type: integer
         nullable: false
-        comment: Calendar year of the annual jail measures
+        comment: "Calendar year of the annual jail measures"
       - name: county_fips
         type: string
         nullable: false
-        comment: 5-digit county FIPS code (state plus county, leading zero kept); joins geo county tables
+        comment: "5-digit county FIPS code (state plus county, leading zero kept); joins geo county tables"
       - name: county_name
         type: string
         nullable: true
-        comment: County name as Vera prints it (Wake County, Orleans Parish)
+        comment: "County name as Vera prints it (Wake County, Orleans Parish)"
       - name: state_abbr
         type: string
         nullable: true
-        comment: 2-letter state abbreviation
+        comment: "2-letter state abbreviation"
       - name: urbanicity
         type: string
         nullable: true
-        comment: Vera urbanicity class of the county: urban, suburban, small/mid or rural
+        comment: "Vera urbanicity class of the county: urban, suburban, small/mid or rural"
       - name: is_regional_jail
         type: boolean
         nullable: true
-        comment: True when the county's jail is a regional jail shared with other counties, so its population is not that county's alone
+        comment: "True when the county's jail is a regional jail shared with other counties, so its population is not that county's alone"
       - name: total_jail_pop
         type: double
         nullable: true
-        comment: Average daily jail population (all people held in the county's jail), averaged over the year, so it can be fractional
+        comment: "Average daily jail population (all people held in the county's jail), averaged over the year, so it can be fractional"
       - name: male_jail_pop
         type: double
         nullable: true
-        comment: Average daily male jail population
+        comment: "Average daily male jail population"
       - name: female_jail_pop
         type: double
         nullable: true
-        comment: Average daily female jail population
+        comment: "Average daily female jail population"
       - name: black_jail_pop
         type: double
         nullable: true
-        comment: Average daily Black jail population
+        comment: "Average daily Black jail population"
       - name: latinx_jail_pop
         type: double
         nullable: true
-        comment: Average daily Latinx jail population
+        comment: "Average daily Latinx jail population"
       - name: white_jail_pop
         type: double
         nullable: true
-        comment: Average daily white jail population
+        comment: "Average daily white jail population"
       - name: native_jail_pop
         type: double
         nullable: true
-        comment: Average daily Native American jail population
+        comment: "Average daily Native American jail population"
       - name: aapi_jail_pop
         type: double
         nullable: true
-        comment: Average daily Asian American and Pacific Islander jail population
+        comment: "Average daily Asian American and Pacific Islander jail population"
       - name: other_race_jail_pop
         type: double
         nullable: true
-        comment: Average daily jail population of other or unknown race
+        comment: "Average daily jail population of other or unknown race"
       - name: total_pretrial_custody
         type: double
         nullable: true
-        comment: Average daily number of people held pretrial (not yet convicted)
+        comment: "Average daily number of people held pretrial (not yet convicted)"
       - name: total_sentenced_custody
         type: double
         nullable: true
-        comment: Average daily number of people held under sentence
+        comment: "Average daily number of people held under sentence"
       - name: total_jail_admits
         type: double
         nullable: true
-        comment: Jail admissions during the year
+        comment: "Jail admissions during the year"
       - name: total_jail_discharges
         type: double
         nullable: true
-        comment: Jail discharges (releases) during the year
+        comment: "Jail discharges (releases) during the year"
       - name: jail_rated_capacity
         type: double
         nullable: true
-        comment: Rated capacity of the county's jail(s), in beds; compare with total_jail_pop for occupancy
+        comment: "Rated capacity of the county's jail(s), in beds; compare with total_jail_pop for occupancy"
       - name: total_jail_pop_rate
         type: double
         nullable: true
-        comment: Jail population per 100,000 residents aged 15 to 64
+        comment: "Jail population per 100,000 residents aged 15 to 64"
       - name: total_pop_15to64
         type: double
         nullable: true
-        comment: Resident population aged 15 to 64, the denominator of total_jail_pop_rate
+        comment: "Resident population aged 15 to 64, the denominator of total_jail_pop_rate"
 
     source:
       type: http
