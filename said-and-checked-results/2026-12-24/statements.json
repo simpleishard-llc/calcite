@@ -4702,10 +4702,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public law records show the last full multiyear farm bill before Dec. 23, 2026 was enacted several years earlier. False if a full multiyear farm bill was enacted within the previous two years. Cannot be determined if it depends on whether extensions or partial farm legislation count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The last full multiyear farm bill before December 23, 2026 was the Agriculture Improvement Act of 2018, Public Law 115-334 in AskAmerica's bill records, enacted December 20, 2018, about eight years earlier. A July 2025 budget law did extend some crop programs through 2031, but it was not a full farm bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_date, latest_action_text FROM law.bills WHERE law_number IS NOT NULL AND congress >= 108 AND (LOWER(title) LIKE '%farm%' OR LOWER(title) LIKE '%agricultur%' OR LOWER(title) LIKE '%continuing appropriations%' OR LOWER(title) LIKE '%further continuing%' OR LOWER(title) LIKE '%american relief%' OR LOWER(title) LIKE '%taxpayer relief%' OR LOWER(title) LIKE '%reconciliation pursuant to title ii of h. con. res. 14%') ORDER BY latest_action_date, law_number"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-trump-expected-to-sign-farm-bill-at-mar-a-lago"
+    },
+    {
+     "label": "P.L. 115-334",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ334/html/PLAW-115publ334.htm"
+    },
+    {
+     "label": "P.L. 118-158",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ158/html/PLAW-118publ158.htm"
+    },
+    {
+     "label": "P.L. 119-21",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "P.L. 119-37",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ37/html/PLAW-119publ37.htm"
+    },
+    {
+     "label": "NCGA on enactment",
+     "url": "https://ncga.com/stay-informed/media/in-the-news/article/2026/12/farm-bill-e15-legislation-enacted-after-years-of-advocacy-efforts"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4734,10 +4765,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the enacted farm bill allows E15 sales all year, Trump had earlier promised that, and major farm groups had asked for it. False if the law does not allow year-round E15 or Trump made no such promise. Cannot be determined if the law allows it only with conditions, or farmers' wishes are not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 12808 of the enrolled bill extends the summer vapor-pressure allowance from 10% ethanol blends to 10–15% blends, although a governor can still seek to have the allowance removed in areas of a state on air-quality grounds. The earlier promise is on record (January 27, 2026: \"During the campaign, I promised to support E-15 year-round\", read as reproduced by Farm Policy News), and the American Farm Bureau Federation, National Corn Growers Association and National Farmers Union were among signers of a January 7, 2026 letter asking for year-round E15.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "Farm Policy News on the January 27 remarks",
+     "url": "https://farmpolicynews.illinois.edu/2026/01/trump-says-congress-close-to-deal-for-year-round-e15/"
+    },
+    {
+     "label": "Coalition letter",
+     "url": "https://growthenergy.org/wp-content/uploads/2026/01/E15-Coaltion-Letter-FINAL-1-7-26.pdf"
+    },
+    {
+     "label": "Iowa corn and ethanol leaders' letter",
+     "url": "https://www.iowacorn.org/wp-content/uploads/2026/01/Letter-to-Trump-Asking-for-E15.pdf"
+    },
+    {
+     "label": "Iowa Corn Growers on signing",
+     "url": "https://www.iowacorn.org/news/iowa-corn-growers-thank-president-trump-for-passage-of-farm-bill-and-year-round-e15/"
+    },
+    {
+     "label": "NCGA on enactment",
+     "url": "https://ncga.com/stay-informed/media/in-the-news/article/2026/12/farm-bill-e15-legislation-enacted-after-years-of-advocacy-efforts"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-trump-expected-to-sign-farm-bill-at-mar-a-lago"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4766,10 +4826,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the enacted text of the farm bill permanently allows year-round sale of gasoline with up to 15 percent ethanol. False if the enacted text has no such provision or makes it temporary. Cannot be determined if the provision's effect depends on later rules or a contested reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 12808 of the enrolled bill amends the Clean Air Act so that gasoline with 10 to 15 percent ethanol gets the summer vapor-pressure allowance that had been the barrier to year-round sale, and the section has no expiration date. A governor can still ask to have the allowance removed in part of a state on air-quality grounds.",
+   "evidence": [
+    {
+     "label": "Enrolled H.R. 11270",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/html/BILLS-119hr11270enr.htm"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-trump-expected-to-sign-farm-bill-at-mar-a-lago"
+    },
+    {
+     "label": "Iowa Corn Growers on signing",
+     "url": "https://www.iowacorn.org/news/iowa-corn-growers-thank-president-trump-for-passage-of-farm-bill-and-year-round-e15/"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4851,10 +4924,57 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Treasury or IRS figures show more than 70 million Trump accounts created by the week of Dec. 21, 2026. False if official figures show 70 million or fewer. Cannot be determined if no official count exists, or it depends on whether sign-ups or opened accounts are counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The White House (December 21) and trumpaccounts.gov (December 22) both state that more than 70 million children have a Trump Account, close to the 73.5 million residents under 18 in AskAmerica's 2024 Census figures. The count is of accounts opened, most by automatic enrollment; more than 10 million had been claimed by December 22.",
+   "evidence": [
+    {
+     "label": "census.acs_age (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#acs_age-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(under_5_years)+SUM(age_5_to_17) AS under18_50states_dc, COUNT(*) AS n FROM census.acs_age WHERE (county_fips IS NULL OR county_fips = '') AND geography = 'state' AND state <> '72' AND \"year\" = 2024 GROUP BY \"year\""
+    },
+    {
+     "label": "trumpaccounts.gov release, Dec. 22",
+     "url": "https://trumpaccounts.gov/news/10-million-trump-accounts-claimed/"
+    },
+    {
+     "label": "White House release, Dec. 21",
+     "url": "https://www.whitehouse.gov/releases/2026/12/trump-accounts-top-13-billion-as-president-trump-urges-parents-to-claim-their-childrens-accounts-today/"
+    },
+    {
+     "label": "Treasury release on automatic enrollment, Oct. 1",
+     "url": "https://home.treasury.gov/news/press-releases/sb0642"
+    },
+    {
+     "label": "White House release, Oct. 7",
+     "url": "https://www.whitehouse.gov/releases/2026/10/a-financial-stake-in-the-future-for-nearly-70-million-american-children-trump-accounts-made-it-possible/"
+    },
+    {
+     "label": "IRS release",
+     "url": "https://www.irs.gov/newsroom/irs-achieved-historic-performance-in-2026-for-american-taxpayers-efficiently-delivering-new-tax-benefits-to-working-families"
+    },
+    {
+     "label": "Roundtable transcript (Substack)",
+     "url": "https://tommyxtopher.substack.com/p/trump-accounts-statement-12-21-2026"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/dems-offer-rare-praise-musks-generous-christmastime-gift-childrens-trump-accounts"
+    },
+    {
+     "label": "Fox News interview story",
+     "url": "https://www.foxnews.com/media/ceo-touts-spacex-shares-landing-kids-trump-accounts-capitalism-2-0"
+    },
+    {
+     "label": "NPR explainer",
+     "url": "https://www.npr.org/2026/12/20/nx-s1-6082814/what-to-know-about-trump-accounts-and-its-1-000-gift"
+    },
+    {
+     "label": "CNBC on auto-enrollment, Sept. 29",
+     "url": "https://www.cnbc.com/2026/09/29/trump-accounts-auto-enroll.html"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5189,10 +5309,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show Somali refugees use U.S. welfare programs at a higher rate than comparable groups and official records document a threat to public safety from them as a group. False if official data show equal or lower use, or records show no such threat. Cannot be determined if the data support one part only, do not separate Somali refugees, or the threat finding is a judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "In 2024 Census survey data, 36.9% of Somalia-born households received food stamps, against 11.8% of all U.S. households and 46.1% of Afghanistan-born households, so the answer depends on the comparison group. Those figures do not separate refugees from citizens and green-card holders, and no official record was found that measures a public safety threat from Somali refugees as a group.",
+   "evidence": [
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/judge-somali-refugees-trump-administration-deportations/"
+    },
+    {
+     "label": "Court complaint quoting the State Department statement",
+     "url": "https://storage.courtlistener.com/recap/gov.uscourts.mad.310860/gov.uscourts.mad.310860.1.0.pdf"
+    },
+    {
+     "label": "White House fact sheet, December 18, 2026",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-trump-administration-terminates-refugee-status-for-somali-nationals/"
+    },
+    {
+     "label": "OPB/NPR quoting the statement",
+     "url": "https://www.opb.org/article/2026/12/19/rubio-says-somali-refugees-are-a-threat-moves-to-deport-thousands/"
+    },
+    {
+     "label": "Census ACS 2024 profile, born in Somalia",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSSPP1Y2024.S0201&g=010XX00US&t=614"
+    },
+    {
+     "label": "Census ACS 2025 profile, born in Somalia",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSSPP1Y2025.S0201&g=010XX00US&t=614"
+    },
+    {
+     "label": "Census ACS 2024 profile, total population",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSSPP1Y2024.S0201&g=010XX00US&t=001"
+    },
+    {
+     "label": "Census ACS 2024 profile, born in Afghanistan",
+     "url": "https://data.census.gov/api/access/data/table?id=ACSSPP1Y2024.S0201&g=010XX00US&t=781"
+    },
+    {
+     "label": "Census Reporter SNAP table B22010",
+     "url": "https://api.censusreporter.org/1.0/data/show/latest?table_ids=B22010&geo_ids=01000US"
+    },
+    {
+     "label": "Newsweek, secondary analysis of welfare rates",
+     "url": "https://newsweek.com/trump-targets-somali-refugees-how-welfare-rates-really-compare-12853473"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5221,10 +5382,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Transportation Department or FMCSA inspection data show more than 36,000 commercial drivers placed out of service for failing English proficiency rules. False if the data show 36,000 or fewer. Cannot be determined if the data count violations and not drivers, or are not published.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Federal inspection records through December 19, 2026 show 32,618 inspections in which a driver was placed out of service over English proficiency, below 36,000. That public file runs about 10 percent under the totals the agency has announced, a trade magazine reported an agency figure of more than 35,000 in early December, and no published count of 36,000 was found, so the records do not settle it.",
+   "evidence": [
+    {
+     "label": "transport.fmcsa_inspection_violations (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#fmcsa_inspection_violations-table",
+     "askamerica": true,
+     "sql": "SELECT w.win, COUNT(*) AS violation_rows, SUM(CASE WHEN w.oos='Y' THEN 1 ELSE 0 END) AS oos_violation_rows, COUNT(DISTINCT w.inspection_id) AS inspections_cited, COUNT(DISTINCT CASE WHEN w.oos='Y' THEN w.inspection_id END) AS inspections_oos FROM (SELECT t.win, v.inspection_id, v.out_of_service_indicator AS oos FROM transport.fmcsa_inspection_violations v JOIN transport.fmcsa_inspections i ON v.inspection_id = i.inspection_id JOIN (VALUES ('a_all_loaded', DATE '2023-12-01', DATE '2026-12-31'), ('b_since_2025_01_20', DATE '2025-01-20', DATE '2026-12-31'), ('c_since_2025_06_25', DATE '2025-06-25', DATE '2026-12-31'), ('d_cal_2025', DATE '2025-01-01', DATE '2025-12-31'), ('e_cal_2026', DATE '2026-01-01', DATE '2026-12-31')) AS t(win, s, e) ON i.insp_date >= t.s AND i.insp_date <= t.e WHERE v.viol_code LIKE '391.11B2%') w GROUP BY w.win ORDER BY w.win"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-admin-sidelines-36000-truckers-failed-english-proficiency-requirements-safety-crackdown"
+    },
+    {
+     "label": "FMCSA release, Dec. 9, 2026 (34,000)",
+     "url": "https://www.fmcsa.dot.gov/newsroom/trumps-transportation-department-moves-combat-trucking-fraud-increased-freight-broker"
+    },
+    {
+     "label": "FMCSA release, Aug. 31, 2026 (more than 28,000)",
+     "url": "https://www.fmcsa.dot.gov/newsroom/us-transportation-secretary-duffy-us-homeland-security-secretary-mullin-white-house-fraud"
+    },
+    {
+     "label": "FMCSA release, Aug. 7, 2026 (more than 26,000)",
+     "url": "https://www.fmcsa.dot.gov/newsroom/trumps-transportation-secretary-sean-p-duffy-moves-codify-english-proficiency-requirements"
+    },
+    {
+     "label": "DOT violation dataset, live query",
+     "url": "https://data.transportation.gov/resource/876r-jsdb.json?$select=out_of_service_indicator,count(*),count(distinct%20inspection_id)&$where=starts_with(part_no_section,%2711B2%27)%20AND%20part_no=%27391%27&$group=out_of_service_indicator"
+    },
+    {
+     "label": "Safety+Health, Dec. 3 figure (secondary)",
+     "url": "https://www.safetyandhealthmagazine.com/fmcsa-leader-touts-efforts-on-english-proficiency-enforcement-and-vetting-sham-training-schools/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -5259,10 +5451,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal audits or prosecutions document fraud across several states that let people without lawful status obtain commercial driver's licenses, with safety risks. False if federal audits found no such fraud. Cannot be determined if audits found licenses issued in error, not by fraud, or 'widespread' cannot be measured.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Federal audits found more than 30 states issuing commercial licenses to non-residents against the rules, mainly through procedural, computer and training failures, which is improper issuance and not proven fraud. Some fraud cases are documented or charged, in Louisiana and Florida, but nothing found measures how widespread such fraud is.",
+   "evidence": [
+    {
+     "label": "Final rule, 91 FR (Feb. 13, 2026)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-13/html/2026-02965.htm"
+    },
+    {
+     "label": "FMCSA final rule release (17 fatal crashes, 30 deaths)",
+     "url": "https://www.fmcsa.dot.gov/newsroom/trumps-transportation-secretary-sean-p-duffy-puts-safety-first-finalizes-rule-stop"
+    },
+    {
+     "label": "DOT Illinois audit release",
+     "url": "https://www.transportation.gov/briefing-room/trumps-transportation-secretary-sean-p-duffys-audit-illinois-non-domiciled-cdls-finds"
+    },
+    {
+     "label": "DOT California release",
+     "url": "https://www.transportation.gov/briefing-room/trumps-transportation-secretary-sean-p-duffy-gavin-newsom-illegal-trucking-licenses"
+    },
+    {
+     "label": "DOT interagency release, Aug. 31",
+     "url": "https://www.transportation.gov/briefing-room/us-transportation-secretary-duffy-us-homeland-security-secretary-mullin-white-house"
+    },
+    {
+     "label": "DOT OIG, Louisiana pleas",
+     "url": "https://www.oig.dot.gov/library-item/47367"
+    },
+    {
+     "label": "DOT OIG FY2027 management challenges",
+     "url": "https://www.oig.dot.gov/sites/default/files/library-items/DOT%20FY%2027%20Top%20Management%20Challenges%20Final%20Report.pdf"
+    },
+    {
+     "label": "D.C. Circuit California opinion",
+     "url": "https://media.cadc.uscourts.gov/opinions/docs/2026/12/26-1027-2207930.pdf"
+    },
+    {
+     "label": "Trucksafe on the two court rulings (secondary)",
+     "url": "https://trucksafe.com/post/d-c-circuit-and-second-circuit-set-aside-fmcsa-s-nondomiciled-cdl-funding-penalties-against-california-and-new-york"
+    },
+    {
+     "label": "FreightWaves, Florida arrests (secondary)",
+     "url": "https://www.freightwaves.com/news/florida-arrests-eight-for-drivers-license-fraud-targeting-illegal-migrants"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
