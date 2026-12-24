@@ -6335,6 +6335,96 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS 1-YEAR REAL ESTATE TAXES - US and state medians (B25103)
+  # ---------------------------------------------------------------------------
+  - name: acs1_real_estate_taxes
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Median annual real estate (property) taxes paid by owner-occupied households from the
+      ACS 1-Year table B25103, for all units, units with a mortgage and units without one,
+      each with a 90% margin of error. State level plus one national row per year
+      (geography = 'us', name = 'United States', null state column): the national median is
+      the Census-published figure, because a median cannot be rebuilt from state medians.
+      Vintages 2005 onward; none for 2020, when no standard 1-year ACS was released. About a
+      year more current than the 5-year acs_real_estate_taxes (which adds county detail and
+      the B25102 tax bands), but based on a smaller annual sample, so margins of error are wider.
+      Use it for year-over-year property tax comparisons such as 2019 against 2025.
+
+    dimensions:
+      type:
+        - acs1
+      year: *acs1_year_range
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+
+      - name: median_real_estate_taxes
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_001E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, all owner-occupied units (B25103 total)
+      - name: median_real_estate_taxes_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes (Census variable B25103_001M; negative sentinels normalized to null)
+      - name: median_real_estate_taxes_with_mortgage
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_002E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, units with a mortgage
+      - name: median_real_estate_taxes_with_mortgage_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes_with_mortgage (Census variable B25103_002M; negative sentinels normalized to null)
+      - name: median_real_estate_taxes_without_mortgage
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_003E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, units without a mortgage
+      - name: median_real_estate_taxes_without_mortgage_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes_without_mortgage (Census variable B25103_003M; negative sentinels normalized to null)
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,B25103_001E,B25103_002E,B25103_003E,B25103_001M,B25103_002M,B25103_003M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_real_estate_taxes
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS 1-YEAR PLACE INCOME AND POVERTY - city-level (places of 65,000+)
   # ---------------------------------------------------------------------------
   - name: acs1_place_income_poverty
@@ -10689,6 +10779,14 @@ constraints:
         targetColumns: [state_fips]
 
   acs1_income:
+    primaryKey: [year, state]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs1_real_estate_taxes:
     primaryKey: [year, state]
     foreignKeys:
       - columns: [state]
