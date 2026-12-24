@@ -80,6 +80,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
 
   static final String BY_CODE = "cdc_wonder_deaths_by_icd10_code";
   static final String BY_113_CAUSE = "cdc_wonder_deaths_by_113_cause";
+  static final String BY_113_CAUSE_AGE = "cdc_wonder_deaths_by_113_cause_age";
   static final String BY_PREGNANCY_CATEGORY = "cdc_wonder_deaths_by_pregnancy_category";
 
   /** First year taken from the single-race databases (D158, D157). */
@@ -160,6 +161,8 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
       rows = byCode(t);
     } else if (BY_113_CAUSE.equals(table)) {
       rows = by113Cause(t);
+    } else if (BY_113_CAUSE_AGE.equals(table)) {
+      rows = by113CauseAge(t);
     } else if (BY_PREGNANCY_CATEGORY.equals(table)) {
       rows = byPregnancyCategory(t);
     } else {
@@ -252,26 +255,71 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
         throw new IOException("CDC WONDER " + db + ": no 113 Cause List rows");
       }
       for (JsonNode r : result) {
-        String label = requireText(r, "cause");
-        boolean rankable = label.startsWith("#");
-        String name = (rankable ? label.substring(1) : label).trim();
-        Matcher m = ICD_RANGE.matcher(name);
-        // The list's residual cause is the one entry published without a code range.
-        boolean residual = name.equals(RESIDUAL_CAUSE);
-        if (!residual && !m.matches()) {
-          throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
-        }
-        Map<String, Object> row = new LinkedHashMap<>();
-        row.put("year", parseYear(r));
-        row.put("cause_113", residual ? name : m.group(1));
-        row.put("icd_codes", residual ? null : m.group(2));
-        row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
-        row.put("is_rankable", rankable);
+        Map<String, Object> row = cause113Row(r, db);
         putMeasures(row, r, db);
         rows.add(row);
       }
     }
     return rows;
+  }
+
+  /** The year and 113-cause columns of one response row; shared by the tables built on that list. */
+  private static Map<String, Object> cause113Row(JsonNode r, String db) throws IOException {
+    String label = requireText(r, "cause");
+    boolean rankable = label.startsWith("#");
+    String name = (rankable ? label.substring(1) : label).trim();
+    Matcher m = ICD_RANGE.matcher(name);
+    // The list's residual cause is the one entry published without a code range.
+    boolean residual = name.equals(RESIDUAL_CAUSE);
+    if (!residual && !m.matches()) {
+      throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
+    }
+    Map<String, Object> row = new LinkedHashMap<>();
+    row.put("year", parseYear(r));
+    row.put("cause_113", residual ? name : m.group(1));
+    row.put("icd_codes", residual ? null : m.group(2));
+    row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
+    row.put("is_rankable", rankable);
+    return row;
+  }
+
+  /**
+   * Year x 113 cause x ten-year age group. One request per year keeps each result under
+   * WONDER's row limit with suppressed rows shown.
+   */
+  private static List<Map<String, Object>> by113CauseAge(Source t) throws IOException {
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (int year = FIRST_YEAR; year < FIRST_SINGLE_RACE_YEAR; year++) {
+      cause113AgeYear(t, "D76", CLOSED_DATABASE, year, rows);
+    }
+    TreeSet<Integer> published = singleRaceYears(t, "D158");
+    for (int year : published) {
+      cause113AgeYear(t, "D158", vintage(published), year, rows);
+    }
+    return rows;
+  }
+
+  private static void cause113AgeYear(Source t, String db, String version, int year,
+      List<Map<String, Object>> rows) throws IOException {
+    String xml = template(db);
+    xml = setParameter(xml, "B_2", db + ".V4");
+    xml = setParameter(xml, "B_3", db + ".V5");
+    xml = setParameter(xml, "O_ucd", db + ".V4");
+    xml = setParameter(xml, "F_" + db + ".V1", String.valueOf(year));
+    xml = setParameter(xml, "O_show_suppressed", "true");
+    xml = setParameter(xml, "O_show_totals", "false");
+    List<JsonNode> result = query(t, db, version, xml,
+        new Levels(new String[] {"year", "cause", "age_group"}, null));
+    if (result.isEmpty()) {
+      throw new IOException("CDC WONDER " + db + ": no 113 cause by age rows for year " + year);
+    }
+    for (JsonNode r : result) {
+      Map<String, Object> row = cause113Row(r, db);
+      requireYear(db, year, (Integer) row.get("year"));
+      row.put("age_group", requireText(r, "age_group").trim());
+      putMeasures(row, r, db);
+      rows.add(row);
+    }
   }
 
   private static List<Map<String, Object>> byPregnancyCategory(Source t) throws IOException {
