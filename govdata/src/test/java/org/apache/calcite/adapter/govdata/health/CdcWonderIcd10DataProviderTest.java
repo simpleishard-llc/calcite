@@ -183,14 +183,21 @@ class CdcWonderIcd10DataProviderTest {
       return page(row("<c l=\"" + year
               + "\"/><c l=\"#Accidental drowning and submersion (W65-W74)\" h=\"2\"/>"
               + "<c l=\"&lt; 1 year\"/>", "Suppressed", "Suppressed")
-          + row("<c l=\"1-4 years\"/>", "400", "2.5"));
+          + row("<c l=\"1-4 years\"/>", "400", "2.5")
+          + "<r><c l=\"Not Stated\"/><c v=\"12\"/><c v=\"Not Applicable\"/>"
+          + "<c v=\"Not Applicable\"/></r>");
     };
     List<Map<String, Object>> rows = fetch(CdcWonderIcd10DataProvider.BY_113_CAUSE_AGE, t);
 
     assertEquals(20, asked.size());
     assertEquals("D76:1999", asked.get(0));
     assertEquals("D158:2018", asked.get(19));
-    assertEquals(40, rows.size());
+    assertEquals(60, rows.size());
+    Map<String, Object> unknownAge = rows.get(2);
+    assertEquals("Not Stated", unknownAge.get("age_group"));
+    assertEquals(12L, unknownAge.get("deaths"));
+    assertNull(unknownAge.get("population"));
+    assertNull(unknownAge.get("crude_rate"));
     Map<String, Object> first = rows.get(0);
     assertEquals("Accidental drowning and submersion", first.get("cause_113"));
     assertEquals("W65-W74", first.get("icd_codes"));
