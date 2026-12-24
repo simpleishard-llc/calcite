@@ -22,6 +22,7 @@
 --                      zip_cd_crosswalk, county_zip_crosswalk, cd_zip_crosswalk
 --   USDA Classification: rural_urban_continuum, ruca_codes
 --   OMB delineation:   county_cbsa_delineation
+--   Census CD files:   county_cd_crosswalk
 --   Census Gazetteer:  gazetteer_counties, gazetteer_places, gazetteer_zctas
 --   USGS Watersheds:   watersheds_huc2, watersheds_huc4, watersheds_huc8,
 --                      watersheds_huc12
@@ -932,6 +933,94 @@ SELECT 'geo', 'county_cbsa_delineation', 'T7_known_values',
             THEN 'pass' ELSE 'fail' END,
        NULL, NULL,
        'Bronx (36005) -> 35620/35614/408 in all 6 vintages; LA County 2020 -> 31080/31084; CT planning region 09110 in 2023 only';
+
+-- ============================================================================
+-- TABLE CHECKS — county_cd_crosswalk (snapshot, four Congresses in one table)
+-- ============================================================================
+-- Published relationship files (Census Bureau, checked 2026-12-23), unique county/district rows:
+-- 113th: 3568, 115th: 3519, 116th: 3497, 118th: 3838 (ZZ placeholder rows excluded).
+
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T1_existence',
+       CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n::VARCHAR, '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true));
+
+-- T2 — exact row count per Congress against the published files (mismatches listed).
+INSERT INTO dq_results
+WITH expected(congress, n) AS (
+  VALUES (113, 3568), (115, 3519), (116, 3497), (118, 3838)
+), actual AS (
+  SELECT congress, COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true) GROUP BY congress
+), bad AS (
+  SELECT e.congress, e.n AS want, COALESCE(a.n, 0) AS got
+  FROM expected e LEFT JOIN actual a USING (congress)
+  WHERE COALESCE(a.n, 0) <> e.n
+)
+SELECT 'geo', 'county_cd_crosswalk', 'T2_row_count_per_congress',
+       CASE WHEN (SELECT COUNT(*) FROM bad) = 0
+             AND (SELECT COUNT(*) FROM actual WHERE congress NOT IN (SELECT congress FROM expected)) = 0
+            THEN 'pass' ELSE 'fail' END,
+       (SELECT COUNT(*) FROM bad)::VARCHAR, '0',
+       'Congresses whose row count differs from the published file (want/got): '
+         || COALESCE((SELECT STRING_AGG(congress || ' ' || want || '/' || got, ', ') FROM bad), 'none');
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T4_all_null_cols',
+       CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt::VARCHAR, '0',
+       CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name <> 'type'));
+
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T5_all_same_value',
+       CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt::VARCHAR, '0',
+       CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name <> 'type'));
+
+-- T6 — NULLs in nullable:false columns plus duplicate (congress, county_fips, cd_fips).
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T6_pk_nulls_duplicates',
+       CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n::VARCHAR, '0',
+       'NULL in a non-nullable column plus duplicate (congress, county_fips, cd_fips) keys'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true)
+              WHERE congress IS NULL OR county_fips IS NULL OR state_fips IS NULL
+                 OR cd_fips IS NULL OR district IS NULL)
+           + (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true)
+              GROUP BY congress, county_fips, cd_fips HAVING COUNT(*) > 1)) AS n);
+
+-- T7 — code shapes: fips codes start with state_fips, cd_fips = state + district, areas present
+-- exactly for the 118th.
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T7_code_shapes_domains',
+       CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n::VARCHAR, '0',
+       'rows with malformed county_fips/cd_fips/district, state mismatch, or areas null/non-null against congress'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true)
+      WHERE NOT regexp_matches(county_fips, '^[0-9]{5}$') OR NOT regexp_matches(cd_fips, '^[0-9]{4}$')
+         OR NOT regexp_matches(district, '^[0-9]{2}$')
+         OR SUBSTR(county_fips, 1, 2) <> state_fips OR SUBSTR(cd_fips, 1, 2) <> state_fips
+         OR SUBSTR(cd_fips, 3, 2) <> district
+         OR (congress = 118) <> (county_land_area_in_cd_sqm IS NOT NULL AND county_water_area_in_cd_sqm IS NOT NULL)
+         OR congress NOT IN (113, 115, 116, 118));
+
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T7_state_coverage',
+       CASE WHEN n >= 51 THEN 'pass' ELSE 'fail' END, n::VARCHAR, '>=51',
+       'distinct states in the 118th Congress file (50 states + DC; PR also appears)'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true) WHERE congress = 118);
+
+-- T8 — known anchor: Los Angeles County (06037) spans many 118th districts.
+INSERT INTO dq_results
+SELECT 'geo', 'county_cd_crosswalk', 'T8_known_anchor',
+       CASE WHEN n >= 10 THEN 'pass' ELSE 'fail' END, n::VARCHAR, '>=10',
+       'districts overlapping Los Angeles County (06037) in the 118th Congress'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/county_cd_crosswalk', allow_moved_paths := true) WHERE congress = 118 AND county_fips = '06037');
 
 -- ============================================================================
 -- ALL DQ RESULTS
