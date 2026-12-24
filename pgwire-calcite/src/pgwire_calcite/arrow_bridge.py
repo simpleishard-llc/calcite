@@ -354,8 +354,9 @@ def stream_ipc_batches(
             .setArraySubTypeByColumnIndexMap(array_sub_types)
             # A DECIMAL value arrives at the scale its source wrote it (Salesforce's 500000 in
             # a DECIMAL(19,2) column is scale 0), and the decimal vector takes only its own
-            # scale. Each value is rescaled exactly; one that would lose digits fails.
-            .setBigDecimalRoundingMode(C["RoundingMode"].UNNECESSARY)
+            # scale. Each value is rescaled to the declared scale, rounding half up: a computed
+            # value (a quotient) carries more digits than its declared DECIMAL(p, s) allows.
+            .setBigDecimalRoundingMode(C["RoundingMode"].HALF_UP)
             .build()
         )
         iterator = C["JdbcToArrow"].sqlToArrowVectorIterator(rs, config)
