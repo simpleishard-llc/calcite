@@ -2487,10 +2487,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if polling or other records of Delaware voters show that those who said their costs were high all blamed tariffs or the Iran war. False if such records show other answers. Cannot be determined if the statement describes private conversations for which no record exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Coons's Dec. 11 floor speech says that, asked why, Delawareans \"Overwhelmingly\" named \"Trump's tariffs and this reckless war with Iran\" and that \"Almost unanimously\" they saw the war as one core reason; this is his own account, and no independent record shows what each person said. National polls read here show many Americans blaming the president or his policies for higher gas or other prices, and they do not measure what the people he spoke to answered.",
+   "evidence": [
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/23/back-to-basics-how-incoming-chairmen-are-approaching-trumps-foreign-policy"
+    },
+    {
+     "label": "Coons floor speech remarks and transcript, Dec. 11",
+     "url": "https://www.coons.senate.gov/news/press-releases/remarks-senator-coons-calls-for-end-to-iran-war-renewed-u-s-support-for-ukraine-in-senate-floor-speech/"
+    },
+    {
+     "label": "ACLU Delaware Survey 160, July 2026",
+     "url": "https://www.aclu-de.org/app/uploads/2026/08/Survey-160-Results-ACLU-DE-2026.pdf"
+    },
+    {
+     "label": "NPR on the NPR/PBS News/Marist national poll, May 2026",
+     "url": "https://www.npr.org/2026/05/06/nx-s1-5812643/poll-most-americans-say-trump-deserves-blame-for-high-gas-prices"
+    },
+    {
+     "label": "Reuters story on a Reuters/Ipsos national poll, carried by The Star, Oct. 2026",
+     "url": "https://www.thestar.com.my/news/world/2026/10/09/bipartisan-majority-of-americans-blame-trump-policies-for-rising-costs-reutersipsos-poll-finds"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2519,10 +2540,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no regular fiscal 2027 appropriations act for domestic agencies or the Defense Department had become law by the end of the 2026 session. False if one or more such acts had become law by then. Cannot be determined if the session has not ended or it depends on whether stopgap funding or partial-year acts count.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Public Law 119-163, signed Dec. 12, 2026, contains full-year fiscal 2027 appropriations for Defense Department military construction, Veterans Affairs and the Legislative Branch. AskAmerica's bill data show no law number for the main Defense act (H.R. 9495) or for domestic bills such as Labor-HHS-Education (H.R. 9260), so what remains open is whether the statement meant only those larger bills.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND law_number IS NOT NULL AND (LOWER(title) LIKE '%appropriat%' OR LOWER(title) LIKE '%2027%' OR latest_action_date >= '2026-09-01') ORDER BY latest_action_date DESC, bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress = 119 AND bill_type = 'hr' AND bill_number = 1520 AND action_date >= '2026-11-01' ORDER BY action_seq"
+    },
+    {
+     "label": "H.R. 1520 enrolled text (P.L. 119-163)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "H.R. 6500 enrolled text (September continuing resolution)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6500enr/html/BILLS-119hr6500enr.htm"
+    },
+    {
+     "label": "Roll Call, December 23 story carrying the statement",
+     "url": "https://rollcall.com/2026/12/23/back-to-basics-how-incoming-chairmen-are-approaching-trumps-foreign-policy"
+    },
+    {
+     "label": "Roll Call, December 22 story on the House's final votes",
+     "url": "https://rollcall.com/2026/12/22/house-members-cast-final-votes-of-trumps-gop-majority"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
