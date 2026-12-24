@@ -4440,7 +4440,7 @@ public class McpServer {
                 case "sensitivity_analysis": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String groupCol = args.path("group_col").asText();
                     String term = args.has("term") && !args.get("term").isNull()
                         ? args.get("term").asText() : null;
@@ -4454,7 +4454,7 @@ public class McpServer {
                 case "ols_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     log.println("[askamerica-mcp] tool=ols_regression outcome=" + outcome
                         + " predictors=" + predictors);
                     StatsOutput r = olsRegressionTool(sql, outcome, predictors,
@@ -4466,7 +4466,7 @@ public class McpServer {
                 case "cross_validate": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     int folds = args.path("folds").asInt(5);
                     long seed = args.path("seed").asLong(42L);
                     log.println("[askamerica-mcp] tool=cross_validate outcome=" + outcome
@@ -4525,7 +4525,7 @@ public class McpServer {
                 case "panel_fixed_effects": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String entityCol = args.path("entity_col").asText();
                     String timeCol = args.path("time_col").asText();
                     String feCluster = args.has("cluster_col")
@@ -4542,7 +4542,7 @@ public class McpServer {
                 case "robust_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String clusterCol = args.has("cluster_col") && !args.get("cluster_col").isNull()
                         ? args.get("cluster_col").asText() : null;
                     log.println("[askamerica-mcp] tool=robust_regression outcome=" + outcome);
@@ -4554,7 +4554,7 @@ public class McpServer {
                 case "flexible_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String method = args.has("method") && !args.get("method").isNull()
                         ? args.get("method").asText() : null;
                     log.println("[askamerica-mcp] tool=flexible_regression outcome=" + outcome);
@@ -4566,7 +4566,7 @@ public class McpServer {
                 case "feature_importance": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String method = args.has("method") && !args.get("method").isNull()
                         ? args.get("method").asText() : null;
                     log.println("[askamerica-mcp] tool=feature_importance outcome=" + outcome);
@@ -15045,6 +15045,37 @@ public class McpServer {
             for (JsonNode n : node) {
                 out.add(n.asText());
             }
+        }
+        return out;
+    }
+
+    /**
+     * Reads a {@code predictors} argument and refuses anything that is not a non-empty array of
+     * column names. A string that itself parses as a JSON array (a client that double-encoded the
+     * argument) is accepted. Anything else is rejected, because dropping the predictors
+     * silently fits an intercept-only model.
+     */
+    private static List<String> predictorArray(JsonNode node) {
+        JsonNode arr = node;
+        if (node != null && node.isTextual()) {
+            try {
+                arr = MAPPER.readTree(node.asText());
+            } catch (java.io.IOException e) {
+                throw new IllegalArgumentException("predictors must be an array of column names, "
+                    + "got a string that is not a JSON array: " + node.asText());
+            }
+        }
+        if (arr == null || !arr.isArray() || arr.size() == 0) {
+            throw new IllegalArgumentException(
+                "predictors must be a non-empty array of column names");
+        }
+        List<String> out = new ArrayList<>();
+        for (JsonNode n : arr) {
+            if (!n.isTextual() || n.asText().isEmpty()) {
+                throw new IllegalArgumentException(
+                    "predictors must contain only non-empty column-name strings");
+            }
+            out.add(n.asText());
         }
         return out;
     }
