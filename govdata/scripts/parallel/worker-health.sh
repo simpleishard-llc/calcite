@@ -203,6 +203,9 @@ YEAR_MODE_GROUPS=(
   # yearRange (dataLag 1), so it belongs here: a ONCE group never runs for a year-range worker, and a
   # force-reprocess by year range reported success without touching it (govdata-ops#2581).
   "health-cms-open-payments|cms_open_payments"
+  # CPSC NEISS injury cases (cpsc.gov yearly TSV files via a headed browser session) — own group: a
+  # distinct source behind Akamai, one 60-90MB file per year, rewritten for the newest closed year.
+  "health-neiss|neiss_injuries"
 )
 
 ONCE_MODE_GROUPS=(
