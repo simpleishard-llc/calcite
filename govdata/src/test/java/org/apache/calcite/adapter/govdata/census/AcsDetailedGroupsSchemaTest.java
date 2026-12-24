@@ -63,6 +63,17 @@ class AcsDetailedGroupsSchemaTest {
     return new HashSet<String>(Arrays.asList(m.group(1).split(",")));
   }
 
+  /** A group(B02015) request returns every B02015_nnn cell, plus afghan_B02015 from the transformer. */
+  private static boolean readsFromRequestedGroup(Set<String> requested, String field) {
+    for (String r : requested) {
+      if (r.startsWith("group(") && (field.startsWith(r.substring(6, 12) + "_")
+          || field.equals("afghan_" + r.substring(6, 12)))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   @Test void requestsStayUnderTheApiVariableLimit() throws Exception {
     for (String name : TABLES) {
       JsonNode t = table(name);
@@ -88,6 +99,7 @@ class AcsDetailedGroupsSchemaTest {
       allowed.add("county");
       allowed.add("congressional district");
       Set<String> used = new HashSet<String>();
+      used.add("NAME");  // read by the shared *name_column anchor, which the tree reader leaves unresolved
       for (JsonNode c : t.get("columns")) {
         JsonNode e = c.get("expression");
         if (e == null) {
@@ -95,14 +107,16 @@ class AcsDetailedGroupsSchemaTest {
         }
         Matcher m = ref.matcher(e.asText());
         while (m.find()) {
-          assertTrue(allowed.contains(m.group(1)),
+          assertTrue(allowed.contains(m.group(1)) || readsFromRequestedGroup(requested, m.group(1)),
               name + "." + c.get("name").asText() + " reads " + m.group(1)
                   + " which the request does not fetch");
           used.add(m.group(1));
         }
       }
       for (String f : requested) {
-        assertTrue(used.contains(f), name + ": requested field " + f + " is used by no column");
+        if (!f.startsWith("group(")) {
+          assertTrue(used.contains(f), name + ": requested field " + f + " is used by no column");
+        }
       }
     }
   }
@@ -112,6 +126,9 @@ class AcsDetailedGroupsSchemaTest {
       JsonNode t = table(name);
       Set<String> names = new HashSet<String>();
       for (JsonNode c : t.get("columns")) {
+        if (c.get("name") == null) {
+          continue;  // shared column anchors (*name_column ...) are not resolved by the tree reader
+        }
         String col = c.get("name").asText();
         assertTrue(names.add(col), name + ": duplicate column " + col);
         if (c.get("expression") != null) {
@@ -127,7 +144,7 @@ class AcsDetailedGroupsSchemaTest {
   @Test void asianAloneGroupsAreTheB02015Cells() throws Exception {
     JsonNode t = table("acs_asian_alone_groups");
     for (JsonNode c : t.get("columns")) {
-      if ("filipino".equals(c.get("name").asText())) {
+      if (c.get("name") != null && "filipino".equals(c.get("name").asText())) {
         assertEquals("TRY_CAST(src.\"B02015_012E\" AS BIGINT)", c.get("expression").asText());
         return;
       }

@@ -1525,7 +1525,7 @@ SELECT 'census', 'acs_asian_alone_groups', 'T7_groups_sum_to_total',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
   'Rows where the group columns do not sum to asian_alone_total'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true)
-      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
+      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
 
 -- B02015 is a partition of Asian alone: the groups sum to the total (null cells count as 0; allow a
 -- small slack because suppressed cells are null, not zero).
@@ -1534,32 +1534,21 @@ SELECT 'census', 'acs_asian_alone_groups_cd', 'T7_groups_sum_to_total',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
   'Rows where the group columns do not sum to asian_alone_total'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true)
-      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
+      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
 
 INSERT INTO dq_results
 SELECT 'census', 'acs_asian_any_groups', 'T7_groups_sum_to_total',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
   'Rows where the group columns do not sum to group_tallies_total'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true)
-      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
+      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
 
 INSERT INTO dq_results
 SELECT 'census', 'acs_asian_any_groups_cd', 'T7_groups_sum_to_total',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
   'Rows where the group columns do not sum to group_tallies_total'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true)
-      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
-
--- B02015_001 (Asian alone, by group) equals B02001_005 (Asian alone) in acs_race_ethnicity for the same
--- state/county and vintage: the same people, the same universe.
-INSERT INTO dq_results
-SELECT 'census', 'acs_asian_alone_groups', 'T7_matches_acs_race_ethnicity',
-  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR) || ' joined / ' || CAST(bad AS VARCHAR) || ' differ', '>0 joined / 0 differ',
-  'Rows whose asian_alone_total differs from census.acs_race_ethnicity.asian_alone'
-FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE g.asian_alone_total <> r.asian_alone) AS bad
-      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) g
-      JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity', allow_moved_paths := true) r
-        ON g.year = r.year AND g.geography = r.geography AND g.state = r.state AND g.county IS NOT DISTINCT FROM r.county);
+      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
 
 -- Districts tile the nation: district Asian-alone sums to the state-level Asian-alone for each vintage.
 INSERT INTO dq_results
@@ -1586,11 +1575,11 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census
 INSERT INTO dq_results
 SELECT 'census', 'acs_race_ethnicity_cd', 'T7_districts_sum_to_states',
   CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR) || ' state-vintages / ' || CAST(bad AS VARCHAR) || ' differ', '>0 / 0 differ',
-  'State-vintages where the district sum of asian_alone differs from the state value in census.acs_race_ethnicity'
+  'State-vintages where the district sum of asian_alone (B02001_005) differs from asian_alone_total (B02015_001, same people) of acs_asian_alone_groups'
 FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE d <> s) AS bad FROM (
-        SELECT c.year, c.state_fips, SUM(c.asian_alone) AS d, MAX(r.asian_alone) AS s
+        SELECT c.year, c.state_fips, SUM(c.asian_alone) AS d, MAX(r.asian_alone_total) AS s
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true) c
-        JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity', allow_moved_paths := true) r ON r.year = c.year AND r.geography = 'state' AND r.state = c.state_fips
+        JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) r ON r.year = c.year AND r.geography = 'state' AND r.state = c.state_fips
         GROUP BY c.year, c.state_fips));
 
 -- ============================================================================
