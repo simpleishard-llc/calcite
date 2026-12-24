@@ -47,6 +47,7 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_petroleum_product_supplied_weekly",
       "eia_refinery_inputs_weekly",
       "eia_petroleum_movements_weekly",
+      "eia_ethanol_weekly",
       "eia_petroleum_product_supplied_monthly",
       "eia_drilling_activity",
       "eia_co2_emissions",
