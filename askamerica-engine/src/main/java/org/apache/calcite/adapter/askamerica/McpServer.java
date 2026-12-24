@@ -4884,7 +4884,6 @@ public class McpServer {
                             toolName, toolParams));
                     }
                     String boardSvg = null;
-                    String boardSvgUrl = null;
                     byte[] thumb = null;
                     JsonNode dash = args.path("dashboard");
                     java.util.List<DashboardLayout.Panel> ps = new java.util.ArrayList<>();
@@ -4905,7 +4904,6 @@ public class McpServer {
                             dash.has("byline") ? dash.get("byline").asText(null) : null,
                             ps, c, sz[0], sz[1]);
                         boardSvg = board.toSvg();
-                        boardSvgUrl = ArtifactServer.publishSvg(boardSvg);
                         // A 40% render. A quarter scale was cheaper still but showed only the
                         // shape of the board — panel count and which way the lines went — with
                         // every label illegible. At 40% the titles and headline figures can be
@@ -5072,7 +5070,7 @@ public class McpServer {
                         secs.add(appendix);
                     }
                     boolean hasClaims = claims.isArray() && claims.size() > 0;
-                    String html = ReportPage.render(rTitle, rSub, secs, boardSvg, boardSvgUrl,
+                    String html = ReportPage.render(rTitle, rSub, secs, boardSvg,
                         srcs,
                         args.has("footnote") ? args.get("footnote").asText(null) : null,
                         args.has("byline") ? args.get("byline").asText(null) : null, flts,

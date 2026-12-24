@@ -10,7 +10,9 @@
  */
 package org.apache.calcite.adapter.askamerica;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 /**
@@ -120,7 +122,7 @@ final class ReportPage {
     }
 
     static String render(String title, String subtitle, List<Section> sections,
-            String dashboardSvg, String svgDownloadUrl, List<Source> sources, String footnote,
+            String dashboardSvg, List<Source> sources, String footnote,
             String byline, List<Filter> filters, String sourceUrl) {
         // Sections are rewritten FIRST: sorting a table produces the CSS that drives it, and the
         // <style> block is emitted before the body. Doing it in place would mean writing the
@@ -192,10 +194,12 @@ final class ReportPage {
         if (dashboardSvg != null && !dashboardSvg.isEmpty()) {
             sb.append("<figure class=\"board\">\n")
                 .append(stripXmlDecl(dashboardSvg));
-            if (svgDownloadUrl != null && !svgDownloadUrl.isEmpty()) {
-                // Same origin, so the download attribute is honoured and the reader gets a
-                // file rather than a tab full of markup.
-                sb.append("<figcaption><a class=\"dl\" href=\"").append(esc(svgDownloadUrl))
+            {
+                // The SVG travels inside the page as a data URL, so the link works wherever the
+                // saved page is opened; a process-local URL dies with the session that made it.
+                String svgDataUrl = "data:image/svg+xml;base64," + Base64.getEncoder()
+                    .encodeToString(stripXmlDecl(dashboardSvg).getBytes(StandardCharsets.UTF_8));
+                sb.append("<figcaption><a class=\"dl\" href=\"").append(svgDataUrl)
                     .append("\" download=\"askamerica-dashboard.svg\" ")
                     .append("title=\"Download this chart as SVG\">")
                     .append("<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" ")
