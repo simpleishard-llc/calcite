@@ -207,10 +207,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official or contract records show the Pentagon committed at least $2 billion to investments whose terms were not publicly disclosed. False if records show such investments total under $1 billion or that their terms were fully published. Cannot be determined if the spending is documented but whether it is 'opaque' depends on judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The \"billions\" part is confirmed: the Defense Department's own report shows about $2.8 billion in investments acquired in FY2026 and $400 million in FY2025. \"Opaque\" is not decided: a Senate committee faults the department's disclosure to Congress and I did not locate full agreements for several deals, but summary terms are public and no record I read shows at least $2 billion in investments with undisclosed terms.",
+   "evidence": [
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    },
+    {
+     "label": "Reed release",
+     "url": "https://www.reed.senate.gov/news/releases/reed-announces-sasc-hearings-to-focus-on-iran-war-accountability"
+    },
+    {
+     "label": "DoD FY2026 Agency Financial Report, Notes 5 and 25",
+     "url": "https://comptroller.war.gov/Portals/45/Documents/afr/fy2026/4_Financial_Section.pdf"
+    },
+    {
+     "label": "SASC FY2027 NDAA report, pp. 284-285",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/fy27_ndaa_report_language_committee_filing_version.pdf"
+    },
+    {
+     "label": "S. 4784 as reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    },
+    {
+     "label": "MP Materials 8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1801368/000119312525157310/d43796d8k.htm"
+    },
+    {
+     "label": "CRS IF13215",
+     "url": "https://www.congress.gov/crs_external_products/IF/HTML/IF13215.html"
+    },
+    {
+     "label": "Public Citizen report",
+     "url": "https://www.citizen.org/wp-content/uploads/2026.9.2-Mining-Billions-in-the-Dark-Public-Citizen-Report.pdf"
+    },
+    {
+     "label": "American Prospect",
+     "url": "https://prospect.org/2026/10/22/as-lawmakers-scrutinize-pentagon-equity-deals-pentagon-keeps-making-them/"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -325,10 +362,37 @@
    "kind": "premised_prediction",
    "premise": "Iran closed the Strait of Hormuz and retaliated against U.S., ally and partner facilities and infrastructure in the region.",
    "test": "True if records show Iran closed or effectively blocked the Strait of Hormuz during the 2026 war and struck U.S., ally or partner facilities or infrastructure in the region. False if records show the strait stayed open to normal traffic throughout or that no such strikes occurred. Cannot be determined if sources describe only partial disruption and 'closure' depends on how the term is read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "CRS says Iran \"effectively closed\" the Strait of Hormuz and launched missiles and drones at Israel and Gulf states, causing some damage at U.S.-related sites and damaging energy infrastructure. AskAmerica's oil price data show Brent crude at $71.32 a barrel on Feb. 27, 2026 and $138.21 on April 7.",
+   "evidence": [
+    {
+     "label": "energy.eia_petroleum_spot_prices (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_petroleum_spot_prices-table",
+     "askamerica": true,
+     "sql": "SELECT report_date, price, series_id FROM energy.eia_petroleum_spot_prices WHERE series_id = 'RBRTE' AND report_date >= '2026-02-20' AND report_date <= '2026-04-15' ORDER BY report_date"
+    },
+    {
+     "label": "CRS R48887, U.S. Conflict with Iran",
+     "url": "https://www.congress.gov/crs_external_products/R/PDF/R48887/R48887.2.pdf"
+    },
+    {
+     "label": "War powers letter, H. Doc. 119-139",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc139/pdf/CDOC-119hdoc139.pdf"
+    },
+    {
+     "label": "EIA Short-Term Energy Outlook (closure-related disruptions table)",
+     "url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf"
+    },
+    {
+     "label": "Military.com, March 2",
+     "url": "https://www.military.com/daily-news/headlines/2026/03/02/rubio-capitol-hill-iran-faces-even-harder-hits-us-strikes-continue.html"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -357,10 +421,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record of Hegseth's 2025 testimony to the Senate Armed Services Committee shows him saying Operation Midnight Hammer obliterated Iran's nuclear sites. False if the full record of his testimony to that committee in 2025 contains no such statement. Cannot be determined if the hearing record cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hegseth told this committee on April 30, 2026 that Midnight Hammer \"did obliterate their sites\", but I found no such statement to it in 2025. The one 2025 public hearing with a transcript read came before the strikes, and the July 29, 2025 closed briefing could not be read.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.event_id, m.meeting_date, m.meeting_type, m.meeting_status, SUBSTRING(m.title FROM 1 FOR 220) AS title_start FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON m.congress = c.congress AND m.chamber = c.chamber AND m.event_id = c.event_id WHERE m.congress = 119 AND m.chamber = 'Senate' AND c.committee_system_code = 'ssas00' AND m.meeting_date BETWEEN '2025-06-19' AND '2025-12-31' ORDER BY m.meeting_date, m.event_id"
+    },
+    {
+     "label": "law.committee_hearings (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_hearings-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.committee_hearings WHERE congress = 119 AND (LOWER(title) LIKE '%nomination%' OR LOWER(title) LIKE '%defense%' OR LOWER(title) LIKE '%iran%') AND LOWER(committee_name) LIKE '%armed%' ORDER BY package_id"
+    },
+    {
+     "label": "SASC transcript, April 30, 2026",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/04-30-2026_transcript-full.pdf"
+    },
+    {
+     "label": "SASC transcript, June 18, 2025",
+     "url": "https://www.armed-services.senate.gov/download/6182025_-full-transcript"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -389,10 +478,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if administration statements or war powers reports show it described the 2026 Iran operation as an imminent necessity, and it went ahead without prior consultation with Congress or an authorization for use of military force. False if the record shows Congress was consulted beforehand, passed an authorization, or that the administration never gave imminence as its reason. Cannot be determined if the administration's stated reason or the extent of prior notice to Congress is disputed or not on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump and Rubio cited imminent threats, and the operation went ahead without an authorization for use of military force. Rubio said the Gang of Eight was notified and briefed beforehand, while House members said it met once and got a call hours before, so whether Congress was consulted turns on what counts as consultation.",
+   "evidence": [
+    {
+     "label": "CRS R48887 (Trump's Feb. 28 wording)",
+     "url": "https://www.congress.gov/crs_external_products/R/PDF/R48887/R48887.2.pdf"
+    },
+    {
+     "label": "Military.com, Rubio's March 2 remarks",
+     "url": "https://www.military.com/daily-news/headlines/2026/03/02/rubio-capitol-hill-iran-faces-even-harder-hits-us-strikes-continue.html"
+    },
+    {
+     "label": "Congressional Record, House, March 4, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-03-04/html/CREC-2026-03-04-pt1-PgH2395.htm"
+    },
+    {
+     "label": "War powers letter, March 2",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc139/pdf/CDOC-119hdoc139.pdf"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1979,10 +2085,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record from the start of the war in early 2026 to Dec. 22, 2026 shows no public congressional hearing on the war's rationale, costs, conduct or end state, and about ten months had passed. False if the record shows a public hearing held on any of those subjects. Cannot be determined if public hearings on other subjects touched on the war, so it depends on what counts as a hearing on it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "The Senate Appropriations Committee held a public hearing on July 21, 2026 on the president's supplemental funding request, where Defense Secretary Hegseth testified that the war had cost $37.5 billion and senators questioned its conduct and rationale. The \"ten months\" part is correct (Feb. 28 to Dec. 22). What remains open is whether a hearing called on a funding request counts as one held on the war itself.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT chamber, event_id, meeting_type, title, meeting_date FROM law.committee_meetings WHERE congress = 119 AND meeting_date BETWEEN '2026-07-01' AND '2026-07-31' AND (LOWER(title) LIKE '%supplemental%' OR LOWER(title) LIKE '%department of defense%' OR LOWER(title) LIKE '%department of war%') ORDER BY meeting_date, event_id"
+    },
+    {
+     "label": "Senate Appropriations hearing page",
+     "url": "https://www.appropriations.senate.gov/hearings/a-review-of-the-presidents-supplemental-funding-request-of-june-24-2026"
+    },
+    {
+     "label": "Sen. Murray's opening remarks",
+     "url": "https://www.appropriations.senate.gov/news/minority/sen-murray-opening-remarks-at-hearing-with-sec-hegseth-on-trumps-88-billion-supplemental-request"
+    },
+    {
+     "label": "Rev transcript of the July 21 hearing",
+     "url": "https://www.rev.com/transcripts/supplemental-funding-request-hearing"
+    },
+    {
+     "label": "SASC transcript, April 30, 2026 (context)",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/04-30-2026_transcript-full.pdf"
+    },
+    {
+     "label": "NPR, Dec. 22",
+     "url": "https://npr.org/2026/12/22/nx-s1-6088786/senate-armed-services-committee-announces-hearings-focused-on-the-war-in-iran"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/23/back-to-basics-how-incoming-chairmen-are-approaching-trumps-foreign-policy"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
