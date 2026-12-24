@@ -168,6 +168,48 @@ class CdcWonderIcd10DataProviderTest {
     assertEquals(2014, rows.get(1).get("year"));
   }
 
+  @Test void causeAgeAsksOneYearPerRequestAndCarriesCauseAcrossAgeGroups() throws IOException {
+    List<String> asked = new ArrayList<>();
+    CdcWonderIcd10DataProvider.Transport t = (db, xml) -> {
+      if (isYearsQuestion(xml)) {
+        return page(row("<c l=\"2018\"/>", "5,000", "1.0"));
+      }
+      String year = value(xml, "F_" + db + ".V1");
+      asked.add(db + ":" + year);
+      assertEquals(db + ".V4", value(xml, "B_2"));
+      assertEquals(db + ".V5", value(xml, "B_3"));
+      assertEquals(db + ".V4", value(xml, "O_ucd"));
+      assertEquals("true", value(xml, "O_show_suppressed"));
+      return page(row("<c l=\"" + year
+              + "\"/><c l=\"#Accidental drowning and submersion (W65-W74)\" h=\"2\"/>"
+              + "<c l=\"&lt; 1 year\"/>", "Suppressed", "Suppressed")
+          + row("<c l=\"1-4 years\"/>", "400", "2.5")
+          + "<r><c l=\"Not Stated\"/><c v=\"12\"/><c v=\"Not Applicable\"/>"
+          + "<c v=\"Not Applicable\"/></r>");
+    };
+    List<Map<String, Object>> rows = fetch(CdcWonderIcd10DataProvider.BY_113_CAUSE_AGE, t);
+
+    assertEquals(20, asked.size());
+    assertEquals("D76:1999", asked.get(0));
+    assertEquals("D158:2018", asked.get(19));
+    assertEquals(60, rows.size());
+    Map<String, Object> unknownAge = rows.get(2);
+    assertEquals("Not Stated", unknownAge.get("age_group"));
+    assertEquals(12L, unknownAge.get("deaths"));
+    assertNull(unknownAge.get("population"));
+    assertNull(unknownAge.get("crude_rate"));
+    Map<String, Object> first = rows.get(0);
+    assertEquals("Accidental drowning and submersion", first.get("cause_113"));
+    assertEquals("W65-W74", first.get("icd_codes"));
+    assertEquals("< 1 year", first.get("age_group"));
+    assertNull(first.get("deaths"));
+    Map<String, Object> carried = rows.get(1);
+    assertEquals("W65-W74", carried.get("icd_codes"));
+    assertEquals(2, carried.get("hierarchy_level"));
+    assertEquals("1-4 years", carried.get("age_group"));
+    assertEquals(400L, carried.get("deaths"));
+  }
+
   @Test void pregnancyCategoriesTakeEachYearFromOneDatabase() throws IOException {
     CdcWonderIcd10DataProvider.Transport t = (db, xml) -> {
       boolean multiple = "D77".equals(db) || "D157".equals(db);

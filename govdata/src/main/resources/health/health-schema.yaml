@@ -5870,6 +5870,102 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+
+  - name: cdc_wonder_deaths_by_113_cause_age
+    comment: >
+      National U.S. deaths by year, NCHS ICD-10 113 Selected Causes of Death list and
+      ten-year age group, underlying cause, 1999 onward, from CDC WONDER databases D76 (years
+      through 2017) and D158 (2018 onward). Use it for age-specific questions on a cause, e.g.
+      drowning (W65-W74) deaths of children aged 1-4 or 5-14. The cause list is hierarchical:
+      rows at hierarchy_level 2 and deeper are subsets of a shallower row, so do not sum across
+      levels. Counts of 1-9 are suppressed (deaths NULL), so summing age groups can undercount
+      a cause; the all-age total is in cdc_wonder_deaths_by_113_cause. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "113 Cause List title without its ICD-10 code range"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09. NULL only for 'All other diseases (Residual)'"
+      - name: age_group
+        type: string
+        nullable: false
+        comment: "CDC ten-year age group as published, e.g. '< 1 year', '1-4 years', '5-14 years', '85+ years', 'Not Stated'"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "Depth in the 113 list; 1 is a top-level cause"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: true
+        comment: "National population denominator for the year. NULL for age_group Not Stated: WONDER publishes no population for deaths of unknown age"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_113_cause_age"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_113_cause_age
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
   - name: cdc_wonder_deaths_by_pregnancy_category
     comment: >
       National U.S. deaths by year for each three-character ICD-10 category of pregnancy with
