@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CT Mirror article's claims about December warmth, El Niño, drought and first snow are biased and accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+#s3-t3-s4:checked ~ table tbody.s0{display:none}
+#s3-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"]{color:var(--link)}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"] .srtcue{opacity:1}
+#s3-t3-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The CT Mirror article's claims about December warmth, El Niño, drought and first snow are biased and accurate, with misleading framing.</h1>
+<p class="subtitle">NOAA/RCC threaded station records (Hartford area since 1905, Bridgeport since 1948), NCEI 1991-2020 normals, U.S. Drought Monitor; data through 2026-12-18</p>
+<p class="under-review"><span>Article under review</span><a href="https://ctmirror.org/2026/12/18/this-december-has-been-one-of-the-warmest-on-record/">https://ctmirror.org/2026/12/18/this-december-has-been-one-of-the-warmest-on-record/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 777" width="880" height="777" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="777" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">December 1-16, 2026 in Connecticut</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Mean temperature °F; NOAA/RCC threaded records and NCEI 1991-2020 normals</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="300" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="300" viewBox="0 0 840 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="300" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Article's &quot;typical&quot; vs NOAA normal vs 2026</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="60" y1="222" x2="818" y2="222" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="52" y="226" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="188.80" x2="818" y2="188.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="52" y="192.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="155.60" x2="818" y2="155.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="52" y="159.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="122.40" x2="818" y2="122.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="52" y="126.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="89.20" x2="818" y2="89.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="52" y="93.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="222" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="222" x2="818" y2="222" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="139" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 139)">°F</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-bradley-hartford-area" class="tick" x="249.50" y="240" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Bradley (Hartford area)</text>
+      <text id="p1-xtick-bridgeport" class="tick" x="628.50" y="240" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Bridgeport</text>
+    </g>
+    <g id="p1-series-article-s-typical-full-record-avg" class="series">
+      <g class="hover">
+        <title>Bradley (Hartford area) — Article's typical (= full-record avg): 33</title>
+        <rect id="p1-mark-article-s-typical-full-record-avg-bradley-hartford-area" class="bar" x="128.22" y="112.44" width="79.85" height="109.56" fill="#2563eb"/>
+        <rect class="hit" x="128.22" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-article-s-typical-full-record-avg-bradley-hartford-area" class="value-label" x="168.15" y="108.44" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">33</text>
+      <g class="hover">
+        <title>Bridgeport — Article's typical (= full-record avg): 37</title>
+        <rect id="p1-mark-article-s-typical-full-record-avg-bridgeport" class="bar" x="507.22" y="99.16" width="79.85" height="122.84" fill="#2563eb"/>
+        <rect class="hit" x="507.22" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-article-s-typical-full-record-avg-bridgeport" class="value-label" x="547.15" y="95.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">37</text>
+    </g>
+    <g id="p1-series-noaa-1991-2020-normal" class="series">
+      <g class="hover">
+        <title>Bradley (Hartford area) — NOAA 1991-2020 normal: 34.6</title>
+        <rect id="p1-mark-noaa-1991-2020-normal-bradley-hartford-area" class="bar" x="209.07" y="107.13" width="79.85" height="114.87" fill="#ea580c"/>
+        <rect class="hit" x="209.07" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-noaa-1991-2020-normal-bradley-hartford-area" class="value-label" x="249" y="103.13" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">34.6</text>
+      <g class="hover">
+        <title>Bridgeport — NOAA 1991-2020 normal: 39</title>
+        <rect id="p1-mark-noaa-1991-2020-normal-bridgeport" class="bar" x="588.07" y="92.52" width="79.85" height="129.48" fill="#ea580c"/>
+        <rect class="hit" x="588.07" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-noaa-1991-2020-normal-bridgeport" class="value-label" x="628" y="88.52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">39</text>
+    </g>
+    <g id="p1-series-2026-observed" class="series">
+      <g class="hover">
+        <title>Bradley (Hartford area) — 2026 observed: 43</title>
+        <rect id="p1-mark-2026-observed-bradley-hartford-area" class="bar" x="289.93" y="79.24" width="79.85" height="142.76" fill="#059669"/>
+        <rect class="hit" x="289.93" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-2026-observed-bradley-hartford-area" class="value-label" x="329.85" y="75.24" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">43</text>
+      <g class="hover">
+        <title>Bridgeport — 2026 observed: 46.6</title>
+        <rect id="p1-mark-2026-observed-bridgeport" class="bar" x="668.93" y="67.29" width="79.85" height="154.71" fill="#059669"/>
+        <rect class="hit" x="668.93" y="56" width="79.85" height="166" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-2026-observed-bridgeport" class="value-label" x="708.85" y="63.29" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">46.6</text>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-article-s-typical-full-record-avg" x="177" y="266" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-article-s-typical-full-record-avg" class="legend-label" x="193" y="275" fill="#1f2328" font-size="11" style="font-size:11px">Article's typical (= full-record avg)</text>
+      <rect id="p1-legend-swatch-noaa-1991-2020-normal" x="395" y="266" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-noaa-1991-2020-normal" class="legend-label" x="411" y="275" fill="#1f2328" font-size="11" style="font-size:11px">NOAA 1991-2020 normal</text>
+      <rect id="p1-legend-swatch-2026-observed" x="566" y="266" width="11" height="11" fill="#059669"/>
+      <text id="p1-legend-label-2026-observed" class="legend-label" x="582" y="275" fill="#1f2328" font-size="11" style="font-size:11px">2026 observed</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="398" width="412" height="300" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="398" width="412" height="300" viewBox="0 0 412 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="300" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Bradley: warmest Dec 1-16, 1905-2026</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="246" x2="390" y2="246" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="208" x2="390" y2="208" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="170" x2="390" y2="170" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="132" x2="390" y2="132" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="136" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="94" x2="390" y2="94" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="98" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="246" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="246" x2="390" y2="246" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2015" class="tick" x="63.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2015</text>
+      <text id="p2-xtick-1998" class="tick" x="107.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1998</text>
+      <text id="p2-xtick-2026" class="tick" x="150.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p2-xtick-2001" class="tick" x="194.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2001</text>
+      <text id="p2-xtick-1923" class="tick" x="237.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1923</text>
+      <text id="p2-xtick-1953" class="tick" x="281.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1953</text>
+      <text id="p2-xtick-2011" class="tick" x="324.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2011</text>
+      <text id="p2-xtick-2023" class="tick" x="368.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2023</text>
+    </g>
+    <g id="p2-series-mean-f" class="series">
+      <g class="hover">
+        <title>2015 — Mean °F: 44.1</title>
+        <rect id="p2-mark-mean-f-2015" class="bar" x="49.83" y="78.42" width="26.84" height="167.58" fill="#2563eb"/>
+        <rect class="hit" x="49.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2015" class="value-label" x="63.25" y="74.42" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">44.1</text>
+      <g class="hover">
+        <title>1998 — Mean °F: 43.1</title>
+        <rect id="p2-mark-mean-f-1998" class="bar" x="93.33" y="82.22" width="26.84" height="163.78" fill="#2563eb"/>
+        <rect class="hit" x="93.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-1998" class="value-label" x="106.75" y="78.22" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">43.1</text>
+      <g class="hover">
+        <title>2026 — Mean °F: 43</title>
+        <rect id="p2-mark-mean-f-2026" class="bar" x="136.83" y="82.60" width="26.84" height="163.40" fill="#2563eb"/>
+        <rect class="hit" x="136.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2026" class="value-label" x="150.25" y="78.60" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">43</text>
+      <g class="hover">
+        <title>2001 — Mean °F: 42.1</title>
+        <rect id="p2-mark-mean-f-2001" class="bar" x="180.33" y="86.02" width="26.84" height="159.98" fill="#2563eb"/>
+        <rect class="hit" x="180.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2001" class="value-label" x="193.75" y="82.02" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">42.1</text>
+      <g class="hover">
+        <title>1923 — Mean °F: 41.8</title>
+        <rect id="p2-mark-mean-f-1923" class="bar" x="223.83" y="87.16" width="26.84" height="158.84" fill="#2563eb"/>
+        <rect class="hit" x="223.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-1923" class="value-label" x="237.25" y="83.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">41.8</text>
+      <g class="hover">
+        <title>1953 — Mean °F: 41.8</title>
+        <rect id="p2-mark-mean-f-1953" class="bar" x="267.33" y="87.16" width="26.84" height="158.84" fill="#2563eb"/>
+        <rect class="hit" x="267.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-1953" class="value-label" x="280.75" y="83.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">41.8</text>
+      <g class="hover">
+        <title>2011 — Mean °F: 39.9</title>
+        <rect id="p2-mark-mean-f-2011" class="bar" x="310.83" y="94.38" width="26.84" height="151.62" fill="#2563eb"/>
+        <rect class="hit" x="310.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2011" class="value-label" x="324.25" y="90.38" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">39.9</text>
+      <g class="hover">
+        <title>2023 — Mean °F: 39.6</title>
+        <rect id="p2-mark-mean-f-2023" class="bar" x="354.33" y="95.52" width="26.84" height="150.48" fill="#2563eb"/>
+        <rect class="hit" x="354.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2023" class="value-label" x="367.75" y="91.52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">39.6</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="398" width="412" height="300" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="398" width="412" height="300" viewBox="0 0 412 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="300" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Bridgeport: warmest Dec 1-16, 1948-2026</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="42" y1="246" x2="390" y2="246" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="34" y="250" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="208" x2="390" y2="208" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="34" y="212" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="170" x2="390" y2="170" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="34" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="132" x2="390" y2="132" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="34" y="136" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="94" x2="390" y2="94" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="34" y="98" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="246" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="246" x2="390" y2="246" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-2015" class="tick" x="63.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2015</text>
+      <text id="p3-xtick-2026" class="tick" x="107.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p3-xtick-2001" class="tick" x="150.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2001</text>
+      <text id="p3-xtick-1998" class="tick" x="194.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1998</text>
+      <text id="p3-xtick-1953" class="tick" x="237.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1953</text>
+      <text id="p3-xtick-2011" class="tick" x="281.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2011</text>
+      <text id="p3-xtick-2021" class="tick" x="324.75" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2021</text>
+      <text id="p3-xtick-2012" class="tick" x="368.25" y="264" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2012</text>
+    </g>
+    <g id="p3-series-mean-f" class="series">
+      <g class="hover">
+        <title>2015 — Mean °F: 47.8</title>
+        <rect id="p3-mark-mean-f-2015" class="bar" x="49.83" y="64.36" width="26.84" height="181.64" fill="#2563eb"/>
+        <rect class="hit" x="49.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2015" class="value-label" x="63.25" y="60.36" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">47.8</text>
+      <g class="hover">
+        <title>2026 — Mean °F: 46.6</title>
+        <rect id="p3-mark-mean-f-2026" class="bar" x="93.33" y="68.92" width="26.84" height="177.08" fill="#2563eb"/>
+        <rect class="hit" x="93.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2026" class="value-label" x="106.75" y="64.92" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">46.6</text>
+      <g class="hover">
+        <title>2001 — Mean °F: 45.8</title>
+        <rect id="p3-mark-mean-f-2001" class="bar" x="136.83" y="71.96" width="26.84" height="174.04" fill="#2563eb"/>
+        <rect class="hit" x="136.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2001" class="value-label" x="150.25" y="67.96" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">45.8</text>
+      <g class="hover">
+        <title>1998 — Mean °F: 45.2</title>
+        <rect id="p3-mark-mean-f-1998" class="bar" x="180.33" y="74.24" width="26.84" height="171.76" fill="#2563eb"/>
+        <rect class="hit" x="180.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-1998" class="value-label" x="193.75" y="70.24" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">45.2</text>
+      <g class="hover">
+        <title>1953 — Mean °F: 43.5</title>
+        <rect id="p3-mark-mean-f-1953" class="bar" x="223.83" y="80.70" width="26.84" height="165.30" fill="#2563eb"/>
+        <rect class="hit" x="223.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-1953" class="value-label" x="237.25" y="76.70" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">43.5</text>
+      <g class="hover">
+        <title>2011 — Mean °F: 42.7</title>
+        <rect id="p3-mark-mean-f-2011" class="bar" x="267.33" y="83.74" width="26.84" height="162.26" fill="#2563eb"/>
+        <rect class="hit" x="267.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2011" class="value-label" x="280.75" y="79.74" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">42.7</text>
+      <g class="hover">
+        <title>2021 — Mean °F: 42.6</title>
+        <rect id="p3-mark-mean-f-2021" class="bar" x="310.83" y="84.12" width="26.84" height="161.88" fill="#2563eb"/>
+        <rect class="hit" x="310.83" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2021" class="value-label" x="324.25" y="80.12" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">42.6</text>
+      <g class="hover">
+        <title>2012 — Mean °F: 41.9</title>
+        <rect id="p3-mark-mean-f-2012" class="bar" x="354.33" y="86.78" width="26.84" height="159.22" fill="#2563eb"/>
+        <rect class="hit" x="354.33" y="56" width="26.84" height="190" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-mean-f-2012" class="value-label" x="367.75" y="82.78" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">41.9</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="footnote" x="20" y="724" fill="#6b7280">Ranks computed on the same 16 days of every year.</text>
+  <g id="brand">
+  <svg x="20" y="736" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="751" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:51284/a/0b766e0e036f838113157476bdc7ce79.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Verdict: 1 Pinocchio.</strong> The core finding holds. December 1-16 was the 3rd warmest such stretch of 122 years at Hartford-area (Bradley) and the 2nd warmest of 79 at Bridgeport. The averages of 43 and 47 degrees are right.</p><p>The problems:</p><ul><li>Drought is offered as a cause of the warmth, unchallenged. The Drought Monitor showed no drought or abnormal dryness anywhere in Connecticut on Dec. 1, 8 and 15.</li><li>The "typical" 33 and 37 degrees match the average of the whole record, not NOAA's current 1991-2020 normals (about 34.6 and 39.0). Against current normals the month ran +8.4 and +7.6 degrees, not about 10.</li><li>The El Niño is called "strong"; WMO's linked release puts it in its top, "very strong", category.</li><li>The "almost two weeks" snow lag was three weeks by publication day.</li></ul>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>Drought is presented as a current partial cause of the warmth, but the U.S. Drought Monitor showed 0% of Connecticut in drought or abnormally dry on Dec. 1, 8 and 15, and the state listed no county in a formal drought stage.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 94/100 — honest</strong> &middot; <strong>Bias +67/100 — biased</strong></p><p>13 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>10</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>13</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>This December has been one of the warmest on record</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Connecticut temperatures have been nearly 10 degrees above normal this month</td><td><strong>mostly true</strong></td><td>#10 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>with December's warm start more typical of March or November.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.climate_normals_monthly</code>; <a href="https://www.ncei.noaa.gov">NOAA climate normals</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>2</td><td>The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>3</td><td>and the second-warmest recorded out of Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>6</td><td>on some days, maximum daily temperatures hit nearly 70 degrees.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>11</td><td>But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>17</td><td>Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>19</td><td>On average, the first snowfall for the Hartford area occurs around Nov. 27.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>22</td><td>Some of northwestern Connecticut received measurable snowfall on Wednesday.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>23</td><td>But most of the state has yet to see any so far this year.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></td></tr><tr class="verdict-true"><td>25</td><td>So the state still has a few weeks to go before breaking that record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>25</td><td>So the state still has a few weeks to go before breaking that record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>23</td><td>But most of the state has yet to see any so far this year.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></td></tr><tr class="verdict-true"><td>22</td><td>Some of northwestern Connecticut received measurable snowfall on Wednesday.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>On average, the first snowfall for the Hartford area occurs around Nov. 27.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>17</td><td>Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>11</td><td>But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>6</td><td>on some days, maximum daily temperatures hit nearly 70 degrees.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>with December's warm start more typical of March or November.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.climate_normals_monthly</code>; <a href="https://www.ncei.noaa.gov">NOAA climate normals</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Connecticut temperatures have been nearly 10 degrees above normal this month</td><td><strong>mostly true</strong></td><td>#10 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></td></tr><tr class="verdict-true"><td>3</td><td>and the second-warmest recorded out of Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>2</td><td>The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>1</td><td>This December has been one of the warmest on record</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>3</td><td>and the second-warmest recorded out of Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>23</td><td>But most of the state has yet to see any so far this year.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></td></tr><tr class="verdict-true"><td>11</td><td>But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Connecticut temperatures have been nearly 10 degrees above normal this month</td><td><strong>mostly true</strong></td><td>#10 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></td></tr><tr class="verdict-true"><td>19</td><td>On average, the first snowfall for the Hartford area occurs around Nov. 27.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>6</td><td>on some days, maximum daily temperatures hit nearly 70 degrees.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>25</td><td>So the state still has a few weeks to go before breaking that record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>22</td><td>Some of northwestern Connecticut received measurable snowfall on Wednesday.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>2</td><td>The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>1</td><td>This December has been one of the warmest on record</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>with December's warm start more typical of March or November.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.climate_normals_monthly</code>; <a href="https://www.ncei.noaa.gov">NOAA climate normals</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>4</td><td>Connecticut temperatures have been nearly 10 degrees above normal this month</td><td><strong>mostly true</strong></td><td>#10 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>with December's warm start more typical of March or November.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.climate_normals_monthly</code>; <a href="https://www.ncei.noaa.gov">NOAA climate normals</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>2</td><td>The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>3</td><td>and the second-warmest recorded out of Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>6</td><td>on some days, maximum daily temperatures hit nearly 70 degrees.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>11</td><td>But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>17</td><td>Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>19</td><td>On average, the first snowfall for the Hartford area occurs around Nov. 27.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>22</td><td>Some of northwestern Connecticut received measurable snowfall on Wednesday.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>23</td><td>But most of the state has yet to see any so far this year.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></td></tr><tr class="verdict-true"><td>25</td><td>So the state still has a few weeks to go before breaking that record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>1</td><td>This December has been one of the warmest on record</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>4</td><td>Connecticut temperatures have been nearly 10 degrees above normal this month</td><td><strong>mostly true</strong></td><td>#10 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></td></tr><tr class="verdict-true"><td>1</td><td>This December has been one of the warmest on record</td><td><strong>true</strong> &middot; central claim</td><td>#2, #3 — supported<br>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>with December's warm start more typical of March or November.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.climate_normals_monthly</code>; <a href="https://www.ncei.noaa.gov">NOAA climate normals</a></td></tr><tr class="verdict-true"><td>23</td><td>But most of the state has yet to see any so far this year.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></td></tr><tr class="verdict-true"><td>22</td><td>Some of northwestern Connecticut received measurable snowfall on Wednesday.</td><td><strong>true</strong></td><td>Checked against: <code>weather.ghcnd_daily</code>; <a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>3</td><td>and the second-warmest recorded out of Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>6</td><td>on some days, maximum daily temperatures hit nearly 70 degrees.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>11</td><td>But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-true"><td>17</td><td>Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>19</td><td>On average, the first snowfall for the Hartford area occurs around Nov. 27.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>25</td><td>So the state still has a few weeks to go before breaking that record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Andrew Loconto — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 68/100 — mixed</strong> &middot; <strong>Bias +22/100 — no consistent lean</strong></p><p>7 claims graded, 0 not gradable, 6 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>4</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> mostly false &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s4"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>7</td><td>[Temperatures] have been above normal here for roughly the first half of December</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-false"><td>12</td><td>Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</td><td><strong>mostly false</strong> &middot; causal claim</td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a>; <a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>we're almost two weeks behind the average first snowfall.</td><td><strong>partially false</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Part of that is due to El Niño</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a>; <a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>we've had some drought conditions across Connecticut.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a>; <a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Bradley has not recorded the first snow of the season</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>Having later snowfalls is not unusual</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-partially-false"><td>21</td><td>we're almost two weeks behind the average first snowfall.</td><td><strong>partially false</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>Having later snowfalls is not unusual</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Bradley has not recorded the first snow of the season</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-false"><td>12</td><td>Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</td><td><strong>mostly false</strong> &middot; causal claim</td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a>; <a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>we've had some drought conditions across Connecticut.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a>; <a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Part of that is due to El Niño</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a>; <a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>[Temperatures] have been above normal here for roughly the first half of December</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>7</td><td>[Temperatures] have been above normal here for roughly the first half of December</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Bradley has not recorded the first snow of the season</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>Having later snowfalls is not unusual</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Part of that is due to El Niño</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a>; <a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></td></tr><tr class="verdict-mostly-false"><td>12</td><td>Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</td><td><strong>mostly false</strong> &middot; causal claim</td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a>; <a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>we're almost two weeks behind the average first snowfall.</td><td><strong>partially false</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>we've had some drought conditions across Connecticut.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a>; <a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-false"><td>12</td><td>Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</td><td><strong>mostly false</strong> &middot; causal claim</td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a>; <a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>we've had some drought conditions across Connecticut.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a>; <a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Bradley has not recorded the first snow of the season</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>Having later snowfalls is not unusual</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>Part of that is due to El Niño</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a>; <a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>we're almost two weeks behind the average first snowfall.</td><td><strong>partially false</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-true"><td>7</td><td>[Temperatures] have been above normal here for roughly the first half of December</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>8</td><td>Part of that is due to El Niño</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a>; <a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>we've had some drought conditions across Connecticut.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a>; <a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></td></tr><tr class="verdict-mostly-false"><td>12</td><td>Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</td><td><strong>mostly false</strong> &middot; causal claim</td><td>Checked against: <code>weather.drought_monitor_weekly</code>; <a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a>; <a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></td></tr><tr class="verdict-true"><td>7</td><td>[Temperatures] have been above normal here for roughly the first half of December</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Bradley has not recorded the first snow of the season</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>we're almost two weeks behind the average first snowfall.</td><td><strong>partially false</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>Having later snowfalls is not unusual</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>3</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>5</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>10</td><td>In Connecticut, average temperatures for the first 16 days of December are typically around 33 degrees at Bradley International Airport and 37 degrees in Bridgeport, according to data from the National Ocean and Atmospheric Administration.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>the El Niño climate pattern, which is caused by abnormally warm water in the central and eastern equatorial Pacific and affects temperatures across the globe</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>14</td><td>has been classified as a &quot;strong El Niño&quot; this year by the World Meteorological Organization.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>15</td><td>the WMO said the &quot;record-breaking&quot; El Niño can also cause extreme flooding and drought across the world.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>At both Bradley and Bridgeport, daily highs have been in the top five and 10 warmest December days recorded, according to NOAA data.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>16</td><td>At both Bradley and Bridgeport, daily highs have been in the top five and 10 warmest December days recorded, according to NOAA data.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>15</td><td>the WMO said the &quot;record-breaking&quot; El Niño can also cause extreme flooding and drought across the world.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>14</td><td>has been classified as a &quot;strong El Niño&quot; this year by the World Meteorological Organization.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>13</td><td>the El Niño climate pattern, which is caused by abnormally warm water in the central and eastern equatorial Pacific and affects temperatures across the globe</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>In Connecticut, average temperatures for the first 16 days of December are typically around 33 degrees at Bradley International Airport and 37 degrees in Bridgeport, according to data from the National Ocean and Atmospheric Administration.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>16</td><td>At both Bradley and Bridgeport, daily highs have been in the top five and 10 warmest December days recorded, according to NOAA data.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>14</td><td>has been classified as a &quot;strong El Niño&quot; this year by the World Meteorological Organization.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>10</td><td>In Connecticut, average temperatures for the first 16 days of December are typically around 33 degrees at Bradley International Airport and 37 degrees in Bridgeport, according to data from the National Ocean and Atmospheric Administration.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>the El Niño climate pattern, which is caused by abnormally warm water in the central and eastern equatorial Pacific and affects temperatures across the globe</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>the WMO said the &quot;record-breaking&quot; El Niño can also cause extreme flooding and drought across the world.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>14</td><td>has been classified as a &quot;strong El Niño&quot; this year by the World Meteorological Organization.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>At both Bradley and Bridgeport, daily highs have been in the top five and 10 warmest December days recorded, according to NOAA data.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>10</td><td>In Connecticut, average temperatures for the first 16 days of December are typically around 33 degrees at Bradley International Airport and 37 degrees in Bridgeport, according to data from the National Ocean and Atmospheric Administration.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>the El Niño climate pattern, which is caused by abnormally warm water in the central and eastern equatorial Pacific and affects temperatures across the globe</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>the WMO said the &quot;record-breaking&quot; El Niño can also cause extreme flooding and drought across the world.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; This December has been one of the warmest on record</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3rd of 122; 2nd of 79; both 3rd through Dec. 20 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData (Hartford area)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #3</dd>
+<dt>What that evidence found</dt><dd>Dec. 1-16 mean ranks 3rd of 122 at Hartford area and 2nd of 79 at Bridgeport.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True for the month to date. The headline covers only half a month.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, COUNT(tavg_f) n, AVG(tavg_f) tavg FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id,&quot;year&quot;) SELECT *, RANK() OVER (PARTITION BY station_id ORDER BY tavg DESC) FROM y WHERE n&gt;=14</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The average temperatures for the 16 days of the month were the third-warmest recorded at Bradley International Airport</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>43.03 F, 3rd of 122 years (2015 44.06, 1998 43.13) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the threaded Hartford-area record from 1905.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG(tavg_f) FROM weather.threadex_daily WHERE station_id='BDLthr' AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY &quot;year&quot; ORDER BY 2 DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; and the second-warmest recorded out of Bridgeport.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>46.59 F, 2nd of 79 years (2015 47.84) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the record from 1948.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG(tavg_f) FROM weather.threadex_daily WHERE station_id='BDRthr' AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY &quot;year&quot; ORDER BY 2 DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Connecticut temperatures have been nearly 10 degrees above normal this month</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>nearly 10</dd>
+<dt>Warehouse says</dt><dd>+10.2/+9.4 vs full record; 2026 means 43.0 and 46.6 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>1991-2020 normals 34.6 and 39.0<ul class="claim-sources"><li><a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></li></ul></dd>
+<dt>Rests on</dt><dd>#10</dd>
+<dt>What that evidence found</dt><dd>Against the article's 33/37 (the full-record averages) the departures are about +10 and +9.4.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>'Normal' usually means NOAA's 1991-2020 normals, against which the departures are about +8.4 and +7.6; the figure also rests on two stations.</dd>
+<dt>Why</dt><dd>Reproduces against the long-record average, not against current normals.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT station_id,AVG(tavg_f) FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;year&quot;=2026 AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; with December's warm start more typical of March or November.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Nov 42.4/45.5; Mar 37.8/39.3 (1981-2010); 2026 43.0/46.6 <code>weather.climate_normals_monthly</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ncei.noaa.gov">NOAA climate normals</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>It fits November (1981-2010 normals about 42.4 Bradley, 45.5 Bridgeport) but not March (about 37.8 and 39.3), which is 5-7 degrees colder than the 2026 start.</dd>
+<dt>Why</dt><dd>Half of the comparison holds; 1991-2020 averages from the station record agree.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT station_id,&quot;month&quot;,normal_tavg_c*9/5+32 FROM weather.climate_normals_monthly WHERE station_id IN ('USW00014740','USW00094702') AND &quot;month&quot; IN (3,11)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; on some days, maximum daily temperatures hit nearly 70 degrees.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Bradley 69 (Dec. 7); Bridgeport 68 (Dec. 5, 7) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Matches station data.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,tmax_f FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;date&quot;&gt;='2026-12-01' AND tmax_f&gt;=67</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; [Temperatures] have been above normal here for roughly the first half of December</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>+8.4 and +7.6 degrees over Dec. 1-16 against 1991-2020 normals <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT station_id,AVG(tavg_f) FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;year&quot;=2026 AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; Part of that is due to El Niño</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>CPC: impacts more likely with a stronger El Niño, though not guaranteed; Boston Globe: El Niño is the main driver, enhanced by warming<ul class="claim-sources"><li><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO Diagnostic Discussion, Dec. 10, 2026</a></li><li><a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15, 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>A very strong El Niño raises the odds of a warm Northeast winter but does not by itself explain a given half-month; long-term warming is also cited by others.</dd>
+<dt>Why</dt><dd>Supported as a contributing factor in probabilistic terms. No formal attribution study of this half-month was found.</dd>
+<dt>Web searches run</dt><dd>El Niño typical December temperatures Northeast</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; we've had some drought conditions across Connecticut.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>June D1 75%, July D1 50%; Dec. 1-15 none 100% <code>weather.drought_monitor_weekly</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://ctnewsjunkie.com/2026/06/11/stage-2-drought-advisory-for-three-ct-counties/">CT News Junkie, June 11, 2026</a></li><li><a href="https://www.yahoo.com/news/weather-news/articles/connecticut-no-longer-drought-conditions-202411339.html">Yahoo/WTNH: advisories lifted</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The drought was earlier in 2026 (mainly June-July), with a dry October; there was none in December.</dd>
+<dt>Why</dt><dd>True of the year, not of the present.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT SUBSTR(week_date,1,7), AVG(none_pct), AVG(d1_pct), AVG(d2_pct) FROM weather.drought_monitor_weekly WHERE state_abbr='CT' AND week_date&gt;='2026-01-01' GROUP BY SUBSTR(week_date,1,7)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; In Connecticut, average temperatures for the first 16 days of December are typically around 33 degrees at Bradley International Airport and 37 degrees in Bridgeport, according to data from the National Ocean and Atmospheric Administration.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>33 and 37</dd>
+<dt>Warehouse says</dt><dd>full-record means 32.8 (1905-2025) and 37.2 (1948-2025) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>1991-2020 normals: 34.6 and 39.0 (NCEI)<ul class="claim-sources"><li><a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></li><li><a href="https://www.weather.gov/wrh/Climate?wfo=box">NWS climate page the article links</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the full-record average of NOAA station data. NOAA's 1991-2020 normals are higher (34.6/39.0). The agency's name is the National Oceanic and Atmospheric Administration.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH y AS (SELECT station_id,&quot;year&quot;,AVG(tavg_f) t,COUNT(tavg_f) n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id,&quot;year&quot;) SELECT station_id,AVG(t),COUNT(*),MIN(&quot;year&quot;) FROM y WHERE n&gt;=14 AND &quot;year&quot;&lt;2026 GROUP BY station_id</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; But so far this year, the average temperature was 43 degrees at Bradley and 47 degrees at Bridgeport.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>43.0 and 46.6 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Correct for Dec. 1-16 ('this year' means this December).</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT station_id,AVG(tavg_f) FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;year&quot;=2026 AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#12 &middot; <strong>mostly false</strong> &mdash; Part of that is due to El Niño, and part of that has to do with the fact that we've had some drought conditions across Connecticut.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Dec. 1, 8, 15: 100% of state with no drought; Bradley Dec. 1-16 rain 3.14 in. vs 2.17 avg; Oct 2.38 vs 4.52 <code>weather.drought_monitor_weekly</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor state statistics</a></li><li><a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>This grades only the drought link: no drought or abnormal dryness existed in Connecticut during the period and Dec. 1-16 rainfall was above average, though October was dry.</dd>
+<dt>Why</dt><dd>Contrary evidence from the Drought Monitor and the state drought page. No source found shows a lingering effect of earlier dryness on December temperatures.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT week_date,AVG(none_pct) FROM weather.drought_monitor_weekly WHERE state_abbr='CT' AND week_date&gt;='2026-12-01' GROUP BY week_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; the El Niño climate pattern, which is caused by abnormally warm water in the central and eastern equatorial Pacific and affects temperatures across the globe</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>WMO describes exceptional Pacific warming raising global temperatures<ul class="claim-sources"><li><a href="https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027">WMO press release, Dec. 3, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Consistent with WMO.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; has been classified as a &quot;strong El Niño&quot; this year by the World Meteorological Organization.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>strong</dd>
+<dt>Independent evidence</dt><dd>very strong; strongest since modern records began in 1950<ul class="claim-sources"><li><a href="https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027">WMO, Dec. 3, 2026</a></li><li><a href="https://wmo.int/news/media-centre/el-nino-forecast-intensify">WMO July 2026 forecast</a></li></ul></dd>
+<dt>Why</dt><dd>WMO forecast a 'strong' event in July, but its Dec. 3 release, which the article links, refers to the 'very strong' category and calls it the strongest on record. CPC says 'strong-to-very strong' through early 2027. The wording understates the event.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; the WMO said the &quot;record-breaking&quot; El Niño can also cause extreme flooding and drought across the world.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>WMO: 'record-breaking El Niño'; 'Devastating floods and droughts associated with El Niño'<ul class="claim-sources"><li><a href="https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027">WMO, Dec. 3, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>The release calls it record-breaking and ties devastating floods and droughts to it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; At both Bradley and Bridgeport, daily highs have been in the top five and 10 warmest December days recorded, according to NOAA data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>Bridgeport 68 ties 3rd; Bradley 69 ties 7th and 67 ties 10th <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Top five is true only at Bridgeport; top 10 at Bradley. The sentence is garbled.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM (SELECT station_id,&quot;date&quot;,tmax_f,RANK() OVER (PARTITION BY station_id ORDER BY tmax_f DESC) rk FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12) t WHERE rk&lt;=12</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Temperatures recorded at Bradley on Dec. 7 reached 69 degrees and 68 degrees in Bridgeport.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>69 and 68 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT station_id,tmax_f FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;date&quot;='2026-12-07'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#18 &middot; <strong>mostly true</strong> &mdash; Bradley has not recorded the first snow of the season</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>trace Dec. 16; no measurable through Dec. 18 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">ACIS StnData</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>No measurable snow, but a trace was recorded on Dec. 16.</dd>
+<dt>Why</dt><dd>Right for measurable snow.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,snow_in,snow_trace FROM weather.threadex_daily WHERE station_id='BDLthr' AND &quot;date&quot;&gt;='2026-12-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; On average, the first snowfall for the Hartford area occurs around Nov. 27.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>mean first measurable snow 1991-2020 about Nov. 28 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></li></ul></dd>
+<dt>Why</dt><dd>Consistent within a day.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END season, MIN(CASE WHEN snow_in&gt;=0.1 THEN &quot;date&quot; END) FROM weather.threadex_daily WHERE station_id='BDLthr' GROUP BY CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#20 &middot; <strong>mostly true</strong> &mdash; Having later snowfalls is not unusual</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>9 of 118 seasons first measurable after Dec. 18 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></li></ul></dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>Later than average is common, but no measurable snow by Dec. 18 is not: 9 of about 118 usable seasons.</dd>
+<dt>Why</dt><dd>Depends on how late.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END season, MIN(CASE WHEN snow_in&gt;=0.1 THEN &quot;date&quot; END) FROM weather.threadex_daily WHERE station_id='BDLthr' GROUP BY CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#21 &middot; <strong>partially false</strong> &mdash; we're almost two weeks behind the average first snowfall.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Andrew Loconto — what they assert, as the piece reports it</dd>
+<dt>Article says</dt><dd>almost two weeks</dd>
+<dt>Warehouse says</dt><dd>average about Nov. 27-28; no measurable snow by Dec. 18 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>21 days<ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></li></ul></dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>Nov. 27 to the Dec. 18 publication date is three weeks.</dd>
+<dt>Why</dt><dd>Stale as printed; it may have been right on the unstated interview date.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,snow_in FROM weather.threadex_daily WHERE station_id='BDLthr' AND &quot;date&quot;&gt;='2026-12-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Some of northwestern Connecticut received measurable snowfall on Wednesday.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Warren, Norfolk, Canaan and others report snow Dec. 16-17 <code>weather.ghcnd_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider, Dec. 16, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches CT Insider's 4 inches in northern Kent.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT s.station_name,SUM(d.snow_mm) FROM weather.ghcnd_daily d JOIN weather.ghcnd_stations_with_county s ON s.station_id=d.station_id WHERE s.state_fips='09' AND d.&quot;year&quot;=2026 AND d.&quot;date&quot; BETWEEN '2026-12-16' AND '2026-12-18' GROUP BY s.station_name</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; But most of the state has yet to see any so far this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>14 of 151 reporting CT stations had measurable snow Oct. 1-Dec. 18 <code>weather.ghcnd_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider</a></li></ul></dd>
+<dt>Why</dt><dd>True for the season ('this year').</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT s.station_name,SUM(d.snow_mm) FROM weather.ghcnd_daily d JOIN weather.ghcnd_stations_with_county s ON s.station_id=d.station_id WHERE s.state_fips='09' AND d.&quot;year&quot;=2026 AND d.&quot;date&quot; BETWEEN '2026-10-01' AND '2026-12-18' GROUP BY s.station_name</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; The latest recorded first snowfall from Bradley occurred as late as Jan. 26, back in 1928.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>1927-28: Jan. 26, 1928, latest of all seasons with data <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The 1928 date belongs to the threaded Hartford-area record, not to observations at today's airport; snow data for 1997-2000 winters are incomplete.</dd>
+<dt>Why</dt><dd>Latest in the record.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END season, MIN(CASE WHEN snow_in&gt;=0.1 THEN &quot;date&quot; END) FROM weather.threadex_daily WHERE station_id='BDLthr' GROUP BY CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; So the state still has a few weeks to go before breaking that record.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Dec. 18 to Jan. 26 is 39 days <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://data.rcc-acis.org/StnData">NOAA/RCC threaded record</a></li></ul></dd>
+<dt>Why</dt><dd>Correct arithmetic.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT MAX(&quot;date&quot;) FROM weather.threadex_daily WHERE station_id='BDLthr'</code></pre></details>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$15</strong> &mdash; donation appeal, not part of the story</li><li><strong>3,000</strong> &mdash; donation appeal about CT Mirror membership</li></ul>
+</section>
+<section>
+<h2>Materially misleading even where figures check out</h2>
+<ul><li><strong>Drought.</strong> Connecticut did have drought earlier in 2026 (D1-D2 in June and July; state advisories lifted in August). October rainfall was about half of average (2.38 in. against 4.52 at Bradley, 2.17 against 3.83 at Bridgeport). But there was no drought in December, and Bradley's Dec. 1-16 rainfall was above average (3.14 in. against about 2.17). A reader would think drought is warming the state now.</li><li><strong>Half a month.</strong> The headline says "This December"; the record covers 16 days. Through Dec. 20 both stations ranked 3rd (Bridgeport slipped from 2nd).</li><li><strong>Snow.</strong> A later-than-average first snow is common. No measurable snow at Bradley by Dec. 18 is not: in only 9 of 118 usable seasons did the first measurable snow come after Dec. 18.</li><li><strong>Context not mentioned.</strong> Long-term warming, which WMO and the Boston Globe both name alongside El Niño, is absent.</li></ul>
+</section>
+<section>
+<h2>How it was checked and limits</h2>
+<p>Temperature and snow figures were computed from the warehouse table weather.threadex_daily (the NOAA Regional Climate Center threaded records), and drought from weather.drought_monitor_weekly. Official normals came from NCEI and match ACIS.</p><ul><li>The article's 33/37 matches the full-record Dec. 1-16 means (32.8 since 1905, 37.2 since 1948). How the reporter computed it is not known. The article's word "typically" is true of that baseline.</li><li>Bradley snow data are missing for winters 1997-98 through 1999-2000 (partly or wholly), so the Jan. 26, 1928 record is checked against the remaining seasons.</li><li>A web item dated Nov. 14, 2026 (gsmglobalnews) says all eight counties were in Stage 2 drought. It is not confirmed: the state drought page says no county is in a formal stage, and the item resembles the Nov. 9, 2024 declaration.</li><li>Loconto's interview date is not given, so "almost two weeks" may have been right when he said it.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>16 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 2 rows — 3090 ms</summary><pre><code>SELECT * FROM weather.threadex_stations WHERE state_abbr = 'CT'</code></pre></details>
+<details class="sqltoggle"><summary>query — 42 rows — 3622 ms</summary><pre><code>SELECT * FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;date&quot; &gt;= '2026-12-01' ORDER BY station_id, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 1712 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, COUNT(tavg_f) AS n, AVG(tavg_f) AS tavg, AVG(tmax_f) AS tmax, AVG(tmin_f) AS tmin FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot; = 12 AND &quot;day&quot; &lt;= 16 GROUP BY station_id, &quot;year&quot;), r AS (SELECT y.*, RANK() OVER (PARTITION BY station_id ORDER BY tavg DESC) AS rk, COUNT(*) OVER (PARTITION BY station_id) AS nyears, MIN(&quot;year&quot;) OVER (PARTITION BY station_id) AS first_year FROM y WHERE n &gt;= 14) SELECT * FROM r WHERE rk &lt;= 8 ORDER BY station_id, rk</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 4616 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, AVG(tavg_f) AS tavg, AVG(tmax_f) AS tmax, AVG(tmin_f) AS tmin, COUNT(tavg_f) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot; = 12 AND &quot;day&quot; &lt;= 16 GROUP BY station_id, &quot;year&quot;) SELECT station_id, AVG(CASE WHEN &quot;year&quot; BETWEEN 1991 AND 2020 THEN tavg END) AS normal_9120, AVG(CASE WHEN &quot;year&quot; BETWEEN 1981 AND 2010 THEN tavg END) AS normal_8110, AVG(CASE WHEN &quot;year&quot;=2026 THEN tavg END) AS y2026, AVG(CASE WHEN &quot;year&quot;=2026 THEN tmax END) AS tmax2026, AVG(CASE WHEN &quot;year&quot; BETWEEN 1991 AND 2020 THEN tmax END) AS ntmax, AVG(CASE WHEN &quot;year&quot;=2026 THEN tmin END) AS tmin2026 FROM y GROUP BY station_id</code></pre></details>
+<details class="sqltoggle"><summary>query — 35 rows — 4604 ms</summary><pre><code>WITH t AS (SELECT station_id, &quot;date&quot;, &quot;year&quot;, tmax_f, RANK() OVER (PARTITION BY station_id ORDER BY tmax_f DESC) AS rk FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot; = 12 AND tmax_f IS NOT NULL) SELECT * FROM t WHERE rk &lt;= 12 OR (&quot;year&quot; = 2026 AND rk &lt;= 80) ORDER BY station_id, rk, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 123 rows — 2454 ms</summary><pre><code>WITH s AS (SELECT CASE WHEN &quot;month&quot; &gt;= 7 THEN &quot;year&quot; ELSE &quot;year&quot; - 1 END AS season, &quot;date&quot;, snow_in, snow_trace FROM weather.threadex_daily WHERE station_id = 'BDLthr'), f AS (SELECT season, MIN(CASE WHEN snow_in &gt;= 0.1 THEN &quot;date&quot; END) AS first_meas, MIN(CASE WHEN snow_in &gt;= 0.1 OR snow_trace THEN &quot;date&quot; END) AS first_any FROM s GROUP BY season) SELECT season, first_meas, first_any, TIMESTAMPDIFF(DAY, CAST(CAST(season AS VARCHAR) || '-10-01' AS DATE), CAST(first_meas AS DATE)) AS d FROM f ORDER BY season</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 1859 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;month&quot;, &quot;year&quot;, AVG(tavg_f) AS t, AVG(tmax_f) AS x, COUNT(tavg_f) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot; IN (3,11,12) AND &quot;year&quot; BETWEEN 1991 AND 2020 GROUP BY station_id, &quot;month&quot;, &quot;year&quot;) SELECT station_id, &quot;month&quot;, AVG(t) AS tavg, AVG(x) AS tmax FROM y GROUP BY station_id, &quot;month&quot; ORDER BY station_id, &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 9 rows — 1512 ms</summary><pre><code>SELECT &quot;year&quot;, &quot;month&quot;, COUNT(*) AS days, COUNT(snow_in) AS snow_days, SUM(snow_in) AS snow_total FROM weather.threadex_daily WHERE station_id='BDLthr' AND ((&quot;year&quot; IN (1997,1998,1999) AND &quot;month&quot; IN (11,12)) OR (&quot;year&quot; IN (1998,1999,2000) AND &quot;month&quot; IN (1))) GROUP BY &quot;year&quot;,&quot;month&quot; ORDER BY &quot;year&quot;,&quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 4593 ms</summary><pre><code>SELECT * FROM weather.climate_normals_monthly WHERE station_id IN ('USW00014740','USW00094702','GHCND:USW00014740','GHCND:USW00094702') AND &quot;month&quot; = 12</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 1160 ms</summary><pre><code>SELECT station_id, &quot;month&quot;, ROUND(normal_tavg_c*9/5+32,1) AS tavg_f, ROUND(normal_tmax_c*9/5+32,1) AS tmax_f FROM weather.climate_normals_monthly WHERE station_id IN ('USW00014740','USW00094702') AND &quot;month&quot; IN (3,11,12) ORDER BY station_id, &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 5353 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, 'd18' AS span, AVG(tavg_f) AS t, COUNT(tavg_f) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=18 GROUP BY station_id,&quot;year&quot; UNION ALL SELECT station_id, &quot;year&quot;, 'd20' AS span, AVG(tavg_f) AS t, COUNT(tavg_f) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=20 GROUP BY station_id,&quot;year&quot;), r AS (SELECT y.*, RANK() OVER (PARTITION BY station_id, span ORDER BY t DESC) AS rk FROM y WHERE n&gt;=16) SELECT * FROM r WHERE &quot;year&quot;=2026 ORDER BY station_id, span</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 3655 ms</summary><pre><code>SELECT week_date, COUNT(*) AS counties, AVG(none_pct) AS none_pct, AVG(d0_pct) AS d0, AVG(d1_pct) AS d1, AVG(d2_pct) AS d2, AVG(d3_pct) AS d3, MAX(dsci) AS max_dsci FROM weather.drought_monitor_weekly WHERE state_abbr = 'CT' AND week_date &gt;= '2026-10-01' GROUP BY week_date ORDER BY week_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 995 ms</summary><pre><code>SELECT SUBSTR(week_date,1,7) AS ym, AVG(none_pct) AS none_pct, AVG(d0_pct) AS d0, AVG(d1_pct) AS d1, AVG(d2_pct) AS d2, AVG(d3_pct) AS d3, MAX(dsci) AS max_dsci FROM weather.drought_monitor_weekly WHERE state_abbr = 'CT' AND week_date &gt;= '2026-01-01' GROUP BY SUBSTR(week_date,1,7) ORDER BY ym</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 5426 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, &quot;month&quot;, SUM(pcpn_in) AS p, COUNT(pcpn_in) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot; IN (8,9,10,11,12) AND NOT (&quot;month&quot;=12 AND &quot;day&quot;&gt;16) GROUP BY station_id, &quot;year&quot;, &quot;month&quot;) SELECT station_id, &quot;month&quot;, AVG(CASE WHEN &quot;year&quot; BETWEEN 1991 AND 2020 THEN p END) AS normal, AVG(CASE WHEN &quot;year&quot;=2026 THEN p END) AS y2026 FROM y GROUP BY station_id, &quot;month&quot; ORDER BY station_id, &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 165 rows — 4029 ms</summary><pre><code>SELECT s.station_id, s.station_name, SUM(d.snow_mm) AS snow_mm, COUNT(d.snow_mm) AS snow_obs, MIN(CASE WHEN d.snow_mm &gt; 0 THEN d.&quot;date&quot; END) AS first_snow FROM weather.ghcnd_daily d JOIN weather.ghcnd_stations_with_county s ON s.station_id = d.station_id WHERE s.state_fips='09' AND d.&quot;year&quot;=2026 AND d.&quot;date&quot; &gt;= '2026-10-01' AND d.&quot;date&quot; &lt;= '2026-12-18' GROUP BY s.station_id, s.station_name ORDER BY snow_mm DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 4007 ms</summary><pre><code>WITH y AS (SELECT station_id, &quot;year&quot;, AVG(tavg_f) AS t, COUNT(tavg_f) AS n FROM weather.threadex_daily WHERE station_id IN ('BDLthr','BDRthr') AND &quot;month&quot;=12 AND &quot;day&quot;&lt;=16 GROUP BY station_id,&quot;year&quot;) SELECT station_id, AVG(t) AS all_years_mean, COUNT(*) AS n_years, MIN(&quot;year&quot;) AS first_year FROM y WHERE n&gt;=14 AND &quot;year&quot;&lt;2026 GROUP BY station_id</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://data.rcc-acis.org/StnData">weather.threadex_daily (NOAA Regional Climate Center threaded records)</a></li>
+<li><a href="https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&amp;stations=USW00014740,USW00094702&amp;startDate=2010-12-01&amp;endDate=2010-12-16&amp;dataTypes=DLY-TAVG-NORMAL&amp;units=standard&amp;format=json">NCEI 1991-2020 daily normals</a></li>
+<li><a href="https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=09&amp;startdate=11/1/2026&amp;enddate=12/22/2026&amp;statisticsType=2">U.S. Drought Monitor</a></li>
+<li><a href="https://portal.ct.gov/Water/Drought/Drought-Home?os=qtfTBMrU">CT Drought Information Center</a></li>
+<li><a href="https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027">WMO press release, Dec. 3</a></li>
+<li><a href="https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027">WMO news, Dec. 22</a></li>
+<li><a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">CPC ENSO discussion</a></li>
+<li><a href="https://www.ctinsider.com/weather/article/northwest-connecticut-snow-wednesday-weather-22584977.php">CT Insider snow report</a></li>
+<li><a href="https://www.bostonglobe.com/2026/12/15/metro/new-england-warm-december-weather/">Boston Globe, Dec. 15</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The FreightWaves article's claims about diesel prices, Amazon's labor and delivery exposure, broker liability and the non-domiciled CDL case are biased and partly false, with misleading framing; 2 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t6-s1:checked ~ table tbody.s0{display:none}
+#s3-t6-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t6-s1:checked ~ table label[for="s3-t6-s1"]{color:var(--link)}
+#s3-t6-s1:checked ~ table label[for="s3-t6-s1"] .srtcue{opacity:1}
+#s3-t6-s1:checked ~ .srtreset{display:inline-block}
+#s3-t6-s2:checked ~ table tbody.s0{display:none}
+#s3-t6-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t6-s2:checked ~ table label[for="s3-t6-s2"]{color:var(--link)}
+#s3-t6-s2:checked ~ table label[for="s3-t6-s2"] .srtcue{opacity:1}
+#s3-t6-s2:checked ~ .srtreset{display:inline-block}
+#s3-t6-s3:checked ~ table tbody.s0{display:none}
+#s3-t6-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t6-s3:checked ~ table label[for="s3-t6-s3"]{color:var(--link)}
+#s3-t6-s3:checked ~ table label[for="s3-t6-s3"] .srtcue{opacity:1}
+#s3-t6-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The FreightWaves article's claims about diesel prices, Amazon's labor and delivery exposure, broker liability and the non-domiciled CDL case are biased and partly false, with misleading framing; 2 claims could not be confirmed.</h1>
+<p class="subtitle">EIA weekly on-highway diesel (series EMD_EPD2D_PTE_NUS_DPG, 1994 to Dec 21, 2026), Federal Register, NLRB dockets and primary or press sources read Dec 23, 2026</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.freightwaves.com/news/diesel-drops-under-5-what-it-means-for-carriers">https://www.freightwaves.com/news/diesel-drops-under-5-what-it-means-for-carriers</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 886" width="880" height="886" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="886" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Diesel fell for eight weeks, to $4.786</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">EIA weekly U.S. on-highway diesel, $/gal including taxes</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Week to Dec 21</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">-22.9¢</text>
+  <text class="stat-delta" x="36" y="168" fill="#dc2626">to $4.786</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Versus a year earlier</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">+$1.24</text>
+  <text class="stat-delta" x="464" y="168" fill="#059669">still higher</text>
+  </g>
+  <rect class="panel-edge" x="20" y="206" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="206" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Weekly price, Jul 6 to Dec 21, 2026</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="53" y1="235.52" x2="818" y2="235.52" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="45" y="239.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="53" y1="209.87" x2="818" y2="209.87" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="45" y="213.87" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="53" y1="184.23" x2="818" y2="184.23" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="45" y="188.23" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="53" y1="158.58" x2="818" y2="158.58" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="45" y="162.58" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="53" y1="132.94" x2="818" y2="132.94" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="45" y="136.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="53" y1="107.29" x2="818" y2="107.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="45" y="111.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="53" y1="81.65" x2="818" y2="81.65" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="45" y="85.65" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="53" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-7" class="tick" x="45" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">7</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="53" y1="56" x2="53" y2="235.52" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="53" y1="235.52" x2="818" y2="235.52" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="145.76" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 145.76)">$ per gallon</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-07-06" class="tick" x="68.30" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 68.30 249.52)">07/06</text>
+      <text id="p3-xtick-07-13" class="tick" x="98.90" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 98.90 249.52)">07/13</text>
+      <text id="p3-xtick-07-20" class="tick" x="129.50" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 129.50 249.52)">07/20</text>
+      <text id="p3-xtick-07-27" class="tick" x="160.10" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 160.10 249.52)">07/27</text>
+      <text id="p3-xtick-08-03" class="tick" x="190.70" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 190.70 249.52)">08/03</text>
+      <text id="p3-xtick-08-10" class="tick" x="221.30" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 221.30 249.52)">08/10</text>
+      <text id="p3-xtick-08-17" class="tick" x="251.90" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 251.90 249.52)">08/17</text>
+      <text id="p3-xtick-08-24" class="tick" x="282.50" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 282.50 249.52)">08/24</text>
+      <text id="p3-xtick-08-31" class="tick" x="313.10" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 313.10 249.52)">08/31</text>
+      <text id="p3-xtick-09-07" class="tick" x="343.70" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 343.70 249.52)">09/07</text>
+      <text id="p3-xtick-09-14" class="tick" x="374.30" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 374.30 249.52)">09/14</text>
+      <text id="p3-xtick-09-21" class="tick" x="404.90" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 404.90 249.52)">09/21</text>
+      <text id="p3-xtick-09-28" class="tick" x="435.50" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 435.50 249.52)">09/28</text>
+      <text id="p3-xtick-10-05" class="tick" x="466.10" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 466.10 249.52)">10/05</text>
+      <text id="p3-xtick-10-12" class="tick" x="496.70" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 496.70 249.52)">10/12</text>
+      <text id="p3-xtick-10-19" class="tick" x="527.30" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 527.30 249.52)">10/19</text>
+      <text id="p3-xtick-10-26" class="tick" x="557.90" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 557.90 249.52)">10/26</text>
+      <text id="p3-xtick-11-02" class="tick" x="588.50" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 588.50 249.52)">11/02</text>
+      <text id="p3-xtick-11-09" class="tick" x="619.10" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 619.10 249.52)">11/09</text>
+      <text id="p3-xtick-11-16" class="tick" x="649.70" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 649.70 249.52)">11/16</text>
+      <text id="p3-xtick-11-23" class="tick" x="680.30" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 680.30 249.52)">11/23</text>
+      <text id="p3-xtick-11-30" class="tick" x="710.90" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 710.90 249.52)">11/30</text>
+      <text id="p3-xtick-12-07" class="tick" x="741.50" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 741.50 249.52)">12/07</text>
+      <text id="p3-xtick-12-14" class="tick" x="772.10" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 772.10 249.52)">12/14</text>
+      <text id="p3-xtick-12-21" class="tick" x="802.70" y="249.52" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 802.70 249.52)">12/21</text>
+    </g>
+    <g id="p3-series-gal" class="series">
+      <path id="p3-line-gal" class="line" d="M 68.30 118.11 L 98.90 112.52 L 129.50 103.85 L 160.10 99.26 L 190.70 98.37 L 221.30 100.70 L 251.90 95.65 L 282.50 90.57 L 313.10 91.93 L 343.70 82.49 L 374.30 74.34 L 404.90 68.08 L 435.50 71.85 L 466.10 76.54 L 496.70 77.06 L 527.30 74.57 L 557.90 72.62 L 588.50 74.16 L 619.10 78.39 L 649.70 83.26 L 680.30 89.47 L 710.90 95.14 L 741.50 99.96 L 772.10 106.91 L 802.70 112.78" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>07/06 — $/gal: 4.58</title>
+        <circle id="p3-mark-gal-07-06" class="point" cx="68.30" cy="118.11" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="68.30" cy="118.11" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>07/13 — $/gal: 4.8</title>
+        <circle id="p3-mark-gal-07-13" class="point" cx="98.90" cy="112.52" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="98.90" cy="112.52" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>07/20 — $/gal: 5.13</title>
+        <circle id="p3-mark-gal-07-20" class="point" cx="129.50" cy="103.85" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="129.50" cy="103.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>07/27 — $/gal: 5.31</title>
+        <circle id="p3-mark-gal-07-27" class="point" cx="160.10" cy="99.26" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="160.10" cy="99.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>08/03 — $/gal: 5.35</title>
+        <circle id="p3-mark-gal-08-03" class="point" cx="190.70" cy="98.37" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="190.70" cy="98.37" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>08/10 — $/gal: 5.26</title>
+        <circle id="p3-mark-gal-08-10" class="point" cx="221.30" cy="100.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="221.30" cy="100.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>08/17 — $/gal: 5.45</title>
+        <circle id="p3-mark-gal-08-17" class="point" cx="251.90" cy="95.65" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="251.90" cy="95.65" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>08/24 — $/gal: 5.65</title>
+        <circle id="p3-mark-gal-08-24" class="point" cx="282.50" cy="90.57" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="282.50" cy="90.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>08/31 — $/gal: 5.6</title>
+        <circle id="p3-mark-gal-08-31" class="point" cx="313.10" cy="91.93" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="313.10" cy="91.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>09/07 — $/gal: 5.97</title>
+        <circle id="p3-mark-gal-09-07" class="point" cx="343.70" cy="82.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="343.70" cy="82.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>09/14 — $/gal: 6.29</title>
+        <circle id="p3-mark-gal-09-14" class="point" cx="374.30" cy="74.34" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="374.30" cy="74.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>09/21 — $/gal: 6.53</title>
+        <circle id="p3-mark-gal-09-21" class="point" cx="404.90" cy="68.08" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="404.90" cy="68.08" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>09/28 — $/gal: 6.38</title>
+        <circle id="p3-mark-gal-09-28" class="point" cx="435.50" cy="71.85" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="435.50" cy="71.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10/05 — $/gal: 6.2</title>
+        <circle id="p3-mark-gal-10-05" class="point" cx="466.10" cy="76.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="466.10" cy="76.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10/12 — $/gal: 6.18</title>
+        <circle id="p3-mark-gal-10-12" class="point" cx="496.70" cy="77.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="496.70" cy="77.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10/19 — $/gal: 6.28</title>
+        <circle id="p3-mark-gal-10-19" class="point" cx="527.30" cy="74.57" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="527.30" cy="74.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>10/26 — $/gal: 6.35</title>
+        <circle id="p3-mark-gal-10-26" class="point" cx="557.90" cy="72.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="557.90" cy="72.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/02 — $/gal: 6.29</title>
+        <circle id="p3-mark-gal-11-02" class="point" cx="588.50" cy="74.16" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="588.50" cy="74.16" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/09 — $/gal: 6.13</title>
+        <circle id="p3-mark-gal-11-09" class="point" cx="619.10" cy="78.39" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="619.10" cy="78.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/16 — $/gal: 5.94</title>
+        <circle id="p3-mark-gal-11-16" class="point" cx="649.70" cy="83.26" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="649.70" cy="83.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/23 — $/gal: 5.7</title>
+        <circle id="p3-mark-gal-11-23" class="point" cx="680.30" cy="89.47" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="680.30" cy="89.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/30 — $/gal: 5.47</title>
+        <circle id="p3-mark-gal-11-30" class="point" cx="710.90" cy="95.14" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="710.90" cy="95.14" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/07 — $/gal: 5.29</title>
+        <circle id="p3-mark-gal-12-07" class="point" cx="741.50" cy="99.96" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="741.50" cy="99.96" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/14 — $/gal: 5.01</title>
+        <circle id="p3-mark-gal-12-14" class="point" cx="772.10" cy="106.91" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="772.10" cy="106.91" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/21 — $/gal: 4.79</title>
+        <circle id="p3-mark-gal-12-21" class="point" cx="802.70" cy="112.78" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="802.70" cy="112.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="528" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="528" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Weekly drop during the streak (cents)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="60" y1="252" x2="818" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="52" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="219.33" x2="818" y2="219.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="52" y="223.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="60" y1="186.67" x2="818" y2="186.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="52" y="190.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="154" x2="818" y2="154" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="52" y="158" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15</text>
+      <line class="grid" x1="60" y1="121.33" x2="818" y2="121.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="52" y="125.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="88.67" x2="818" y2="88.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="52" y="92.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="252" x2="818" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="154" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 154)">Cents per gallon</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-11-02" class="tick" x="107.38" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/02</text>
+      <text id="p4-xtick-11-09" class="tick" x="202.13" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/09</text>
+      <text id="p4-xtick-11-16" class="tick" x="296.88" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/16</text>
+      <text id="p4-xtick-11-23" class="tick" x="391.63" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/23</text>
+      <text id="p4-xtick-11-30" class="tick" x="486.38" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/30</text>
+      <text id="p4-xtick-12-07" class="tick" x="581.13" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/07</text>
+      <text id="p4-xtick-12-14" class="tick" x="675.88" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/14</text>
+      <text id="p4-xtick-12-21" class="tick" x="770.63" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/21</text>
+    </g>
+    <g id="p4-series-cents" class="series">
+      <g class="hover">
+        <title>11/02 — cents: 6</title>
+        <rect id="p4-mark-cents-11-02" class="bar" x="77.06" y="212.80" width="59.64" height="39.20" fill="#2563eb"/>
+        <rect class="hit" x="77.06" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-11-02" class="value-label" x="106.88" y="208.80" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">6</text>
+      <g class="hover">
+        <title>11/09 — cents: 16.5</title>
+        <rect id="p4-mark-cents-11-09" class="bar" x="171.81" y="144.20" width="59.64" height="107.80" fill="#2563eb"/>
+        <rect class="hit" x="171.81" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-11-09" class="value-label" x="201.63" y="140.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">16.5</text>
+      <g class="hover">
+        <title>11/16 — cents: 19</title>
+        <rect id="p4-mark-cents-11-16" class="bar" x="266.56" y="127.87" width="59.64" height="124.13" fill="#2563eb"/>
+        <rect class="hit" x="266.56" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-11-16" class="value-label" x="296.38" y="123.87" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">19</text>
+      <g class="hover">
+        <title>11/23 — cents: 24.2</title>
+        <rect id="p4-mark-cents-11-23" class="bar" x="361.31" y="93.89" width="59.64" height="158.11" fill="#2563eb"/>
+        <rect class="hit" x="361.31" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-11-23" class="value-label" x="391.13" y="89.89" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">24.2</text>
+      <g class="hover">
+        <title>11/30 — cents: 22.1</title>
+        <rect id="p4-mark-cents-11-30" class="bar" x="456.06" y="107.61" width="59.64" height="144.39" fill="#2563eb"/>
+        <rect class="hit" x="456.06" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-11-30" class="value-label" x="485.88" y="103.61" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">22.1</text>
+      <g class="hover">
+        <title>12/07 — cents: 18.8</title>
+        <rect id="p4-mark-cents-12-07" class="bar" x="550.81" y="129.17" width="59.64" height="122.83" fill="#2563eb"/>
+        <rect class="hit" x="550.81" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-12-07" class="value-label" x="580.63" y="125.17" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">18.8</text>
+      <g class="hover">
+        <title>12/14 — cents: 27.1</title>
+        <rect id="p4-mark-cents-12-14" class="bar" x="645.56" y="74.95" width="59.64" height="177.05" fill="#2563eb"/>
+        <rect class="hit" x="645.56" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-12-14" class="value-label" x="675.38" y="70.95" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">27.1</text>
+      <g class="hover">
+        <title>12/21 — cents: 22.9</title>
+        <rect id="p4-mark-cents-12-21" class="bar" x="740.31" y="102.39" width="59.64" height="149.61" fill="#2563eb"/>
+        <rect class="hit" x="740.31" y="56" width="59.64" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-cents-12-21" class="value-label" x="770.13" y="98.39" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">22.9</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="845" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="860" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:58403/a/18b16878b85f977b8937f6932f60f177.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>My rating: two Pinocchios.</strong> The diesel reporting is sound. EIA data show $4.786 on Dec. 21, down 22.9 cents, the eighth straight weekly fall, with four of the eight drops above 20 cents.</p><p>The labor and legal half has real errors. The NLRB has <strong>not</strong> found three times that Amazon is a joint employer. Skokie is a complaint awaiting trial. In Palmdale a judge approved a settlement whose nonadmission clause disclaims joint-employer status, and the union's appeal is pending. The Atlanta docket shows a unilateral settlement, not a ruling. The article repeats the error in its key takeaways. The New York vote was Dec. 17, not about Nov. 18. The broker case is Lipe v. Lupus Superior, not "Lopez v. Superior Freight", and jury verdicts that may be appealed do not establish law.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The body and key takeaways present an NLRB complaint and cases that went to settlement as three rulings that Amazon is a joint employer, and present trial verdicts open to appeal as established law. This makes Amazon's legal exposure look more settled than it is.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 73/100 — mixed</strong> &middot; <strong>Bias +62/100 — biased</strong></p><p>22 claims graded, 2 not gradable, 14 fell short. In this article only. <strong>Citejacking:</strong> #12, #23 lean on cited evidence that does not carry them.</p></div>
+<p><strong>8</strong> true &middot; <strong>8</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> mostly false &middot; <strong>2</strong> false &middot; <strong>2</strong> unsupported &middot; <strong>2</strong> not checkable here &middot; <strong>24</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Diesel Drops Under $5: What It Means For Carriers</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></td></tr><tr class="verdict-false"><td>15</td><td>last Thursday — roughly November 18</td><td><strong>false</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></td></tr><tr class="verdict-false"><td>21</td><td>the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a>; <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-unsupported"><td>23</td><td>The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#21, #22 — contradicted<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></td></tr><tr class="verdict-mostly-false"><td>22</td><td>with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a>; <a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a>; <a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>The streak is producing a widening profitability spread for small carriers</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#2, #11 — overreach<br>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></td></tr><tr class="verdict-partially-false"><td>26</td><td>The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a>; <a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a gap that reflects how fast prices are moving through the retail system</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a>; <a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>just as bid season gets underway</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>with key provisions taking effect 360 days later</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>putting the compliance deadline about 10 days before Christmas next year</td><td><strong>mostly true</strong></td><td>#16 — supported<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a>; <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>something currently prohibited</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-mostly-true"><td>31</td><td>Oral arguments in September were widely seen as going poorly for the government</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-true"><td>9</td><td>The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</td><td><strong>true</strong></td><td>#2, #7 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr><tr class="verdict-true"><td>11</td><td>spot rates remain elevated heading into Christmas</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a>; <a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></td></tr><tr class="verdict-true"><td>14</td><td>New York City passed a modified version of its Delivery Protection Act</td><td><strong>true</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a>; <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-true"><td>19</td><td>a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a>; <a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></td></tr><tr class="verdict-true"><td>28</td><td>With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-true"><td>30</td><td>Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</td><td><strong>true</strong></td><td>Checked against: <code>fedregister.fr_documents</code>; <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-true"><td>32</td><td>a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</td><td><strong>true</strong></td><td>#30 — supported<br>Checked against: <code>fedregister.fr_documents</code></td></tr><tr class="verdict-not-checkable-here"><td>29</td><td>the legal exposure is considered substantially higher.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody><tbody class="srt s1"><tr class="verdict-not-checkable-here"><td>33</td><td>No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>32</td><td>a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</td><td><strong>true</strong></td><td>#30 — supported<br>Checked against: <code>fedregister.fr_documents</code></td></tr><tr class="verdict-mostly-true"><td>31</td><td>Oral arguments in September were widely seen as going poorly for the government</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-true"><td>30</td><td>Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</td><td><strong>true</strong></td><td>Checked against: <code>fedregister.fr_documents</code>; <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-not-checkable-here"><td>29</td><td>the legal exposure is considered substantially higher.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>28</td><td>With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a>; <a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a>; <a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></td></tr><tr class="verdict-partially-false"><td>26</td><td>The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a>; <a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>something currently prohibited</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-unsupported"><td>23</td><td>The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#21, #22 — contradicted<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></td></tr><tr class="verdict-mostly-false"><td>22</td><td>with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-false"><td>21</td><td>the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a>; <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-true"><td>19</td><td>a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a>; <a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a>; <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>putting the compliance deadline about 10 days before Christmas next year</td><td><strong>mostly true</strong></td><td>#16 — supported<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>with key provisions taking effect 360 days later</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-false"><td>15</td><td>last Thursday — roughly November 18</td><td><strong>false</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></td></tr><tr class="verdict-true"><td>14</td><td>New York City passed a modified version of its Delivery Protection Act</td><td><strong>true</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a>; <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>just as bid season gets underway</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>The streak is producing a widening profitability spread for small carriers</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#2, #11 — overreach<br>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></td></tr><tr class="verdict-true"><td>11</td><td>spot rates remain elevated heading into Christmas</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a>; <a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a gap that reflects how fast prices are moving through the retail system</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a>; <a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></td></tr><tr class="verdict-true"><td>9</td><td>The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</td><td><strong>true</strong></td><td>#2, #7 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr><tr class="verdict-true"><td>1</td><td>Diesel Drops Under $5: What It Means For Carriers</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>10</td><td>a gap that reflects how fast prices are moving through the retail system</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a>; <a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></td></tr><tr class="verdict-true"><td>32</td><td>a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</td><td><strong>true</strong></td><td>#30 — supported<br>Checked against: <code>fedregister.fr_documents</code></td></tr><tr class="verdict-true"><td>19</td><td>a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a>; <a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></td></tr><tr class="verdict-true"><td>1</td><td>Diesel Drops Under $5: What It Means For Carriers</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a>; <a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a>; <a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>just as bid season gets underway</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></td></tr><tr class="verdict-false"><td>15</td><td>last Thursday — roughly November 18</td><td><strong>false</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></td></tr><tr class="verdict-true"><td>30</td><td>Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</td><td><strong>true</strong></td><td>Checked against: <code>fedregister.fr_documents</code>; <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-true"><td>14</td><td>New York City passed a modified version of its Delivery Protection Act</td><td><strong>true</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a>; <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-mostly-true"><td>31</td><td>Oral arguments in September were widely seen as going poorly for the government</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>putting the compliance deadline about 10 days before Christmas next year</td><td><strong>mostly true</strong></td><td>#16 — supported<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>something currently prohibited</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-true"><td>11</td><td>spot rates remain elevated heading into Christmas</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a>; <a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a>; <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></td></tr><tr class="verdict-true"><td>9</td><td>The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</td><td><strong>true</strong></td><td>#2, #7 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr><tr class="verdict-unsupported"><td>23</td><td>The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#21, #22 — contradicted<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></td></tr><tr class="verdict-not-checkable-here"><td>29</td><td>the legal exposure is considered substantially higher.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-partially-false"><td>26</td><td>The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a>; <a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></td></tr><tr class="verdict-false"><td>21</td><td>the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a>; <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>The streak is producing a widening profitability spread for small carriers</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#2, #11 — overreach<br>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></td></tr><tr class="verdict-true"><td>28</td><td>With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>with key provisions taking effect 360 days later</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-false"><td>22</td><td>with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>15</td><td>last Thursday — roughly November 18</td><td><strong>false</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></td></tr><tr class="verdict-false"><td>21</td><td>the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a>; <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-mostly-false"><td>22</td><td>with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>just as bid season gets underway</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>with key provisions taking effect 360 days later</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>putting the compliance deadline about 10 days before Christmas next year</td><td><strong>mostly true</strong></td><td>#16 — supported<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a>; <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>something currently prohibited</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-mostly-true"><td>31</td><td>Oral arguments in September were widely seen as going poorly for the government</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>The streak is producing a widening profitability spread for small carriers</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#2, #11 — overreach<br>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a gap that reflects how fast prices are moving through the retail system</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a>; <a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></td></tr><tr class="verdict-not-checkable-here"><td>29</td><td>the legal exposure is considered substantially higher.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-partially-false"><td>26</td><td>The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a>; <a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></td></tr><tr class="verdict-true"><td>9</td><td>The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</td><td><strong>true</strong></td><td>#2, #7 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr><tr class="verdict-true"><td>11</td><td>spot rates remain elevated heading into Christmas</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a>; <a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></td></tr><tr class="verdict-true"><td>14</td><td>New York City passed a modified version of its Delivery Protection Act</td><td><strong>true</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a>; <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-true"><td>19</td><td>a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a>; <a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></td></tr><tr class="verdict-true"><td>28</td><td>With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-true"><td>30</td><td>Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</td><td><strong>true</strong></td><td>Checked against: <code>fedregister.fr_documents</code>; <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-true"><td>32</td><td>a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</td><td><strong>true</strong></td><td>#30 — supported<br>Checked against: <code>fedregister.fr_documents</code></td></tr><tr class="verdict-true"><td>1</td><td>Diesel Drops Under $5: What It Means For Carriers</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a>; <a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a>; <a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></td></tr><tr class="verdict-unsupported"><td>23</td><td>The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#21, #22 — contradicted<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>17</td><td>putting the compliance deadline about 10 days before Christmas next year</td><td><strong>mostly true</strong></td><td>#16 — supported<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></td></tr><tr class="verdict-true"><td>1</td><td>Diesel Drops Under $5: What It Means For Carriers</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>The streak is producing a widening profitability spread for small carriers</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#2, #11 — overreach<br>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></td></tr><tr class="verdict-true"><td>9</td><td>The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</td><td><strong>true</strong></td><td>#2, #7 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr><tr class="verdict-unsupported"><td>23</td><td>The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#21, #22 — contradicted<br>Checked against: <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></td></tr><tr class="verdict-true"><td>32</td><td>a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</td><td><strong>true</strong></td><td>#30 — supported<br>Checked against: <code>fedregister.fr_documents</code></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a gap that reflects how fast prices are moving through the retail system</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code>; <a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a>; <a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>with key provisions taking effect 360 days later</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a>; <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></td></tr><tr class="verdict-true"><td>30</td><td>Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</td><td><strong>true</strong></td><td>Checked against: <code>fedregister.fr_documents</code>; <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-partially-false"><td>26</td><td>The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a>; <a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></td></tr><tr class="verdict-false"><td>21</td><td>the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a>; <a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-mostly-true"><td>31</td><td>Oral arguments in September were widely seen as going poorly for the government</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></td></tr><tr class="verdict-mostly-false"><td>22</td><td>with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a>; <a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></td></tr><tr class="verdict-true"><td>11</td><td>spot rates remain elevated heading into Christmas</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a>; <a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a>; <a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a>; <a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>something currently prohibited</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-true"><td>28</td><td>With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr><tr class="verdict-false"><td>15</td><td>last Thursday — roughly November 18</td><td><strong>false</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></td></tr><tr class="verdict-true"><td>14</td><td>New York City passed a modified version of its Delivery Protection Act</td><td><strong>true</strong></td><td>Checked against: <a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a>; <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>just as bid season gets underway</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></td></tr><tr class="verdict-true"><td>19</td><td>a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a>; <a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></td></tr><tr class="verdict-not-checkable-here"><td>29</td><td>the legal exposure is considered substantially higher.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Interview speaker (standfirst names John Kingston) — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>5</td><td>This is like historic in terms of the size of the decline this fast.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_retail_gasoline_prices</code></td></tr>
+</tbody></table>
+<h3>Claims by Amazon — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>20</td><td>Amazon has signaled it may pull its warehouses out of the five boroughs and serve New York from outside the city.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></td></tr>
+</tbody></table>
+<h3>Claims by Unnamed DSP owner — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> unsupported &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-unsupported"><td>24</td><td>Amazon is already signaling it may loosen its contractor controls, potentially allowing DSPs to take on deliveries for other shippers</td><td><strong>unsupported</strong> &middot; central claim</td><td>Checked against: <a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>6</strong> true &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s0" checked><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s1"><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s2"><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s3"><table><thead><tr><th><label class="srth" for="s3-t6-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t6-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t6-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>The Department of Energy’s weekly retail diesel price tumbled 22.9 cents a gallon to $4.786</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>marking the eighth consecutive weekly decline</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>with three or four of those weeks posting drops exceeding 20 cents</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The AAA average sits just above $5 a gallon</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>FreightWaves’ SONAR DTS.USA reading stands near $5.07</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>GasBuddy’s Patrick DeHaan has his figure below $5</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>8</td><td>GasBuddy’s Patrick DeHaan has his figure below $5</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>FreightWaves’ SONAR DTS.USA reading stands near $5.07</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The AAA average sits just above $5 a gallon</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>with three or four of those weeks posting drops exceeding 20 cents</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>marking the eighth consecutive weekly decline</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>The Department of Energy’s weekly retail diesel price tumbled 22.9 cents a gallon to $4.786</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>7</td><td>FreightWaves’ SONAR DTS.USA reading stands near $5.07</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>GasBuddy’s Patrick DeHaan has his figure below $5</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>marking the eighth consecutive weekly decline</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The AAA average sits just above $5 a gallon</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>The Department of Energy’s weekly retail diesel price tumbled 22.9 cents a gallon to $4.786</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>with three or four of those weeks posting drops exceeding 20 cents</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>2</td><td>The Department of Energy’s weekly retail diesel price tumbled 22.9 cents a gallon to $4.786</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>marking the eighth consecutive weekly decline</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>with three or four of those weeks posting drops exceeding 20 cents</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>The AAA average sits just above $5 a gallon</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>FreightWaves’ SONAR DTS.USA reading stands near $5.07</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>GasBuddy’s Patrick DeHaan has his figure below $5</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t6-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Diesel Drops Under $5: What It Means For Carriers</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$4.786 <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>EIA: U.S. on-highway diesel $4.786 on Dec. 21, 2026.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True on the EIA benchmark and GasBuddy. AAA ($5.00-5.02) and SONAR ($5.07) were still just above $5.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date&gt;='2026-07-01' ORDER BY report_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The Department of Energy’s weekly retail diesel price tumbled 22.9 cents a gallon to $4.786</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>$5.015 to $4.786 (-22.9c) <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></li></ul></dd>
+<dt>Why</dt><dd>Matches EIA, the Department of Energy's statistics agency.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date&gt;='2026-12-07' ORDER BY report_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; marking the eighth consecutive weekly decline</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>8 straight declines, Nov 2 to Dec 21 <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></li></ul></dd>
+<dt>Why</dt><dd>The price rose on Oct. 26 and fell in each of the eight weeks after.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date&gt;='2026-10-19' ORDER BY report_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; with three or four of those weeks posting drops exceeding 20 cents</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>3 or 4 weeks over $0.20</dd>
+<dt>Warehouse says</dt><dd>4 weeks over $0.20 (24.2, 22.1, 27.1, 22.9 cents) <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Why</dt><dd>Exactly four of the eight weeks.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH s AS (SELECT report_date d, price_dollars_per_gallon - LAG(price_dollars_per_gallon,1) OVER (ORDER BY report_date) c FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG') SELECT d, c FROM s WHERE c &lt; -0.20 ORDER BY d</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; This is like historic in terms of the size of the decline this fast.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Interview speaker (standfirst names John Kingston) — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>-$1.566 over 8 weeks, largest in series; pct -24.7 (a 24.7% fall), smaller than 2008's 32.7% fall <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>Eight straight weekly EIA declines totalling $1.566.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Historic in dollars only; 2008's percentage falls were larger.</dd>
+<dt>Why</dt><dd>Largest 8-week fall in dollars; not in percent. The column pct is negative because these are falls, not a data error. The quoted wording comes from the page's own interview and was not confirmed elsewhere.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH s AS (SELECT report_date d, price_dollars_per_gallon p, LAG(price_dollars_per_gallon,8) OVER (ORDER BY report_date) p8 FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG') SELECT d, p-p8 chg, 100*(p-p8)/p8 pct FROM s WHERE p8 IS NOT NULL ORDER BY chg FETCH FIRST 12 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; The AAA average sits just above $5 a gallon</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>$5.0046 on Dec. 23; $5.0186 on Dec. 22<ul class="claim-sources"><li><a href="https://gasprices.aaa.com/">AAA Fuel Prices</a></li></ul></dd>
+<dt>Why</dt><dd>Matches AAA's own page.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; FreightWaves’ SONAR DTS.USA reading stands near $5.07</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>$5.07 on Tuesday, Dec. 22<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></li></ul></dd>
+<dt>Why</dt><dd>Matches a second FreightWaves story; SONAR is proprietary, so there is no outside confirmation.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; GasBuddy’s Patrick DeHaan has his figure below $5</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Dropped below $5 late Sunday, Dec. 20; weekly average shown as $5.012<ul class="claim-sources"><li><a href="https://vermontbiz.com/news/2026/december/21/gas-prices-continue-slide-down">GasBuddy release, Vermont Business Magazine</a></li></ul></dd>
+<dt>Why</dt><dd>De Haan said so in GasBuddy's Dec. 21 release; the weekly average in the same release was $5.012.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The DOE number, at $4.786, sits nearly 30 cents below the SONAR reading</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$4.786 (gap 28.4c against $5.07) <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Rests on</dt><dd>#2, #7</dd>
+<dt>What that evidence found</dt><dd>DOE $4.786; SONAR $5.07.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>5.07 minus 4.786 is 0.284.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date='2026-12-21'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; a gap that reflects how fast prices are moving through the retail system</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>DOE 6.529 (Sep 21) vs DTS 6.58: about 5c; now 28c <code>energy.eia_retail_gasoline_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/freight-spot-rates-why-diesels-drop-isnt-lowering-costs">FreightWaves: spot rates and DTS</a></li><li><a href="https://www.freightwaves.com/news/eight-weeks-of-diesel-price-declines-may-be-coming-to-an-end">FreightWaves: eight weeks of declines</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#9</dd>
+<dt>What that evidence found</dt><dd>Gap of 28 cents now against about 5 cents at the September peak.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Differences in method also contribute; the article gives speed alone.</dd>
+<dt>Why</dt><dd>The wider gap during a fast fall fits lagging stations. The sources also differ in sample and method (truck-stop price versus survey average), so speed is not the only cause.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date IN ('2026-09-21','2026-12-21')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; spot rates remain elevated heading into Christmas</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>SONAR NTI $3.78 on Dec. 15, near the $3.80 record; $3.81 in a later SONAR report<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></li><li><a href="https://www.freightwaves.com/news/truckload-spot-rates-hit-record-3-81-as-rejections-surge">FreightWaves: record spot rates</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed only by FreightWaves SONAR reports (same publisher).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; The streak is producing a widening profitability spread for small carriers</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Spot rates rising as diesel falls<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/holiday-capacity-squeeze-tender-rejections-hit-4-year-highs">FreightWaves: tender rejections</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#2, #11</dd>
+<dt>What that evidence found</dt><dd>Diesel fell while spot rates rose; neither source measures small-carrier profit.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Inferred from rates and fuel; no measurement of small-carrier profitability.</dd>
+<dt>Why</dt><dd>Higher rates and cheaper fuel widen the per-mile spread for carriers hauling spot freight. No small-carrier margin data was found.</dd>
+<dt>Web searches run</dt><dd>truckload spot rates December 2026 week before Christmas diesel falling carriers margins</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; just as bid season gets underway</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2027 RFPs were arriving before Thanksgiving, with responses due Dec. 11<ul class="claim-sources"><li><a href="https://www.roserocket.com/blog/us-2027-truckload-contract-bid-season-rfp-pricing">Rose Rocket: 2027 bid season</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Began in November rather than just now.</dd>
+<dt>Why</dt><dd>The bid season is under way; it had started by late November.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; New York City passed a modified version of its Delivery Protection Act</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Passed 41-8 on Dec. 17 as Int. 518-A<ul class="claim-sources"><li><a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></li><li><a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></li></ul></dd>
+<dt>Why</dt><dd>The Council passed an amended bill. The mayor had not yet signed it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#15 &middot; <strong>false</strong> &mdash; last Thursday — roughly November 18</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Thursday, December 17, 2026<ul class="claim-sources"><li><a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>A month off; the vote was Dec. 17.</dd>
+<dt>Why</dt><dd>The Council release is dated Dec. 17. Nov. 18, 2026 was a Wednesday, and the article's own Christmas timing assumes a December vote.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; with key provisions taking effect 360 days later</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>360 days after it becomes law; some worker protections immediate<ul class="claim-sources"><li><a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>360 days runs from enactment, which had not happened.</dd>
+<dt>Why</dt><dd>The clock starts when the bill becomes law, not at passage.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; putting the compliance deadline about 10 days before Christmas next year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Dec. 12, 2027 if counted from passage; later if signed later<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/amazon-directed-delivery-act-okd-in-nyc-rocky-implementation-road">FreightWaves: Delivery Act OK'd</a></li></ul></dd>
+<dt>Rests on</dt><dd>#16</dd>
+<dt>What that evidence found</dt><dd>Most provisions take effect 360 days after enactment.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Date not fixed until the bill is signed or lapses into law.</dd>
+<dt>Why</dt><dd>FreightWaves says a quick signature puts it mid-Christmas season 2027. The exact date depends on the signature.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#18 &middot; <strong>mostly true</strong> &mdash; The bill requires Amazon and similar “facility operators” to demonstrate that their delivery service providers are “genuinely independent,”</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Operators may hire drivers directly, use common carriers or use independent carriers that meet conditions<ul class="claim-sources"><li><a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></li><li><a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Applies to the contracting route only; other routes exist.</dd>
+<dt>Why</dt><dd>The independence conditions apply only when an operator contracts out. The quoted phrase appears in FreightWaves' account; the bill text was not read.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; a standard that is drawing scrutiny across other U.S. cities watching the legislation closely</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Teamsters say similar legislation is introduced in Chicago<ul class="claim-sources"><li><a href="https://www.prnewswire.com/news-releases/nlrb-amazon-is-employer-of-dsp-drivers-must-bargain-with-teamsters-union-302972933.html">Teamsters release</a></li><li><a href="https://www.freightwaves.com/news/nyc-delivery-bill-allows-3rd-party-operators-raises-independent-contractor-status-question">FreightWaves: revised bill</a></li></ul></dd>
+<dt>Why</dt><dd>Teamsters report a Chicago bill and plans to replicate; FreightWaves calls it a likely model.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Amazon has signaled it may pull its warehouses out of the five boroughs and serve New York from outside the city.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Amazon — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Amazon warned it would move delivery operations outside the five boroughs<ul class="claim-sources"><li><a href="https://www.amny.com/politics/delivery-protection-act-council-passes-amazon/">amNewYork</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Stated by Amazon before the vote and repeated by its CEO.</dd>
+<dt>Warehouse searched for</dt><dd>Amazon last-mile delivery facilities New York City warehouses</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#21 &middot; <strong>false</strong> &mdash; the National Labor Relations Board has now found — for the third time — that Amazon is a joint employer with a DSP</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Skokie: complaint only. Palmdale: ALJ-approved settlement with a nonadmission clause disclaiming joint-employer status, union appeal pending. Atlanta: unilateral settlement on docket.<ul class="claim-sources"><li><a href="https://www.yahoo.com/news/politics/articles/nlrb-complaint-again-says-amazon-211314336.html">FreightWaves (Yahoo): NLRB complaint</a></li><li><a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></li><li><a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></li><li><a href="https://www.nlrb.gov/case/31-CA-317349">NLRB case 31-CA-317349</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>No three findings; the latest is a complaint and the earlier cases went to settlement, not to a finding.</dd>
+<dt>Why</dt><dd>A complaint is an allegation to be tried before a judge. No Board or judge finding was found. FreightWaves' own story says Amazon faces a third regional effort.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#22 &middot; <strong>mostly false</strong> &mdash; with rulings stemming from California, a location near Atlanta, and most recently Skokie, Illinois.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Regional merit findings in Palmdale and Atlanta (2024); Region 13 complaint in Skokie (Dec. 2026)<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/nlrb-regional-level-again-rules-that-amazon-delivery-service-partners-employ-drivers-jointly">FreightWaves: second regional determination</a></li><li><a href="https://www.nlrb.gov/case/10-CA-333136">NLRB case 10-CA-333136</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Not rulings; the places are correct.</dd>
+<dt>Why</dt><dd>The three places are right, but these were regional determinations or a complaint, not rulings, and the first two led to settlements, not findings.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#23 &middot; <strong>unsupported</strong> &mdash; The findings intensify pressure on Amazon to give its DSPs more operational autonomy.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/amazon-scores-big-win-at-nlrb-over-whether-its-a-joint-employer-with-dsps">FreightWaves: Amazon's NLRB win</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#21, #22</dd>
+<dt>What that evidence found</dt><dd>The cases are a complaint and settlements, not standing findings.</dd>
+<dt>Evidence support</dt><dd>contradicted — the evidence's own finding runs against the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Rests on findings that do not stand; no evidence of the link.</dd>
+<dt>Why</dt><dd>Amazon does face pressure (New York law, New Jersey suit, the Skokie complaint), but no evidence shows findings are pushing it to loosen control.</dd>
+<dt>Warehouse searched for</dt><dd>National Labor Relations Board cases joint employer</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#24 &middot; <strong>unsupported</strong> &mdash; Amazon is already signaling it may loosen its contractor controls, potentially allowing DSPs to take on deliveries for other shippers</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Unnamed DSP owner — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>No confirmation beyond one unnamed owner's remark.</dd>
+<dt>Why</dt><dd>A private remark from an unnamed owner. No Amazon announcement or contract change was found.</dd>
+<dt>No page loaded because</dt><dd>The remark was made privately to a reporter; searches returned only this article.</dd>
+<dt>Warehouse searched for</dt><dd>National Labor Relations Board cases joint employer</dd>
+<dt>Web searches run</dt><dd>Amazon DSP owner contract change allow delivering for other shippers December 2026; FreightWaves DSP owner says Amazon signaling deliver for other companies December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#25 &middot; <strong>mostly true</strong> &mdash; something currently prohibited</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Allowed only without Amazon vehicles or uniforms (New Jersey allegation)<ul class="claim-sources"><li><a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Not a flat ban: barred with Amazon vehicles or uniforms, impractical otherwise.</dd>
+<dt>Why</dt><dd>New Jersey alleges DSPs functionally cannot serve others; a state allegation, not a court finding.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#26 &middot; <strong>partially false</strong> &mdash; The Lopez v. Superior Freight and TQL cases established that a jury can find a company liable for a contractor’s actions even with limited direct communication</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Lipe v. Lupus Superior (Dallas, $604M, July 2026) and a $396M New Mexico verdict against TQL (Dec. 2026), both open to appeal<ul class="claim-sources"><li><a href="https://finance.yahoo.com/markets/stocks/articles/breaking-texas-judge-upholds-nuclear-001548979.html">FreightWaves (Yahoo): judge upholds verdict</a></li><li><a href="https://www.ttnews.com/articles/tql-disputes-nuclear-verdict">Transport Topics: TQL verdict</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Wrong case name; verdicts subject to appeal, not established law.</dd>
+<dt>Why</dt><dd>Juries did find both brokers liable. The first case name is wrong, the TQL case turned on carrier selection and retained control, and trial verdicts do not establish law.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#27 &middot; <strong>unsupported</strong> &mdash; in C.H. Robinson’s case, merely having a tracking app on the driver’s phone was enough for a jury to classify the driver as a borrowed employee.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Plaintiffs' theory relied on the driver using the company app; jury asked about right of control<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/604m-ch-robinson-verdict-still-isnt-final-yet">FreightWaves: verdict not yet final</a></li><li><a href="https://www.internationaltradeinsights.com/2026/09/the-604-million-verdict-against-c-h-robinson-and-the-catch-22-for-brokers/">International Trade Insights</a></li><li><a href="https://amblogistic.us/broker-operational-control-takes-center-stage/">AMB Logistic</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>'Merely' an app is not shown.</dd>
+<dt>Why</dt><dd>The app was central to the plaintiffs' theory, but no source read says it alone was enough. The jury answered questions about control over the work.</dd>
+<dt>Warehouse searched for</dt><dd>freight broker carrier liability jury verdict tracking app</dd>
+<dt>Web searches run</dt><dd>Husch Blackwell C.H. Robinson verdict borrowed employee app GPS factors</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; With Amazon DSPs driving Amazon-branded trucks in Amazon-branded uniforms</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>DSPs use Amazon-branded vans and uniforms<ul class="claim-sources"><li><a href="https://www.njoag.gov/wp-content/uploads/2026/08/2026-0804_Complaint_NJ-v-Amazon.pdf">New Jersey v. Amazon complaint</a></li></ul></dd>
+<dt>Why</dt><dd>Described in the New Jersey complaint.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#29 &middot; <strong>not checkable here</strong> &mdash; the legal exposure is considered substantially higher.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A comparative legal judgment with no named holder, meant as opinion; no evidence can test it before a case is tried.</dd>
+<dt>Why</dt><dd>A comparative legal judgment with no named holder, meant as opinion; no evidence can test it before a case is tried.</dd>
+<dt>Warehouse searched for</dt><dd>freight broker carrier liability jury verdict tracking app</dd>
+<dt>Web searches run</dt><dd>Amazon DSP liability borrowed employee exposure</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; Lujan v. FMCSA, a case before the D.C. Circuit Court of Appeals challenging the non-domicile CDL rule.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Final rule 2026-02965, effective 2026-03-16 <code>fedregister.fr_documents</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></li></ul></dd>
+<dt>Why</dt><dd>The case (No. 26-1032) challenges that rule.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT document_number, publication_date, doc_type, effective_on, title FROM fedregister.fr_documents WHERE &quot;year&quot;&gt;=2025 AND LOWER(title) LIKE '%non-domiciled%' ORDER BY publication_date</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#31 &middot; <strong>mostly true</strong> &mdash; Oral arguments in September were widely seen as going poorly for the government</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FreightWaves: more probing of DOT's counsel than the other side<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/some-judicial-skepticism-of-non-domiciled-rule-in-lujan-arguments">FreightWaves: Lujan arguments</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Reporting says the government faced more pushback; breadth of that view not shown.</dd>
+<dt>Why</dt><dd>FreightWaves' own account describes harder questioning of the government; no second outlet was read, so 'widely' is not shown.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#32 &middot; <strong>true</strong> &mdash; a ruling against the FMCSA could overturn the entire non-domicile CDL framework nationwide.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Challenged rule is a nationwide final rule <code>fedregister.fr_documents</code></dd>
+<dt>Rests on</dt><dd>#30</dd>
+<dt>What that evidence found</dt><dd>The petition challenges the nationwide final rule.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Vacating the rule would remove it nationwide. 'Could' is apt, since a court may also remand without vacating.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT document_number, action, effective_on FROM fedregister.fr_documents WHERE document_number='2026-02965'</code></pre></details>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#33 &middot; <strong>not checkable here</strong> &mdash; No decision is expected imminently, but the case is being closely watched as the most consequential of several legal challenges to the rule.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A forecast of timing and a judgment of importance, both beliefs no evidence can test today.</dd>
+<dt>Why</dt><dd>A forecast of timing and a judgment of importance, both beliefs no evidence can test today.</dd>
+<dt>Warehouse searched for</dt><dd>federal appeals court docket non-domiciled CDL case Lujan</dd>
+<dt>Web searches run</dt><dd>Lujan v. FMCSA D.C. Circuit non-domiciled CDL oral argument 2026</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Diesel: confirmed, with context</h2>
+<ul><li>Caveat on the percent figures: the engine flagged the computed column pct as broken (out of domain) because its values are negative. The column pct holds percent changes, so a negative pct is a fall in price; the values were checked against the dollar prices and are reliable as declines.</li><li>The 8-week fall from $6.352 (Oct. 26) to $4.786 is $1.566, the largest 8-week dollar fall in the EIA diesel series. In percent (pct of -24.7, a 24.7% fall) it is smaller than the 2008 collapse (pct of -32.7, a 32.7% fall), so "historic" holds in dollars only.</li><li>Single-week drops above 20 cents are rare: nine in the whole series, four of them in this streak.</li><li>Not in the article: diesel is still $1.24 above a year earlier (EIA), and it last sat below $5 on July 13. The record was $6.529 on Sept. 21. FreightWaves' own follow-up says futures have since jumped and the declines may be ending.</li><li>The SONAR gap (28 cents) is wider than the roughly 5 cents seen at the September peak (6.58 against 6.529), which fits the lag explanation, though the two series also differ in method.</li></ul>
+</section>
+<section>
+<h2>Amazon, New York and the courts</h2>
+<ul><li><strong>NLRB:</strong> regional offices have made merit findings or issued complaints (Palmdale and Atlanta in 2024, Skokie in December 2026). None is an adjudicated finding that stands. FreightWaves' own Skokie story says Amazon is facing a third regional <em>effort</em>.</li><li><strong>New York:</strong> passed 41-8 on Dec. 17 and awaited the mayor's signature as of Dec. 22. Most provisions take effect 360 days after it becomes law.</li><li><strong>DSPs and other shippers:</strong> New Jersey's antitrust complaint alleges they may serve others only without Amazon vehicles or uniforms. The reported loosening rests on one unnamed DSP owner.</li></ul>
+</section>
+<section>
+<h2>Limits of this check</h2>
+<p>Several checks rest only on FreightWaves, the publisher under test: the SONAR $5.07 reading (proprietary data), the elevated spot rates and the account of the September Lujan arguments. The amended New York bill text was not read (the Legistar pages returned no text), so the "genuinely independent" wording rests on FreightWaves' own account. The Husch Blackwell analysis of the C.H. Robinson jury evidence and the CourtListener docket for Lujan would not load. The speaker of the block quote is not named beside it; the page's standfirst names John Kingston. The page says it is a summary generated from an interview transcription, a likely source of the garbled names and dates.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 25 rows — 2390 ms</summary><pre><code>SELECT series_id, &quot;date&quot;, price_dollars_per_gallon FROM (SELECT series_id, report_date AS &quot;date&quot;, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id = 'EMD_EPD2D_PTE_NUS_DPG') t WHERE &quot;date&quot; &gt;= '2026-07-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 1595 ms</summary><pre><code>WITH s AS (SELECT report_date d, price_dollars_per_gallon p, LAG(price_dollars_per_gallon,1) OVER (ORDER BY report_date) p1, LAG(price_dollars_per_gallon,8) OVER (ORDER BY report_date) p8, LAG(report_date,8) OVER (ORDER BY report_date) d8 FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG') SELECT d, d8, p, p8, ROUND(CAST(p-p8 AS DECIMAL(10,3)),3) chg, ROUND(CAST(100*(p-p8)/p8 AS DECIMAL(10,2)),2) pct FROM s WHERE p8 IS NOT NULL ORDER BY p-p8 ASC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 1954 ms</summary><pre><code>WITH s AS (SELECT report_date d, price_dollars_per_gallon p, LAG(price_dollars_per_gallon,8) OVER (ORDER BY report_date) p8 FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG') SELECT d, p, p8, ROUND(CAST(100*(p-p8)/p8 AS DECIMAL(10,2)),2) pct FROM s WHERE p8 IS NOT NULL ORDER BY (p-p8)/p8 ASC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 9 rows — 935 ms</summary><pre><code>WITH s AS (SELECT report_date d, price_dollars_per_gallon - LAG(price_dollars_per_gallon,1) OVER (ORDER BY report_date) c FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG') SELECT d, ROUND(CAST(c AS DECIMAL(10,3)),3) c FROM s WHERE c &lt; -0.20 ORDER BY d</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1788 ms</summary><pre><code>SELECT document_number, publication_date, doc_type, action, effective_on, title FROM fedregister.fr_documents WHERE &quot;year&quot; &gt;= 2025 AND (LOWER(title) LIKE '%non-domiciled%' OR LOWER(title) LIKE '%nondomiciled%') ORDER BY publication_date</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>EIA weekly diesel, energy.eia_retail_gasoline_prices<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id='EMD_EPD2D_PTE_NUS_DPG' AND report_date&gt;='2026-07-01' ORDER BY report_date</code></pre></details></li>
+<li>Federal Register, fedregister.fr_documents<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT document_number, publication_date, doc_type, effective_on, title FROM fedregister.fr_documents WHERE &quot;year&quot;&gt;=2025 AND LOWER(title) LIKE '%non-domiciled%' ORDER BY publication_date</code></pre></details></li>
+<li><a href="https://www.eia.gov/petroleum/gasdiesel/">EIA Gasoline and Diesel Fuel Update</a></li>
+<li><a href="https://www.nlrb.gov/case/10-CA-333136">NLRB docket 10-CA-333136 (Atlanta)</a></li>
+<li><a href="https://www.nlrb.gov/case/31-CA-317349">NLRB docket 31-CA-317349 (Palmdale)</a></li>
+<li><a href="https://council.nyc.gov/press/2026/12/17/3448/">NYC Council release</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
