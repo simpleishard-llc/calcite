@@ -892,12 +892,12 @@ SELECT 'econ', 'trade_import_duties', 'all_null_cols', 'fail',
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true))
 WHERE null_percentage = 100.0;
 
--- trade_import_duties: calculated duty cannot plausibly exceed twice the consumption value
+-- trade_import_duties: calculated duty above 10x consumption value is implausible (over-quota dairy and tobacco lines legitimately exceed 100%)
 INSERT INTO dq_results
 SELECT 'econ', 'trade_import_duties', 'duty_vs_value', 'fail',
-  'calculated_duty_usd', 'duty <= 2 x consumption value on country rows', CAST(bad AS VARCHAR) || ' rows'
+  'calculated_duty_usd', 'duty <= 10 x consumption value on country rows', CAST(bad AS VARCHAR) || ' rows'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true)
-      WHERE geo_level = 'country' AND calculated_duty_usd > 2 * consumption_value_usd + 1000) WHERE bad > 0;
+      WHERE geo_level = 'country' AND calculated_duty_usd > 10 * consumption_value_usd + 1000) WHERE bad > 0;
 
 -- trade_exports_critical_minerals
 INSERT INTO dq_results
