@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wolf Street article's claims about core services inflation, core PCE and the Fed's rate cuts are biased and mostly accurate, with misleading framing; 2 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Wolf Street article's claims about core services inflation, core PCE and the Fed's rate cuts are biased and mostly accurate, with misleading framing; 2 claims could not be confirmed.</h1>
+<p class="subtitle">BEA PCE price indexes for November 2026, released Dec 23, 2026. Percent changes from price indexes.</p>
+<p class="under-review"><span>Article under review</span><a href="https://wolfstreet.com/2026/12/23/second-wave-of-inflation-core-services-pce-price-index-keeps-surging-as-inflation-infests-the-broad-economy/">https://wolfstreet.com/2026/12/23/second-wave-of-inflation-core-services-pce-price-index-keeps-surging-as-inflation-infests-the-broad-economy/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 617" width="880" height="617" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="617" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Core services and core PCE inflation, Nov 2024 to Nov 2026</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Year-over-year percent change. BEA PCE price indexes, Dec 23, 2026 vintage</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Core services YoY, Nov 2026</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">3.74%</text>
+  </g>
+  <text class="caption" x="24" y="203" fill="#6b7280">Highest since Dec 2024 (3.98%), not Nov 2024</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Food YoY, Nov 2026</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">2.34%</text>
+  </g>
+  <text class="caption" x="452" y="203" fill="#6b7280">April 2026 was higher (2.43%)</text>
+  <rect class="panel-edge" x="20" y="238" width="840" height="300" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="238" width="840" height="300" viewBox="0 0 840 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="300" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Year-over-year inflation</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="53" y1="204.08" x2="818" y2="204.08" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="45" y="208.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="53" y1="167.06" x2="818" y2="167.06" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="45" y="171.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="53" y1="130.04" x2="818" y2="130.04" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="45" y="134.04" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="53" y1="93.02" x2="818" y2="93.02" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="45" y="97.02" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="53" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="45" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="53" y1="56" x2="53" y2="204.08" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="53" y1="204.08" x2="818" y2="204.08" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="130.04" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 130.04)">Percent</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-nov24" class="tick" x="68.30" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 68.30 218.08)">Nov24</text>
+      <text id="p3-xtick-dec24" class="tick" x="98.90" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 98.90 218.08)">Dec24</text>
+      <text id="p3-xtick-jan25" class="tick" x="129.50" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 129.50 218.08)">Jan25</text>
+      <text id="p3-xtick-feb25" class="tick" x="160.10" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 160.10 218.08)">Feb25</text>
+      <text id="p3-xtick-mar25" class="tick" x="190.70" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 190.70 218.08)">Mar25</text>
+      <text id="p3-xtick-apr25" class="tick" x="221.30" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 221.30 218.08)">Apr25</text>
+      <text id="p3-xtick-may25" class="tick" x="251.90" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 251.90 218.08)">May25</text>
+      <text id="p3-xtick-jun25" class="tick" x="282.50" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 282.50 218.08)">Jun25</text>
+      <text id="p3-xtick-jul25" class="tick" x="313.10" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 313.10 218.08)">Jul25</text>
+      <text id="p3-xtick-aug25" class="tick" x="343.70" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 343.70 218.08)">Aug25</text>
+      <text id="p3-xtick-sep25" class="tick" x="374.30" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 374.30 218.08)">Sep25</text>
+      <text id="p3-xtick-oct25" class="tick" x="404.90" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 404.90 218.08)">Oct25</text>
+      <text id="p3-xtick-nov25" class="tick" x="435.50" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 435.50 218.08)">Nov25</text>
+      <text id="p3-xtick-dec25" class="tick" x="466.10" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 466.10 218.08)">Dec25</text>
+      <text id="p3-xtick-jan26" class="tick" x="496.70" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 496.70 218.08)">Jan26</text>
+      <text id="p3-xtick-feb26" class="tick" x="527.30" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 527.30 218.08)">Feb26</text>
+      <text id="p3-xtick-mar26" class="tick" x="557.90" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 557.90 218.08)">Mar26</text>
+      <text id="p3-xtick-apr26" class="tick" x="588.50" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 588.50 218.08)">Apr26</text>
+      <text id="p3-xtick-may26" class="tick" x="619.10" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 619.10 218.08)">May26</text>
+      <text id="p3-xtick-jun26" class="tick" x="649.70" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 649.70 218.08)">Jun26</text>
+      <text id="p3-xtick-jul26" class="tick" x="680.30" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 680.30 218.08)">Jul26</text>
+      <text id="p3-xtick-aug26" class="tick" x="710.90" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 710.90 218.08)">Aug26</text>
+      <text id="p3-xtick-sep26" class="tick" x="741.50" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 741.50 218.08)">Sep26</text>
+      <text id="p3-xtick-oct26" class="tick" x="772.10" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 772.10 218.08)">Oct26</text>
+      <text id="p3-xtick-nov26" class="tick" x="802.70" y="218.08" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 802.70 218.08)">Nov26</text>
+    </g>
+    <g id="p3-series-core-services-bea-workbook" class="series">
+      <path id="p3-line-core-services-bea-workbook" class="line" d="M 68.30 58.22 L 98.90 56.74 L 129.50 67.48 L 160.10 68.59 L 190.70 77.47 L 221.30 73.03 L 251.90 73.77 L 282.50 76.36 L 313.10 77.84 L 343.70 78.21 L 374.30 81.17 L 404.90 85.62 L 435.50 86.36 L 466.10 86.36 L 496.70 80.43 L 527.30 83.39 L 557.90 81.54 L 588.50 82.28 L 619.10 74.51 L 649.70 76.36 L 680.30 79.32 L 710.90 78.21 L 741.50 71.92 L 772.10 69.70 L 802.70 65.63" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Nov24 — Core services (BEA workbook): 3.94</title>
+        <circle id="p3-mark-core-services-bea-workbook-nov24" class="point" cx="68.30" cy="58.22" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="68.30" cy="58.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec24 — Core services (BEA workbook): 3.98</title>
+        <circle id="p3-mark-core-services-bea-workbook-dec24" class="point" cx="98.90" cy="56.74" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="98.90" cy="56.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan25 — Core services (BEA workbook): 3.69</title>
+        <circle id="p3-mark-core-services-bea-workbook-jan25" class="point" cx="129.50" cy="67.48" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="129.50" cy="67.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb25 — Core services (BEA workbook): 3.66</title>
+        <circle id="p3-mark-core-services-bea-workbook-feb25" class="point" cx="160.10" cy="68.59" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="160.10" cy="68.59" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar25 — Core services (BEA workbook): 3.42</title>
+        <circle id="p3-mark-core-services-bea-workbook-mar25" class="point" cx="190.70" cy="77.47" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="190.70" cy="77.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr25 — Core services (BEA workbook): 3.54</title>
+        <circle id="p3-mark-core-services-bea-workbook-apr25" class="point" cx="221.30" cy="73.03" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="221.30" cy="73.03" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May25 — Core services (BEA workbook): 3.52</title>
+        <circle id="p3-mark-core-services-bea-workbook-may25" class="point" cx="251.90" cy="73.77" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="251.90" cy="73.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun25 — Core services (BEA workbook): 3.45</title>
+        <circle id="p3-mark-core-services-bea-workbook-jun25" class="point" cx="282.50" cy="76.36" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="282.50" cy="76.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul25 — Core services (BEA workbook): 3.41</title>
+        <circle id="p3-mark-core-services-bea-workbook-jul25" class="point" cx="313.10" cy="77.84" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="313.10" cy="77.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug25 — Core services (BEA workbook): 3.4</title>
+        <circle id="p3-mark-core-services-bea-workbook-aug25" class="point" cx="343.70" cy="78.21" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="343.70" cy="78.21" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep25 — Core services (BEA workbook): 3.32</title>
+        <circle id="p3-mark-core-services-bea-workbook-sep25" class="point" cx="374.30" cy="81.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="374.30" cy="81.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct25 — Core services (BEA workbook): 3.2</title>
+        <circle id="p3-mark-core-services-bea-workbook-oct25" class="point" cx="404.90" cy="85.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="404.90" cy="85.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov25 — Core services (BEA workbook): 3.18</title>
+        <circle id="p3-mark-core-services-bea-workbook-nov25" class="point" cx="435.50" cy="86.36" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="435.50" cy="86.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec25 — Core services (BEA workbook): 3.18</title>
+        <circle id="p3-mark-core-services-bea-workbook-dec25" class="point" cx="466.10" cy="86.36" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="466.10" cy="86.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan26 — Core services (BEA workbook): 3.34</title>
+        <circle id="p3-mark-core-services-bea-workbook-jan26" class="point" cx="496.70" cy="80.43" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="496.70" cy="80.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb26 — Core services (BEA workbook): 3.26</title>
+        <circle id="p3-mark-core-services-bea-workbook-feb26" class="point" cx="527.30" cy="83.39" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="527.30" cy="83.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar26 — Core services (BEA workbook): 3.31</title>
+        <circle id="p3-mark-core-services-bea-workbook-mar26" class="point" cx="557.90" cy="81.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="557.90" cy="81.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr26 — Core services (BEA workbook): 3.29</title>
+        <circle id="p3-mark-core-services-bea-workbook-apr26" class="point" cx="588.50" cy="82.28" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="588.50" cy="82.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May26 — Core services (BEA workbook): 3.5</title>
+        <circle id="p3-mark-core-services-bea-workbook-may26" class="point" cx="619.10" cy="74.51" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="619.10" cy="74.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun26 — Core services (BEA workbook): 3.45</title>
+        <circle id="p3-mark-core-services-bea-workbook-jun26" class="point" cx="649.70" cy="76.36" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="649.70" cy="76.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul26 — Core services (BEA workbook): 3.37</title>
+        <circle id="p3-mark-core-services-bea-workbook-jul26" class="point" cx="680.30" cy="79.32" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="680.30" cy="79.32" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug26 — Core services (BEA workbook): 3.4</title>
+        <circle id="p3-mark-core-services-bea-workbook-aug26" class="point" cx="710.90" cy="78.21" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="710.90" cy="78.21" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep26 — Core services (BEA workbook): 3.57</title>
+        <circle id="p3-mark-core-services-bea-workbook-sep26" class="point" cx="741.50" cy="71.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="741.50" cy="71.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct26 — Core services (BEA workbook): 3.63</title>
+        <circle id="p3-mark-core-services-bea-workbook-oct26" class="point" cx="772.10" cy="69.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="772.10" cy="69.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov26 — Core services (BEA workbook): 3.74</title>
+        <circle id="p3-mark-core-services-bea-workbook-nov26" class="point" cx="802.70" cy="65.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="802.70" cy="65.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-core-pce-warehouse" class="series">
+      <path id="p3-line-core-pce-warehouse" class="line" d="M 68.30 97.83 L 98.90 96.72 L 129.50 100.05 L 160.10 99.68 L 190.70 109.31 L 221.30 104.87 L 251.90 100.79 L 282.50 99.31 L 313.10 98.94 L 343.70 98.57 L 374.30 99.68 L 404.90 104.13 L 435.50 103.39 L 466.10 97.83 L 496.70 95.24 L 527.30 94.50 L 557.90 88.95 L 588.50 90.06 L 619.10 87.10 L 649.70 91.54 L 680.30 93.02 L 710.90 90.80 L 741.50 86.36 L 772.10 81.17 L 802.70 77.84" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Nov24 — Core PCE (warehouse): 2.87</title>
+        <circle id="p3-mark-core-pce-warehouse-nov24" class="point" cx="68.30" cy="97.83" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="68.30" cy="97.83" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec24 — Core PCE (warehouse): 2.9</title>
+        <circle id="p3-mark-core-pce-warehouse-dec24" class="point" cx="98.90" cy="96.72" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="98.90" cy="96.72" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan25 — Core PCE (warehouse): 2.81</title>
+        <circle id="p3-mark-core-pce-warehouse-jan25" class="point" cx="129.50" cy="100.05" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="129.50" cy="100.05" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb25 — Core PCE (warehouse): 2.82</title>
+        <circle id="p3-mark-core-pce-warehouse-feb25" class="point" cx="160.10" cy="99.68" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="160.10" cy="99.68" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar25 — Core PCE (warehouse): 2.56</title>
+        <circle id="p3-mark-core-pce-warehouse-mar25" class="point" cx="190.70" cy="109.31" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="190.70" cy="109.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr25 — Core PCE (warehouse): 2.68</title>
+        <circle id="p3-mark-core-pce-warehouse-apr25" class="point" cx="221.30" cy="104.87" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="221.30" cy="104.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May25 — Core PCE (warehouse): 2.79</title>
+        <circle id="p3-mark-core-pce-warehouse-may25" class="point" cx="251.90" cy="100.79" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="251.90" cy="100.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun25 — Core PCE (warehouse): 2.83</title>
+        <circle id="p3-mark-core-pce-warehouse-jun25" class="point" cx="282.50" cy="99.31" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="282.50" cy="99.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul25 — Core PCE (warehouse): 2.84</title>
+        <circle id="p3-mark-core-pce-warehouse-jul25" class="point" cx="313.10" cy="98.94" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="313.10" cy="98.94" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug25 — Core PCE (warehouse): 2.85</title>
+        <circle id="p3-mark-core-pce-warehouse-aug25" class="point" cx="343.70" cy="98.57" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="343.70" cy="98.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep25 — Core PCE (warehouse): 2.82</title>
+        <circle id="p3-mark-core-pce-warehouse-sep25" class="point" cx="374.30" cy="99.68" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="374.30" cy="99.68" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct25 — Core PCE (warehouse): 2.7</title>
+        <circle id="p3-mark-core-pce-warehouse-oct25" class="point" cx="404.90" cy="104.13" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="404.90" cy="104.13" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov25 — Core PCE (warehouse): 2.72</title>
+        <circle id="p3-mark-core-pce-warehouse-nov25" class="point" cx="435.50" cy="103.39" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="435.50" cy="103.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec25 — Core PCE (warehouse): 2.87</title>
+        <circle id="p3-mark-core-pce-warehouse-dec25" class="point" cx="466.10" cy="97.83" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="466.10" cy="97.83" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan26 — Core PCE (warehouse): 2.94</title>
+        <circle id="p3-mark-core-pce-warehouse-jan26" class="point" cx="496.70" cy="95.24" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="496.70" cy="95.24" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb26 — Core PCE (warehouse): 2.96</title>
+        <circle id="p3-mark-core-pce-warehouse-feb26" class="point" cx="527.30" cy="94.50" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="527.30" cy="94.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar26 — Core PCE (warehouse): 3.11</title>
+        <circle id="p3-mark-core-pce-warehouse-mar26" class="point" cx="557.90" cy="88.95" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="557.90" cy="88.95" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr26 — Core PCE (warehouse): 3.08</title>
+        <circle id="p3-mark-core-pce-warehouse-apr26" class="point" cx="588.50" cy="90.06" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="588.50" cy="90.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May26 — Core PCE (warehouse): 3.16</title>
+        <circle id="p3-mark-core-pce-warehouse-may26" class="point" cx="619.10" cy="87.10" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="619.10" cy="87.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun26 — Core PCE (warehouse): 3.04</title>
+        <circle id="p3-mark-core-pce-warehouse-jun26" class="point" cx="649.70" cy="91.54" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="649.70" cy="91.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul26 — Core PCE (warehouse): 3</title>
+        <circle id="p3-mark-core-pce-warehouse-jul26" class="point" cx="680.30" cy="93.02" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="680.30" cy="93.02" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug26 — Core PCE (warehouse): 3.06</title>
+        <circle id="p3-mark-core-pce-warehouse-aug26" class="point" cx="710.90" cy="90.80" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="710.90" cy="90.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep26 — Core PCE (warehouse): 3.18</title>
+        <circle id="p3-mark-core-pce-warehouse-sep26" class="point" cx="741.50" cy="86.36" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="741.50" cy="86.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct26 — Core PCE (warehouse): 3.32</title>
+        <circle id="p3-mark-core-pce-warehouse-oct26" class="point" cx="772.10" cy="81.17" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="772.10" cy="81.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov26 — Core PCE (warehouse): 3.41</title>
+        <circle id="p3-mark-core-pce-warehouse-nov26" class="point" cx="802.70" cy="77.84" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="802.70" cy="77.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-core-services-bea-workbook" x="257" y="266" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-core-services-bea-workbook" class="legend-label" x="273" y="275" fill="#1f2328" font-size="11" style="font-size:11px">Core services (BEA workbook)</text>
+      <rect id="p3-legend-swatch-core-pce-warehouse" x="449" y="266" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-core-pce-warehouse" class="legend-label" x="465" y="275" fill="#1f2328" font-size="11" style="font-size:11px">Core PCE (warehouse)</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="footnote" x="20" y="564" fill="#6b7280">Fed cut rates Sep to Dec 2025 and raised them in Sep and Dec 2026.</text>
+  <g id="brand">
+  <svg x="20" y="576" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="591" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:57617/a/7a79f78f09c05375c0e0c3ca97f4dc86.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: about one Pinocchio.</strong> The November numbers hold up. Core services PCE inflation was 3.74% year over year, core PCE 3.4%, headline PCE 3.8%, and all 13 component lines match BEA.</p><p>The errors are in the framing around them. Core services inflation was the highest since December 2024, not November 2024. Food inflation was the worst since April, not February. The claim that the 2025 rate cuts fed inflation is asserted, not shown.</p><p><strong>Materially misleading by omission:</strong> under the subheading "The Fed needs to get busy quickly. This is a Rate-Hike Economy.", the piece calls the fall 2025 cuts a policy error, but its body does not mention that the Fed raised rates on September 16 and December 9, 2026, to 4% to 4.25%. The author does acknowledge hikes in a reader-comment reply on the page, which he dates to October and December.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece calls the fall 2025 cuts a policy error and says the Fed needs to get busy quickly, but its body does not mention that the Fed raised rates in September and on December 9, 2026, to 4% to 4.25%. The author acknowledges hikes only in a comment reply.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 85/100 — mostly honest</strong> &middot; <strong>Bias +65/100 — biased</strong></p><p>20 claims graded, 2 not gradable, 11 fell short. In this article only. <strong>Citejacking:</strong> #4, #19 lean on cited evidence that does not carry them.</p></div>
+<p><strong>9</strong> true &middot; <strong>8</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>2</strong> unsupported &middot; <strong>2</strong> not checkable here &middot; <strong>22</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a>; <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></td></tr><tr class="verdict-unsupported"><td>19</td><td>The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#13 — overreach<br>Checked against: <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></td></tr><tr class="verdict-unsupported"><td>22</td><td>a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>none cited</td></tr><tr class="verdict-mostly-true"><td>4</td><td>Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</td><td><strong>mostly true</strong></td><td>#8 — supported<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>when core inflation was already accelerating again</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>3</td><td>Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>6</td><td>Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>8</td><td>The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>11</td><td>Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.average_prices</code>; <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></td></tr><tr class="verdict-true"><td>13</td><td>The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</td><td><strong>true</strong></td><td>#13 — supported<br>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>16</td><td>The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>17</td><td>Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</td><td><strong>true</strong></td><td>#16 — supported<br>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-true"><td>18</td><td>On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-not-checkable-here"><td>7</td><td>When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>20</td><td>This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</td><td><strong>not checkable here</strong></td><td>#21 — decorative</td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>22</td><td>a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>none cited</td></tr><tr class="verdict-mostly-true"><td>21</td><td>when core inflation was already accelerating again</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-not-checkable-here"><td>20</td><td>This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</td><td><strong>not checkable here</strong></td><td>#21 — decorative</td></tr><tr class="verdict-unsupported"><td>19</td><td>The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#13 — overreach<br>Checked against: <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></td></tr><tr class="verdict-true"><td>18</td><td>On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>17</td><td>Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</td><td><strong>true</strong></td><td>#16 — supported<br>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-true"><td>16</td><td>The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>15</td><td>Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</td><td><strong>true</strong></td><td>#13 — supported<br>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>13</td><td>The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>11</td><td>Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.average_prices</code>; <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</td><td><strong>mostly true</strong></td><td>#8 — supported<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>8</td><td>The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-not-checkable-here"><td>7</td><td>When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>6</td><td>Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>3</td><td>Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a>; <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-unsupported"><td>22</td><td>a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>none cited</td></tr><tr class="verdict-mostly-true"><td>10</td><td>Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</td><td><strong>mostly true</strong></td><td>#8 — supported<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>3</td><td>Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>11</td><td>Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.average_prices</code>; <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a>; <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>15</td><td>Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</td><td><strong>true</strong></td><td>#13 — supported<br>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>17</td><td>Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</td><td><strong>true</strong></td><td>#16 — supported<br>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>18</td><td>On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>16</td><td>The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>8</td><td>The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>13</td><td>The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-unsupported"><td>19</td><td>The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#13 — overreach<br>Checked against: <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></td></tr><tr class="verdict-not-checkable-here"><td>20</td><td>This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</td><td><strong>not checkable here</strong></td><td>#21 — decorative</td></tr><tr class="verdict-true"><td>6</td><td>Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>when core inflation was already accelerating again</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-not-checkable-here"><td>7</td><td>When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>4</td><td>Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</td><td><strong>mostly true</strong></td><td>#8 — supported<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>when core inflation was already accelerating again</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a>; <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></td></tr><tr class="verdict-not-checkable-here"><td>7</td><td>When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>20</td><td>This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</td><td><strong>not checkable here</strong></td><td>#21 — decorative</td></tr><tr class="verdict-partially-false"><td>12</td><td>Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>3</td><td>Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>6</td><td>Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>8</td><td>The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>11</td><td>Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.average_prices</code>; <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></td></tr><tr class="verdict-true"><td>13</td><td>The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</td><td><strong>true</strong></td><td>#13 — supported<br>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>16</td><td>The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>17</td><td>Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</td><td><strong>true</strong></td><td>#16 — supported<br>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-true"><td>18</td><td>On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-unsupported"><td>19</td><td>The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#13 — overreach<br>Checked against: <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></td></tr><tr class="verdict-unsupported"><td>22</td><td>a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>none cited</td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>4</td><td>Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</td><td><strong>mostly true</strong></td><td>#1 — overreach<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-unsupported"><td>19</td><td>The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#13 — overreach<br>Checked against: <a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></td></tr><tr class="verdict-true"><td>15</td><td>Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</td><td><strong>true</strong></td><td>#13 — supported<br>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>17</td><td>Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</td><td><strong>true</strong></td><td>#16 — supported<br>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-not-checkable-here"><td>20</td><td>This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</td><td><strong>not checkable here</strong></td><td>#21 — decorative</td></tr><tr class="verdict-mostly-true"><td>10</td><td>Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</td><td><strong>mostly true</strong></td><td>#8 — supported<br>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a>; <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a>; <a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></td></tr><tr class="verdict-partially-false"><td>12</td><td>Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>3</td><td>Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>6</td><td>Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>8</td><td>The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></td></tr><tr class="verdict-true"><td>11</td><td>Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.average_prices</code>; <a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></td></tr><tr class="verdict-true"><td>16</td><td>The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>18</td><td>On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-true"><td>13</td><td>The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>when core inflation was already accelerating again</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPILFE)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></td></tr><tr class="verdict-unsupported"><td>22</td><td>a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>none cited</td></tr><tr class="verdict-not-checkable-here"><td>7</td><td>When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Inflation in core services, which account for over 60% of consumer spending, accelerated to 3.74% year-over-year in November, the worst since November 2024 when it was on the way down, according to the PCE price index by the Bureau of Economic Analysis today (red line in the chart).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.74%; worst since November 2024; over 60%</dd>
+<dt>Independent evidence</dt><dd>3.743%; highest since December 2024; 67.2% of PCE<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a></li><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>3.74% and the over-60% share are correct, but the last higher reading was December 2024 (3.98%), so it is the highest since December 2024; November 2024 was 3.94%.</dd>
+<dt>Why</dt><dd>Computed from BEA index 138.683 (Nov 2026) over 133.679 (Nov 2025).</dd>
+<dt>Warehouse searched for</dt><dd>PCE price index core services monthly by type of product BEA</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; On a month-to-month basis, the PCE price index for core services rose by 0.33% (+4.1% annualized, blue line in the chart).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.33%, 4.1% annualized</dd>
+<dt>Independent evidence</dt><dd>0.337%, 4.1% annualized<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The index change computes to 0.337%, which rounds to 0.34 rather than 0.33.</dd>
+<dt>Why</dt><dd>Index 138.217 to 138.683.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Core services include housing, healthcare, insurance of all kinds, subscriptions of all kinds, lodging away from home, airline fares, auto repair and maintenance, financial services, admissions to sports and music venues, etc.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BEA's aggregate is PCE services excluding energy, which covers these lines<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Core services inflation has been accelerating since the Fed’s rate cuts in the fall of 2025</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>accelerating since fall 2025</dd>
+<dt>Independent evidence</dt><dd>3.40% Aug 2025, 3.18% Nov 2025, 3.40% Aug 2026, 3.74% Nov 2026<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>BEA indexes show core services inflation fell during the cuts, was flat for most of 2026 and rose mainly September to November 2026.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The rate is higher now than in fall 2025, but it did not accelerate steadily from the cuts.</dd>
+<dt>Windows tested</dt><dd>Aug 2025 to Nov 2025: 3.40% to 3.18%; Nov 2025 to Nov 2026: 3.18% to 3.74%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; The core services PCE price index accounts for 75% of the “core” PCE price index (all items minus food and energy), which is one of the Fed-favored yardsticks for its 2%-inflation target</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>75%</dd>
+<dt>Independent evidence</dt><dd>75.5% (15,219,696 of 20,158,368 million dollars)<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></li><li><a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The share is 75.5% by current dollar spending. The formal 2% target is defined on headline PCE, and core is a gauge the Fed watches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Transportation services: +8.9% Motor vehicle maintenance &amp; repair: +6.5% Air transportation: +17.5%; Non-energy utilities: +5.6%; Financial Services: +4.4%; Food services &amp; accommodation: +4.5%; Recreation services: +4.4% Video streaming: +11.9%; Insurance: +4.0% Medical care &amp; hospitalization insurance +7.0%; Housing: +3.4%; Other services: +3.0%; Health care services (excludes insurance, medications, other goods): +2.5%</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>All 13 lines reproduce from BEA price indexes, Nov 2026 over Nov 2025<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Why</dt><dd>The line labelled non-energy utilities matches BEA's water supply and sanitation.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#7 &middot; <strong>not checkable here</strong> &mdash; When inflation spreads to core services, it has infested the broad economy and is very difficult to get back down, and it won’t go down on its own while demand is strong.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is a forecast and a figure of speech about future behavior, which no current evidence can test.</dd>
+<dt>Why</dt><dd>This is a forecast and a figure of speech about future behavior, which no current evidence can test.</dd>
+<dt>Warehouse searched for</dt><dd>PCE price index core services monthly by type of product BEA</dd>
+<dt>Web searches run</dt><dd>monetary policy lags inflation services research</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; The core goods PCE price index , which includes all goods except food and energy goods, rose by 2.4% year-over-year in November, a slight acceleration from the prior month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>2.4%</dd>
+<dt>Independent evidence</dt><dd>2.40% (October 2.38%)<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; On a month-to-month basis, it fell by 0.04% (-0.4% annualized, blue), after the spike in the prior month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>-0.04%</dd>
+<dt>Independent evidence</dt><dd>-0.035%, -0.4% annualized<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The index change computes to -0.035%, which can round to -0.03 rather than -0.04.</dd>
+<dt>Why</dt><dd>Index 112.738 to 112.699.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; Core goods inflation had normalized in early 2024 with slight negative readings year-over-year, but in the second half of 2024 began to accelerate and has now also formed a second wave of inflation in core goods.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>acceleration began in the second half of 2024</dd>
+<dt>Independent evidence</dt><dd>May 2024 -0.77%, Jul 2024 -0.35%, Dec 2024 -0.30%, Jan 2025 +0.19%<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Rests on</dt><dd>#8</dd>
+<dt>What that evidence found</dt><dd>BEA core goods year-over-year rose from a low of -0.77% in May 2024 to -0.35% in July, moved between -0.3% and -0.5% to December, turned positive in January 2025 and is 2.40% now.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The rate was off its May 2024 low by July, but was roughly flat for the rest of 2024; the clear rise came from January 2025.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Energy prices plunged month-to-month, on a mix of plunging gasoline prices and increasing electricity prices. Year-over-year, energy prices were still up 14.8%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>14.8%</dd>
+<dt>Warehouse says</dt><dd>Average gasoline price 4.454 to 3.948; electricity 0.190 to 0.194 <code>econ.average_prices</code></dd>
+<dt>Independent evidence</dt><dd>+14.82% year over year, -4.65% on the month<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA survey workbook</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;year&quot;, period, &quot;value&quot; FROM econ.average_prices WHERE series IN ('APU000074714','APU000072610') AND &quot;year&quot; = 2026 ORDER BY series, period</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#12 &middot; <strong>partially false</strong> &mdash; Food prices spiked in November from October, on top of a similar spike in October, after some low readings in the prior months. Year-over-year, the PCE price index for food and beverages rose by 2.3%, the worst since February.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>2.3%, worst since February</dd>
+<dt>Independent evidence</dt><dd>2.34% in November; April 2026 2.43%<ul class="claim-sources"><li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA underlying detail workbook</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The monthly rises and the 2.3% rate are correct, but April 2026 was higher (2.43%), so November was the highest since April, not February.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; The core PCE price index ... rose by 3.4% year-over-year in November, the worst since November 2023.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.4%</dd>
+<dt>Warehouse says</dt><dd>3.41%; November 2023 was 3.44%, December 2023 3.23% <code>econ.fred_indicators (PCEPILFE)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE') AND &quot;date&quot; &gt;= '2021-01-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; Month-to-month, the core PCE price index rose by 0.24% (+3.0% annualized, blue line).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.24%</dd>
+<dt>Warehouse says</dt><dd>0.246% (131.387 to 131.710), 3.0% annualized <code>econ.fred_indicators (PCEPILFE)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The index change computes to 0.246%, which rounds to 0.25 rather than 0.24.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPILFE' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Not only has it been above 2% (dotted purple line) since March 2021, but it has been accelerating away from that target since the low point in March 2025 when it slowed to +2.6%, as close as it got to 2%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Mar 2021 2.13%; low Mar 2025 2.56%; Nov 2026 3.41% <code>econ.fred_indicators (PCEPILFE)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></li></ul></dd>
+<dt>Rests on</dt><dd>#13</dd>
+<dt>What that evidence found</dt><dd>Warehouse core PCE shows above 2% from March 2021 and a low of 2.56% in March 2025, rising to 3.41% with some dips.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPILFE' AND &quot;date&quot; &gt;= '2020-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; The all-items PCE price index, which includes energy and food, rose by 3.8% year-over-year, a slight deceleration from the prior month, amid the plunge in gasoline prices.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.8%</dd>
+<dt>Warehouse says</dt><dd>3.75% in November, 3.90% in October <code>econ.fred_indicators (PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPI' AND &quot;date&quot; &gt;= '2025-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Not only has it been above target since March 2021, but it has also been zigzagging away from the target since March 2025, and is now nearly double the Fed’s target, well into the second wave of inflation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3.75% is 1.9 times 2% <code>econ.fred_indicators (PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Statement on Longer-Run Goals</a></li></ul></dd>
+<dt>Rests on</dt><dd>#16</dd>
+<dt>What that evidence found</dt><dd>Warehouse headline PCE is above 2% from March 2021, lowest at 2.26% in March 2025 and 3.75% now.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPI' AND &quot;date&quot; &gt;= '2020-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; On a month-to-month basis, it rose by 0.06% (+0.7% annualized, blue line), driven down by the massive month-to-month plunge in gasoline prices.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.06%</dd>
+<dt>Warehouse says</dt><dd>0.056% (132.773 to 132.847), 0.67% annualized <code>econ.fred_indicators (PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></li></ul></dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPI' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#19 &middot; <strong>unsupported</strong> &mdash; The Fed’s rate cuts nurtured inflation as it had begun to form the second wave.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter on how quickly prices respond to monetary policy</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#13</dd>
+<dt>What that evidence found</dt><dd>The index data show the timing of inflation and cuts but do not identify the effect of the cuts.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>No estimate isolating the 2025 cuts was offered or found. The San Francisco Fed study puts first price effects of rate increases at about 18 months. The March 2026 energy shock is a competing influence.</dd>
+<dt>Warehouse searched for</dt><dd>PCE price index core services monthly by type of product BEA</dd>
+<dt>Web searches run</dt><dd>monetary policy lags inflation services research</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#20 &middot; <strong>not checkable here</strong> &mdash; This chart shows that the Fed’s rate cuts in the fall of 2025 – when core inflation was already accelerating again – were clearly policy errors</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Calling a policy decision an error is a judgment, meant as the author's opinion; the factual part, that core inflation was already accelerating, is graded as its own claim.</dd>
+<dt>Rests on</dt><dd>#21</dd>
+<dt>What that evidence found</dt><dd>A chart of inflation cannot show what inflation would have been without the cuts.</dd>
+<dt>Evidence support</dt><dd>decorative — the evidence does not bear on the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Calling a policy decision an error is a judgment, meant as the author's opinion; the factual part, that core inflation was already accelerating, is graded as its own claim.</dd>
+<dt>Warehouse searched for</dt><dd>PCE price index core services monthly by type of product BEA</dd>
+<dt>Web searches run</dt><dd>FOMC December 2026 rate decision inflation</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#21 &middot; <strong>mostly true</strong> &mdash; when core inflation was already accelerating again</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>accelerating during the fall 2025 cuts</dd>
+<dt>Warehouse says</dt><dd>Mar 2025 2.56%, Aug 2.85%, Sep 2.82%, Oct 2.70%, Nov 2.72% <code>econ.fred_indicators (PCEPILFE)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA release</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Core PCE inflation had risen from March to August 2025, when the cuts began, but it then slipped during the cuts.</dd>
+<dt>Windows tested</dt><dd>Mar 2025 to Aug 2025: 2.56% to 2.85%; Aug 2025 to Nov 2025: 2.85% to 2.72%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'PCEPILFE' AND &quot;date&quot; &gt;= '2024-01-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#22 &middot; <strong>unsupported</strong> &mdash; a lot of core services either lack adequate competition, or are too complex and opaque to shop around, such as health insurance.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Offered as one reason consumers pay higher prices, with no evidence. Search results link weak competition and opaque pricing to higher health care price levels, but nothing found measures how much this drives current core services inflation.</dd>
+<dt>Warehouse searched for</dt><dd>PCE price index core services monthly by type of product BEA</dd>
+<dt>Web searches run</dt><dd>services inflation pricing power lack of competition health insurance price opacity research</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What was checked and against what</h2>
+<p>The AskAmerica warehouse holds only three PCE series (PCE, PCEPI, PCEPILFE), so headline and core PCE were checked there. It has no core services, core goods, food, energy or component PCE indexes. Those were verified from BEA's own survey and underlying-detail workbooks, not from the warehouse. Gasoline and electricity prices were checked in the warehouse's BLS average price table.</p><p><strong>Headline and core PCE figures (3.75% and 3.41%, econ.fred_indicators):</strong> a data-quality check warned of possible row duplication on a self-join of econ.fred_indicators. The join was on series and date, each series has one row per month, and the figures agree with BEA's release (3.8% and 3.4%), so they are treated as reliable.</p><p><strong>Excluded series:</strong> one listing of warehouse rows left out the daily federal funds rate, series <code>DFF</code> (the filter series &lt;&gt; 'DFF'), so that its daily rows would not crowd out the monthly ones. DFF is a policy rate, not a price index. Headline PCE is 3.75% and core PCE 3.41% with or without it. DFF was queried separately to date the rate cuts and increases.</p><p>The piece quotes no people. Its only attribution is to BEA for the index data. Reader comments were not graded.</p>
+</section>
+<section>
+<h2>Component table: article against BEA (Nov 2026 over Nov 2025)</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><table><tr><th><label class="srth" for="s5-t1-s1">Line<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Article<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">Computed from BEA<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Transportation services</td><td>8.9%</td><td>8.9%</td></tr><tr><td>Motor vehicle maintenance and repair</td><td>6.5%</td><td>6.5%</td></tr><tr><td>Air transportation</td><td>17.5%</td><td>17.5%</td></tr><tr><td>Non-energy utilities (BEA line: water supply and sanitation)</td><td>5.6%</td><td>5.6%</td></tr><tr><td>Financial services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Food services and accommodation</td><td>4.5%</td><td>4.5%</td></tr><tr><td>Recreation services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Video streaming</td><td>11.9%</td><td>11.9%</td></tr><tr><td>Insurance</td><td>4.0%</td><td>4.0%</td></tr><tr><td>Medical care and hospitalization insurance</td><td>7.0%</td><td>7.0%</td></tr><tr><td>Housing</td><td>3.4%</td><td>3.4%</td></tr><tr><td>Other services</td><td>3.0%</td><td>3.0%</td></tr><tr><td>Health care services</td><td>2.5%</td><td>2.5%</td></tr></tbody><tbody class="srt s1"><tr><td>Air transportation</td><td>17.5%</td><td>17.5%</td></tr><tr><td>Financial services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Food services and accommodation</td><td>4.5%</td><td>4.5%</td></tr><tr><td>Health care services</td><td>2.5%</td><td>2.5%</td></tr><tr><td>Housing</td><td>3.4%</td><td>3.4%</td></tr><tr><td>Insurance</td><td>4.0%</td><td>4.0%</td></tr><tr><td>Medical care and hospitalization insurance</td><td>7.0%</td><td>7.0%</td></tr><tr><td>Motor vehicle maintenance and repair</td><td>6.5%</td><td>6.5%</td></tr><tr><td>Non-energy utilities (BEA line: water supply and sanitation)</td><td>5.6%</td><td>5.6%</td></tr><tr><td>Other services</td><td>3.0%</td><td>3.0%</td></tr><tr><td>Recreation services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Transportation services</td><td>8.9%</td><td>8.9%</td></tr><tr><td>Video streaming</td><td>11.9%</td><td>11.9%</td></tr></tbody><tbody class="srt s2"><tr><td>Air transportation</td><td>17.5%</td><td>17.5%</td></tr><tr><td>Video streaming</td><td>11.9%</td><td>11.9%</td></tr><tr><td>Transportation services</td><td>8.9%</td><td>8.9%</td></tr><tr><td>Medical care and hospitalization insurance</td><td>7.0%</td><td>7.0%</td></tr><tr><td>Motor vehicle maintenance and repair</td><td>6.5%</td><td>6.5%</td></tr><tr><td>Non-energy utilities (BEA line: water supply and sanitation)</td><td>5.6%</td><td>5.6%</td></tr><tr><td>Food services and accommodation</td><td>4.5%</td><td>4.5%</td></tr><tr><td>Financial services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Recreation services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Insurance</td><td>4.0%</td><td>4.0%</td></tr><tr><td>Housing</td><td>3.4%</td><td>3.4%</td></tr><tr><td>Other services</td><td>3.0%</td><td>3.0%</td></tr><tr><td>Health care services</td><td>2.5%</td><td>2.5%</td></tr></tbody><tbody class="srt s3"><tr><td>Air transportation</td><td>17.5%</td><td>17.5%</td></tr><tr><td>Video streaming</td><td>11.9%</td><td>11.9%</td></tr><tr><td>Transportation services</td><td>8.9%</td><td>8.9%</td></tr><tr><td>Medical care and hospitalization insurance</td><td>7.0%</td><td>7.0%</td></tr><tr><td>Motor vehicle maintenance and repair</td><td>6.5%</td><td>6.5%</td></tr><tr><td>Non-energy utilities (BEA line: water supply and sanitation)</td><td>5.6%</td><td>5.6%</td></tr><tr><td>Food services and accommodation</td><td>4.5%</td><td>4.5%</td></tr><tr><td>Financial services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Recreation services</td><td>4.4%</td><td>4.4%</td></tr><tr><td>Insurance</td><td>4.0%</td><td>4.0%</td></tr><tr><td>Housing</td><td>3.4%</td><td>3.4%</td></tr><tr><td>Other services</td><td>3.0%</td><td>3.0%</td></tr><tr><td>Health care services</td><td>2.5%</td><td>2.5%</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>The video streaming figure is almost entirely a one-month jump in December 2025. The index has fallen since January 2026.</p>
+</section>
+<section>
+<h2>Context the article leaves out</h2>
+<ul><li>The Fed cut in September, October and December 2025, then raised rates in September and December 2026. The December 9 vote was 12-0.</li><li>Core services inflation did not rise while the Fed was cutting. It went from 3.40% in August 2025 to 3.18% in November 2025, stayed between 3.2% and 3.5% until August 2026, and rose mostly from September to November 2026.</li><li>The energy price index rose 11.5% in March 2026, a competing influence on inflation.</li><li>San Francisco Fed research finds that rate changes start to move the most responsive prices after about 18 months. That study measured rate increases, and it does not test the 2025 cuts.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 142 rows — 3620 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE') AND &quot;date&quot; &gt;= '2021-01-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 2884 ms</summary><pre><code>SELECT series, MIN(&quot;date&quot;) d0, MAX(&quot;date&quot;) d1 FROM econ.fred_indicators WHERE series LIKE '%PCE%' OR series LIKE 'DSER%' OR series LIKE 'DGDS%' GROUP BY series ORDER BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 90 rows — 5354 ms</summary><pre><code>WITH t AS (SELECT series, &quot;date&quot; d, &quot;value&quot; v FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE')), y AS (SELECT a.series, a.d, 100*(a.v/b.v-1) yoy FROM t a JOIN t b ON a.series=b.series AND CAST(SUBSTRING(CAST(a.d AS VARCHAR),1,4) AS INTEGER)-1=CAST(SUBSTRING(CAST(b.d AS VARCHAR),1,4) AS INTEGER) AND SUBSTRING(CAST(a.d AS VARCHAR),6,5)=SUBSTRING(CAST(b.d AS VARCHAR),6,5)) SELECT series, CAST(d AS VARCHAR) d, yoy FROM y WHERE (CAST(d AS VARCHAR) &gt;= '2020-12-01' AND CAST(d AS VARCHAR) &lt;= '2021-05-01') OR CAST(d AS VARCHAR) &gt;= '2023-09-01' ORDER BY series, d</code></pre></details>
+<details class="sqltoggle"><summary>query — 49 rows — 2696 ms</summary><pre><code>SELECT series, CAST(&quot;date&quot; AS VARCHAR) d, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCE','FEDFUNDS','DFF','DFEDTARU') AND &quot;date&quot; &gt;= '2025-08-01' AND (series &lt;&gt; 'DFF' OR EXTRACT(DAY FROM CAST(&quot;date&quot; AS DATE)) = 1) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 22 rows — 1550 ms</summary><pre><code>SELECT series, &quot;year&quot;, period, &quot;value&quot; FROM econ.average_prices WHERE series IN ('APU000074714','APU000072610') AND &quot;year&quot; = 2026 ORDER BY series, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 22 rows — 814 ms</summary><pre><code>SELECT CAST(&quot;date&quot; AS VARCHAR) d, &quot;value&quot; FROM econ.fred_indicators WHERE series='DFF' AND &quot;date&quot; &gt;= '2026-09-01' AND EXTRACT(DAY FROM CAST(&quot;date&quot; AS DATE)) IN (10,15,17,20,28,30) ORDER BY &quot;date&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>econ.fred_indicators PCEPI and PCEPILFE <span class="note">— AskAmerica warehouse</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE') AND &quot;date&quot; &gt;= '2021-01-01' ORDER BY series, &quot;date&quot;</code></pre></details></li>
+<li><a href="https://apps.bea.gov/national/Release/XLS/Survey/Section2All_xls.xlsx">BEA Section 2 survey workbook</a></li>
+<li><a href="https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx">BEA Section 2 underlying detail workbook</a></li>
+<li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li>
+<li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve statement, Dec 9, 2026</a></li>
+<li><a href="https://www.federalreserve.gov/monetarypolicy/files/FOMC_LongerRunGoals.pdf">FOMC Longer-Run Goals</a></li>
+<li><a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2024/04/how-quickly-do-prices-respond-to-monetary-policy">SF Fed Economic Letter, 2024</a></li>
+<li><a href="https://www.cnbc.com/2026/12/23/pce-inflation-november.html">CNBC coverage of the November PCE report</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Component and core services, goods, food and energy figures come from BEA workbooks, not the AskAmerica warehouse. Figures are the Dec 23, 2026 vintage and subject to revision.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
