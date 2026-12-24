@@ -37,11 +37,17 @@ public class EiaElectricityGenerationTransformer extends EiaV2Transformer
           "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX",
           "UT", "VT", "VA", "WA", "WV", "WI", "WY")));
 
-  /** Fuel (energy source) codes that are rollups/aggregations of other fuel
-   * codes rather than true leaf-level fuels. */
+  /** Fuel (energy source) codes whose value EIA already totals from other codes in the same
+   * table. Verified against state-month rows: COW = COL + WOC; COL = BIT + SUB + LIG + ANT;
+   * BIS = BIT + RC; NGO = NG + OOG; PET = PEL + PC; PEL = DFO + RFO + WOO; FOS = COW + NGO + PET;
+   * WND = WNT + WNS; SUN = SPV + STH; TPV = SPV + DPV; TSN = TPV + STH; BIO = WWW + WAS;
+   * WAS = MLG + OBW + OB2; MLG = LFG + MSB; AOR = REN - HYC; ALL = FOS + REN + NUC + HPS + OTH.
+   * Every code outside this set is a leaf; the leaves sum to ALL except DPV (small-scale solar),
+   * which EIA leaves out of ALL and REN. */
   private static final Set<String> ROLLUP_CODES =
       Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-          "ALL", "FOS", "REN", "AOR", "COW", "PET", "TSN")));
+          "ALL", "FOS", "REN", "AOR", "COW", "COL", "BIS", "PET", "PEL", "NGO", "WND", "SUN",
+          "TPV", "TSN", "BIO", "WAS", "MLG")));
 
   /** Sector codes that are rollups/aggregations of other sector codes rather
    * than true leaf-level sectors. Leaf sectors are numbered 1-8 (Electric
