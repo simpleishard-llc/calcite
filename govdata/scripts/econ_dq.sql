@@ -95,6 +95,7 @@ INSERT INTO dq_existence_counts SELECT 'industry_gdp',         (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'trade_exports',        (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports',        allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_imports',        (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports',        allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_exports_critical_minerals', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'trade_import_duties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_imports_critical_minerals', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'labor_productivity',   (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',   allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_price_parities', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_price_parities', allow_moved_paths := true) LIMIT 1) t);
@@ -177,6 +178,7 @@ INSERT INTO dq_row_count_counts SELECT 'trade_imports',         (SELECT COUNT(*)
   -- trade_*_critical_minerals: curated to 9 HS-2 chapters at HS-10, ~1k-17k rows/chapter/month;
   -- a low floor just confirms the partition ingested for the DQ-scoped month.
 INSERT INTO dq_row_count_counts SELECT 'trade_exports_critical_minerals', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true)), 50;
+INSERT INTO dq_row_count_counts SELECT 'trade_import_duties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'trade_imports_critical_minerals', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true)), 50;
   -- labor_productivity: 6 series x 4 quarters/year x DQ lookback window (2 years) = ~48 rows
 INSERT INTO dq_row_count_counts SELECT 'labor_productivity',    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',    allow_moved_paths := true)), 10;
@@ -257,6 +259,7 @@ SELECT 'industry_gdp'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'trade_exports'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports',          allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_imports'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports',          allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_exports_critical_minerals' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true) LIMIT 1;
+SELECT 'trade_import_duties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_imports_critical_minerals' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true) LIMIT 1;
 SELECT 'labor_productivity'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',     allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_price_parities' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_price_parities', allow_moved_paths := true) LIMIT 1;
@@ -881,6 +884,20 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade
 WHERE null_percentage = 100.0
   -- cif_charges is legitimately absent for many HS-6 import lines
   AND column_name NOT IN ('cif_charges');
+
+-- trade_import_duties
+INSERT INTO dq_results
+SELECT 'econ', 'trade_import_duties', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- trade_import_duties: calculated duty cannot plausibly exceed twice the consumption value
+INSERT INTO dq_results
+SELECT 'econ', 'trade_import_duties', 'duty_vs_value', 'fail',
+  'calculated_duty_usd', 'duty <= 2 x consumption value on country rows', CAST(bad AS VARCHAR) || ' rows'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true)
+      WHERE geo_level = 'country' AND calculated_duty_usd > 2 * consumption_value_usd + 1000) WHERE bad > 0;
 
 -- trade_exports_critical_minerals
 INSERT INTO dq_results
