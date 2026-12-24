@@ -96,6 +96,7 @@ public class CensusSchemaTest {
       // ACS 1-year estimates
       "acs1_population",
       "acs1_income",
+      "acs1_real_estate_taxes",
       "acs1_nativity",
       "acs_living_arrangements",
       "acs1_living_arrangements",

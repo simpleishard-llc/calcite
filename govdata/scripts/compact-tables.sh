@@ -52,6 +52,7 @@ TABLES=(
   "qwi_employment|s3a://govdata-parquet-v1/census|3"
   "acs1_population|s3a://govdata-parquet-v1/census|3"
   "acs1_income|s3a://govdata-parquet-v1/census|3"
+  "acs1_real_estate_taxes|s3a://govdata-parquet-v1/census|3"
   "acs1_place_income_poverty|s3a://govdata-parquet-v1/census|3"
   "acs1_nativity|s3a://govdata-parquet-v1/census|3"
   "acs_living_arrangements|s3a://govdata-parquet-v1/census|3"
