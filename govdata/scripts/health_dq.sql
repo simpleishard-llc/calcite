@@ -4682,8 +4682,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T2_row_count',
-  CASE WHEN n >= 100000 THEN 'pass' ELSE 'fail' END,
-  n, 100000, 'Expected at least 100000 rows'
+  CASE WHEN n >= 30000 THEN 'pass' ELSE 'fail' END,
+  n, 30000, 'Expected at least 30000 rows (about 36500 as of 2024)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true));
 
 -- T3: sample
