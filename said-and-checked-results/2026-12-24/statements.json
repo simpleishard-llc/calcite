@@ -2772,10 +2772,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official findings or records show Russia began the war with Ukraine by invading. False if official findings show Ukraine began it. Cannot be determined if primary records do not address who began it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "UN General Assembly resolution ES-11/1 deplores Russia's aggression against Ukraine, and enacted U.S. law refers to Russia's invasion of Ukraine in February 2022 and its military invasion in 2014. None of the records read says Ukraine began the war.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, citation, heading, section_text, source_credit FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('8902','9752')"
+    },
+    {
+     "label": "UN General Assembly A/RES/ES-11/1",
+     "url": "https://documents.un.org/api/symbol/access?s=A/RES/ES-11/1&l=en&t=pdf"
+    },
+    {
+     "label": "Public Law 117-118, Ukraine Democracy Defense Lend-Lease Act of 2022",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ118/html/PLAW-117publ118.htm"
+    },
+    {
+     "label": "Public Law 117-128",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-117publ128/html/PLAW-117publ128.htm"
+    },
+    {
+     "label": "Roll Call, 2026-12-23",
+     "url": "https://rollcall.com/2026/12/23/back-to-basics-how-incoming-chairmen-are-approaching-trumps-foreign-policy"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
