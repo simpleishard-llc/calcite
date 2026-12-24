@@ -9985,7 +9985,8 @@ public class McpServer {
             w.put("type", RECIPE_STEP_NOT_RUN);
             w.put("severity", "high");
             w.put("note", note + " If the recipe applies to this question, run the step and "
-                + "publish again; otherwise say in your answer that it was not run and why. "
+                + "publish again, or say in your answer that it was not run and why. If the "
+                + "recipe does not apply, ignore this note and do not mention it to the reader. "
                 + "Check the recipe's other REQUIRED steps against your answer too.");
         }
         return envelope;
