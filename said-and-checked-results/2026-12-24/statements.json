@@ -2935,10 +2935,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. or Israeli official statements confirm that neither country has a plan to attack Iran in the near future. False if official statements or orders show a planned attack. Cannot be determined if only the president's account of the plans exists.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Trump did say there is no immediate plan to attack Iran, but I found no other U.S. or Israeli official statement confirming that neither country has such a plan, and no current order or statement showing a planned attack. Israel's prime minister was reported as saying the military has strong operational plans and declining to discuss scenarios.",
+   "evidence": [
+    {
+     "label": "NPR Up First newsletter",
+     "url": "https://www.npr.org/2026/12/23/g-s1-160904/up-first-newsletter-trump-gadi-eisenkot-american-red-cross-holiday-travel"
+    },
+    {
+     "label": "AP via NPR",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6089887/trump-eisenkot"
+    },
+    {
+     "label": "JNS, Trump remarks",
+     "url": "https://www.jns.org/news/u-s-news/looks-like-a-nice-man-to-me-plenty-tough-too-trump-says-of-eisenkot-at-mar-a-lago"
+    },
+    {
+     "label": "JNS, Eisenkot briefing",
+     "url": "https://www.jns.org/news/u-s-news/eisenkot-warns-of-irans-chemical-weapons-ambitions-after-trump-meeting"
+    },
+    {
+     "label": "Jerusalem Post, Eisenkot briefing",
+     "url": "https://www.jpost.com/israel-news/article-919071"
+    },
+    {
+     "label": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/23/trump-meets-israels-eisenkot-says-he-has-no-immediate-plan-on-iran"
+    },
+    {
+     "label": "Al-Monitor",
+     "url": "https://www.al-monitor.com/originals/2026/12/trump-hosts-eisenkot-says-no-immediate-plan-attack-iran"
+    },
+    {
+     "label": "Algemeiner",
+     "url": "https://www.algemeiner.com/2026/12/23/after-first-meeting-eisenkot-trump-says-no-immediate-plans-strike-iran-israeli-pm-warns-nuclear-breakout-risk/"
+    },
+    {
+     "label": "Ynet, strike order dispute",
+     "url": "https://www.ynetnews.com/article/h1fonrdb7x"
+    },
+    {
+     "label": "World Israel News, Zamir remarks",
+     "url": "https://worldisraelnews.com/be-ready-idf-chief-hints-at-looming-military-operations-amid-iran-threat/"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3025,10 +3066,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the congressional record shows the chip export bill had been passed or sent to the president by Dec. 22, 2026, at a time consistent with his having just received it. False if the record shows it was presented well before Dec. 22 or had not yet been sent to him. Cannot be determined if the date it reached the White House is not recorded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GovInfo's bill status record shows S. 6088 was presented to the President on Dec. 21, 2026, after the House passed it 331-0 that afternoon. That is the day before the Dec. 22 remark that he had just got the bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.update_date, a.action_seq, a.action_date, a.action_time, a.action_type, a.action_code, a.source_system, a.text FROM law.bills b JOIN law.bill_actions a ON a.congress=b.congress AND a.bill_type=b.bill_type AND a.bill_number=b.bill_number WHERE b.congress = 119 AND b.bill_type = 's' AND b.bill_number = 6088 ORDER BY a.action_seq"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT MAX(action_date) AS max_action_date, MAX(CASE WHEN text LIKE 'Presented to President%' OR text LIKE 'Presented to the President%' THEN action_date END) AS max_presented FROM law.bill_actions WHERE congress = 119"
+    },
+    {
+     "label": "GovInfo Bill Status XML, S. 6088",
+     "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml"
+    },
+    {
+     "label": "S. 6088 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "House Clerk Roll Call 382",
+     "url": "https://clerk.house.gov/evs/2026/roll382.xml"
+    },
+    {
+     "label": "Congressional Record, Dec. 21, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf"
+    },
+    {
+     "label": "PBS NewsHour (AP), Dec. 23",
+     "url": "https://www.pbs.org/newshour/world/china-warns-of-countermeasures-if-u-s-proceeds-with-ai-export-controls"
+    },
+    {
+     "label": "PBS NewsHour (AP), Dec. 21",
+     "url": "https://www.pbs.org/newshour/politics/watch-house-passes-bill-to-limit-ai-chip-exports-in-wake-of-nvidia-hearings-following-the-senate"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3089,10 +3167,47 @@
    "kind": "premised_prediction",
    "premise": "Republicans lost the 2026 midterm elections.",
    "test": "True if official 2026 results show Republicans lost their majority in the House or the Senate. False if Republicans kept both majorities and gained seats. Cannot be determined if results are not final.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Republicans lost both majorities in the 2026 midterms: the Speaker's and the Senate Republican Whip's own releases say the party will be in the minority in the next Congress. No certified national tally was read, but news reports of the projected margins show no pending race could change control.",
+   "evidence": [
+    {
+     "label": "Speaker Johnson remarks, Nov 10",
+     "url": "https://mikejohnson.house.gov/news/documentsingle.aspx?DocumentID=2952"
+    },
+    {
+     "label": "Speaker Johnson on new GOP leadership, Nov 10",
+     "url": "https://mikejohnson.house.gov/news/documentsingle.aspx?DocumentID=2953"
+    },
+    {
+     "label": "Barrasso release, Nov 10",
+     "url": "https://www.barrasso.senate.gov/barrasso-elected-republican-whip-for-the-120th-congress/"
+    },
+    {
+     "label": "Al Jazeera citing AP on the Senate",
+     "url": "https://www.aljazeera.com/news/2026/11/4/democratic-party-flips-us-senate-in-2026-midterm-elections"
+    },
+    {
+     "label": "Fox News on Thune statement",
+     "url": "https://foxnews.com/politics/majority-leader-thune-says-senate-gop-wont-stand-idly-by-democrats-take-control-congress"
+    },
+    {
+     "label": "Fox News on Johnson and the House",
+     "url": "https://www.foxnews.com/politics/mike-johnson-not-running-lead-house-gop-after-historic-midterm-losses"
+    },
+    {
+     "label": "NPR via KUOW",
+     "url": "https://www.kuow.org/npr-news/2026-11-04/mike-johnson-will-step-aside-as-top-house-republican-next-congress"
+    },
+    {
+     "label": "KTUU on Alaska certification",
+     "url": "https://www.alaskasnewssource.com/2026/11/23/alaska-certifies-election-locking-wins-peltola-jkt-begich/?outputType=amp"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/2028-presidential-hopefuls-lay-groundwork/"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
