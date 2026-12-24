@@ -7163,10 +7163,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Social Security payroll tax applies only up to a wage cap, so that a worker paid below the cap pays a larger share of pay than someone paid millions. False if the tax applies to all pay at one rate with no cap. Cannot be determined if it depends on whether tips, non-wage pay or the employer's share is counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "By law the 6.2% Social Security tax applies only to wages up to a cap, $184,500 in 2026. A worker paid less than that pays 6.2% of wages, while someone paid $1 million in wages pays about 1.1%; tips count as wages, and counting the employer's share does not change the comparison.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, release_point, section_text FROM law.usc_sections WHERE title_number = '26' AND section_number = '3101'"
+    },
+    {
+     "label": "Guardian live blog, 2026-12-23",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/23/trump-administration-eisenkot-cuba-red-cross-white-house-us-politics-latest"
+    },
+    {
+     "label": "SSA Contribution and Benefit Base",
+     "url": "https://www.ssa.gov/oact/cola/cbb.html"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -7195,10 +7210,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show a Social Security tax bill or published plan by Warren with at least one Republican cosponsor. False if the records show her plan has no Republican sponsor. Cannot be determined if the plan is not published or introduced.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Warren and Senator Bernie Moreno, a Republican, published a joint plan on June 23, 2026 to remove the cap on wages subject to Social Security tax. It is a published plan and not yet a bill: AskAmerica's bill records through December 20 show none introduced, and the senators said they were still working on legislation.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.introduced_date, b.sponsor_full_name, b.title FROM law.bills b JOIN law.bill_cosponsors c ON c.congress=b.congress AND c.bill_type=b.bill_type AND c.bill_number=b.bill_number WHERE b.congress = 119 AND c.full_name ILIKE '%Moreno, Bernie%' AND (b.title ILIKE '%social security%' OR b.title ILIKE '%payroll%') UNION ALL SELECT bill_type, bill_number, introduced_date, sponsor_full_name, title FROM law.bills WHERE congress = 119 AND sponsor_full_name ILIKE '%Moreno, Bernie%' AND (title ILIKE '%social security%' OR title ILIKE '%payroll%')"
+    },
+    {
+     "label": "Guardian live blog, 2026-12-23",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/23/trump-administration-eisenkot-cuba-red-cross-white-house-us-politics-latest"
+    },
+    {
+     "label": "Warren release with op-ed text",
+     "url": "https://www.warren.senate.gov/newsroom/press-releases/warren-moreno-pen-nyt-op-ed-our-bipartisan-plan-to-save-social-security/"
+    },
+    {
+     "label": "Moreno release",
+     "url": "https://www.moreno.senate.gov/press-releases/moreno-warren-nyt-op-ed-lift-the-social-security-cap/"
+    },
+    {
+     "label": "Warren press release list",
+     "url": "https://www.warren.senate.gov/newsroom/press-releases"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
