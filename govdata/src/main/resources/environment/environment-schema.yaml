@@ -1951,6 +1951,140 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA GREEN BOOK — county-level NAAQS nonattainment and maintenance areas (snapshot)
+  # ---------------------------------------------------------------------------
+  - name: epa_nonattainment_counties
+    # Freshness gate: Last-Modified probe on the Green Book DBF; EPA re-exports it whenever an
+    # area is designated, reclassified or redesignated.
+    freshness:
+      type: last_modified
+    pattern: "type=epa_nonattainment_counties/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      EPA Green Book NAAQS area designations by county — one row per county, pollutant standard
+      and nonattainment/maintenance area (2,095 rows as of the 2026-11-30 export). Answers "is
+      this county in a nonattainment area for ozone, PM2.5, PM10, CO, SO2, lead or NO2, and how
+      severe", the air-permitting screen for siting an industrial facility (nonattainment
+      areas trigger offsets and lower major-source thresholds). Fourteen pollutant_standard
+      values from 1-Hour Ozone (1979) through 8-Hour Ozone (2015), PM-2.5 (1997/2006/2012),
+      PM-10 (1987), Carbon Monoxide (1971), Sulfur Dioxide (1971/2010), Lead (1978/2008) and
+      Nitrogen Dioxide (1971). currently_nonattainment=true is an area still designated
+      nonattainment (880 rows); false is a redesignated maintenance area. standard_revoked=true
+      marks a superseded NAAQS (e.g. the 1979 1-hour ozone) whose area history EPA keeps (866
+      rows); filter standard_revoked=false for the standards in force. classification is the
+      severity tier (Marginal, Moderate, Serious, Severe-15, Severe-17, Extreme) where the
+      standard has tiers. whole_county=false means only part of the county is in the area.
+      population is the EPA-reported population of the county's portion of the area. The
+      first/last_nonattainment_year columns come from EPA's per-year flag columns (1992 on).
+      A full snapshot replaced on every EPA re-export. Source: EPA OAR Green Book data
+      download, https://www.epa.gov/green-book/green-book-data-download (file nayro.dbf).
+      Join county_fips to geo.counties.
+
+    dimensions:
+      type:
+        - epa_nonattainment_counties
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS (state + county), joins geo.counties; PK component"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: 2-digit state FIPS
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: Two-letter state or territory code
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name as published (upper case)
+      - name: county_name
+        type: string
+        nullable: false
+        comment: County name as published, including the word County or its local equivalent
+      - name: pollutant_standard
+        type: string
+        nullable: false
+        comment: "Pollutant and NAAQS vintage, e.g. '8-Hour Ozone (2015)', 'PM-2.5 (2012)'; PK component"
+      - name: area_name
+        type: string
+        nullable: false
+        comment: "Nonattainment/maintenance area the county belongs to, e.g. 'Chattanooga, TN-GA-AL'; PK component"
+      - name: classification
+        type: string
+        nullable: true
+        comment: "Severity tier (Marginal, Moderate, Serious, Severe-15, Severe-17, Extreme) or standard-specific class; null where none applies"
+      - name: currently_nonattainment
+        type: boolean
+        nullable: false
+        comment: True when the area is currently designated nonattainment; false for a maintenance area
+      - name: standard_revoked
+        type: boolean
+        nullable: false
+        comment: True when EPA has revoked the NAAQS the area was designated under
+      - name: whole_county
+        type: boolean
+        nullable: false
+        comment: True when the entire county is in the area; false when only part of it is
+      - name: population
+        type: bigint
+        nullable: true
+        comment: EPA-reported population of the county portion of the area
+      - name: effective_date
+        type: date
+        nullable: true
+        comment: Effective date of the area's latest designation or redesignation
+      - name: first_nonattainment_year
+        type: integer
+        nullable: true
+        comment: First year from 1992 that EPA flags the county-area in nonattainment
+      - name: last_nonattainment_year
+        type: integer
+        nullable: true
+        comment: Last year EPA flags the county-area in nonattainment
+      - name: source_export_date
+        type: date
+        nullable: true
+        comment: Date of the Green Book export this row came from
+
+    source:
+      type: http
+      url: "https://www3.epa.gov/airquality/greenbook/downld/nayro.dbf"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      # The DBF is binary; the transformer re-downloads it and parses the dBASE records.
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EpaNonattainmentCountiesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=epa_nonattainment_counties/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: epa_nonattainment_counties
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # USGS WATER SITES — NWIS site RDB (per-state snapshot, transformer)
   # ---------------------------------------------------------------------------
   - name: water_sites
@@ -4616,6 +4750,14 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
+
+  epa_nonattainment_counties:
+    primaryKey: [county_fips, pollutant_standard, area_name]
+    foreignKeys:
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
 
   water_sites:
     primaryKey: [site_no]
