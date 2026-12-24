@@ -199,6 +199,9 @@ YEAR_MODE_GROUPS=(
   # FDA tobacco retailer compliance-check inspections (timp-ccid.fda.gov fiscal-year zips) — own group: a
   # distinct source (fda.gov), one request per fiscal year, ongoing (the current fiscal year is rewritten).
   "health-fda-tobacco|fda_tobacco_retailer_inspections"
+  # CPSC NEISS injury cases (cpsc.gov yearly TSV files via a headed browser session) — own group: a
+  # distinct source behind Akamai, one 60-90MB file per year, rewritten for the newest closed year.
+  "health-neiss|neiss_injuries"
 )
 
 ONCE_MODE_GROUPS=(

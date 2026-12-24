@@ -5507,3 +5507,75 @@ INSERT INTO dq_results
 SELECT 'health', 'medicaid_sdp_preprints', 'T7_stated_has_amount', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
   'amount_basis = stated iff stated_amount_usd is not null'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) WHERE (amount_basis = 'stated') <> (stated_amount_usd IS NOT NULL));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: neiss_injuries
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T1_existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true));
+
+-- A DQ run covers the current year and one prior year; each NEISS year holds 300k+ cases.
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T2_row_count', CASE WHEN n >= 300000 THEN 'pass' ELSE 'fail' END, n, 300000,
+  'At least one full NEISS year (300k+ cases)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols. Optional codes (other_race, other_diagnosis*, body_part_2, diagnosis_2) are blank
+-- in most cases but are not null in every year, so a fully-null column is a real parse problem.
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: required columns carry no nulls
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T6_required_not_null', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'cpsc_case_number, treatment_date, stratum, psu, weight, year are never null'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true)
+      WHERE cpsc_case_number IS NULL OR treatment_date IS NULL OR stratum IS NULL OR psu IS NULL OR weight IS NULL OR year IS NULL);
+
+-- T7: year column matches the treatment date; weight positive; stratum is a known design value;
+-- the weighted national estimate of ED-treated consumer-product injuries is in the millions.
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T7_value_ranges',
+  CASE WHEN bad_year = 0 AND bad_weight = 0 AND bad_stratum = 0 AND est_millions BETWEEN 5 AND 20 THEN 'pass' ELSE 'fail' END,
+  bad_year + bad_weight + bad_stratum, 0,
+  'year = year(treatment_date); weight > 0; stratum in S/M/L/V/C; weighted estimate of the newest year ' || CAST(round(est_millions, 1) AS VARCHAR) || ' million (expect 5-20)'
+FROM (SELECT
+  COUNT(*) FILTER (WHERE year <> year(treatment_date)) AS bad_year,
+  COUNT(*) FILTER (WHERE weight <= 0) AS bad_weight,
+  COUNT(*) FILTER (WHERE stratum NOT IN ('S','M','L','V','C')) AS bad_stratum,
+  SUM(weight) FILTER (WHERE year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true))) / 1e6 AS est_millions
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true));
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'neiss_injuries', 'T8_pk_duplicates', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'cpsc_case_number is unique'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cpsc_case_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true)
+      GROUP BY cpsc_case_number HAVING COUNT(*) > 1));

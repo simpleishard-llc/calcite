@@ -13193,6 +13193,204 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  # ==========================================================================
+  # CPSC NEISS — consumer-product injuries treated in U.S. emergency departments
+  # ==========================================================================
+  - name: neiss_injuries
+    timeColumn: treatment_date
+    freshness:
+      type: hash
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+    comment: >
+      CPSC National Electronic Injury Surveillance System (NEISS): one row per injury case
+      treated in the emergency department of a sampled U.S. hospital, 1999 onward, from the
+      CPSC public-use files neiss<year>.tsv. Each case carries age, sex, race, ethnicity, the
+      body part and diagnosis (primary and secondary), disposition (treated and released,
+      hospitalized, died), where it happened (location), the consumer product(s) involved
+      (product_1 to product_3), fire involvement, alcohol and drug involvement, and the
+      hospital's free-text narrative. Codes are NEISS coding-manual codes (for example
+      product_1 1807 is floors or flooring materials, sex 1 male and 2 female); the manual
+      is at https://www.cpsc.gov/cgibin/NEISSQuery/Data/Neiss%20Coding%20Manual.pdf and the
+      code lists are not loaded as a table. age is in years; a value of 200 or more is an
+      infant's age in months plus 200 (age 207 is 7 months). The cases are a probability
+      sample of about 100 hospitals, so national estimates are the sum of weight (the
+      statistical weight), never a row count; stratum (S small, M medium, L large, V very
+      large hospital, C children's hospital) and psu are the design variables for variance
+      estimates. year is the file's treatment year and matches the year of treatment_date.
+      Source: cpsc.gov (U.S. Consumer Product Safety Commission, public domain); the site
+      answers HTTP 403 to non-browser clients, so the files are fetched through a headed
+      browser session that needs a display (DISPLAY or WAYLAND_DISPLAY).
+    columns:
+      - name: cpsc_case_number
+        type: VARCHAR
+        nullable: false
+        comment: CPSC case number, unique per case; PK.
+      - name: treatment_date
+        type: DATE
+        nullable: false
+        comment: Date the patient was treated in the emergency department.
+        expression: 'CAST(src."treatment_date" AS DATE)'
+      - name: age
+        type: INTEGER
+        nullable: true
+        comment: Patient age in years; 200 or more is an infant's age in months plus 200.
+      - name: sex
+        type: INTEGER
+        nullable: true
+        comment: Sex code (0 not recorded, 1 male, 2 female).
+      - name: race
+        type: INTEGER
+        nullable: true
+        comment: Race code (0 not stated, 1 White, 2 Black, 3 Other, 4 Asian, 5 American Indian or Alaska Native, 6 Native Hawaiian or Pacific Islander).
+      - name: other_race
+        type: VARCHAR
+        nullable: true
+        comment: Free-text race when race is Other; NULL when blank.
+      - name: hispanic
+        type: INTEGER
+        nullable: true
+        comment: Hispanic ethnicity code (0 not stated, 1 Hispanic, 2 not Hispanic) in the years the source records it; NULL where blank.
+      - name: body_part
+        type: INTEGER
+        nullable: true
+        comment: NEISS body part code of the primary injury (for example 75 head, 82 hand; the full list is in the coding manual).
+      - name: diagnosis
+        type: INTEGER
+        nullable: true
+        comment: NEISS diagnosis code of the primary injury (for example 53 contusion or abrasion, 59 laceration; the full list is in the coding manual).
+      - name: other_diagnosis
+        type: VARCHAR
+        nullable: true
+        comment: Free-text diagnosis when diagnosis is 71 (other or not stated); NULL when blank.
+      - name: body_part_2
+        type: INTEGER
+        nullable: true
+        comment: Body part code of the second injury; NULL when the case has one injury.
+      - name: diagnosis_2
+        type: INTEGER
+        nullable: true
+        comment: Diagnosis code of the second injury; NULL when the case has one injury.
+      - name: other_diagnosis_2
+        type: VARCHAR
+        nullable: true
+        comment: Free-text second diagnosis when diagnosis_2 is 71; NULL when blank.
+      - name: disposition
+        type: INTEGER
+        nullable: true
+        comment: Disposition code (1 treated and released, the most common; 4 treated and admitted; 8 fatality; the rest are in the coding manual).
+      - name: location
+        type: INTEGER
+        nullable: true
+        comment: Where the injury occurred, as a coding-manual code from 0 to 9 (0 not recorded, 1 home, 8 school, 9 place of recreation or sports; the rest are in the manual).
+      - name: fire_involvement
+        type: INTEGER
+        nullable: true
+        comment: Fire or smoke involvement, as a coding-manual code (0 none; 1 to 4 are the fire-department-attendance and unknown cases listed in the manual).
+      - name: product_1
+        type: INTEGER
+        nullable: true
+        comment: NEISS product code of the first consumer product involved (see the coding manual); 0 means none.
+      - name: product_2
+        type: INTEGER
+        nullable: true
+        comment: Product code of the second product involved; 0 means none.
+      - name: product_3
+        type: INTEGER
+        nullable: true
+        comment: Product code of the third product involved; 0 means none.
+      - name: alcohol
+        type: INTEGER
+        nullable: true
+        comment: Alcohol involvement flag (0 no or not recorded, 1 yes).
+      - name: drug
+        type: INTEGER
+        nullable: true
+        comment: Drug involvement flag (0 no or not recorded, 1 yes).
+      - name: narrative
+        type: VARCHAR
+        nullable: true
+        comment: Hospital's free-text description of the case, as entered (abbreviated, upper case in most years); line breaks are collapsed to spaces.
+      - name: stratum
+        type: VARCHAR
+        nullable: false
+        comment: Hospital stratum of the sample design (S, M, L, V, or C for children's hospitals).
+      - name: psu
+        type: INTEGER
+        nullable: false
+        comment: Primary sampling unit (the hospital's design cluster).
+      - name: weight
+        type: DOUBLE
+        nullable: false
+        comment: Statistical weight; the sum of weight over a set of cases is the national estimate of such injuries.
+      - name: year
+        type: INTEGER
+        nullable: false
+        comment: Treatment year of the source file; partition column.
+      - name: type
+        type: VARCHAR
+        nullable: false
+        comment: Constant record-type discriminator neiss_injuries.
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads each year's file
+      # through a headed browser session (cpsc.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.cpsc.gov/cgibin/NEISSQuery/Data/Archived%20Data/{year}/neiss{year}.tsv"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.cpsc.gov/Research--Statistics/NEISS-Injury-Data"
+        stagingDir: "${NEISS_STAGING_DIR:/var/tmp/govdata}"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.NeissInjuriesTransformer"
+
+    dimensions:
+      type:
+        - neiss_injuries
+      year:
+        type: yearRange
+        start: "${NEISS_START_YEAR:1999}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        # CPSC posts a year's file after the year ends (the 2025 file was live by December 2026,
+        # probed live), so the current year has no file yet.
+        dataLag: 1
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=neiss_injuries/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # Views
 # ============================================================================
@@ -13965,3 +14163,6 @@ constraints:
 
   rxnorm_drugs:
     primaryKey: [type, rxcui]
+
+  neiss_injuries:
+    primaryKey: [cpsc_case_number]
