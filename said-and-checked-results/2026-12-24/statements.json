@@ -1671,10 +1671,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the president's Dec. 22, 2026 post, or records of the sale, give extending the White House or the West Wing as the main purpose of the purchase, and the sale documents are consistent with that use. False if sale documents state a different main purpose, such as a library. Cannot be determined if the post states the purpose but no sale document confirms or excludes it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Dec. 22 post, as quoted by several outlets, gives extending the White House, particularly the West Wing, as the main purpose. The agreement is unpublished; GSA's description of it, read secondhand, limits use to \"a presidential library, museum educational facility, or executive branch operations\", which allows White House offices but does not establish them as the main purpose.",
+   "evidence": [
+    {
+     "label": "NPR story with the statement",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6088918/groups-raise-concerns-about-trumps-plan-to-sell-red-cross-building-to-his-foundation"
+    },
+    {
+     "label": "NPR Dec. 22 quoting the post",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088752/red-cross-dc-hq-trump-library"
+    },
+    {
+     "label": "Fox News quoting the post",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "CBS News on the post and later remarks",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Washington Sun quoting GSA's use limit as given to the Washington Post",
+     "url": "https://www.washingtonsun.com/whitehouse/trump-administration-red-cross-headquarters-sale-report"
+    },
+    {
+     "label": "Sen. Hassan letter requesting the executed agreement",
+     "url": "https://www.hassan.senate.gov/imo/media/doc/senator_hassan_letter_to_gsa_on_red_cross.pdf"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1711,10 +1736,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an act of Congress of the early 1900s states that the building is to be the permanent headquarters of the American Red Cross. False if the act says no such thing. Cannot be determined if the text can fairly be read either way.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Act of Oct. 22, 1913 (38 Stat. 233) says the memorial building it helped fund \"shall be used as the permanent headquarters of the American Red Cross\" and that the building is United States property. The text speaks of that one memorial building; the current three-building list and \"shall retain ownership\" wording are in 36 U.S.C. 300108, enacted in 1998.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, source_credit, section_text, release_point FROM law.usc_sections WHERE title_number='36' AND section_number IN ('300101','300102','300108','300109','300110') ORDER BY section_number"
+    },
+    {
+     "label": "38 Stat. 233, Act of Oct. 22, 1913",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg233.pdf"
+    },
+    {
+     "label": "NPR interview",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6088890/rep-rick-larsen-on-whether-democrats-can-stop-trumps-plan-to-sell-red-cross-hq"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1751,10 +1791,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if section 412 of the 2005 appropriations law cited by the General Services Administration gives general authority to dispose of property and does not name the Red Cross. False if the section names the Red Cross or this property. Cannot be determined if the section GSA relies on cannot be identified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Section 412 of Division H of Public Law 108-447 lets the GSA Administrator convey \"real and related personal property\" by sale, lease, exchange or otherwise, \"notwithstanding any other provision of law\", and the text I read names neither the Red Cross nor this property. A search of the whole law found \"Red Cross\" three times, all about the international Red Cross organizations; this finding does not decide whether section 412 overrides the Red Cross statutes.",
+   "evidence": [
+    {
+     "label": "Public Law 108-447",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    },
+    {
+     "label": "CBS News on GSA's reliance on the provision",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "TIME, GSA citing section 412",
+     "url": "https://time.com/article/2026/12/22/why-trump-wants-to-acquire-the-red-cross-headquarters-and-what-stands-in-his-way/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1785,10 +1838,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records or GSA statements show the Red Cross headquarters was sold to the Trump library foundation without advertising or competing bids. False if records show it was advertised or that competing bids were considered. Cannot be determined if no account of how the buyer was chosen is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GSA's statement says the sale came from an \"unsolicited offer\", and Washington Post reporting quoted by other outlets says GSA never publicly offered the complex or considered other bidders, and that GSA said competitive bidding is not required for every transaction. No record I found shows advertising or competing bids; the agreement is signed but not closed, GSA has not released it, and I read no GSA statement that itself says there was no competition.",
+   "evidence": [
+    {
+     "label": "CBS News, GSA statement",
+     "url": "https://www.cbsnews.com/news/red-cross-dc-headquaters-trump-administration/"
+    },
+    {
+     "label": "Yahoo/Mediaite quoting the Washington Post",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-administration-sells-red-cross-001746551.html"
+    },
+    {
+     "label": "TIME",
+     "url": "https://time.com/article/2026/12/22/why-trump-wants-to-acquire-the-red-cross-headquarters-and-what-stands-in-his-way/"
+    },
+    {
+     "label": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/23/why-sale-of-the-us-red-cross-building-to-trump-foundation-prompted-backlash"
+    },
+    {
+     "label": "Fox News on internal GSA documents",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "Sen. Hassan letter to GSA",
+     "url": "https://www.hassan.senate.gov/imo/media/doc/senator_hassan_letter_to_gsa_on_red_cross.pdf"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1819,10 +1897,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if an official assessment or appraisal puts the property's value well above $25 million. False if an official assessment or appraisal puts it at or near $25 million or lower. Cannot be determined if no official valuation exists or valuations conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The D.C. property record shows a proposed total value of $111,808,380, so $25 million is about 22% of it. A GSA-commissioned appraisal is reported at $17.2 million, assuming continued Red Cross occupancy (with historic preservation limits, per GSA documents); that appraisal is unreleased and I know it only through officials and press accounts.",
+   "evidence": [
+    {
+     "label": "D.C. property record for Square 0172, Lot 0800",
+     "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/MapServer/40/query?where=SSL%3D%270172++++0800%27&outFields=SSL,PREMISEADD,OWNERNAME,ASSESSMENT,NEWLAND,NEWIMPR,NEWTOTAL,PHASELAND,USECODE,MIXEDUSE&returnGeometry=false&f=json"
+    },
+    {
+     "label": "CNBC on the D.C. assessment",
+     "url": "https://www.cnbc.com/2026/12/22/trump-red-cross-washington-dc-headquarters.html"
+    },
+    {
+     "label": "ABC News on both valuations",
+     "url": "https://abcnews.com/US/trump-administration-agrees-sell-red-cross-buildings-presidents/story?id=139114099"
+    },
+    {
+     "label": "Fox News on the appraisal's assumptions",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "USAspending record of the CBRE appraisal contract",
+     "url": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_47PH5426F0208_4740_47PB0125A0004_4740/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1958,10 +2057,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House rules or committee records give the Transportation and Infrastructure Committee jurisdiction over the General Services Administration's public buildings work. False if the rules give that jurisdiction only to other committees. Cannot be determined if the rules divide it in a way that does not settle the point.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "House Rule X, clause 1(r) gives Transportation and Infrastructure jurisdiction over \"Public buildings and occupied or improved grounds of the United States generally\" (item 16) and Government buildings in the District of Columbia (item 13), which covers GSA's public buildings work. This does not make it GSA's only overseer, since government-wide management falls to the Oversight Committee.",
+   "evidence": [
+    {
+     "label": "officials.committees (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committees-table",
+     "askamerica": true,
+     "sql": "SELECT committee_id, name, parent_committee_id, jurisdiction FROM officials.committees WHERE chamber='house' AND committee_id IN ('HSPW','HSJU','HSGO','HSPW13')  ORDER BY committee_id"
+    },
+    {
+     "label": "House Rules and Manual, 119th Congress, Rule X",
+     "url": "https://www.govinfo.gov/content/pkg/HMAN-119/pdf/HMAN-119.pdf"
+    },
+    {
+     "label": "NPR, Larsen interview",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6088890/rep-rick-larsen-on-whether-democrats-can-stop-trumps-plan-to-sell-red-cross-hq"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1992,10 +2106,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House rules give the Judiciary Committee jurisdiction bearing on the sale, and Raskin leads its Democrats and has publicly raised the emoluments clause about it. False if Raskin does not hold that post, or has not raised the clause. Cannot be determined if no public record of his position on the clause can be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Raskin is the Judiciary Committee's Ranking Member and incoming chair. He signed a December 22 letter saying the sale \"directly implicates\" the Domestic Emoluments Clause, and told NPR the same day that it \"violates the Constitution\". My reading is that Rule X(l) bears on the sale through judicial proceedings and administrative practice and procedure; it does not name emoluments or federal property, and it places the American National Red Cross under Foreign Affairs.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT m.* FROM officials.committee_membership m WHERE m.committee_id = 'HSJU' AND m.bioguide_id IN ('R000606','L000560')"
+    },
+    {
+     "label": "Letter from five House Democrats to GSA and the White House",
+     "url": "https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/12/red_cross_hq_letter1.pdf"
+    },
+    {
+     "label": "Press release on the letter",
+     "url": "https://democrats-foreignaffairs.house.gov/2026/12/incoming-democratic-chairs-to-administration-officials-preserve-red-cross-hq-documents/"
+    },
+    {
+     "label": "NPR, Raskin interview",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088834/rep-jamie-raskin-talks-about-democrats-plan-to-stop-red-cross-headquarters-sale"
+    },
+    {
+     "label": "House Rules, Rule X",
+     "url": "https://www.govinfo.gov/content/pkg/HMAN-119/pdf/HMAN-119.pdf"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2024,10 +2161,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Democratic party or campaign materials from the 2026 midterms name accountability for the president as a campaign theme. False if the party's 2026 platform and campaign materials omit it. Cannot be determined if no campaign materials can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Before the November 3 election, the DNC chair wrote that \"this election is about holding President Trump accountable\", alongside a message about change and costs. His election-eve statement said Democrats were ready to \"hold Trump and his rubber-stamp Republicans accountable\", and the DCCC chair's campaign page names accountability for the administration as the goal of winning the majority.",
+   "evidence": [
+    {
+     "label": "DNC chair op-ed, reposted by the DNC",
+     "url": "https://democrats.org/icymi-dnc-chair-trump-failed-to-help-americans-democrats-wont/"
+    },
+    {
+     "label": "DNC election-eve statement",
+     "url": "https://democrats.org/trumps-final-midterm-message-to-americans-screw-you/"
+    },
+    {
+     "label": "DelBene campaign page",
+     "url": "https://delbeneforcongress.com/issues/holding-the-admin-accountable/"
+    },
+    {
+     "label": "AP via PBS, October 14",
+     "url": "https://www.pbs.org/newshour/politics/heres-whats-on-house-democrats-agenda-if-they-sweep-to-power-in-midterm-elections"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2058,10 +2212,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a statute or court ruling establishes that Congress, or the House, may sue to defend a property use it set by law. False if a controlling ruling bars such suits. Cannot be determined if courts have ruled in different ways or the question has not been decided for a case like this.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Red Cross statute, 36 U.S.C. 300108, calls the buildings its \"permanent headquarters\", but no statute or ruling found says Congress or the House may sue to defend a property use set by law, and none squarely bars it. The D.C. Circuit has found House standing for a committee subpoena (McGahn) and an appropriations claim (Mnuchin, later vacated as moot); the Supreme Court denied one chamber standing to assert the whole legislature's interest (Bethune-Hill) and left open whether Congress can sue the President (Arizona State Legislature, footnote 12).",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, status, section_text, source_credit FROM law.usc_sections WHERE (title_number='36' AND section_number='300108') OR (title_number='40' AND section_number='1314') ORDER BY title_number"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", volume, case_name, us_citation, decision_date, substring(opinion_text, position('lacks standing' in opinion_text) - 600, 1800) AS excerpt FROM law.scotus_slip_opinions WHERE case_name = 'Virginia House of Delegates v. Bethune-Hill'"
+    },
+    {
+     "label": "law.scotus_reports_cases (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_reports_cases-table",
+     "askamerica": true,
+     "sql": "SELECT case_title, substring(opinion_text, position('does not touch or concern' in opinion_text) - 600, 1000) AS excerpt FROM law.scotus_reports_cases WHERE case_title LIKE 'Arizona State Legislature%'"
+    },
+    {
+     "label": "McGahn en banc opinion",
+     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-caDC-19-05331/pdf/USCOURTS-caDC-19-05331-1.pdf"
+    },
+    {
+     "label": "House v. Mnuchin opinion",
+     "url": "https://media.cadc.uscourts.gov/opinions/docs/2020/09/19-5176-1863354.pdf"
+    },
+    {
+     "label": "Supreme Court docket, Yellen v. House, vacated October 12, 2021",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/20-1738.html"
+    },
+    {
+     "label": "Letter quoting the 1913 law",
+     "url": "https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/12/red_cross_hq_letter1.pdf"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2098,10 +2287,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the White House East Wing held staff offices and was demolished during the current administration. False if the East Wing still stands or held no staff offices. Cannot be determined if the use of the building before demolition cannot be confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The East Wing \"serve[d] as office space for the First Lady and her staff, the Department of Defense, and the United States Secret Service\" (D.C. Circuit, quoting the 2009 Congressional Record). It was demolished under the current administration, with work starting in October 2025 and finished by December 2025 at the latest; the two courts give different completion dates.",
+   "evidence": [
+    {
+     "label": "NPR interview transcript",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6088890/rep-rick-larsen-on-whether-democrats-can-stop-trumps-plan-to-sell-red-cross-hq"
+    },
+    {
+     "label": "D.C. Circuit opinion No. 26-5123 (pp. 4, 19, 75)",
+     "url": "https://media.cadc.uscourts.gov/opinions/docs/2026/08/26-5123-2187096.pdf"
+    },
+    {
+     "label": "Supreme Court per curiam No. 26A203 (p. 1)",
+     "url": "https://www.supremecourt.gov/opinions/25pdf/26a203_2b8e.pdf"
+    },
+    {
+     "label": "CBS News on East Wing offices being demolished",
+     "url": "https://www.cbsnews.com/amp/minnesota/news/white-house-east-wing-ballroom-trump-plans"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2132,10 +2338,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records or primary reporting show staff departures from the White House or the West Wing in the weeks around Dec. 23, 2026. False if staff records show no departures in that period. Cannot be determined if no staffing record is available.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Communications Director Steven Cheung announced on Dec. 8 that he will leave the White House at the start of 2027, and CBS reported on Dec. 21 that several political affairs and domestic policy staff are leaving; Deputy Chief of Staff Richard Walters had already departed in November. The pages read do not say where these people's offices were, so the West Wing part is not separately documented, and since CBS also reports incoming hires, the departures do not show a net drop in staff.",
+   "evidence": [
+    {
+     "label": "CBS News, Dec. 21 staff departures",
+     "url": "https://www.cbsnews.com/news/stephen-miller-white-house-employees-leaving/"
+    },
+    {
+     "label": "ABC News, Cheung announcement",
+     "url": "https://abcnews.com/Politics/white-house-communications-director-steven-cheung-announces-departure/story?id=138763686"
+    },
+    {
+     "label": "The Hill, Walters departure",
+     "url": "https://thehill.com/homenews/administration/6206974-white-house-deputy-chief-of-staff-departs-stephen-miller/amp/"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4981,10 +5200,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if GSA or sale records show the foundation for Trump's presidential library signed an agreement to buy the Red Cross headquarters near the White House. False if the records show a different buyer or no agreement. Cannot be determined if the agreement's status is not documented.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "GSA has confirmed a Purchase and Sale Agreement to sell Red Cross Square to the Donald J. Trump Presidential Library Foundation for $25 million, as reported by several outlets quoting the agency. The sale has not closed: it is subject to 90-day due diligence, its legality is disputed, and the president said on Dec. 22 that it may not go through.",
+   "evidence": [
+    {
+     "label": "NPR story with the statement",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6089965/red-cross-hq-deal-puts-trumps-presidential-library-foundation-in-the-spotlight"
+    },
+    {
+     "label": "Fox News, GSA confirming the buyer",
+     "url": "https://www.foxnews.com/politics/trump-library-foundation-agrees-buy-red-cross-building-trump-says-eyeing-white-house-expansion"
+    },
+    {
+     "label": "ABC News on the agreement",
+     "url": "https://abcnews.com/US/trump-administration-agrees-sell-red-cross-buildings-presidents/story?id=139114099"
+    },
+    {
+     "label": "Daily Caller quoting the GSA spokesperson",
+     "url": "https://dailycaller.com/2026/12/22/gsa-selling-red-cross-hq-trump-administration-presidential-library-foundation-legal-fight/"
+    },
+    {
+     "label": "ABC News on the president's later remarks",
+     "url": "https://abcnews.com/Politics/trump-planned-purchase-government-owned-red-cross-hq/story?id=139141369"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
