@@ -967,10 +967,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if existing authorities for hazard pay and retention bonuses expire, and the pay raise would not take effect, unless Congress passes the fiscal 2027 defense authorization act. False if those pays, bonuses and the raise continue under existing law without the act. Cannot be determined if some of the listed items would lapse and others would continue.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hazardous duty pay under 37 U.S.C. 351 and authority for new retention bonus agreements end after December 31, 2026 unless extended, which confirms that part. The raise does not depend on the act, because 37 U.S.C. 1009 and the August 26 alternative plan put a 5% to 7% increase into effect on January 1, 2027.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, status, release_point, section_text FROM law.usc_sections WHERE title_number = '37' AND section_number IN ('351','353') ORDER BY section_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND ((bill_type = 'hr' AND bill_number IN (11244, 8800, 7008)) OR (title LIKE '%National Defense Authorization Act for Fiscal Year 2027%') OR (title LIKE '%hazardous duty pay%') OR (title LIKE '%Pay Our%')) ORDER BY introduced_date DESC"
+    },
+    {
+     "label": "Roll Call article",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    },
+    {
+     "label": "House Document 119-189, alternative pay plan",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc189/html/CDOC-119hdoc189.htm"
+    },
+    {
+     "label": "H.R. 11244 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+    },
+    {
+     "label": "S. 4784 as reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    },
+    {
+     "label": "H.R. 1520 enrolled (P.L. 119-163)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    },
+    {
+     "label": "H.R. 2347 enrolled (P.L. 119-155)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2347enr/html/BILLS-119hr2347enr.htm"
+    },
+    {
+     "label": "CRS IF13351, Nov. 16, 2026",
+     "url": "https://www.everycrsreport.com/files/2026-11-16_IF13351_88c8400dcbd6c2c47e910b753196707f0f4341c3.html"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
