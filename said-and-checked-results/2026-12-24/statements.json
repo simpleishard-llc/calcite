@@ -6990,10 +6990,55 @@
    "kind": "premised_prediction",
    "premise": "Household costs have risen, and tariffs, the Iran war and inflation contributed to the rise.",
    "test": "True if official price data show household costs rose in 2026 and official or independent analysis attributes part of the rise to tariffs and to the Iran war. False if official data show costs flat or falling, or analysis finds tariffs and the war had no effect. Cannot be determined if costs rose but the share due to tariffs or the war is not settled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Consumer prices rose 3.7% in the 12 months to November 2026, and gasoline went from $2.94 a gallon in late February to $4.49 in mid-May before easing to $3.32, AskAmerica data show. Federal Reserve reports attribute part of the rise in prices to earlier tariff increases and to the energy surge from the Iran conflict, along with demand tied to artificial intelligence; the tariff effect was fading late in the year.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT series, \"date\", \"value\" FROM econ.fred_indicators WHERE series IN ('CPIAUCNS','CPIAUCSL','CPILFESL') AND \"date\" >= DATE '2025-01-01' ORDER BY series, \"date\""
+    },
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Dec. 24, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT series_id, report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id = 'EMM_EPMR_PTE_NUS_DPG' AND report_date IN ('2025-12-29','2026-01-05','2026-02-23','2026-03-02','2026-05-18','2026-05-25','2026-11-30','2026-12-07','2026-12-14','2026-12-21','2025-12-22','2025-11-24') ORDER BY report_date"
+    },
+    {
+     "label": "Guardian live blog with the quote",
+     "url": "https://www.theguardian.com/us-news/live/2026/dec/23/trump-administration-eisenkot-cuba-red-cross-white-house-us-politics-latest"
+    },
+    {
+     "label": "BLS CPI release for November 2026",
+     "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+    },
+    {
+     "label": "Fed Monetary Policy Report July 2026, summary",
+     "url": "https://www.federalreserve.gov/monetarypolicy/2026-07-mpr-summary.htm"
+    },
+    {
+     "label": "Fed Monetary Policy Report July 2026, part 1",
+     "url": "https://www.federalreserve.gov/monetarypolicy/2026-07-mpr-part1.htm"
+    },
+    {
+     "label": "FOMC minutes, October 27-28, 2026",
+     "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
+    },
+    {
+     "label": "New York Fed Liberty Street Economics, tariff pass-through",
+     "url": "https://libertystreeteconomics.newyorkfed.org/2026/10/how-fast-do-tariffs-pass-through-into-consumer-prices/"
+    },
+    {
+     "label": "Minneapolis Fed, April 2026",
+     "url": "https://www.minneapolisfed.org/article/2026/tariffs-cant-explain-rising-goods-inflation"
+    },
+    {
+     "label": "EIA Short-Term Energy Outlook, December 2026",
+     "url": "https://www.eia.gov/outlooks/steo/archives/dec26.pdf"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-24",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
