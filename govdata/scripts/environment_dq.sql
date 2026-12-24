@@ -688,6 +688,48 @@ SELECT 'environment', 'drinking_water_violations', 'T6_pk_nulls',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_violations', allow_moved_paths := true) WHERE pwsid IS NULL);
 
 -- ------------------------------------------------------------
+-- TABLE: drinking_water_service_areas (partition cols: type, state)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (DQ-sampled where capped)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'state')));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'state')));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL pwsid rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true) WHERE pwsid IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T7_county_populated',
+  CASE WHEN pct >= 95.0 THEN 'pass' ELSE 'fail' END, pct, 95.0, 'Percent of rows with county_name (expected >=95)'
+FROM (SELECT 100.0 * COUNT(county_name) / COUNT(*) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (pwsid, county_name, city_name, zip_code, area_type_code) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT pwsid, county_name, city_name, zip_code, area_type_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true)
+  GROUP BY ALL HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: drinking_water_sample_results (partition cols: type)
 -- ------------------------------------------------------------
 INSERT INTO dq_results

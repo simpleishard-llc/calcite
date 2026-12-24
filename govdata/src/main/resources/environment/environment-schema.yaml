@@ -2397,6 +2397,106 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA SDWIS — public water system service areas (county / city / ZIP served)
+  # ---------------------------------------------------------------------------
+  - name: drinking_water_service_areas
+    # Freshness gate: EPA envirofacts efservice is a live DB-query export with no
+    # meaningful Last-Modified, so this hashes the response body post-fetch to skip the
+    # materialize/commit when unchanged (fails open on a missing prior token).
+    freshness:
+      type: hash
+    pattern: "type=drinking_water_service_areas/state=*/*.parquet"
+    partitions: *state_partitions
+    comment: >
+      EPA SDWIS geographic areas served — one row per active public water system
+      (PWS) per area it serves, with the county served (county_name), city served,
+      ZIP served and the area type code (CN=county, CT=city, ZC=ZIP code, TR=tribal;
+      comma-joined when one row carries several). This is the county dimension that
+      drinking_water (city/ZIP/state only) and drinking_water_violations (state
+      only) lack: join on pwsid, then group by state_abbr + county_name for
+      county-level violation counts or population served. county_name is the
+      county name as SDWIS spells it, not a FIPS code; join geo.counties on
+      state_abbr and name for county_fips. A system serving several counties has
+      one row per county, so sum population_served_count from drinking_water per
+      pwsid, not per row, to avoid double counting. Envirofacts efservice
+      geographic_area, filtered by primacy_agency_code (the state_served column is
+      null for most states, e.g. TX). Snapshot. About 98% of active systems have a
+      row; a few hundred active systems carry no geographic area in SDWIS.
+
+    dimensions:
+      type:
+        - drinking_water_service_areas
+      state: *all_states
+
+    columns:
+      - name: pwsid
+        type: string
+        nullable: false
+        expression: 'src."pwsid"'
+        comment: Public Water System id (FK to drinking_water.pwsid)
+      - name: county_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."county_served"), '''')'
+        comment: County served, as named in SDWIS (no FIPS code)
+      - name: city_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."city_served"), '''')'
+        comment: City served
+      - name: zip_code
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."zip_code_served"), '''')'
+        comment: ZIP code served
+      - name: area_type_code
+        type: string
+        nullable: true
+        expression: 'src."area_type_code"'
+        comment: Area type (CN=county, CT=city, ZC=ZIP code, TR=tribal; comma-joined)
+      - name: pws_type_code
+        type: string
+        nullable: true
+        expression: 'src."pws_type_code"'
+        comment: PWS type (CWS, NTNCWS, TNCWS)
+      - name: state_abbr
+        type: string
+        nullable: true
+        expression: 'src."primacy_agency_code"'
+        comment: Primacy agency (state or tribal/territory code)
+
+    source:
+      type: http
+      url: "https://data.epa.gov/efservice/geographic_area/primacy_agency_code/{state}/pws_activity_code/A/CSV"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=drinking_water_service_areas/state=*/"
+      partition:
+        columns: [type, state]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: drinking_water_service_areas
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        incrementalTtlDays: 30
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EPA ECHO — facility registry + compliance, ECHO Exporter (snapshot)
   # ---------------------------------------------------------------------------
   - name: epa_facilities
@@ -4703,6 +4803,16 @@ constraints:
       - columns: [pwsid]
         targetTable: drinking_water
         targetColumns: [pwsid]
+
+  drinking_water_service_areas:
+    foreignKeys:
+      - columns: [pwsid]
+        targetTable: drinking_water
+        targetColumns: [pwsid]
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   drinking_water_sample_results:
     foreignKeys:
