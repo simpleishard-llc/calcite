@@ -36,7 +36,7 @@ import java.util.Set;
  *   <li><b>USGS NWIS</b> — {@code water_sites}, {@code streamflow}</li>
  *   <li><b>Water Quality Portal</b> — {@code water_quality_samples}</li>
  *   <li><b>EPA SDWIS</b> (Envirofacts) — {@code drinking_water},
- *       {@code drinking_water_violations}</li>
+ *       {@code drinking_water_violations}, {@code drinking_water_service_areas}</li>
  *   <li><b>EPA ECHO/FRS</b> — {@code epa_facilities}</li>
  *   <li><b>EPA SEMS</b> — {@code superfund_sites}</li>
  *   <li><b>EPA RCRAInfo</b> — {@code rcra_facilities}</li>
@@ -68,6 +68,7 @@ public class EnvironmentSchemaFactory implements GovDataSubSchemaFactory {
     m.put("water_quality_samples", "wqp");
     m.put("drinking_water", "sdwis");
     m.put("drinking_water_violations", "sdwis");
+    m.put("drinking_water_service_areas", "sdwis");
     m.put("epa_facilities", "echo");
     m.put("superfund_sites", "superfund");
     m.put("rcra_facilities", "rcra");
