@@ -1627,6 +1627,95 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_ethanol_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1500, 'expected >= 1500 weekly ethanol rows (19 series x 52 weeks per year over the DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (product_code, product and units are constant by design: the table is
+-- scoped to fuel ethanol EPOOXE and every series is MBBL/D)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'product_code', 'product', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: volumes are never negative, and all four processes are present
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 AND procs = 4 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'value < 0, or process_code count <> 4 (YOP, YIR, IM0, EEX)'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE value IS NOT NULL AND value < 0) AS bad,
+         COUNT(DISTINCT process_code) AS procs
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_petroleum_product_supplied_monthly
 -- ============================================================
 
