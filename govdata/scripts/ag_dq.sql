@@ -451,6 +451,59 @@ FROM (SELECT COUNT(*) AS n FROM (
   HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: nass_dairy_products (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T2_row_count',
+  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END, n, 4000, 'Expected >=4000 rows (one year is ~6,000 and up to ~40,000 in a census year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true) LIMIT 3;
+-- asd_*/county_* are empty outside Census of Agriculture years; cv_pct is not published for
+-- dairy product output; week_ending is null because dairy series have no WEEKLY rows.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'week_ending')));
+-- sector_desc/group_desc are constant by design: the table is scoped to ANIMALS & PRODUCTS,
+-- group DAIRY.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'cv_pct', 'week_ending')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS-published 2024 annual U.S. total cheese production, 14,237,425,000 lb (national, survey).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T7_known_value',
+  CASE WHEN v = 14237425000 THEN 'pass' ELSE 'fail' END, v, 14237425000, 'US 2024 annual total cheese production, lb'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true)
+  WHERE year = 2024 AND agg_level_desc = 'NATIONAL' AND freq_desc = 'ANNUAL'
+    AND short_desc = 'CHEESE - PRODUCTION, MEASURED IN LB');
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, location_desc, short_desc, domaincat_desc,
+           freq_desc, reference_period_desc, week_ending
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: nass_land_values (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
 INSERT INTO dq_results

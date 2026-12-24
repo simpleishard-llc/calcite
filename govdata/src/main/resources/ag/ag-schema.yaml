@@ -373,6 +373,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # NASS dairy products reach back to 1924 (confirmed live 2026-12-24: group_desc=DAIRY,
+  # year 1924 returns 236 rows). One request per year; the 2010 default start keeps scheduled
+  # runs to the recent window and minYear lets an explicit GOVDATA_START_YEAR backfill reach 1924.
+  nass_dairy_year_range: &nass_dairy_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1924
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   rma_year_range: &rma_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -1637,6 +1647,98 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=nass_livestock_slaughter/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_DAIRY_PRODUCTS — monthly dairy product output and milk statistics (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # sector_desc=ANIMALS & PRODUCTS, group_desc=DAIRY, one request per year with no geography
+  # fan-out. Verified live 2026-12-24: 2024 = 6,117 rows, the largest year 2017 = 39,882
+  # (Census of Agriculture county rows), under the 50,000-row cap. 2024 national annual
+  # CHEESE production 14,237,425,000 lb and BUTTER 2,235,593,000 lb agree with the PSD US
+  # cheese production of 6,458 thousand metric tons.
+  - name: nass_dairy_products
+    # NASS revises the prior year's monthly figures, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_dairy_products/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS QuickStats dairy statistics (group_desc 'DAIRY', the monthly Dairy Products
+      report plus the milk production, milk cow and milk utilization surveys). Product
+      output in pounds (statisticcat_desc 'PRODUCTION', unit_desc 'LB') for butter,
+      buttermilk, cheese (total, American, cheddar, Colby/Jack/Monterey, Italian, mozzarella,
+      Parmesan/Romano/provolone, Swiss, cream and Neufchatel, Hispanic, feta, Gouda, blue,
+      Muenster, processed, cottage curd and creamed/lowfat cottage), cream, ice cream,
+      sherbet, mellorine, water ices, yogurt and whey (dry, condensed, human and animal
+      grades), plus milk (production, sales, price received, fat test, farm use, stocks)
+      and dairy product totals.
+      Cheese type is in short_desc, e.g. 'CHEESE, ITALIAN, SOFT, MOZZARELLA - PRODUCTION,
+      MEASURED IN LB'; total cheese is short_desc 'CHEESE - PRODUCTION, MEASURED IN LB' and
+      the type series overlap it and each other (Italian contains mozzarella, American
+      contains cheddar), so pick one short_desc before summing. A short_desc can end in
+      'MEASURED IN PLANTS' (a count of reporting plants) as well as LB, so filter unit_desc.
+      Monthly (freq_desc 'MONTHLY', reference_period_desc JAN-DEC), annual (freq_desc
+      'ANNUAL', reference_period_desc 'YEAR') and point-in-time rows (freq_desc 'POINT IN
+      TIME', month-end stocks) share the value column: filter freq_desc before aggregating.
+      Geography is agg_level_desc NATIONAL (location_desc 'US TOTAL'), STATE, 'REGION :
+      MULTI-STATE' (location_desc names the region; state_alpha repeats across regions) and,
+      in Census of Agriculture years (1997, 2002, 2007, 2012, 2017, 2022), COUNTY, ZIP CODE
+      and 'PUERTO RICO & OUTLYING AREAS' rows for milk sales and operations. About 13% of
+      cells in a census year are suppressed '(D)': value is null and the marker is in
+      value_flag. Annual 2024 U.S. total cheese
+      production was 14.24 billion lb and butter 2.24 billion lb. Joins to geo.state_ref via
+      state_fips_code.
+
+    dimensions:
+      type:
+        - nass_dairy_products
+      year: *nass_dairy_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        sector_desc: "ANIMALS & PRODUCTS"
+        group_desc: "DAIRY"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_dairy_products/year=*/"
       partition:
         columns: [type, year]
         valueSource:
