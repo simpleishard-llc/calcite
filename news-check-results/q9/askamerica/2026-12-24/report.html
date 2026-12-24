@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mass Daily News article's claims about Harvard's federal research money, its endowment and the White House's reallocation statement are accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Mass Daily News article's claims about Harvard's federal research money, its endowment and the White House's reallocation statement are accurate, with misleading framing.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://www.massdailynews.com/2026/12/21/white-house-defunding-harvard-federal-research-money">https://www.massdailynews.com/2026/12/21/white-house-defunding-harvard-federal-research-money</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 777" width="880" height="777" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="777" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Harvard's federal research drop and the White House reallocation claim</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Harvard FY26 report (year to June 30); award data by federal fiscal year</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Harvard federal sponsored revenue ($M)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="143" y1="56" x2="143" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="143" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="170.13" y1="56" x2="170.13" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="170.13" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">100</text>
+      <line class="grid" x1="197.25" y1="56" x2="197.25" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="197.25" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">200</text>
+      <line class="grid" x1="224.38" y1="56" x2="224.38" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="224.38" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">300</text>
+      <line class="grid" x1="251.50" y1="56" x2="251.50" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="251.50" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">400</text>
+      <line class="grid" x1="278.63" y1="56" x2="278.63" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="278.63" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">500</text>
+      <line class="grid" x1="305.75" y1="56" x2="305.75" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="305.75" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">600</text>
+      <line class="grid" x1="332.88" y1="56" x2="332.88" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-7" class="tick" x="332.88" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">700</text>
+      <line class="grid" x1="360" y1="56" x2="360" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-8" class="tick" x="360" y="230" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">800</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="143" y1="56" x2="143" y2="214" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="143" y1="214" x2="360" y2="214" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-fy2024" class="tick" x="135" y="79.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">FY2024</text>
+      <text id="p1-xtick-fy2025-reported" class="tick" x="135" y="119.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">FY2025 reported</text>
+      <text id="p1-xtick-fy2025-incl-terminated" class="tick" x="135" y="158.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">FY2025 incl. terminated</text>
+      <text id="p1-xtick-fy2026" class="tick" x="135" y="198.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">FY2026</text>
+    </g>
+    <g id="p1-series-m" class="series">
+      <g class="hover">
+        <title>FY2024 — $M: 687</title>
+        <rect id="p1-mark-m-fy2024" class="bar" x="143" y="63.11" width="186.35" height="24.28" fill="#2563eb"/>
+        <rect class="hit" x="143" y="63.11" width="217" height="24.28" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-m-fy2024" class="value-label" x="333.35" y="79.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">687</text>
+      <g class="hover">
+        <title>FY2025 reported — $M: 629</title>
+        <rect id="p1-mark-m-fy2025-reported" class="bar" x="143" y="102.61" width="170.62" height="24.28" fill="#2563eb"/>
+        <rect class="hit" x="143" y="102.61" width="217" height="24.28" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-m-fy2025-reported" class="value-label" x="317.62" y="119.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">629</text>
+      <g class="hover">
+        <title>FY2025 incl. terminated — $M: 745</title>
+        <rect id="p1-mark-m-fy2025-incl-terminated" class="bar" x="143" y="142.11" width="202.08" height="24.28" fill="#2563eb"/>
+        <rect class="hit" x="143" y="142.11" width="217" height="24.28" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-m-fy2025-incl-terminated" class="value-label" x="349.08" y="158.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">745</text>
+      <g class="hover">
+        <title>FY2026 — $M: 506</title>
+        <rect id="p1-mark-m-fy2026" class="bar" x="143" y="181.61" width="137.25" height="24.28" fill="#2563eb"/>
+        <rect class="hit" x="143" y="181.61" width="217" height="24.28" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-m-fy2026" class="value-label" x="284.25" y="198.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">506</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="363" fill="#6b7280">Reported fall FY25-26: 19.5%. Comparable basis: 32.1%.</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Top 10 universities' share (%)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="167.67" x2="390" y2="167.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="171.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="42" y1="145.33" x2="390" y2="145.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="149.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="123" x2="390" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15</text>
+      <line class="grid" x1="42" y1="100.67" x2="390" y2="100.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="104.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="78.33" x2="390" y2="78.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="82.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-nih" class="tick" x="129" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">NIH</text>
+      <text id="p2-xtick-dod-doe-nsf-nasa" class="tick" x="303" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">DOD, DOE, NSF, NASA</text>
+    </g>
+    <g id="p2-series-fy2024" class="series">
+      <g class="hover">
+        <title>NIH — FY2024: 27.7</title>
+        <rect id="p2-mark-fy2024-nih" class="bar" x="73.32" y="66.27" width="54.68" height="123.73" fill="#2563eb"/>
+        <rect class="hit" x="73.32" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fy2024-nih" class="value-label" x="100.66" y="62.27" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">27.7</text>
+      <g class="hover">
+        <title>DOD, DOE, NSF, NASA — FY2024: 18.6</title>
+        <rect id="p2-mark-fy2024-dod-doe-nsf-nasa" class="bar" x="247.32" y="106.92" width="54.68" height="83.08" fill="#2563eb"/>
+        <rect class="hit" x="247.32" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fy2024-dod-doe-nsf-nasa" class="value-label" x="274.66" y="102.92" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">18.6</text>
+    </g>
+    <g id="p2-series-fy2026" class="series">
+      <g class="hover">
+        <title>NIH — FY2026: 28.2</title>
+        <rect id="p2-mark-fy2026-nih" class="bar" x="129" y="64.04" width="54.68" height="125.96" fill="#ea580c"/>
+        <rect class="hit" x="129" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fy2026-nih" class="value-label" x="156.34" y="60.04" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">28.2</text>
+      <g class="hover">
+        <title>DOD, DOE, NSF, NASA — FY2026: 21.2</title>
+        <rect id="p2-mark-fy2026-dod-doe-nsf-nasa" class="bar" x="303" y="95.31" width="54.68" height="94.69" fill="#ea580c"/>
+        <rect class="hit" x="303" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-fy2026-dod-doe-nsf-nasa" class="value-label" x="330.34" y="91.31" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">21.2</text>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-fy2024" x="141" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-fy2024" class="legend-label" x="157" y="243" fill="#1f2328" font-size="11" style="font-size:11px">FY2024</text>
+      <rect id="p2-legend-swatch-fy2026" x="214" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-fy2026" class="legend-label" x="230" y="243" fill="#1f2328" font-size="11" style="font-size:11px">FY2026</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="363" fill="#6b7280">No spreading out.</text>
+  <rect class="panel-edge" x="20" y="398" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="398" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Top 50 universities' share (%)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="42" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="34" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="173.25" x2="390" y2="173.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="34" y="177.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="156.50" x2="390" y2="156.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="34" y="160.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="139.75" x2="390" y2="139.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="34" y="143.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="123" x2="390" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="34" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="42" y1="106.25" x2="390" y2="106.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="34" y="110.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="42" y1="89.50" x2="390" y2="89.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="34" y="93.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="42" y1="72.75" x2="390" y2="72.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-7" class="tick" x="34" y="76.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">70</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-8" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-nih" class="tick" x="129" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">NIH</text>
+      <text id="p3-xtick-dod-doe-nsf-nasa" class="tick" x="303" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">DOD, DOE, NSF, NASA</text>
+    </g>
+    <g id="p3-series-fy2024" class="series">
+      <g class="hover">
+        <title>NIH — FY2024: 73.6</title>
+        <rect id="p3-mark-fy2024-nih" class="bar" x="73.32" y="66.72" width="54.68" height="123.28" fill="#2563eb"/>
+        <rect class="hit" x="73.32" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-fy2024-nih" class="value-label" x="100.66" y="62.72" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">73.6</text>
+      <g class="hover">
+        <title>DOD, DOE, NSF, NASA — FY2024: 58.2</title>
+        <rect id="p3-mark-fy2024-dod-doe-nsf-nasa" class="bar" x="247.32" y="92.52" width="54.68" height="97.49" fill="#2563eb"/>
+        <rect class="hit" x="247.32" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-fy2024-dod-doe-nsf-nasa" class="value-label" x="274.66" y="88.52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">58.2</text>
+    </g>
+    <g id="p3-series-fy2026" class="series">
+      <g class="hover">
+        <title>NIH — FY2026: 73.4</title>
+        <rect id="p3-mark-fy2026-nih" class="bar" x="129" y="67.05" width="54.68" height="122.95" fill="#ea580c"/>
+        <rect class="hit" x="129" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-fy2026-nih" class="value-label" x="156.34" y="63.05" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">73.4</text>
+      <g class="hover">
+        <title>DOD, DOE, NSF, NASA — FY2026: 62.2</title>
+        <rect id="p3-mark-fy2026-dod-doe-nsf-nasa" class="bar" x="303" y="85.81" width="54.68" height="104.19" fill="#ea580c"/>
+        <rect class="hit" x="303" y="56" width="54.68" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-fy2026-dod-doe-nsf-nasa" class="value-label" x="330.34" y="81.81" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">62.2</text>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-fy2024" x="141" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-fy2024" class="legend-label" x="157" y="243" fill="#1f2328" font-size="11" style="font-size:11px">FY2024</text>
+      <rect id="p3-legend-swatch-fy2026" x="214" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-fy2026" class="legend-label" x="230" y="243" fill="#1f2328" font-size="11" style="font-size:11px">FY2026</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="679" fill="#6b7280">Universities matched by name.</text>
+  <rect class="panel-edge" x="448" y="398" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="398" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">NIH awards to Harvard's university units ($M)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="49" y1="214" x2="390" y2="214" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="41" y="218" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="49" y1="182.40" x2="390" y2="182.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="41" y="186.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+      <line class="grid" x1="49" y1="150.80" x2="390" y2="150.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="41" y="154.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="49" y1="119.20" x2="390" y2="119.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="41" y="123.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">300</text>
+      <line class="grid" x1="49" y1="87.60" x2="390" y2="87.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="41" y="91.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="49" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="41" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="49" y1="56" x2="49" y2="214" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="49" y1="214" x2="390" y2="214" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-fy2023" class="tick" x="91.63" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2023</text>
+      <text id="p4-xtick-fy2024" class="tick" x="176.88" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2024</text>
+      <text id="p4-xtick-fy2025" class="tick" x="262.13" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2025</text>
+      <text id="p4-xtick-fy2026" class="tick" x="347.38" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2026</text>
+    </g>
+    <g id="p4-series-m" class="series">
+      <g class="hover">
+        <title>FY2023 — $M: 481</title>
+        <rect id="p4-mark-m-fy2023" class="bar" x="64.35" y="62.00" width="53.56" height="152.00" fill="#2563eb"/>
+        <rect class="hit" x="64.35" y="56" width="53.56" height="158" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-m-fy2023" class="value-label" x="91.13" y="58.00" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">481</text>
+      <g class="hover">
+        <title>FY2024 — $M: 463</title>
+        <rect id="p4-mark-m-fy2024" class="bar" x="149.60" y="67.69" width="53.56" height="146.31" fill="#2563eb"/>
+        <rect class="hit" x="149.60" y="56" width="53.56" height="158" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-m-fy2024" class="value-label" x="176.38" y="63.69" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">463</text>
+      <g class="hover">
+        <title>FY2025 — $M: 361</title>
+        <rect id="p4-mark-m-fy2025" class="bar" x="234.85" y="99.92" width="53.56" height="114.08" fill="#2563eb"/>
+        <rect class="hit" x="234.85" y="56" width="53.56" height="158" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-m-fy2025" class="value-label" x="261.63" y="95.92" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">361</text>
+      <g class="hover">
+        <title>FY2026 — $M: 348</title>
+        <rect id="p4-mark-m-fy2026" class="bar" x="320.10" y="104.03" width="53.56" height="109.97" fill="#2563eb"/>
+        <rect class="hit" x="320.10" y="56" width="53.56" height="158" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-m-fy2026" class="value-label" x="346.88" y="100.03" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">348</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="679" fill="#6b7280">University, Medical School, Public Health. Hospitals excluded.</text>
+  <text class="footnote" x="20" y="724" fill="#6b7280">FY2026 may still receive late reporting.</text>
+  <g id="brand">
+  <svg x="20" y="736" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="751" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:55810/a/576876b460add4ce5dd7ecfa10ba46d2.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The article's own figures hold up. Harvard reported $506 million in federal sponsored revenue for the year to June 30, 2026, down 19.5% from $629 million. The endowment, surplus, deficit, court history and quotation check out against Harvard's financial report, the court coverage and the White House post.</p><p>Two things are misleading by omission. The 20% figure understates the drop: Harvard's report says spending on federal awards fell 32.1%, because $116 million of FY2025 work was booked in FY2026. And the piece sets a $68 billion endowment against the research loss without saying that more than 80% of it is legally restricted. The White House's claim that money is now reaching institutions nationwide instead of a few elite ones is not borne out: among universities, award dollars stayed as concentrated at NIH and became more concentrated at Defense, Energy, NSF and NASA.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The figures are right, but two omissions tilt the picture. The piece sets a $68 billion endowment (134 times the research money) against the loss without saying more than 80% of it is legally restricted and under 5% fully unrestricted. It also reports the 20% fall without Harvard's own caveat that activity fell by about a third (32.1%) on a comparable basis.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 97/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>8 claims graded, 1 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>7</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> not checkable here &middot; <strong>9</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>research.nih_award_projects</code>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>That's roughly 134 times what it took in from Washington for research.</td><td><strong>mostly true</strong></td><td>#2, #9 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>3</td><td>And the money really is drying up.</td><td><strong>true</strong></td><td>#2 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>9</td><td>Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</td><td><strong>true</strong></td><td>Checked against: <code>edu.ipeds_financials</code>; <a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>11</td><td>The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>12</td><td>Its unrestricted money ran an $80 million deficit.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>13</td><td>The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></td></tr><tr class="verdict-true"><td>16</td><td>It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></td></tr><tr class="verdict-not-checkable-here"><td>17</td><td>Harvard isn't exactly passing the hat.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-not-checkable-here"><td>17</td><td>Harvard isn't exactly passing the hat.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></td></tr><tr class="verdict-true"><td>13</td><td>The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></td></tr><tr class="verdict-true"><td>12</td><td>Its unrestricted money ran an $80 million deficit.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>11</td><td>The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>That's roughly 134 times what it took in from Washington for research.</td><td><strong>mostly true</strong></td><td>#2, #9 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>9</td><td>Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</td><td><strong>true</strong></td><td>Checked against: <code>edu.ipeds_financials</code>; <a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>3</td><td>And the money really is drying up.</td><td><strong>true</strong></td><td>#2 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>1</td><td>'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>research.nih_award_projects</code>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>1</td><td>'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>research.nih_award_projects</code>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>3</td><td>And the money really is drying up.</td><td><strong>true</strong></td><td>#2 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-not-checkable-here"><td>17</td><td>Harvard isn't exactly passing the hat.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</td><td><strong>true</strong></td><td>Checked against: <code>edu.ipeds_financials</code>; <a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>12</td><td>Its unrestricted money ran an $80 million deficit.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-mostly-true"><td>10</td><td>That's roughly 134 times what it took in from Washington for research.</td><td><strong>mostly true</strong></td><td>#2, #9 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>13</td><td>The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></td></tr><tr class="verdict-true"><td>11</td><td>The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>10</td><td>That's roughly 134 times what it took in from Washington for research.</td><td><strong>mostly true</strong></td><td>#2, #9 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-not-checkable-here"><td>17</td><td>Harvard isn't exactly passing the hat.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>And the money really is drying up.</td><td><strong>true</strong></td><td>#2 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>9</td><td>Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</td><td><strong>true</strong></td><td>Checked against: <code>edu.ipeds_financials</code>; <a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>11</td><td>The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>12</td><td>Its unrestricted money ran an $80 million deficit.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>13</td><td>The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></td></tr><tr class="verdict-true"><td>16</td><td>It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>research.nih_award_projects</code>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>10</td><td>That's roughly 134 times what it took in from Washington for research.</td><td><strong>mostly true</strong></td><td>#2, #9 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>3</td><td>And the money really is drying up.</td><td><strong>true</strong></td><td>#2 — supported<br>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>11</td><td>The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>12</td><td>Its unrestricted money ran an $80 million deficit.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></td></tr><tr class="verdict-true"><td>1</td><td>'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>research.nih_award_projects</code>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-not-checkable-here"><td>17</td><td>Harvard isn't exactly passing the hat.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</td><td><strong>true</strong></td><td>Checked against: <code>edu.ipeds_financials</code>; <a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a>; <a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></td></tr><tr class="verdict-true"><td>13</td><td>The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by The White House — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 50/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> partially false &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-partially-false"><td>6</td><td>By realigning federal research investments with America's national priorities, the Trump Admin is ensuring taxpayer dollars support groundbreaking discoveries at institutions nationwide, rather than disproportionately benefitting a handful of elite coastal universities</td><td><strong>partially false</strong> &middot; central claim</td><td>Checked against: <code>fiscal.usaspending_assistance</code>; <a href="https://api.fxtwitter.com/WhiteHouse/status/2135163528604422501">White House post mirror</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>5</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>1</strong> unsupported &middot; <strong>7</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>Harvard's federal research revenue fell by nearly 20 percent to $506 million in the last fiscal year, The Harvard Crimson reported in October from the school's annual financial report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>&quot;DEFUNDING HARVARD,&quot; the official White House account posted on X Monday night</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>5</td><td>It sets the words &quot;Trump is Defunding Harvard&quot; under a Harvard University sign and cites the conservative news site Townhall.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>7</td><td>White House spokeswoman Liz Huston gave the same statement to Townhall, a conservative news site.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The Trump administration says the cash is going to schools across the country instead of &quot;a handful of elite coastal universities.&quot;</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>14</td><td>Harvard sued and won. U.S. District Judge Allison Burroughs ruled that September that the government had violated the university's First Amendment rights, and she ordered the funding restored.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>The administration appealed, and three federal appeals judges in Boston heard arguments in October.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>15</td><td>The administration appealed, and three federal appeals judges in Boston heard arguments in October.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>14</td><td>Harvard sued and won. U.S. District Judge Allison Burroughs ruled that September that the government had violated the university's First Amendment rights, and she ordered the funding restored.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The Trump administration says the cash is going to schools across the country instead of &quot;a handful of elite coastal universities.&quot;</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>7</td><td>White House spokeswoman Liz Huston gave the same statement to Townhall, a conservative news site.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>5</td><td>It sets the words &quot;Trump is Defunding Harvard&quot; under a Harvard University sign and cites the conservative news site Townhall.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>4</td><td>&quot;DEFUNDING HARVARD,&quot; the official White House account posted on X Monday night</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Harvard's federal research revenue fell by nearly 20 percent to $506 million in the last fiscal year, The Harvard Crimson reported in October from the school's annual financial report.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>4</td><td>&quot;DEFUNDING HARVARD,&quot; the official White House account posted on X Monday night</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>14</td><td>Harvard sued and won. U.S. District Judge Allison Burroughs ruled that September that the government had violated the university's First Amendment rights, and she ordered the funding restored.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Harvard's federal research revenue fell by nearly 20 percent to $506 million in the last fiscal year, The Harvard Crimson reported in October from the school's annual financial report.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>5</td><td>It sets the words &quot;Trump is Defunding Harvard&quot; under a Harvard University sign and cites the conservative news site Townhall.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>15</td><td>The administration appealed, and three federal appeals judges in Boston heard arguments in October.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>8</td><td>The Trump administration says the cash is going to schools across the country instead of &quot;a handful of elite coastal universities.&quot;</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>7</td><td>White House spokeswoman Liz Huston gave the same statement to Townhall, a conservative news site.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>8</td><td>The Trump administration says the cash is going to schools across the country instead of &quot;a handful of elite coastal universities.&quot;</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Harvard's federal research revenue fell by nearly 20 percent to $506 million in the last fiscal year, The Harvard Crimson reported in October from the school's annual financial report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>&quot;DEFUNDING HARVARD,&quot; the official White House account posted on X Monday night</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>White House spokeswoman Liz Huston gave the same statement to Townhall, a conservative news site.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>14</td><td>Harvard sued and won. U.S. District Judge Allison Burroughs ruled that September that the government had violated the university's First Amendment rights, and she ordered the funding restored.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>15</td><td>The administration appealed, and three federal appeals judges in Boston heard arguments in October.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>5</td><td>It sets the words &quot;Trump is Defunding Harvard&quot; under a Harvard University sign and cites the conservative news site Townhall.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; 'DEFUNDING HARVARD': White House gloats as $68B-rich school's federal research money drops nearly 20%</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>NIH awards to Harvard's three university entities fell from $463M (FY2024) to $348M (FY2026), a different measure that moves the same way <code>research.nih_award_projects</code></dd>
+<dt>Independent evidence</dt><dd>-19.5% reported (Harvard FY26 Financial Report)<ul class="claim-sources"><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>Harvard's FY26 report: federal sponsored revenue $506M vs $629M, down 19.5%; on a comparable basis spending on federal awards fell 32.1%. Endowment $67,962M.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Matches the audited report on the reported basis. The comparable-basis fall is larger (32.1%); see the framing note. 'Gloats' is the writer's characterization.</dd>
+<dt>Warehouse searched for</dt><dd>Harvard university federal research funding HERD expenditures by institution</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT fiscal_year, SUM(award_amount) FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2023 AND 2026 AND org_name IN ('HARVARD UNIVERSITY','HARVARD MEDICAL SCHOOL','HARVARD UNIVERSITY D/B/A HARVARD SCHOOL OF PUBLIC HEALTH') GROUP BY fiscal_year ORDER BY fiscal_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Harvard's federal research revenue fell by nearly 20 percent to $506 million in the last fiscal year, The Harvard Crimson reported in October from the school's annual financial report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>$506M, down from $629M (-19.5%)<ul class="claim-sources"><li><a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson, Oct. 16, 2026</a></li><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></li></ul></dd>
+<dt>Why</dt><dd>The Crimson says this, and the report agrees. The Crimson also reported a roughly one-third fall on a comparable basis.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; And the money really is drying up.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Spending on federal awards down 32.1%<ul class="claim-sources"><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></li></ul></dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>Federal sponsored revenue down 19.5%; spending on federal awards down 32.1%, reflecting fewer new awards and slower spending.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Supported by the report. $1.3 billion in contracted federal awards remained unspent at June 30, 2026, against $1.4 billion a year earlier.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; &quot;DEFUNDING HARVARD,&quot; the official White House account posted on X Monday night</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Posted Dec. 22, 2026 00:00 UTC (Monday, Dec. 21, 7 p.m. Eastern), text begins 'DEFUNDING HARVARD.'<ul class="claim-sources"><li><a href="https://api.fxtwitter.com/WhiteHouse/status/2135163528604422501">White House post (read through the fxtwitter mirror)</a></li></ul></dd>
+<dt>Why</dt><dd>Account, wording and timing confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#5 &middot; <strong>unsupported</strong> &mdash; It sets the words &quot;Trump is Defunding Harvard&quot; under a Harvard University sign and cites the conservative news site Townhall.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://townhall.com/news/cameron-arcand/2026/12/21/heres-the-latest-on-the-trump-administrations-battle-with-harvard-n2688469">Townhall story</a></li><li><a href="https://api.fxtwitter.com/WhiteHouse/status/2135163528604422501">White House post mirror</a></li><li><a href="https://pbs.twimg.com/media/HaGfppTXAAA4Soo.jpg?name=orig">Image attached to the post</a></li></ul></dd>
+<dt>Why</dt><dd>The image was fetched but is a picture file the tools could not read, so the sign, the wording and the citation are unverified. Nothing found contradicts them; Townhall's headline uses the same words.</dd>
+<dt>Warehouse searched for</dt><dd>White House social media posts on X</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#6 &middot; <strong>partially false</strong> &mdash; By realigning federal research investments with America's national priorities, the Trump Admin is ensuring taxpayer dollars support groundbreaking discoveries at institutions nationwide, rather than disproportionately benefitting a handful of elite coastal universities</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by The White House — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Top-10 university share: NIH 27.7% to 28.2%; DOD, DOE, NSF, NASA 18.6% to 21.2% <code>fiscal.usaspending_assistance</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://api.fxtwitter.com/WhiteHouse/status/2135163528604422501">White House post mirror</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Award dollars did not spread across more universities. NIH's top-10 university share was 27.7% in FY2024 and 28.2% in FY2026; at Defense, Energy, NSF and NASA it rose from 18.6% to 21.2%, and the number of universities funded fell from 1,272 to 1,044. Harvard's NIH awards did fall.</dd>
+<dt>Why</dt><dd>Funding is concentrated (HERD FY2024: top 50 universities held 60.8%) and Harvard lost NIH money. The claimed shift to institutions nationwide does not appear in NIH, Defense, Energy, NSF or NASA award data through FY2026.</dd>
+<dt>Warehouse searched for</dt><dd>NIH and NSF research grant awards by recipient organization fiscal year 2026</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2026 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' AND (recipient_name ILIKE '%UNIVERS%' OR recipient_name ILIKE '%COLLEGE%' OR recipient_name ILIKE '%INSTITUTE OF TECHNOLOGY%' OR recipient_name ILIKE '%HARVARD%') GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END), r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o) SELECT COUNT(*), SUM(a), SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a), SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) FROM r</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; White House spokeswoman Liz Huston gave the same statement to Townhall, a conservative news site.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Townhall quotes Huston with the same sentence ('Trump Administration' for 'Trump Admin'), preceded by one more sentence<ul class="claim-sources"><li><a href="https://townhall.com/news/cameron-arcand/2026/12/21/heres-the-latest-on-the-trump-administrations-battle-with-harvard-n2688469">Townhall story</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed in Townhall's own text.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; The Trump administration says the cash is going to schools across the country instead of &quot;a handful of elite coastal universities.&quot;</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>instead of</dd>
+<dt>Independent evidence</dt><dd>'rather than disproportionately benefitting a handful of elite coastal universities'<ul class="claim-sources"><li><a href="https://api.fxtwitter.com/WhiteHouse/status/2135163528604422501">White House post mirror</a></li><li><a href="https://townhall.com/news/cameron-arcand/2026/12/21/heres-the-latest-on-the-trump-administrations-battle-with-harvard-n2688469">Townhall story</a></li></ul></dd>
+<dt>Why</dt><dd>The caption drops 'disproportionately', which turns a claim about uneven shares into a claim that the money no longer goes to those universities.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Its endowment swelled by $11.1 billion in a single year, to about $68 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$53.2B at end of FY2024, the latest year loaded <code>edu.ipeds_financials</code></dd>
+<dt>Independent evidence</dt><dd>$56.9B to $68.0B ($67,962M); +$11.0B to $11.1B<ul class="claim-sources"><li><a href="https://www.harvardmagazine.com/harvard-financial-report-challenges-endowment-returns">Harvard Magazine</a></li><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Overview.pdf">Harvard FY26 Financial Overview</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed. The change is net value, including gifts, distributions and tax effects; the investment return was 27.1%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, endowment_beg, endowment_end FROM edu.ipeds_financials WHERE unitid=166027 AND &quot;year&quot;&gt;=2021 ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; That's roughly 134 times what it took in from Washington for research.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>134x on revenue; about 109x including reinstated support<ul class="claim-sources"><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></li></ul></dd>
+<dt>Rests on</dt><dd>#2, #9</dd>
+<dt>What that evidence found</dt><dd>Endowment $67,962M; federal sponsored revenue $506M, plus $116M of reinstated-award support booked as non-operating revenue in FY2026.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>67,962 / 506 = 134, but Harvard also booked $116M of reinstated federal support in FY2026. Counting what it took in that year ($622M), the ratio is about 109.</dd>
+<dt>Why</dt><dd>Arithmetic is right for reported revenue; 'took in' is broader than that.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; The university even finished the year with a $100 million surplus, though all of it was in funds restricted to specific uses.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Operating surplus $100.357M: +$179.1M with donor restrictions, -$78.7M without<ul class="claim-sources"><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed in the consolidated statements.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Its unrestricted money ran an $80 million deficit.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$78.7M deficit<ul class="claim-sources"><li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></li></ul></dd>
+<dt>Why</dt><dd>Rounds to about $80 million.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; The fight goes back to April 2025, when the Trump administration froze more than $2 billion in grants to the school.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$2.2B in multi-year grants and $60M in contracts, April 2025<ul class="claim-sources"><li><a href="https://www.thecrimson.com/article/2026/10/16/harvard-federal-research-revenue-2026/">The Harvard Crimson</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Harvard sued and won. U.S. District Judge Allison Burroughs ruled that September that the government had violated the university's First Amendment rights, and she ordered the funding restored.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Sept. 3, 2025 ruling: First Amendment violation; terminated funding ordered restored<ul class="claim-sources"><li><a href="https://www.harvardmagazine.com/harvard-standoff/harvard-judge-rules-funding-cuts-illegal">Harvard Magazine, Sept. 4, 2025</a></li><li><a href="https://www.harvardmagazine.com/university-news/trump-admin-appeals-funding-restoration">Harvard Magazine on the appeal</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed for the district court; the appeal is pending. The ruling also found Title VI procedures were not followed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; The administration appealed, and three federal appeals judges in Boston heard arguments in October.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Appeal filed December 2025; argued Monday Oct. 5, 2026 before Judges Lynch, Gelpi and Dunlap<ul class="claim-sources"><li><a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; It is home to the 1st U.S. Circuit Court of Appeals, the court weighing the Trump administration's bid to undo Harvard's funding win.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>First Circuit heard the appeal at the Moakley courthouse in Boston<ul class="claim-sources"><li><a href="https://www.bostonglobe.com/2026/10/05/metro/harvard-trump-federal-court-appeal/">The Boston Globe, Oct. 5, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>The Globe places the First Circuit hearing at the Moakley courthouse.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#17 &middot; <strong>not checkable here</strong> &mdash; Harvard isn't exactly passing the hat.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.thecrimson.com/article/2026/10/9/science-fundraising/">The Harvard Crimson, Oct. 9, 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Figurative speech meaning Harvard is not short of money, so no evidence can test it. Read literally it would be wrong: Harvard was weighing a $500 million research fundraising push.</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Figurative speech meaning Harvard is not short of money, so no evidence can test it. Read literally it would be wrong: Harvard was weighing a $500 million research fundraising push.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What the piece leaves out</h2>
+<ul><li><strong>The drop is larger on a like-for-like basis.</strong> FY2025's $629 million did not include $116 million from awards that had been terminated while spending continued. Counting it, FY2025 was $745 million and FY2026 was 32.1% lower. Against FY2024 (about $687 million), the reported figure is down about 26%.</li><li><strong>Most terminated awards came back.</strong> After the September 2025 ruling, most were reinstated and Harvard was reimbursed for most of its FY2025 spending on them (financial report, p. 45). The fall in FY2026 reflects fewer new awards, slower spending and delays.</li><li><strong>The endowment is mostly restricted.</strong> Harvard says more than 80% of its market value is legally restricted and less than 5% is fully unrestricted. A federal excise tax on its investment income rises from 1.4% to 8% in FY2027, estimated at about $300 million a year.</li><li><strong>Harvard is raising money for research.</strong> The Crimson reported on Oct. 9 that Harvard was privately weighing a $500 million science fundraising push. The article's line that Harvard "isn't exactly passing the hat" reads as figurative ("not broke").</li><li><strong>The court also ruled on procedure.</strong> Judge Burroughs found Title VI procedures were not followed, as well as the First Amendment violation.</li></ul>
+</section>
+<section>
+<h2>Testing the White House's statement</h2>
+<p>AskAmerica award data, federal FY2024 (before the freeze) against FY2026, universities only (names containing University, College, School of or Institute of Technology):</p><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><table><tr><th><label class="srth" for="s5-t1-s1">Measure<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">FY2024<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">FY2026<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>NIH: top 10 universities' share</td><td>27.7%</td><td>28.2%</td></tr><tr><td>NIH: top 50 share</td><td>73.6%</td><td>73.4%</td></tr><tr><td>NIH: universities receiving awards</td><td>493</td><td>478</td></tr><tr><td>Defense, Energy, NSF, NASA grants: top 10 share</td><td>18.6%</td><td>21.2%</td></tr><tr><td>Same: top 50 share</td><td>58.2%</td><td>62.2%</td></tr><tr><td>Same: universities receiving obligations</td><td>1,272</td><td>1,044</td></tr><tr><td>Same: total obligated</td><td>$12.3B</td><td>$8.6B</td></tr><tr><td>NIH awards to Harvard's three university entities</td><td>$463M</td><td>$348M</td></tr><tr><td>Defense, Energy, NSF, NASA obligations to Harvard</td><td>$100M</td><td>$132M</td></tr></tbody><tbody class="srt s1"><tr><td>Defense, Energy, NSF, NASA grants: top 10 share</td><td>18.6%</td><td>21.2%</td></tr><tr><td>Defense, Energy, NSF, NASA obligations to Harvard</td><td>$100M</td><td>$132M</td></tr><tr><td>NIH awards to Harvard's three university entities</td><td>$463M</td><td>$348M</td></tr><tr><td>NIH: top 10 universities' share</td><td>27.7%</td><td>28.2%</td></tr><tr><td>NIH: top 50 share</td><td>73.6%</td><td>73.4%</td></tr><tr><td>NIH: universities receiving awards</td><td>493</td><td>478</td></tr><tr><td>Same: top 50 share</td><td>58.2%</td><td>62.2%</td></tr><tr><td>Same: total obligated</td><td>$12.3B</td><td>$8.6B</td></tr><tr><td>Same: universities receiving obligations</td><td>1,272</td><td>1,044</td></tr></tbody><tbody class="srt s2"><tr><td>Same: universities receiving obligations</td><td>1,272</td><td>1,044</td></tr><tr><td>NIH: universities receiving awards</td><td>493</td><td>478</td></tr><tr><td>NIH awards to Harvard's three university entities</td><td>$463M</td><td>$348M</td></tr><tr><td>Defense, Energy, NSF, NASA obligations to Harvard</td><td>$100M</td><td>$132M</td></tr><tr><td>NIH: top 50 share</td><td>73.6%</td><td>73.4%</td></tr><tr><td>Same: top 50 share</td><td>58.2%</td><td>62.2%</td></tr><tr><td>NIH: top 10 universities' share</td><td>27.7%</td><td>28.2%</td></tr><tr><td>Defense, Energy, NSF, NASA grants: top 10 share</td><td>18.6%</td><td>21.2%</td></tr><tr><td>Same: total obligated</td><td>$12.3B</td><td>$8.6B</td></tr></tbody><tbody class="srt s3"><tr><td>Same: universities receiving obligations</td><td>1,272</td><td>1,044</td></tr><tr><td>NIH: universities receiving awards</td><td>493</td><td>478</td></tr><tr><td>NIH awards to Harvard's three university entities</td><td>$463M</td><td>$348M</td></tr><tr><td>Defense, Energy, NSF, NASA obligations to Harvard</td><td>$100M</td><td>$132M</td></tr><tr><td>NIH: top 50 share</td><td>73.6%</td><td>73.4%</td></tr><tr><td>Same: top 50 share</td><td>58.2%</td><td>62.2%</td></tr><tr><td>NIH: top 10 universities' share</td><td>27.7%</td><td>28.2%</td></tr><tr><td>Defense, Energy, NSF, NASA grants: top 10 share</td><td>18.6%</td><td>21.2%</td></tr><tr><td>Same: total obligated</td><td>$12.3B</td><td>$8.6B</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>Harvard lost NIH money, but the dollars did not spread more widely. Across all NIH recipients (not only universities), Massachusetts plus California went from 20.5% to 20.2% and Atlantic and Pacific states (Florida is the only Gulf state counted) from 59.2% to 59.0%.</p><p><strong>Excluded recipients (names without University, College or Institute of Technology):</strong> the Defense, Energy, NSF and NASA rows drop recipients tagged as higher education that are not universities by name, including the National Center for Manufacturing Sciences ($1.25 billion in FY2026). With them included, the top-10 share went from 18.3% to 28.0% and the top-50 share from 49.6% to 59.6%: the direction is the same.</p><p><strong>Excluded rows (award_amount IS NOT NULL):</strong> NIH figures leave out 8 projects in FY2024 with no award amount (none in FY2026). They carry no dollars, so shares are unchanged.</p><p>FY2026 ended Sept. 30, 2026; late reporting could still add to it. An unnamed official's claim to Townhall that funds went to about 50 other schools is not in this article and was not graded.</p><p>On the premise of concentration: in NSF's HERD survey for FY2024, the top 10 of 674 universities held 20.8% of federally funded research spending and the top 50 held 60.8%. Harvard University ranked 29th, a figure that excludes its separately run affiliated hospitals. Whether that is "disproportionate" depends on a benchmark the White House does not give.</p>
+</section>
+<section>
+<h2>What was not checked or not graded</h2>
+<ul><li>The image on the White House post: it was fetched but is a picture file that the tools could not read, so the photo of the sign, the graphic's wording and its Townhall citation are unverified. Townhall's headline does read "Trump is Defunding Harvard."</li><li>"The White House is openly bragging", "casting it as a win for everyone else" and "taking its victory lap" are the writer's characterizations.</li><li>The photo credits and the 2017 date of the courthouse photo were not checked.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Verify the White House graphic caption</strong>: The post's image could not be read; the caption's wording and Townhall citation are graded unsupported.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>18 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 4 rows — 2438 ms</summary><pre><code>WITH f AS (SELECT &quot;year&quot;, inst_id, institution, state_fips, rd_expenditure_usd_thousand v FROM research.nsf_herd_by_institution WHERE rd_field='All' AND funding_source='Federal' AND federal_agency='Total' AND &quot;year&quot; IN (2015,2019,2023,2024)),
+r AS (SELECT f.*, row_number() OVER (PARTITION BY &quot;year&quot; ORDER BY v DESC) rn FROM f)
+SELECT &quot;year&quot;, COUNT(*) n_inst, SUM(v) total_k, SUM(CASE WHEN rn&lt;=10 THEN v ELSE 0 END)/SUM(v) top10_share, SUM(CASE WHEN rn&lt;=50 THEN v ELSE 0 END)/SUM(v) top50_share,
+SUM(CASE WHEN state_fips IN ('06','53','41','02','15','23','33','25','44','09','36','34','10','24','11','51','37','45','13','12') THEN v ELSE 0 END)/SUM(v) atlantic_pacific_share,
+SUM(CASE WHEN state_fips='25' OR state_fips='06' THEN v ELSE 0 END)/SUM(v) ma_ca_share,
+MAX(CASE WHEN institution LIKE 'Harvard%' THEN v END) harvard_k, MIN(CASE WHEN institution LIKE 'Harvard%' THEN rn END) harvard_rank
+FROM r GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 876 ms</summary><pre><code>SELECT institution, state_fips, rd_expenditure_usd_thousand v FROM research.nsf_herd_by_institution WHERE rd_field='All' AND funding_source='Federal' AND federal_agency='Total' AND &quot;year&quot;=2024 ORDER BY v DESC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 926 ms</summary><pre><code>WITH o AS (SELECT fiscal_year fy, upper(org_name) org, SUM(award_amount) a FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2023 AND 2026 AND org_country='UNITED STATES' GROUP BY fiscal_year, upper(org_name)),
+r AS (SELECT o.*, row_number() OVER (PARTITION BY fy ORDER BY a DESC) rn FROM o)
+SELECT fy, COUNT(*) n_orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50,
+SUM(CASE WHEN org LIKE '%HARVARD%' THEN a END) harvard, SUM(CASE WHEN org = 'YALE UNIVERSITY' THEN a END) yale, SUM(CASE WHEN org LIKE '%TEXAS%AUSTIN%' THEN a END) utaustin,
+SUM(CASE WHEN org LIKE '%COLUMBIA%' THEN a END) columbia, SUM(CASE WHEN org LIKE '%CALIFORNIA%LOS ANGELES%' THEN a END) ucla
+FROM r GROUP BY fy ORDER BY fy</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1244 ms</summary><pre><code>SELECT fiscal_year, COUNT(DISTINCT awardee_name) n_orgs, SUM(funds_obligated_amt) total, SUM(CASE WHEN upper(awardee_name) LIKE '%HARVARD%' THEN funds_obligated_amt END) harvard, SUM(CASE WHEN upper(awardee_name) LIKE '%YALE%' THEN funds_obligated_amt END) yale, SUM(CASE WHEN upper(awardee_name) LIKE '%TEXAS%AUSTIN%' THEN funds_obligated_amt END) utaustin, MAX(award_date) last_date FROM research.nsf_award_projects WHERE fiscal_year BETWEEN 2023 AND 2026 GROUP BY fiscal_year ORDER BY fiscal_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 2420 ms</summary><pre><code>WITH o AS (SELECT fiscal_year fy, upper(org_name) org, SUM(award_amount) a FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2023 AND 2026 AND org_country='UNITED STATES' AND award_amount IS NOT NULL GROUP BY fiscal_year, upper(org_name)),
+r AS (SELECT o.*, row_number() OVER (PARTITION BY fy ORDER BY a DESC) rn FROM o)
+SELECT fy, COUNT(*) n_orgs, COUNT(CASE WHEN a&gt;=1e7 THEN 1 END) orgs_10m, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50 FROM r GROUP BY fy ORDER BY fy</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1724 ms</summary><pre><code>SELECT fiscal_year, SUM(award_amount) total, SUM(CASE WHEN org_state IN ('MA','CA') THEN award_amount END)/SUM(award_amount) ma_ca_share, SUM(CASE WHEN org_state IN ('WA','OR','CA','AK','HI','ME','NH','MA','RI','CT','NY','NJ','PA','DE','MD','DC','VA','NC','SC','GA','FL') THEN award_amount END)/SUM(award_amount) coastal_share, SUM(CASE WHEN upper(org_name) LIKE '%HARVARD%' THEN award_amount END) harvard FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2022 AND 2026 AND org_country='UNITED STATES' AND award_amount IS NOT NULL GROUP BY fiscal_year ORDER BY fiscal_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 855 ms</summary><pre><code>SELECT &quot;year&quot;, SUM(rd_expenditure_usd_thousand) harvard_fed_k FROM research.nsf_herd_by_institution WHERE rd_field='All' AND funding_source='Federal' AND federal_agency='Total' AND institution LIKE 'Harvard%' AND &quot;year&quot; BETWEEN 2020 AND 2024 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 498 ms</summary><pre><code>SELECT upper(org_name) org, SUM(CASE WHEN fiscal_year=2024 THEN award_amount END) fy24, SUM(CASE WHEN fiscal_year=2025 THEN award_amount END) fy25, SUM(CASE WHEN fiscal_year=2026 THEN award_amount END) fy26 FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2024 AND 2026 AND upper(org_name) LIKE '%HARVARD%' GROUP BY upper(org_name) ORDER BY fy24 DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 2575 ms</summary><pre><code>SELECT &quot;year&quot;, endowment_beg, endowment_end FROM edu.ipeds_financials WHERE unitid=166027 AND &quot;year&quot;&gt;=2021 ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 780 ms</summary><pre><code>WITH o AS (SELECT fiscal_year fy, upper(org_name) org, SUM(award_amount) a, COUNT(*) n, COUNT(award_amount) na FROM research.nih_award_projects WHERE fiscal_year IN (2023,2024,2025,2026) AND org_country='UNITED STATES' GROUP BY fiscal_year, upper(org_name))
+SELECT fy, SUM(n) projects, SUM(n-na) projects_no_amount, COUNT(*) orgs_all, COUNT(a) orgs_with_amount FROM o GROUP BY fy ORDER BY fy</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 1511 ms</summary><pre><code>WITH b AS (SELECT fiscal_year fy, upper(org_name) org, award_amount a, CASE WHEN activity_code IN ('R41','R42','R43','R44','U43','U44','SB1') THEN 1 ELSE 0 END sb FROM research.nih_award_projects WHERE fiscal_year IN (2023,2024,2026) AND org_country='UNITED STATES' AND award_amount IS NOT NULL),
+o AS (SELECT fy, org, SUM(a) a, MIN(sb) all_sb, SUM(CASE WHEN sb=0 THEN a END) non_sb, CASE WHEN org LIKE '%UNIVERS%' OR org LIKE '%COLLEGE%' OR org LIKE '%SCHOOL OF%' OR org LIKE '%MEDICAL SCHOOL%' OR org LIKE '%INSTITUTE OF TECHNOLOGY%' THEN 1 ELSE 0 END univ FROM b GROUP BY fy, org, CASE WHEN org LIKE '%UNIVERS%' OR org LIKE '%COLLEGE%' OR org LIKE '%SCHOOL OF%' OR org LIKE '%MEDICAL SCHOOL%' OR org LIKE '%INSTITUTE OF TECHNOLOGY%' THEN 1 ELSE 0 END),
+r AS (SELECT o.*, row_number() OVER (PARTITION BY fy, univ ORDER BY a DESC) rn FROM o)
+SELECT fy, univ, COUNT(*) orgs, SUM(CASE WHEN all_sb=1 THEN 1 ELSE 0 END) sbir_only_orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50,
+SUM(CASE WHEN org IN ('HARVARD UNIVERSITY','HARVARD MEDICAL SCHOOL','HARVARD UNIVERSITY D/B/A HARVARD SCHOOL OF PUBLIC HEALTH') THEN a END) harvard
+FROM r GROUP BY fy, univ ORDER BY fy, univ</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 2326 ms</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2024 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END),
+r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o)
+SELECT COUNT(*) orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50, MAX(CASE WHEN org='HARVARD' THEN a END) harvard, MIN(CASE WHEN org='HARVARD' THEN rn END) harvard_rank FROM r</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 4485 ms</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2026 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END),
+r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o)
+SELECT COUNT(*) orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50, MAX(CASE WHEN org='HARVARD' THEN a END) harvard, MIN(CASE WHEN org='HARVARD' THEN rn END) harvard_rank FROM r</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1397 ms</summary><pre><code>SELECT fiscal_year, SUM(award_amount) harvard FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2023 AND 2026 AND org_name IN ('HARVARD UNIVERSITY','HARVARD MEDICAL SCHOOL','HARVARD UNIVERSITY D/B/A HARVARD SCHOOL OF PUBLIC HEALTH') GROUP BY fiscal_year ORDER BY fiscal_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 4342 ms</summary><pre><code>SELECT &quot;year&quot;, awarding_agency_name, upper(recipient_name) org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2026 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' GROUP BY &quot;year&quot;, awarding_agency_name, upper(recipient_name) ORDER BY a DESC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 5263 ms</summary><pre><code>SELECT &quot;year&quot;, awarding_agency_name, COUNT(DISTINCT upper(recipient_name)) orgs, SUM(federal_action_obligation) total, MAX(action_date) last_date FROM fiscal.usaspending_assistance WHERE &quot;year&quot; IN (2024,2026) AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' GROUP BY &quot;year&quot;, awarding_agency_name ORDER BY awarding_agency_name, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 779 ms</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2024 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' AND (recipient_name ILIKE '%UNIVERS%' OR recipient_name ILIKE '%COLLEGE%' OR recipient_name ILIKE '%INSTITUTE OF TECHNOLOGY%' OR recipient_name ILIKE '%HARVARD%') GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END),
+r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o)
+SELECT COUNT(*) orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50, MAX(CASE WHEN org='HARVARD' THEN a END) harvard, MIN(CASE WHEN org='HARVARD' THEN rn END) harvard_rank FROM r</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 4756 ms</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2026 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' AND (recipient_name ILIKE '%UNIVERS%' OR recipient_name ILIKE '%COLLEGE%' OR recipient_name ILIKE '%INSTITUTE OF TECHNOLOGY%' OR recipient_name ILIKE '%HARVARD%') GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END),
+r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o)
+SELECT COUNT(*) orgs, SUM(a) total, SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a) top10, SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) top50, MAX(CASE WHEN org='HARVARD' THEN a END) harvard, MIN(CASE WHEN org='HARVARD' THEN rn END) harvard_rank FROM r</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://finance.harvard.edu/sites/g/files/omnuum12671/files/2026-10/FY26%20Financial%20Report.pdf">Harvard FY26 Financial Report</a></li>
+<li><a href="https://finance.harvard.edu/financial-overview">Harvard Financial Overview page</a></li>
+<li><a href="https://www.highereddive.com/news/harvard-logs-100m-surplus-despite-20-drop-in-federal-research-money/833288/">Higher Ed Dive</a></li>
+<li><a href="https://www.harvard.edu/federal-lawsuits/research-funding/">Harvard federal lawsuits, research funding</a></li>
+<li><a href="https://www.harvardmagazine.com/harvard-in-the-crosshairs/federal-grant-money-harvard-trump-lawsuit">Harvard Magazine, reinstatement notices</a></li>
+<li><a href="https://www.thecrimson.com/article/2026/10/16/harvard-68-billion-endowment/">The Crimson, endowment</a></li>
+<li><a href="https://thepostmillennial.com/news/trump-admin-defunds-harvard-moves-funds-to-50-other-schools">The Post Millennial</a></li>
+<li>AskAmerica research.nih_award_projects, university split<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH b AS (SELECT fiscal_year fy, upper(org_name) org, award_amount a FROM research.nih_award_projects WHERE fiscal_year IN (2024,2026) AND org_country='UNITED STATES' AND award_amount IS NOT NULL), o AS (SELECT fy, org, SUM(a) a FROM b WHERE org LIKE '%UNIVERS%' OR org LIKE '%COLLEGE%' OR org LIKE '%SCHOOL OF%' OR org LIKE '%MEDICAL SCHOOL%' OR org LIKE '%INSTITUTE OF TECHNOLOGY%' GROUP BY fy, org), r AS (SELECT o.*, row_number() OVER (PARTITION BY fy ORDER BY a DESC) rn FROM o) SELECT fy, COUNT(*), SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a), SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) FROM r GROUP BY fy ORDER BY fy</code></pre></details></li>
+<li>AskAmerica fiscal.usaspending_assistance, all higher-education-tagged recipients (run for 2024 and 2026)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH o AS (SELECT CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END org, SUM(federal_action_obligation) a FROM fiscal.usaspending_assistance WHERE &quot;year&quot;=2026 AND awarding_agency_name IN ('Department of Energy','Department of Defense','National Science Foundation','National Aeronautics and Space Administration') AND assistance_type_code IN ('02','03','04','05') AND business_types_description ILIKE '%higher education%' GROUP BY CASE WHEN recipient_name ILIKE '%HARVARD%' THEN 'HARVARD' ELSE upper(recipient_name) END), r AS (SELECT o.*, row_number() OVER (ORDER BY a DESC) rn FROM o) SELECT COUNT(*), SUM(a), SUM(CASE WHEN rn&lt;=10 THEN a ELSE 0 END)/SUM(a), SUM(CASE WHEN rn&lt;=50 THEN a ELSE 0 END)/SUM(a) FROM r</code></pre></details></li>
+<li>AskAmerica research.nsf_herd_by_institution (FY2024)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH f AS (SELECT &quot;year&quot;, inst_id, rd_expenditure_usd_thousand v FROM research.nsf_herd_by_institution WHERE rd_field='All' AND funding_source='Federal' AND federal_agency='Total' AND &quot;year&quot;=2024), r AS (SELECT f.*, row_number() OVER (ORDER BY v DESC) rn FROM f) SELECT COUNT(*), SUM(CASE WHEN rn&lt;=10 THEN v ELSE 0 END)/SUM(v), SUM(CASE WHEN rn&lt;=50 THEN v ELSE 0 END)/SUM(v) FROM r</code></pre></details></li>
+<li>AskAmerica research.nih_award_projects, state shares<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT fiscal_year, SUM(CASE WHEN org_state IN ('MA','CA') THEN award_amount END)/SUM(award_amount), SUM(CASE WHEN org_state IN ('WA','OR','CA','AK','HI','ME','NH','MA','RI','CT','NY','NJ','PA','DE','MD','DC','VA','NC','SC','GA','FL') THEN award_amount END)/SUM(award_amount) FROM research.nih_award_projects WHERE fiscal_year BETWEEN 2022 AND 2026 AND org_country='UNITED STATES' AND award_amount IS NOT NULL GROUP BY fiscal_year ORDER BY fiscal_year</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

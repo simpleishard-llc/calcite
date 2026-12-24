@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Yahoo Finance article's claims about property-tax increases, state rankings and home values are somewhat biased and accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Yahoo Finance article's claims about property-tax increases, state rankings and home values are somewhat biased and accurate, with misleading framing.</h1>
+<p class="subtitle">Census ACS 1-year 2019 and 2025 (table B25103), BLS CPI-U, Zillow Home Value Index. Checked December 24, 2026.</p>
+<p class="under-review"><span>Article under review</span><a href="https://finance.yahoo.com/personal-finance/taxes/article/property-taxes-increased-by-30-in-recent-years-which-states-are-feeling-it-the-most-130006583.html">https://finance.yahoo.com/personal-finance/taxes/article/property-taxes-increased-by-30-in-recent-years-which-states-are-feeling-it-the-most-130006583.html</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 886" width="880" height="886" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="886" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Tax bills tracked prices, not home values</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">United States, 2019 to 2025, nominal percent change. ACS 1-year medians and CPI-U annual averages.</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Median tax bill, 2019 to 2025</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">+29.7%</text>
+  <text class="stat-delta" x="36" y="168" fill="#059669">+$766 nominal</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Same change after inflation</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">+3.0%</text>
+  <text class="stat-delta" x="464" y="168" fill="#6b7280">$3,246 (2019 bill in 2025 dollars) to $3,344</text>
+  </g>
+  <rect class="panel-edge" x="20" y="206" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="206" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Tax bill vs prices vs home values</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="60" y1="252" x2="818" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="52" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="219.33" x2="818" y2="219.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="52" y="223.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="186.67" x2="818" y2="186.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="52" y="190.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="154" x2="818" y2="154" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="52" y="158" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="121.33" x2="818" y2="121.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="52" y="125.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="88.67" x2="818" y2="88.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="52" y="92.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="252" x2="818" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="154" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 154)">% change</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-median-tax-bill" class="tick" x="186.33" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Median tax bill</text>
+      <text id="p3-xtick-consumer-prices" class="tick" x="439" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Consumer prices</text>
+      <text id="p3-xtick-median-home-value" class="tick" x="691.67" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Median home value</text>
+    </g>
+    <g id="p3-series-change-2019-2025" class="series">
+      <g class="hover">
+        <title>Median tax bill — % change 2019-2025: 29.7</title>
+        <rect id="p3-mark-change-2019-2025-median-tax-bill" class="bar" x="105.48" y="154.98" width="160.71" height="97.02" fill="#2563eb"/>
+        <rect class="hit" x="105.48" y="56" width="160.71" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-change-2019-2025-median-tax-bill" class="value-label" x="185.83" y="150.98" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">29.7</text>
+      <g class="hover">
+        <title>Consumer prices — % change 2019-2025: 25.9</title>
+        <rect id="p3-mark-change-2019-2025-consumer-prices" class="bar" x="358.15" y="167.39" width="160.71" height="84.61" fill="#2563eb"/>
+        <rect class="hit" x="358.15" y="56" width="160.71" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-change-2019-2025-consumer-prices" class="value-label" x="438.50" y="163.39" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">25.9</text>
+      <g class="hover">
+        <title>Median home value — % change 2019-2025: 54.3</title>
+        <rect id="p3-mark-change-2019-2025-median-home-value" class="bar" x="610.81" y="74.62" width="160.71" height="177.38" fill="#2563eb"/>
+        <rect class="hit" x="610.81" y="56" width="160.71" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-change-2019-2025-median-home-value" class="value-label" x="691.17" y="70.62" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">54.3</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="528" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="528" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Largest dollar increases, plus Alabama (ranked 2nd by percent)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="84" y1="252" x2="818" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="76" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$0</text>
+      <line class="grid" x1="84" y1="227.50" x2="818" y2="227.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="76" y="231.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$200</text>
+      <line class="grid" x1="84" y1="203" x2="818" y2="203" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="76" y="207" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$400</text>
+      <line class="grid" x1="84" y1="178.50" x2="818" y2="178.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="76" y="182.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$600</text>
+      <line class="grid" x1="84" y1="154" x2="818" y2="154" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="76" y="158" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$800</text>
+      <line class="grid" x1="84" y1="129.50" x2="818" y2="129.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="76" y="133.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$1,000</text>
+      <line class="grid" x1="84" y1="105" x2="818" y2="105" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="76" y="109" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$1,200</text>
+      <line class="grid" x1="84" y1="80.50" x2="818" y2="80.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-7" class="tick" x="76" y="84.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$1,400</text>
+      <line class="grid" x1="84" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-8" class="tick" x="76" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">$1,600</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="84" y1="56" x2="84" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="84" y1="252" x2="818" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="154" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 154)">Dollars</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-massachusetts" class="tick" x="136.43" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Massachusetts</text>
+      <text id="p4-xtick-california" class="tick" x="241.29" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">California</text>
+      <text id="p4-xtick-washington" class="tick" x="346.14" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Washington</text>
+      <text id="p4-xtick-new-jersey" class="tick" x="451" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">New Jersey</text>
+      <text id="p4-xtick-new-hampshire" class="tick" x="555.86" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">New Hampshire</text>
+      <text id="p4-xtick-florida" class="tick" x="660.71" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Florida</text>
+      <text id="p4-xtick-alabama" class="tick" x="765.57" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Alabama</text>
+    </g>
+    <g id="p4-series-median-bill-increase" class="series">
+      <g class="hover">
+        <title>Massachusetts — Median bill increase, $: $1,446</title>
+        <rect id="p4-mark-median-bill-increase-massachusetts" class="bar" x="102.87" y="74.86" width="66.11" height="177.14" fill="#2563eb"/>
+        <rect class="hit" x="102.87" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-massachusetts" class="value-label" x="135.93" y="70.86" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,446</text>
+      <g class="hover">
+        <title>California — Median bill increase, $: $1,395</title>
+        <rect id="p4-mark-median-bill-increase-california" class="bar" x="207.73" y="81.11" width="66.11" height="170.89" fill="#2563eb"/>
+        <rect class="hit" x="207.73" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-california" class="value-label" x="240.79" y="77.11" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,395</text>
+      <g class="hover">
+        <title>Washington — Median bill increase, $: $1,310</title>
+        <rect id="p4-mark-median-bill-increase-washington" class="bar" x="312.59" y="91.53" width="66.11" height="160.48" fill="#2563eb"/>
+        <rect class="hit" x="312.59" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-washington" class="value-label" x="345.64" y="87.53" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,310</text>
+      <g class="hover">
+        <title>New Jersey — Median bill increase, $: $1,216</title>
+        <rect id="p4-mark-median-bill-increase-new-jersey" class="bar" x="417.45" y="103.04" width="66.11" height="148.96" fill="#2563eb"/>
+        <rect class="hit" x="417.45" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-new-jersey" class="value-label" x="450.50" y="99.04" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,216</text>
+      <g class="hover">
+        <title>New Hampshire — Median bill increase, $: $1,215</title>
+        <rect id="p4-mark-median-bill-increase-new-hampshire" class="bar" x="522.30" y="103.16" width="66.11" height="148.84" fill="#2563eb"/>
+        <rect class="hit" x="522.30" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-new-hampshire" class="value-label" x="555.36" y="99.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,215</text>
+      <g class="hover">
+        <title>Florida — Median bill increase, $: $1,145</title>
+        <rect id="p4-mark-median-bill-increase-florida" class="bar" x="627.16" y="111.74" width="66.11" height="140.26" fill="#2563eb"/>
+        <rect class="hit" x="627.16" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-florida" class="value-label" x="660.21" y="107.74" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$1,145</text>
+      <g class="hover">
+        <title>Alabama — Median bill increase, $: $337</title>
+        <rect id="p4-mark-median-bill-increase-alabama" class="bar" x="732.02" y="210.72" width="66.11" height="41.28" fill="#2563eb"/>
+        <rect class="hit" x="732.02" y="56" width="66.11" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-median-bill-increase-alabama" class="value-label" x="765.07" y="206.72" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">$337</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="845" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="860" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61538/a/59901f0e46927ca34a4989e66d8c7929.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>1 Pinocchio.</strong> The Census figures are right. The national increase ($2,578 to $3,344, +29.7%) and every dollar amount, percentage and list membership in the three state tables match the Census 1-year data for 2019 and 2025.</p><p>The weaknesses are in what the piece leaves out. The 30% is not adjusted for inflation: consumer prices rose 25.9% over the same years, so the typical bill rose about <strong>3% in real terms</strong>. The article also points to home values and possibly higher rates as drivers without saying that the median home value rose 54%, far faster than the median bill, and that the median bill as a share of median value fell from about 1.07% to 0.90%.</p><p>The missing inflation adjustment is the most important caveat for a reader. The headline remains a correct statement about dollar bills.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece explains a 2019-2025 rise in tax bills with home-value growth from a different five-year window and with possibly higher rates, without saying that median home values rose 54% over 2019-2025 while the median bill rose 30%, or that inflation was 26%.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 94/100 — honest</strong> &middot; <strong>Bias +33/100 — somewhat biased</strong></p><p>13 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>10</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>13</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>11</td><td>Property taxes increased by 30% in recent years.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <code>econ.inflation_metrics (CPI-U)</code>; <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a>; <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></td></tr><tr class="verdict-true"><td>12</td><td>Property taxes are largely determined by a home's assessed value and the local tax rate.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>14</td><td>It's not the same as the market value, but it incorporates it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a>; <a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></td></tr><tr class="verdict-true"><td>17</td><td>Several states have lower property taxes, but those taxes are rising.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>18</td><td>Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</td><td><strong>true</strong></td><td>Checked against: <code>census.acs_real_estate_taxes</code>; <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>20</td><td>Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></td></tr><tr class="verdict-true"><td>21</td><td>This can be due to several factors, such as increases in home market values and local tax rates.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a>; <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></td></tr><tr class="verdict-true"><td>22</td><td>If you find errors on your assessment, you can file an appeal.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>23</td><td>Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></td></tr><tr class="verdict-true"><td>22</td><td>If you find errors on your assessment, you can file an appeal.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>21</td><td>This can be due to several factors, such as increases in home market values and local tax rates.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a>; <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></td></tr><tr class="verdict-true"><td>20</td><td>Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></td></tr><tr class="verdict-true"><td>19</td><td>states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>18</td><td>Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</td><td><strong>true</strong></td><td>Checked against: <code>census.acs_real_estate_taxes</code>; <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>Several states have lower property taxes, but those taxes are rising.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>16</td><td>Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a>; <a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>14</td><td>It's not the same as the market value, but it incorporates it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>12</td><td>Property taxes are largely determined by a home's assessed value and the local tax rate.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>11</td><td>Property taxes increased by 30% in recent years.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <code>econ.inflation_metrics (CPI-U)</code>; <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a>; <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>15</td><td>A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>18</td><td>Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</td><td><strong>true</strong></td><td>Checked against: <code>census.acs_real_estate_taxes</code>; <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></td></tr><tr class="verdict-true"><td>16</td><td>Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a>; <a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></td></tr><tr class="verdict-true"><td>22</td><td>If you find errors on your assessment, you can file an appeal.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>14</td><td>It's not the same as the market value, but it incorporates it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></td></tr><tr class="verdict-true"><td>12</td><td>Property taxes are largely determined by a home's assessed value and the local tax rate.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>11</td><td>Property taxes increased by 30% in recent years.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <code>econ.inflation_metrics (CPI-U)</code>; <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a>; <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>17</td><td>Several states have lower property taxes, but those taxes are rising.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>19</td><td>states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>21</td><td>This can be due to several factors, such as increases in home market values and local tax rates.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a>; <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>13</td><td>The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>12</td><td>Property taxes are largely determined by a home's assessed value and the local tax rate.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>14</td><td>It's not the same as the market value, but it incorporates it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>Several states have lower property taxes, but those taxes are rising.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>18</td><td>Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</td><td><strong>true</strong></td><td>Checked against: <code>census.acs_real_estate_taxes</code>; <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>20</td><td>Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></td></tr><tr class="verdict-true"><td>22</td><td>If you find errors on your assessment, you can file an appeal.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>16</td><td>Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a>; <a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></td></tr><tr class="verdict-true"><td>21</td><td>This can be due to several factors, such as increases in home market values and local tax rates.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a>; <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></td></tr><tr class="verdict-true"><td>11</td><td>Property taxes increased by 30% in recent years.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <code>econ.inflation_metrics (CPI-U)</code>; <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a>; <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>11</td><td>Property taxes increased by 30% in recent years.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <code>econ.inflation_metrics (CPI-U)</code>; <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a>; <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>19</td><td>states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>17</td><td>Several states have lower property taxes, but those taxes are rising.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></td></tr><tr class="verdict-true"><td>20</td><td>Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></td></tr><tr class="verdict-true"><td>21</td><td>This can be due to several factors, such as increases in home market values and local tax rates.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a>; <a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></td></tr><tr class="verdict-true"><td>18</td><td>Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</td><td><strong>true</strong></td><td>Checked against: <code>census.acs_real_estate_taxes</code>; <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></td></tr><tr class="verdict-true"><td>16</td><td>Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a>; <a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>12</td><td>Property taxes are largely determined by a home's assessed value and the local tax rate.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-true"><td>22</td><td>If you find errors on your assessment, you can file an appeal.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></td></tr><tr class="verdict-true"><td>14</td><td>It's not the same as the market value, but it incorporates it.</td><td><strong>true</strong></td><td>Checked against: <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>9</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>10</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>U.S. homeowners paid about $766 more in median property taxes in 2025 compared to 2019, a nearly 30% increase, according to the latest U.S. Census Bureau data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>New Jersey, New Hampshire, and Connecticut are among the states with the highest property taxes in 2025 — well over the $3,344 national median.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>Highest-tax table: New Jersey $9,648 (189% more), New Hampshire $6,983 (109%), Connecticut $6,725 (101%), New York $6,706 (101%), Massachusetts $6,345 (90%), Illinois $5,655 (69%), California $5,537 (66%), Vermont $5,418 (62%), Washington $4,911 (47%), Rhode Island $4,901 (47%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>States with the highest property taxes (the ten listed, in the order shown)</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>Lowest-tax table: West Virginia $904 (73% less), Alabama $946 (72%), Arkansas $1,142 (66%), Mississippi $1,248 (63%), Louisiana $1,268 (62%), South Carolina $1,367 (59%), Tennessee $1,558 (53%), Kentucky $1,734 (48%), Oklahoma $1,781 (47%), New Mexico $1,856 (44%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>States like West Virginia, Alabama, and Arkansas paid property taxes well below the national median in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Growth table (vs. 2019): Florida 56%, Alabama 55%, Georgia 51%, Colorado 51%, Indiana 49%, Wyoming 47%, North Carolina 46%, Utah 44%, Kansas 41%, Montana 40%, with their 2025 medians.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>Here are 10 states with the most significant increases in property taxes since 2019 — especially compared to the national median, which increased by about 30%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>And the average market value for a single-family home in the U.S. is $362,784, according to the Zillow Home Value Index</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a nearly 17% increase in the last five years.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>10</td><td>a nearly 17% increase in the last five years.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>9</td><td>And the average market value for a single-family home in the U.S. is $362,784, according to the Zillow Home Value Index</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>Here are 10 states with the most significant increases in property taxes since 2019 — especially compared to the national median, which increased by about 30%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Growth table (vs. 2019): Florida 56%, Alabama 55%, Georgia 51%, Colorado 51%, Indiana 49%, Wyoming 47%, North Carolina 46%, Utah 44%, Kansas 41%, Montana 40%, with their 2025 medians.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>States like West Virginia, Alabama, and Arkansas paid property taxes well below the national median in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>Lowest-tax table: West Virginia $904 (73% less), Alabama $946 (72%), Arkansas $1,142 (66%), Mississippi $1,248 (63%), Louisiana $1,268 (62%), South Carolina $1,367 (59%), Tennessee $1,558 (53%), Kentucky $1,734 (48%), Oklahoma $1,781 (47%), New Mexico $1,856 (44%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>States with the highest property taxes (the ten listed, in the order shown)</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>Highest-tax table: New Jersey $9,648 (189% more), New Hampshire $6,983 (109%), Connecticut $6,725 (101%), New York $6,706 (101%), Massachusetts $6,345 (90%), Illinois $5,655 (69%), California $5,537 (66%), Vermont $5,418 (62%), Washington $4,911 (47%), Rhode Island $4,901 (47%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>New Jersey, New Hampshire, and Connecticut are among the states with the highest property taxes in 2025 — well over the $3,344 national median.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>U.S. homeowners paid about $766 more in median property taxes in 2025 compared to 2019, a nearly 30% increase, according to the latest U.S. Census Bureau data.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>New Jersey, New Hampshire, and Connecticut are among the states with the highest property taxes in 2025 — well over the $3,344 national median.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>Here are 10 states with the most significant increases in property taxes since 2019 — especially compared to the national median, which increased by about 30%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>States like West Virginia, Alabama, and Arkansas paid property taxes well below the national median in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>10</td><td>a nearly 17% increase in the last five years.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>5</td><td>Lowest-tax table: West Virginia $904 (73% less), Alabama $946 (72%), Arkansas $1,142 (66%), Mississippi $1,248 (63%), Louisiana $1,268 (62%), South Carolina $1,367 (59%), Tennessee $1,558 (53%), Kentucky $1,734 (48%), Oklahoma $1,781 (47%), New Mexico $1,856 (44%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>Highest-tax table: New Jersey $9,648 (189% more), New Hampshire $6,983 (109%), Connecticut $6,725 (101%), New York $6,706 (101%), Massachusetts $6,345 (90%), Illinois $5,655 (69%), California $5,537 (66%), Vermont $5,418 (62%), Washington $4,911 (47%), Rhode Island $4,901 (47%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>U.S. homeowners paid about $766 more in median property taxes in 2025 compared to 2019, a nearly 30% increase, according to the latest U.S. Census Bureau data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>States with the highest property taxes (the ten listed, in the order shown)</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Growth table (vs. 2019): Florida 56%, Alabama 55%, Georgia 51%, Colorado 51%, Indiana 49%, Wyoming 47%, North Carolina 46%, Utah 44%, Kansas 41%, Montana 40%, with their 2025 medians.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>And the average market value for a single-family home in the U.S. is $362,784, according to the Zillow Home Value Index</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>10</td><td>a nearly 17% increase in the last five years.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>1</td><td>U.S. homeowners paid about $766 more in median property taxes in 2025 compared to 2019, a nearly 30% increase, according to the latest U.S. Census Bureau data.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>New Jersey, New Hampshire, and Connecticut are among the states with the highest property taxes in 2025 — well over the $3,344 national median.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>Highest-tax table: New Jersey $9,648 (189% more), New Hampshire $6,983 (109%), Connecticut $6,725 (101%), New York $6,706 (101%), Massachusetts $6,345 (90%), Illinois $5,655 (69%), California $5,537 (66%), Vermont $5,418 (62%), Washington $4,911 (47%), Rhode Island $4,901 (47%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>States with the highest property taxes (the ten listed, in the order shown)</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>Lowest-tax table: West Virginia $904 (73% less), Alabama $946 (72%), Arkansas $1,142 (66%), Mississippi $1,248 (63%), Louisiana $1,268 (62%), South Carolina $1,367 (59%), Tennessee $1,558 (53%), Kentucky $1,734 (48%), Oklahoma $1,781 (47%), New Mexico $1,856 (44%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>6</td><td>States like West Virginia, Alabama, and Arkansas paid property taxes well below the national median in 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Growth table (vs. 2019): Florida 56%, Alabama 55%, Georgia 51%, Colorado 51%, Indiana 49%, Wyoming 47%, North Carolina 46%, Utah 44%, Kansas 41%, Montana 40%, with their 2025 medians.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>Here are 10 states with the most significant increases in property taxes since 2019 — especially compared to the national median, which increased by about 30%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>And the average market value for a single-family home in the U.S. is $362,784, according to the Zillow Home Value Index</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; U.S. homeowners paid about $766 more in median property taxes in 2025 compared to 2019, a nearly 30% increase, according to the latest U.S. Census Bureau data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$766; nearly 30%</dd>
+<dt>Independent evidence</dt><dd>$3,344 - $2,578 = $766; +29.7%<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year summary file B25103</a></li><li><a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25103, US</a></li></ul></dd>
+<dt>Why</dt><dd>Matches ACS 1-year B25103 national medians. Nominal dollars.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; New Jersey, New Hampshire, and Connecticut are among the states with the highest property taxes in 2025 — well over the $3,344 national median.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$3,344</dd>
+<dt>Independent evidence</dt><dd>US $3,344; NJ $9,648, NH $6,983, CT $6,725 (ranks 1-3)<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the 2025 ACS file.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Highest-tax table: New Jersey $9,648 (189% more), New Hampshire $6,983 (109%), Connecticut $6,725 (101%), New York $6,706 (101%), Massachusetts $6,345 (90%), Illinois $5,655 (69%), California $5,537 (66%), Vermont $5,418 (62%), Washington $4,911 (47%), Rhode Island $4,901 (47%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>All ten dollar values and percentages reproduce<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Checked row by row against the 2025 file.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; States with the highest property taxes (the ten listed, in the order shown)</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same ten states in the same order among the 50; next is Maryland $4,368 (DC, not a state, is $4,805)<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Ranked across all states on median bill. This is dollar bills, not tax rates.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Lowest-tax table: West Virginia $904 (73% less), Alabama $946 (72%), Arkansas $1,142 (66%), Mississippi $1,248 (63%), Louisiana $1,268 (62%), South Carolina $1,367 (59%), Tennessee $1,558 (53%), Kentucky $1,734 (48%), Oklahoma $1,781 (47%), New Mexico $1,856 (44%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>All ten values and percentages reproduce<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Checked row by row.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; States like West Virginia, Alabama, and Arkansas paid property taxes well below the national median in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>$904, $946, $1,142 against $3,344; these are the three lowest states<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the ranking across all states.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Growth table (vs. 2019): Florida 56%, Alabama 55%, Georgia 51%, Colorado 51%, Indiana 49%, Wyoming 47%, North Carolina 46%, Utah 44%, Kansas 41%, Montana 40%, with their 2025 medians.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$3,180, $946, $2,680, $2,945, $1,884, $1,987, $2,177, $2,738, $3,144, $2,947</dd>
+<dt>Independent evidence</dt><dd>56.3, 55.3, 51.3, 50.9, 49.2, 47.0, 45.8, 44.1, 40.7, 39.8 percent; 2025 medians match<ul class="claim-sources"><li><a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></li><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Why</dt><dd>Reproduced from the 2019 and 2025 1-year files. Nominal.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Here are 10 states with the most significant increases in property taxes since 2019 — especially compared to the national median, which increased by about 30%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>The same ten lead all 50 states by percent; 11th South Carolina 39.5%, 12th Oklahoma 39.4%<ul class="claim-sources"><li><a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></li></ul></dd>
+<dt>Why</dt><dd>Correct on a percentage basis. Montana's tenth place is within sampling error of South Carolina and Oklahoma.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; And the average market value for a single-family home in the U.S. is $362,784, according to the Zillow Home Value Index</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$362,784</dd>
+<dt>Independent evidence</dt><dd>$362,784 (single-family, smoothed seasonally adjusted, November 30, 2026)<ul class="claim-sources"><li><a href="https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv">Zillow ZHVI single-family CSV</a></li><li><a href="https://www.zillow.com/research/data/">Zillow Research: Housing Data</a></li></ul></dd>
+<dt>Why</dt><dd>Exact match. ZHVI is a typical (middle-tier) value; Zillow itself also calls it average.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#10 &middot; <strong>mostly true</strong> &mdash; a nearly 17% increase in the last five years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>nearly 17%</dd>
+<dt>Independent evidence</dt><dd>18.5% (November 2021 $306,273 to November 2026 $362,784)<ul class="claim-sources"><li><a href="https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv">Zillow ZHVI single-family CSV</a></li><li><a href="https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_month.csv">Zillow ZHVI unsmoothed CSV</a></li></ul></dd>
+<dt>Why</dt><dd>The same Zillow series gives 18.5% over five years; a December 2021 start gives 17.2% and the unsmoothed series about 16%. Zillow revises its history.</dd>
+<dt>Windows tested</dt><dd>Nov 2021-Nov 2026, smoothed SA single-family: 18.5%; Dec 2021-Nov 2026, smoothed SA single-family: 17.2%; Nov 2021-Nov 2026, unsmoothed single-family: 16.0%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Property taxes increased by 30% in recent years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd> <code>econ.inflation_metrics (CPI-U)</code></dd>
+<dt>Independent evidence</dt><dd>+29.7% nominal<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li><li><a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>The national median real estate tax paid by owner-occupants rose 29.7%, nominal, from 2019 to 2025.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Matches the median bill in dollars. After CPI-U inflation the rise is about 3%, which the headline does not say; see the framing note.</dd>
+<dt>Warehouse searched for</dt><dd>median real estate taxes paid ACS owner-occupied housing units by state B25103</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Property taxes are largely determined by a home's assessed value and the local tax rate.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Bills are assessed value times a rate set by the levy<ul class="claim-sources"><li><a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></li></ul></dd>
+<dt>Why</dt><dd>Massachusetts DOR describes bills this way.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; The assessed value is a dollar amount assigned to your home by your local county assessor to help determine the property tax.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Massachusetts assessments are made by local assessors in every city and town<ul class="claim-sources"><li><a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Not always a county assessor: in Massachusetts, for example, city and town assessors do it.</dd>
+<dt>Why</dt><dd>True in much of the country, not everywhere.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; It's not the same as the market value, but it incorporates it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Assessed values are often a percentage of market value and calculated differently by jurisdiction<ul class="claim-sources"><li><a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Tax Foundation describes this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; A higher home market value can mean a higher assessed value, which would directly increase its property taxes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Changes in property values usually do not lead to commensurate changes in property taxes<ul class="claim-sources"><li><a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The increase is not direct: local governments can lower rates, and most states have rate, assessment or levy limits.</dd>
+<dt>Why</dt><dd>Lincoln Institute finding.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Higher property tax rates may also be behind an increase in real estate taxes. Local governments can raise the rate to cover increases in operational and service costs.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Local governments can adjust rates; national bill-to-value ratio fell from 1.07% to 0.90%, 2019-2025<ul class="claim-sources"><li><a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: Understanding State Property Tax Limits</a></li><li><a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>True as a possibility. The fall in the national bill-to-value ratio over 2019-2025 does not point to higher rates as the main driver.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Several states have lower property taxes, but those taxes are rising.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Highest of the ten 2025 medians is $3,180 (Florida), below $3,344<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>All ten states in the growth table have 2025 medians below $3,344 and rose 40% to 56% since 2019.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Every state in the U.S. has a property tax. It can be a major source of revenue for local governments.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>All 50 states have a positive median real estate tax (lowest $788, ACS 5-year 2024; District of Columbia and Puerto Rico excluded) <code>census.acs_real_estate_taxes</code></dd>
+<dt>Independent evidence</dt><dd>Property tax was 70.0% of local tax collections in fiscal 2023<ul class="claim-sources"><li><a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation: Property Taxes by State and County, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed for all 50 states.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT COUNT(*) AS states, MIN(median_real_estate_taxes) AS min_median_tax FROM census.acs_real_estate_taxes WHERE &quot;year&quot;=2024 AND geography='state' AND geo_name NOT IN ('Puerto Rico','District of Columbia')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; states like West Virginia, Alabama, and Arkansas have some of the lowest property taxes in the country.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$904, $946, $1,142, the three lowest<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li></ul></dd>
+<dt>Rests on</dt><dd>#5</dd>
+<dt>What that evidence found</dt><dd>The three lowest state median bills in 2025.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True for dollar bills.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Florida, Alabama, Colorado, and Georgia are among the states that saw the largest increases in median property tax paid compared to 2019.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FL 56.3%, AL 55.3%, GA 51.3%, CO 50.9%: the top four<ul class="claim-sources"><li><a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25103&amp;g=010XX00US$0400000">data.census.gov ACS 2019 1-year B25103, states</a></li></ul></dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>These four lead all states by percentage growth.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Correct on the percentage basis the article's table uses. In dollars the order differs: Alabama rose $337, and Massachusetts ($1,446), California and Washington rose most.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; This can be due to several factors, such as increases in home market values and local tax rates.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>US median home value $240,500 (2019) to $371,100 (2025), +54.3%<ul class="claim-sources"><li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25077.dat">Census ACS 2025 1-year B25077</a></li><li><a href="https://data.census.gov/api/access/data/table?id=ACSDT1Y2019.B25077&amp;g=010XX00US">data.census.gov ACS 2019 1-year B25077</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Stated as a possibility. No state-by-state split between values and rates was computed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; If you find errors on your assessment, you can file an appeal.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Abatement application and appeal to the Appellate Tax Board for overvaluation or data errors<ul class="claim-sources"><li><a href="https://www.mass.gov/guides/massachusetts-property-taxes">Mass.gov: Municipal Property Taxes</a></li></ul></dd>
+<dt>Why</dt><dd>Massachusetts DOR describes the process.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#23 &middot; <strong>mostly true</strong> &mdash; Property tax exemptions can lower your home's assessed value and, ultimately, the real estate tax owed.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>The Minnesota exclusion reduces taxable market value<ul class="claim-sources"><li><a href="https://www.revenue.state.mn.us/mndor-pp/17741?type=html">Minnesota Department of Revenue: Homestead Market Value Exclusion</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Exemptions generally reduce the taxable value (or the tax), not the assessed or market value.</dd>
+<dt>Why</dt><dd>Minnesota Revenue example.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$40,000</strong> &mdash; Teaser for a different article about the SALT deduction, not part of this story.</li><li><strong>47%</strong> &mdash; Teaser for a different article about home insurance.</li><li><strong>nearly 47%</strong> &mdash; Same home insurance teaser.</li></ul>
+</section>
+<section>
+<h2>Materially misleading or missing</h2>
+<ul><li><strong>No inflation adjustment.</strong> $2,578 in 2019 is $3,246 in 2025 dollars, against a 2025 median of $3,344. In 17 states the median bill rose less than prices did, so it fell in real terms on point estimates (for example New Jersey +14%, Connecticut +12%, New York +17%). Oregon (25.2%), Illinois (24.9%) and Vermont (24.8%) are within sampling error of the 25.9% inflation figure. The 2025 CPI average covers 11 months.</li><li><strong>The drivers are not matched to the period.</strong> The tax figures cover 2019 to 2025; the home-value figure covers late 2021 to late 2026. Over 2019 to 2025 the ACS median home value went from $240,500 to $371,100 (+54.3%).</li><li><strong>Rates.</strong> The ratio of median tax to median value fell from 1.07% to 0.90%. This is a ratio of two medians, not a statutory rate. ATTOM, a different measure, puts the single-family effective rate at 1.1% in 2020 and 0.9% in 2025, up from 0.86% in 2024. So the article's hedged 'may' is not false.</li><li><strong>'Feeling it the most' is ranked by percent only.</strong> Alabama is second by percent (+55%) but its median bill rose $337, less than half the national $766. Massachusetts ($1,446), California ($1,395) and Washington ($1,310) rose the most in dollars and are not in the growth table.</li><li><strong>Bills are not rates.</strong> The 'highest' and 'lowest' lists rank dollar bills, which largely reflect home prices. By effective rate the order differs: ATTOM has Illinois first and Hawaii last.</li></ul>
+</section>
+<section>
+<h2>Checks on the growth ranking</h2>
+<p>We computed all 50 states. The ten largest percentage increases are exactly the article's ten: Florida 56.3, Alabama 55.3, Georgia 51.3, Colorado 50.9, Indiana 49.2, Wyoming 47.0, North Carolina 45.8, Utah 44.1, Kansas 40.7, Montana 39.8. Tenth place is effectively a tie: South Carolina is 39.5 and Oklahoma 39.4, within sampling error.</p><p>AskAmerica's warehouse holds the ACS <em>5-year</em> version of this table through 2024. That is a different measure (a five-year average), so it was not used to grade the article. On it, 2019 to 2024, Colorado ranks first and Florida fourth.</p>
+</section>
+<section>
+<h2>A count that excludes two areas</h2>
+<p>The check that every state levies property tax counted the 50 states and left out the District of Columbia and Puerto Rico, which are not states. Without them there are 50 areas and the lowest median bill is $788 (Alabama, ACS 5-year 2024). With them there are 52 areas and the lowest is $646 (Puerto Rico); the District of Columbia's is $4,312. The finding does not change: every area has a positive median bill.</p>
+</section>
+<section>
+<h2>How this was checked</h2>
+<p>The warehouse did not yet hold the 1-year 2025 real estate tax table, so the 2025 figures were read from the Census summary file and the 2019 figures from data.census.gov. Inflation was computed from the warehouse's BLS CPI-U series. Home values came from Zillow's published CSV files. The piece contains no quotations from people.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 3360 ms</summary><pre><code>SELECT * FROM census.acs_real_estate_taxes WHERE geo_name='United States' AND &quot;year&quot; IN ('2019','2024') FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 450 ms</summary><pre><code>SELECT * FROM census.acs_real_estate_taxes FETCH FIRST 2 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 52 rows — 1007 ms</summary><pre><code>SELECT a.geo_name, b.median_real_estate_taxes AS tax_2019_5yr, a.median_real_estate_taxes AS tax_2024_5yr, ROUND(100.0*(a.median_real_estate_taxes - b.median_real_estate_taxes)/b.median_real_estate_taxes,1) AS pct FROM census.acs_real_estate_taxes a JOIN census.acs_real_estate_taxes b ON a.state=b.state AND b.&quot;year&quot;=2019 AND b.geography='state' WHERE a.&quot;year&quot;=2024 AND a.geography='state' ORDER BY pct DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1588 ms</summary><pre><code>SELECT COUNT(*) AS states, MIN(median_real_estate_taxes) AS min_median_tax FROM census.acs_real_estate_taxes WHERE &quot;year&quot;=2024 AND geography='state' AND geo_name NOT IN ('Puerto Rico','District of Columbia')</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 955 ms</summary><pre><code>SELECT geo_name, median_real_estate_taxes FROM census.acs_real_estate_taxes WHERE &quot;year&quot;=2024 AND geography='state' AND (geo_name IN ('Puerto Rico','District of Columbia') OR median_real_estate_taxes=788)</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>BLS CPI-U deflator 2019 to 2025 (AskAmerica)<details class="sqltoggle"><summary>Show tool call</summary><pre><code>adjust_inflation(amount=2578, from_year=2019, base_year=2025)</code></pre></details></li>
+<li>AskAmerica census.acs_real_estate_taxes, 5-year 2019 vs 2024 (context only)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT a.geo_name, b.median_real_estate_taxes AS tax_2019_5yr, a.median_real_estate_taxes AS tax_2024_5yr, ROUND(100.0*(a.median_real_estate_taxes - b.median_real_estate_taxes)/b.median_real_estate_taxes,1) AS pct FROM census.acs_real_estate_taxes a JOIN census.acs_real_estate_taxes b ON a.state=b.state AND b.&quot;year&quot;=2019 AND b.geography='state' WHERE a.&quot;year&quot;=2024 AND a.geography='state' ORDER BY pct DESC</code></pre></details></li>
+<li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2025/table-based-SF/data/1YRData/acsdt1y2025-b25103.dat">Census ACS 2025 1-year B25103</a></li>
+<li><a href="https://www.zillow.com/research/data/">Zillow Research: Housing Data</a></li>
+<li><a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report">ATTOM 2025 Property Tax Analysis</a></li>
+<li><a href="https://www.lincolninst.edu/publications/land-lines-magazine/articles/understanding-state-property-tax-limits/">Lincoln Institute: property tax limits</a></li>
+<li><a href="https://eyeonhousing.org/2026/12/property-taxes-by-state-2025/">NAHB: Property Taxes by State 2025</a></li>
+<li><a href="https://www.zillow.com/home-values/102001/united-states/">Zillow US home values page</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">ACS figures are survey estimates of owner-occupied homes. Percent changes compare 2019 and 2025 one-year medians in nominal dollars unless stated.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
