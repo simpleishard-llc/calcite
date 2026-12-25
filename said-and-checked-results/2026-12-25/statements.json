@@ -3168,8 +3168,8 @@
    },
    "source": {
     "status": "paraphrased",
-    "url": "https://urbanmilwaukee.com/pressrelease/pocan-delauro-invite-gsa-administrator-to-testify-on-reported-sale-of-red-cross-building/",
-    "note": "The offices' release, reposted by Urban Milwaukee, announces the hearing with Forst and other guests in different wording from the story."
+    "url": "https://pocan.house.gov/media-center/press-releases/pocan-delauro-invite-gsa-administrator-testify-reported-sale-red-cross",
+    "note": "The offices' release announces the hearing with Forst and other guests in different wording from the story."
    },
    "kind": "promise",
    "premise": null,
@@ -3202,8 +3202,8 @@
    },
    "source": {
     "status": "paraphrased",
-    "url": "https://urbanmilwaukee.com/pressrelease/pocan-delauro-invite-gsa-administrator-to-testify-on-reported-sale-of-red-cross-building/",
-    "note": "The offices' release, reposted by Urban Milwaukee, announces the hearing with Forst and other guests in different wording from the story."
+    "url": "https://pocan.house.gov/media-center/press-releases/pocan-delauro-invite-gsa-administrator-testify-reported-sale-red-cross",
+    "note": "The offices' release announces the hearing with Forst and other guests in different wording from the story."
    },
    "kind": "promise",
    "premise": null,
@@ -3236,16 +3236,51 @@
    },
    "source": {
     "status": "paraphrased",
-    "url": "https://urbanmilwaukee.com/pressrelease/pocan-delauro-invite-gsa-administrator-to-testify-on-reported-sale-of-red-cross-building/",
-    "note": "The release, read as reposted by Urban Milwaukee, writes \"U.S. government\" where the story writes \"US government\"; the words are otherwise the same."
+    "url": "https://pocan.house.gov/media-center/press-releases/pocan-delauro-invite-gsa-administrator-testify-reported-sale-red-cross",
+    "note": "The release writes \"U.S. government\" where the story writes \"US government\"; the words are otherwise the same."
    },
    "kind": "factual",
    "premise": null,
    "test": "True if a federal statute in force says the United States keeps ownership of the Red Cross headquarters property and no other statute in force lets the General Services Administrator sell it despite that. False if no statute in force says the United States must keep ownership. Cannot be determined if a statute says so but another law can fairly be read to allow the sale despite it, so that the requirement turns on how the two are read together.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "36 U.S.C. 300108(a) says the United States shall retain ownership of the Red Cross headquarters buildings. The later section 412 of Public Law 108-447 lets the General Services Administrator sell real property \"notwithstanding any other provision of law\", so whether ownership must be retained turns on how the two are read together.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, citation, status, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number='36' AND section_number='300108'"
+    },
+    {
+     "label": "The Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
+    },
+    {
+     "label": "Public Law 108-447, Division H, section 412",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    },
+    {
+     "label": "Justice Department Office of Legal Counsel opinion, 2010",
+     "url": "https://www.justice.gov/olc/file/2010-12-17-bldgs-ssa-trust-funds/dl"
+    },
+    {
+     "label": "Pocan and DeLauro release",
+     "url": "https://pocan.house.gov/media-center/press-releases/pocan-delauro-invite-gsa-administrator-testify-reported-sale-red-cross"
+    },
+    {
+     "label": "Release repost",
+     "url": "https://urbanmilwaukee.com/pressrelease/pocan-delauro-invite-gsa-administrator-to-testify-on-reported-sale-of-red-cross-building/"
+    },
+    {
+     "label": "Yukins analysis of GSA's authority",
+     "url": "https://publicprocurementinternational.com/2026/12/22/assessing-the-trump-administrations-claimed-authority-to-sell-the-american-red-cross-headquarters/"
+    },
+    {
+     "label": "GSA order PBS 4065.1",
+     "url": "https://publicprocurementinternational.com/wp-content/uploads/2026/12/PBS-4065.1.pdf"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3270,8 +3305,8 @@
    },
    "source": {
     "status": "verbatim",
-    "url": "https://urbanmilwaukee.com/pressrelease/pocan-delauro-invite-gsa-administrator-to-testify-on-reported-sale-of-red-cross-building/",
-    "note": "Read in the release as reposted by Urban Milwaukee."
+    "url": "https://pocan.house.gov/media-center/press-releases/pocan-delauro-invite-gsa-administrator-testify-reported-sale-red-cross",
+    "note": ""
    },
    "kind": "opinion_or_prediction",
    "premise": null,
