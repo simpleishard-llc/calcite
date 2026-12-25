@@ -533,6 +533,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/rma_c
 -- ------------------------------------------------------------
 -- TABLE: rma_livestock_insurance (partition cols: type, year; PK id col: commodity_code)
 -- LRP/LGM/DRP legitimately leave plan-specific columns null, so T4 only reports columns null in every plan.
+-- coverage_type_code/desc are DRP-only and RMA publishes only 'A' (Additional) there: a real constant, excluded from T5.
+-- RMA publishes some byte-identical rows (distinct endorsement groups); they are kept so premium reconciles, hence no PK-duplication test.
 -- ------------------------------------------------------------
 INSERT INTO dq_results
 SELECT 'ag', 'rma_livestock_insurance', 'T1_existence',
@@ -558,7 +560,7 @@ SELECT 'ag', 'rma_livestock_insurance', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/rma_livestock_insurance', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'coverage_type_code', 'coverage_type_desc')));
 INSERT INTO dq_results
 SELECT 'ag', 'rma_livestock_insurance', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL commodity_code or plan rows'
