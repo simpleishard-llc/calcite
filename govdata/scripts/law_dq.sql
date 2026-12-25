@@ -4360,17 +4360,17 @@ FROM (SELECT COUNT(*) AS n FROM (
 -- T7: a payroll or travel line's performance period starts at or before it ends
 INSERT INTO dq_results
 SELECT 'law', 'house_disbursements', 'T7_period_ordered',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
-  n, 0, 'Rows whose perform_end_date is before perform_start_date'
+  CASE WHEN n <= 100 THEN 'pass' ELSE 'warn' END,
+  n, 100, 'Rows whose perform_end_date is before perform_start_date (a few dozen a year are in the source grids themselves)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
       WHERE perform_start_date IS NOT NULL AND perform_end_date IS NOT NULL
         AND perform_end_date < perform_start_date);
 
--- T7: transaction dates fall within two years before the statement year, never after the next one
+-- T7: transaction dates fall within a year of the statement year (a posting can lag or lead a quarter)
 INSERT INTO dq_results
 SELECT 'law', 'house_disbursements', 'T7_transaction_date_near_year',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
-  n, 0, 'Rows whose transaction_date year is outside [year-1, year+1]'
+  CASE WHEN n <= 100 THEN 'pass' ELSE 'warn' END,
+  n, 100, 'Rows whose transaction_date year is outside [year-1, year+1] (the House republishes a few old postings in later quarters)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
       WHERE transaction_date IS NOT NULL
         AND (YEAR(transaction_date) < year - 1 OR YEAR(transaction_date) > year + 1));
