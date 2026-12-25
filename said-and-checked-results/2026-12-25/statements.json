@@ -179,10 +179,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show every judicial nomination President Trump sent to the 119th Congress had been confirmed by the end of its final week in December 2026. False if the records show one or more of those nominations were withdrawn, returned or still pending when the Senate finished. Cannot be determined if 'every nominee put forward' could fairly mean only those reported to the floor, or the status of the nominations cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Every judicial nominee awaiting a floor vote was confirmed: the Senate's Dec. 28 Executive Calendar lists none left, and Thune's own post, as quoted by Just the News, says \"we confirmed all remaining federal judges\". Read as every person nominated, the sentence does not hold: AskAmerica's nomination data show Stephen Fahey and James O'Neill still in committee as of Dec. 20 and the judicial nominations of Lee Rudofsky and T. Elliot Gaiser withdrawn.",
+   "evidence": [
+    {
+     "label": "officials.nominations (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#nominations-table",
+     "askamerica": true,
+     "sql": "SELECT citation, number, part_number, organization, description, received_date, latest_action_date, latest_action_text, type FROM officials.nominations WHERE congress = 119 AND organization = 'The Judiciary' ORDER BY number, part_number"
+    },
+    {
+     "label": "Roll Call, trifecta story",
+     "url": "https://rollcall.com/2026/12/24/republican-trifecta-closes-with-some-hits-a-few-misses-and-several-lost-opportunities"
+    },
+    {
+     "label": "Roll Call, judicial confirmations",
+     "url": "https://rollcall.com/2026/12/22/end-era-trump-judicial-confirmations"
+    },
+    {
+     "label": "Just the News, quoting Thune",
+     "url": "https://justthenews.com/government/courts-law/trump-secures-79-lifetime-judicial-appointments-senate-gop-confirms-final"
+    },
+    {
+     "label": "Senate Executive Calendar, December 28, 2026",
+     "url": "https://www.senate.gov/legislative/LIS/executive_calendar/xcalv.pdf"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
