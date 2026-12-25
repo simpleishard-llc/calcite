@@ -4368,10 +4368,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official U.S. findings or Chinese government or company records show China seeks advanced chips for both civilian uses and military or surveillance uses. False if such records show it does not seek them for one of those uses. Cannot be determined if the only evidence of purpose is opinion.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "U.S. Commerce rules state as findings that China uses, and seeks to use, advanced computing chips for military modernization and surveillance, and Alibaba's FY2026 annual report shows that limits on those chips affect its civilian cloud and AI products. China's 2017 State Council AI plan corroborates both sides, naming a high-end chip gap and AI uses in manufacturing, medicine, public security and defense, though it does not speak of buying U.S. chips.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, SUBSTRING(summary, 1, 1500) AS summary, SUBSTRING(body_text, POSITION('military' IN body_text) - 600, 2000) AS excerpt, SUBSTRING(body_text, POSITION('surveillance' IN body_text) - 600, 1500) AS surv FROM fedregister.fr_document_text WHERE document_number IN ('2023-23055','2022-21658')"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    },
+    {
+     "label": "BIS rule 2022-21658",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2022/10/13/2022-21658.txt"
+    },
+    {
+     "label": "BIS rule 2023-23055",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2023/10/25/2023-23055.txt"
+    },
+    {
+     "label": "BIS rule 2026-00789 (case-by-case licensing for some chips to China, excluding military end use)",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/01/15/2026-00789.txt"
+    },
+    {
+     "label": "China State Council AI plan, 2017 (in Chinese)",
+     "url": "https://www.gov.cn/zhengce/content/2017-07/20/content_5211996.htm"
+    },
+    {
+     "label": "Alibaba 20-F filed 2026-05-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4400,10 +4431,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the enrolled text of the Export Controls Modernization Act (S. 6088) bars sale of the most advanced chips to China, requires location tracking or similar measures, and covers remote access and resale through intermediary companies. False if the text omits one or more of those things. Cannot be determined if the text covers them but leaves them to later rules, exceptions or licences, so that whether China 'can't' obtain the chips is not settled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Confirmed: the enrolled text requires denial of licenses to send the top \"restricted\" chips to entities located in China, but lower-tier \"covered\" chips can still be licensed, remote access becomes a licensing requirement under later rules rather than a ban, and the chip tracking mechanism awaits an interim rule due within a year, can be waived, and lists location verification as only one option. The text reaches intermediaries through reexport, transfer and parent-company tests without naming Megaspeed (which Commerce has separately put on its Entity List), and the bill had been presented to the President on 2026-12-21 with no law number recorded, so whether China \"can't\" obtain the chips is not settled.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND bill_type = 's' AND bill_number = 6088"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT source_list, name, country, start_date, federal_register_notice, addresses FROM econ.export_control_restricted_parties WHERE name ILIKE '%megaspeed%' OR alt_names ILIKE '%megaspeed%' OR name ILIKE '%mega speed%'"
+    },
+    {
+     "label": "Enrolled S. 6088",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "BIS rule 2026-00789",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/01/15/2026-00789.txt"
+    },
+    {
+     "label": "BIS Entity List additions 2026-23999",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/11/25/2026-23999.txt"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
