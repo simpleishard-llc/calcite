@@ -682,10 +682,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate schedules or members' travel records show senators ordinarily return to their home states on nearly every weekend of the session. False if such records show senators ordinarily stay in Washington on most weekends. Cannot be determined if the schedule allows weekend travel but no record shows how often senators, or Daines, made the trip.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Senate expenditure records show Daines was home in Montana for all or part of about 36 of 42 weekends between voting weeks (Feb. 2025 to Jul. 2026), with 3 away, 1 Sunday return and 2 undocumented. This is not established for all senators: an older newspaper analysis of Senate travel records found half made 26 or more trips home a year, while seven made 11 or fewer.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", vote_date, COUNT(DISTINCT roll_number) AS rolls, SUM(CASE WHEN member_last_name='Daines' AND state='MT' THEN 1 ELSE 0 END) AS daines_rows, SUM(CASE WHEN member_last_name='Daines' AND state='MT' AND vote_cast='Not Voting' THEN 1 ELSE 0 END) AS daines_missed FROM law.member_roll_call_votes WHERE chamber='Senate' AND \"year\" IN (2025,2026) GROUP BY \"year\", vote_date ORDER BY vote_date"
+    },
+    {
+     "label": "Fox News interview",
+     "url": "https://www.foxnews.com/politics/retiring-gop-senator-reveals-one-phone-call-hed-take-after-leaving-washington"
+    },
+    {
+     "label": "Report of the Secretary of the Senate, Apr–Sep 2025, Part I",
+     "url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc5/pdf/GPO-CDOC-119sdoc5-1.pdf"
+    },
+    {
+     "label": "Report of the Secretary of the Senate, Oct 2025–Mar 2026, Part I",
+     "url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc6/pdf/GPO-CDOC-119sdoc6-1.pdf"
+    },
+    {
+     "label": "Report of the Secretary of the Senate, Apr–Sep 2026, Part I",
+     "url": "https://www.govinfo.gov/content/pkg/GPO-CDOC-119sdoc8/pdf/GPO-CDOC-119sdoc8-1.pdf"
+    },
+    {
+     "label": "Washington Examiner analysis of senators' trips home",
+     "url": "https://washingtonexaminer.com/exography-senators-trips-home-decline-with-time-in-office-age-boosting-claims-of-term-limits-advocates"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
