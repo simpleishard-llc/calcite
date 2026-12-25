@@ -57,6 +57,7 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
       "ers_farm_income",
       "ers_farm_income_releases",
       "ers_farm_income_forecast_history",
+      "ers_agricultural_trade_outlook",
       "food_dollar_series",
       "ers_meat_supply_disappearance"
   ));

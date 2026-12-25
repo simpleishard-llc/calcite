@@ -727,6 +727,61 @@ SELECT 'ag', 'ers_farm_income_releases', 'T8_pk_duplicates',
 FROM (SELECT COUNT(*) AS n FROM (SELECT release_date, year, artificial_key FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_income_releases', allow_moved_paths := true) GROUP BY release_date, year, artificial_key HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: ers_agricultural_trade_outlook
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T2_row_count',
+  CASE WHEN n >= 27000 THEN 'pass' ELSE 'fail' END, n, 27000, 'Expected >=27000 rows (27 reports, AES-112 to AES-138)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE release_date IS NULL OR table_no IS NULL OR line_order IS NULL OR measure IS NULL OR column_order IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_release_count',
+  CASE WHEN n >= 27 THEN 'pass' ELSE 'fail' END, n, 27, 'Distinct reports, AES-112 onward (expected >=27)'
+FROM (SELECT COUNT(DISTINCT release_date) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_tables_per_release',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Reports missing any of Tables 1, 3, 4, 5, 6'
+FROM (SELECT COUNT(*) AS n FROM (SELECT release_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) GROUP BY release_date HAVING COUNT(DISTINCT table_no) < 5));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_nov_2026_exports',
+  CASE WHEN n = 188.5 THEN 'pass' ELSE 'fail' END, n, 188.5, 'FY2027 export forecast in the 2026-11-24 report equals the published 188.5 billion dollars'
+FROM (SELECT MAX(value) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE release_date = '2026-11-24' AND table_no = 1 AND line_item = 'Exports' AND fiscal_year = 2027 AND forecast_month = 'November');
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_table1_vs_table3_forecasts',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Forecast columns where Table 1 Exports and the Table 3 Total differ by more than 0.15 billion dollars'
+FROM (SELECT COUNT(*) AS n FROM (SELECT a.release_date, a.fiscal_year, a.forecast_month FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) a JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) b ON a.release_date = b.release_date AND a.fiscal_year = b.fiscal_year AND a.forecast_month = b.forecast_month WHERE a.table_no = 1 AND a.line_item = 'Exports' AND b.table_no = 3 AND b.line_item = 'Total' AND b.measure = 'value' AND a.is_forecast AND b.is_forecast AND abs(a.value - b.value) > 0.15));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_unit_domain',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose unit is not billion_usd, million_metric_tons or percent'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE unit NOT IN ('billion_usd', 'million_metric_tons', 'percent'));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate primary key groups'
+FROM (SELECT COUNT(*) AS n FROM (SELECT release_date, table_no, line_order, measure, column_order FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) GROUP BY release_date, table_no, line_order, measure, column_order HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: ers_farm_income_forecast_history
 -- ------------------------------------------------------------
 INSERT INTO dq_results
