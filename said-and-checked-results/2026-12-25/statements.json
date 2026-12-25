@@ -2301,10 +2301,97 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records from before 2016 and since show Trump supporting the American Red Cross, by gifts or public backing, over two decades or more. False if records show he had no involvement with or was publicly opposed to the organization over that time. Cannot be determined if only scattered records exist, or private support cannot be confirmed or excluded.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Records show ball roles, reported or announced gifts and public backing from about 2007 through 2020, alongside 2012 posts criticizing the Red Cross chief executive's pay. No dated record read here shows support before 2007, so two decades or more is not established, and private support cannot be excluded.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, category, president FROM fedregister.presidential_documents WHERE president ILIKE '%Trump%' AND body_text ILIKE '%Red Cross%' AND (body_text ILIKE '%I''ve been%Red Cross%' OR body_text ILIKE '%Red Cross ball%' OR body_text ILIKE '%for the Red Cross%' OR body_text ILIKE '%to the Red Cross%' OR body_text ILIKE '%love the Red Cross%' OR title ILIKE '%Red Cross%') ORDER BY date_issued"
+    },
+    {
+     "label": "Guardian Dec 24 2026",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/trump-presidential-library-miami"
+    },
+    {
+     "label": "Guardian Dec 22 2026",
+     "url": "https://www.theguardian.com/us-news/2026/dec/22/trump-red-cross-headquarters-sale"
+    },
+    {
+     "label": "NBC News, fuller quote",
+     "url": "https://www.nbcnews.com/politics/trump-administration/trump-administration-sell-red-cross-headquarters-presidents-library-rcna615951"
+    },
+    {
+     "label": "Black Tie, 50th ball",
+     "url": "https://blacktiemagazine.com/red_cross_ball_page.pdf"
+    },
+    {
+     "label": "Georgetowner 2012",
+     "url": "https://georgetowner.com/?p=92877"
+    },
+    {
+     "label": "Chronicle of Philanthropy, 2012 tweets",
+     "url": "https://www.philanthropy.com/news/donald-trumps-tweets-about-nonprofit-executives-prompt-outrage/"
+    },
+    {
+     "label": "Chronicle, Mar-a-Lago permit data",
+     "url": "https://www.philanthropy.com/news/chronicle-database-shows-how-lucrative-mar-a-lago-events-can-be/"
+    },
+    {
+     "label": "BuzzFeed, 2013 move",
+     "url": "https://www.buzzfeed.com/christophermassie/charities-raise-millions-at-trumps-mar-a-lago-club-but-for-a"
+    },
+    {
+     "label": "Coastal Star, 2014 ball",
+     "url": "https://thecoastalstar.com/events/international-red-cross-ball-1"
+    },
+    {
+     "label": "AroundWellington, 2015 ball",
+     "url": "https://aroundwellington.com/february-2015-58th-international-red-cross-ball/"
+    },
+    {
+     "label": "Paste, $21,000",
+     "url": "https://www.pastemagazine.com/articles/2018/07/trump-foundation-gave-money-to-charities-who---sur.html"
+    },
+    {
+     "label": "AlterNet, $21,000",
+     "url": "https://www.alternet.org/2018/07/trump-foundation-donated-generously-charities-so-long-they-booked-their-lavish"
+    },
+    {
+     "label": "ABC News, 2017 ball",
+     "url": "https://abcnews.com/Politics/inside-red-cross-ball-president-trump-lady/story?id=45291772"
+    },
+    {
+     "label": "WPBF 2017",
+     "url": "https://www.wpbf.com/article/president-donald-trump-first-lady-attend-red-cross-ball/8678073"
+    },
+    {
+     "label": "White House, Harvey gifts",
+     "url": "https://trumpwhitehouse.archives.gov/briefings-statements/statement-president-donald-j-trump-first-lady-melania-trumps-personal-donation-hurricane-harvey-relief-efforts"
+    },
+    {
+     "label": "NPR, 2017 cancellation",
+     "url": "https://www.npr.org/sections/thetwo-way/2017/08/18/544482897/charities-turn-away-from-trumps-mar-a-lago-for-their-fundraisers"
+    },
+    {
+     "label": "Red Cross, honorary chairman",
+     "url": "https://www.redcross.org/about-us/news-and-events/news/2025/red-cross-welcomes-president-donald-trump-as-honorary-chairman.html"
+    },
+    {
+     "label": "Trump Foundation 2014 990-PF",
+     "url": "https://www.desmog.com/wp-content/uploads/files/133404773_201412_990PF.pdf"
+    },
+    {
+     "label": "Wikipedia, Trump Foundation",
+     "url": "https://en.wikipedia.org/wiki/Donald_J._Trump_Foundation"
+    },
+    {
+     "label": "Wikipedia, foundation grants",
+     "url": "https://en.wikipedia.org/wiki/List_of_grants_made_by_the_Donald_J._Trump_Foundation"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2455,10 +2542,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 1913 act of Congress makes the headquarters building it provided for the permanent headquarters of the American Red Cross and a memorial to women who served in the Civil War. False if the act's text omits one or both of those things. Cannot be determined if the wording of the act can fairly be read either way on one of those points.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Act of Oct. 22, 1913 requires the memorial building to be the \"permanent headquarters of the American Red Cross\", under the heading \"Monument to Commemorate the Women of the Civil War\". Its body says \"women of the United States, North and South, for the sick and wounded in war\", and current 36 U.S.C. 300108(a)(1) says \"during the Civil War\"; this concerns the original memorial building, not every building now on the block.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, is_positive_law, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg233.pdf"
+    },
+    {
+     "label": "Senators' letter of Dec. 23, 2026",
+     "url": "https://www.blumenthal.senate.gov/imo/media/doc/20261223_letter_from_senators_blumenthal_and_schiff_to_eric_trumppdf.pdf"
+    },
+    {
+     "label": "Guardian report",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/trump-presidential-library-miami"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2489,10 +2595,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a federal statute in force says the United States keeps ownership of the Red Cross headquarters property and no other statute in force lets the General Services Administrator sell it despite that. False if no statute in force says the United States must keep ownership. Cannot be determined if a statute says so but another law can fairly be read to allow the sale despite it, so that the requirement turns on how the two are read together.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The retention requirement is confirmed: 36 U.S.C. 300108(a) says the United States \"shall retain ownership\" of the headquarters buildings, and (b) keeps them under the GSA Administrator's supervision (the section speaks of buildings; the 1913 act also put title to the site in the United States). What is not settled is whether section 412 of Public Law 108-447, which lets GSA sell property \"notwithstanding any other provision of law\", overrides it: a 2010 Justice Department opinion reads section 412 as permanent and overriding conflicting property law, but in a case about Social Security buildings, and I found no court ruling on the Red Cross property. The senators' letter itself says next that it is \"questionable whether\" section 412 can override the requirement.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, is_positive_law, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg233.pdf"
+    },
+    {
+     "label": "Public Law 108-447, section 412",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    },
+    {
+     "label": "OLC opinion of Dec. 17, 2010 (pages 10-13 and search excerpts)",
+     "url": "https://www.justice.gov/olc/file/2010-12-17-bldgs-ssa-trust-funds/dl"
+    },
+    {
+     "label": "Senators' letter",
+     "url": "https://www.blumenthal.senate.gov/imo/media/doc/20261223_letter_from_senators_blumenthal_and_schiff_to_eric_trumppdf.pdf"
+    },
+    {
+     "label": "National Trust letter arguing the sale needs Congress",
+     "url": "https://savingplaces.org/stories/letter-to-gsa-transfer-red-cross-square"
+    },
+    {
+     "label": "Time, reporting GSA's reliance on section 412",
+     "url": "https://time.com/article/2026/12/22/why-trump-wants-to-acquire-the-red-cross-headquarters-and-what-stands-in-his-way/"
+    },
+    {
+     "label": "Law Commentary",
+     "url": "https://www.lawcommentary.com/articles/trump-red-cross-headquarters-sale-library-foundation-federal-law"
+    },
+    {
+     "label": "Guardian on the legal dispute",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2563,10 +2708,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 1913 act of Congress makes the headquarters building it provided for the permanent headquarters of the American Red Cross and a memorial to women who served in the Civil War. False if the act's text omits one or both of those things. Cannot be determined if the wording of the act can fairly be read either way on one of those points.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Act of Oct. 22, 1913 requires the memorial building to be the \"permanent headquarters of the American Red Cross\", under the heading \"Monument to Commemorate the Women of the Civil War\". Its body says \"women of the United States, North and South, for the sick and wounded in war\", and current 36 U.S.C. 300108(a)(1) says \"during the Civil War\"; this concerns the original memorial building, not every building now on the block.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, is_positive_law, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg233.pdf"
+    },
+    {
+     "label": "Senators' letter of Dec. 23, 2026",
+     "url": "https://www.blumenthal.senate.gov/imo/media/doc/20261223_letter_from_senators_blumenthal_and_schiff_to_eric_trumppdf.pdf"
+    },
+    {
+     "label": "Guardian report",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/trump-presidential-library-miami"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2597,10 +2761,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a federal statute in force says the United States keeps ownership of the Red Cross headquarters property and no other statute in force lets the General Services Administrator sell it despite that. False if no statute in force says the United States must keep ownership. Cannot be determined if a statute says so but another law can fairly be read to allow the sale despite it, so that the requirement turns on how the two are read together.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The retention requirement is confirmed: 36 U.S.C. 300108(a) says the United States \"shall retain ownership\" of the headquarters buildings, and (b) keeps them under the GSA Administrator's supervision (the section speaks of buildings; the 1913 act also put title to the site in the United States). What is not settled is whether section 412 of Public Law 108-447, which lets GSA sell property \"notwithstanding any other provision of law\", overrides it: a 2010 Justice Department opinion reads section 412 as permanent and overriding conflicting property law, but in a case about Social Security buildings, and I found no court ruling on the Red Cross property. The senators' letter itself says next that it is \"questionable whether\" section 412 can override the requirement.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, is_positive_law, release_point, section_text, source_credit FROM law.usc_sections WHERE title_number = '36' AND section_number = '300108'"
+    },
+    {
+     "label": "Act of Oct. 22, 1913, 38 Stat. 233",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-38/pdf/STATUTE-38-Pg233.pdf"
+    },
+    {
+     "label": "Public Law 108-447, section 412",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    },
+    {
+     "label": "OLC opinion of Dec. 17, 2010 (pages 10-13 and search excerpts)",
+     "url": "https://www.justice.gov/olc/file/2010-12-17-bldgs-ssa-trust-funds/dl"
+    },
+    {
+     "label": "Senators' letter",
+     "url": "https://www.blumenthal.senate.gov/imo/media/doc/20261223_letter_from_senators_blumenthal_and_schiff_to_eric_trumppdf.pdf"
+    },
+    {
+     "label": "National Trust letter arguing the sale needs Congress",
+     "url": "https://savingplaces.org/stories/letter-to-gsa-transfer-red-cross-square"
+    },
+    {
+     "label": "Time, reporting GSA's reliance on section 412",
+     "url": "https://time.com/article/2026/12/22/why-trump-wants-to-acquire-the-red-cross-headquarters-and-what-stands-in-his-way/"
+    },
+    {
+     "label": "Law Commentary",
+     "url": "https://www.lawcommentary.com/articles/trump-red-cross-headquarters-sale-library-foundation-federal-law"
+    },
+    {
+     "label": "Guardian on the legal dispute",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
