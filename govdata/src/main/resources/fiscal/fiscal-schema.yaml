@@ -8310,6 +8310,17 @@ partitionedTables:
         nullable: true
         comment: "Number of contract actions (usaspending_contracts rows) in the grain row"
 
+    # The ETL pipeline only runs for a table that declares a source. The provider ignores it and
+    # reads the committed usaspending_contracts Iceberg table.
+    source:
+      type: http
+      url: "https://files.usaspending.gov/award_data_archive/"
+      method: GET
+      response:
+        format: csv
+      rawCache:
+        enabled: false
+
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.fiscal.UsaSpendingContractsSummaryProvider"
 
