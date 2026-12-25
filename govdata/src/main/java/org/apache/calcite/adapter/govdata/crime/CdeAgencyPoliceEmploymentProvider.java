@@ -112,19 +112,25 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       AgencyInfo info = entry.getValue();
       Map<String, Object> row = fetchPeForAgency(ori, info, stateAbbr, year, rawCache, intervalMs);
       if (row != null) {
-        if (suppressed.contains(suppressionKey(ori, year))) {
-          LOGGER.info("cde_police_employment_by_agency: suppressing source-erroneous counts for "
-              + "{} {}", ori, year);
-          row.put("male_officers", null);
-          row.put("female_officers", null);
-          row.put("male_civilians", null);
-          row.put("female_civilians", null);
-          row.put("officers_per_1000", null);
-        }
+        suppressIfListed(row, suppressed);
         rows.add(row);
       }
     }
     return rows.iterator();
+  }
+
+  /** NULLs the counts and derived rate of a row whose (ori, year) is on the suppression list. */
+  static void suppressIfListed(Map<String, Object> row, Set<String> suppressed) {
+    if (!suppressed.contains(suppressionKey((String) row.get("ori"), String.valueOf(row.get("year"))))) {
+      return;
+    }
+    LOGGER.info("cde_police_employment_by_agency: suppressing source-erroneous counts for {} {}",
+        row.get("ori"), row.get("year"));
+    row.put("male_officers", null);
+    row.put("female_officers", null);
+    row.put("male_civilians", null);
+    row.put("female_civilians", null);
+    row.put("officers_per_1000", null);
   }
 
   private static String suppressionKey(String ori, String year) {
@@ -137,7 +143,10 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
    * from them are emitted as NULL; the row and its population are kept.
    */
   private static Set<String> suppressedAgencyYears(EtlPipelineConfig config) {
-    Map<String, Object> source = config.getRawSourceConfig();
+    return suppressedAgencyYears(config.getRawSourceConfig());
+  }
+
+  static Set<String> suppressedAgencyYears(Map<String, Object> source) {
     Object v = source == null ? null : source.get("suppressedAgencyYears");
     if (!(v instanceof List)) {
       throw new IllegalStateException("cde_police_employment_by_agency: "
