@@ -931,6 +931,23 @@ class ClaimGroupsTest {
     assertEquals("are balanced and accurate", ClaimScoring.headlineClause(claims, none));
   }
 
+  /** A fault in the piece's principal argument counts as central; supporting detail does not. */
+  @Test void centralFramingCoversThePrincipalArgumentButNotSupportingDetail() {
+    String definition = ClaimScoring.FRAMING_CENTRAL_DEFINITION;
+    assertTrue(definition.contains("principal argument"), definition);
+    assertTrue(definition.contains("Supporting detail, asides and secondary examples are not "
+        + "central"), definition);
+    ObjectNode missing = MAPPER.createObjectNode().put("applies", true)
+        .put("reason", "The rebuttal rests on a sensitivity case");
+    String refusal = ClaimScoring.framingProblem(missing, 2);
+    assertNotNull(refusal);
+    assertTrue(refusal.contains(definition), refusal);
+    ArrayNode claims = allTrueAuthorClaims();
+    assertEquals(ClaimScoring.FRAMING_CENTRAL_FLOOR,
+        ClaimScoring.pinocchios(claims, framing(true)));
+    assertEquals(ClaimScoring.FRAMING_FLOOR, ClaimScoring.pinocchios(claims, framing(false)));
+  }
+
   @Test void misleadingFramingNeverImprovesTheRating() {
     ObjectNode central = author("Output hit a record", "false", "toward_thesis");
     central.put("central", true);
