@@ -16814,6 +16814,131 @@ public class McpServer {
         return new java.util.ArrayList<>(found);
     }
 
+    /** A Flourish chart address in any of the forms a page embeds it. */
+    private static final java.util.regex.Pattern FLOURISH_ID =
+        java.util.regex.Pattern.compile("(?:^|/)visualisation/(\\d+)");
+    /** A Datawrapper chart address: chart id, then the published version. */
+    private static final java.util.regex.Pattern DATAWRAPPER_ID = java.util.regex.Pattern.compile(
+        "datawrapper\\.dwcdn\\.net/(\\w{5})/(\\d+)");
+
+    /**
+     * Addresses that return the plotted data of the interactive charts a page embeds. The chart
+     * is drawn by script, so the converted page holds only the sentences that point at it.
+     */
+    static java.util.List<String> embeddedCharts(org.jsoup.nodes.Document doc) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (org.jsoup.nodes.Element el : doc.select(".flourish-embed[data-src], iframe[src], "
+            + "iframe[data-src], script[src*=dwcdn], script[data-src*=dwcdn]")) {
+            for (String attr : new String[] {"src", "data-src"}) {
+                String src = el.attr(attr);
+                java.util.regex.Matcher dw = DATAWRAPPER_ID.matcher(src);
+                if (dw.find()) {
+                    found.add("https://datawrapper.dwcdn.net/" + dw.group(1) + "/" + dw.group(2)
+                        + "/dataset.csv");
+                }
+                java.util.regex.Matcher fl = FLOURISH_ID.matcher(src);
+                if ((el.hasClass("flourish-embed") || src.contains("flourish.studio")
+                    || src.contains("flo.uri.sh")) && fl.find()) {
+                    found.add("https://flo.uri.sh/visualisation/" + fl.group(1) + "/embed");
+                }
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    /** The JSON value a Flourish page assigns to {@code name}, or null when it assigns none. */
+    private static JsonNode flourishValue(String script, String name) throws java.io.IOException {
+        java.util.regex.Matcher m =
+            java.util.regex.Pattern.compile("\\b" + name + "\\s*=\\s*(?=[\\[{])").matcher(script);
+        if (!m.find()) {
+            return null;
+        }
+        // Dates are written as `new Date(<epoch ms>)`, which JSON has no form for.
+        java.util.regex.Matcher date = java.util.regex.Pattern
+            .compile("new Date\\((-?\\d+)\\)").matcher(script.substring(m.end()));
+        StringBuffer json = new StringBuffer();
+        while (date.find()) {
+            String day = java.time.Instant.ofEpochMilli(Long.parseLong(date.group(1)))
+                .toString().replace("T00:00:00Z", "");
+            date.appendReplacement(json, "\"" + day + "\"");
+        }
+        date.appendTail(json);
+        // Reads one value and stops, so the script that follows it is never parsed.
+        try (com.fasterxml.jackson.core.JsonParser parser =
+                 MAPPER.getFactory().createParser(json.toString())) {
+            return MAPPER.readTree(parser);
+        }
+    }
+
+    /** One table cell: a pipe or line break inside it would break the row. */
+    private static String chartCell(JsonNode v) {
+        return v.asText().replaceAll("\\s+", " ").replace("|", "\\|");
+    }
+
+    /**
+     * The title, source line and plotted rows of a Flourish chart page as Markdown, or null when
+     * the page is not one.
+     */
+    static String flourishChartMarkdown(org.jsoup.nodes.Document doc) throws java.io.IOException {
+        for (org.jsoup.nodes.Element el : doc.select("script")) {
+            String script = el.data();
+            if (!script.contains("_Flourish_data_column_names")) {
+                continue;
+            }
+            JsonNode data = flourishValue(script, "_Flourish_data");
+            JsonNode names = flourishValue(script, "_Flourish_data_column_names");
+            JsonNode settings = flourishValue(script, "_Flourish_settings");
+            if (data == null || names == null) {
+                return null;
+            }
+            StringBuilder md = new StringBuilder();
+            if (settings != null) {
+                for (String key : new String[] {"layout.title", "layout.subtitle",
+                    "layout.source_name", "layout.footer_note"}) {
+                    if (settings.hasNonNull(key) && !settings.get(key).asText().isEmpty()) {
+                        md.append(key.substring("layout.".length())).append(": ")
+                            .append(chartCell(settings.get(key))).append("\n\n");
+                    }
+                }
+            }
+            java.util.Iterator<java.util.Map.Entry<String, JsonNode>> sets = data.fields();
+            while (sets.hasNext()) {
+                java.util.Map.Entry<String, JsonNode> set = sets.next();
+                JsonNode cols = names.path(set.getKey());
+                if (!set.getValue().isArray() || set.getValue().size() == 0) {
+                    continue;
+                }
+                md.append("## ").append(set.getKey()).append(" (").append(set.getValue().size())
+                    .append(" rows)\n\n");
+                StringBuilder head = new StringBuilder("|");
+                StringBuilder rule = new StringBuilder("|");
+                java.util.List<String> keys = new java.util.ArrayList<>();
+                cols.fieldNames().forEachRemaining(keys::add);
+                for (String key : keys) {
+                    JsonNode label = cols.get(key);
+                    for (JsonNode one : label.isArray() ? label : MAPPER.createArrayNode().add(label)) {
+                        head.append(' ').append(chartCell(one)).append(" |");
+                        rule.append(" --- |");
+                    }
+                }
+                md.append(head).append('\n').append(rule).append('\n');
+                for (JsonNode row : set.getValue()) {
+                    md.append('|');
+                    for (String key : keys) {
+                        JsonNode v = row.path(key);
+                        for (JsonNode one : v.isArray() ? v : MAPPER.createArrayNode().add(v)) {
+                            md.append(' ').append(chartCell(one)).append(" |");
+                        }
+                    }
+                    md.append('\n');
+                }
+                md.append('\n');
+            }
+            return md.toString().trim();
+        }
+        return null;
+    }
+
     /**
      * Converts fetched HTML bytes to Markdown directly, with no intermediate summarization
      * step, using jsoup (already a govdata dependency for the same purpose during ETL
@@ -16825,6 +16950,8 @@ public class McpServer {
                 org.jsoup.Jsoup.parse(new ByteArrayInputStream(bytes), null, urlStr);
             DOCUMENT_LINKS.put(normalizeUrlForMatch(urlStr), documentLinks(doc));
             java.util.List<String> embedded = embeddedDocuments(doc);
+            java.util.List<String> charts = embeddedCharts(doc);
+            String chartData = flourishChartMarkdown(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
             java.util.List<String> referenced = referencedLinks(doc, urlStr);
@@ -16835,7 +16962,11 @@ public class McpServer {
             }
             org.jsoup.nodes.Element body = doc.body();
             StringBuilder md = new StringBuilder();
-            htmlNodeToMarkdown(body, md);
+            if (chartData != null) {
+                md.append(chartData);
+            } else {
+                htmlNodeToMarkdown(body, md);
+            }
             String markdown = md.toString().replaceAll("\\n{3,}", "\n\n").trim();
             boolean truncated = markdown.length() > maxChars;
             ObjectNode out = MAPPER.createObjectNode();
@@ -16861,6 +16992,16 @@ public class McpServer {
                 out.put("embedded_documents_note", "This page shows these files in an embedded "
                     + "viewer, so their text is NOT in the markdown above. MUST web_fetch each "
                     + "one before grading a claim about what the document says.");
+            }
+            if (!charts.isEmpty()) {
+                ArrayNode list = out.putArray("embedded_charts");
+                for (String c : charts) {
+                    list.add(c);
+                }
+                out.put("embedded_charts_note", "This page draws these charts by script, so their "
+                    + "titles and values are NOT in the markdown above. Each address returns the "
+                    + "plotted rows. MUST web_fetch the chart a sentence points at (\"the chart "
+                    + "below\") before grading that sentence.");
             }
             if (!referenced.isEmpty()) {
                 ArrayNode refs = out.putArray("referenced_links");
