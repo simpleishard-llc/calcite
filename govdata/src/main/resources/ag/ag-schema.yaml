@@ -1966,6 +1966,287 @@ partitionedTables:
       iceberg: *nass_iceberg
 
   # ---------------------------------------------------------------------------
+  # RMA_LIVESTOCK_INSURANCE — Livestock and Dairy Participation (LRP, LGM, DRP)
+  # ---------------------------------------------------------------------------
+  # rma_crop_insurance carries crop plans only, so its premium total sits below RMA's national
+  # summary of business. The livestock plans publish separately under
+  # Summary_of_Business/livestock_and_dairy_participation/: one pipe-delimited zip per plan and
+  # commodity year (lrp_{year}.zip 2003+, lgm_{year}.zip 2003+, drp_{year}_0002.zip 2019+),
+  # each with its own record layout. RmaLivestockTransformer maps all three onto one column
+  # set. Checked 2026-12-25: total premium LRP+LGM+DRP is 571M (2021) and 846M (2022), the
+  # size of the 0.6B and 0.8B shortfall of rma_crop_insurance against the national report.
+  - name: rma_livestock_insurance
+    # Same reissue behaviour as rma_crop_insurance: the files for open and recent years are
+    # replaced as indemnities settle (the 2022 files were reissued 2026-12-07, 2023-2027 on
+    # 2026-12-21), so the recent years stay in the lookback.
+    lookbackPeriods: 5
+    freshness:
+      type: last_modified
+    pattern: "type=rma_livestock_insurance/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA RMA Summary of Business for the livestock and dairy plans: Livestock Risk Protection
+      (LRP), Livestock Gross Margin (LGM) and Dairy Revenue Protection (DRP), by state, county,
+      commodity, plan, type, practice (coverage window) and sales date, with endorsement counts,
+      quantity insured (head or hundredweight), liability, total premium, federal subsidy,
+      producer premium and indemnity. Add its total_premium_amount to rma_crop_insurance to
+      reconcile to RMA's national summary of business. LRP and LGM start 2003, DRP 2019. Columns
+      a plan does not publish are null (LRP prices and endorsement length, DRP weighting factors
+      and milk tests, LGM deductible); LGM's corn and soybean-meal equivalents and cattle weights
+      are not carried. Joins to geo.counties via county_fips.
+
+    dimensions:
+      type:
+        - rma_livestock_insurance
+      plan:
+        type: list
+        values: [lrp, lgm, drp]
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2003
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Commodity year (partition column)"
+      - name: reinsurance_year
+        type: int
+        source: reinsurance_year
+        nullable: true
+        comment: "Reinsurance year defined by the Standard Reinsurance Agreement"
+      - name: plan
+        type: string
+        source: plan
+        nullable: false
+        comment: "Livestock plan: LRP (Livestock Risk Protection), LGM (Livestock Gross Margin) or DRP (Dairy Revenue Protection)"
+      - name: state_fips
+        type: string
+        source: state_fips
+        nullable: true
+        comment: "2-digit state FIPS (FK to geo.state_ref.state_fips)"
+      - name: state_abbr
+        type: string
+        source: state_abbr
+        nullable: true
+        comment: "USPS state abbreviation"
+      - name: county_code
+        type: string
+        source: county_code
+        nullable: true
+        comment: "3-digit county code within state"
+      - name: county_fips
+        type: string
+        source: county_fips
+        nullable: true
+        comment: "5-digit county FIPS (state+county) - FK to geo.counties.county_fips"
+      - name: county_name
+        type: string
+        source: county_name
+        nullable: true
+        comment: "County name"
+      - name: commodity_code
+        type: string
+        source: commodity_code
+        nullable: false
+        comment: "RMA commodity code (e.g. 0801 Feeder Cattle, 0815 Swine, 0847 Dairy Cattle, 0830 Milk)"
+      - name: commodity_name
+        type: string
+        source: commodity_name
+        nullable: true
+        comment: "Insured livestock or livestock product"
+      - name: insurance_plan_code
+        type: string
+        source: insurance_plan_code
+        nullable: true
+        comment: "RMA insurance plan code (81 LRP, 82 LGM, 83 DRP)"
+      - name: insurance_plan_name
+        type: string
+        source: insurance_plan_name
+        nullable: true
+        comment: "Insurance plan name"
+      - name: coverage_type_code
+        type: string
+        source: coverage_type_code
+        nullable: true
+        comment: "DRP only: coverage type code (A=Additional); null for LRP and LGM"
+      - name: coverage_type_desc
+        type: string
+        source: coverage_type_desc
+        nullable: true
+        comment: "DRP only: coverage type description; null for LRP and LGM"
+      - name: type_code
+        type: string
+        source: type_code
+        nullable: true
+        comment: "Species or product type code (LRP: Steers Weight 1/2, Heifers, Swine, Lambs; DRP: Class or Component Price Option; LGM: 997 No Type Specified)"
+      - name: type_name
+        type: string
+        source: type_name
+        nullable: true
+        comment: "Type name"
+      - name: practice_code
+        type: string
+        source: practice_code
+        nullable: true
+        comment: "Practice code: the coverage window (LRP endorsement-ending month and year index, LGM insurance period, DRP quarter)"
+      - name: practice_name
+        type: string
+        source: practice_name
+        nullable: true
+        comment: "Practice name, e.g. 'Endorsement Ending in August Yr1', 'Jan. - June Insurance Period', 'Jul - Sep/Yr2 - Qtr3'"
+      - name: sales_effective_date
+        type: string
+        source: sales_effective_date
+        nullable: true
+        comment: "Date the endorsement was sold, ISO yyyy-mm-dd; null where RMA leaves it blank (some LGM rows)"
+      - name: endorsement_length_weeks
+        type: int
+        source: endorsement_length_weeks
+        nullable: true
+        comment: "LRP only: endorsement length in weeks"
+      - name: end_date
+        type: string
+        source: end_date
+        nullable: true
+        comment: "LRP only: end of the coverage period, ISO yyyy-mm-dd"
+      - name: coverage_price
+        type: double
+        source: coverage_price
+        nullable: true
+        comment: "LRP only: coverage price, dollars per hundredweight"
+      - name: expected_end_value
+        type: double
+        source: expected_end_value
+        nullable: true
+        comment: "LRP only: expected end value, dollars per hundredweight"
+      - name: coverage_level
+        type: double
+        source: coverage_level
+        nullable: true
+        comment: "LRP and DRP: coverage level as a decimal fraction of expected value (its complement is the deductible); null for LGM"
+      - name: rate
+        type: double
+        source: rate
+        nullable: true
+        comment: "LRP only: cost per cwt divided by coverage price"
+      - name: cost_per_cwt
+        type: double
+        source: cost_per_cwt
+        nullable: true
+        comment: "LRP only: producer cost per hundredweight"
+      - name: protection_factor
+        type: double
+        source: protection_factor
+        nullable: true
+        comment: "DRP only: protection factor chosen by the insured"
+      - name: class_price_weighting_factor
+        type: double
+        source: class_price_weighting_factor
+        nullable: true
+        comment: "DRP only: share of class price used for expected class price revenue"
+      - name: component_price_weighting_factor
+        type: double
+        source: component_price_weighting_factor
+        nullable: true
+        comment: "DRP only: share of component price used for expected component revenue"
+      - name: declared_butterfat_test
+        type: double
+        source: declared_butterfat_test
+        nullable: true
+        comment: "DRP only: declared pounds of milkfat per 100 pounds of milk"
+      - name: declared_protein_test
+        type: double
+        source: declared_protein_test
+        nullable: true
+        comment: "DRP only: declared pounds of milk protein per 100 pounds of milk"
+      - name: deductible_per_head
+        type: double
+        source: deductible_per_head
+        nullable: true
+        comment: "LGM only: deductible in dollars per head for cattle"
+      - name: endorsements_earning_premium
+        type: long
+        source: endorsements_earning_premium
+        nullable: true
+        comment: "Endorsements earning premium"
+      - name: endorsements_indemnified
+        type: long
+        source: endorsements_indemnified
+        nullable: true
+        comment: "Endorsements with an indemnity"
+      - name: insured_quantity
+        type: double
+        source: insured_quantity
+        nullable: true
+        comment: "Quantity covered, in quantity_unit: LRP net head, DRP net declared covered milk production, LGM sum of the 11 monthly target marketings"
+      - name: quantity_unit
+        type: string
+        source: quantity_unit
+        nullable: true
+        comment: "Unit of insured_quantity: head (LRP; LGM swine and cattle) or cwt (DRP; LGM dairy)"
+      - name: total_hundredweight
+        type: double
+        source: total_hundredweight
+        nullable: true
+        comment: "LRP only: total hundredweight (target weight times head)"
+      - name: liability_amount
+        type: double
+        source: liability_amount
+        nullable: true
+        comment: "Maximum dollar amount of insurance (USD)"
+      - name: total_premium_amount
+        type: double
+        source: total_premium_amount
+        nullable: true
+        comment: "Total premium before subsidy (USD); the figure that reconciles to RMA's national summary of business"
+      - name: subsidy_amount
+        type: double
+        source: subsidy_amount
+        nullable: true
+        comment: "Federal premium subsidy (USD)"
+      - name: producer_premium_amount
+        type: double
+        source: producer_premium_amount
+        nullable: true
+        comment: "Premium payable by the producer (USD): total premium less subsidy"
+      - name: indemnity_amount
+        type: double
+        source: indemnity_amount
+        nullable: true
+        comment: "Indemnity paid (USD; signed)"
+
+    source:
+      type: http
+      url: "https://pubfs-rma.fpac.usda.gov/pub/Web_Data_Files/Summary_of_Business/livestock_and_dairy_participation/{plan}_{effective_year}.zip"
+      method: GET
+      response:
+        format: json  # ignored: RmaLivestockTransformer streams the zip itself
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.RmaLivestockTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=rma_livestock_insurance/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
   # RMA_CAUSE_OF_LOSS — Cause of Loss, state/county/crop/cause/month of loss
   # ---------------------------------------------------------------------------
   # One bulk pipe-delimited zip per year (colsom_{year}.zip, stable URL, 1989+).
