@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The FreightWaves article's claims about week-50 rail traffic, the coal base effect and the Union Pacific-Norfolk Southern letter audit are somewhat biased and partly false, with misleading framing; 1 claim could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The FreightWaves article's claims about week-50 rail traffic, the coal base effect and the Union Pacific-Norfolk Southern letter audit are somewhat biased and partly false, with misleading framing; 1 claim could not be confirmed.</h1>
+<p class="subtitle">AAR week 50 (ended Dec. 19, 2026), STB EP 724 and STB docket FD 36873. My rating: Two Pinocchios.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.freightwaves.com/news/us-rail-traffic-up-11-3-coal-and-intermodal-surprises">https://www.freightwaves.com/news/us-rail-traffic-up-11-3-coal-and-intermodal-surprises</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Week 50 rail traffic: what drives the jump</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">AAR weekly releases and STB EP 724</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">US carload change vs 2025 (%)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="111" y1="56" x2="111" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="111" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="145" y1="56" x2="145" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="145" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2</text>
+      <line class="grid" x1="179" y1="56" x2="179" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="179" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">4</text>
+      <line class="grid" x1="213" y1="56" x2="213" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="213" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">6</text>
+      <line class="grid" x1="247" y1="56" x2="247" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="247" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">8</text>
+      <line class="grid" x1="281" y1="56" x2="281" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="281" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10</text>
+      <line class="grid" x1="315" y1="56" x2="315" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="315" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12</text>
+      <line class="grid" x1="349" y1="56" x2="349" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-7" class="tick" x="349" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">14</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="111" y1="56" x2="111" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="111" y1="252" x2="349" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-all" class="tick" x="103" y="84.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">All</text>
+      <text id="p1-xtick-ex-coal" class="tick" x="103" y="133.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Ex coal</text>
+      <text id="p1-xtick-ex-other" class="tick" x="103" y="182.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Ex Other</text>
+      <text id="p1-xtick-ex-coal-and-other" class="tick" x="103" y="231.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Ex coal and Other</text>
+    </g>
+    <g id="p1-series-change" class="series">
+      <g class="hover">
+        <title>All — Change %: 13.3</title>
+        <rect id="p1-mark-change-all" class="bar" x="111" y="64.82" width="226.10" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="111" y="64.82" width="238" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-change-all" class="value-label" x="341.10" y="84.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">13.3</text>
+      <g class="hover">
+        <title>Ex coal — Change %: 12.24</title>
+        <rect id="p1-mark-change-ex-coal" class="bar" x="111" y="113.82" width="208.08" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="111" y="113.82" width="238" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-change-ex-coal" class="value-label" x="323.08" y="133.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">12.24</text>
+      <g class="hover">
+        <title>Ex Other — Change %: 8.99</title>
+        <rect id="p1-mark-change-ex-other" class="bar" x="111" y="162.82" width="152.83" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="111" y="162.82" width="238" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-change-ex-other" class="value-label" x="267.83" y="182.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">8.99</text>
+      <g class="hover">
+        <title>Ex coal and Other — Change %: 6.48</title>
+        <rect id="p1-mark-change-ex-coal-and-other" class="bar" x="111" y="211.82" width="110.16" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="111" y="211.82" width="238" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-change-ex-coal-and-other" class="value-label" x="225.16" y="231.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">6.48</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Change vs 2025 and vs 2024 (%)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="228" x2="390" y2="228" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-5</text>
+      <line class="grid" x1="42" y1="193.60" x2="390" y2="193.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="197.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="159.20" x2="390" y2="159.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="163.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="42" y1="124.80" x2="390" y2="124.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="128.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="90.40" x2="390" y2="90.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="94.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="228" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="228" x2="390" y2="228" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-carloads" class="tick" x="85.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Carloads</text>
+      <text id="p2-xtick-coal" class="tick" x="172.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Coal</text>
+      <text id="p2-xtick-intermodal" class="tick" x="259.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Intermodal</text>
+      <text id="p2-xtick-total" class="tick" x="346.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Total</text>
+    </g>
+    <g id="p2-series-vs-2025" class="series">
+      <g class="hover">
+        <title>Carloads — vs 2025: 13.3</title>
+        <rect id="p2-mark-vs-2025-carloads" class="bar" x="57.66" y="102.10" width="26.84" height="91.50" fill="#2563eb"/>
+        <rect class="hit" x="57.66" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Coal — vs 2025: 16.5</title>
+        <rect id="p2-mark-vs-2025-coal" class="bar" x="144.66" y="80.08" width="26.84" height="113.52" fill="#2563eb"/>
+        <rect class="hit" x="144.66" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Intermodal — vs 2025: 9.8</title>
+        <rect id="p2-mark-vs-2025-intermodal" class="bar" x="231.66" y="126.18" width="26.84" height="67.42" fill="#2563eb"/>
+        <rect class="hit" x="231.66" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Total — vs 2025: 11.3</title>
+        <rect id="p2-mark-vs-2025-total" class="bar" x="318.66" y="115.86" width="26.84" height="77.74" fill="#2563eb"/>
+        <rect class="hit" x="318.66" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-series-vs-2024" class="series">
+      <g class="hover">
+        <title>Carloads — vs 2024: 1.37</title>
+        <rect id="p2-mark-vs-2024-carloads" class="bar" x="85.50" y="184.17" width="26.84" height="9.43" fill="#ea580c"/>
+        <rect class="hit" x="85.50" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Coal — vs 2024: -1.74</title>
+        <rect id="p2-mark-vs-2024-coal" class="bar" x="172.50" y="193.60" width="26.84" height="11.97" fill="#ea580c"/>
+        <rect class="hit" x="172.50" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Intermodal — vs 2024: 5.09</title>
+        <rect id="p2-mark-vs-2024-intermodal" class="bar" x="259.50" y="158.58" width="26.84" height="35.02" fill="#ea580c"/>
+        <rect class="hit" x="259.50" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Total — vs 2024: 3.49</title>
+        <rect id="p2-mark-vs-2024-total" class="bar" x="346.50" y="169.59" width="26.84" height="24.01" fill="#ea580c"/>
+        <rect class="hit" x="346.50" y="56" width="26.84" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-vs-2025" x="139" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-vs-2025" class="legend-label" x="155" y="281" fill="#1f2328" font-size="11" style="font-size:11px">vs 2025</text>
+      <rect id="p2-legend-swatch-vs-2024" x="214" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-vs-2024" class="legend-label" x="230" y="281" fill="#1f2328" font-size="11" style="font-size:11px">vs 2024</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="404" width="840" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="840" height="274" viewBox="0 0 840 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Powder River Basin coal unit-train loadings (actual)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="42" y1="196" x2="818" y2="196" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="34" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="172.67" x2="818" y2="172.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="34" y="176.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="42" y1="149.33" x2="818" y2="149.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="34" y="153.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="126" x2="818" y2="126" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="34" y="130" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15</text>
+      <line class="grid" x1="42" y1="102.67" x2="818" y2="102.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="34" y="106.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="79.33" x2="818" y2="79.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="34" y="83.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25</text>
+      <line class="grid" x1="42" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="196" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="196" x2="818" y2="196" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-11-14" class="tick" x="80.80" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/14</text>
+      <text id="p3-xtick-11-21" class="tick" x="158.40" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/21</text>
+      <text id="p3-xtick-11-28" class="tick" x="236" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">11/28</text>
+      <text id="p3-xtick-12-5" class="tick" x="313.60" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/5</text>
+      <text id="p3-xtick-12-12" class="tick" x="391.20" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/12</text>
+      <text id="p3-xtick-12-19" class="tick" x="468.80" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/19</text>
+      <text id="p3-xtick-12-26" class="tick" x="546.40" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">12/26</text>
+      <text id="p3-xtick-1-2" class="tick" x="624" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1/2</text>
+      <text id="p3-xtick-1-9" class="tick" x="701.60" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1/9</text>
+      <text id="p3-xtick-1-16" class="tick" x="779.20" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1/16</text>
+    </g>
+    <g id="p3-series-bnsf" class="series">
+      <path id="p3-line-bnsf" class="line" d="M 80.80 85.40 L 158.40 74.20 L 236 76.07 L 313.60 79.33 L 391.20 77.47 L 468.80 83.53 L 546.40 80.73 L 624 83.53 L 701.60 72.80 L 779.20 84" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>11/14 — BNSF: 23.7</title>
+        <circle id="p3-mark-bnsf-11-14" class="point" cx="80.80" cy="85.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="80.80" cy="85.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/21 — BNSF: 26.1</title>
+        <circle id="p3-mark-bnsf-11-21" class="point" cx="158.40" cy="74.20" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="158.40" cy="74.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/28 — BNSF: 25.7</title>
+        <circle id="p3-mark-bnsf-11-28" class="point" cx="236" cy="76.07" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="236" cy="76.07" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/5 — BNSF: 25</title>
+        <circle id="p3-mark-bnsf-12-5" class="point" cx="313.60" cy="79.33" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="313.60" cy="79.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/12 — BNSF: 25.4</title>
+        <circle id="p3-mark-bnsf-12-12" class="point" cx="391.20" cy="77.47" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="391.20" cy="77.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/19 — BNSF: 24.1</title>
+        <circle id="p3-mark-bnsf-12-19" class="point" cx="468.80" cy="83.53" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="468.80" cy="83.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/26 — BNSF: 24.7</title>
+        <circle id="p3-mark-bnsf-12-26" class="point" cx="546.40" cy="80.73" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="546.40" cy="80.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/2 — BNSF: 24.1</title>
+        <circle id="p3-mark-bnsf-1-2" class="point" cx="624" cy="83.53" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="624" cy="83.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/9 — BNSF: 26.4</title>
+        <circle id="p3-mark-bnsf-1-9" class="point" cx="701.60" cy="72.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="701.60" cy="72.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/16 — BNSF: 24</title>
+        <circle id="p3-mark-bnsf-1-16" class="point" cx="779.20" cy="84" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="779.20" cy="84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-up" class="series">
+      <path id="p3-line-up" class="line" d="M 80.80 138.13 L 158.40 136.73 L 236 133.47 L 313.60 133.93 L 391.20 129.27 L 468.80 139.53 L 546.40 127.40 L 624 128.80 L 701.60 118.53 L 779.20 128.80" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>11/14 — UP: 12.4</title>
+        <circle id="p3-mark-up-11-14" class="point" cx="80.80" cy="138.13" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="80.80" cy="138.13" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/21 — UP: 12.7</title>
+        <circle id="p3-mark-up-11-21" class="point" cx="158.40" cy="136.73" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="158.40" cy="136.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>11/28 — UP: 13.4</title>
+        <circle id="p3-mark-up-11-28" class="point" cx="236" cy="133.47" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="236" cy="133.47" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/5 — UP: 13.3</title>
+        <circle id="p3-mark-up-12-5" class="point" cx="313.60" cy="133.93" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="313.60" cy="133.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/12 — UP: 14.3</title>
+        <circle id="p3-mark-up-12-12" class="point" cx="391.20" cy="129.27" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="391.20" cy="129.27" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/19 — UP: 12.1</title>
+        <circle id="p3-mark-up-12-19" class="point" cx="468.80" cy="139.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="468.80" cy="139.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>12/26 — UP: 14.7</title>
+        <circle id="p3-mark-up-12-26" class="point" cx="546.40" cy="127.40" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="546.40" cy="127.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/2 — UP: 14.4</title>
+        <circle id="p3-mark-up-1-2" class="point" cx="624" cy="128.80" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="624" cy="128.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/9 — UP: 16.6</title>
+        <circle id="p3-mark-up-1-9" class="point" cx="701.60" cy="118.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="701.60" cy="118.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>1/16 — UP: 14.4</title>
+        <circle id="p3-mark-up-1-16" class="point" cx="779.20" cy="128.80" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="779.20" cy="128.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-bnsf" x="376" y="240" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-bnsf" class="legend-label" x="392" y="249" fill="#1f2328" font-size="11" style="font-size:11px">BNSF</text>
+      <rect id="p3-legend-swatch-up" x="434" y="240" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-up" class="legend-label" x="450" y="249" fill="#1f2328" font-size="11" style="font-size:11px">UP</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">Weeks from Nov. 2025 to Jan. 2026; STB EP 724</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:55638/a/e22cc3b3b36bf8f02ae1fd189a439e39.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Two Pinocchios.</strong> The topline traffic numbers match the Association of American Railroads (AAR): US traffic up 11.3%, carloads up 13.3%, coal up 16.5%, intermodal up 9.8%. The explanation and several details do not hold. Coal is only part of the distortion: it supplied about 4.1 of the 13.3 points of carload growth, and a data revision in the "Other" category about 4.4. Removing coal alone leaves 12.2%, not 6.4%; the 6.4% figure removes both, as the quoted editor said. The article also overstates the BNSF side of the year-ago coal drop, mixes a weekly intermodal count with an annual record, calls a board order a court order, and says all major railroads posted double-digit gains without a checkable BNSF figure.</p><p>The article is a summary made from a video transcription. I did not watch the video, so wording errors are attributed to the article, not to Bill Stephens.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece blames the outsized carload gain mainly on a year-ago coal disruption and says removing coal cuts it to 6.4%. Removing coal alone leaves about 12.2%; reaching about 6.4% also requires removing a one-time data revision in the Other category. It also omits that against the same week two years earlier carloads are up only about 1.4% and coal is down.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 54/100 — mixed</strong> &middot; <strong>Bias +38/100 — somewhat biased</strong></p><p>15 claims graded, 0 not gradable, 11 fell short. In this article only. <strong>Citejacking:</strong> #6, #27, #28 lean on cited evidence that does not carry them.</p></div>
+<p><strong>4</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>6</strong> partially false &middot; <strong>3</strong> false &middot; <strong>1</strong> unsupported &middot; <strong>15</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></td></tr><tr class="verdict-false"><td>11</td><td>Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-false"><td>19</td><td>The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</td><td><strong>false</strong></td><td>Checked against: <a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a>; <a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></td></tr><tr class="verdict-false"><td>27</td><td>stripping coal out drops the gain to 6.4%.</td><td><strong>false</strong></td><td>#10 — contradicted<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3, #4 — overreach<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>transport.rail_service_performance</code>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>noting the near-uniform double-digit gains across carload and intermodal categories.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a>; <a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a>; <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></td></tr><tr class="verdict-partially-false"><td>22</td><td>after several signatories said they never authorized their submissions.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</td><td><strong>mostly true</strong></td><td>#23, #24 — overreach<br>Checked against: <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a>; <a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></td></tr><tr class="verdict-true"><td>9</td><td>The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></td></tr><tr class="verdict-true"><td>20</td><td>pushing that milestone to week 51.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-true"><td>26</td><td>and the merger review continues.</td><td><strong>true</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>28</td><td>Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</td><td><strong>mostly true</strong></td><td>#23, #24 — overreach<br>Checked against: <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a>; <a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></td></tr><tr class="verdict-false"><td>27</td><td>stripping coal out drops the gain to 6.4%.</td><td><strong>false</strong></td><td>#10 — contradicted<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-true"><td>26</td><td>and the merger review continues.</td><td><strong>true</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-partially-false"><td>22</td><td>after several signatories said they never authorized their submissions.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a>; <a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a>; <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></td></tr><tr class="verdict-true"><td>20</td><td>pushing that milestone to week 51.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-false"><td>19</td><td>The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</td><td><strong>false</strong></td><td>Checked against: <a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a>; <a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>noting the near-uniform double-digit gains across carload and intermodal categories.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-false"><td>11</td><td>Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-true"><td>9</td><td>The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>transport.rail_service_performance</code>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3, #4 — overreach<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-true"><td>1</td><td>US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-partially-false"><td>6</td><td>a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3, #4 — overreach<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>22</td><td>after several signatories said they never authorized their submissions.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-true"><td>26</td><td>and the merger review continues.</td><td><strong>true</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-false"><td>11</td><td>Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>noting the near-uniform double-digit gains across carload and intermodal categories.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-true"><td>20</td><td>pushing that milestone to week 51.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-false"><td>27</td><td>stripping coal out drops the gain to 6.4%.</td><td><strong>false</strong></td><td>#10 — contradicted<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>transport.rail_service_performance</code>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-true"><td>9</td><td>The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></td></tr><tr class="verdict-false"><td>19</td><td>The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</td><td><strong>false</strong></td><td>Checked against: <a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a>; <a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a>; <a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a>; <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</td><td><strong>mostly true</strong></td><td>#23, #24 — overreach<br>Checked against: <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a>; <a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></td></tr><tr class="verdict-true"><td>1</td><td>US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>11</td><td>Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-false"><td>19</td><td>The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</td><td><strong>false</strong></td><td>Checked against: <a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a>; <a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></td></tr><tr class="verdict-false"><td>27</td><td>stripping coal out drops the gain to 6.4%.</td><td><strong>false</strong></td><td>#10 — contradicted<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</td><td><strong>mostly true</strong></td><td>#23, #24 — overreach<br>Checked against: <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a>; <a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>noting the near-uniform double-digit gains across carload and intermodal categories.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a>; <a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a>; <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></td></tr><tr class="verdict-partially-false"><td>22</td><td>after several signatories said they never authorized their submissions.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3, #4 — overreach<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>transport.rail_service_performance</code>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-true"><td>9</td><td>The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></td></tr><tr class="verdict-true"><td>20</td><td>pushing that milestone to week 51.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-true"><td>26</td><td>and the merger review continues.</td><td><strong>true</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-true"><td>1</td><td>US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-false"><td>19</td><td>The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</td><td><strong>false</strong></td><td>Checked against: <a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a>; <a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></td></tr><tr class="verdict-true"><td>1</td><td>US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></td></tr><tr class="verdict-unsupported"><td>18</td><td>with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></td></tr><tr class="verdict-partially-false"><td>22</td><td>after several signatories said they never authorized their submissions.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-true"><td>26</td><td>and the merger review continues.</td><td><strong>true</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></td></tr><tr class="verdict-true"><td>9</td><td>The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></td></tr><tr class="verdict-partially-false"><td>6</td><td>a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3, #4 — overreach<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-false"><td>27</td><td>stripping coal out drops the gain to 6.4%.</td><td><strong>false</strong></td><td>#10 — contradicted<br>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr><tr class="verdict-false"><td>11</td><td>Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</td><td><strong>false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-partially-false"><td>7</td><td>a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>transport.rail_service_performance</code>; <a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></td></tr><tr class="verdict-partially-false"><td>15</td><td>noting the near-uniform double-digit gains across carload and intermodal categories.</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr><tr class="verdict-partially-false"><td>21</td><td>Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a>; <a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a>; <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</td><td><strong>mostly true</strong></td><td>#23, #24 — overreach<br>Checked against: <a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a>; <a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></td></tr><tr class="verdict-true"><td>20</td><td>pushing that milestone to week 51.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Bill Stephens — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> not checkable here &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>10</td><td>“Absent coal and a data revision for the small other category of carloads, the carload increase would’ve been more like 6.4% for the week, which is still a strong showing,” said Stephens</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></td></tr>
+<tr class="verdict-not-checkable-here"><td>14</td><td>This week’s North American rail traffic seems to be sponsored by the number 11</td><td><strong>not checkable here</strong></td><td>none cited</td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>10</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>11</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>North American rail traffic rose 11.4% year over year in week 50, with carload volume up 11.6% and intermodal up 11.1%, according to the Association of American Railroads weekly traffic report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>In the U.S. alone, carload volume jumped 13.3%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Coal, the largest single carload commodity, surged 16.5% year over year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>U.S. intermodal volume climbed 9.8% year over year</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>rose 9.2% for the week.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Agriculture and food products slipped 1.5%, dragged down by a 10% decline in grain.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>16</td><td>CSX and Norfolk Southern in the East each rose just above 10%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>Union Pacific led at 13.1%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>The audit confirmed two letters were not authorized, one could not be verified due to the deaths of both the subcontractor and the letter writer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>and roughly nine additional letters were withdrawn because the authors’ positions had changed.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>25</td><td>More than 500 of the remaining letters of support come from shippers</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>25</td><td>More than 500 of the remaining letters of support come from shippers</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>24</td><td>and roughly nine additional letters were withdrawn because the authors’ positions had changed.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>The audit confirmed two letters were not authorized, one could not be verified due to the deaths of both the subcontractor and the letter writer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>Union Pacific led at 13.1%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>16</td><td>CSX and Norfolk Southern in the East each rose just above 10%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Agriculture and food products slipped 1.5%, dragged down by a 10% decline in grain.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>rose 9.2% for the week.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>U.S. intermodal volume climbed 9.8% year over year</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Coal, the largest single carload commodity, surged 16.5% year over year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>In the U.S. alone, carload volume jumped 13.3%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>North American rail traffic rose 11.4% year over year in week 50, with carload volume up 11.6% and intermodal up 11.1%, according to the Association of American Railroads weekly traffic report.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>13</td><td>Agriculture and food products slipped 1.5%, dragged down by a 10% decline in grain.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>and roughly nine additional letters were withdrawn because the authors’ positions had changed.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Coal, the largest single carload commodity, surged 16.5% year over year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>16</td><td>CSX and Norfolk Southern in the East each rose just above 10%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>In the U.S. alone, carload volume jumped 13.3%</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>25</td><td>More than 500 of the remaining letters of support come from shippers</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>North American rail traffic rose 11.4% year over year in week 50, with carload volume up 11.6% and intermodal up 11.1%, according to the Association of American Railroads weekly traffic report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>rose 9.2% for the week.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>The audit confirmed two letters were not authorized, one could not be verified due to the deaths of both the subcontractor and the letter writer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>U.S. intermodal volume climbed 9.8% year over year</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>Union Pacific led at 13.1%.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>25</td><td>More than 500 of the remaining letters of support come from shippers</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>North American rail traffic rose 11.4% year over year in week 50, with carload volume up 11.6% and intermodal up 11.1%, according to the Association of American Railroads weekly traffic report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>3</td><td>In the U.S. alone, carload volume jumped 13.3%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>Coal, the largest single carload commodity, surged 16.5% year over year.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>5</td><td>U.S. intermodal volume climbed 9.8% year over year</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>rose 9.2% for the week.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Agriculture and food products slipped 1.5%, dragged down by a 10% decline in grain.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>16</td><td>CSX and Norfolk Southern in the East each rose just above 10%</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>Union Pacific led at 13.1%.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>The audit confirmed two letters were not authorized, one could not be verified due to the deaths of both the subcontractor and the letter writer</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>24</td><td>and roughly nine additional letters were withdrawn because the authors’ positions had changed.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; US Rail Traffic Up 11.3%: Coal and Intermodal Surprises</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>US total 542,076, +11.3%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR week ending Dec 19, 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Warehouse searched for</dt><dd>rail carloads intermodal traffic weekly AAR</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; North American rail traffic rose 11.4% year over year in week 50, with carload volume up 11.6% and intermodal up 11.1%, according to the Association of American Railroads weekly traffic report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>11.4%, 11.6%, 11.1%<ul class="claim-sources"><li><a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; In the U.S. alone, carload volume jumped 13.3%</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>234,088, +13.3%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Coal, the largest single carload commodity, surged 16.5% year over year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>60,041 cars, +16.5%, largest group<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; U.S. intermodal volume climbed 9.8% year over year</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>307,988, +9.8%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#6 &middot; <strong>partially false</strong> &mdash; a number that looks outsized on the surface but is heavily skewed by a base-period anomaly in coal.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>coal 4.1 points, Other 4.4 points; ex coal +12.2%, ex Other +9.0%<ul class="claim-sources"><li><a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#3, #4</dd>
+<dt>What that evidence found</dt><dd>AAR's category figures show coal supplied about 4.1 of the 13.3 points and the Other category, which AAR footnotes as affected by a data revision, about 4.4.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says the carload figure is skewed by a base-period anomaly in coal; the evidence says the flagged data anomaly is in the Other category (about 4.4 points), with coal supplying about 4.1 points, so attributing the skew to coal alone is wrong.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#7 &middot; <strong>partially false</strong> &mdash; a severe windstorm in Wyoming’s Powder River Basin last year — with gusts recorded between 85 and 101 miles per hour</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Wyoming max 85 mph in NWS table<ul class="claim-sources"><li><a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City event page</a></li><li><a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The 101 mph reading is Rapid City, South Dakota; the highest Wyoming value in that table is 85 mph, and other reports cite Wyoming gusts up to 144 mph.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#8 &middot; <strong>partially false</strong> &mdash; that crippled rail operations on both BNSF and Union Pacific, sending coal volumes sharply lower.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>UP 15,447 to 8,387; BNSF 24,502 to 22,442 (week ended 2025-12-19) <code>transport.rail_service_performance</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://cowboystatedaily.com/2025/12/19/freight-cars-topple-off-tracks-after-wyomings-fierce-windstorm/">Cowboy State Daily</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Union Pacific coal originations fell 46%; BNSF's fell about 8%, not a sharp drop.</dd>
+<dt>Windows tested</dt><dd>week ended 2025-12-19 vs 2025-12-12: UP -46%, BNSF -8%; week ended 2025-12-19 vs 2025-12-26: UP 8,387 vs 18,467; BNSF 22,442 vs 23,274</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT railroad_mark, measure_name_analytics, sub_measure, CAST(report_period_end_date AS VARCHAR) AS week_end, fact_value_analytics FROM transport.rail_service_performance WHERE &quot;year&quot; IN (2025, 2026) AND railroad_mark IN ('UP','BNSF') AND LOWER(sub_measure) LIKE '%coal%' AND measure_name_analytics LIKE '%carloads%' AND report_period_end_date BETWEEN DATE '2025-12-05' AND DATE '2025-12-31' ORDER BY railroad_mark, measure_name_analytics, sub_measure, week_end</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The distortion is most visible at Union Pacific, where coal loads were up 73% this week compared to that depressed prior-year period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>14,519 vs 8,394, +73%<ul class="claim-sources"><li><a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; “Absent coal and a data revision for the small other category of carloads, the carload increase would’ve been more like 6.4% for the week, which is still a strong showing,” said Stephens</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Bill Stephens — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>ex coal and Other +6.4% to 6.5%<ul class="claim-sources"><li><a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Warehouse searched for</dt><dd>rail carloads intermodal traffic weekly AAR</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#11 &middot; <strong>false</strong> &mdash; Beyond coal, chemicals and petroleum shipments — the top two carload segments by volume</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>after coal: chemicals 34,143, then nonmetallic minerals 29,451 and metals 24,895; petroleum 11,588<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Petroleum is not a top-two segment: after coal the largest are chemicals, nonmetallic minerals, metals, grain and farm products; petroleum is far smaller at 11,588 cars.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; rose 9.2% for the week.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>chemicals plus petroleum +9.2%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Agriculture and food products slipped 1.5%, dragged down by a 10% decline in grain.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>farm plus grain -1.5%; grain -10.0%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#14 &middot; <strong>not checkable here</strong> &mdash; This week’s North American rail traffic seems to be sponsored by the number 11</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Bill Stephens — what they assert, as the piece reports it</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is figurative speech that no evidence can test.</dd>
+<dt>Why</dt><dd>This is figurative speech that no evidence can test.</dd>
+<dt>Warehouse searched for</dt><dd>rail carloads intermodal traffic weekly AAR</dd>
+<dt>Web searches run</dt><dd>Bill Stephens rail traffic sponsored by the number 11</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#15 &middot; <strong>partially false</strong> &mdash; noting the near-uniform double-digit gains across carload and intermodal categories.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>motor vehicles +0.5%, nonmetallic +4.2%, grain -10%, chemicals +8.3%<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>US intermodal rose 9.8% and several carload groups rose far less than 10% or fell.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; CSX and Norfolk Southern in the East each rose just above 10%</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>CSX +10.3%, NS +10.35%<ul class="claim-sources"><li><a href="https://investors.csx.com/static-files/b1fd4787-585c-49bc-8d85-3279769454bf">CSX week 50</a></li><li><a href="https://norfolksouthern.investorroom.com/image/investor-weekly-carloads-december-2026.pdf">NS weekly carloads</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Union Pacific led at 13.1%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>83,597 vs 73,898, +13.1%<ul class="claim-sources"><li><a href="https://investor.unionpacific.com/static-files/b699a62d-d198-40d1-af80-869f39e2a50a">Union Pacific week 50 report</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#18 &middot; <strong>unsupported</strong> &mdash; with all four major Class I systems posting double-digit gains. CSX and Norfolk Southern in the East each rose just above 10%, while BNSF gained 12.2%</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bnsf.com/about-bnsf/financial-information/weekly-carload-reports/pdf/20261219.pdf">BNSF week 50 PDF (404)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>BNSF's week-50 report was not found: its weekly page was stale and the dated PDF URLs returned 404. The other three carriers are above 10%.</dd>
+<dt>Evidence found and set aside because</dt><dd>The Yahoo page carrying 12.2% is a syndicated copy of the article under test, so it is not independent evidence.</dd>
+<dt>No page loaded because</dt><dd>BNSF weekly carload report URLs returned 404 and bnsf.org reset the connection.</dd>
+<dt>Warehouse searched for</dt><dd>rail carloads intermodal traffic weekly AAR</dd>
+<dt>Web searches run</dt><dd>BNSF week 50 2026 intermodal carload report</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#19 &middot; <strong>false</strong> &mdash; The week’s 308,000 containers and trailers fell roughly 108,000 units short of the all-time intermodal record set in 2018</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>108,063 is 2018 annual total minus 2026 year-to-date; 2018's peak week was 303,225, below this week's 308,000<ul class="claim-sources"><li><a href="https://progressiverailroading.com/rail_industry_trends/news/AAR-US-intermodal-traffic-set-record-in-2018--56428">Progressive Railroading: 2018 record</a></li><li><a href="https://www.calculatedriskblog.com/2019/01/aar-december-rail-carloads-up-29-yoy.html">Calculated Risk: 2018 peak week</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The 108,000 gap is year-to-date volume against 2018's annual total, not the week's 308,000 against a record; the week's volume topped 2018's peak week.</dd>
+<dt>Evidence found and set aside because</dt><dd>The Yahoo page carrying 108,000 is a syndicated copy of the article under test, so it is not independent evidence.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; pushing that milestone to week 51.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>year-to-date 14,364,786 plus an average week of 287,296 exceeds 14,472,849<ul class="claim-sources"><li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#21 &middot; <strong>partially false</strong> &mdash; Union Pacific and Norfolk Southern completed a court-ordered audit of more than 2,000 letters of support filed with the Surface Transportation Board as part of their merger application</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>STB Decision No. 51, Dec. 8, 2026<ul class="claim-sources"><li><a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></li><li><a href="https://finance.yahoo.com/economy/policy/articles/regulators-order-ns-review-statements-231457649.html">Yahoo: regulators order review</a></li><li><a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The audit was ordered by the Surface Transportation Board, not a court.</dd>
+<dt>Evidence found and set aside because</dt><dd>The American-Rails passage confirms the 2,000 figure but describes a decision of the Board, which is the evidence that the order was not a court's. The error is the word court, not the count.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#22 &middot; <strong>partially false</strong> &mdash; after several signatories said they never authorized their submissions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>two individuals<ul class="claim-sources"><li><a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The board order cites two individuals, not several.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; The audit confirmed two letters were not authorized, one could not be verified due to the deaths of both the subcontractor and the letter writer</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>2 unauthorized, 1 unverifiable<ul class="claim-sources"><li><a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; and roughly nine additional letters were withdrawn because the authors’ positions had changed.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>12 total; 9 beyond the 3<ul class="claim-sources"><li><a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#25 &middot; <strong>mostly true</strong> &mdash; More than 500 of the remaining letters of support come from shippers</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>UP said in Jan. 2026 more than 500 shippers gave letters; that predates the withdrawals<ul class="claim-sources"><li><a href="https://www.up.com/press-releases/growth/setting-record-straight-260116">Union Pacific press release</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; and the merger review continues.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>docket FD 36873 open<ul class="claim-sources"><li><a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision 51</a></li></ul></dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#27 &middot; <strong>false</strong> &mdash; stripping coal out drops the gain to 6.4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>ex coal +12.2%<ul class="claim-sources"><li><a href="https://www.aar.org/wp-content/uploads/2026/12/2026-12-23-railtraffic.pdf">AAR PDF</a></li></ul></dd>
+<dt>Rests on</dt><dd>#10</dd>
+<dt>What that evidence found</dt><dd>Stephens said 6.4% is the gain absent coal AND a data revision in the Other category.</dd>
+<dt>Evidence support</dt><dd>contradicted — the evidence's own finding runs against the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Removing coal alone leaves about 12.2%.</dd>
+<dt>Evidence found and set aside because</dt><dd>The Yahoo page carrying 6.4% is a syndicated copy of the article under test, so it is not independent evidence.</dd>
+<dt>Windows tested</dt><dd>week 50 2026 vs week 50 2025, excluding coal: +12.2%; week 50 2026 vs same week two years earlier, excluding coal: +2.5%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#28 &middot; <strong>mostly true</strong> &mdash; Union Pacific and Norfolk Southern withdrew roughly a dozen letters of support from their STB merger application after an audit flagged authorization and relevancy issues, though more than 2,000 supporting letters remain on file.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>12 letters withdrawn<ul class="claim-sources"><li><a href="https://www.american-rails.com/upletters.html">American-Rails relaying Trains</a></li><li><a href="https://www.freightwaves.com/news/support-statements-withdrawn-in-85b-union-pacific-norfolk-southern-merger-after-stb-review">FreightWaves Dec 18</a></li></ul></dd>
+<dt>Rests on</dt><dd>#23, #24</dd>
+<dt>What that evidence found</dt><dd>Three letters had authorization or verification problems; about nine were withdrawn at signers' request or after they had publicly withdrawn support.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The nine other withdrawals were changes of position, not audit findings of relevancy problems.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>50</strong> &mdash; week number</li><li><strong>2018</strong> &mdash; year, covered in the record claim</li></ul>
+</section>
+<section>
+<h2>What the year-over-year jump hides</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><table><tr><th><label class="srth" for="s5-t1-s1">US carloads, week 50 2026 vs 2025<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Change<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>All</td><td>+13.3%</td></tr><tr><td>Excluding coal</td><td>+12.2%</td></tr><tr><td>Excluding Other</td><td>+9.0%</td></tr><tr><td>Excluding coal and Other</td><td>+6.5%</td></tr></tbody><tbody class="srt s1"><tr><td>All</td><td>+13.3%</td></tr><tr><td>Excluding coal</td><td>+12.2%</td></tr><tr><td>Excluding coal and Other</td><td>+6.5%</td></tr><tr><td>Excluding Other</td><td>+9.0%</td></tr></tbody><tbody class="srt s2"><tr><td>All</td><td>+13.3%</td></tr><tr><td>Excluding coal</td><td>+12.2%</td></tr><tr><td>Excluding Other</td><td>+9.0%</td></tr><tr><td>Excluding coal and Other</td><td>+6.5%</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>AAR footnotes that last year's "Other" count was low because one major railroad revised its data (1,044 cars then, 10,037 now). Union Pacific's own report shows a negative 4,084 in its "All Other" line for the year-ago week.</p><p>Against the same week two years earlier (derived from AAR's published, rounded and since-revisable changes), carloads are up about 1.4%, coal is down about 1.7%, intermodal up 5.1%, total up 3.5%, and carloads excluding coal up about 2.5%. The one-year jump is largely a comparison with a weak week.</p><p>Data note: the query columns <code>pct</code> and <code>pct_vs_2024</code> were flagged broken_field (out of domain) only because they hold negative percent changes (farm plus grain -1.50%, coal -1.74% against 2024). These are legitimate declines computed from AAR's published figures.</p>
+</section>
+<section>
+<h2>The windstorm explanation</h2>
+<p>STB weekly filings in the warehouse show Union Pacific coal carloads originated fell from 15,447 to 8,387 in the week ended Dec. 19, 2025, then rebounded to 18,467. BNSF fell from 24,502 to 22,442, about 8%, then recovered only to 23,274. Powder River Basin coal unit-train loadings fell about 15% at UP and 5% at BNSF. The sharp drop is a Union Pacific event; BNSF's was mild. The warehouse verifies the 2025 base week, not the cause.</p><p>The National Weather Service table for that storm shows its 101 mph reading in Rapid City, South Dakota; the highest Wyoming value in the table is 85 mph. Other reports cite Wyoming gusts up to 144 mph.</p>
+</section>
+<section>
+<h2>Limits</h2>
+<p>BNSF's week-50 report could not be retrieved, so its 12.2% is ungraded as unsupported, not false. Carrier weekly counts use a different basis than AAR's totals. The 2018 annual record is taken from trade-press reporting of AAR's 2018 total; a later account gives a rounded figure that may reflect restatement.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>10 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 108 rows — 2350 ms</summary><pre><code>SELECT DISTINCT measure_name_analytics, measure_units, sub_measure FROM transport.rail_service_performance WHERE &quot;year&quot;=2026 AND (measure_name_analytics LIKE '%carload%' OR measure_name_analytics LIKE '%coal%') ORDER BY 1,3</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 1011 ms</summary><pre><code>SELECT obs_date, rail_frt_carloads_d11, rail_frt_intermodal_d11 FROM transport.bts_tsi_monthly WHERE obs_date &gt;= '2018-01-01' ORDER BY obs_date DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 285 rows — 1277 ms</summary><pre><code>SELECT railroad_mark, report_period_end_date, sub_measure, measure_name_analytics, fact_value_analytics FROM transport.rail_service_performance WHERE measure_name_analytics='carloads_originated' AND UPPER(sub_measure) IN ('COAL','GRAIN','CHEMICALS','PETROLEUM PRODUCTS','PETROLEUM PRODS','CONTAINERS') AND (report_period_end_date BETWEEN DATE '2024-12-12' AND DATE '2024-12-28' OR report_period_end_date BETWEEN DATE '2025-12-05' AND DATE '2025-12-27' OR report_period_end_date &gt;= DATE '2026-11-28') ORDER BY railroad_mark, sub_measure, report_period_end_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 711 ms</summary><pre><code>SELECT railroad_mark, MAX(report_period_end_date) AS last_end FROM transport.rail_service_performance WHERE &quot;year&quot;=2026 AND measure_name_analytics='carloads_originated' GROUP BY railroad_mark ORDER BY railroad_mark</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 11052 ms</summary><pre><code>WITH t AS (SELECT 'Chemicals' AS cat, CAST(34143 AS DOUBLE) AS cur, CAST(8.3 AS DOUBLE) AS yoy UNION ALL SELECT 'Coal', CAST(60041 AS DOUBLE), CAST(16.5 AS DOUBLE) UNION ALL SELECT 'Farm', CAST(18260 AS DOUBLE), CAST(10.4 AS DOUBLE) UNION ALL SELECT 'Forest', CAST(8718 AS DOUBLE), CAST(10.7 AS DOUBLE) UNION ALL SELECT 'Grain', CAST(20859 AS DOUBLE), CAST(-10.0 AS DOUBLE) UNION ALL SELECT 'Metals', CAST(24895 AS DOUBLE), CAST(22.8 AS DOUBLE) UNION ALL SELECT 'Motor', CAST(16096 AS DOUBLE), CAST(0.5 AS DOUBLE) UNION ALL SELECT 'Nonmetallic', CAST(29451 AS DOUBLE), CAST(4.2 AS DOUBLE) UNION ALL SELECT 'Petroleum', CAST(11588 AS DOUBLE), CAST(11.8 AS DOUBLE) UNION ALL SELECT 'Other', CAST(10037 AS DOUBLE), CAST(869.8 AS DOUBLE)), p AS (SELECT cat, cur, cur/(1+yoy/100) AS prior FROM t) SELECT 'all' AS basket, SUM(cur) AS cur, SUM(prior) AS prior, 100*(SUM(cur)/SUM(prior)-1) AS pct FROM p UNION ALL SELECT 'ex coal', SUM(cur), SUM(prior), 100*(SUM(cur)/SUM(prior)-1) FROM p WHERE cat&lt;&gt;'Coal' UNION ALL SELECT 'ex other', SUM(cur), SUM(prior), 100*(SUM(cur)/SUM(prior)-1) FROM p WHERE cat&lt;&gt;'Other' UNION ALL SELECT 'ex coal and other', SUM(cur), SUM(prior), 100*(SUM(cur)/SUM(prior)-1) FROM p WHERE cat&lt;&gt;'Coal' AND cat&lt;&gt;'Other' UNION ALL SELECT 'chem+petroleum', SUM(cur), SUM(prior), 100*(SUM(cur)/SUM(prior)-1) FROM p WHERE cat='Chemicals' OR cat='Petroleum' UNION ALL SELECT 'farm+grain', SUM(cur), SUM(prior), 100*(SUM(cur)/SUM(prior)-1) FROM p WHERE cat='Farm' OR cat='Grain'</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 522 ms</summary><pre><code>SELECT 'carloads' AS measure, CAST(234088 AS DOUBLE) AS wk2026, CAST(206674 AS DOUBLE)/(1-0.105) AS wk2024_implied, 100*(CAST(234088 AS DOUBLE)/(CAST(206674 AS DOUBLE)/(1-0.105))-1) AS pct_vs_2024 UNION ALL SELECT 'coal', CAST(60041 AS DOUBLE), CAST(51534+9571 AS DOUBLE), 100*(CAST(60041 AS DOUBLE)/(51534+9571)-1) UNION ALL SELECT 'intermodal', CAST(307988 AS DOUBLE), CAST(280464 AS DOUBLE)/(1-0.043), 100*(CAST(307988 AS DOUBLE)/(CAST(280464 AS DOUBLE)/(1-0.043))-1) UNION ALL SELECT 'total', CAST(542076 AS DOUBLE), CAST(487138 AS DOUBLE)/(1-0.07), 100*(CAST(542076 AS DOUBLE)/(CAST(487138 AS DOUBLE)/(1-0.07))-1)</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 1060 ms</summary><pre><code>SELECT railroad_mark, measure_name_analytics, report_period_end_date, fact_value_analytics, measure_units FROM transport.rail_service_performance WHERE measure_name_analytics IN ('coal_unit_train_carloadings_actual','coal_unit_train_carloadings_planned') AND sub_measure='Powder River Basin' AND railroad_mark IN ('BNSF','UP') AND report_period_end_date BETWEEN DATE '2025-11-14' AND DATE '2026-01-16' ORDER BY railroad_mark, measure_name_analytics, report_period_end_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 106 ms</summary><pre><code>SELECT 'vs 2025' AS basis, 100*(CAST(234088-60041-10037 AS DOUBLE)/(CAST(206674 AS DOUBLE)-51534-1044)-1) AS carloads_ex_coal_other_pct UNION ALL SELECT 'vs 2024', 100*(CAST(234088-60041-10037 AS DOUBLE)/(CAST(206674 AS DOUBLE)/(1-0.105)-(51534+9571)-(1044+8235))-1)</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 487 ms</summary><pre><code>SELECT ROUND(100*((234088-60041)/CAST(174000+56921 - 61105 AS DOUBLE) - 1), 2) AS carloads_ex_coal_vs_2024_change, COUNT(*) AS n FROM (SELECT 1 AS x) t</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 789 ms</summary><pre><code>SELECT railroad_mark, measure_name_analytics, sub_measure, CAST(report_period_end_date AS VARCHAR) AS week_end, fact_value_analytics FROM transport.rail_service_performance WHERE &quot;year&quot; IN (2025, 2026) AND railroad_mark IN ('UP','BNSF') AND LOWER(sub_measure) LIKE '%coal%' AND measure_name_analytics LIKE '%carloads%' AND report_period_end_date BETWEEN DATE '2025-12-05' AND DATE '2025-12-31' ORDER BY railroad_mark, measure_name_analytics, sub_measure, week_end</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.aar.org/news/aar-reports-weekly-rail-traffic-for-the-week-ending-december-19-2026/">AAR weekly rail traffic, week ending Dec. 19, 2026</a></li>
+<li>STB EP 724 coal carloads (AskAmerica transport.rail_service_performance)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT railroad_mark, measure_name_analytics, sub_measure, CAST(report_period_end_date AS VARCHAR) AS week_end, fact_value_analytics FROM transport.rail_service_performance WHERE &quot;year&quot; IN (2025, 2026) AND railroad_mark IN ('UP','BNSF') AND LOWER(sub_measure) LIKE '%coal%' AND measure_name_analytics LIKE '%carloads%' AND report_period_end_date BETWEEN DATE '2025-12-05' AND DATE '2025-12-31' ORDER BY railroad_mark, measure_name_analytics, sub_measure, week_end</code></pre></details></li>
+<li>Carloads excluding coal vs two years earlier (arithmetic on AAR figures)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT ROUND(100*((234088-60041)/CAST(174000+56921 - 61105 AS DOUBLE) - 1), 2) AS carloads_ex_coal_vs_2024_change, COUNT(*) AS n FROM (SELECT 1 AS x) t</code></pre></details></li>
+<li><a href="https://dcms-external.s3.amazonaws.com/DCMS_External_PROD/1796750153580/53356.pdf">STB Decision No. 51, FD 36873</a></li>
+<li><a href="https://www.weather.gov/unr/2025-12-17_18">NWS Rapid City storm summary</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
