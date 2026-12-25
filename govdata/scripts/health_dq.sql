@@ -330,7 +330,8 @@ FROM (
     SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true))
     WHERE approx_unique <= 1
-      AND column_name NOT IN ('type')
+      -- application_type is NDA/BLA (COUNT(DISTINCT) = 2); approx_unique reads it as 1
+      AND column_name NOT IN ('type', 'application_type')
   )
 );
 
