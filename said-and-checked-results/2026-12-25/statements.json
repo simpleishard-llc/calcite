@@ -4224,10 +4224,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official reviews, audits or enforcement records show the Bureau of Industry and Security took no action, or persistently failed to act, on its advanced chip export rules. False if enforcement records show penalties, charges or other actions under those rules, on any ordinary reading of 'has not enforced'. Cannot be determined if records show both enforcement actions and significant gaps, so that it turns on how much enforcement is meant.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Bureau of Industry and Security (BIS) has acted on advanced-chip diversion: Justice Department charges announced Oct. 1 and Dec. 8, 2026 over export-controlled GPU servers sent to China name BIS as an investigator (these are charges, not convictions, though one participant has pleaded guilty). There is also a documented gap: GAO found that BIS announced in May 2025, before the main compliance date, that it would not enforce the AI Diffusion Rule, an advanced-chip licensing rule then still on the books, and a June 2026 inspector general audit found inadequate enforcement of China and Hong Kong controls, based on post-shipment checks and not specific to chips.",
+   "evidence": [
+    {
+     "label": "DOJ Dec. 8, 2026 superseding indictment release",
+     "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+    },
+    {
+     "label": "DOJ Oct. 1, 2026 GPU server smuggling release",
+     "url": "https://www.justice.gov/opa/pr/california-man-arrested-smuggling-more-300-million-export-controlled-computer-servers-china"
+    },
+    {
+     "label": "GAO decision B-337935",
+     "url": "https://www.gao.gov/products/b-337935"
+    },
+    {
+     "label": "BIS news page (non-enforcement instruction)",
+     "url": "https://www.bis.gov/news-updates"
+    },
+    {
+     "label": "Commerce OIG audit OIG-26-021-A",
+     "url": "https://www.oversight.gov/sites/default/files/documents/reports/2026-06/OIG-26-021-A_%28SECURED%29_%28Redacted%29.pdf"
+    },
+    {
+     "label": "CRS R48642 (reported BIS investigation, concerns about enforcement lapses)",
+     "url": "https://www.everycrsreport.com/files/2026-12-11_R48642_0e835b076c79911bf65bdb7ddee154b5bac89a82.html"
+    },
+    {
+     "label": "GAO-25-107386",
+     "url": "https://www.gao.gov/products/gao-25-107386"
+    },
+    {
+     "label": "House debate, Dec. 21, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4256,10 +4289,57 @@
    "kind": "premised_prediction",
    "premise": "Members of both parties in Congress wrote and passed the chip export control legislation.",
    "test": "True if the sponsor lists, votes and committee record of the Export Controls Modernization Act show members of both parties drafted or sponsored it and voted for it. False if the record shows only one party wrote or backed it. Cannot be determined if authorship cannot be traced in the record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 6088 has a Republican sponsor (Sen. Cotton) and 4 Republican and 3 Democratic original cosponsors; it passed the Senate by unanimous consent and the House 331-0 (166 Republicans, 165 Democrats). It was introduced and passed the same day with no committee record of its own, but House bills tied to it in the floor debate came from both parties, and two of them (H.R. 3447 and H.R. 6875) were reported from committee 42-0 and 42-2.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bills WHERE (title ILIKE '%Export Controls Modernization%' OR (congress=119 AND bill_type='s' AND bill_number=6088)) FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_cosponsors (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=6088"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='s' AND bill_number=6088 ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_recorded_votes WHERE congress=119 AND bill_type='s' AND bill_number=6088"
+    },
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT party, vote_cast, COUNT(*) AS n FROM law.member_roll_call_votes WHERE chamber='House' AND \"year\"=2026 AND roll_number=382 GROUP BY party, vote_cast ORDER BY party, vote_cast"
+    },
+    {
+     "label": "House Clerk roll call 382",
+     "url": "https://clerk.house.gov/evs/2026/roll382.xml"
+    },
+    {
+     "label": "House debate, Dec. 21, 2026",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm"
+    },
+    {
+     "label": "S. 6088 as passed by the Senate",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088es/html/BILLS-119s6088es.htm"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
