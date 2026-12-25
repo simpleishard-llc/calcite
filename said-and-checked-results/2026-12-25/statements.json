@@ -2232,10 +2232,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if studies or official data show a rise in reported hate crimes against Asian Americans in the COVID-19 pandemic and tie it to rhetoric from President Trump or Republicans. False if official data show no such rise. Cannot be determined if the rise is documented but whether the rhetoric contributed to it is an open question of cause.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "FBI incident data show anti-Asian hate crimes rising from 199 in 2019 (2.5% of all incidents) to 358 in 2020 (3.6%) and 781 in 2021 (7.1%), with a jump from 16 in February 2020 to 55 in March 2020. Studies in the Journal of Urban Economics and the Journal of Economic Behavior & Organization link Trump's \"Chinese virus\" and China-and-COVID tweets to more anti-Asian incidents in early 2020; they measure self-reported incidents, do not show a role for Republicans generally, do not show rhetoric was the only cause and do not explain the 2021 peak.",
+   "evidence": [
+    {
+     "label": "crime.cde_hate_crime_incidents (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cde_hate_crime_incidents-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", COUNT(*) AS anti_asian_incidents FROM crime.cde_hate_crime_incidents WHERE bias_desc LIKE '%Anti-Asian%' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/fatal-subway-beating-jacky-liang-hate-crime-dems-weigh"
+    },
+    {
+     "label": "Cao, Lindo and Zhong, NBER abstract",
+     "url": "https://www.nber.org/papers/w30588"
+    },
+    {
+     "label": "Cao, Lindo and Zhong, Journal of Urban Economics abstract",
+     "url": "https://ideas.repec.org/a/eee/juecon/v137y2023ics0094119023000608.html"
+    },
+    {
+     "label": "Lu and Sheng, Journal of Economic Behavior & Organization",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9355677"
+    },
+    {
+     "label": "Han, Riddell and Piquero, four-city police data",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9168424"
+    },
+    {
+     "label": "Gover, Harper and Langton, American Journal of Criminal Justice",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7364747"
+    },
+    {
+     "label": "Knorre, Van Tiem and Chalfin, NBER abstract",
+     "url": "https://www.nber.org/papers/w32121"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
