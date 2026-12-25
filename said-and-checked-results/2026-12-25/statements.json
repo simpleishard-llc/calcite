@@ -4045,10 +4045,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if national polls or the 2026 exit polls show a large majority of Americans, about 60 percent or more, want the Iran war to end. False if such polls show less than half want it to end. Cannot be determined if polls differ, or ask about approval of the war and not about ending it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Economist/YouGov (Dec. 18-21) found 69% want a deal to end the war as quickly as possible (12% no, 19% not sure), NBC News (Nov. 16-Dec. 7) found 74% want to end it as soon as possible even if some goals are unmet, and Reuters/Ipsos (November) found 71% want Congress to pass legislation ending it. A stricter UMD/Ipsos question, \"now, regardless of the terms,\" drew 55%; no 2026 exit-poll question on ending the war was found.",
+   "evidence": [
+    {
+     "label": "Economist/YouGov crosstabs, Dec. 18-21, p. 75",
+     "url": "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_kMQ3x3d.pdf"
+    },
+    {
+     "label": "NBC News Decision Desk poll article",
+     "url": "https://www.nbcnews.com/politics/politics-news/poll-americans-split-top-priorities-congress-big-democratic-wins-rcna613281"
+    },
+    {
+     "label": "Reuters/Ipsos story (Military Times)",
+     "url": "https://www.militarytimes.com/news/pentagon-congress/2026/11/10/most-americans-want-new-democratic-congress-to-end-trumps-iran-war-poll-finds/"
+    },
+    {
+     "label": "UMD/Ipsos Critical Issues Poll, Nov. 20-22",
+     "url": "https://criticalissues.umd.edu/sites/sadat.umd.edu/files/Iran%20War%20Poll%20112426.pdf"
+    },
+    {
+     "label": "NBC News exit poll article",
+     "url": "https://www.nbcnews.com/politics/2026-election/exit-poll-trump-midterms-voters-economy-disapproval-rcna607045"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4077,10 +4102,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show a defense authorization act was enacted for each of the 65 fiscal years through 2026 and none for fiscal 2027 had passed by Dec. 24, 2026. False if the records show a year without one in that run, or that the fiscal 2027 act passed. Cannot be determined if the count depends on how the first year is defined.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A defense authorization law was enacted for each of the 65 fiscal years from 1962 through 2026. No fiscal 2027 act had been enacted by Dec. 24, 2026.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_number, latest_action_date, latest_action_text FROM law.bills WHERE (title ILIKE '%National Defense Authorization Act for Fiscal Year%' OR title ILIKE '%Defense Authorization Act%') AND law_number IS NOT NULL ORDER BY congress, latest_action_date"
+    },
+    {
+     "label": "CRS 98-756, authorization laws FY1962-FY2021",
+     "url": "https://www.everycrsreport.com/reports/98-756.html"
+    },
+    {
+     "label": "Roll Call, Dec. 23",
+     "url": "https://rollcall.com/2026/12/23/dems-plan-2027-war-hearings-as-republicans-want-2026-ndaa-vote"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4109,10 +4153,47 @@
    "kind": "premised_prediction",
    "premise": "The Trump administration was unwilling to work with congressional Democrats on language about the Iran war in the fiscal 2027 defense authorization bill.",
    "test": "True if records or statements from both sides show the administration rejected or declined to negotiate on Iran war language Democrats sought in the fiscal 2027 defense bill. False if records show the administration offered or accepted compromise language on Iran. Cannot be determined if accounts of the talks conflict or none is on record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No agreement was reached and the president opposed the Democrats' limits, but Democratic negotiators described the White House exchanging draft language with them. The accounts conflict, so it is not established that the administration was unwilling to work with Democrats.",
+   "evidence": [
+    {
+     "label": "CBS transcript, Duckworth, Dec. 13",
+     "url": "https://www.cbsnews.com/news/tammy-duckworth-illinois-democrat-face-the-nation-transcript-12-13-2026/"
+    },
+    {
+     "label": "CBS transcript, Kennedy, Dec. 20",
+     "url": "https://www.cbsnews.com/news/john-kennedy-louisiana-republican-face-the-nation-transcript-12-20-2026/"
+    },
+    {
+     "label": "The Hill, White House sent edits (on the stopgap funding bill, not the defense bill)",
+     "url": "https://thehill.com/homenews/senate/6266433-duckworth-white-house-iran-war-funding-deal/amp/"
+    },
+    {
+     "label": "The Hill, Kennedy remarks",
+     "url": "https://thehill.com/homenews/senate/6293323-kennedy-ndaa-iran-dispute/amp/"
+    },
+    {
+     "label": "Spectrum News, Kaine and Trump remarks",
+     "url": "https://spectrumlocalnews.com/us/snplus/politics/2026/12/14/democrats-ndaa-duckworth-amendment"
+    },
+    {
+     "label": "Jewish Insider, talks fail",
+     "url": "https://jewishinsider.com/2026/12/talks-fail-on-democratic-push-for-limits-on-iran-war/"
+    },
+    {
+     "label": "Roll Call, Dec. 17",
+     "url": "https://www.rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house"
+    },
+    {
+     "label": "Smith statement, Dec. 16",
+     "url": "https://democrats-armedservices.house.gov/news/press-releases/smith-statement-on"
+    },
+    {
+     "label": "Fox News story, Bacon quote",
+     "url": "https://www.foxnews.com/politics/hitchhikers-guide-stalled-defense-bill-why-congress-cant-be-recalled-pass-it"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-25",
    "counter_statements": [
     84
    ],
