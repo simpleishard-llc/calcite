@@ -272,10 +272,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a definable list of the administration's or party's stated legislative priorities for 2025 and 2026 shows more than half were not enacted. False if such a list shows more than half were enacted. Cannot be determined if no agreed list of the policies exists, or the answer changes with which policies and which kinds of action are counted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Of 12 bills named in the House's January 2025 rules package, 2 became law in some form, as did about 2 of 9 requests identified in the 2026 State of the Union. About 9 of 13 requests in the March 2025 joint address were enacted at least in part (4 of 8 if the tax items count as one), so the answer changes with the list and how items are counted.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, law_number, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type = 'hr' AND bill_number IN (21,22,23,26,27,28,29,30,31,32,33,35) ORDER BY bill_number"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/24/republican-trifecta-closes-with-some-hits-a-few-misses-and-several-lost-opportunities"
+    },
+    {
+     "label": "H.Res. 5 as passed by the House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres5eh/html/BILLS-119hres5eh.htm"
+    },
+    {
+     "label": "March 4, 2025 joint address",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202500325/pdf/DCPD-202500325.pdf"
+    },
+    {
+     "label": "2026 State of the Union (AP transcript on PBS)",
+     "url": "https://www.pbs.org/newshour/politics/read-trumps-full-2026-state-of-the-union-address"
+    },
+    {
+     "label": "H.R. 1 enrolled (P.L. 119-21)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "H.R. 6644 enrolled (P.L. 119-101)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6644enr/html/BILLS-119hr6644enr.htm"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
