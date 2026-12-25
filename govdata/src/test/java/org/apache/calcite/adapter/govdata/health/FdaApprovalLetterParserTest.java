@@ -17,7 +17,9 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Opening paragraphs below are taken from FDA ORIG approval letters on accessdata.fda.gov. */
 @Tag("unit")
@@ -68,5 +70,31 @@ class FdaApprovalLetterParserTest {
         "Please refer to your NDA received Sept. 8, 2003, and amendments. We have completed.");
     assertNotNull(r);
     assertEquals(LocalDate.of(2003, 9, 8), r.first());
+  }
+
+  @Test void resubmissionLetterNamingOnlyTheLastReceipt() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "Please refer to your new drug application (NDA) dated November 14, 2005, received"
+        + " November 15, 2005, submitted under section 505(b)(2) for Dacogen. We acknowledge"
+        + " receipt of your submissions dated November 18, 2005. The November 14, 2005 submission"
+        + " constituted a complete response to our August 31, 2005 action letter. This new drug"
+        + " application provides for the use of Dacogen. We have completed our review.");
+    assertNotNull(r);
+    assertEquals(1, r.dates.size());
+    assertEquals(LocalDate.of(2005, 11, 15), r.last());
+    assertTrue(r.originalReceiptMissing());
+  }
+
+  @Test void firstCycleLetterHasItsOriginalReceipt() {
+    assertFalse(FdaApprovalLetterParser.parse(
+        "Please refer to your NDA received May 30, 2024. We have completed our review.")
+        .originalReceiptMissing());
+  }
+
+  @Test void completeResponseWithBothReceiptsKeepsTheOriginal() {
+    assertFalse(FdaApprovalLetterParser.parse(
+        "Please refer to your NDA received May 18, 2009, and your resubmission received March 3,"
+        + " 2016. The resubmission constituted a complete response to our action letter. We have"
+        + " completed our review.").originalReceiptMissing());
   }
 }

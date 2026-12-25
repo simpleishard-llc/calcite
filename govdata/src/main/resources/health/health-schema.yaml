@@ -501,7 +501,10 @@ partitionedTables:
       counts from the first receipt named in the letter (the original submission), so for an
       application approved after a complete response it includes the time the sponsor spent
       resubmitting; final_cycle_review_days counts from the last receipt (the resubmission that
-      was approved) and equals review_days when receipt_count is 1. review_priority is the ORIG
+      was approved) and equals review_days when receipt_count is 1. Most letters of a resubmitted
+      application name only the resubmission receipt and say it answered a complete response
+      letter; those rows have letter_status ORIGINAL_RECEIPT_NOT_IN_LETTER, a null received_date
+      and review_days, and only the final-cycle figures. review_priority is the ORIG
       submission's STANDARD or PRIORITY designation, null on many older submissions. Letters
       before about 2001 are often scans with no text layer, and a few letters are gone or name
       no receipt date: those rows stay with a null received_date and letter_status saying why,
@@ -560,7 +563,9 @@ partitionedTables:
         comment: >
           OK (receipt date read), NO_LETTER_LINKED, LETTER_NOT_FOUND (link returns 404/410),
           NO_TEXT_LAYER (scanned letter), NO_RECEIVED_DATE_IN_TEXT (text read, no receipt
-          sentence matched), RECEIPT_DATE_INCONSISTENT (the letter names a receipt after the
+          sentence matched), ORIGINAL_RECEIPT_NOT_IN_LETTER (the letter names only the resubmission
+          that answered a complete response letter, so received_date and review_days are NULL and
+          only last_received_date and final_cycle_review_days are set), RECEIPT_DATE_INCONSISTENT (the letter names a receipt after the
           approval date, a last receipt before the first, or a review over 12000 days, so it
           does not describe this approval) or UNREADABLE_PDF
       - name: letter_url

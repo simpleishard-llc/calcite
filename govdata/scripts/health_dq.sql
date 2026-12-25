@@ -256,8 +256,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/f
 INSERT INTO dq_results
 SELECT 'health', 'fda_approval_review_times', 'T7_recent_coverage',
   CASE WHEN pct >= 85 THEN 'pass' ELSE 'warn' END,
-  pct, 85, 'Percent of 2006+ approvals with a parsed received_date (letter_status OK)'
-FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE letter_status = 'OK') / COUNT(*) AS pct
+  pct, 85, 'Percent of 2006+ approvals with a parsed receipt date (letter_status OK or ORIGINAL_RECEIPT_NOT_IN_LETTER)'
+FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE letter_status IN ('OK', 'ORIGINAL_RECEIPT_NOT_IN_LETTER')) / COUNT(*) AS pct
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_approval_review_times', allow_moved_paths := true)
       WHERE approval_date >= DATE '2006-01-01');
 

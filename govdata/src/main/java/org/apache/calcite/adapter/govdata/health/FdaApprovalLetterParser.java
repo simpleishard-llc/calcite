@@ -35,9 +35,20 @@ final class FdaApprovalLetterParser {
   static final class Receipts {
     /** Every receipt date named in the opening paragraph, in the order written. */
     final List<LocalDate> dates;
+    /**
+     * True when the opening paragraph says the submission was a complete response to an earlier
+     * action letter, so the receipt it names starts the approved cycle, not the application.
+     */
+    final boolean completeResponse;
 
-    Receipts(List<LocalDate> dates) {
+    Receipts(List<LocalDate> dates, boolean completeResponse) {
       this.dates = dates;
+      this.completeResponse = completeResponse;
+    }
+
+    /** True when the letter names one receipt and says it answered an earlier action letter. */
+    boolean originalReceiptMissing() {
+      return completeResponse && dates.size() == 1;
     }
 
     LocalDate first() {
@@ -58,6 +69,10 @@ final class FdaApprovalLetterParser {
       "received(?:\\s+(?:on|by\\s+(?:the\\s+)?(?:FDA|Agency)(?:\\s+on)?))?\\s+"
       + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})",
       Pattern.CASE_INSENSITIVE);
+
+  /** "The June 30, 2008 submission constituted a complete response to our November 21, 2005 action letter." */
+  private static final Pattern COMPLETE_RESPONSE = Pattern.compile(
+      "complete\\s+response\\s+to\\s+(?:our|the)\\b", Pattern.CASE_INSENSITIVE);
 
   private static final Pattern COMPLETED =
       Pattern.compile("We have completed", Pattern.CASE_INSENSITIVE);
@@ -105,7 +120,10 @@ final class FdaApprovalLetterParser {
     while (received.find()) {
       dates.add(toDate(received.group(1), received.group(2), received.group(3)));
     }
-    return dates.isEmpty() ? null : new Receipts(dates);
+    if (dates.isEmpty()) {
+      return null;
+    }
+    return new Receipts(dates, COMPLETE_RESPONSE.matcher(body.substring(0, limit)).find());
   }
 
   private static LocalDate toDate(String month, String day, String year) {
