@@ -42,7 +42,7 @@ final class ErsAgTradeOutlookIndex {
   static final int FIRST_REPORT = 112;
 
   private static final Pattern REPORT = Pattern.compile("AES-(\\d+)");
-  private static final Pattern PDF = Pattern.compile("href=\"(/media/[0-9]+/[^\"]*\\.pdf)\"");
+  private static final Pattern PDF = Pattern.compile("href=\"(/media/[0-9]+/[^\"?]*\\.pdf)(?:\\?[^\"]*)?\"");
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private ErsAgTradeOutlookIndex() {
@@ -99,22 +99,20 @@ final class ErsAgTradeOutlookIndex {
 
   /** Absolute URL of the report's PDF. */
   static String pdfUrl(Report report) throws IOException {
-    String html = read(HOST + "/publications/" + report.id);
+    return pdfUrl(report, read(HOST + "/publications/" + report.id));
+  }
+
+  /** The PDF link of {@code report} on its publication page; the link carries a version query. */
+  static String pdfUrl(Report report, String html) throws IOException {
     Matcher m = PDF.matcher(html);
-    String found = null;
+    String wanted = report.reportNumber.toLowerCase(java.util.Locale.ROOT) + ".pdf";
     while (m.find()) {
-      String href = m.group(1);
-      if (href.toLowerCase(java.util.Locale.ROOT).contains(report.reportNumber.toLowerCase(
-          java.util.Locale.ROOT) + ".pdf")) {
-        found = href;
-        break;
+      if (m.group(1).toLowerCase(java.util.Locale.ROOT).endsWith("/" + wanted)) {
+        return HOST + m.group(1);
       }
     }
-    if (found == null) {
-      throw new IOException("ERS AES: no PDF link for " + report.reportNumber + " on "
-          + HOST + "/publications/" + report.id);
-    }
-    return HOST + found;
+    throw new IOException("ERS AES: no PDF link for " + report.reportNumber + " on "
+        + HOST + "/publications/" + report.id);
   }
 
   private static String read(String url) throws IOException {

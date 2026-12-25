@@ -110,4 +110,17 @@ class ErsAgTradeOutlookParserTest {
     assertThrows(IOException.class,
         () -> ErsAgTradeOutlookParser.parse(text, "2026-11-24", "AES-138"));
   }
+
+  @Test void findsPdfLinkWithVersionQuery() throws IOException {
+    String html = "<a href=\"/media/1/other.pdf\">x</a>"
+        + "<a class=\"usa-link\" href=\"/media/30437/aes-138.pdf?v=37991\" target=\"_blank\">d</a>";
+    assertEquals("https://www.ers.usda.gov/media/30437/aes-138.pdf",
+        ErsAgTradeOutlookIndex.pdfUrl(new ErsAgTradeOutlookIndex.Report("115690", "AES-138"),
+            html));
+  }
+
+  @Test void missingPdfLinkFails() {
+    assertThrows(IOException.class, () -> ErsAgTradeOutlookIndex.pdfUrl(
+        new ErsAgTradeOutlookIndex.Report("1", "AES-138"), "<a href=\"/media/1/x.pdf\">x</a>"));
+  }
 }
