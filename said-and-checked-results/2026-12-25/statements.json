@@ -2975,17 +2975,48 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.epw.senate.gov/press/dem/whitehouse-blasts-gsa-sale-of-the-red-cross-headquarters-to-the-trump-presidential-library-foundation/",
     "note": ""
    },
    "kind": "factual",
    "premise": null,
    "test": "True if a statute or ruling bars the General Services Administration from selling the Red Cross headquarters unless Congress approves. False if a statute or ruling plainly allows the sale without further approval. Cannot be determined if the statutes point in different directions and no court has ruled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "36 U.S.C. 300108(a) says the U.S. Government \"shall retain ownership\" of the Red Cross headquarters on square 172, but section 412 of Division H of Public Law 108-447 lets GSA sell real property \"notwithstanding any other provision of law\", and I found no court ruling on which controls. A 2010 Justice Department opinion reads section 412 broadly, but it is not a court ruling, and it decided who keeps sale proceeds rather than whether section 412 overrides an order to keep a named building.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, citation, status, section_text, source_credit FROM law.usc_sections WHERE (title_number='36' AND section_number IN ('300101','300106','300107','300108')) OR (title_number='40' AND section_number IN ('543','545','3303','521','523','8722','585','113','102','1301','1303','1314')) OR (title_number='54' AND section_number='306121') ORDER BY title_number, section_number"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
+    },
+    {
+     "label": "Senator's statement (Senate EPW)",
+     "url": "https://www.epw.senate.gov/press/dem/whitehouse-blasts-gsa-sale-of-the-red-cross-headquarters-to-the-trump-presidential-library-foundation/"
+    },
+    {
+     "label": "Public Law 108-447",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-108publ447/html/PLAW-108publ447.htm"
+    },
+    {
+     "label": "OLC opinion, Dec. 17, 2010",
+     "url": "https://www.justice.gov/olc/file/2010-12-17-bldgs-ssa-trust-funds/dl"
+    },
+    {
+     "label": "NPR on the sale agreement, Dec. 22",
+     "url": "https://www.npr.org/2026/12/22/nx-s1-6088752/red-cross-dc-hq-trump-library"
+    },
+    {
+     "label": "Washington Examiner on expected legal challenges",
+     "url": "https://www.washingtonexaminer.com/news/justice/4843465/legal-showdown-expected-trump-library-foundation-purchase-red-cross-headquarters/"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3009,17 +3040,42 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/24/donald-trump-american-red-cross-building"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.epw.senate.gov/press/dem/whitehouse-blasts-gsa-sale-of-the-red-cross-headquarters-to-the-trump-presidential-library-foundation/",
     "note": ""
    },
    "kind": "premised_prediction",
    "premise": "Voters in the November 2026 elections gave Democrats control of Congress.",
    "test": "True if official or compiled 2026 election results give Democrats majorities in both chambers of the Congress convening Jan. 3, 2027. False if the results leave Republicans in control of either chamber. Cannot be determined if the results are not final enough to show who controls a chamber.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Compiled 2026 results give Democrats both chambers of the Congress convening Jan. 3, 2027: the House 260-175 and the Senate 56-44. The Senate figure includes two independents who caucus with Democrats, and Democrats' own 54 seats are already a majority.",
+   "evidence": [
+    {
+     "label": "CBS News, Louisiana runoffs and House total",
+     "url": "https://www.cbsnews.com/news/louisiana-house-runoffs-republicans-win-midterm-seats/"
+    },
+    {
+     "label": "CBS News, Senate control projection",
+     "url": "https://www.cbsnews.com/news/senate-control-democrats-republicans-2026-midterm-elections/"
+    },
+    {
+     "label": "AP via 6abc, House and Senate majorities",
+     "url": "https://6abc.com/story/democrats-clinch-historic-house-majority-least-258-seats-largest-1992/20070002/"
+    },
+    {
+     "label": "Congress Countdown compiled results",
+     "url": "https://www.congresscountdown.com/elections/2026"
+    },
+    {
+     "label": "Ideology Atlas compiled results",
+     "url": "https://ideology-atlas.com/results/"
+    },
+    {
+     "label": "Democracy Docket, Alaska certification",
+     "url": "https://www.democracydocket.com/news-alerts/alaska-certifies-democratic-senate-win-starting-clock-for-next-wave-of-challenges/"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
