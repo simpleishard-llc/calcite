@@ -1002,7 +1002,8 @@ public class McpServer {
             + "NOT assign a rating of your own, Pinocchios included. A verdict cannot record "
             + "misleading framing, so the report call MUST also carry `misleading_framing` "
             + "({\"applies\": true, \"central_claim\": true|false, \"reason\": \"...\"} or "
-            + "{\"applies\": false}); whatever your report calls misleading goes there, where "
+            + "{\"applies\": false}), where " + ClaimScoring.FRAMING_CENTRAL_DEFINITION
+            + " Whatever your report calls misleading goes there, where "
             + "it counts in the rating and the headline. You MUST report "
             + "the engine's scores and characterizations as returned, for this article only, "
             + "and MUST NOT present them as a judgment of the person in general.\n"
@@ -3076,8 +3077,8 @@ public class McpServer {
             + "{\"applies\": true, \"central_claim\": true|false, \"reason\": \"what the piece "
             + "presents and what the evidence shows instead\"}, or {\"applies\": false}. If your "
             + "summary or any section calls the piece or its headline misleading, `applies` MUST "
-            + "be true. `central_claim` is true when the framing concerns the central claim or "
-            + "the headline that states it. The engine then rates the piece at least "
+            + "be true. `central_claim`: " + ClaimScoring.FRAMING_CENTRAL_DEFINITION
+            + " The engine then rates the piece at least "
             + ClaimScoring.FRAMING_FLOOR + " Pinocchio ("
             + ClaimScoring.FRAMING_CENTRAL_FLOOR + " for the central claim), says so in the "
             + "headline and prints `reason` on the report. It does not replace grading: a claim "

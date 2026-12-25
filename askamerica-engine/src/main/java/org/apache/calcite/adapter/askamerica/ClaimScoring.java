@@ -88,6 +88,12 @@ final class ClaimScoring {
     static final String FRAMING_FIELD = "misleading_framing";
     /** The least a piece with misleading framing is rated. */
     static final int FRAMING_FLOOR = 1;
+    /** What `central_claim` means on a misleading-framing finding; shared by the tool text, the
+     *  report-call text and the validation refusal so they cannot drift apart. */
+    static final String FRAMING_CENTRAL_DEFINITION = "central = the claim the piece exists to "
+        + "make, the headline that states it, or the principal argument the piece offers for or "
+        + "against that claim. Supporting detail, asides and secondary examples are not central.";
+
     /** The least a piece is rated when the misleading framing is of its central claim. */
     static final int FRAMING_CENTRAL_FLOOR = 2;
 
@@ -489,8 +495,8 @@ final class ClaimScoring {
                 && (!framing.path("central_claim").isBoolean()
                     || framing.path("reason").asText("").trim().isEmpty())) {
             return "validation refused: `" + FRAMING_FIELD + "` with `applies`: true MUST "
-                + "carry `central_claim` (true when the framing concerns the central claim or "
-                + "the headline that states it, else false) and `reason` (what the piece "
+                + "carry `central_claim` (true or false; " + FRAMING_CENTRAL_DEFINITION
+                + ") and `reason` (what the piece "
                 + "presents and what the evidence shows instead).";
         }
         return null;
