@@ -124,4 +124,23 @@ class HouseDisbursementsProviderTest {
     assertThrows(IOException.class, () -> HouseDisbursementsProvider.buildRow(
         new HouseDisbursementsProvider.Quarter(2022, 1, "u"), 1, r, "u", 3));
   }
+
+  @Test void fourDigitYearsParseAndTypoYearsAreNull() throws IOException {
+    Map<String, String> r = new HashMap<String, String>();
+    r.put("ORGANIZATION", "2019 X");
+    r.put("PROGRAM", "P");
+    r.put("SORT SUBTOTAL DESCRIPTION", "T");
+    r.put("TRANSACTION DATE", "03-JAN-2019");
+    r.put("PERFORM START DT", "08-MAR-3019");
+    r.put("PERFORM END DT", "14-MAR-0019");
+    r.put("AMOUNT", "1");
+    Map<String, Object> row = HouseDisbursementsProvider.buildRow(
+        new HouseDisbursementsProvider.Quarter(2019, 1, "u"), 1, r, "u", 3);
+    assertEquals("2019-01-03", row.get("transaction_date"));
+    assertFalse(row.containsKey("perform_start_date"));
+    assertFalse(row.containsKey("perform_end_date"));
+    r.put("PERFORM END DT", "garbage");
+    assertThrows(IOException.class, () -> HouseDisbursementsProvider.buildRow(
+        new HouseDisbursementsProvider.Quarter(2019, 1, "u"), 1, r, "u", 3));
+  }
 }

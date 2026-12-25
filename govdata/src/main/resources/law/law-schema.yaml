@@ -5557,7 +5557,11 @@ partitionedTables:
       senators' reported travel in fd_travel, which is not office spending. Columns added by the
       House in the third quarter of 2023 (organization code, program code, budget object class and
       code, vendor id, fiscal or legislative year) are null for earlier quarters. Dates the source
-      leaves blank (payroll lines carry only a performance period) are null.
+      leaves blank (payroll lines carry only a performance period) are null, and so is a date whose
+      year the source mistyped (14-MAR-0026, 22-AUG-1818, 08-MAR-3019: a few cells in all). The
+      grids restate a few old postings in later quarters, so a line is identified by its quarter's
+      statement, not by `transaction_date`. Cross-checked: the Speaker's office July-September 2026
+      GENERAL EXPENDITURES categories equal the House's own summary grid to the cent.
 
     dimensions:
       type:

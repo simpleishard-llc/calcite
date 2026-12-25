@@ -28,11 +28,16 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -76,7 +81,8 @@ import java.util.regex.Pattern;
  * UTF-8, so a file that is not valid UTF-8 is read as Windows-1252. A vendor name containing an
  * unquoted comma makes a row one field too wide; the extra field is the second half of the vendor
  * name (the field after VENDOR NAME), so those two are joined back with a comma. Any other row
- * whose width differs from the header throws.
+ * whose width differs from the header throws. A handful of date cells carry a mistyped year
+ * (see {@link #putDate}); those cells are null and logged.
  */
 public class HouseDisbursementsProvider implements DataProvider {
 
@@ -98,9 +104,20 @@ public class HouseDisbursementsProvider implements DataProvider {
   private static final Pattern CSV_LINK =
       Pattern.compile("href=\"([^\"]+\\.csv)\"[^>]*>([^<]*)</a>", Pattern.CASE_INSENSITIVE);
 
-  private static final DateTimeFormatter SOURCE_DATE =
+  /** Grids print years as two digits ("3-Jan-18") or, in some quarters, four ("03-JAN-2019"). */
+  private static final DateTimeFormatter SOURCE_DATE_2 =
       new DateTimeFormatterBuilder().parseCaseInsensitive()
           .appendPattern("d-MMM-uu").toFormatter(Locale.US);
+  private static final DateTimeFormatter SOURCE_DATE_4 =
+      new DateTimeFormatterBuilder().parseCaseInsensitive()
+          .appendPattern("d-MMM-uuuu").toFormatter(Locale.US);
+
+  /**
+   * A date more than this many years from the statement year is a typo. Real periods run years
+   * past a statement (a term ending in 2026 on a 2024 line), so only centuries-off values such
+   * as 0026, 1818 and 3019 are caught.
+   */
+  static final int DATE_YEARS_RANGE = 30;
 
   /** Leading "2026 " or "FISCAL YEAR 2023 " on an ORGANIZATION value. */
   private static final Pattern ORG_YEAR_PREFIX =
@@ -150,14 +167,24 @@ public class HouseDisbursementsProvider implements DataProvider {
     return new RowIterator(tasks);
   }
 
-  /** A listing page, fetched fresh each run: a new quarter is added to it without notice. */
+  /**
+   * A listing page, fetched fresh each run: a new quarter is added to it without notice. It is
+   * HTML, which {@link ZipDownloadUtils#downloadToFile} refuses, so it is read directly.
+   */
   private static String readPage(String url) throws IOException {
-    File tmp = StagingDirectory.newTempFile("house-sod-page-", ".html");
+    HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
+        .connectTimeout(Duration.ofSeconds(30)).build();
+    HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60))
+        .header("User-Agent", "Apache-Calcite-GovData/1.0").GET().build();
     try {
-      ZipDownloadUtils.downloadToFile(url, null, tmp);
-      return new String(Files.readAllBytes(tmp.toPath()), StandardCharsets.UTF_8);
-    } finally {
-      Files.deleteIfExists(tmp.toPath());
+      HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+      if (resp.statusCode() != 200) {
+        throw new IOException("HTTP " + resp.statusCode() + " from " + url);
+      }
+      return resp.body();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException("Interrupted reading " + url, e);
     }
   }
 
@@ -308,13 +335,13 @@ public class HouseDisbursementsProvider implements DataProvider {
     row.put("expense_category", required(r, "SORT SUBTOTAL DESCRIPTION", url, lineNo));
     put(row, "budget_object_class", r.get("BUDGET OBJECT CLASS"));
     put(row, "budget_object_code", r.get("BUDGET OBJECT CODE"));
-    putDate(row, "transaction_date", r.get("TRANSACTION DATE"), url, lineNo);
+    putDate(row, "transaction_date", r.get("TRANSACTION DATE"), q.year, url, lineNo);
     put(row, "data_source", r.get("DATA SOURCE"));
     put(row, "document", r.get("DOCUMENT"));
     put(row, "vendor_name", r.get("VENDOR NAME"));
     put(row, "vendor_id", r.get("VENDOR ID"));
-    putDate(row, "perform_start_date", r.get("PERFORM START DT"), url, lineNo);
-    putDate(row, "perform_end_date", r.get("PERFORM END DT"), url, lineNo);
+    putDate(row, "perform_start_date", r.get("PERFORM START DT"), q.year, url, lineNo);
+    putDate(row, "perform_end_date", r.get("PERFORM END DT"), q.year, url, lineNo);
     put(row, "description", r.get("DESCRIPTION"));
     String amount = required(r, "AMOUNT", url, lineNo);
     try {
@@ -341,17 +368,32 @@ public class HouseDisbursementsProvider implements DataProvider {
     }
   }
 
-  private static void putDate(Map<String, Object> row, String col, String value, String url,
-      long lineNo) throws IOException {
+  /**
+   * Adds a date column. The format must be d-MMM-yy or d-MMM-yyyy or the row throws. A parsed
+   * date whose year is implausible for the statement (more than {@link #DATE_YEARS_RANGE} years
+   * from it) is a typo in the source grid ("14-MAR-0026", "08-MAR-3019",
+   * "22-AUG-1818" exist); the column is left null for that line and the value is logged.
+   */
+  private static void putDate(Map<String, Object> row, String col, String value, int year,
+      String url, long lineNo) throws IOException {
     if (value == null || value.isEmpty()) {
       return;
     }
+    LocalDate d;
     try {
-      row.put(col, LocalDate.parse(value, SOURCE_DATE).toString());
+      d = LocalDate.parse(value,
+          value.length() >= 4 && Character.isDigit(value.charAt(value.length() - 1))
+              && value.lastIndexOf('-') == value.length() - 5 ? SOURCE_DATE_4 : SOURCE_DATE_2);
     } catch (RuntimeException e) {
       throw new IOException(url + " line " + lineNo + ": " + col + " '" + value
-          + "' is not d-MMM-yy");
+          + "' is not d-MMM-yy or d-MMM-yyyy");
     }
+    if (Math.abs(d.getYear() - year) > DATE_YEARS_RANGE) {
+      LOGGER.warn("{}: {} line {}: {} '{}' is implausible for a {} statement; left null", TABLE,
+          url, lineNo, col, value, year);
+      return;
+    }
+    row.put(col, d.toString());
   }
 
   /** Header names, trimmed, with the blank padding columns some grids end with dropped. */
