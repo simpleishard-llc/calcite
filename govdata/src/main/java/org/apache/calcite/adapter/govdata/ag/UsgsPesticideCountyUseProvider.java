@@ -12,8 +12,10 @@ package org.apache.calcite.adapter.govdata.ag;
 
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.CompleteBody;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RawCache;
+import org.apache.calcite.adapter.file.etl.RetryableHttp;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.govdata.ScienceBaseBrowserSession;
 import org.apache.calcite.adapter.govdata.ScienceBaseClient;
@@ -90,6 +92,7 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(UsgsPesticideCountyUseProvider.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final int MAX_ATTEMPTS = 8;
 
   private static final String DEFAULT_UA = "Mozilla/5.0 (compatible; govdata-etl/1.0)";
 
@@ -217,13 +220,7 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
       if (ScienceBaseBrowserSession.serves(current)) {
         return current;
       }
-      HttpURLConnection conn = (HttpURLConnection) URI.create(current).toURL().openConnection();
-      conn.setRequestProperty("User-Agent", userAgent);
-      conn.setConnectTimeout(30000);
-      conn.setReadTimeout(60000);
-      conn.setInstanceFollowRedirects(false);
-      conn.setRequestMethod("HEAD");
-      NetworkOutageWait.connect(conn);
+      HttpURLConnection conn = connectWithRetry(current, userAgent, "HEAD", 60000, false);
       int code = conn.getResponseCode();
       if (code >= 300 && code < 400) {
         String location = conn.getHeaderField("Location");
@@ -297,12 +294,7 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
 
     /** Opens the file with the required User-Agent, failing on a non-2xx before any content. */
     private static InputStream openWithUserAgent(String url, String userAgent) throws IOException {
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setRequestProperty("User-Agent", userAgent);
-      conn.setConnectTimeout(30000);
-      conn.setReadTimeout(300000);
-      conn.setInstanceFollowRedirects(true);
-      NetworkOutageWait.connect(conn);
+      HttpURLConnection conn = connectWithRetry(url, userAgent, "GET", 300000, true);
       int code = conn.getResponseCode();
       if (code < 200 || code >= 300) {
         throw new IOException("USGS pesticide use: HTTP " + code + " for " + url);
@@ -447,17 +439,42 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
     return dflt;
   }
 
+  /**
+   * Opens a connection and returns it once the server answers with anything other than a
+   * transient status (429 or 5xx). USGS answers 503 during maintenance windows, and these
+   * requests bypass HttpSource's retry path, so the retry lives here; the last transient
+   * status is returned to the caller after {@link #MAX_ATTEMPTS} attempts, which reports it.
+   */
+  private static HttpURLConnection connectWithRetry(String url, String userAgent, String method,
+      int readTimeoutMs, boolean followRedirects) throws IOException {
+    HttpURLConnection conn = null;
+    for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+      conn.setRequestProperty("User-Agent", userAgent);
+      conn.setConnectTimeout(30000);
+      conn.setReadTimeout(readTimeoutMs);
+      conn.setInstanceFollowRedirects(followRedirects);
+      conn.setRequestMethod(method);
+      NetworkOutageWait.connect(conn);
+      int code = conn.getResponseCode();
+      boolean transientStatus = code == 429 || code >= 500;
+      if (!transientStatus || attempt == MAX_ATTEMPTS - 1) {
+        return conn;
+      }
+      LOGGER.warn("USGS pesticide use: HTTP {} (attempt {}/{}) for {}", code, attempt + 1,
+          MAX_ATTEMPTS, url);
+      conn.disconnect();
+      RetryableHttp.backoffBeforeRetry(attempt, HttpSourceConfig.RateLimitConfig.defaults());
+    }
+    return conn;
+  }
+
   private static String getText(String url, String userAgent) throws IOException {
     return new String(getBytes(url, userAgent), StandardCharsets.UTF_8);
   }
 
   private static byte[] getBytes(String url, String userAgent) throws IOException {
-    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-    conn.setRequestProperty("User-Agent", userAgent);
-    conn.setConnectTimeout(30000);
-    conn.setReadTimeout(60000);
-    conn.setInstanceFollowRedirects(true);
-    NetworkOutageWait.connect(conn);
+    HttpURLConnection conn = connectWithRetry(url, userAgent, "GET", 60000, true);
     int code = conn.getResponseCode();
     if (code < 200 || code >= 300) {
       throw new IOException("USGS pesticide use: HTTP " + code + " for " + url);
