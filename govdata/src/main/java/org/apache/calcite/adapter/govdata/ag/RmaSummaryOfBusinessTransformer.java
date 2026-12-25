@@ -199,7 +199,7 @@ public class RmaSummaryOfBusinessTransformer implements StreamingResponseTransfo
   }
 
   /** Downloads the zip and returns a stream positioned at the first (only) entry. */
-  private static InputStream openFirstZipEntry(String url) throws IOException {
+  static InputStream openFirstZipEntry(String url) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(300000);
