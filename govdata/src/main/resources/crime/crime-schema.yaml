@@ -236,6 +236,13 @@ dimension_values:
   # response.
   cde_refresh_period: &cde_refresh_period ["${GOVDATA_CURRENT_YEAR}-${GOVDATA_CURRENT_MONTH}"]
 
+  # NOPD Electronic Police Report resources on data.nola.gov, one per calendar year. Socrata
+  # publishes each year as its own resource id, so the id list is the dimension; a new year's
+  # resource has to be added here when the city posts it (no 2026 resource exists yet).
+  nopd_epr_datasets: &nopd_epr_datasets
+    type: list
+    values: ["s25y-s63t", "t596-ginn", "x7yt-gfg9", "je4t-6qub", "6mst-xjhm", "9ctg-u58a", "4gc2-25he", "qtcu-97s9", "3m97-9vtw", "mm32-zkg7", "hjbe-qzaz", "6pqh-bfxa", "9wdb-bznc", "j3gz-62a2", "c5iy-ew8n", "agqi-9adb"]
+
   # BJS NIBRS SODA endpoint IDs
   bjs_nibrs_endpoints: &bjs_nibrs_endpoints
     - 'r32q-bdaw'   # Violent incidents
@@ -4180,6 +4187,190 @@ partitionedTables:
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # NOPD POLICE REPORTS - New Orleans Electronic Police Report (data.nola.gov, Socrata)
+  # ---------------------------------------------------------------------------
+  - name: nopd_police_reports
+    timeColumn: occurred_date
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nopd_police_reports/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New Orleans Police Department incident reports from the City of New Orleans open data
+      portal (Electronic Police Report), 2010 onward: one row per report, offender and victim
+      combination, with the incident type (signal_description), charge, block-level location,
+      police district, occurrence date and the offender and victim demographics the city
+      publishes. Use it for New Orleans offense counts the FBI Return A table (cde_reta) does
+      not hold: NOPD has filed no Return A months for 2024 onward. Count incidents with
+      COUNT(DISTINCT item_number); the row count is larger because a report repeats once per
+      offender and victim. Homicides are the signal_description values HOMICIDE, HOMICIDE
+      (SHOOTING) and HOMICIDE (CUTTING); DEATH and UNCLASSIFIED DEATH are other deaths and are
+      not homicides. The city counts reports, not the FBI's Part I classification, so totals
+      differ from Return A. Coverage ends where the city's latest resource ends (the 2025
+      resource stops in early November 2025 at the time of the build, and no 2026 resource
+      exists yet), so a year after the last resource is absent, not zero. Fields vary by year:
+      2025 adds offenderid, offenderstatus, persontype and report_type and drops victim race,
+      gender and age; those are null where the year does not publish them. The resources sit
+      on data.nola.gov (public records, no key); each year has its own resource id, listed in
+      the epr_dataset dimension.
+
+    dimensions:
+      type:
+        - nopd_police_reports
+      epr_dataset: *nopd_epr_datasets
+
+    columns:
+      - name: dataset_id
+        type: string
+        nullable: true
+        comment: "Socrata resource id on data.nola.gov that the row came from (one resource per calendar year)"
+      - name: item_number
+        type: string
+        nullable: true
+        comment: "NOPD item number of the report (for example G-14761-25); one report repeats across its offender and victim rows"
+      - name: year
+        type: integer
+        nullable: true
+        comment: "Calendar year of occurred_date_time"
+      - name: occurred_date
+        type: date
+        nullable: true
+        comment: "Date the incident occurred"
+      - name: occurred_date_time
+        type: string
+        nullable: true
+        comment: "Local date and time the incident occurred, ISO 8601 without zone"
+      - name: district
+        type: string
+        nullable: true
+        comment: "NOPD police district number"
+      - name: location
+        type: string
+        nullable: true
+        comment: "Block-level address, with the last two digits of the number masked (for example 005XX Esplanade Av)"
+      - name: disposition
+        type: string
+        nullable: true
+        comment: "Status of the report (CLOSED and others as filed)"
+      - name: signal_type
+        type: string
+        nullable: true
+        comment: "NOPD signal code for the incident type"
+      - name: signal_description
+        type: string
+        nullable: true
+        comment: "NOPD incident type (HOMICIDE (SHOOTING), SIMPLE BURGLARY (VEHICLE), AUTO THEFT, DEATH, ...). Homicides appear as HOMICIDE variants; DEATH and UNCLASSIFIED DEATH are other deaths under investigation, not homicides"
+      - name: charge_code
+        type: string
+        nullable: true
+        comment: "Louisiana statute/charge code of the offense charged"
+      - name: charge_description
+        type: string
+        nullable: true
+        comment: "Offense charged"
+      - name: offender_number
+        type: string
+        nullable: true
+        comment: "Sequence number of the offender within the report"
+      - name: offenderid
+        type: string
+        nullable: true
+        comment: "Offender identifier; published from 2025 only, null for earlier years"
+      - name: offenderstatus
+        type: string
+        nullable: true
+        comment: "Offender status such as ARRESTED; published from 2025 only"
+      - name: offender_race
+        type: string
+        nullable: true
+        comment: "Offender race as recorded"
+      - name: offender_gender
+        type: string
+        nullable: true
+        comment: "Offender gender as recorded"
+      - name: offender_age
+        type: string
+        nullable: true
+        comment: "Offender age as recorded; not published in 2010-2011 or in the 2025 resource"
+      - name: victim_number
+        type: string
+        nullable: true
+        comment: "Sequence number of the victim within the report"
+      - name: persontype
+        type: string
+        nullable: true
+        comment: "Person role (VICTIM and others); published from 2025 only"
+      - name: victim_race
+        type: string
+        nullable: true
+        comment: "Victim race as recorded; not published from 2025"
+      - name: victim_gender
+        type: string
+        nullable: true
+        comment: "Victim gender as recorded; not published from 2025"
+      - name: victim_age
+        type: string
+        nullable: true
+        comment: "Victim age as recorded; not published in 2016 or from 2025"
+      - name: victim_fatal_status
+        type: string
+        nullable: true
+        comment: "Fatal or Non-fatal; the victim row of a homicide is Fatal"
+      - name: report_type
+        type: string
+        nullable: true
+        comment: "Report type such as Incident Report; published from 2025 only"
+
+    source:
+      type: http
+      url: "https://data.nola.gov/resource/{epr_dataset}.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order.
+        "$order": ":id"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          limitParam: "$limit"
+          offsetParam: "$offset"
+          pageSize: 50000
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NopdPoliceReportsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nopd_police_reports/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nopd_police_reports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        # Every resource lands in the one 'type' partition; batch on it so the fetches
+        # accumulate before the commit instead of each replacing the last.
+        batchPartitionColumns: [type]
+        incrementalKeys: [type]
+        overwritePartitions: true
 
 # ============================================================================
 # CONSTRAINTS
