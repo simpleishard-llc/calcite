@@ -1747,7 +1747,7 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_m
 INSERT INTO dq_results
 SELECT 'crime', 'nopd_police_reports', 'T2_row_count',
   CASE WHEN COUNT(*) >= 1000000 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 1000000, '2010-2025 resources hold about 1.4 million report rows'
+  COUNT(*), 1000000, '2010-2025 resources hold about 2.5 million report rows (offender x victim per report)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true);
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true) LIMIT 3;

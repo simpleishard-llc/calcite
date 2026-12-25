@@ -45,11 +45,13 @@ public class NopdPoliceReportsTransformer implements ResponseTransformer {
     String datasetId = context.getDimensionValues().get("epr_dataset");
     try {
       JsonNode root = MAPPER.readTree(response);
-      if (!root.isArray()) {
+      // A live page is a bare array; a raw-cache hit is the merged {"results":[...]} envelope.
+      JsonNode records = root.isObject() && root.has("results") ? root.get("results") : root;
+      if (!records.isArray()) {
         throw new IllegalStateException("NOPD response is not a JSON array for " + datasetId);
       }
       ArrayNode out = MAPPER.createArrayNode();
-      for (JsonNode rec : root) {
+      for (JsonNode rec : records) {
         String occurred = text(rec, "occurred_date_time");
         if (occurred == null || occurred.length() < 10) {
           throw new IllegalStateException("NOPD record without occurred_date_time in "
