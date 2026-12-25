@@ -3532,6 +3532,187 @@ FROM (
 ) t;
 
 -- ============================================================
+-- ferc1_transmission_lines (FERC Form 1 via PUDL, static snapshot; ~693,000 rows)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true);
+
+-- T2: row_count (the file is never sampled)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 600000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 600000, 'expected >= 600000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value — type are real constants, excluded
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls (source_row, report_year NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'source_row IS NULL OR report_year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true)
+WHERE source_row IS NULL OR report_year IS NULL;
+
+-- T7: source_row uniqueness (record_id repeats in the source, so source_row is the identifier)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T7_source_row_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate source_row values'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (
+    SELECT source_row, COUNT(*) AS cnt
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true)
+    GROUP BY source_row
+    HAVING COUNT(*) > 1
+  ) d
+) t;
+
+-- T7: expected values — year span reaches back to 1994 and the latest filed year, and the
+-- 2023 reported miles total is of the order of the ~800,000 miles in the source file
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_transmission_lines', 'T7_expected_values',
+  CASE WHEN min_year <= 1995 AND max_year >= 2024 AND miles_2023 BETWEEN 500000 AND 1200000
+    THEN 'pass' ELSE 'fail' END,
+  miles_2023, 800000,
+  printf('min_year=%d max_year=%d miles_2023=%.0f (500k-1.2M expected)', min_year, max_year, miles_2023)
+FROM (
+  SELECT MIN(report_year) AS min_year, MAX(report_year) AS max_year,
+    SUM(CASE WHEN report_year = 2023 THEN transmission_line_length_miles ELSE 0 END) AS miles_2023
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_transmission_lines', allow_moved_paths := true)
+) t;
+-- ============================================================
+-- ferc1_plant_in_service (FERC Form 1 via PUDL, static snapshot; ~299,000 rows)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true);
+
+-- T2: row_count (the file is never sampled)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 250000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 250000, 'expected >= 250000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value — type, utility_type, plant_status are real constants, excluded
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'utility_type', 'plant_status')
+) t;
+
+-- T6: pk_nulls (source_row, report_year NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'source_row IS NULL OR report_year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true)
+WHERE source_row IS NULL OR report_year IS NULL;
+
+-- T7: source_row uniqueness (record_id repeats in the source, so source_row is the identifier)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T7_source_row_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate source_row values'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (
+    SELECT source_row, COUNT(*) AS cnt
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true)
+    GROUP BY source_row
+    HAVING COUNT(*) > 1
+  ) d
+) t;
+
+-- T7: expected values — 2023 transmission plant additions of the order of $27B in the source
+INSERT INTO dq_results
+SELECT
+  'energy', 'ferc1_plant_in_service', 'T7_expected_values',
+  CASE WHEN min_year <= 1995 AND max_year >= 2024 AND adds_2023 BETWEEN 15e9 AND 45e9
+    THEN 'pass' ELSE 'fail' END,
+  adds_2023, 27e9,
+  printf('min_year=%d max_year=%d transmission_plant additions 2023=%.3e USD (1.5e10-4.5e10 expected)', min_year, max_year, adds_2023)
+FROM (
+  SELECT MIN(report_year) AS min_year, MAX(report_year) AS max_year,
+    SUM(CASE WHEN report_year = 2023 AND ferc_account_label = 'transmission_plant' THEN additions ELSE 0 END) AS adds_2023
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ferc1_plant_in_service', allow_moved_paths := true)
+) t;
+-- ============================================================
 -- Final verdict
 -- ============================================================
 SELECT
