@@ -8,7 +8,7 @@
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
---         member_roll_call_votes, committee_meetings, committee_meeting_committees,
+--         house_disbursements, member_roll_call_votes, committee_meetings, committee_meeting_committees,
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures)
@@ -4238,6 +4238,142 @@ SELECT 'law', 'member_stock_transactions', 'T7_transaction_date_near_year',
   n, 0, 'Rows whose transaction_date year is more than 1 away from the partition year'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/member_stock_transactions', allow_moved_paths := true)
       WHERE ABS(CAST(SUBSTR(transaction_date, 1, 4) AS INTEGER) - year) > 1);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: house_disbursements
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year; a scoped run holds one year (about 400-550k detail lines, four quarters).
+-- T4/T5 exclude partition columns 'type' and 'year', and the columns the House added in the third
+-- quarter of 2023 (organization_code, program_code, budget_object_class, budget_object_code,
+-- vendor_id, fiscal_or_legislative_year), which are legitimately all null in a run that covers
+-- only earlier quarters.
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true));
+
+-- T2: row_count. A single published quarter has about 90-150k detail lines.
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T2_row_count',
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END,
+  n, 50000, 'Expected at least 50000 detail lines (one quarter is about 90-150k)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, quarter, row_seq, organization_name, program, expense_category, transaction_date,
+       vendor_name, perform_start_date, description, amount
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year', 'organization_code', 'program_code',
+                              'budget_object_class', 'budget_object_code', 'vendor_id',
+                              'fiscal_or_legislative_year')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year', 'organization_code', 'program_code',
+                              'budget_object_class', 'budget_object_code', 'vendor_id',
+                              'fiscal_or_legislative_year')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL quarter, row_seq, organization, organization_name, program, expense_category or amount rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+      WHERE quarter IS NULL OR row_seq IS NULL OR organization IS NULL
+         OR organization_name IS NULL OR program IS NULL OR expense_category IS NULL
+         OR amount IS NULL);
+
+-- T6: primary key uniqueness (year, quarter, row_seq)
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, quarter, row_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, quarter, row_seq
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+        GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+-- T7: every quarter in the table is 1-4 and a quarter's row_seq runs 1..N with no gap
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T7_row_seq_contiguous',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Quarters whose row_seq is not 1..count, or whose quarter is outside 1-4'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, quarter, MIN(row_seq) AS lo, MAX(row_seq) AS hi, COUNT(*) AS c
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+        GROUP BY 1, 2
+        HAVING lo <> 1 OR hi <> c OR quarter NOT BETWEEN 1 AND 4));
+
+-- T7: the statement's core expense categories are present in every loaded quarter
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T7_core_categories_present',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Quarters missing PERSONNEL COMPENSATION or TRAVEL lines'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, quarter
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+        GROUP BY 1, 2
+        HAVING COUNT(*) FILTER (WHERE expense_category = 'PERSONNEL COMPENSATION') = 0
+            OR COUNT(*) FILTER (WHERE expense_category = 'TRAVEL') = 0));
+
+-- T7: a quarter's net total is positive and plausible (the House spends roughly $0.3-0.8B a quarter)
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T7_quarter_total_plausible',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Quarters whose net amount is outside $100M-$2B'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, quarter, SUM(amount) AS total
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+        GROUP BY 1, 2
+        HAVING total < 100000000 OR total > 2000000000));
+
+-- T7: a payroll or travel line's performance period starts at or before it ends
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T7_period_ordered',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Rows whose perform_end_date is before perform_start_date'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+      WHERE perform_start_date IS NOT NULL AND perform_end_date IS NOT NULL
+        AND perform_end_date < perform_start_date);
+
+-- T7: transaction dates fall within two years before the statement year, never after the next one
+INSERT INTO dq_results
+SELECT 'law', 'house_disbursements', 'T7_transaction_date_near_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Rows whose transaction_date year is outside [year-1, year+1]'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/house_disbursements', allow_moved_paths := true)
+      WHERE transaction_date IS NOT NULL
+        AND (YEAR(transaction_date) < year - 1 OR YEAR(transaction_date) > year + 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: fd_filings
