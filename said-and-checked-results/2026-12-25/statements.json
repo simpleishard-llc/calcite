@@ -3681,10 +3681,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official trade data show China bought more U.S. goods than any other country in the latest full year or in 2026 to date. False if the data show one or more other countries bought more. Cannot be determined if trade data for the period cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "China was not the largest buyer: in 2025 it took $106.0 billion of U.S. goods, behind Mexico at $337.3 billion and Canada at $333.6 billion, and in January through October 2026 it was behind Mexico, Canada and the Netherlands. What remains open is whether he meant soybeans, which he did not name while speaking to farmers; China was the largest buyer of those in both years.",
+   "evidence": [
+    {
+     "label": "econ.trade_exports (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_exports-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM (SELECT \"year\", country_name, SUM(value_usd) AS total_usd, COUNT(DISTINCT \"month\") AS months, RANK() OVER (PARTITION BY \"year\" ORDER BY SUM(value_usd) DESC) AS rnk FROM econ.trade_exports WHERE \"year\" IN (2025, 2026) AND geo_level = 'country' GROUP BY \"year\", country_name) t WHERE rnk <= 8 ORDER BY \"year\", rnk"
+    },
+    {
+     "label": "ag.agricultural_exports (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM (SELECT \"year\", country_name, SUM(value_usd) AS total_usd, RANK() OVER (PARTITION BY \"year\" ORDER BY SUM(value_usd) DESC) AS rnk FROM ag.agricultural_exports WHERE \"year\" IN (2024, 2025) AND geo_level = 'country' GROUP BY \"year\", country_name) t WHERE rnk <= 5 ORDER BY \"year\", rnk"
+    },
+    {
+     "label": "Census FT-900 Exhibit 14 (2026 year to date through October)",
+     "url": "https://www.census.gov/foreign-trade/Press-Release/current_press_release/exh14.xlsx"
+    },
+    {
+     "label": "Census FT-900 Exhibit 20 (goods and services, 2025)",
+     "url": "https://www.census.gov/foreign-trade/Press-Release/current_press_release/exh20.xlsx"
+    },
+    {
+     "label": "Transcript of Dec. 23 remarks",
+     "url": "https://singjupost.com/transcript-president-trump-remarks-at-farm-bill-signing-event-dec-23-2026/"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-hell-sign-chips-export-bill-after-announcing-extension-of-trade-truce-with-china"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3847,10 +3876,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if State Department, White House or Cuban government statements confirm Secretary of State Rubio, or his staff on his behalf, held repeated contacts with Cuban officials in 2026. False if such statements show no contacts took place. Cannot be determined if contacts are reported but their number, or whether Rubio himself took part, is not on record, or it turns on what 'a lot' means.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Official statements confirm U.S.-Cuba contacts in 2026: Cuba announced talks in March and an April meeting with State Department officials, and its deputy foreign minister cited \"several contacts and meetings\" in September. They do not show how often Rubio himself took part, and on December 16 the same Cuban minister said that \"at the moment, there is no specific dialogue,\" while noting that communication channels exist.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, package_id, title, SUBSTRING(body_text FROM POSITION('Cuba' IN body_text) FOR 1200) AS excerpt FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202600112','DCPD-202600015') ORDER BY date_issued"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/cuba-ready-to-face-any-military-threat-from-us-ambasador-says/"
+    },
+    {
+     "label": "Cuban Foreign Ministry, April 20",
+     "url": "https://cubaminrex.cu/en/meeting-confirmed-between-cuba-and-us-officials"
+    },
+    {
+     "label": "Granma, March 13",
+     "url": "https://en.granma.cu/cuba/2026-03-13/to-create-spaces-for-understanding-and-cooperation-cuban-officials-have-recently-held-talks-with-representatives-of-the-us-government"
+    },
+    {
+     "label": "Cubadebate, Cossío PBS interview, September 17",
+     "url": "http://www.cubadebate.cu/especiales/2026/09/17/fernandez-de-cossio-con-pbs-cuba-no-acepta-amenazas-de-trump-y-mantiene-abierta-la-puerta-al-dialogo/"
+    },
+    {
+     "label": "Rubio Senate testimony, June 2 (third-party transcript)",
+     "url": "https://singjupost.com/transcript-secretary-rubio-testifies-at-2027-senate-state-department-hearing/"
+    },
+    {
+     "label": "Rubio congressional testimony (third-party transcript)",
+     "url": "https://www.rev.com/transcripts/rubio-testifies-before-senate-foreign-relations-committee"
+    },
+    {
+     "label": "NPR, June 2",
+     "url": "https://www.npr.org/2026/06/02/nx-s1-5831532/rubio-testifies-on-capitol-hill-about-cuba"
+    },
+    {
+     "label": "Xinhua, December 17",
+     "url": "https://english.news.cn/20261217/10453694d9284c529b03a624ccb4783b/c.html"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -4352,10 +4420,35 @@
    "kind": "premised_prediction",
    "premise": "China has not attacked Taiwan.",
    "test": "True if U.S., Taiwanese or other official reports show no Chinese armed attack on Taiwan up to late December 2026. False if such reports show an armed attack took place. Cannot be determined if reports describe military action whose status as an attack is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Taiwan's defence ministry reports for December 23 to 25, 2026 show Chinese aircraft and ships operating around Taiwan, but no armed attack. No source I read reports one in 2026.",
+   "evidence": [
+    {
+     "label": "Taiwan MND PLA activity report, Dec. 25",
+     "url": "https://www.mnd.gov.tw/en/News/PLAAct/88574"
+    },
+    {
+     "label": "Taiwan MND PLA activity report, Dec. 24",
+     "url": "https://www.mnd.gov.tw/en/News/PLAAct/88549"
+    },
+    {
+     "label": "Taiwan MND report list",
+     "url": "https://www.mnd.gov.tw/en/news/plaactlist"
+    },
+    {
+     "label": "CFR Global Conflict Tracker (first 20,000 characters)",
+     "url": "https://www.cfr.org/global-conflict-tracker/conflict/confrontation-over-taiwan"
+    },
+    {
+     "label": "State Department historian, 1950s Taiwan Strait crises",
+     "url": "https://history.state.gov/milestones/1953-1960/taiwan-strait-crises"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
