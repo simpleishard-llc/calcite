@@ -1004,10 +1004,51 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show that on Dec. 20, 2026 every member who voted to impeach or convict President Trump, except Murkowski, had left office, at least on the reading that he meant Republicans only. False if the records show other Republicans who voted that way were still serving on that date. Cannot be determined if the votes or the service dates cannot be read from the record.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "false",
+   "finding": "On Dec. 20, 2026, four Republicans other than Murkowski who had voted to impeach or convict were still in office: Sens. Collins and Cassidy and Reps. Valadao and Newhouse. Valadao, Collins and Cassidy cast votes on Dec. 20 or 21, and Newhouse was still on the House roll on Dec. 21; the other 12 such Republicans do not appear as serving.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "WITH imp AS (SELECT chamber, \"year\", roll_number, member_last_name, member_first_name, state, party, bioguide_id, lis_member_id, vote_cast FROM law.member_roll_call_votes WHERE party='R' AND ((chamber='House' AND \"year\"=2021 AND roll_number=17 AND vote_cast='Yea') OR (chamber='Senate' AND \"year\"=2021 AND roll_number=59 AND vote_cast='Guilty') OR (chamber='Senate' AND \"year\"=2020 AND roll_number IN (33,34) AND vote_cast='Guilty'))) SELECT * FROM imp ORDER BY chamber, \"year\", roll_number, member_last_name"
+    },
+    {
+     "label": "officials.members (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, name_last_first, state_name, party_name, district, congress, current_member, terms_json FROM officials.members WHERE congress=119 AND bioguide_id IN ('C001109','G000588','H001056','K000386','K000378','M001186','N000189','R000597','U000031','V000129','R000615','B001135','C001075','C001035','M001153','S001197','T000461') ORDER BY name_last_first"
+    },
+    {
+     "label": "Fox News report",
+     "url": "https://www.foxnews.com/politics/house-dem-says-trump-luring-party-impeachment-battle-ulterior-motive"
+    },
+    {
+     "label": "House Clerk roll 17, Jan. 13, 2021",
+     "url": "https://clerk.house.gov/evs/2021/roll017.xml"
+    },
+    {
+     "label": "Senate vote 59, Feb. 13, 2021",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1171/vote_117_1_00059.xml"
+    },
+    {
+     "label": "House Clerk roll 383, Dec. 21, 2026",
+     "url": "https://clerk.house.gov/evs/2026/roll383.xml"
+    },
+    {
+     "label": "Senate vote 340, Dec. 20, 2026",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml"
+    },
+    {
+     "label": "Ballotpedia on Valadao's loss",
+     "url": "https://news.ballotpedia.org/2026/11/06/randy-villegas-d-defeated-incumbent-david-valadao-r-in-the-general-election-for-californias-22nd-congressional-district/"
+    },
+    {
+     "label": "Ballotpedia on Collins's loss",
+     "url": "https://news.ballotpedia.org/2026/11/09/troy-jackson-defeated-incumbent-sen-susan-collins-and-six-other-candidates-in-the-general-election-for-the-u-s-senate-in-maine/"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1208,10 +1249,59 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data show that at least two million people with criminal records entered the country unvetted under President Biden. False if official data on encounters and convictions show the number with criminal records was far below a million and that those encountered were screened. Cannot be determined if official data count only those encountered or known, or 'criminals' could be read to include unlawful entry itself.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Official counts of encounters with convicted noncitizens are about 118,000 for FY2021–24, far short of millions, and documented record checks apply to people encountered. Those counts omit about 1.66 million known gotaways (FY2021–23) whose records are unknown, and they do not address \"criminals\" in the sense of unlawful entry, which is itself an offense.",
+   "evidence": [
+    {
+     "label": "crime.cbp_encounters (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT encounter_type, land_border_region, SUM(encounter_count) AS n FROM crime.cbp_encounters WHERE (fiscal_year IN (2022,2023,2024)) OR (fiscal_year = 2021 AND month IN (1,2,3,4,5,6,7,8,9)) OR (fiscal_year = 2025 AND month IN (10,11,12,1)) GROUP BY encounter_type, land_border_region ORDER BY encounter_type, land_border_region"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text FROM law.usc_sections WHERE title_number = '8' AND section_number = '1325'"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/even-my-many-enemies-trumps-most-memorable-holiday-greetings-through-years"
+    },
+    {
+     "label": "CBP enforcement statistics (archived)",
+     "url": "https://web.archive.org/web/2025/https://www.cbp.gov/newsroom/stats/cbp-enforcement-statistics"
+    },
+    {
+     "label": "CBP criminal alien statistics (archived)",
+     "url": "https://web.archive.org/web/20260104135629/https://www.cbp.gov/newsroom/stats/cbp-enforcement-statistics/criminal-alien-statistics"
+    },
+    {
+     "label": "DHS OIG-22-71",
+     "url": "https://www.oversight.gov/sites/default/files/oig-reports/DHS/OIG-22-71-Sep22.pdf"
+    },
+    {
+     "label": "GAO-26-107765",
+     "url": "https://www.gao.gov/assets/gao-26-107765.pdf"
+    },
+    {
+     "label": "House Judiciary report on gotaways",
+     "url": "https://judiciary.house.gov/sites/evo-subsites/republicans-judiciary.house.gov/files/evo-media-document/2024-08-09%20The%20Consequences%20of%20the%20Biden-Harris%20Administration's%20Open-Borders%20Policies%20The%20Case%20of%20the%20Illegal%20Alien%20Who%20Brutally%20Stabbed%20Two%20Individuals%20in%20Missouri.pdf"
+    },
+    {
+     "label": "ICE letter to Rep. Gonzales",
+     "url": "https://homeland.house.gov/wp-content/uploads/2024/09/24-01143-ICEs-Signed-Response-to-Representative-Tony-Gonzales.pdf"
+    },
+    {
+     "label": "NBC News with DHS statement",
+     "url": "https://www.nbcnews.com/news/amp/rcna173125"
+    },
+    {
+     "label": "House Homeland letter quoting OIG-24-27 on screening gaps",
+     "url": "https://homeland.house.gov/wp-content/uploads/2024/06/2024-06-24-Green-to-DHS-IG-regarding-Screening-and-Vetting-Report.pdf"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1283,10 +1373,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official data for late 2022 show people with serious criminal convictions entering across the southern border in large numbers. False if official data for that period show such people were few in number. Cannot be determined if the data count only people caught, or the answer turns on what 'hardened criminals' and 'flooding' mean.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Border Patrol recorded 15,267 arrests of people with prior convictions in all of FY2023 (nationwide), including convictions for homicide (29), sexual offenses (284), assault (1,254), drugs (2,055) and illegal entry or re-entry (8,790). These figures do not isolate late 2022 or the southwest border, which had 719,017 encounters in October–December 2022, and they miss people not caught.",
+   "evidence": [
+    {
+     "label": "crime.cbp_encounters (queried Dec. 25, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, month, component, SUM(encounter_count) AS n FROM crime.cbp_encounters WHERE land_border_region = 'Southwest Land Border' AND fiscal_year = 2023 AND month IN (10,11,12) GROUP BY fiscal_year, month, component ORDER BY month, component"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/even-my-many-enemies-trumps-most-memorable-holiday-greetings-through-years"
+    },
+    {
+     "label": "Raw Story transcription of the post",
+     "url": "https://www.rawstory.com/donald-trump-meltdown-2659010791/"
+    },
+    {
+     "label": "Yahoo News on the post",
+     "url": "https://www.yahoo.com/news/trump-christmas-message-usa-dying-200028827.html"
+    },
+    {
+     "label": "CBP criminal alien statistics (archived)",
+     "url": "https://web.archive.org/web/20260104135629/https://www.cbp.gov/newsroom/stats/cbp-enforcement-statistics/criminal-alien-statistics"
+    },
+    {
+     "label": "House hearing with testimony on known gotaways",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-118hhrg53550/html/CHRG-118hhrg53550.htm"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1347,10 +1464,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show special counsel Jack Smith brought in outside lawyers shortly before Dec. 25, 2023 and that no earlier special or independent counsel had done so. False if records show no such hiring, or that earlier special or independent counsels also brought in lawyers from outside the government. Cannot be determined if the hiring is not documented, or it depends on what counts as an outside attorney.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "A lawyer who had been outside the government, Michael Dreeben, was on Smith's Supreme Court filings in December 2023, though the exact hire date and any further outside hires were not documented. It was not unprecedented: Independent Counsel Fiske testified that he brought in lawyers from private practice, and Starr retained Sam Dash as an outside contract consultant.",
+   "evidence": [
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/even-my-many-enemies-trumps-most-memorable-holiday-greetings-through-years"
+    },
+    {
+     "label": "Supreme Court docket 23-624",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/23-624.html"
+    },
+    {
+     "label": "Special Counsel reply brief, Dec. 2023",
+     "url": "https://www.supremecourt.gov/DocketPDF/23/23-624/293970/20231221105032440_United%20States%20v.%20Trump_CBJ%20Reply.pdf"
+    },
+    {
+     "label": "S. Hrg. 106-131, The Future of the Independent Counsel Act",
+     "url": "https://www.govinfo.gov/content/pkg/CHRG-106shrg56376/html/CHRG-106shrg56376.htm"
+    },
+    {
+     "label": "28 CFR 600.5 (2023)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2023-title28-vol2/xml/CFR-2023-title28-vol2-sec600-5.xml"
+    },
+    {
+     "label": "NPR on Mueller's hires, 2017",
+     "url": "https://www.npr.org/2017/07/08/535813901/special-counsel-mueller-lets-his-actions-do-the-talking-15-hires-more-to-come"
+    },
+    {
+     "label": "The Federalist, Dec. 18, 2023",
+     "url": "https://thefederalist.com/2023/12/18/meet-lawyer-michael-dreeben-the-man-behind-three-major-anti-trump-operations/"
+    },
+    {
+     "label": "Harvard Law School biography",
+     "url": "https://hls.harvard.edu/faculty/michael-r-dreeben/"
+    },
+    {
+     "label": "Wikipedia, Michael Dreeben",
+     "url": "https://en.wikipedia.org/wiki/Michael_Dreeben"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1487,10 +1641,39 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Huffman's own public statements, or a biographical record, say he was raised in the Reorganized Church of Jesus Christ of Latter Day Saints and describes himself as a secular humanist who does not believe in God. False if his own statements give a different upbringing or belief. Cannot be determined if no statement of his on the point can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Huffman's own account says he grew up in, and was ordained in, the Reorganized Church of Jesus Christ of Latter-day Saints. He calls himself a humanist (the word \"secular\" is not in his quoted remarks) and says he openly acknowledges not having a God belief.",
+   "evidence": [
+    {
+     "label": "Freethought Today, Huffman event transcript",
+     "url": "https://www.freethoughttoday.com/sections/100-front-page/the-fight-to-save-democracy/"
+    },
+    {
+     "label": "The Freethinker 2024 interview",
+     "url": "https://freethinker.co.uk/2024/08/project-2025-is-about-accelerating-the-demise-of-a-functioning-democracy-interview-with-us-representative-jared-huffman/"
+    },
+    {
+     "label": "Huffman House site, 2020 Humanist of the Year interview (October)",
+     "url": "https://huffman.house.gov/media-center/in-the-news/humanist-in-the-house"
+    },
+    {
+     "label": "Huffman House site, 2020 interview (July)",
+     "url": "https://huffman.house.gov/media-center/in-the-news/humanist-in-the-house-an-interview-with-2020-humanist-of-the-year-jared-huffman"
+    },
+    {
+     "label": "Huffman House site, 2017 Washington Post story reprint",
+     "url": "https://huffman.house.gov/media-center/in-the-news/this-lawmaker-isnt-sure-that-god-exists-now-hes-finally-decided-to-tell-people"
+    },
+    {
+     "label": "Wikipedia biography",
+     "url": "https://en.wikipedia.org/wiki/Jared_Huffman"
+    },
+    {
+     "label": "Roll Call (the report under test, not independent confirmation)",
+     "url": "https://rollcall.com/2026/12/24/losing-faith-the-new-congress-will-count-more-nonreligious-members"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-25",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
