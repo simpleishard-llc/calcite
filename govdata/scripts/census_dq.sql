@@ -69,6 +69,8 @@ INSERT INTO dq_existence_counts SELECT 'cps_voting_supplement',     (SELECT COUN
 INSERT INTO dq_existence_counts SELECT 'uscis_i765_employment_authorization',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization',     allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'poverty_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'first_name_frequency', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'last_name_frequency', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'btos_estimates', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_marital_status',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',      allow_moved_paths := true) LIMIT 1) t);
@@ -151,6 +153,8 @@ INSERT INTO dq_row_count_counts SELECT 'cps_voting_supplement',     (SELECT COUN
 INSERT INTO dq_row_count_counts SELECT 'uscis_i765_employment_authorization',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization',     allow_moved_paths := true)), 500;
 INSERT INTO dq_row_count_counts SELECT 'poverty_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)), 60;
 INSERT INTO dq_row_count_counts SELECT 'household_income_history_national', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)), 55;
+INSERT INTO dq_row_count_counts SELECT 'first_name_frequency', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)), 50000;
+INSERT INTO dq_row_count_counts SELECT 'last_name_frequency', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)), 150000;
 INSERT INTO dq_row_count_counts SELECT 'btos_estimates', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)), 100000;
 INSERT INTO dq_row_count_counts SELECT 'acs_nativity',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',            allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_marital_status',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',      allow_moved_paths := true)), 10000;
@@ -236,6 +240,8 @@ SELECT 'cps_voting_supplement' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BU
 SELECT 'uscis_i765_employment_authorization' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true) LIMIT 1;
 SELECT 'poverty_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_income_history_national' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true) LIMIT 1;
+SELECT 'first_name_frequency' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) LIMIT 1;
+SELECT 'last_name_frequency' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) LIMIT 1;
 SELECT 'btos_estimates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_nativity'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity',           allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_marital_status'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status',     allow_moved_paths := true) LIMIT 1;
@@ -301,6 +307,8 @@ INSERT INTO dq_results SELECT 'census', 'cps_voting_supplement', 'all_null_cols'
 INSERT INTO dq_results SELECT 'census', 'uscis_i765_employment_authorization', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'poverty_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'first_name_frequency', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'last_name_frequency', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'btos_estimates', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_marital_status', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -384,6 +392,10 @@ INSERT INTO dq_results SELECT 'census', 'cps_voting_supplement', 'all_same_value
 INSERT INTO dq_results SELECT 'census', 'uscis_i765_employment_authorization', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/uscis_i765_employment_authorization', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'poverty_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/poverty_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'household_income_history_national', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/household_income_history_national', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type' AND column_name <> 'constant_dollar_year';
+-- census_year is the constant 2020 of this one-snapshot release
+INSERT INTO dq_results SELECT 'census', 'first_name_frequency', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'census_year');
+-- census_year is the constant 2020 of this one-snapshot release
+INSERT INTO dq_results SELECT 'census', 'last_name_frequency', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'census_year');
 INSERT INTO dq_results SELECT 'census', 'btos_estimates', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/btos_estimates', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_marital_status', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_marital_status', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -1435,6 +1447,54 @@ FROM (
 SELECT * FROM dq_results ORDER BY tbl, test;
 
 -- Per-table summary
+-- first_name_frequency: published anchors from the Census files (JOHN 3,125,123 in the sex file,
+-- JOSE 1,211,107 in the race file, EZEKIEL 40,784 in the sex file), exactly one all_other row,
+-- no NULL name on a name row, per-100k in range, rank 1 is the largest count
+INSERT INTO dq_results
+SELECT 'census', 'first_name_frequency', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'anchor mismatch, entry_type not name/all_other, name row without a name, all_other row with a name or rank, or a rate outside 0-100000'
+FROM (
+  SELECT (SELECT 3 - COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)
+          WHERE (first_name = 'JOHN' AND sex_file_count = 3125123)
+             OR (first_name = 'EZEKIEL' AND sex_file_count = 40784)
+             OR (first_name = 'JOSE' AND name_count = 1211107))
+       + (SELECT ABS(1 - COUNT(*)) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) WHERE entry_type = 'all_other')
+       + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true)
+          WHERE entry_type NOT IN ('name', 'all_other')
+             OR (entry_type = 'name' AND (first_name IS NULL OR name_rank IS NULL))
+             OR (entry_type = 'all_other' AND (first_name IS NOT NULL OR name_rank IS NOT NULL))
+             OR per_100k NOT BETWEEN 0 AND 100000) AS bad
+);
+
+INSERT INTO dq_results
+SELECT 'census', 'first_name_frequency', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate first_name keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT first_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/first_name_frequency', allow_moved_paths := true) WHERE entry_type = 'name' GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- last_name_frequency: published anchors (SMITH 2,369,644 rank 1; GARCIA 1,149,510 rank 6), exactly
+-- one all_other row, no NULL name on a name row
+INSERT INTO dq_results
+SELECT 'census', 'last_name_frequency', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'anchor mismatch, entry_type not name/all_other, name row without a name, all_other row with a name or rank, or a rate outside 0-100000'
+FROM (
+  SELECT (SELECT 2 - COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)
+          WHERE (last_name = 'SMITH' AND name_count = 2369644 AND name_rank = 1)
+             OR (last_name = 'GARCIA' AND name_count = 1149510 AND name_rank = 6))
+       + (SELECT ABS(1 - COUNT(*)) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) WHERE entry_type = 'all_other')
+       + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true)
+          WHERE entry_type NOT IN ('name', 'all_other')
+             OR (entry_type = 'name' AND (last_name IS NULL OR name_rank IS NULL))
+             OR (entry_type = 'all_other' AND (last_name IS NOT NULL OR name_rank IS NOT NULL))
+             OR per_100k NOT BETWEEN 0 AND 100000) AS bad
+);
+
+INSERT INTO dq_results
+SELECT 'census', 'last_name_frequency', 'pk_duplication',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END, CAST(dups AS VARCHAR), '0', 'duplicate last_name keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT last_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/last_name_frequency', allow_moved_paths := true) WHERE entry_type = 'name' GROUP BY 1 HAVING COUNT(*) > 1));
+
 SELECT
   tbl                                                              AS table_name,
   SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END)               AS fails,

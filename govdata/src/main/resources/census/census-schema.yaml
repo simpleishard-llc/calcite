@@ -10171,6 +10171,254 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # first_name_frequency / last_name_frequency - 2020 Census name counts
+  # ---------------------------------------------------------------------------
+  - name: first_name_frequency
+    timeColumn: census_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=first_name_frequency/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      How common a first name is in the United States, from the 2020 Census (Census Bureau
+      "Frequently Occurring First Names", released April 2026): one row per first name held by about
+      100 or more people (53,615 names), with its rank, count, rate per 100,000 people, cumulative
+      rate, the count in each non-Hispanic race group and among Hispanic or Latino people, and the
+      male / female split. Use it to judge how much weight a first-name match deserves: a name with
+      a high name_count or a low rank is shared by many people. Names are uppercase. A name that is
+      absent is rare (under about 100 people), not zero. The race / Hispanic counts and the
+      male / female counts come from two separate Census files that carry independent
+      disclosure-avoidance noise, so name_count (race file) and sex_file_count (sex file) differ
+      slightly for the same name, and count_male + count_female is not exactly name_count. Counts
+      are the standard files, not the WithNegatives files. The last source row, ALL OTHER NAMES,
+      is the total for every name below the threshold and is stored with entry_type = 'all_other',
+      a NULL first_name and a NULL rank; filter entry_type = 'name' for names. One 2020 snapshot,
+      not a time series. Source: https://www.census.gov/topics/population/genealogy/data/2020_names.html
+
+    dimensions:
+      type:
+        - first_name_frequency
+
+    columns:
+      - name: census_year
+        type: integer
+        nullable: false
+        comment: Census year of the counts (2020)
+      - name: entry_type
+        type: string
+        nullable: false
+        comment: "'name' for a first name, 'all_other' for the source's ALL OTHER NAMES total (first_name and name_rank are NULL on that row)"
+      - name: first_name
+        type: string
+        nullable: true
+        comment: First name, uppercase. NULL on the all_other row
+      - name: name_rank
+        type: long
+        nullable: true
+        comment: Rank by name_count, 1 = most common (tied names share a rank). NULL on the all_other row
+      - name: name_count
+        type: long
+        nullable: true
+        comment: Number of people with the name in the race / Hispanic-origin file (noise added by Census)
+      - name: per_100k
+        type: double
+        nullable: true
+        comment: Name count per 100,000 people
+      - name: cumulative_per_100k
+        type: double
+        nullable: true
+        comment: Cumulative rate per 100,000 people down to this rank
+      - name: count_white_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, White alone
+      - name: count_black_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Black or African American alone
+      - name: count_aian_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, American Indian and Alaska Native alone
+      - name: count_asian_nhpi_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Asian and Native Hawaiian and Other Pacific Islander alone
+      - name: count_two_or_more_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, two or more races
+      - name: count_hispanic
+        type: long
+        nullable: true
+        comment: Hispanic or Latino origin
+      - name: sex_file_count
+        type: long
+        nullable: true
+        comment: Number of people with the name in the by-sex file (a separate noisy release; differs slightly from name_count)
+      - name: count_male
+        type: long
+        nullable: true
+        comment: Males with the name
+      - name: count_female
+        type: long
+        nullable: true
+        comment: Females with the name
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook links from it and
+      # downloads the xlsx files itself.
+      url: "https://www.census.gov/topics/population/genealogy/data/2020_names.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CensusFirstNameFrequencyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=first_name_frequency/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: first_name_frequency
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: last_name_frequency
+    timeColumn: census_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=last_name_frequency/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      How common a surname is in the United States, from the 2020 Census (Census Bureau
+      "Frequently Occurring Surnames", released April 2026): one row per surname held by about 100
+      or more people (156,621 names), with its rank, count, rate per 100,000 people, cumulative
+      rate, and the count in each non-Hispanic race group and among Hispanic or Latino people
+      (SMITH is rank 1). Use it to judge how much weight a last-name match deserves. Names are
+      uppercase. A surname that is absent is rare (under about 100 people), not zero. Counts carry
+      Census disclosure-avoidance noise, so the race counts may not sum exactly to name_count.
+      The last source row, ALL OTHER NAMES, is the total for every name below the threshold and is
+      stored with entry_type = 'all_other', a NULL last_name and a NULL rank; filter
+      entry_type = 'name' for names. One 2020 snapshot, not a time series. Source:
+      https://www.census.gov/topics/population/genealogy/data/2020_names.html
+
+    dimensions:
+      type:
+        - last_name_frequency
+
+    columns:
+      - name: census_year
+        type: integer
+        nullable: false
+        comment: Census year of the counts (2020)
+      - name: entry_type
+        type: string
+        nullable: false
+        comment: "'name' for a surname, 'all_other' for the source's ALL OTHER NAMES total (last_name and name_rank are NULL on that row)"
+      - name: last_name
+        type: string
+        nullable: true
+        comment: Surname, uppercase. NULL on the all_other row
+      - name: name_rank
+        type: long
+        nullable: true
+        comment: Rank by name_count, 1 = most common (tied names share a rank). NULL on the all_other row
+      - name: name_count
+        type: long
+        nullable: true
+        comment: Number of people with the surname (noise added by Census)
+      - name: per_100k
+        type: double
+        nullable: true
+        comment: Name count per 100,000 people
+      - name: cumulative_per_100k
+        type: double
+        nullable: true
+        comment: Cumulative rate per 100,000 people down to this rank
+      - name: count_white_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, White alone
+      - name: count_black_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Black or African American alone
+      - name: count_aian_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, American Indian and Alaska Native alone
+      - name: count_asian_nhpi_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Asian and Native Hawaiian and Other Pacific Islander alone
+      - name: count_two_or_more_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, two or more races
+      - name: count_hispanic
+        type: long
+        nullable: true
+        comment: Hispanic or Latino origin
+
+    source:
+      type: http
+      url: "https://www.census.gov/topics/population/genealogy/data/2020_names.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CensusLastNameFrequencyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=last_name_frequency/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: last_name_frequency
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 
   # ---------------------------------------------------------------------------
   # btos_estimates - Census Business Trends and Outlook Survey, national/state/sector
