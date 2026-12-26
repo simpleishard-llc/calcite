@@ -4995,8 +4995,8 @@ partitionedTables:
       sticker price). Also average net price for Title IV aid recipients and for grant
       recipients over three years (*_yr2 = the survey year, yr1/yr0 earlier). year is the
       academic-year-ending vintage (2023 = 2022-23). Joins to ipeds_institutions via unitid;
-      sticker prices are in ipeds_tuition. Not by income band beyond net price — this table
-      carries no per-income-quintile breakdown. Source: SFA{yy1}{yy2}.zip, plus
+      sticker prices are in ipeds_tuition. Net price by family-income band is not here, it is
+      in ipeds_net_price_by_income. Source: SFA{yy1}{yy2}.zip, plus
       COST2_{year}.zip for the net price columns from 2023-24 on, under
       nces.ed.gov/ipeds/complete-data-files/ for 2022-23 onward and
       nces.ed.gov/ipeds/datacenter/data/ before that (revised _rv file preferred). The newest
@@ -5197,6 +5197,125 @@ partitionedTables:
       fiscal_yy1:
         type: custom
         dataLag: 2   # IpedsFinancialsDimensionResolver derives the file-name pair from (year - dataLag)
+      fiscal_yy2:
+        type: custom
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+
+  # ==========================================================================
+  # IPEDS NET PRICE BY FAMILY-INCOME BAND — same SFA / COST2 files as ipeds_financial_aid
+  # ==========================================================================
+  - name: ipeds_net_price_by_income
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS average net price (cost of attendance minus grant aid) by family-income band,
+      for full-time first-time degree/certificate-seeking undergraduates awarded Title IV
+      federal aid, from the Student Financial Aid and Net Price survey. One row per
+      (unitid, year) for institutions that report it: five columns, one per income band
+      ($0-30,000, $30,001-48,000, $48,001-75,000, $75,001-110,000, $110,001 and above). Net
+      price is dollars per year and can be negative where grants exceed the cost of attendance.
+      price_basis says which NCES column family reported it: 'public' (NPIS4, public
+      institutions, in-state price) or 'private' (NPT4, private not-for-profit and for-profit
+      institutions); the two never overlap for one institution. year is the academic-year-ending
+      vintage (2023 = 2022-23); only the survey year's own prices are held, the earlier two
+      years are in the earlier vintages. Institutions with no first-time full-time Title IV
+      cohort report nothing and have no row. Overall (not income-banded) net price is in
+      ipeds_financial_aid; sticker prices are in ipeds_tuition; join institutions via unitid
+      to ipeds_institutions for state, sector and name. Source: SFA{yy1}{yy2}.zip, plus
+      COST2_{year}.zip from 2023-24 on, under nces.ed.gov/ipeds/complete-data-files/ for 2022-23
+      onward and nces.ed.gov/ipeds/datacenter/data/ before that.
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: IPEDS institution identifier; joins to ipeds_institutions
+      - name: year
+        type: int
+        nullable: false
+        comment: Academic-year-ending vintage (2023 = 2022-23)
+      - name: price_basis
+        type: string
+        nullable: false
+        comment: "Which NCES column family reported the prices: public (NPIS4, public institutions) or private (NPT4, private not-for-profit and for-profit)"
+      - name: net_price_income_0_30k
+        type: int
+        nullable: true
+        comment: Average net price in dollars for students awarded Title IV federal aid whose family income is $0-30,000; may be negative where grants exceed the cost of attendance
+      - name: net_price_income_30k_48k
+        type: int
+        nullable: true
+        comment: Average net price in dollars for students awarded Title IV federal aid whose family income is $30,001-48,000; may be negative where grants exceed the cost of attendance
+      - name: net_price_income_48k_75k
+        type: int
+        nullable: true
+        comment: Average net price in dollars for students awarded Title IV federal aid whose family income is $48,001-75,000; may be negative where grants exceed the cost of attendance
+      - name: net_price_income_75k_110k
+        type: int
+        nullable: true
+        comment: Average net price in dollars for students awarded Title IV federal aid whose family income is $75,001-110,000; may be negative where grants exceed the cost of attendance
+      - name: net_price_income_110k_plus
+        type: int
+        nullable: true
+        comment: Average net price in dollars for students awarded Title IV federal aid whose family income is $110,001 and above; may be negative where grants exceed the cost of attendance
+
+    source:
+      type: http
+      url: "https://nces.ed.gov/ipeds/{ipeds_dir}/SFA{fiscal_yy1}{fiscal_yy2}.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [500, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsNetPriceByIncomeResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsFinancialsDimensionResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2015
+        dataLag: 2
+      ipeds_dir:
+        type: custom
+        dataLag: 2
+      fiscal_yy1:
+        type: custom
+        dataLag: 2
       fiscal_yy2:
         type: custom
         dataLag: 2
