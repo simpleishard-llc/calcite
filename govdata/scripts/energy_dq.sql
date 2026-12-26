@@ -2712,20 +2712,20 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
 WHERE mine_id IS NULL OR subunit_code IS NULL OR report_year IS NULL OR report_quarter IS NULL;
 
--- T7: expected_values — quarter 1-4, non-negative production/hours, coal-rank SIC values only
+-- T7: expected_values — quarter 1-4, non-negative production/hours.
+-- primary_sic is deliberately not checked: a few mines filed as coal in past years are now
+-- classified Limestone/Sand in Mines.zip (18 such rows in the 2022-2026 smoke window).
 INSERT INTO dq_results
 SELECT
   'energy', 'msha_coal_mines_quarterly', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   bad, 0,
-  'report_quarter NOT IN 1-4, production/hours < 0, or primary_sic not a coal rank'
+  'report_quarter NOT IN 1-4 or production/hours < 0'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
   WHERE report_quarter NOT BETWEEN 1 AND 4
      OR production_short_tons < 0 OR hours_worked < 0
-     OR (primary_sic IS NOT NULL
-         AND primary_sic NOT IN ('Coal (Anthracite)', 'Coal (Bituminous)', 'Coal (Lignite)'))
 ) t;
 
 -- T8: worker_coverage — quarterly filings run to the current year (no lag)

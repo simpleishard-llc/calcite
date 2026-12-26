@@ -5133,7 +5133,9 @@ partitionedTables:
       recent quarter is partial: mines that have not filed yet are absent, so the latest quarter
       can read low until filings arrive. controller_name, operator_name, county and primary_sic
       are the mine's CURRENT values from Mines.zip, repeated on every historical quarter, not
-      the values in force that quarter. Cross-references geo.state_ref via state_abbr and
+      the values in force that quarter. A few mines that filed as coal in past years are now
+      classified as limestone or sand in MSHA's mine file, so their primary_sic is not a coal
+      rank; filter on primary_sic for a rank total and it excludes them. Cross-references geo.state_ref via state_abbr and
       energy.eia_coal_mines via mine_id.
 
     dimensions:
