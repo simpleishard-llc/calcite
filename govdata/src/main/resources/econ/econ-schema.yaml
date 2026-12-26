@@ -3722,8 +3722,12 @@ partitionedTables:
       and total (total household debt; 2026Q3 total 19.10, credit_card 1.285). metric =
       pct_balance_90plus_delinquent: percent of each loan type's balance 90+ days delinquent.
       metric = flow_into_early_delinquency_30plus: percent of balance moving from current into
-      30+ days late in the quarter. metric = flow_into_serious_delinquency_90plus: percent of
-      balance newly 90+ days delinquent in the quarter (credit_card 2026Q3 6.87).
+      30+ days late, published by the New York Fed as a four-quarter moving sum (the value at
+      quarter t covers quarters t-3 to t, not the single quarter). metric =
+      flow_into_serious_delinquency_90plus: percent of balance moving from current or up to 60
+      days late into 90+ days late, also a four-quarter moving sum (credit_card 2026Q3 6.87).
+      Both flow values are already annual-scale: do not multiply by four, and the change in the
+      value from one quarter to the next equals the year-over-year change in the quarterly flow.
       metric = balance_share_by_delinquency_status: percent of total balance (loan_type total)
       in each delinquency_status: current, 30_days_late, 60_days_late, 90_days_late,
       120_plus_days_late, severely_derogatory (and total = 100). The loan-type percent metrics
@@ -3751,7 +3755,9 @@ partitionedTables:
         nullable: false
         comment: >
           balance, balance_share_by_delinquency_status, pct_balance_90plus_delinquent,
-          flow_into_early_delinquency_30plus or flow_into_serious_delinquency_90plus (PK part)
+          flow_into_early_delinquency_30plus or flow_into_serious_delinquency_90plus (PK part).
+          The two flow metrics are four-quarter moving sums (quarters t-3 to t), not
+          single-quarter flows
       - name: loan_type
         type: string
         nullable: false
