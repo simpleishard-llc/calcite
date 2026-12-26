@@ -3817,7 +3817,7 @@ public class McpServer {
             + "**MANDATORY**: use this tool for every URL. NEVER use WebFetch or Fetch, except "
             + "to retry a URL this tool reports as refused, as its message directs. Detects "
             + "the content type from the actual fetched bytes and returns it fully parsed: a "
-            + "PDF's text, an .xlsx workbook as JSON sheets/rows, a .docx's text, a .pptx's "
+            + "PDF's text, an .xlsx or .xls workbook as JSON sheets/rows, a .docx's text, a .pptx's "
             + "slide text, or an HTML page converted to Markdown — full content in every case, "
             + "never a summary. Gzip-compressed files (a raw .gz resource, not just a "
             + "compressed transfer) are decompressed automatically before detection, so a "
@@ -16371,8 +16371,8 @@ public class McpServer {
     }
 
     /**
-     * Converts .xlsx bytes (already fetched by {@link #webFetch}) to a JSON sheet/row/column
-     * structure using Apache POI, already a govdata dependency for the same purpose during
+     * Converts .xlsx or .xls bytes (already fetched by {@link #webFetch}) to a JSON
+     * sheet/row/column structure using Apache POI, already a govdata dependency for the same purpose during
      * ETL. Always returns {@code sheets_available} (every sheet's name and row/column count,
      * regardless of {@code maxSheets}) so a workbook with dozens of sheets doesn't silently
      * extract whichever ones happen to come first — the caller can see the full list and name
@@ -16464,9 +16464,7 @@ public class McpServer {
         // fallback-guard: allow -- error text is the answer, see comment above
         } catch (Exception e) {
             log.println("[askamerica-mcp] web_fetch xlsx parse error: " + e.getMessage());
-            return "Could not parse " + urlStr + " as an .xlsx workbook: " + e.getMessage()
-                + ". If this is a .xls (old binary format) or .csv file, this tool cannot "
-                + "help with it — read .csv directly as text via WebFetch.";
+            return "Could not parse " + urlStr + " as an Excel workbook: " + e.getMessage();
         }
     }
 
@@ -16775,6 +16773,47 @@ public class McpServer {
     }
 
     /**
+     * Absolute URLs of the documents a page shows in an embedded viewer (iframe, embed or
+     * object). The viewer elements themselves are dropped before the page is converted, and an
+     * agency order page often holds nothing else, so without this the document's address is lost.
+     * A viewer that takes the document as a query parameter (pdf.js {@code viewer.html?file=...})
+     * yields the document's own address, not the viewer's.
+     */
+    static java.util.List<String> embeddedDocuments(org.jsoup.nodes.Document doc) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (org.jsoup.nodes.Element el
+                : doc.select("iframe[src], iframe[data-src], embed[src], object[data]")) {
+            for (String attr : new String[] {"src", "data-src", "data"}) {
+                String abs = el.absUrl(attr);
+                if (abs.isEmpty()) {
+                    continue;
+                }
+                String noFragment = abs.replaceFirst("#.*$", "");
+                int q = noFragment.indexOf('?');
+                if (DOCUMENT_PATH.matcher(q < 0 ? noFragment : noFragment.substring(0, q)).find()) {
+                    found.add(noFragment);
+                    continue;
+                }
+                if (q < 0) {
+                    continue;
+                }
+                for (String param : noFragment.substring(q + 1).split("&")) {
+                    String raw = param.substring(param.indexOf('=') + 1);
+                    // A bare % is not an escape; keep it literal so decoding cannot fail.
+                    String value = java.net.URLDecoder.decode(
+                        raw.replaceAll("%(?![0-9a-fA-F]{2})", "%25"),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                    String target = org.jsoup.internal.StringUtil.resolve(abs, value);
+                    if (DOCUMENT_PATH.matcher(target.replaceFirst("[?#].*$", "")).find()) {
+                        found.add(target);
+                    }
+                }
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    /**
      * Converts fetched HTML bytes to Markdown directly, with no intermediate summarization
      * step, using jsoup (already a govdata dependency for the same purpose during ETL
      * scraping).
@@ -16784,6 +16823,7 @@ public class McpServer {
             org.jsoup.nodes.Document doc =
                 org.jsoup.Jsoup.parse(new ByteArrayInputStream(bytes), null, urlStr);
             DOCUMENT_LINKS.put(normalizeUrlForMatch(urlStr), documentLinks(doc));
+            java.util.List<String> embedded = embeddedDocuments(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
             java.util.List<String> referenced = referencedLinks(doc, urlStr);
@@ -16812,6 +16852,15 @@ public class McpServer {
             }
             out.put("markdown", markdown);
             out.put("truncated", truncated);
+            if (!embedded.isEmpty()) {
+                ArrayNode docs = out.putArray("embedded_documents");
+                for (String d : embedded) {
+                    docs.add(d);
+                }
+                out.put("embedded_documents_note", "This page shows these files in an embedded "
+                    + "viewer, so their text is NOT in the markdown above. MUST web_fetch each "
+                    + "one before grading a claim about what the document says.");
+            }
             if (!referenced.isEmpty()) {
                 ArrayNode refs = out.putArray("referenced_links");
                 for (String r : referenced) {
@@ -17228,7 +17277,8 @@ public class McpServer {
      * magic numbers; telling xlsx apart from docx requires looking at which top-level entry
      * the zip actually contains ({@code xl/} vs {@code word/}). The HTTP {@code Content-Type}
      * header is used only as a secondary signal once magic bytes are inconclusive — a server
-     * can mislabel the header, but it can't fake a PDF's or zip's magic number.
+     * can mislabel the header, but it can't fake a PDF's or zip's magic number. An Excel
+     * 97-2003 .xls file is reported as "xlsx": the same POI call reads both formats.
      */
     /**
      * Strips multipart/form-data framing from a PDF a server returns wrapped in a single
@@ -17265,6 +17315,34 @@ public class McpServer {
         return java.util.Arrays.copyOfRange(bytes, start, end);
     }
 
+    /** The OLE2 container's magic number, shared by .xls, .doc, .ppt and .msi files. */
+    private static boolean isOle2(byte[] bytes) {
+        return bytes.length >= 8
+            && (bytes[0] & 0xFF) == 0xD0 && (bytes[1] & 0xFF) == 0xCF
+            && (bytes[2] & 0xFF) == 0x11 && (bytes[3] & 0xFF) == 0xE0
+            && (bytes[4] & 0xFF) == 0xA1 && (bytes[5] & 0xFF) == 0xB1
+            && (bytes[6] & 0xFF) == 0x1A && (bytes[7] & 0xFF) == 0xE1;
+    }
+
+    /**
+     * True when an OLE2 container holds an Excel 97-2003 workbook: its root has a
+     * {@code Workbook} stream ({@code Book} in Excel 5/95, which POI does not read).
+     */
+    private static boolean isLegacyExcel(byte[] bytes) {
+        try (org.apache.poi.poifs.filesystem.POIFSFileSystem fs =
+                 new org.apache.poi.poifs.filesystem.POIFSFileSystem(
+                     new ByteArrayInputStream(bytes))) {
+            return fs.getRoot().hasEntryCaseInsensitive("Workbook");
+        // A container POI cannot open is not a readable workbook; the caller reports the bytes
+        // as unrecognized and names the served Content-Type.
+        // fallback-guard: allow -- false means "not a readable workbook", see comment above
+        } catch (java.io.IOException | RuntimeException e) {
+            log.println("[askamerica-mcp] web_fetch OLE2 container unreadable: "
+                + e.getMessage());
+            return false;
+        }
+    }
+
     static String sniffContentKind(byte[] bytes, String contentType) {
         if (bytes.length >= 5
                 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F'
@@ -17292,6 +17370,9 @@ public class McpServer {
                 // Fall through — a zip we can't enumerate is still not html/text/pdf.
             }
             return "unknown";
+        }
+        if (isOle2(bytes)) {
+            return isLegacyExcel(bytes) ? "xlsx" : "unknown";
         }
         String head = new String(bytes, 0, Math.min(bytes.length, 512),
             java.nio.charset.StandardCharsets.UTF_8).trim().toLowerCase(java.util.Locale.ROOT);
