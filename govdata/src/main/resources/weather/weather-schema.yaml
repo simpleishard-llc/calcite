@@ -2619,7 +2619,9 @@ partitionedTables:
       season (calendar year of the storm id), observation date and UTC time, status
       (TD/TS/HU depression, storm, hurricane; EX extratropical; SS/SD subtropical; LO/WV/DB
       remnant low, wave, disturbance), position, maximum sustained wind in knots, minimum
-      pressure in millibars and 34/50/64-kt wind radii by quadrant. Best-track values are
+      pressure in millibars and 34/50/64-kt wind radii by quadrant. Landfall (L) records are
+      absent from the source for Atlantic seasons 1976-1982, so per-season landfall counts from
+      record_identifier are too low in those years. Best-track values are
       post-season reanalysis: the current season is not present until NHC re-issues the file
       the following spring, so real-time season tallies need advisories instead. Pre-satellite
       Atlantic years are incomplete. Use tropical_cyclone_season_summary for accumulated
@@ -2665,7 +2667,7 @@ partitionedTables:
       - name: record_identifier
         type: string
         nullable: true
-        comment: "Special-record flag: L landfall, P minimum pressure, I peak wind, S status change, T additional track point, W max wind, C closest approach to land, G genesis; null for a regular record"
+        comment: "Special-record flag: L landfall, P minimum pressure, I peak wind, S status change, T additional track point, W max wind, C closest approach to land, G genesis; null for a regular record. The NHC file carries no L records for Atlantic seasons 1976-1982 (landfalls such as David and Frederic 1979 or Allen 1980 are not flagged), so counting L records by season understates landfalls in those years; use the track positions instead"
       - name: status
         type: string
         nullable: false
