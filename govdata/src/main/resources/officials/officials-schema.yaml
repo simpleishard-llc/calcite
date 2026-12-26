@@ -2384,6 +2384,128 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ---------------------------------------------------------------------------
+  # FEDERAL_WORKFORCE_BY_OCCUPATION — OPM Federal Workforce Data, monthly Status snapshot
+  # ---------------------------------------------------------------------------
+  - name: federal_workforce_by_occupation
+    # Same monthly Status files as federal_workforce_by_agency (same URLs, so rawCache serves the
+    # download once); aggregated by occupational series instead of duty station. A version change
+    # rewrites the year.
+    freshness:
+      type: hash
+    pattern: "type=federal_workforce_by_occupation/year=*/*.parquet"
+    partitions: *year_partition
+    comment: >
+      Federal government employment by occupation: civilian federal employees (headcount) by
+      month, agency, sub-agency and OPM occupational series, from OPM's Federal Workforce Data
+      (data.opm.gov), the EHRI Status snapshot of every active employee on the last day of each
+      month. One row per snapshot_month x agency_code x agency_subelement x occupational_series_code
+      with headcount (about 25,000 rows a month). Use it for how many people hold an occupation in
+      an agency over time, for example APHIS veterinarians (agency_subelement ANIMAL AND PLANT
+      HEALTH INSPECTION SERVICE, series 0701 VETERINARY MEDICAL SCIENCE), CBP agriculture
+      specialists, nurses 0610, police 0083, IT 2210, air traffic controllers 2152:
+      SUM(headcount) over the occupation for one snapshot_month, never over months. Totals per
+      snapshot_month and sub-element equal federal_workforce_by_agency. Duty-station state, grade,
+      pay and demographic fields are not carried (state breakdown without occupation is in
+      federal_workforce_by_agency). Hires and separations by occupation are in
+      federal_workforce_flows. Months OPM has not yet received in full are published as received
+      and republished as a new version when complete. Source: data.opm.gov/api/v1/files/employment.
+
+    dimensions:
+      type:
+        - federal_workforce_by_occupation
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2005}"
+        minYear: 2005
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: snapshot_month
+        type: string
+        nullable: false
+        comment: "Snapshot month as YYYYMM (the last day of that month); PK component"
+      - name: department_code
+        type: string
+        nullable: false
+        comment: OPM department code (cabinet department or independent-agency grouping)
+      - name: department
+        type: string
+        nullable: false
+        comment: Department name as published, e.g. DEPARTMENT OF AGRICULTURE
+      - name: agency_code
+        type: string
+        nullable: false
+        comment: OPM agency code; PK component
+      - name: agency
+        type: string
+        nullable: false
+        comment: Agency name as published
+      - name: agency_subelement_code
+        type: string
+        nullable: true
+        comment: OPM agency sub-element (bureau/component) code; PK component, null where OPM reports no sub-element
+      - name: agency_subelement
+        type: string
+        nullable: false
+        comment: Agency sub-element name as published, e.g. ANIMAL AND PLANT HEALTH INSPECTION SERVICE; PK component
+      - name: occupational_group_code
+        type: string
+        nullable: true
+        comment: OPM occupational group code (first two digits of the series, e.g. 0700 Veterinary Medical Science group); null where OPM reports none
+      - name: occupational_group
+        type: string
+        nullable: true
+        comment: Occupational group name as published
+      - name: occupational_series_code
+        type: string
+        nullable: true
+        comment: "OPM occupational series code (0701 = Veterinary Medical Science); PK component, null where OPM reports none"
+      - name: occupational_series
+        type: string
+        nullable: true
+        comment: Occupational series name as published
+      - name: headcount
+        type: long
+        nullable: false
+        comment: Federal civilian employees on the snapshot date in this agency sub-element and occupational series (sum of the source count column, in pay or non-pay status)
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of snapshot_month; partition column
+
+    source:
+      type: http
+      # Placeholder URL: OpmFederalWorkforceByOccupationProvider lists and downloads the monthly
+      # parquet files itself and never uses HttpSource's fetch.
+      url: "https://data.opm.gov/api/v1/files/employment"
+      method: GET
+      response:
+        format: json  # ignored: the provider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.OpmFederalWorkforceByOccupationProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_workforce_by_occupation/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: federal_workforce_by_occupation
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -2391,6 +2513,8 @@ partitionedTables:
 constraints:
   federal_workforce_by_agency:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
+  federal_workforce_by_occupation:
+    primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, occupational_series_code]
   federal_workforce_flows:
     primaryKey: [flow_type, file_month, effective_month, agency_code, agency_subelement_code, agency_subelement, occupational_series_code, occupational_series, category_code]
   members:
