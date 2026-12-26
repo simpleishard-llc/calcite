@@ -4437,6 +4437,274 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # DAMS — USACE National Inventory of Dams (static snapshot, new 26 Dec 2026)
+  # ---------------------------------------------------------------------------
+  - name: dams
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dams/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      US Army Corps of Engineers National Inventory of Dams (NID): one row per dam, about
+      92,700 dams in the 50 states, DC and territories, loaded from the NID's national CSV
+      export (the file's own "Data Last Updated" stamp was 2026-12-17 when checked). Carries
+      hazard potential classification (High / Significant / Low; the consequence of failure,
+      not its likelihood), condition assessment and its date, Emergency Action Plan (EAP)
+      status and last revision date, last inspection date, dam type, height, storage,
+      year completed, owner, state, county, river and coordinates. The NID API returns EAP
+      status that the public ArcGIS layer masks, which is why the CSV export is used.
+      Holdings are cumulative inventory records, not events: they carry no failure or
+      incident history. Many dams have no recorded condition assessment (Not Rated or null)
+      or inspection date. The source has no FIPS codes; join to geo.counties on state_name
+      and county_name. Key is federal_id; nid_id is blank for a few dams and shared by about
+      440 records.
+
+    dimensions:
+      type:
+        - dams
+
+    columns:
+      - name: federal_id
+        type: string
+        nullable: true
+        comment: "Federal ID assigned by the NID (unique per dam; primary key). Prefix is the state or agency code, e.g. AL83474"
+      - name: nid_id
+        type: string
+        nullable: true
+        comment: "NID ID; blank for a few dams and shared by ~440 records, so not a key (use federal_id)"
+      - name: dam_name
+        type: string
+        nullable: true
+        comment: "Dam name"
+      - name: other_names
+        type: string
+        nullable: true
+        comment: "Other names the dam is known by"
+      - name: agency_dam_id
+        type: string
+        nullable: true
+        comment: "Dam ID assigned by the state or federal regulating agency"
+      - name: owner_names
+        type: string
+        nullable: true
+        comment: "Owner names (semicolon-separated when several)"
+      - name: primary_owner_type
+        type: string
+        nullable: true
+        comment: "Primary owner type: Private, Local Government, State, Federal, Public Utility, etc."
+      - name: primary_purpose
+        type: string
+        nullable: true
+        comment: "Primary purpose (Recreation, Flood Risk Reduction, Water Supply, Irrigation, Hydroelectric, ...)"
+      - name: purposes
+        type: string
+        nullable: true
+        comment: "All purposes, comma-separated"
+      - name: source_agency
+        type: string
+        nullable: true
+        comment: "State or federal agency that supplied the record"
+      - name: latitude
+        type: double
+        nullable: true
+        comment: "Latitude, decimal degrees"
+      - name: longitude
+        type: double
+        nullable: true
+        comment: "Longitude, decimal degrees"
+      - name: state_name
+        type: string
+        nullable: true
+        comment: "State or territory name (full name, e.g. Alabama)"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County name as published (no FIPS in the source; join to geo.counties on state and name)"
+      - name: city
+        type: string
+        nullable: true
+        comment: "Nearest city"
+      - name: river_name
+        type: string
+        nullable: true
+        comment: "River or stream the dam impounds"
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: "Congressional district text, e.g. 'Alabama, Congressional District 02'"
+      - name: state_regulated
+        type: boolean
+        nullable: true
+        comment: "True when a state dam-safety program regulates the dam"
+      - name: state_regulatory_agency
+        type: string
+        nullable: true
+        comment: "State agency that regulates the dam"
+      - name: federally_regulated
+        type: boolean
+        nullable: true
+        comment: "True when a federal agency regulates the dam"
+      - name: federal_agency_owners
+        type: string
+        nullable: true
+        comment: "Federal agency owner(s), when federally owned"
+      - name: primary_dam_type
+        type: string
+        nullable: true
+        comment: "Primary dam type (Earth, Concrete, Rockfill, Gravity, ...)"
+      - name: dam_types
+        type: string
+        nullable: true
+        comment: "All dam types, comma-separated"
+      - name: foundation
+        type: string
+        nullable: true
+        comment: "Foundation type (Soil, Rock, Soil and Rock, ...)"
+      - name: dam_height_ft
+        type: double
+        nullable: true
+        comment: "Dam height, feet"
+      - name: nid_height_ft
+        type: double
+        nullable: true
+        comment: "NID height (the height used for the NID inclusion criteria), feet"
+      - name: nid_height_category
+        type: string
+        nullable: true
+        comment: "NID height category (Less than 25 feet, 25-50 feet, 51-100 feet, ...)"
+      - name: dam_length_ft
+        type: double
+        nullable: true
+        comment: "Dam length, feet"
+      - name: volume_cubic_yards
+        type: double
+        nullable: true
+        comment: "Embankment volume, cubic yards"
+      - name: year_completed
+        type: integer
+        nullable: true
+        comment: "Year the dam was completed; null when undetermined"
+      - name: years_modified
+        type: string
+        nullable: true
+        comment: "Years of major modification, comma-separated"
+      - name: nid_storage_acre_ft
+        type: double
+        nullable: true
+        comment: "NID storage, acre-feet"
+      - name: max_storage_acre_ft
+        type: double
+        nullable: true
+        comment: "Maximum storage, acre-feet"
+      - name: normal_storage_acre_ft
+        type: double
+        nullable: true
+        comment: "Normal storage, acre-feet"
+      - name: surface_area_acres
+        type: double
+        nullable: true
+        comment: "Reservoir surface area, acres"
+      - name: drainage_area_sq_mi
+        type: double
+        nullable: true
+        comment: "Drainage area, square miles"
+      - name: max_discharge_cfs
+        type: double
+        nullable: true
+        comment: "Maximum discharge, cubic feet per second"
+      - name: spillway_type
+        type: string
+        nullable: true
+        comment: "Spillway type (Controlled, Uncontrolled, None)"
+      - name: spillway_width_ft
+        type: double
+        nullable: true
+        comment: "Spillway width, feet"
+      - name: outlet_gate_type
+        type: string
+        nullable: true
+        comment: "Outlet gate type(s)"
+      - name: record_updated_date
+        type: date
+        nullable: true
+        comment: "Date this dam's NID record was last updated"
+      - name: last_inspection_date
+        type: date
+        nullable: true
+        comment: "Date of the most recent safety inspection recorded in the NID; null when none recorded"
+      - name: inspection_frequency_years
+        type: integer
+        nullable: true
+        comment: "Required inspection interval in years (0 when not set)"
+      - name: hazard_potential
+        type: string
+        nullable: true
+        comment: "Hazard potential classification: High, Significant, Low or Undetermined (consequence of failure, not likelihood)"
+      - name: condition_assessment
+        type: string
+        nullable: true
+        comment: "Condition assessment: Satisfactory, Fair, Poor, Unsatisfactory, Not Rated or Not Available"
+      - name: condition_assessment_date
+        type: date
+        nullable: true
+        comment: "Date of the condition assessment"
+      - name: operational_status
+        type: string
+        nullable: true
+        comment: "Operational status (Normal Operations, Not Applicable, ...)"
+      - name: operational_status_date
+        type: date
+        nullable: true
+        comment: "Date of the operational status"
+      - name: eap_prepared
+        type: string
+        nullable: true
+        comment: "Emergency Action Plan status: Yes, No, Not Required or Unknown"
+      - name: eap_last_revision_date
+        type: date
+        nullable: true
+        comment: "Date the EAP was last revised"
+      - name: inundation_maps_in_nid
+        type: string
+        nullable: true
+        comment: "Whether inundation maps have been added to the NID (Yes, No, N/A)"
+
+    source:
+      type: http
+      url: "https://nid.sec.usace.army.mil/api/nation/csv"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT   # NidDamsTransformer drops the one-line preamble and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.NidDamsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dams/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: dams
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4448,6 +4716,9 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  dams:
+    primaryKey: [federal_id]
 
   wildland_fire_incident_reviews:
     primaryKey: [review_id]
