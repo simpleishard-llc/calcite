@@ -1247,3 +1247,14 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/patents/patent_operations_monthly',
 WHERE month = DATE '2025-09-01' AND tech_center = 'all'
   AND ((measure = 'upr_unexamined_inventory' AND value = 788229)
     OR (measure = 'traditional_total_pendency' AND ABS(value - 26.3) < 0.05));
+
+-- T7b: total pending UPR applications, spot-checked against patents-main.csv as read on
+-- 2026-12-20 (Sep 2015 1,147,595; Nov 2026 1,280,373, the figure IPWatchdog reported on 2026-12-16)
+INSERT INTO dq_results
+SELECT 'patents', 'patent_operations_monthly', 'T7b_total_pending',
+  CASE WHEN COUNT(*) = 2 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2, 'upr_total_pending_applications Sep 2015=1147595 and Nov 2026=1280373'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/patents/patent_operations_monthly', allow_moved_paths := true)
+WHERE measure = 'upr_total_pending_applications' AND tech_center = 'all'
+  AND ((month = DATE '2015-09-01' AND value = 1147595)
+    OR (month = DATE '2026-11-01' AND value = 1280373));
