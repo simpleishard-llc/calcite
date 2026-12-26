@@ -406,7 +406,8 @@ FROM (SELECT SUM(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}
 
 -- ------------------------------------------------------------
 -- TABLE: ghg_state_inventory (partition col: type)
--- inventory_end_year and release_version are constant within one release by design.
+-- inventory_end_year and release_version are constant within one release by design; fuel2 is
+-- 'Wood' wherever it is present (the workbook's only detailed fuel, on biomass lines).
 -- ------------------------------------------------------------
 INSERT INTO dq_results
 SELECT 'environment', 'ghg_state_inventory', 'T1_existence',
@@ -432,7 +433,7 @@ SELECT 'environment', 'ghg_state_inventory', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'inventory_end_year', 'release_version')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'inventory_end_year', 'release_version', 'fuel2')));
 INSERT INTO dq_results
 SELECT 'environment', 'ghg_state_inventory', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/state/ghg/gwp/value rows'

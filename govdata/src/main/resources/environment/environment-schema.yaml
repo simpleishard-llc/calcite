@@ -2027,11 +2027,11 @@ partitionedTables:
       - name: fuel1
         type: string
         nullable: true
-        comment: "High-level fuel for fossil fuel combustion lines (Coal, Natural Gas, Petroleum ...); PK component"
+        comment: "High-level fuel on fuel-combustion lines: Coal, Natural Gas, Petroleum, Biomass, Geothermal, Other; null elsewhere; PK component"
       - name: fuel2
         type: string
         nullable: true
-        comment: "Detailed fuel for fossil fuel combustion lines; PK component"
+        comment: "Detailed fuel; only populated value is Wood (on Biomass fuel1 lines), null elsewhere; PK component"
       - name: ghg
         type: string
         nullable: false
