@@ -2,9 +2,9 @@
  "date": "2026-12-26",
  "selection_rule": "Every statement by an in-scope officeholder (current or former president or vice president, current Supreme Court justice, current governor, current cabinet secretary, current member of Congress) quoted in a story published on Dec. 25 or Dec. 26, 2026 in the politics feeds of NPR, PBS NewsHour, CBS News, Fox News, Roll Call, The Guardian and the Christian Science Monitor, as read at 3:04 a.m. ET on Dec. 26, plus the presidential message on the 250th anniversary of Washington's crossing of the Delaware that the White House published on Dec. 25, less the stories earlier pages already used. No interview program or Congressional Record transcript on the source list fell in the story dates; transcripts of the seven days to Dec. 26 were used to confirm quotes. PBS NewsHour carries Associated Press reporting. Two CBS video pages held only site navigation and were not used. Statements by people outside the offices in scope (including spokespeople, White House staff, Justice Department officials below the attorney general, an agency administrator, foreign officials, state legislators, members-elect, governors-elect, former officials and commentators) were left out. Statements are worded as the outlet or the transcript reported them; an opinion or promise a speaker repeated on one subject is shown once, with the other wordings listed beneath it.",
  "lede": [
-  "On Christmas Eve and Christmas Day, President Trump spoke to reporters and service members from Mar-a-Lago and posted a holiday message on Truth Social. He said he would sign a bill restricting China's access to advanced U.S. computing chips, discussed the Iran war, former aide John McEntee and Cuba, and in his post described crime, immigration, the economy and the 2026 midterm elections in figures checked below.",
-  "The White House published a presidential message for the 250th anniversary of George Washington's crossing of the Delaware, whose historical details are checked against the record. Rep. Robert Garcia of California, the incoming House Oversight chairman, said the Justice Department was withholding Epstein files, after the department wrote that he had visited its reading room twice in 11 months.",
-  "Also quoted: Defense Secretary Pete Hegseth on a new Pentagon religious affairs office, Rep. Ro Khanna of California on a proposed economic platform, and Attorney General Todd Blanche on the April rescheduling of medical marijuana."
+  "On Christmas Eve and Christmas Day, President Trump spoke to reporters and service members from Mar-a-Lago and posted a holiday message on Truth Social. He said he would sign a bill restricting China's access to advanced U.S. computing chips, and discussed the Iran war, Vice President Vance's reception at a Turning Point USA conference, former aide John McEntee and Cuba.",
+  "His Truth Social post made several factual claims that were checked. The claims that Republicans won the House and Senate in all three elections he was on the ballot, that crime is rising in New York, Chicago and Los Angeles, and that wealth per person is at its highest are rated contradicted: Democrats won the House in 2020, crime fell in all three cities in the months reported, and household net worth fell in the latest quarter. The claim that poverty is at its lowest recorded level is supported on the official measure. The murder-rate, D.C. crime, employment, prosperity and deportation claims are unsettled.",
+  "The White House published a presidential message for the 250th anniversary of George Washington's crossing of the Delaware; its four historical details checked are supported. Rep. Robert Garcia of California, the incoming House Oversight chairman, said the Justice Department was withholding Epstein files, after the department wrote that he had visited its reading room twice in 11 months; both of his factual statements are unsettled. Also quoted: Defense Secretary Pete Hegseth on a new Pentagon religious affairs office, Rep. Ro Khanna of California on a proposed economic platform, and Attorney General Todd Blanche on the April rescheduling of medical marijuana."
  ],
  "stories": [
   {
@@ -604,8 +604,8 @@
    "kind": "factual",
    "test": "True if official Metropolitan Police Department or FBI data show crime in Washington, D.C., down about 90 percent over a stated comparison period. False if official data show D.C. crime down far less than 90 percent over any reasonable recent comparison period. Cannot be determined if the comparison period is not stated and some subcategory or short window shows a decline near 90 percent while overall crime does not.",
    "premise": null,
-   "result": "contradicted",
-   "finding": "FBI Return A data in the warehouse show all crimes reported by D.C. police in January to November 2026 down 4.6 percent from the same months of 2025 (39,953 to 38,117), and the check read D.C. police's own dashboard showing all crime down 9 percent year to date and 18 percent in 2025 from 2024. No overall comparison approaches 90 percent; single categories such as carjackings fell more steeply from their 2023 peak, and the 2026 figures are preliminary.",
+   "result": "unsettled",
+   "finding": "The statement gives no comparison period. FBI Return A data in the warehouse show all crimes reported by D.C. police in January to November 2026 down 4.6 percent from the same months of 2025 (39,953 to 38,117), and D.C. police's dashboard, as read by the check, shows all crime down 9 percent year to date and 18 percent in 2025 from 2024. Single categories fell much further from their 2023 peak, with carjackings down 85 percent as reported by FOX 5 DC, so whether 'crime is down 90%' fits depends on the measure and period meant.",
    "evidence": [
     {
      "label": "crime.cde_reta (queried Dec. 26, 2026)",
@@ -660,10 +660,16 @@
    "test": "True if official crime data show crime rising in the most recent period in New York City (including its subways), Chicago and Los Angeles. False if official data show crime falling in each of those places in the most recent period. Cannot be determined if the data are mixed across the places or crime types, or 'getting worse' depends on the period chosen.",
    "premise": null,
    "result": "contradicted",
-   "finding": "The FBI Return A file shows 2026 below 2025 in all three cities on the months filed. NYC, January to September: murder 234 to 189, robbery 11,322 to 9,788, aggravated assault 28,374 to 27,535, all crimes 328,507 to 308,711. Los Angeles, all 12 months loaded: murder 225 to 198, robbery 7,230 to 6,498, all crimes 147,510 to 133,664. Chicago, January to April only: murder 103 to 102, robbery 1,773 to 1,279, all crimes 50,043 to 43,373. That runs against \"getting worse, not better\". I could not test the subways separately. Chicago data stops at April, and LA's December 2026 counts look like a placeholder rather than a real month.",
+   "finding": "FBI Return A data show 2026 below 2025 in all three cities on the months compared. Los Angeles, January to November: all crimes 135,549 to 129,825, murder 205 to 197, robbery 6,629 to 6,308. New York City, January to September: murder 234 to 189, all crimes 328,507 to 308,711. Chicago, January to April: murder 103 to 102, all crimes 50,043 to 43,373. Subway crime is not reported separately in this data.",
    "evidence": [
     {
-     "label": "crime.cde_reta (queried Dec. 26, 2026)",
+     "label": "crime.cde_reta (Los Angeles, Jan.-Nov. 2025 and 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cde_reta-table",
+     "askamerica": true,
+     "sql": "select \"year\", sum(case when month<=11 then actual_all_crimes else 0 end) all_jan_nov, sum(case when month<=11 then actual_murder else 0 end) mu_jan_nov, sum(case when month<=11 then actual_robbery_total else 0 end) rob_jan_nov from crime.cde_reta where ori='CA01942' and agency_name='LOS ANGELES' and \"year\" in (2025,2026) group by \"year\" order by \"year\""
+    },
+    {
+     "label": "crime.cde_reta (New York, Chicago, D.C., matching months 2025 and 2026)",
      "url": "https://askamerica.ai/catalog/schemas/crime/#cde_reta-table",
      "askamerica": true,
      "sql": "select a.ori, a.agency_name, count(*) months, min(a.month) m1, max(a.month) m2, sum(a.actual_murder) mu25, sum(b.actual_murder) mu26, sum(a.actual_robbery_total) r25, sum(b.actual_robbery_total) r26, sum(a.actual_assault_total-a.actual_assault_simple) ag25, sum(b.actual_assault_total-b.actual_assault_simple) ag26, sum(a.actual_all_crimes) all25, sum(b.actual_all_crimes) all26 from crime.cde_reta a join crime.cde_reta b on a.ori=b.ori and a.agency_name=b.agency_name and a.month=b.month where a.ori in ('NY03030','CA01942','ILCPD00','DCMPD00') and a.agency_name in ('NEW YORK','LOS ANGELES','CHICAGO','WASHINGTON') and a.\"year\"=2025 and b.\"year\"=2026 and a.date_of_last_update<>'000000' and b.date_of_last_update<>'000000' and b.actual_all_crimes>0 group by a.ori, a.agency_name"
@@ -739,7 +745,7 @@
    "test": "True if official DHS or ICE figures show removals or departures of people in the country illegally in 2025 or 2026 above those of any earlier year on record. False if official figures show removals or departures in 2025 and 2026 below some earlier year. Cannot be determined if only partial-year, self-deportation estimates or unofficial counts are available ('record numbers' cannot be tied to a published series).",
    "premise": null,
    "result": "unsettled",
-   "finding": "No official DHS or ICE series for 2025-26 is published or loaded (the warehouse ends at FY2023, with FY2013 removals at 432,330), so the test's \"true\" and \"false\" branches cannot be reached. Brookings' analysis of ICE FOIA records puts 2025-26 formal removals at about 25,100 a month (slightly below pre-inauguration) and total removals plus returns slightly below FY2013 annualized, while DHS's own \"record\" claim rests on unpublished self-deportation counts.",
+   "finding": "No official DHS or ICE annual removal figures for 2025 or 2026 have been published; DHS's yearbook figures put removals at 432,330 in FY2013. Brookings' analysis of ICE records puts formal removals since January 2025 at about 25,100 a month, slightly below the earlier pace, and total removals plus returns slightly below FY2013's annualized level, while DHS's 'record' claim, as reported by Fox News, rests on unpublished self-deportation counts.",
    "evidence": [
     {
      "label": "crime.dhs_repatriations_by_year (queried Dec. 26, 2026)",
@@ -854,7 +860,7 @@
    "test": "True if official House and Senate results show the president's party lost fewer seats in the 2026 midterms than the president's party lost in at least some earlier midterm elections. False if the 2026 losses were as large as or larger than every earlier midterm loss by a president's party. Cannot be determined if the 2026 results are not final or 'not nearly as bad as some' cannot be tied to a seat count (the claim that Republicans would have won with Trump on the ballot is a prediction and is not assessed).",
    "premise": "The president's party lost less ground in the 2026 midterm elections than the parties of some earlier presidents lost in midterm elections.",
    "result": "supported",
-   "finding": "The 2026 results show the president's party losing 45 House seats (Democrats 260, Republicans 175) and 9 Senate seats (Republicans 53 to 44). Earlier presidents' parties lost more House seats in 1922 (77), 1938 (72), 2010 (63) and 1994 (54), so Republicans lost fewer House seats than in at least some earlier midterms. Senate losses were larger in 1958 (13) and 1946 (11). The 2026 seat counts come from Wikipedia, a secondary source. The warehouse has no 2026 rows, and I did not read the Clerk's or Senate's official tallies.",
+   "finding": "The 2026 results show the president's party losing 45 House seats (Democrats 260, Republicans 175) and 9 Senate seats. Earlier presidents' parties lost more House seats in 1922 (77), 1938 (72), 2010 (63) and 1994 (54), and more Senate seats in 1958 (13) and 1946 (11). The 2026 seat counts are as reported by Wikipedia; the official tallies were not read directly.",
    "evidence": [
     {
      "label": "2026 US elections (Wikipedia)",
@@ -906,8 +912,8 @@
    "kind": "factual",
    "test": "True if official results show Republicans won majorities in both the House and the Senate in 2016, 2020 and 2024, the three general elections in which Trump was on the ballot. False if official results show Republicans failed to win a majority of either chamber in any of those three elections. Cannot be determined if control of a chamber turned on a tie-breaking vice president or later runoffs in a way that makes 'won' a matter of reading.",
    "premise": null,
-   "result": "false",
-   "finding": "Warehouse rows from the FEC's official 2020 results show Democrats won 222 House districts and Republicans 213, so Republicans did not win the House in 2020. Republicans did win the House in 2016 (241 districts) and 2024 (220), but the statement says all three elections. The 2020 Senate also ended 50-50, with Democrats holding the majority through the vice president's tie-breaking vote. The House result alone decides this, and no later runoff can change it.",
+   "result": "contradicted",
+   "finding": "Warehouse rows of the official 2020 House results show Democrats won 222 districts and Republicans 213, so Republicans did not win the House in 2020; they did win it in 2016 (241) and 2024 (220). The 2020 Senate ended 50-50, with Democrats in the majority through the vice president's vote. The verb 'won' is Fox News's; the original post could not be read directly.",
    "evidence": [
     {
      "label": "officials.house_election_results (queried Dec. 26, 2026)",
@@ -954,7 +960,7 @@
    "test": "True if official measures of U.S. prosperity, such as real GDP per capita, real median household income or household net worth, are at record highs in their latest published figures. False if the latest published official figures for those measures are below an earlier peak. Cannot be determined if the measures disagree or 'prosperity numbers' cannot be tied to a specific series.",
    "premise": null,
    "result": "unsettled",
-   "finding": "Two of the measures are at records: real median household income was $87,460 in 2025, the highest since 1967 (the prior high was $85,320 in 2019), and real GDP reached 24,663 (billions of chained 2017 dollars) in 2026Q3, the highest of the last eight quarters. I did not compute per-person real GDP; population growth, about 0.4%, is well below real GDP growth, about 2.3% year over year. Household net worth fell $1.3T in 2026Q3 to $196.3T, below the 2026Q2 level, so the measures disagree and \"Prosperity Numbers\" cannot be tied to one series.",
+   "finding": "Real median household income was $87,460 in 2025, the highest since the series began in 1967 (the prior high was $85,320 in 2019), and real GDP reached $24.66 trillion (chained 2017 dollars) in the third quarter of 2026, well ahead of population growth. Household net worth fell $1.3 trillion in that quarter to $196.3 trillion, so the measures disagree and 'Prosperity Numbers' cannot be tied to one series.",
    "evidence": [
     {
      "label": "econ.fred_indicators (queried Dec. 26, 2026)",
@@ -1058,7 +1064,7 @@
    "test": "True if official data (Federal Reserve household net worth or BEA real per-capita figures) show U.S. wealth per person at a record high in the latest published quarter. False if the latest published figure is below an earlier peak. Cannot be determined if the latest figure is not yet published or 'wealth per person' cannot be tied to one series ('best' is not assessed).",
    "premise": null,
    "result": "contradicted",
-   "finding": "The Fed's Z.1 for 2026Q3 shows household and nonprofit net worth down $1.3T (-0.7%) to $196.3T from $197.6T in 2026Q2, so the latest quarter is below the prior peak. Population growth is small, so wealth per person also fell. What remains open: Z.1 figures are revised, and I did not compute a real per-person series.",
+   "finding": "The Federal Reserve's Z.1 for the third quarter of 2026 shows household and nonprofit net worth down $1.3 trillion (0.7 percent) to $196.3 trillion from $197.6 trillion in the second quarter; with population growth small, wealth per person fell too. What remains open: Z.1 figures are revised, and no inflation-adjusted per-person series was computed.",
    "evidence": [
     {
      "label": "econ.household_wealth_distribution (queried Dec. 26, 2026)",
@@ -1376,7 +1382,7 @@
    "test": "True if a primary document, such as Epstein's own writing, recording or correspondence in released records, shows Epstein calling Donald Trump his best friend. False if the released record shows Epstein never described Trump that way. Cannot be determined if only secondary accounts of such a statement exist.",
    "premise": null,
    "result": "unsettled",
-   "finding": "The closest documented Epstein wording is a 2019 interview in which he reportedly called Trump his \"closest friend for 10 years\" (CNN timeline, which I read). I found no primary document with Epstein's own words \"best friend\", and the interview itself was not read, so only secondary accounts exist.",
+   "finding": "The closest documented wording is a 2019 interview in which Epstein reportedly called Trump his \"closest friend for 10 years\", as reported in CNN's timeline. No primary document with Epstein's own words \"best friend\" was found, and the interview itself was not read, so only secondary accounts exist.",
    "evidence": [
     {
      "label": "CNN Trump-Epstein timeline",
@@ -1520,10 +1526,27 @@
    "kind": "factual",
    "test": "True if historical records, such as the National Park Service or George Washington's Mount Vernon, put the force that crossed with Washington at about 2,400 men, crossing at night in ice-filled water. False if those records give a substantially different number or describe a daytime crossing. Cannot be determined if the records give a range that does not settle the figure.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "History.com says Washington's unit of 2,400 men was left to cross after the other two columns found the river frozen. Wikipedia and Fox Weather also give about 2,400 men, and History.com and Wikipedia describe the crossing as a nighttime one through ice-clogged water.",
+   "evidence": [
+    {
+     "label": "History.com, Washington crossing weather",
+     "url": "https://history.com/articles/george-washington-delaware-crossing-weather"
+    },
+    {
+     "label": "Fox Weather, Christmas nor'easter",
+     "url": "https://www.foxweather.com/learn/weather-george-washington-crossed-delaware-river-christmas-1776"
+    },
+    {
+     "label": "Wikipedia, crossing of the Delaware",
+     "url": "https://en.wikipedia.org/wiki/Washington%27s_crossing_of_the_Delaware_River"
+    },
+    {
+     "label": "White House message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-the-250th-anniversary-of-general-george-washingtons-crossing-of-the-delaware/"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-26",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1554,10 +1577,23 @@
    "kind": "factual",
    "test": "True if historical records put the main army's landing on the New Jersey side around 3 a.m. on Dec. 26, 1776, after a crossing of about 11 hours. False if those records give a substantially different time or duration. Cannot be determined if the records disagree on the times.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "History.com says the last soldier stepped ashore at 3 a.m. on Dec. 26, and Fox Weather says the army moved through iced waters for 11 hours; Wikipedia says the crossing began at 4 p.m. on Dec. 25. The National Park Service and Mount Vernon pages could not be read.",
+   "evidence": [
+    {
+     "label": "History.com, Washington crossing weather",
+     "url": "https://history.com/articles/george-washington-delaware-crossing-weather"
+    },
+    {
+     "label": "Fox Weather",
+     "url": "https://www.foxweather.com/learn/weather-george-washington-crossed-delaware-river-christmas-1776"
+    },
+    {
+     "label": "Wikipedia, crossing of the Delaware",
+     "url": "https://en.wikipedia.org/wiki/Washington%27s_crossing_of_the_Delaware_River"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-26",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1588,10 +1624,19 @@
    "kind": "factual",
    "test": "True if historical records report that many soldiers on the march to Trenton lacked shoes and that two soldiers froze to death. False if those records report no deaths from cold or that the men were adequately shod. Cannot be determined if the records give differing accounts of deaths or footwear.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Wikipedia's Battle of Trenton article says many troops had no boots and wore rags on their feet, that some men's feet bled into the snow, and that two men died on the march. History.com says the Americans suffered two frozen to death. The sources call it \"barefoot\" only loosely (rags on feet, no boots), and the statement itself hedges with \"reportedly.\"",
+   "evidence": [
+    {
+     "label": "Wikipedia, Battle of Trenton",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Trenton"
+    },
+    {
+     "label": "History.com, Battles of Trenton and Princeton",
+     "url": "https://www.history.com/articles/battles-of-trenton-and-princeton"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-26",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1622,10 +1667,19 @@
    "kind": "factual",
    "test": "True if historical records date the Battle of Princeton to Jan. 3, 1777, and record it as an American victory. False if those records give a different date or outcome. Cannot be determined if the records disagree.",
    "premise": null,
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The American Battlefield Trust lists the Battle of Princeton as Jan. 3, 1777, with the result \"American Victory.\" Its narrative says Washington defeated the British regulars.",
+   "evidence": [
+    {
+     "label": "American Battlefield Trust, Princeton",
+     "url": "https://www.battlefields.org/learn/revolutionary-war/battles/princeton"
+    },
+    {
+     "label": "White House message",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/presidential-message-on-the-250th-anniversary-of-general-george-washingtons-crossing-of-the-delaware/"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-26",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
