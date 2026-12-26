@@ -339,6 +339,13 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # MSHA quarterly filings: the file runs to the current quarter (2026 Q3 on 2026-12-26), so the
+  # current calendar year is requested with no lag.
+  msha_coal_quarterly_years: &msha_coal_quarterly_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -4967,6 +4974,11 @@ partitionedTables:
       average seam height (underground mines). The transformer filters by the requested
       year dimension. Cross-references geo.state_ref via state_abbr.
 
+      primary_sic is the mine's coal rank ('Coal (Anthracite)', 'Coal (Bituminous)',
+      'Coal (Lignite)'), the current MSHA value repeated on every year row. Group or filter on
+      it for an anthracite total. For quarterly production, hours and employment, including the
+      current year, see msha_coal_mines_quarterly.
+
       controller_name and operator_name are unstructured (no per-row id) — mine_id is
       per-mine, not per-company. ref.canonical_org_entity carries each as an
       already-resolved identity (eia_coal_controller_name, eia_coal_operator_name,
@@ -5052,6 +5064,18 @@ partitionedTables:
         type: double
         nullable: true
         comment: Average mine height in inches (underground mines only)
+      - name: primary_sic
+        type: string
+        nullable: true
+        comment: >
+          MSHA primary SIC description from the mine file: 'Coal (Anthracite)',
+          'Coal (Bituminous)' or 'Coal (Lignite)'. This is the coal rank; filter on it to total
+          anthracite instead of listing Pennsylvania counties. Current value for the mine,
+          repeated on every year row.
+      - name: primary_sic_code
+        type: string
+        nullable: true
+        comment: MSHA primary SIC code (e.g. '123100' anthracite, '122200' bituminous, '122100' lignite)
 
     source:
       type: http
@@ -5075,6 +5099,133 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_coal_mines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # MSHA COAL MINES QUARTERLY - MSHA MinesProdQuarterly coal production, hours, employment
+  # ---------------------------------------------------------------------------
+  - name: msha_coal_mines_quarterly
+    # MSHA MinesProdQuarterly (Form 7000-2 quarterly filings), one row per mine, subunit, calendar
+    # year and quarter. Republished as a complete file replacement; the in-progress year and the
+    # prior year absorb late and amended filings, so the current and prior year are re-fetched.
+    # https://arlweb.msha.gov/opengovernmentdata/ogimsha.asp
+    lookbackPeriods: 2
+    freshness:
+      type: etag
+    pattern: "type=msha_coal_quarterly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      MSHA quarterly coal mine production, hours worked and average employment, one row per coal
+      mine + subunit + calendar year + quarter (MinesProdQuarterly.zip filtered to
+      COAL_METAL_IND = 'C', 2010 to the latest filed quarter, which was 2026 Q3 on 2026-12-26).
+      Use it for current-year coal output and jobs that the annual eia_coal_mines table, which
+      lags a year, cannot answer: sum production_short_tons by report_year and report_quarter
+      for a national or state total, or by primary_sic for a coal rank. primary_sic is the
+      mine's coal rank ('Coal (Anthracite)', 'Coal (Bituminous)', 'Coal (Lignite)'); anthracite
+      is a rank, so no Pennsylvania county list is needed. Quarter is the calendar quarter
+      (report_quarter 1 to 4), not MSHA's fiscal quarter.
+
+      avg_employee_count is per subunit; sum it across subunits and mines for a quarter total
+      (a mine with an underground and a surface subunit reports each separately). The most
+      recent quarter is partial: mines that have not filed yet are absent, so the latest quarter
+      can read low until filings arrive. controller_name, operator_name, county and primary_sic
+      are the mine's CURRENT values from Mines.zip, repeated on every historical quarter, not
+      the values in force that quarter. Cross-references geo.state_ref via state_abbr and
+      energy.eia_coal_mines via mine_id.
+
+    dimensions:
+      type:
+        - msha_coal_quarterly
+      year: *msha_coal_quarterly_years
+
+    columns:
+      - name: mine_id
+        type: string
+        nullable: false
+        comment: MSHA mine identifier
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the filing quarter
+      - name: report_quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter, 1 to 4
+      - name: subunit_code
+        type: string
+        nullable: false
+        comment: MSHA subunit code (e.g. '01' underground, '03' strip/quarry/open pit)
+      - name: subunit
+        type: string
+        nullable: true
+        comment: Subunit description
+      - name: mine_name
+        type: string
+        nullable: true
+        comment: Current mine name
+      - <<: *state_abbr_column
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: 5-digit county FIPS code (current mine location)
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County name (current mine location)
+      - name: controller_name
+        type: string
+        nullable: true
+        comment: Current mine controller company name
+      - name: operator_name
+        type: string
+        nullable: true
+        comment: Current mine operator company name
+      - name: primary_sic
+        type: string
+        nullable: true
+        comment: "Coal rank from MSHA primary SIC: 'Coal (Anthracite)', 'Coal (Bituminous)' or 'Coal (Lignite)'"
+      - name: primary_sic_code
+        type: string
+        nullable: true
+        comment: MSHA primary SIC code (e.g. '123100' anthracite, '122200' bituminous, '122100' lignite)
+      - name: production_short_tons
+        type: double
+        nullable: true
+        comment: Coal production in short tons for the quarter
+      - name: hours_worked
+        type: double
+        nullable: true
+        comment: Employee hours worked in the quarter
+      - name: avg_employee_count
+        type: double
+        nullable: true
+        comment: Average number of employees in the quarter
+
+    source:
+      type: http
+      url: "https://arlweb.msha.gov/OpenGovernmentData/DataSets/MinesProdQuarterly.zip"
+      method: GET
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.MshaCoalMinesQuarterlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=msha_coal_quarterly/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: msha_coal_mines_quarterly
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
@@ -5767,6 +5918,18 @@ constraints:
 
   eia_coal_mines:
     primaryKey: [mine_id, subunit_code, report_year]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+      - columns: [county_fips]
+        targetSchema: geo
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  msha_coal_mines_quarterly:
+    primaryKey: [mine_id, subunit_code, report_year, report_quarter]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo
