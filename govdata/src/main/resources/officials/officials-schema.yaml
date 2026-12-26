@@ -1568,6 +1568,99 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # WHITE_HOUSE_STAFF — annual Report to Congress on White House Office Personnel
+  # ---------------------------------------------------------------------------
+  - name: white_house_staff
+    # One snapshot of every report (year is a column, not a partition). The reports are PDFs posted
+    # once a year around July 1; WhiteHouseStaffParser.REPORTS lists their URLs (they follow no
+    # pattern) and is extended each July. The hash probe skips the write when nothing changed.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=white_house_staff/*.parquet"
+    partitions: *type_partition
+    comment: >
+      Every person on the White House Office payroll as of the "As of" date of each annual Report
+      to Congress on White House Office Personnel (3 U.S.C. 105): one row per person per report,
+      with status (Employee or Detailee), annual salary and position title, 2017 to 2026 (reports
+      dated 2017-06-30, 2018-06-29, 2019-06-28, 2020-06-26, then July 1 of each later year). A
+      person who stays appears once per year, so a name present in a year's report was on the
+      White House staff on that date; absence from one report does not exclude an earlier or later
+      stint. Names are printed surname first and the case differs by year (upper case in 2025 and
+      2026), so match case-insensitively. position_title is the title as printed, with wrapped
+      lines joined. salary is annual dollars and is null for the 5 detailees in the 2020 report,
+      whose pay the report withholds under the OPM Data Release Policy; every other row has one.
+      The report covers the White House Office only: not the rest of the Executive Office of the
+      President, not the Vice President's staff, and not personnel of security or sensitive
+      agencies (withheld from public release, provided to Congress separately). The 2017 to 2020
+      reports are hosted on the Trump White House archive and 2021 to 2024 on the Biden White House
+      archive; both are the White House's own publications. This is a point-in-time roster, not
+      hire or departure dates.
+
+    dimensions:
+      type:
+        - white_house_staff
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: 'Year of the report''s "As of" date; PK component'
+      - name: name
+        type: string
+        nullable: false
+        comment: 'Name as printed, surname first (e.g. "Bannon, Stephen K."); upper case in some years; PK component'
+      - name: status
+        type: string
+        nullable: false
+        comment: "'Employee' (on the White House payroll) or 'Detailee' (on loan from another agency)"
+      - name: salary
+        type: double
+        nullable: true
+        comment: 'Annual salary in dollars; 0 for unpaid commission members; null only for the 5 withheld detailee rows of 2020'
+      - name: pay_basis
+        type: string
+        nullable: true
+        comment: "'Per Annum' for every row that has a salary; null where the salary is withheld"
+      - name: position_title
+        type: string
+        nullable: false
+        comment: 'Position title as printed, upper case in most years; PK component (one person can hold two positions)'
+      - name: report_url
+        type: string
+        nullable: false
+        comment: 'URL of the report PDF the row was read from'
+
+    source:
+      type: http
+      # Placeholder URL: WhiteHouseStaffProvider downloads every report in
+      # WhiteHouseStaffParser.REPORTS through rawCache itself.
+      url: "https://www.whitehouse.gov/disclosures/"
+      method: GET
+      response:
+        format: json  # ignored: WhiteHouseStaffProvider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.WhiteHouseStaffProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=white_house_staff/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: white_house_staff
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # SENATE_ELECTION_RESULTS — statewide U.S. Senate returns, MIT Election Lab 1976-2024
   # ---------------------------------------------------------------------------
   - name: senate_election_results
@@ -2389,6 +2482,8 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  white_house_staff:
+    primaryKey: [year, name, position_title]
   federal_workforce_by_agency:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
   federal_workforce_flows:
