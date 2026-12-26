@@ -1492,3 +1492,63 @@ INSERT INTO dq_results
 SELECT 'disasters', 'usda_disaster_designations', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique (designation_number, county_fips, crop_year)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/usda_disaster_designations', allow_moved_paths := true) GROUP BY designation_number, county_fips, crop_year HAVING COUNT(*) > 1));
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: dams (USACE National Inventory of Dams, static snapshot, new 26 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T2_row_count',
+  CASE WHEN n >= 90000 THEN 'pass' ELSE 'fail' END, n, 90000, 'NID lists about 92,700 dams'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL federal_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) WHERE federal_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T7_hazard_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose hazard_potential is outside High/Significant/Low/Undetermined'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) WHERE hazard_potential IS NULL OR hazard_potential NOT IN ('High', 'Significant', 'Low', 'Undetermined'));
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T7_coordinate_range',
+  CASE WHEN n < 1000 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with latitude outside -15..72 or longitude outside -180..180 (territories span the antimeridian)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) WHERE latitude NOT BETWEEN -15 AND 72 OR longitude NOT BETWEEN -180 AND 180);
+
+-- worked example from the sourcing request: the NID API returns this Alabama record
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T7_known_value',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'AL83474 (Slurry Imp. No. 1, Berry, Alabama, High hazard) present'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) WHERE federal_id = 'AL83474' AND state_name = 'Alabama' AND city = 'Berry');
+
+INSERT INTO dq_results
+SELECT 'disasters', 'dams', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Unique federal_id'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/disasters/dams', allow_moved_paths := true) GROUP BY federal_id HAVING COUNT(*) > 1));
