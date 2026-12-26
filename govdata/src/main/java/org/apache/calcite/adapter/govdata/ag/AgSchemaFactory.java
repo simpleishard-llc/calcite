@@ -50,7 +50,8 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
   ));
 
   private static final Set<String> RMA_TABLES = new HashSet<>(Arrays.asList(
-      "rma_crop_insurance"
+      "rma_crop_insurance",
+      "rma_livestock_insurance"
   ));
 
   private static final Set<String> ERS_TABLES = new HashSet<>(Arrays.asList(
