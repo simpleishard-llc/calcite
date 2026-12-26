@@ -2687,6 +2687,85 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/f
       WHERE year = 2024 AND function_code IN ('570','650') AND outlays_millions < 100000);
 
 -- ============================================================================
+-- manheim_used_vehicle_value_index (Cox Automotive wholesale used-vehicle prices, new 22 Dec 2026)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) LIMIT 1));
+
+-- monthly January 1997 onward: 29+ years x 12 = 350+ rows
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'row_count',
+  CASE WHEN n >= 350 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '350',
+  CASE WHEN n >= 350 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- date is the primary key: no null and no duplicate months
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_shape',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'null dates plus months appearing more than once'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE date IS NULL)
+           + (SELECT COUNT(*) FROM (SELECT date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) GROUP BY date HAVING COUNT(*) > 1)) AS bad);
+
+-- one row per calendar month between the first and last observation: no gaps
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_shape',
+  CASE WHEN n = expected THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), CAST(expected AS VARCHAR),
+  'row count equals the number of months from first to last observation'
+FROM (SELECT COUNT(*) AS n,
+             CAST(date_diff('month', MIN(date), MAX(date)) + 1 AS BIGINT) AS expected
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+-- the index is based January 1997 = 100, and the series starts there
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'first row is not 1997-01-01 with index_value 100'
+FROM (SELECT CASE WHEN COUNT(*) = 1 THEN 0 ELSE 1 END AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE date = DATE '1997-01-01' AND index_value = 100);
+
+-- plausibility: wholesale index stays between 60 and 400, average price between $5,000 and $40,000
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with index_value outside 60-400 or price_sa outside $5,000-$40,000'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true)
+      WHERE index_value NOT BETWEEN 60 AND 400 OR price_sa NOT BETWEEN 5000 AND 40000);
+
+-- the EV split begins in 2015: at least one electric price must be present, none before 2015
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'EV prices missing from 2017 on, or present before 2015'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE year >= 2017 AND price_sa_ev IS NULL)
+           + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE year < 2015 AND price_sa_ev IS NOT NULL) AS bad);
+
+-- ============================================================================
 -- federal_budget_authority_by_function (OMB Historical Table 5.1, new 23 Nov 2026)
 -- ============================================================================
 

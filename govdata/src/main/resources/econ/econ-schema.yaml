@@ -9403,6 +9403,154 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- MANHEIM USED VEHICLE VALUE INDEX (WHOLESALE USED-VEHICLE PRICES) ---
+  - name: manheim_used_vehicle_value_index
+    pattern: "type=manheim_used_vehicle_value_index/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: last_modified
+    comment: >
+      Cox Automotive's Manheim Used Vehicle Value Index — the wholesale (dealer-auction) price
+      of used vehicles, monthly from January 1997 through the latest full month. This is the
+      collateral-value series behind auto-lender recovery questions: when it falls, repossessed
+      cars sell for less at auction and loss severity on defaulted auto loans rises. index_value
+      is the headline index (January 1997 = 100); price_sa and price_nsa are the same
+      measure as average dollars per vehicle, seasonally adjusted and not adjusted
+      (seasonal_factor = price_nsa / price_sa); the *_mom and *_yoy columns are fractional
+      changes (0.0098 = +0.98%), not percent. ev_* and non_ev_* columns split electric from
+      non-electric vehicles and start in 2015 (null before; ev_index and non_ev_index are
+      rebased to January 2015 = 100). One row per month (date is the first day). It is NOT
+      the CPI used-cars index (econ.new_vehicles_cpi, which is retail prices paid by
+      consumers) and NOT a lender recovery rate or net-loss rate. Source: Cox Automotive
+      (coxautoinc.com), a private publisher's free monthly workbook, not a government
+      series; the workbook URL changes every month, so the transformer rediscovers it from
+      the market-insights listing page each run, and a layout change on that site is the
+      first thing to check if this table stops updating. Mid-month preliminary readings
+      (published as separate "mid-month" pages) are not ingested; the month is final.
+
+    dimensions:
+      type:
+        - manheim_used_vehicle_value_index
+
+    columns:
+      - name: date
+        type: date
+        nullable: false
+        comment: First day of the observation month
+      - name: year
+        type: integer
+        nullable: false
+        comment: Observation year
+      - name: month
+        type: integer
+        nullable: false
+        comment: Observation month, 1-12
+      - name: index_value
+        type: double
+        nullable: false
+        comment: Manheim Used Vehicle Value Index, January 1997 = 100 (seasonally adjusted)
+      - name: price_sa
+        type: double
+        nullable: true
+        comment: Average wholesale price per vehicle in dollars, seasonally adjusted
+      - name: seasonal_factor
+        type: double
+        nullable: true
+        comment: Seasonal adjustment factor (price_nsa divided by price_sa)
+      - name: price_nsa
+        type: double
+        nullable: true
+        comment: Average wholesale price per vehicle in dollars, not seasonally adjusted
+      - name: price_sa_mom
+        type: double
+        nullable: true
+        comment: Month-over-month change in price_sa as a fraction (0.01 = +1%); null in the first month
+      - name: index_mom
+        type: double
+        nullable: true
+        comment: Month-over-month change in index_value as a fraction; null in the first month
+      - name: index_yoy
+        type: double
+        nullable: true
+        comment: Year-over-year change in index_value as a fraction; null before January 1998
+      - name: price_nsa_mom
+        type: double
+        nullable: true
+        comment: Month-over-month change in price_nsa as a fraction
+      - name: price_nsa_yoy
+        type: double
+        nullable: true
+        comment: Year-over-year change in price_nsa as a fraction
+      - name: ev_yoy
+        type: double
+        nullable: true
+        comment: Year-over-year change in the electric-vehicle price as a fraction; null before 2016
+      - name: non_ev_yoy
+        type: double
+        nullable: true
+        comment: Year-over-year change in the non-electric-vehicle price as a fraction; null before 2016
+      - name: price_sa_ev
+        type: double
+        nullable: true
+        comment: Average wholesale price of electric vehicles in dollars, seasonally adjusted; null before 2015
+      - name: price_sa_non_ev
+        type: double
+        nullable: true
+        comment: Average wholesale price of non-electric vehicles in dollars, seasonally adjusted; null before 2015
+      - name: ev_mom
+        type: double
+        nullable: true
+        comment: Month-over-month change in the electric-vehicle price as a fraction
+      - name: non_ev_mom
+        type: double
+        nullable: true
+        comment: Month-over-month change in the non-electric-vehicle price as a fraction
+      - name: ev_index
+        type: double
+        nullable: true
+        comment: Electric-vehicle price index, January 2015 = 100
+      - name: non_ev_index
+        type: double
+        nullable: true
+        comment: Non-electric-vehicle price index, January 2015 = 100
+
+    source:
+      type: http
+      url: "https://www.coxautoinc.com/market-insights/"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; calcite-govdata)"
+      response:
+        format: TEXT   # ManheimUsedVehicleValueIndexTransformer finds the release page and workbook from this listing
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.ManheimUsedVehicleValueIndexTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=manheim_used_vehicle_value_index/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: manheim_used_vehicle_value_index
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   # --- FEDERAL OUTLAYS BY BUDGET FUNCTION ---
   - name: federal_outlays_by_function
     pattern: "type=federal_outlays_by_function/*.parquet"
@@ -16565,6 +16713,9 @@ constraints:
 
   international_interest_rates:
     primaryKey: [country_code, rate_type, date]
+
+  manheim_used_vehicle_value_index:
+    primaryKey: [date]
 
   federal_outlays_by_function:
     primaryKey:
