@@ -3773,6 +3773,15 @@ public class McpServer {
             + "`table_of_contents` in a prior response on this URL (each heading's "
             + "char_offset) or its `total_chars` before picking one."));
         webFetchProps.set(
+            "zip_file", prop("string",
+            "Zip archives only: the exact name of the file inside to read, from `zip_files` in "
+            + "a prior response on this URL. Not needed when the archive holds one file."));
+        webFetchProps.set(
+            "rows_containing", prop("array",
+            "Text/CSV only: returns the header line plus every line that contains ALL of these "
+            + "strings (case-sensitive). Use it for a data file too long to read whole, for "
+            + "example [\"United States\", \"2026Q3\"]."));
+        webFetchProps.set(
             "max_slides", prop("integer",
             "PowerPoint only: max slides to extract when slide_numbers is not given "
             + "(default 60)."));
@@ -3822,7 +3831,8 @@ public class McpServer {
             + "never a summary. Gzip-compressed files (a raw .gz resource, not just a "
             + "compressed transfer) are decompressed automatically before detection, so a "
             + "NOAA/Census-style `file.csv.gz` returns as plain text/CSV, not an \"unrecognized "
-            + "binary content type\" error. Supports POST via the optional `method`/`body` "
+            + "binary content type\" error. A .zip archive is opened too: one file inside is "
+            + "returned directly, several are listed for zip_file to pick from. Supports POST via the optional `method`/`body` "
             + "params for the rare API that requires one. One tool for any URL; you never need "
             + "to guess the file type first.\n\n"
             + "**A document too large for one call's limits is ALWAYS returned WITH its "
@@ -16372,6 +16382,159 @@ public class McpServer {
     }
 
     /**
+     * The files in a zip archive, name to uncompressed size, in archive order. Sizes are
+     * counted while reading, since an entry's header may omit them. Counting stops at {@link
+     * #DOC_FETCH_MAX_BYTES} per file, so a small archive cannot expand without limit.
+     */
+    static java.util.LinkedHashMap<String, Long> zipFiles(byte[] zip)
+            throws java.io.IOException {
+        java.util.LinkedHashMap<String, Long> files = new java.util.LinkedHashMap<>();
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip))) {
+            byte[] chunk = new byte[8192];
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                long size = 0;
+                int n;
+                while (size <= DOC_FETCH_MAX_BYTES && (n = zis.read(chunk)) != -1) {
+                    size += n;
+                }
+                files.put(entry.getName(), size);
+                if (size > DOC_FETCH_MAX_BYTES) {
+                    // Moving to the next entry would inflate the rest of this one.
+                    break;
+                }
+            }
+        }
+        return files;
+    }
+
+    /** One file's bytes from a zip archive, capped at {@link #DOC_FETCH_MAX_BYTES}. */
+    static byte[] readZipFile(byte[] zip, String name) throws java.io.IOException {
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip));
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] chunk = new byte[8192];
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (!entry.getName().equals(name)) {
+                    continue;
+                }
+                int n;
+                while ((n = zis.read(chunk)) != -1) {
+                    out.write(chunk, 0, n);
+                    if (out.size() > DOC_FETCH_MAX_BYTES) {
+                        throw new java.io.IOException("the file exceeds the "
+                            + (DOC_FETCH_MAX_BYTES / (1024 * 1024)) + "MB cap; pass rows_containing to "
+                            + "read only the lines you need");
+                    }
+                }
+                return out.toByteArray();
+            }
+        }
+        throw new java.io.IOException("the archive has no file named " + name);
+    }
+
+    /** The answer for a zip with several files and none chosen: what is in it, and how to read one. */
+    static ObjectNode zipListing(String urlStr, java.util.Map<String, Long> files,
+            String requested) {
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("source_url", urlStr);
+        if (requested != null) {
+            out.put("error", "This zip archive has no file named \"" + requested + "\".");
+        }
+        ArrayNode list = out.putArray("zip_files");
+        for (java.util.Map.Entry<String, Long> f : files.entrySet()) {
+            ObjectNode e = list.addObject();
+            e.put("name", f.getKey());
+            if (f.getValue() > DOC_FETCH_MAX_BYTES) {
+                e.put("too_large", true);
+            } else {
+                e.put("bytes", f.getValue());
+            }
+        }
+        out.put("note", "This is a zip archive. To read a file, call web_fetch again on this "
+            + "same URL with zip_file set to its exact name (served from cache). Files after "
+            + "one marked too_large are not listed.");
+        return out;
+    }
+
+    /** Limit on what {@link #rowsContaining} reads: it streams, so this bounds time, not memory. */
+    private static final long ROWS_SCAN_MAX_CHARS = 1024L * 1024 * 1024;
+
+    /**
+     * {@link #rowsContaining} over one file of a zip archive, read as a stream, so a data file
+     * that expands past {@link #DOC_FETCH_MAX_BYTES} can still be searched.
+     */
+    static ObjectNode zipRowsContaining(String urlStr, byte[] zip, String name,
+            java.util.List<String> terms, int maxChars) throws java.io.IOException {
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip))) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.getName().equals(name)) {
+                    return rowsContaining(urlStr, new java.io.InputStreamReader(zis,
+                        java.nio.charset.StandardCharsets.UTF_8), terms, maxChars);
+                }
+            }
+        }
+        throw new java.io.IOException("the archive has no file named " + name);
+    }
+
+    /**
+     * web_fetch {@code rows_containing}: the first line of a text or CSV file plus every line
+     * that contains all the given strings, up to {@code maxChars}. A data file is far longer
+     * than one call returns, and its rows of interest are rarely together.
+     */
+    static ObjectNode rowsContaining(String urlStr, java.io.Reader text,
+            java.util.List<String> terms, int maxChars) throws java.io.IOException {
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("source_url", urlStr);
+        java.io.BufferedReader in = new java.io.BufferedReader(text);
+        String line = in.readLine();
+        StringBuilder sb = new StringBuilder(line == null ? "" : line);
+        int total = line == null ? 0 : 1;
+        long scanned = 0;
+        int matched = 0;
+        int returned = 0;
+        while ((line = in.readLine()) != null) {
+            total++;
+            scanned += line.length() + 1;
+            if (scanned > ROWS_SCAN_MAX_CHARS) {
+                throw new java.io.IOException("the file is longer than the "
+                    + ROWS_SCAN_MAX_CHARS + " characters rows_containing can scan");
+            }
+            boolean all = true;
+            for (String t : terms) {
+                if (!line.contains(t)) {
+                    all = false;
+                    break;
+                }
+            }
+            if (!all) {
+                continue;
+            }
+            matched++;
+            if (returned == matched - 1 && sb.length() + line.length() < maxChars) {
+                sb.append('\n').append(line);
+                returned++;
+            }
+        }
+        out.put("total_lines", total);
+        out.put("matching_lines", matched);
+        out.put("returned_lines", returned);
+        out.put("text", sb.toString());
+        if (returned < matched) {
+            out.put("warning", "Only the first " + returned + " of " + matched
+                + " matching lines fit. Add a string that narrows the rows, or raise max_chars.");
+        }
+        return out;
+    }
+
+    /**
      * Converts .xlsx or .xls bytes (already fetched by {@link #webFetch}) to a JSON
      * sheet/row/column structure using Apache POI, already a govdata dependency for the same purpose during
      * ETL. Always returns {@code sheets_available} (every sheet's name and row/column count,
@@ -17357,7 +17520,52 @@ public class McpServer {
         String kind = sniffContentKind(bytes, contentType);
         log.println("[askamerica-mcp] web_fetch url=" + urlStr + " content-type="
             + contentType + " detected=" + kind);
+        java.util.List<String> rowTerms = new java.util.ArrayList<>();
+        for (JsonNode t : args.path("rows_containing")) {
+            rowTerms.add(t.asText());
+        }
+        if ("zip".equals(kind)) {
+            String zipFile = args.path("zip_file").asText("").trim();
+            try {
+                java.util.LinkedHashMap<String, Long> files = zipFiles(bytes);
+                if (zipFile.isEmpty() && files.size() == 1) {
+                    zipFile = files.keySet().iterator().next();
+                }
+                if (!files.containsKey(zipFile)) {
+                    return zipListing(urlStr, files, zipFile.isEmpty() ? null : zipFile)
+                        .toString();
+                }
+                if (files.get(zipFile) > DOC_FETCH_MAX_BYTES && !rowTerms.isEmpty()) {
+                    return zipRowsContaining(urlStr, bytes, zipFile, rowTerms, maxChars)
+                        .toString();
+                }
+                bytes = readZipFile(bytes, zipFile);
+            // out below carries an explicit "error" field, not the unread bytes.
+            // fallback-guard: allow -- explicit error field, see comment above
+            } catch (java.io.IOException ze) {
+                ObjectNode out = MAPPER.createObjectNode();
+                out.put("source_url", urlStr);
+                out.put("error", "Fetched a zip archive (" + bytes.length + " bytes) but could "
+                    + "not read " + (zipFile.isEmpty() ? "it" : zipFile) + ": "
+                    + ze.getMessage());
+                return out.toString();
+            }
+            // The archive's own Content-Type says nothing about the file inside it.
+            kind = sniffContentKind(bytes, null);
+            log.println("[askamerica-mcp] web_fetch zip_file=" + zipFile + " detected=" + kind);
+            // The cross-source index holds one text per URL; keep the file read last.
+            FETCHED_TEXT.remove(normalizeUrlForMatch(urlStr));
+        }
         recordFetchedText(urlStr, kind, bytes);
+        if ("text".equals(kind) && !rowTerms.isEmpty()) {
+            try {
+                return rowsContaining(urlStr, new java.io.InputStreamReader(
+                    new ByteArrayInputStream(bytes), java.nio.charset.StandardCharsets.UTF_8),
+                    rowTerms, maxChars).toString();
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
         if (args.path("find").isArray() && args.path("find").size() > 0) {
             java.util.List<String> terms = new java.util.ArrayList<>();
             for (JsonNode t : args.path("find")) {
@@ -17413,7 +17621,8 @@ public class McpServer {
     }
 
     /**
-     * Identifies fetched bytes as "pdf", "xlsx", "docx", "pptx", "html", "text", or "unknown".
+     * Identifies fetched bytes as "pdf", "xlsx", "docx", "pptx", "zip" (an archive that
+     * is not an Office file), "html", "text", or "unknown".
      * Magic-number sniffing of the actual bytes is authoritative for pdf/xlsx/docx — PDF and
      * the Office Open XML zip container (shared by .xlsx/.docx/.pptx) both have unambiguous
      * magic numbers; telling xlsx apart from docx requires looking at which top-level entry
@@ -17496,6 +17705,7 @@ public class McpServer {
             try (java.util.zip.ZipInputStream zis =
                      new java.util.zip.ZipInputStream(new ByteArrayInputStream(bytes))) {
                 java.util.zip.ZipEntry entry;
+                boolean hasFile = false;
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = entry.getName();
                     if (name.startsWith("xl/")) {
@@ -17507,6 +17717,12 @@ public class McpServer {
                     if (name.startsWith("ppt/")) {
                         return "pptx";
                     }
+                    if (!entry.isDirectory()) {
+                        hasFile = true;
+                    }
+                }
+                if (hasFile) {
+                    return "zip";
                 }
             } catch (Exception ignored) {
                 // Fall through — a zip we can't enumerate is still not html/text/pdf.
