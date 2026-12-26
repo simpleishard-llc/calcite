@@ -9403,6 +9403,128 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- MANHEIM USED VEHICLE VALUE INDEX (wholesale used-vehicle prices) ---
+  - name: manheim_used_vehicle_value_index
+    pattern: "type=manheim_used_vehicle_value_index/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: last_modified
+    comment: >
+      Manheim Used Vehicle Value Index (Cox Automotive), monthly, January 1997 to the latest
+      month: the standard measure of WHOLESALE used-vehicle prices, built from more than five
+      million Manheim auction transactions a year, adjusted for mix, mileage and age. One row
+      per month with the index (January 1997 = 100), the seasonally adjusted and non-adjusted
+      average wholesale price in dollars, the seasonal factor, and month-over-month and
+      year-over-year changes as fractions. This is the collateral-value side of auto-loan
+      questions: it moves before, and more sharply than, the retail used-car CPI in
+      new_vehicles_cpi (SETA02), so use it for repossession-recovery and loan-to-value
+      reasoning and new_vehicles_cpi for what consumers pay at retail. It is a price index,
+      not a credit series: auto ABS recoveries and net losses, and lender-level auto LTV, are
+      not in this table. The workbook is the one Cox attaches to each month's "Manheim Used
+      Vehicle Value Index" insight page; it carries the full history, is published on the fifth
+      business day of the following month, and mid-month and daily readings are not included.
+      The workbook's separate EV / non-EV sheet is not ingested. Cox retains the rights to the
+      index; the file URL changes every month, so the transformer finds it from the monthly
+      insight page and fails loudly if no page in the last six months links a workbook.
+
+    dimensions:
+      type:
+        - manheim_used_vehicle_value_index
+
+    columns:
+      - name: observation_date
+        type: date
+        nullable: false
+        comment: >
+          Month-end date the index value refers to (the series runs monthly from 1997-01-31)
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Calendar year of observation_date
+      - name: index_value
+        type: double
+        nullable: false
+        comment: >
+          Manheim Used Vehicle Value Index, seasonally adjusted, January 1997 = 100 (Cox rebased from 1995 = 100 in 2023, so older published figures differ)
+      - name: sa_price_usd
+        type: double
+        nullable: true
+        comment: >
+          Seasonally adjusted average wholesale price of a used vehicle, current US dollars, from the same Manheim auction transactions as the index
+      - name: seasonal_factor
+        type: double
+        nullable: true
+        comment: >
+          Seasonal adjustment factor Cox applies to the non-adjusted price (nsa_price_usd / seasonal_factor = sa_price_usd, up to rounding)
+      - name: nsa_price_usd
+        type: double
+        nullable: true
+        comment: >
+          Non-seasonally-adjusted average wholesale price of a used vehicle, current US dollars
+      - name: sa_price_mom
+        type: double
+        nullable: true
+        comment: >
+          Month-over-month change in sa_price_usd as a fraction (0.0033 = +0.33%); null for the first month
+      - name: index_mom
+        type: double
+        nullable: true
+        comment: >
+          Month-over-month change in index_value as a fraction; null for the first month
+      - name: index_yoy
+        type: double
+        nullable: true
+        comment: >
+          Year-over-year change in index_value as a fraction; null for the first 12 months
+      - name: nsa_price_mom
+        type: double
+        nullable: true
+        comment: >
+          Month-over-month change in nsa_price_usd as a fraction; null for the first month
+      - name: nsa_price_yoy
+        type: double
+        nullable: true
+        comment: >
+          Year-over-year change in nsa_price_usd as a fraction; null for the first 12 months
+
+    source:
+      type: http
+      url: "https://www.coxautoinc.com/insights/manheim-used-vehicle-value-index/"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT   # ManheimUsedVehicleValueIndexTransformer locates and downloads the XLSX and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.ManheimUsedVehicleValueIndexTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=manheim_used_vehicle_value_index/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: manheim_used_vehicle_value_index
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   # --- FEDERAL OUTLAYS BY BUDGET FUNCTION ---
   - name: federal_outlays_by_function
     pattern: "type=federal_outlays_by_function/*.parquet"

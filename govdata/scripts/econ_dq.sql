@@ -5010,3 +5010,65 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_pat
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
 HAVING COUNT(*) > 0;
+
+-- ============================================================================
+-- manheim_used_vehicle_value_index (Cox Automotive, new 26 Dec 2026)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) LIMIT 1));
+
+-- monthly, 1997-01 through 2026-11 = 359 rows
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'row_count',
+  CASE WHEN n >= 359 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '359',
+  CASE WHEN n >= 359 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- primary key: one row per observation_date
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_duplicates',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'observation_date values appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT observation_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) GROUP BY observation_date HAVING COUNT(*) > 1));
+
+-- no month missing between the first and last observation
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_shape',
+  CASE WHEN missing = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(missing AS VARCHAR), '0',
+  'months missing between first and last observation_date'
+FROM (SELECT (date_diff('month', MIN(observation_date), MAX(observation_date)) + 1) - COUNT(*) AS missing FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+-- Anchors from Cox's own published figures: the index starts at exactly 100 in January 1997
+-- and the series has never been below 90 or above 260 (2021-22 peak ~ 236, 2026 ~ 207).
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'index anchors violated (Jan 1997 <> 100, or any month outside 90-260, or SA price outside $5,000-$30,000)'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE observation_date = DATE '1997-01-31' AND index_value <> 100)
+      + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE index_value < 90 OR index_value > 260)
+      + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE sa_price_usd < 5000 OR sa_price_usd > 30000) AS bad);
