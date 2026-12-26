@@ -516,6 +516,63 @@ FROM (
   ) d
 ) t;
 
+-- dcm_event_contract_filings
+
+INSERT INTO dq_results
+SELECT
+  'cftc'                      AS schema,
+  'dcm_event_contract_filings' AS tbl,
+  'row_count'                    AS test,
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END AS status,
+  CAST(n AS VARCHAR) AS value,
+  '>= 1000'            AS threshold,
+  CONCAT(n, ' event contract filings') AS detail
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true)) t;
+
+INSERT INTO dq_results
+SELECT
+  'cftc'                      AS schema,
+  'dcm_event_contract_filings' AS tbl,
+  'pk_nulls'                    AS test,
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
+  CAST(n AS VARCHAR) AS value,
+  '0'            AS threshold,
+  CONCAT(n, ' rows with NULL filing_id') AS detail
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) WHERE filing_id IS NULL) t;
+
+INSERT INTO dq_results
+SELECT
+  'cftc'                      AS schema,
+  'dcm_event_contract_filings' AS tbl,
+  'pk_duplicates'                    AS test,
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
+  CAST(n AS VARCHAR) AS value,
+  '0'            AS threshold,
+  CONCAT(n, ' filing_id values whose repeated rows differ in content') AS detail
+FROM (SELECT COUNT(*) AS n FROM (SELECT filing_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) GROUP BY filing_id HAVING COUNT(DISTINCT (organization, product_name, product_type, status, filing_date, subcategory, remarks, document_count)) > 1) d) t;
+
+INSERT INTO dq_results
+SELECT
+  'cftc'                      AS schema,
+  'dcm_event_contract_filings' AS tbl,
+  'category_event_only'                    AS test,
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
+  CAST(n AS VARCHAR) AS value,
+  '0'            AS threshold,
+  CONCAT(n, ' rows with category other than Event') AS detail
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) WHERE category <> 'Event') t;
+
+INSERT INTO dq_results
+SELECT
+  'cftc'                      AS schema,
+  'dcm_event_contract_filings' AS tbl,
+  'filing_date_range'                    AS test,
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END AS status,
+  CAST(n AS VARCHAR) AS value,
+  '0'            AS threshold,
+  CONCAT(n, ' rows with NULL filing_date or a date outside 1990-01-01..today+1') AS detail
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/cftc/dcm_event_contract_filings', allow_moved_paths := true) WHERE filing_date IS NULL OR filing_date < DATE '1990-01-01' OR filing_date > CURRENT_DATE + 1) t;
+
 -- ============================================================================
 -- Final result output
 -- ============================================================================

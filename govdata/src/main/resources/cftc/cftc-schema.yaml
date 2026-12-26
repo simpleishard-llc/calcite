@@ -1650,7 +1650,143 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # DCM EVENT CONTRACT FILINGS - event contracts listed/self-certified (CFTC)
+  # ---------------------------------------------------------------------------
+  - name: dcm_event_contract_filings
+    # The filings list is a newest-first paged HTML table; new filings shift every page, so a
+    # page-keyed raw cache would go stale. rawCache is off and the table is re-read in full.
+    pattern: "type=dcm_event_contract_filings/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Event contracts (prediction-market products — sports, politics, economics, weather,
+      science/technology outcomes) listed by designated contract markets (DCMs) with the CFTC,
+      one row per filing, from CFTC's Industry Filings "Designated Contract Market Products"
+      list filtered to Category = Event. status says how the product came to market —
+      Certified (self-certified under CEA 5c(c)(1)) or another disposition the CFTC records —
+      and filing_date is the CFTC's filing date. product_name is the contract template (for
+      example "Will <team> score the first goal of <Serie A match>?"), not one market;
+      organization is the DCM code (KEX, ...). Event rows start in 1995 (a few dozen older filings) and the bulk are
+      2024 onward. The list pages unstably (ties on date re-order between requests), so each crawl returns some filings twice and misses others. The table holds the union of crawls under eight sort orders, so a filing can appear on several rows with identical content; use dcm_event_contract_filings_unique for one row per filing. Source: cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts.
+
+    dimensions:
+      type:
+        - dcm_event_contract_filings
+      # List pages, 50 rows each, newest first. Event filings are found on pages 0 through the
+      # last one holding Event rows (~250 at 2026-12-23); the list ends at ~527 and repeats its
+      # final page beyond that, so the end is bounded, not open.
+      page:
+        type: range
+        start: 0
+        end: "${CFTC_EVENT_FILINGS_END_PAGE:320}"
+      # The list does not page deterministically (rows tied on the sort column re-order between
+      # requests), so one sort order returns some filings twice and misses others. Each sort column
+      # breaks ties differently; the union of the crawls is the complete set. Category puts all
+      # Event rows on adjacent pages, the others scatter them.
+      sort:
+        - Category
+        - Subcategory
+        - Organization
+        - ProductName
+        - Type
+        - Status
+        - Remarks
+        - Date
+
+    columns:
+      - name: filing_id
+        type: bigint
+        nullable: false
+        comment: CFTC filing id from the detail link — PK
+      - name: organization
+        type: string
+        nullable: true
+        comment: Designated contract market code that filed the product
+      - name: product_name
+        type: string
+        nullable: true
+        comment: Contract template name as filed
+      - name: product_type
+        type: string
+        nullable: true
+        comment: Instrument type, for example Swap (Binary Option)
+      - name: status
+        type: string
+        nullable: true
+        comment: Filing disposition, for example Certified
+      - name: filing_date
+        type: date
+        nullable: true
+        expression: 'TRY_CAST(src."filing_date" AS DATE)'
+        comment: Date of the filing
+      - name: category
+        type: string
+        nullable: true
+        comment: Always Event (the table is filtered to it)
+      - name: subcategory
+        type: string
+        nullable: true
+        comment: Event topic, for example Sports or Science/Technology
+      - name: remarks
+        type: string
+        nullable: true
+        comment: CFTC remarks on the filing
+      - name: document_count
+        type: integer
+        nullable: true
+        comment: Number of documents attached to the filing
+      - name: detail_url
+        type: string
+        nullable: true
+        comment: CFTC detail page for the filing
+
+    source:
+      type: http
+      url: "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts?col={sort}&dir=ASC&page={page}"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata)"
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.cftc.DcmProductFilingsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dcm_event_contract_filings/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/cftc"
+        tableName: dcm_event_contract_filings
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
 views:
+
+  - name: dcm_event_contract_filings_unique
+    type: view
+    sql: "SELECT DISTINCT filing_id, organization, product_name, product_type, status, filing_date, category, subcategory, remarks, document_count, detail_url FROM ${CFTC_SCHEMA_NAME:cftc}.dcm_event_contract_filings"
+    comment: >
+      One row per CFTC event-contract filing. The base table holds the union of several crawls of
+      an unstably ordered source list, so the same filing can repeat; this view removes the repeats.
 
   - name: rate_swaps
     type: view
