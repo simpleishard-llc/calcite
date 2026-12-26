@@ -7994,6 +7994,125 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: chinese_military_companies_1260h
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=chinese_military_companies_1260h/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      The Department of Defense Section 1260H list of "Chinese military companies" (Section 1260H
+      of the FY2021 National Defense Authorization Act), built from the Federal Register notices
+      that publish it: one row per entity per notice, from the first list on 2021-06-28 to the
+      latest delisting. action LIST is an entity on a full list (2021-06-28, 2024-04-02,
+      2025-01-07, 2026-06-10), ADD an entity designated between lists (Hesai, October 2024), REMOVE
+      an entity taken off, including delistings ordered by a court (WuXi AppTec 2026-11-10,
+      Novogene 2026-12-16). currently_listed is true on the one row, the entity's latest listing, of
+      each entity that is on the list today (the latest full list, plus later additions, minus
+      later removals), so WHERE currently_listed gives who is listed now, one row each; use
+      action = 'REMOVE' for who was dropped and when. rationale is the Department's stated basis for the entity (which
+      Chinese state body it is owned by or affiliated with, and the military-civil fusion ground),
+      printed only in the 2026 notices. listed_subsidiaries names the subsidiaries a notice lists
+      under a parent such as AVIC or BGI Group. Entity names are the notice's own spelling and
+      vary between notices, so search with a pattern on entity_name or short_name, not equality.
+      This is the Defense Department list; the Treasury non-SDN Chinese Military-Industrial
+      Complex list (CMIC, NS-CMIC) is a different list, carried as source_list CMIC in
+      export_control_restricted_parties, and the two do not match. Source: Federal Register
+      documents API (https://www.federalregister.gov/api/v1/documents.json), Department of
+      Defense notices (public domain, no key). defense.gov, which also posts the list, refuses
+      automated requests.
+
+    dimensions:
+      type:
+        - chinese_military_companies_1260h
+
+    columns:
+      - name: notice_document_number
+        type: string
+        nullable: true
+        comment: >
+          Federal Register document number of the notice the row comes from (2026-11571 is the June 2026 list); PK part.
+      - name: notice_publication_date
+        type: string
+        nullable: true
+        comment: >
+          Date the notice was published in the Federal Register (ISO yyyy-mm-dd).
+      - name: notice_title
+        type: string
+        nullable: true
+        comment: >
+          Title of the notice, for example Notice of Availability of Designation of Chinese Military Companies.
+      - name: action
+        type: string
+        nullable: true
+        comment: >
+          LIST (on a full list), ADD (designated between lists) or REMOVE (taken off the list); PK part.
+      - name: entity_name
+        type: string
+        nullable: true
+        comment: >
+          Entity name as the notice prints it, without the short name in parentheses (Aviation Industry Corporation of China, Ltd.); PK part.
+      - name: short_name
+        type: string
+        nullable: true
+        comment: >
+          Short name the notice gives in parentheses (AVIC, Qihoo 360); null when the notice gives none.
+      - name: listed_subsidiaries
+        type: string
+        nullable: true
+        comment: >
+          Comma-separated subsidiaries the notice lists under this parent entity; null for an entity listed alone.
+      - name: rationale
+        type: string
+        nullable: true
+        comment: >
+          The Department's stated basis for the listing (ownership or affiliation and the military-civil fusion ground); printed only in the 2026 notices, null before.
+      - name: currently_listed
+        type: boolean
+        nullable: true
+        comment: >
+          True on the entity's latest LIST or ADD row when the entity is on the list as of the latest notice loaded (the latest full list, plus later additions, minus later removals); false on its older rows and on every REMOVE row, so WHERE currently_listed returns each listed entity once.
+
+    source:
+      type: http
+      url: "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=1260H&conditions[type][]=NOTICE&conditions[agencies][]=defense-department&per_page=100&order=oldest&fields[]=document_number&fields[]=title&fields[]=publication_date&fields[]=raw_text_url"
+      method: GET
+      rateLimit:
+        requestsPerSecond: 1
+        retryOn: [429, 503]
+        maxRetries: 6
+        retryBackoffMs: 5000
+      rawCache:
+        enabled: true
+      response:
+        format: JSON
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.Section1260hProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=chinese_military_companies_1260h/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- LABOR PRODUCTIVITY ---
   - name: labor_productivity
     # BLS revises recent quarters of the Major Sector Productivity series and
