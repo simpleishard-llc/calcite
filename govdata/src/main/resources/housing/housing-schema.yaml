@@ -2349,6 +2349,124 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # FHFA NMDB OUTSTANDING RESIDENTIAL MORTGAGE STATISTICS — quarterly all-geography CSV (snapshot)
+  # ---------------------------------------------------------------------------
+  - name: nmdb_outstanding_mortgages
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: FHFA serves Content-Length (verified 2026-12-26) but the zip is only
+    # ~3.8 MB; 'size' skips the re-fetch when unchanged. A new quarter adds rows so the
+    # length changes. Table level, not under source: (see house_price_index).
+    freshness:
+      type: size
+    pattern: "type=nmdb_outstanding_mortgages/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FHFA National Mortgage Database (NMDB) Outstanding Residential Mortgage Statistics: quarterly
+      characteristics of the stock of outstanding first-lien mortgages, from a nationally
+      representative 5% sample (each sample loan stands for 20 loans), 2013Q1 to the latest
+      quarter. Long format: one row per (geo_level, geo_id, market, period, series_id). Geographies:
+      National, Census Region, Census Division, Rural/Non-Rural and State. Markets: All Mortgages,
+      Enterprise Acquisitions, Other Conventional Market, Government / Non-Conventional. series_id
+      carries the measure: TOT_LOANS (thousands of loans), TOT_UPB / TOT_LOANAMT (billions of
+      dollars), AVE_PAYMENT, AVE_INTRATE, AVE_MTMLTV, AVE_VANTAGESCR, AVE_AGE_LOAN, and share
+      series (percent of mortgages) by interest-rate band PCT_INTRATE_LT_3 / _3_4 / _4_5 / _5_6 /
+      _GE_6 (the rate-lock-in question: share of outstanding mortgages below 4 percent is
+      PCT_INTRATE_LT_3 + PCT_INTRATE_3_4), by mark-to-market LTV band PCT_MTMLTV_*, by term
+      PCT_TERM_*, by credit score PCT_VS_*, by loan age PCT_TENURE_*, and by market PCT_GOVERNMENT /
+      PCT_ENTERPRISE / PCT_OTHER. value_loan_weighted weights each statistic by loan count;
+      value_upb_weighted weights by unpaid principal balance at quarter end (null where FHFA
+      publishes only a count-weighted value, e.g. TOT_LOANS). Snapshot table: the whole file is
+      re-fetched and overwritten each run. Source: fhfa.gov/data/nmdb
+      (nmdb-outstanding-mortgage-statistics-all-quarterly.zip).
+
+    dimensions:
+      type:
+        - nmdb_outstanding_mortgages
+
+    columns:
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "Geography level: 'National', 'Census Region', 'Census Division', 'Rural/Non-Rural', 'State'"
+      - name: geo_id
+        type: string
+        nullable: false
+        comment: Geography code (e.g. 'US', Census division code such as 'DENC', USPS abbreviation for State)
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: Human-readable geography name
+      - name: market
+        type: string
+        nullable: false
+        comment: "Market segment: 'All Mortgages', 'Enterprise Acquisitions', 'Other Conventional Market', 'Government / Non-Conventional'"
+      - name: period
+        type: string
+        nullable: false
+        comment: Quarter label such as '2026Q3'; part of the primary key
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Observation year (FHFA YEAR column)
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Quarter of the year (1-4)
+      - name: month
+        type: integer
+        nullable: false
+        comment: Quarter-end month (3, 6, 9, 12)
+      - name: suppressed
+        type: integer
+        nullable: false
+        comment: FHFA disclosure-suppression flag (1 = value suppressed)
+      - name: series_id
+        type: string
+        nullable: false
+        comment: FHFA series code, e.g. TOT_LOANS, AVE_INTRATE, PCT_INTRATE_LT_3, PCT_MTMLTV_GT100
+      - name: value_loan_weighted
+        type: double
+        nullable: true
+        comment: Value weighted by loan count (FHFA VALUE1); units depend on series_id (percent, dollars, thousands of loans)
+      - name: value_upb_weighted
+        type: double
+        nullable: true
+        comment: Value weighted by unpaid principal balance at quarter end (FHFA VALUE2); null where FHFA publishes none
+
+    source:
+      type: http
+      url: "https://www.fhfa.gov/document/d/nmdb/nmdb-outstanding-mortgage-statistics-all-quarterly.zip"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.FhfaNmdbOutstandingDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nmdb_outstanding_mortgages/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: nmdb_outstanding_mortgages
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FHFA CENSUS-TRACT HOUSE PRICE INDEX — annual all-transactions file (snapshot)
   # ---------------------------------------------------------------------------
   - name: tract_house_price_index
