@@ -3773,6 +3773,7 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2003}"
         minYear: 2003
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0  # quarters are labelled by their own calendar year; no publication lag in the year dimension
 
     columns:
       - name: metric
@@ -3901,6 +3902,7 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2003}"
         minYear: 2003
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0  # quarters are labelled by their own calendar year; no publication lag in the year dimension
 
     columns:
       - name: state
