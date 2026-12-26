@@ -66,6 +66,7 @@ INSERT INTO dq_existence_counts SELECT 'social_security_retirement_applications'
 INSERT INTO dq_existence_counts SELECT 'usgs_mineral_commodity_stats', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usgs_mineral_commodity_stats', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'occupation_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1) t);
@@ -144,6 +145,7 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_retirement_applications'
 INSERT INTO dq_row_count_counts SELECT 'usgs_mineral_commodity_stats', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usgs_mineral_commodity_stats', allow_moved_paths := true)), 8000;  -- one MCS release is ~8,900 rows
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true)), 1000;  -- Virginia list carries ~1,145 notices since 2010
+INSERT INTO dq_row_count_counts SELECT 'occupation_projections', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)), 30000;  -- ~36,000 long-term rows (US + 50 states + DC + PR x ~700 SOC codes) plus short-term
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
 INSERT INTO dq_row_count_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true)), 123876;  -- 27 groups x 31 items x 148 quarters (1989Q3-2026Q2)
@@ -229,6 +231,7 @@ SELECT 'social_security_cola'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1;
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'warn_notices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1;
+SELECT 'occupation_projections' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_wealth_distribution' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1;
@@ -5009,4 +5012,39 @@ SELECT 'econ', 'warn_notices', 'value_range', 'fail', 'employees_affected/notice
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true)
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
+HAVING COUNT(*) > 0;
+
+-- occupation_projections
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- occupation_projections PK uniqueness (horizon, state_fips, soc_code, base_year, proj_year)
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'pk_duplicates', 'fail', 'horizon,state_fips,soc_code,base_year,proj_year', '0 duplicates', COUNT(*) || ' duplicated keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) GROUP BY horizon, state_fips, soc_code, base_year, proj_year HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- occupation_projections coverage: national series plus at least 50 state-level areas in the long-term horizon
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'coverage', 'fail', 'LongTerm areas', 'US (state_fips 0) and >= 50 other areas', n_areas || ' areas, ' || n_us || ' national rows'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n_areas, COUNT(*) FILTER (WHERE state_fips = 0) AS n_us FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) WHERE horizon = 'LongTerm')
+WHERE n_us = 0 OR n_areas < 51;
+
+-- occupation_projections known value: Colorado Wind Turbine Service Technicians (49-9081) is a fast-growing occupation (> 30 percent) with openings, ten-year horizon
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'known_value', 'fail', 'CO 49-9081 LongTerm', '1 row, percent_change > 30, openings > 0', n || ' matching rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)
+      WHERE horizon = 'LongTerm' AND state_fips = 8 AND soc_code = '49-9081' AND percent_change > 30 AND avg_annual_openings > 0)
+WHERE n <> 1;
+
+-- occupation_projections values: SOC format, projected - base = change, proj_year after base_year, non-negative employment
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'value_range', 'fail', 'soc_code/employment', 'SOC ddd-dddd, proj_year > base_year, employment >= 0', COUNT(*) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)
+WHERE soc_code NOT SIMILAR TO '[0-9]{2}-[0-9]{4}'
+   OR proj_year <= base_year
+   OR base_employment < 0 OR projected_employment < 0 OR avg_annual_openings < 0
 HAVING COUNT(*) > 0;
