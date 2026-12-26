@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- U.S. Housing Data Quality Checks
 -- Schema: housing
--- Tables: house_price_index, building_permits, fair_market_rents, income_limits, homeless_shelter_census
+-- Tables: house_price_index, nmdb_outstanding_mortgages, building_permits, fair_market_rents, income_limits, homeless_shelter_census
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns ('type','year' for all; also 'state' for the HUD tables).
 -- fair_market_rents/income_limits are disabled when HUD_TOKEN is absent, so their
@@ -168,6 +168,70 @@ SELECT 'housing', 'zip_house_price_index', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT zip5, data_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/zip_house_price_index', allow_moved_paths := true)
   GROUP BY zip5, data_year HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: nmdb_outstanding_mortgages (FHFA NMDB outstanding mortgage statistics; partition col: type)
+-- ~545K rows expected (5 geography levels, 4 markets, 37 series, 2013Q1-latest quarter).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T2_row_count',
+  CASE WHEN n >= 500000 THEN 'pass' ELSE 'fail' END, n, 500000, 'Expected >=500000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+-- suppressed is 0 on every published row today (a real constant; 1 marks a suppressed cell), so it is excluded.
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'suppressed')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key column rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE geo_level IS NULL OR geo_id IS NULL OR market IS NULL OR period IS NULL OR series_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with PCT_* outside 0-100, AVE_INTRATE outside 0-20, or year outside 2013-2100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE (series_id LIKE 'PCT\_%' ESCAPE '\' AND (value_loan_weighted < 0 OR value_loan_weighted > 100.5
+          OR value_upb_weighted < 0 OR value_upb_weighted > 100.5))
+     OR (series_id = 'AVE_INTRATE' AND (value_loan_weighted < 0 OR value_loan_weighted > 20))
+     OR data_year < 2013 OR data_year > 2100);
+
+-- T7b: the five interest-rate bands partition All Mortgages, so national PCT_INTRATE_* must sum to ~100.
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T7b_rate_bands_sum',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'National/All Mortgages quarters whose five rate bands do not sum to 100 +/- 1'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT period, SUM(value_loan_weighted) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE geo_level = 'National' AND market = 'All Mortgages' AND series_id LIKE 'PCT\_INTRATE\_%' ESCAPE '\'
+  GROUP BY period HAVING ABS(SUM(value_loan_weighted) - 100) > 1));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (geo_level, geo_id, market, period, series_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT geo_level, geo_id, market, period, series_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  GROUP BY geo_level, geo_id, market, period, series_id HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: tract_house_price_index (FHFA annual HPI snapshot; partition col: type)
