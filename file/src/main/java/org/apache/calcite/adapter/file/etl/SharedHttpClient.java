@@ -201,7 +201,7 @@ public final class SharedHttpClient {
         client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream());
     try {
       return new Response(future.get(deadlineMs, TimeUnit.MILLISECONDS), request.readTimeoutMs,
-          client);
+          client, request);
     } catch (TimeoutException e) {
       future.cancel(true);
       retire(client);
@@ -289,9 +289,18 @@ public final class SharedHttpClient {
     private final InputStream body;
 
     Response(HttpResponse<InputStream> response, long readTimeoutMs, HttpClient client) {
+      this(response, readTimeoutMs, client, null);
+    }
+
+    /** A null {@code request} means the body is never resumed after a cut. */
+    Response(HttpResponse<InputStream> response, long readTimeoutMs, HttpClient client,
+        Request request) {
       this.response = response;
-      this.body = new StallGuardInputStream(response.body(), readTimeoutMs, response.uri(),
-          expectedBodyBytes(response), client);
+      InputStream guarded = new StallGuardInputStream(response.body(), readTimeoutMs,
+          response.uri(), expectedBodyBytes(response), client);
+      this.body = ResumingInputStream.isResumable(response, request)
+          ? new ResumingInputStream(guarded, response, request)
+          : guarded;
     }
 
     /**
@@ -384,6 +393,121 @@ public final class SharedHttpClient {
 
     @Override public void close() {
       disconnect();
+    }
+  }
+
+  /**
+   * Continues a large body that the connection drops part-way, from the byte where it stopped,
+   * instead of from the start of the file. A new request carries {@code Range: bytes=N-} and
+   * {@code If-Range} with the strong ETag of the first response, so the server answers 206 only
+   * for the very same bytes; any other answer ends the resume and the original failure is
+   * thrown. Applies to a plain 200 GET whose server declares {@code Accept-Ranges: bytes} and
+   * sent both a Content-Length and a strong ETag.
+   */
+  private static final class ResumingInputStream extends InputStream {
+    /** Consecutive resumes that deliver no new byte before the failure is surfaced. */
+    static final int MAX_FRUITLESS_RESUMES = 5;
+
+    private final Request original;
+    private final URI uri;
+    private final String etag;
+    private final long total;
+    private InputStream current;
+    private long delivered;
+    private int fruitless;
+
+    ResumingInputStream(InputStream first, HttpResponse<InputStream> response, Request original) {
+      this.current = first;
+      this.original = original;
+      this.uri = response.uri();
+      this.etag = response.headers().firstValue("ETag").get();
+      this.total = response.headers().firstValueAsLong("Content-Length").getAsLong();
+    }
+
+    static boolean isResumable(HttpResponse<InputStream> response, Request request) {
+      if (request == null || !"GET".equals(request.method) || response.statusCode() != 200) {
+        return false;
+      }
+      Optional<String> etag = response.headers().firstValue("ETag");
+      return etag.isPresent() && !etag.get().startsWith("W/")
+          && response.headers().firstValueAsLong("Content-Length").isPresent()
+          && response.headers().firstValue("Accept-Ranges")
+              .map(v -> v.trim().equalsIgnoreCase("bytes")).orElse(false)
+          && !response.headers().firstValue("Content-Encoding").isPresent();
+    }
+
+    @Override public int read() throws IOException {
+      byte[] one = new byte[1];
+      int n = read(one, 0, 1);
+      return n < 0 ? -1 : one[0] & 0xff;
+    }
+
+    @Override public int read(byte[] b, int off, int len) throws IOException {
+      while (true) {
+        try {
+          int n = current.read(b, off, len);
+          if (n > 0) {
+            delivered += n;
+            fruitless = 0;
+          }
+          return n;
+        } catch (IOException e) {
+          reopen(e);
+        }
+      }
+    }
+
+    private void reopen(IOException failure) throws IOException {
+      if (delivered >= total || ++fruitless > MAX_FRUITLESS_RESUMES) {
+        throw failure;
+      }
+      try {
+        current.close();
+      } catch (IOException closeFailure) {
+        failure.addSuppressed(closeFailure);
+      }
+      String safeUrl = SecretRedaction.redact(uri.toString());
+      LOGGER.warn("Download of {} cut at {} of {} bytes ({}); resuming from that byte", safeUrl,
+          delivered, total, SecretRedaction.redact(String.valueOf(failure.getMessage())));
+      try {
+        Thread.sleep(1000L * fruitless);
+      } catch (InterruptedException ie) {
+        Thread.currentThread().interrupt();
+        failure.addSuppressed(ie);
+        throw failure;
+      }
+      Request resume = new Request("GET", uri.toString())
+          .setReadTimeoutMs(original.readTimeoutMs)
+          .setFollowRedirects(original.followRedirects);
+      if (uri.getHost().equalsIgnoreCase(original.uri.getHost())) {
+        resume.headers.putAll(original.headers);
+      }
+      resume.setRequestProperty("Range", "bytes=" + delivered + "-");
+      resume.setRequestProperty("If-Range", etag);
+      Response next;
+      try {
+        next = executeOnce(resume);
+      } catch (IOException resumeFailure) {
+        failure.addSuppressed(resumeFailure);
+        throw failure;
+      }
+      String range = next.getHeaderField("Content-Range");
+      if (next.getResponseCode() != 206 || range == null
+          || !range.startsWith("bytes " + delivered + "-")) {
+        failure.addSuppressed(new IOException("server did not continue at byte " + delivered
+            + ": HTTP " + next.getResponseCode() + " Content-Range " + range));
+        next.disconnect();
+        throw failure;
+      }
+      current = next.body;
+    }
+
+    @Override public int available() throws IOException {
+      return current.available();
+    }
+
+    @Override public void close() throws IOException {
+      current.close();
     }
   }
 
