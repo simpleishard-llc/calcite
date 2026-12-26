@@ -14,15 +14,15 @@ An adapter hands back a DECIMAL value at the scale its source wrote it: Salesfor
 (scale -7). arrow-jdbc's decimal vector refuses a value whose scale is not the vector's, and
 arrow-jdbc's error report for that failure itself throws on a decimal vector ("Cannot get
 simple type for type DECIMAL"), so ``SELECT * FROM "crm"."Account"`` ended the connection.
-Each value is rescaled exactly; one that would lose digits still fails.
+Each value is rescaled to the declared scale, rounding half up: a computed value such as a
+quotient (``SUM(x) * 1.0 / COUNT(*)`` of declared type DECIMAL(19,6) arrives at scale 16) has
+more digits than its declared type.
 """
 
 from __future__ import annotations
 
 import threading
 from decimal import Decimal
-
-import pytest
 
 from pgwire_calcite import arrow_bridge
 
@@ -164,8 +164,6 @@ def test_a_decimal_is_written_at_the_declared_scale_and_a_null_stays_null(calcit
     assert [None if v is None else v.as_tuple().exponent for v in read] == [-2, -2, -2, None, -2, -2]
 
 
-def test_a_decimal_that_would_lose_digits_still_fails(calcite_backend):
-    # arrow-jdbc's report of the failed rescale throws in its turn, so only its outer
-    # message reaches here.
-    with pytest.raises(Exception, match="next schema root"):
-        _read(["1.255"])
+def test_a_decimal_with_more_digits_than_the_declared_scale_is_rounded_half_up(calcite_backend):
+    _labels, read = _read(["1.255", "-1.255", "0.3950701814447107", "1.254"])
+    assert read == [Decimal("1.26"), Decimal("-1.26"), Decimal("0.40"), Decimal("1.25")]
