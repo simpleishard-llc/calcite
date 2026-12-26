@@ -7,7 +7,7 @@
 --         bill_amendment_text_versions,
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
---         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
+--         scotus_slip_opinions, sap_statements, scotus_dockets, scotus_docket_entries, member_stock_transactions,
 --         member_roll_call_votes, committee_meetings, committee_meeting_committees,
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
@@ -3865,6 +3865,107 @@ FROM (
     HAVING COUNT(*) > 1
   )
 );
+
+-- ────────────────────────────────────────────────────────────
+-- TABLE: sap_statements
+-- ────────────────────────────────────────────────────────────
+-- Partitioned by year (calendar year of issue). OMB issues roughly 50-150 statements a year.
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true));
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T2_row_count',
+  CASE WHEN n >= 20 THEN 'pass' ELSE 'fail' END,
+  n, 20, 'Expected at least 20 statements (one year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, issued_date, designation, title, stage, president, page_count, LENGTH(statement_text) AS text_len
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (president is constant within one administration's years)
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'president', 'source_page')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL pdf_url, issued_date, title, president, source_page, page_count or statement_text rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
+      WHERE pdf_url IS NULL OR issued_date IS NULL OR title IS NULL OR president IS NULL
+         OR source_page IS NULL OR page_count IS NULL OR statement_text IS NULL);
+
+-- T6: primary key uniqueness (pdf_url)
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate pdf_url keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT pdf_url
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
+        GROUP BY 1 HAVING COUNT(*) > 1));
+
+-- T7: the partition year is the year of issued_date
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T7_year_matches_date',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose year partition differs from the year of issued_date'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
+      WHERE year <> CAST(substr(issued_date, 1, 4) AS INTEGER));
+
+-- T7: the statement text names the statement it is (an extraction that lost the body fails)
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T7_text_is_a_sap',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose text lacks STATEMENT OF ADMINISTRATION POLICY or is under 500 characters'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
+      WHERE NOT regexp_matches(statement_text, 'STATEMENT OF\s+ADMINISTRATION\s+POLICY') OR LENGTH(statement_text) < 500);
+
+-- T7: the same measure and date is not listed under two URLs (the two index pages overlapping)
+INSERT INTO dq_results
+SELECT 'law', 'sap_statements', 'T7_no_duplicate_statement',
+  CASE WHEN n <= 3 THEN 'pass' ELSE 'warn' END,
+  n, 3, 'Same designation and issued_date under more than one pdf_url (the archived listing carries H. Res. 863 of 2024-02-05 twice, as two PDFs)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT designation, issued_date
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
+        WHERE designation IS NOT NULL
+        GROUP BY 1, 2 HAVING COUNT(*) > 1));
 
 -- ────────────────────────────────────────────────────────────
 -- TABLE: scotus_dockets

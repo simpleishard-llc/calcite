@@ -227,6 +227,15 @@ dimension_values:
     dataLag: 0
     releaseMonth: 10
 
+  # OMB's Statements of Administration Policy: the listing on whitehouse.gov and the archived copy of
+  # the previous administration's cover 2021 onward. Dated by calendar year of issue.
+  sap_year_range: &sap_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2021}"
+    minYear: 2021  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Lobbying filings are fetched one calendar quarter at a time by the date they were POSTED
   # (backfill_period: quarterly supplies period_start/period_end to LdaApiProvider). Past quarters
   # are immutable, so completion markers skip them; the current quarter is re-read each run.
@@ -5145,6 +5154,105 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # SAP_STATEMENTS — OMB Statements of Administration Policy, one row per statement
+  # ---------------------------------------------------------------------------
+  # Source: OMB's "Statements of Administration Policy" index on whitehouse.gov (2025 onward) and
+  # the archived copy of the previous administration's index (2021-2024); each entry links a PDF.
+  # WhiteHouseSapProvider reads a calendar year at a time; the issue date and stage come from the
+  # statement's own header. Statements before 2021 are on other archives and are not read.
+  - name: sap_statements
+    pattern: "type=sap_statements/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Every Statement of Administration Policy (SAP) on OMB's listing from 2021 to the present: the
+      Executive Office of the President's formal position on a bill, resolution or amendment
+      pending in Congress (support, opposition, a veto recommendation). One row per statement,
+      partitioned by `year`, the calendar year it was issued. `designation` is the measure as the
+      listing prints it (H.R. 5, S.J. Res. 204, H. Con. Res. 126) and is null for a statement the
+      listing titles without one (e.g. an impeachment resolution); join to `law.bills` by parsing
+      it to bill_type and bill_number. `issued_date` is read from the statement, and `stage` is
+      the parenthetical under it naming the chamber action the statement addresses ((House),
+      (Senate), (House Rules)), null where there is none. `president` is the administration that
+      issued it. `statement_text` is the full text extracted from the PDF, including the
+      statement's position language ("strongly supports", "strongly opposes", "would veto").
+      A statement the listing carries as two PDFs (H. Res. 863, 2024-02-05) has two rows, one per
+      `pdf_url`. Not included: statements before 2021, and Executive Orders or presidential statements, which
+      are not SAPs.
+
+    dimensions:
+      type:
+        - sap_statements
+      year: *sap_year_range
+
+    columns:
+      - name: pdf_url
+        type: string
+        nullable: false
+        comment: URL of the statement's PDF on whitehouse.gov or its archive; identifies the statement
+      - name: issued_date
+        type: string
+        nullable: false
+        comment: Date on the statement's header (YYYY-MM-DD)
+      - name: designation
+        type: string
+        nullable: true
+        comment: The measure the statement addresses as the listing prints it (H.R. 5, S.J. Res. 204, S. Amdt. 6715 to H.R. 5334); null when the listing gives only a title
+      - name: title
+        type: string
+        nullable: false
+        comment: The measure's title as the listing prints it, e.g. Equality Act
+      - name: stage
+        type: string
+        nullable: true
+        comment: Parenthetical under the date naming the chamber action, e.g. House, Senate, House Rules; null when the statement has none
+      - name: president
+        type: string
+        nullable: false
+        comment: The President whose administration issued the statement, from the listing it appears on
+      - name: source_page
+        type: string
+        nullable: false
+        comment: The OMB listing page the statement was found on
+      - name: page_count
+        type: integer
+        nullable: false
+        comment: Pages in the statement's PDF
+      - name: statement_text
+        type: string
+        nullable: false
+        comment: Full text of the statement as extracted from the PDF. Text blob
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://www.whitehouse.gov/omb/statements-of-administration-policy/"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.WhiteHouseSapProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=sap_statements/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: sap_statements
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # SCOTUS_DOCKETS — one row per docket of a decided case, from supremecourt.gov
   # ---------------------------------------------------------------------------
   # Source: the Court's docket pages (search.aspx?filename=/docket/docketfiles/html/public/...),
@@ -8363,6 +8471,9 @@ constraints:
     # opinion can decide several consolidated dockets), so the link is many-to-many, not a foreign
     # key.
     primaryKey: [decision_date, listing_docket]
+
+  sap_statements:
+    primaryKey: [pdf_url]
 
   scotus_reports_cases:
     # Two short cases can start on the same page, so (volume, first_page) is not unique.
