@@ -2477,6 +2477,158 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # ERS_AGRICULTURAL_TRADE_OUTLOOK -- quarterly USDA trade forecast, read from each report's PDF
+  # ---------------------------------------------------------------------------
+  # The Outlook for U.S. Agricultural Trade (ERS series AES, with FAS) is published as a PDF
+  # only. The publications API lists the reports; each report's own page carries the PDF.
+  - name: ers_agricultural_trade_outlook
+    # The publications API page changes length whenever a report is added.
+    freshness:
+      type: size
+      probe_url: "https://www.ers.usda.gov/api/publications/v1.0?series=AES&size=20&page=0"
+    pattern: "type=ers_agricultural_trade_outlook/release_date=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: release_date
+          type: VARCHAR
+    comment: >
+      USDA's quarterly forecast of U.S. agricultural exports and imports (ERS and FAS, report
+      series AES "Outlook for U.S. Agricultural Trade"), AS PUBLISHED in each report from AES-112
+      (May 2020) on, so a forecast can be read as of an earlier date and revisions compared.
+      Tall -- one row per release_date x table_no x measure x line x fiscal year column. Fiscal
+      years end September 30. table_no 1 is the trade total (Exports, Imports, Balance), 3 exports
+      and 5 imports by commodity (value in billion dollars and volume in million metric tons),
+      4 exports and 6 imports by region and country (value; table 4 also each line's share of the
+      total). is_forecast rows hold the forecast for the current and the next fiscal year;
+      forecast_month names the forecast (a report prints the prior forecast next to the new one,
+      and in the August report the next fiscal year's first forecast). Three reports a year also
+      carry year-to-date columns (period october_march etc.). ALWAYS filter release_date and
+      measure: summing across releases counts one fiscal year many times. Line items carry
+      groups and their members together (Grains and feeds with Wheat under it), so do not sum a
+      table's lines; use the group line or the Total line. Example: U.S. FY2027 export forecast in
+      the November 2026 report is release_date '2026-11-24', table_no 1, line_item 'Exports',
+      fiscal_year 2027, forecast_month 'November' (188.5 billion dollars). Not read: Table 2
+      (macro variables), Tables 7-10 (forecast reliability), and reports before AES-112, whose
+      PDFs lay the tables out differently or carry them as images.
+
+    dimensions:
+      type:
+        - ers_agricultural_trade_outlook
+      # custom: every Outlook report the ERS publications API lists (see
+      # ErsAgTradeOutlookDimensionResolver)
+      release_date:
+        type: custom
+
+    columns:
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "ERS publication date of the report, yyyy-MM-dd (partition column)"
+      - name: report_number
+        type: string
+        source: report_number
+        nullable: false
+        comment: "ERS report number, e.g. AES-138"
+      - name: table_no
+        type: int
+        source: table_no
+        nullable: false
+        comment: "Table in the report: 1 trade totals, 3 exports by commodity, 4 exports by region and country, 5 imports by commodity, 6 imports by region and country"
+      - name: line_order
+        type: int
+        source: line_order
+        nullable: false
+        comment: "Position of the line within its table in that report, from 1; the PDF hierarchy (group, subgroup, country within region) is not carried, only this order"
+      - name: line_item
+        type: string
+        source: line_item
+        nullable: false
+        comment: "Commodity, region or country, or the Table 1 item (Exports, Imports, Balance), as worded in that report with footnote markers removed"
+      - name: flow
+        type: string
+        source: flow
+        nullable: false
+        comment: "export, import, or balance (Table 1 Balance = exports minus imports)"
+      - name: measure
+        type: string
+        source: measure
+        nullable: false
+        comment: "value (dollars), volume (metric tons, Tables 3 and 5 only) or share_pct (share of the last full fiscal year's total, Table 4 only)"
+      - name: unit
+        type: string
+        source: unit
+        nullable: false
+        comment: "billion_usd, million_metric_tons or percent"
+      - name: column_order
+        type: int
+        source: column_order
+        nullable: false
+        comment: "Position of the value among the line's published numbers, from 1 (left to right in the PDF table)"
+      - name: period
+        type: string
+        source: period
+        nullable: false
+        comment: "fiscal_year for a full fiscal year (October-September) or forecast; october_<month> for the year-to-date block (October to that month) that the Table 3-6 columns carry in the first three reports of each fiscal year"
+      - name: fiscal_year
+        type: int
+        source: fiscal_year
+        nullable: false
+        comment: "Fiscal year the value is for (the year ending September 30)"
+      - name: is_forecast
+        type: boolean
+        source: is_forecast
+        nullable: false
+        comment: "True for the forecast columns, false for the full fiscal years already complete and for year-to-date values"
+      - name: forecast_month
+        type: string
+        source: forecast_month
+        nullable: true
+        comment: "For a forecast column, the month of the USDA forecast it holds (the report's own month is the latest, the one before it is the prior forecast); null otherwise"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "The published number in the unit named by unit; null where the report prints NA or a dash"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/api/publications/v1.0?series=AES&size=20&page=0"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each report PDF is read through this cache keyed on its own URL.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsAgTradeOutlookProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ag.ErsAgTradeOutlookDimensionResolver"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_agricultural_trade_outlook/release_date=*/"
+      partition:
+        columns: [type, release_date]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # ERS_FARM_INCOME_FORECAST_HISTORY -- ERS's compiled U.S. forecast archive
   # ---------------------------------------------------------------------------
   - name: ers_farm_income_forecast_history
@@ -4175,6 +4327,15 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: ERS state USPS abbreviation to geo.state_ref (excludes the 'US' national total)
+
+  ers_agricultural_trade_outlook:
+    primaryKey:
+      - type
+      - release_date
+      - table_no
+      - line_order
+      - measure
+      - column_order
 
   ers_farm_income_forecast_history:
     primaryKey:
