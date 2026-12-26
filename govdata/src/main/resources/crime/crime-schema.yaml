@@ -1087,6 +1087,13 @@ partitionedTables:
       agencies record a whole year's counts in a single month (typically December), so
       month-level seasonality is unreliable; annual totals are the safer grain.
 
+      The current calendar month can be filed while still partial: an agency may update its
+      record mid-month, so date_of_last_update falls before the month ends and the counts cover
+      only part of it (Los Angeles, CA01942, December 2026: updated 121526, 3,839 all-crimes
+      against 10,598 for November; the master file holds exactly these values). A filed date
+      does not make a month complete. When comparing a year to a prior year, compare only
+      months that had ended by their date_of_last_update, or leave out the latest month.
+
       History: 1985 onward (reta-1985.zip is the earliest master file the CDE publishes). Every
       year, 1985-2009 included, comes from the same bulk master files and the same 7,386-byte
       record layout, so columns and keys are identical across the whole range.
