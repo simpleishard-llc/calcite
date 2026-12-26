@@ -36,9 +36,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Discovers and parses EPA eGRID's "eGRID Subregion" (SRL) worksheet — regional emission
@@ -68,6 +74,13 @@ import java.util.Map;
  * row rather than by fixed column index, since eGRID has historically inserted new columns
  * between vintages. A year with no discoverable XLSX link on either listing page yields zero
  * rows for this table, not an error — logged at WARN with "no results link found".
+ *
+ * <p>The 2018 workbook names nameplate capacity {@code NAMEPCAP}. Total non-baseload generation
+ * is a column only in the 2023 workbook; for a workbook without it the value is the sum of
+ * non-baseload generation by fuel, which every vintage carries.
+ *
+ * <p>{@link EgridStateTransformer} reuses the discovery and parsing for the state ({@code ST<yy>})
+ * worksheet of the same workbook.
  */
 public class EgridTransformer implements ResponseTransformer {
 
@@ -75,9 +88,59 @@ public class EgridTransformer implements ResponseTransformer {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String EPA_BASE = "https://www.epa.gov";
   private static final String FALLBACK_LISTING_URL = "https://www.epa.gov/egrid/download-data";
+  private static final Object WORKBOOK_LOCK = new Object();
+
+  private static final Set<String> SUBREGION_TEXT_CODES = setOf("SUBRGN", "SRNAME");
+  private static final List<String> NONBASELOAD_FUELS = Collections.unmodifiableList(
+      Arrays.asList("CL", "OL", "GS", "NC", "HY", "BM", "WI", "SO", "GT", "OF", "OP"));
+  private static final Set<String> SUBREGION_REQUIRED_CODES = buildSubregionRequiredCodes();
 
   /** Mnemonic eGRID subregion (SRL) column code -> output JSON field name. */
   private static final Map<String, String> FIELD_MAP = buildFieldMap();
+
+  /** Worksheet name prefix; the two-digit data year follows it. */
+  String sheetPrefix() {
+    return "SRL";
+  }
+
+  /** Column code that marks the mnemonic header row and identifies a data row. */
+  String keyCode() {
+    return "SUBRGN";
+  }
+
+  /** Column code to output field name for this worksheet. */
+  Map<String, String> fieldMap() {
+    return FIELD_MAP;
+  }
+
+  /** Column codes emitted as text rather than numbers. */
+  Set<String> textCodes() {
+    return SUBREGION_TEXT_CODES;
+  }
+
+  /** Column codes that every vintage carries; a worksheet without one is a parse failure. */
+  Set<String> requiredCodes() {
+    return SUBREGION_REQUIRED_CODES;
+  }
+
+  /** Older column code to current column code, for vintages that predate a rename. */
+  Map<String, String> codeAliases() {
+    return Collections.singletonMap("NAMEPCAP", "SRNAMEPCAP");
+  }
+
+  /** Prefix of this worksheet's measure codes. */
+  String measurePrefix() {
+    return "SR";
+  }
+
+  /** Column codes of non-baseload net generation by fuel for a measure prefix. */
+  static List<String> nonbaseloadFuelCodes(String prefix) {
+    List<String> codes = new ArrayList<>();
+    for (String fuel : NONBASELOAD_FUELS) {
+      codes.add(prefix + "NBGN" + fuel);
+    }
+    return codes;
+  }
 
   @Override public String transform(String response, RequestContext context) {
     String yearStr = context.getDimensionValues().get("effective_year");
@@ -97,9 +160,13 @@ public class EgridTransformer implements ResponseTransformer {
         return "[]";
       }
 
-      byte[] xlsxBytes = downloadBytes(xlsxUrl);
-      try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
-        return parseWorkbook(workbook, yearStr);
+      // A loaded workbook takes over a gigabyte of heap, and both eGRID tables fetch periods in
+      // parallel, so only one workbook is held at a time across all instances.
+      synchronized (WORKBOOK_LOCK) {
+        byte[] xlsxBytes = downloadBytes(xlsxUrl);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
+          return parseWorkbook(workbook, yearStr);
+        }
       }
 
     } catch (Exception e) {
@@ -126,9 +193,9 @@ public class EgridTransformer implements ResponseTransformer {
     return null;
   }
 
-  private String parseWorkbook(XSSFWorkbook workbook, String yearStr) {
+  String parseWorkbook(XSSFWorkbook workbook, String yearStr) {
     int yearSuffix = Integer.parseInt(yearStr.trim()) % 100;
-    String sheetName = String.format(Locale.ROOT, "SRL%02d", yearSuffix);
+    String sheetName = String.format(Locale.ROOT, "%s%02d", sheetPrefix(), yearSuffix);
     Sheet sheet = workbook.getSheet(sheetName);
     if (sheet == null) {
       throw new IllegalStateException(
@@ -139,7 +206,7 @@ public class EgridTransformer implements ResponseTransformer {
     int codeRowIdx = findCodeRowIndex(sheet);
     if (codeRowIdx < 0) {
       throw new IllegalStateException(
-          "eGRID: no mnemonic header row (SUBRGN) found in sheet " + sheetName
+          "eGRID: no mnemonic header row (" + keyCode() + ") found in sheet " + sheetName
               + " for year=" + yearStr);
     }
     Row codeRow = sheet.getRow(codeRowIdx);
@@ -147,7 +214,15 @@ public class EgridTransformer implements ResponseTransformer {
     for (int c = 0; c < codeRow.getLastCellNum(); c++) {
       String code = cellString(codeRow.getCell(c));
       if (code != null) {
-        colIndex.put(code.trim().toUpperCase(Locale.ROOT), c);
+        String normalized = code.trim().toUpperCase(Locale.ROOT);
+        String current = codeAliases().get(normalized);
+        colIndex.put(current == null ? normalized : current, c);
+      }
+    }
+    for (String code : requiredCodes()) {
+      if (!colIndex.containsKey(code)) {
+        throw new IllegalStateException(
+            "eGRID: column " + code + " not found in sheet " + sheetName + " for year=" + yearStr);
       }
     }
 
@@ -159,21 +234,23 @@ public class EgridTransformer implements ResponseTransformer {
       if (row == null) {
         continue;
       }
-      Integer subrgnCol = colIndex.get("SUBRGN");
-      String subregion = subrgnCol == null ? null : cellString(row.getCell(subrgnCol));
-      if (subregion == null || subregion.trim().isEmpty()) {
+      Integer keyCol = colIndex.get(keyCode());
+      String key = cellString(row.getCell(keyCol));
+      if (key == null || key.trim().isEmpty()) {
         continue;
       }
 
       ObjectNode out = MAPPER.createObjectNode();
       out.put("year", year);
-      for (Map.Entry<String, String> entry : FIELD_MAP.entrySet()) {
+      for (Map.Entry<String, String> entry : fieldMap().entrySet()) {
         String code = entry.getKey();
         String field = entry.getValue();
         Integer col = colIndex.get(code);
         Cell cell = col == null ? null : row.getCell(col);
-        if ("SUBRGN".equals(code) || "SRNAME".equals(code)) {
+        if (textCodes().contains(code)) {
           putStringOrNull(out, field, cellString(cell));
+        } else if (col == null && code.equals(measurePrefix() + "NGENNB")) {
+          putDoubleOrNull(out, field, sumNonbaseloadFuels(row, colIndex));
         } else {
           putDoubleOrNull(out, field, cellDouble(cell));
         }
@@ -181,8 +258,21 @@ public class EgridTransformer implements ResponseTransformer {
       result.add(out);
     }
 
-    LOGGER.debug("eGRID: Parsed {} subregion rows for year={}", result.size(), yearStr);
+    LOGGER.debug("eGRID: Parsed {} {} rows for year={}", result.size(), sheetName, yearStr);
     return result.toString();
+  }
+
+  /** Total non-baseload generation from its by-fuel parts; null when any part is null. */
+  private Double sumNonbaseloadFuels(Row row, Map<String, Integer> colIndex) {
+    double total = 0;
+    for (String code : nonbaseloadFuelCodes(measurePrefix())) {
+      Double part = cellDouble(row.getCell(colIndex.get(code)));
+      if (part == null) {
+        return null;
+      }
+      total += part;
+    }
+    return total;
   }
 
   private int findCodeRowIndex(Sheet sheet) {
@@ -194,7 +284,7 @@ public class EgridTransformer implements ResponseTransformer {
       }
       for (int c = 0; c < row.getLastCellNum(); c++) {
         String value = cellString(row.getCell(c));
-        if ("SUBRGN".equalsIgnoreCase(value)) {
+        if (keyCode().equalsIgnoreCase(value)) {
           return r;
         }
       }
@@ -301,6 +391,17 @@ public class EgridTransformer implements ResponseTransformer {
     return null;
   }
 
+  private static Set<String> setOf(String... codes) {
+    return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(codes)));
+  }
+
+  private static Set<String> buildSubregionRequiredCodes() {
+    Set<String> codes = new HashSet<>(
+        Arrays.asList("SUBRGN", "SRNAMEPCAP", "SRNBNOX", "SRNBSO2", "SRNBCO2", "SRNBC2E"));
+    codes.addAll(nonbaseloadFuelCodes("SR"));
+    return Collections.unmodifiableSet(codes);
+  }
+
   private static Map<String, String> buildFieldMap() {
     Map<String, String> m = new HashMap<>();
     m.put("SUBRGN", "subregion_acronym");
@@ -334,6 +435,10 @@ public class EgridTransformer implements ResponseTransformer {
     m.put("SRNCPR", "nuclear_generation_pct");
     m.put("SRHYPR", "hydro_generation_pct");
     m.put("SRTRPR", "renewables_generation_pct");
+    m.put("SRNBNOX", "nonbaseload_nox_rate_lb_per_mwh");
+    m.put("SRNBSO2", "nonbaseload_so2_rate_lb_per_mwh");
+    m.put("SRNBCO2", "nonbaseload_co2_rate_lb_per_mwh");
+    m.put("SRNBC2E", "nonbaseload_co2e_rate_lb_per_mwh");
     return m;
   }
 }
