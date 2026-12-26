@@ -2154,3 +2154,95 @@ SELECT 'crime', 'atf_trace_state', 'T7_alabama_source_georgia_2025',
   COUNT(*), 1, 'Alabama 2025 source state Georgia = 446 traces (ATF Alabama 2025 page)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
 WHERE year = 2025 AND recovery_state = 'Alabama' AND section = 'source_state' AND category = 'Georgia' AND traces = 446;
+
+-- ============================================================================
+-- vera_county_jail_population (Vera Incarceration Trends county jail file; snapshot table partitioned by type only)
+-- No year dimension: T8 checks row count as proxy.
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true);
+
+-- T2: row_count (98,583 county-years with a jail measure as of 2026-12-24)
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 90000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 90000, 'at least 90000 county-year rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year IS NULL OR county_fips IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true)
+WHERE year IS NULL OR county_fips IS NULL;
+
+-- T6: pk_dupes (year, county_fips unique)
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, county_fips) rows'
+FROM (
+  SELECT year, county_fips
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true)
+  GROUP BY year, county_fips HAVING COUNT(*) > 1
+);
+
+-- T7: expected values: years inside 1970..current year, non-negative populations,
+-- FIPS five digits
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year outside 1970..2100, negative jail_pop/capacity, or county_fips not 5 digits'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true)
+WHERE year < 1970 OR year > 2100 OR total_jail_pop < 0 OR jail_rated_capacity < 0
+  OR length(county_fips) <> 5;
+
+-- T7: Wake County NC 2023 reference point (Vera: 1411.75 average jail population)
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T7_wake_2023',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'county_fips 37183, year 2023, total_jail_pop between 1400 and 1420'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true)
+WHERE county_fips = '37183' AND year = 2023 AND total_jail_pop BETWEEN 1400 AND 1420;
+
+-- T8: worker coverage: no year dim; row count confirms a full file was written
+INSERT INTO dq_results
+SELECT 'crime', 'vera_county_jail_population', 'T8_worker_coverage',
+  CASE WHEN COUNT(*) >= 90000 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 90000,
+  'no year dim; row count >= 90000 confirms the full county file was written'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/vera_county_jail_population', allow_moved_paths := true);
