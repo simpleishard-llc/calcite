@@ -7333,8 +7333,9 @@ partitionedTables:
     dataset_type: snapshot
     comment: >
       DOL Wage and Hour Division's published "Changes in Basic Minimum Wages in
-      Non-Farm Employment Under State Law" table (selected years, 1968 to
-      present) — one row per jurisdiction x published year. The single page
+      Non-Farm Employment Under State Law" table (selected years, 1968 to 2024;
+      DOL's page, last revised January 2025, publishes no 2025 or 2026 column,
+      so this table has no rates for those years) — one row per jurisdiction x published year. The single page
       (dol.gov/agencies/whd/state/minimum-wage/history) holds six HTML tables
       spanning disjoint "selected years" (1968-1981, 1988-1998, then every year
       2000-present); years NOT shown on the page (e.g. 1969, 1973-1975,
@@ -7360,16 +7361,9 @@ partitionedTables:
       footnote_codes carries the raw trailing footnote marker(s) from inside a
       SINGLE cell's "[ ]"/"( )" (DOL's own lettered key on the source page
       defines them; not reproduced here since the definitions are not per-row
-      data). dol.gov 403s every direct fetch from this build environment (a
-      domain-wide Akamai edge block, confirmed even at the site root) — the
-      same failure mode already solved in this schema for
-      ssa_benefits_by_geography, so StateMinWageTransformer follows that
-      precedent and fetches the page via the Wayback Machine
-      (FiscalHttp.fetchViaWayback) rather than dol.gov directly; source.url
-      below is the nominal/documentary URL, not what is actually requested.
-      DOL updates this page roughly annually (a new year column appended each
-      January); dataset_type=snapshot re-fetches and replaces the whole table
-      on every run since the fetch is a single small page.
+      data). DOL appends year columns to this page when it revises it;
+      dataset_type=snapshot re-fetches and replaces the whole table on every run
+      since the fetch is a single small page.
 
     dimensions:
       type:
@@ -7422,9 +7416,9 @@ partitionedTables:
 
     source:
       type: http
-      # Nominal/documentary source; StateMinWageTransformer fetches the page via
-      # the Wayback Machine instead (see FiscalHttp.fetchViaWayback) because
-      # dol.gov 403s direct fetches from this build environment.
+      # StateMinWageTransformer fetches this page itself with a self-identifying
+      # User-Agent (dol.gov rejects browser-style ones) and falls back to a
+      # Wayback capture if that fails.
       url: "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
       method: GET
       response:
