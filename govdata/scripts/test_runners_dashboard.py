@@ -162,6 +162,53 @@ class TransientFailureTest(unittest.TestCase):
         self.assertNotIn("nothing in flight", frame)
         self.assertIn("stale check not run: pull requests unreadable", frame)
 
+    def test_investigating_without_agent_is_split_into_three_groups(self):
+        self.issue_list = [
+            _issue(11, "waits on maintainer", ["status:investigating", "needs:approval"]),
+            _issue(12, "worker done", ["status:investigating", "resolution:not-available"]),
+            _issue(13, "nobody home", ["status:investigating", "needs:rebase"]),
+            _issue(14, "approved already", ["status:investigating", "needs:approval", "approved"]),
+        ]
+        question = {"comments": [{"author": {"login": "w"}, "createdAt": "2026-01-01T00:00:00Z",
+                                  "body": "Recommend dropping the table?\n\nDetails follow."}]}
+        real = rd.run
+
+        def fake_run(cmd, timeout=20, cwd=None):
+            if cmd[:3] == ["gh", "issue", "view"]:
+                return json.dumps(question)
+            if cmd[:3] == ["gh", "issue", "list"]:
+                return json.dumps(self.issue_list if "open" in cmd else [])
+            if cmd[:3] == ["gh", "pr", "list"]:
+                return "[]"
+            return real(cmd, timeout=timeout, cwd=cwd)
+
+        with mock.patch.object(rd, "run", fake_run), mock.patch.object(rd, "pull_requests", lambda: {}):
+            frame = rd.render(ttl=60)
+        self.assertNotIn("STALE investigating", frame)
+        lines = frame.splitlines()
+
+        def row(n):
+            idx = next(k for k, l in enumerate(lines) if "#%-4d" % n in l and "waits for" not in l
+                       and ("awaiting" in l or "concluded" in l or "orphaned" in l))
+            return lines[idx] + "\n" + lines[idx + 1]
+
+        self.assertIn("awaiting you", row(11))
+        self.assertIn("waits for: Recommend dropping the table?", row(11))
+        self.assertIn("concluded, awaiting lead", row(12))
+        self.assertIn("waits for: resolution:not-available", row(12))
+        self.assertIn("orphaned", row(13))
+        self.assertIn("waits for: nothing", row(13))
+        self.assertIn("awaiting you", row(11))
+        # an approved issue is the worker's again: not awaiting you
+        self.assertFalse(any("#14" in l and "awaiting" in l for l in lines))
+
+    def test_group_of_an_issue_in_flight_is_none(self):
+        i = _lbl(5, "status:investigating", "resolution:not-reproducible")
+        i["updatedAt"] = "2026-01-01T00:00:00Z"
+        self.assertIsNone(rd.investigating_group(i, {5}))
+        self.assertEqual("concluded", rd.investigating_group(i, set()))
+
+
     def test_command_timeout_names_the_command(self):
         err = subprocess.TimeoutExpired(["gh", "issue", "view", "7", "-R", rd.OPS_REPO], 60)
         self.assertEqual("unreadable (gh issue view timed out after 60s)",
