@@ -60,7 +60,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
   ));
 
   private static final Set<String> MSHA_TABLES = new HashSet<>(Arrays.asList(
-      "eia_coal_mines"
+      "eia_coal_mines",
+      "msha_coal_mines_quarterly"
   ));
 
   private static final Set<String> NREL_TABLES = new HashSet<>(Arrays.asList(

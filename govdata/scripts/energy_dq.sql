@@ -2652,6 +2652,110 @@ FROM (
 ) t;
 
 -- ============================================================
+-- msha_coal_mines_quarterly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T2: row_count (a full coal year is ~6,700 subunit-quarter rows; 2-year smoke window)
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'expected >= 5000 mine-subunit-quarter rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'mine_id, subunit_code, report_year or report_quarter IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+WHERE mine_id IS NULL OR subunit_code IS NULL OR report_year IS NULL OR report_quarter IS NULL;
+
+-- T7: expected_values — quarter 1-4, non-negative production/hours.
+-- primary_sic is deliberately not checked: a few mines filed as coal in past years are now
+-- classified Limestone/Sand in Mines.zip (18 such rows in the 2022-2026 smoke window).
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'report_quarter NOT IN 1-4 or production/hours < 0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+  WHERE report_quarter NOT BETWEEN 1 AND 4
+     OR production_short_tons < 0 OR hours_worked < 0
+) t;
+
+-- T8: worker_coverage — quarterly filings run to the current year (no lag)
+INSERT INTO dq_results
+SELECT 'energy', 'msha_coal_mines_quarterly', 'T8_worker_coverage',
+  CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2025 THEN 'pass' ELSE 'fail' END,
+  MAX(report_year), 2025,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2025', MIN(report_year), MAX(report_year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T10: pk_duplicates
+INSERT INTO dq_results
+SELECT 'energy', 'msha_coal_mines_quarterly', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (mine_id, subunit_code, report_year, report_quarter)'
+FROM (
+  SELECT mine_id, subunit_code, report_year, report_quarter
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+  GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1
+) d;
+
+-- T11: eia_coal_mines primary_sic populated for current coal mines (rank column added with the quarterly table)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_coal_mines', 'T11_primary_sic',
+  CASE WHEN SUM(CASE WHEN primary_sic = 'Coal (Anthracite)' THEN 1 ELSE 0 END) > 0
+        AND SUM(CASE WHEN primary_sic = 'Coal (Bituminous)' THEN 1 ELSE 0 END) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(primary_sic), 1, 'anthracite and bituminous ranks present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_mines', allow_moved_paths := true);
+
+-- ============================================================
 -- ev_charging_stations
 -- ============================================================
 
