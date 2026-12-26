@@ -1056,6 +1056,95 @@ FROM (
 ) t;
 
 -- ============================================================
+-- ca_zev_sales
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true);
+
+-- T2: row_count (59 county rows x 4 quarters per full year)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 236 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 236, 'expected >= 236 county-quarter rows (59 x 4 for one full year)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a constant partition value; year/data_year are a single value on a one-year DQ run
+    AND column_name NOT IN ('type', 'year', 'data_year')
+) t;
+
+-- T6: pk_nulls (data_year, quarter, county NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'data_year, quarter or county IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+WHERE data_year IS NULL OR quarter IS NULL OR county IS NULL;
+
+-- T7: expected_values — ZEV sales within total sales, quarter 1-4, share consistent with the counts
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'zev_sales > total_ldv_sales, quarter outside 1-4, or share differing from zev/total by > 0.001'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+  WHERE zev_sales > total_ldv_sales OR zev_sales < 0 OR quarter NOT BETWEEN 1 AND 4
+    OR (total_ldv_sales > 0 AND zev_sales_share IS NOT NULL
+        AND abs(zev_sales_share - zev_sales * 1.0 / total_ldv_sales) > 0.001)
+) t;
+
+-- T8: pk duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (data_year, quarter, county)'
+FROM (
+  SELECT data_year, quarter, county FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+  GROUP BY 1, 2, 3 HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
 -- ercot_wholesale_prices
 -- ============================================================
 
