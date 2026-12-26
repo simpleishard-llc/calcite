@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Marketplace article's claims about mortgage lock-in, outstanding loan rates and homebuyer spending are mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+#s3-t4-s4:checked ~ table tbody.s0{display:none}
+#s3-t4-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t4-s4:checked ~ table label[for="s3-t4-s4"]{color:var(--link)}
+#s3-t4-s4:checked ~ table label[for="s3-t4-s4"] .srtcue{opacity:1}
+#s3-t4-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Marketplace article's claims about mortgage lock-in, outstanding loan rates and homebuyer spending are mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Story dated December 25, 2026. Checked December 26, 2026 against FRED, HMDA, NAR and FHFA-based figures.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.marketplace.org/story/2026/12/25/could-the-mortgage-rate-lockin-effect-be-easing">https://www.marketplace.org/story/2026/12/25/could-the-mortgage-rate-lockin-effect-be-easing</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Cheap loans are fewer, but new rates rose and sales fell</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">FRED, HMDA, and FHFA figures via secondary sources; checked December 26, 2026</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">30-year mortgage rate, monthly average (%)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="35" y1="199.92" x2="390" y2="199.92" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="27" y="203.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="35" y1="181.93" x2="390" y2="181.93" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="27" y="185.93" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="35" y1="163.94" x2="390" y2="163.94" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="27" y="167.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="35" y1="145.95" x2="390" y2="145.95" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="27" y="149.95" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="35" y1="127.96" x2="390" y2="127.96" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="27" y="131.96" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="35" y1="109.97" x2="390" y2="109.97" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="27" y="113.97" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="35" y1="91.98" x2="390" y2="91.98" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="27" y="95.98" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="35" y1="73.99" x2="390" y2="73.99" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-7" class="tick" x="27" y="77.99" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">7</text>
+      <line class="grid" x1="35" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-8" class="tick" x="27" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="35" y1="56" x2="35" y2="199.92" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="35" y1="199.92" x2="390" y2="199.92" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-nov-25" class="tick" x="47.68" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 47.68 213.92)">Nov 25</text>
+      <text id="p1-xtick-dec-25" class="tick" x="73.04" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 73.04 213.92)">Dec 25</text>
+      <text id="p1-xtick-jan-26" class="tick" x="98.39" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 98.39 213.92)">Jan 26</text>
+      <text id="p1-xtick-feb-26" class="tick" x="123.75" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 123.75 213.92)">Feb 26</text>
+      <text id="p1-xtick-mar-26" class="tick" x="149.11" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 149.11 213.92)">Mar 26</text>
+      <text id="p1-xtick-apr-26" class="tick" x="174.46" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 174.46 213.92)">Apr 26</text>
+      <text id="p1-xtick-may-26" class="tick" x="199.82" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 199.82 213.92)">May 26</text>
+      <text id="p1-xtick-jun-26" class="tick" x="225.18" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 225.18 213.92)">Jun 26</text>
+      <text id="p1-xtick-jul-26" class="tick" x="250.54" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 250.54 213.92)">Jul 26</text>
+      <text id="p1-xtick-aug-26" class="tick" x="275.89" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 275.89 213.92)">Aug 26</text>
+      <text id="p1-xtick-sep-26" class="tick" x="301.25" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 301.25 213.92)">Sep 26</text>
+      <text id="p1-xtick-oct-26" class="tick" x="326.61" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 326.61 213.92)">Oct 26</text>
+      <text id="p1-xtick-nov-26" class="tick" x="351.96" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 351.96 213.92)">Nov 26</text>
+      <text id="p1-xtick-dec-26" class="tick" x="377.32" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 377.32 213.92)">Dec 26</text>
+    </g>
+    <g id="p1-series-30-year-rate" class="series">
+      <path id="p1-line-30-year-rate" class="line" d="M 47.68 87.66 L 73.04 88.56 L 98.39 90.18 L 123.75 91.08 L 149.11 88.74 L 174.46 86.04 L 199.82 84.06 L 225.18 83.16 L 250.54 82.27 L 275.89 79.93 L 301.25 76.51 L 326.61 68.05 L 351.96 70.39 L 377.32 70.39" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Nov 25 — 30-year rate: 6.24</title>
+        <circle id="p1-mark-30-year-rate-nov-25" class="point" cx="47.68" cy="87.66" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="47.68" cy="87.66" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 25 — 30-year rate: 6.19</title>
+        <circle id="p1-mark-30-year-rate-dec-25" class="point" cx="73.04" cy="88.56" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="73.04" cy="88.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 26 — 30-year rate: 6.1</title>
+        <circle id="p1-mark-30-year-rate-jan-26" class="point" cx="98.39" cy="90.18" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="98.39" cy="90.18" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb 26 — 30-year rate: 6.05</title>
+        <circle id="p1-mark-30-year-rate-feb-26" class="point" cx="123.75" cy="91.08" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="123.75" cy="91.08" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 26 — 30-year rate: 6.18</title>
+        <circle id="p1-mark-30-year-rate-mar-26" class="point" cx="149.11" cy="88.74" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="149.11" cy="88.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr 26 — 30-year rate: 6.33</title>
+        <circle id="p1-mark-30-year-rate-apr-26" class="point" cx="174.46" cy="86.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="174.46" cy="86.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 26 — 30-year rate: 6.44</title>
+        <circle id="p1-mark-30-year-rate-may-26" class="point" cx="199.82" cy="84.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="199.82" cy="84.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 26 — 30-year rate: 6.49</title>
+        <circle id="p1-mark-30-year-rate-jun-26" class="point" cx="225.18" cy="83.16" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="225.18" cy="83.16" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul 26 — 30-year rate: 6.54</title>
+        <circle id="p1-mark-30-year-rate-jul-26" class="point" cx="250.54" cy="82.27" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="250.54" cy="82.27" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 26 — 30-year rate: 6.67</title>
+        <circle id="p1-mark-30-year-rate-aug-26" class="point" cx="275.89" cy="79.93" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="275.89" cy="79.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 26 — 30-year rate: 6.86</title>
+        <circle id="p1-mark-30-year-rate-sep-26" class="point" cx="301.25" cy="76.51" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="301.25" cy="76.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 26 — 30-year rate: 7.33</title>
+        <circle id="p1-mark-30-year-rate-oct-26" class="point" cx="326.61" cy="68.05" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="326.61" cy="68.05" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 26 — 30-year rate: 7.2</title>
+        <circle id="p1-mark-30-year-rate-nov-26" class="point" cx="351.96" cy="70.39" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="351.96" cy="70.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 26 — 30-year rate: 7.2</title>
+        <circle id="p1-mark-30-year-rate-dec-26" class="point" cx="377.32" cy="70.39" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="377.32" cy="70.39" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="369" fill="#6b7280">FRED MORTGAGE30US; December through the 24th.</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Existing-home sales, million annual rate</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="35" y1="199.92" x2="390" y2="199.92" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="27" y="203.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="35" y1="171.14" x2="390" y2="171.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="27" y="175.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="35" y1="142.35" x2="390" y2="142.35" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="27" y="146.35" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="35" y1="113.57" x2="390" y2="113.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="27" y="117.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="35" y1="84.78" x2="390" y2="84.78" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="27" y="88.78" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="35" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="27" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="35" y1="56" x2="35" y2="199.92" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="35" y1="199.92" x2="390" y2="199.92" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-nov-25" class="tick" x="48.65" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 48.65 213.92)">Nov 25</text>
+      <text id="p2-xtick-dec-25" class="tick" x="75.96" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 75.96 213.92)">Dec 25</text>
+      <text id="p2-xtick-jan-26" class="tick" x="103.27" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 103.27 213.92)">Jan 26</text>
+      <text id="p2-xtick-feb-26" class="tick" x="130.58" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 130.58 213.92)">Feb 26</text>
+      <text id="p2-xtick-mar-26" class="tick" x="157.88" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 157.88 213.92)">Mar 26</text>
+      <text id="p2-xtick-apr-26" class="tick" x="185.19" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 185.19 213.92)">Apr 26</text>
+      <text id="p2-xtick-may-26" class="tick" x="212.50" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 212.50 213.92)">May 26</text>
+      <text id="p2-xtick-jun-26" class="tick" x="239.81" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 239.81 213.92)">Jun 26</text>
+      <text id="p2-xtick-jul-26" class="tick" x="267.12" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 267.12 213.92)">Jul 26</text>
+      <text id="p2-xtick-aug-26" class="tick" x="294.42" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 294.42 213.92)">Aug 26</text>
+      <text id="p2-xtick-sep-26" class="tick" x="321.73" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 321.73 213.92)">Sep 26</text>
+      <text id="p2-xtick-oct-26" class="tick" x="349.04" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 349.04 213.92)">Oct 26</text>
+      <text id="p2-xtick-nov-26" class="tick" x="376.35" y="213.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 376.35 213.92)">Nov 26</text>
+    </g>
+    <g id="p2-series-sales" class="series">
+      <path id="p2-line-sales" class="line" d="M 48.65 82.19 L 75.96 77.01 L 103.27 84.21 L 130.58 81.04 L 157.88 84.50 L 185.19 83.63 L 212.50 79.32 L 239.81 81.04 L 267.12 83.06 L 294.42 86.80 L 321.73 85.65 L 349.04 92.84 L 376.35 99.46" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Nov 25 — Sales: 4.09</title>
+        <circle id="p2-mark-sales-nov-25" class="point" cx="48.65" cy="82.19" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="48.65" cy="82.19" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 25 — Sales: 4.27</title>
+        <circle id="p2-mark-sales-dec-25" class="point" cx="75.96" cy="77.01" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="75.96" cy="77.01" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 26 — Sales: 4.02</title>
+        <circle id="p2-mark-sales-jan-26" class="point" cx="103.27" cy="84.21" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="103.27" cy="84.21" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb 26 — Sales: 4.13</title>
+        <circle id="p2-mark-sales-feb-26" class="point" cx="130.58" cy="81.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="130.58" cy="81.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 26 — Sales: 4.01</title>
+        <circle id="p2-mark-sales-mar-26" class="point" cx="157.88" cy="84.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="157.88" cy="84.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr 26 — Sales: 4.04</title>
+        <circle id="p2-mark-sales-apr-26" class="point" cx="185.19" cy="83.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="185.19" cy="83.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 26 — Sales: 4.19</title>
+        <circle id="p2-mark-sales-may-26" class="point" cx="212.50" cy="79.32" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="212.50" cy="79.32" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 26 — Sales: 4.13</title>
+        <circle id="p2-mark-sales-jun-26" class="point" cx="239.81" cy="81.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="239.81" cy="81.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul 26 — Sales: 4.06</title>
+        <circle id="p2-mark-sales-jul-26" class="point" cx="267.12" cy="83.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="267.12" cy="83.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 26 — Sales: 3.93</title>
+        <circle id="p2-mark-sales-aug-26" class="point" cx="294.42" cy="86.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="294.42" cy="86.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 26 — Sales: 3.97</title>
+        <circle id="p2-mark-sales-sep-26" class="point" cx="321.73" cy="85.65" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="321.73" cy="85.65" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 26 — Sales: 3.72</title>
+        <circle id="p2-mark-sales-oct-26" class="point" cx="349.04" cy="92.84" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="349.04" cy="92.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 26 — Sales: 3.49</title>
+        <circle id="p2-mark-sales-nov-26" class="point" cx="376.35" cy="99.46" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="376.35" cy="99.46" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="369" fill="#6b7280">FRED EXHOSLUSM495S (NAR).</text>
+  <rect class="panel-edge" x="20" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Outstanding loans below 4% (%)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="42" y1="220" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="34" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="196.57" x2="390" y2="196.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="34" y="200.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="173.14" x2="390" y2="173.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="34" y="177.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="149.71" x2="390" y2="149.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="34" y="153.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="126.29" x2="390" y2="126.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="34" y="130.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="42" y1="102.86" x2="390" y2="102.86" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="34" y="106.86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="42" y1="79.43" x2="390" y2="79.43" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="34" y="83.43" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-7" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">70</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-q1-2022" class="tick" x="85.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q1 2022</text>
+      <text id="p3-xtick-q1-2026" class="tick" x="172.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q1 2026</text>
+      <text id="p3-xtick-q2-2026" class="tick" x="259.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q2 2026</text>
+      <text id="p3-xtick-q3-2026" class="tick" x="346.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2026</text>
+    </g>
+    <g id="p3-series-share" class="series">
+      <g class="hover">
+        <title>Q1 2022 — Share: 65.2</title>
+        <rect id="p3-mark-share-q1-2022" class="bar" x="57.66" y="67.25" width="54.68" height="152.75" fill="#2563eb"/>
+        <rect class="hit" x="57.66" y="56" width="54.68" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-share-q1-2022" class="value-label" x="85" y="63.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">65.2</text>
+      <g class="hover">
+        <title>Q1 2026 — Share: 49.9</title>
+        <rect id="p3-mark-share-q1-2026" class="bar" x="144.66" y="103.09" width="54.68" height="116.91" fill="#2563eb"/>
+        <rect class="hit" x="144.66" y="56" width="54.68" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-share-q1-2026" class="value-label" x="172" y="99.09" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">49.9</text>
+      <g class="hover">
+        <title>Q2 2026 — Share: 49.1</title>
+        <rect id="p3-mark-share-q2-2026" class="bar" x="231.66" y="104.97" width="54.68" height="115.03" fill="#2563eb"/>
+        <rect class="hit" x="231.66" y="56" width="54.68" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-share-q2-2026" class="value-label" x="259" y="100.97" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">49.1</text>
+      <g class="hover">
+        <title>Q3 2026 — Share: 47.9</title>
+        <rect id="p3-mark-share-q3-2026" class="bar" x="318.66" y="107.78" width="54.68" height="112.22" fill="#2563eb"/>
+        <rect class="hit" x="318.66" y="56" width="54.68" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-share-q3-2026" class="value-label" x="346" y="103.78" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">47.9</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">Secondary citations of FHFA (CalculatedRisk, Meridian Macro); not read</text>
+  <text class="caption" x="24" y="704" fill="#6b7280">from FHFA's file.</text>
+  <rect class="panel-edge" x="448" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Purchase loans with DTI 44%+ (%)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="42" y1="220" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="34" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="179" x2="390" y2="179" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="34" y="183" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="138" x2="390" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="34" y="142" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="97" x2="390" y2="97" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="34" y="101" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-2018" class="tick" x="63.75" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2018</text>
+      <text id="p4-xtick-2019" class="tick" x="107.25" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2019</text>
+      <text id="p4-xtick-2020" class="tick" x="150.75" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2020</text>
+      <text id="p4-xtick-2021" class="tick" x="194.25" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2021</text>
+      <text id="p4-xtick-2022" class="tick" x="237.75" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2022</text>
+      <text id="p4-xtick-2023" class="tick" x="281.25" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2023</text>
+      <text id="p4-xtick-2024" class="tick" x="324.75" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p4-xtick-2025" class="tick" x="368.25" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+    </g>
+    <g id="p4-series-share" class="series">
+      <g class="hover">
+        <title>2018 — Share: 29.1</title>
+        <rect id="p4-mark-share-2018" class="bar" x="49.83" y="100.69" width="26.84" height="119.31" fill="#2563eb"/>
+        <rect class="hit" x="49.83" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2018" class="value-label" x="63.25" y="96.69" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">29.1</text>
+      <g class="hover">
+        <title>2019 — Share: 27.6</title>
+        <rect id="p4-mark-share-2019" class="bar" x="93.33" y="106.84" width="26.84" height="113.16" fill="#2563eb"/>
+        <rect class="hit" x="93.33" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2019" class="value-label" x="106.75" y="102.84" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">27.6</text>
+      <g class="hover">
+        <title>2020 — Share: 25.1</title>
+        <rect id="p4-mark-share-2020" class="bar" x="136.83" y="117.09" width="26.84" height="102.91" fill="#2563eb"/>
+        <rect class="hit" x="136.83" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2020" class="value-label" x="150.25" y="113.09" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">25.1</text>
+      <g class="hover">
+        <title>2021 — Share: 25.4</title>
+        <rect id="p4-mark-share-2021" class="bar" x="180.33" y="115.86" width="26.84" height="104.14" fill="#2563eb"/>
+        <rect class="hit" x="180.33" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2021" class="value-label" x="193.75" y="111.86" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">25.4</text>
+      <g class="hover">
+        <title>2022 — Share: 31.1</title>
+        <rect id="p4-mark-share-2022" class="bar" x="223.83" y="92.49" width="26.84" height="127.51" fill="#2563eb"/>
+        <rect class="hit" x="223.83" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2022" class="value-label" x="237.25" y="88.49" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">31.1</text>
+      <g class="hover">
+        <title>2023 — Share: 36.4</title>
+        <rect id="p4-mark-share-2023" class="bar" x="267.33" y="70.76" width="26.84" height="149.24" fill="#2563eb"/>
+        <rect class="hit" x="267.33" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2023" class="value-label" x="280.75" y="66.76" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">36.4</text>
+      <g class="hover">
+        <title>2024 — Share: 37.2</title>
+        <rect id="p4-mark-share-2024" class="bar" x="310.83" y="67.48" width="26.84" height="152.52" fill="#2563eb"/>
+        <rect class="hit" x="310.83" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2024" class="value-label" x="324.25" y="63.48" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">37.2</text>
+      <g class="hover">
+        <title>2025 — Share: 36.8</title>
+        <rect id="p4-mark-share-2025" class="bar" x="354.33" y="69.12" width="26.84" height="150.88" fill="#2563eb"/>
+        <rect class="hit" x="354.33" y="56" width="26.84" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-share-2025" class="value-label" x="367.75" y="65.12" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">36.8</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="691" fill="#6b7280">HMDA; excludes exempt and unreported ratios.</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:53891/a/023149884fd3436337c8a6ae60f7f79a.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 2 Pinocchios.</strong> The individual figures and quotes hold up, apart from small overstatements. The framing is the problem. New FHFA data do show fewer ultra-cheap loans (47.9% of mortgages below 4% in Q3 2026). But the reason owners stay put, the gap between their rate and a new one, grew during 2026, and existing-home sales fell in November to a 3.49 million annual rate, the lowest since July 2010. The story mentions neither change.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The story reads a falling share of sub-4% loans as a sign lock-in could be fading, but leaves out that the incentive to stay put grew this year: the 30-year rate went from a 6.05% monthly average in February to about 7.2% in December, while the average rate on existing loans stayed near 4.5%. It also gives no sales figure, although existing-home sales fell to a 3.49 million annual rate in November, the lowest since July 2010. MBA's Fratantoni, quoted in the story on other points, told Fox Business in the autumn that spiking rates are 'just going to reinforce that effect.' The sales drop does not by itself disprove easing, since NAR ties it to buyers' borrowing costs, and the story does hedge with 'could'.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — mostly honest (capped by central claim #4; 88 before the cap)</strong> &middot; <strong>Bias +67/100 — too few errors to characterize</strong></p><p>6 claims graded, 0 not gradable, 2 fell short. In this article only. <strong>Citejacking:</strong> #4 leans on cited evidence that does not carry it.</p></div>
+<p><strong>4</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>6</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>4</td><td>But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></td></tr><tr class="verdict-true"><td>2</td><td>That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code></td></tr><tr class="verdict-true"><td>8</td><td>As this continues, more homes will hit the market, and more supply should take pressure off of prices.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>9</td><td>But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr><tr class="verdict-true"><td>14</td><td>Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>14</td><td>Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>As this continues, more homes will hit the market, and more supply should take pressure off of prices.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>2</td><td>That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code></td></tr><tr class="verdict-mostly-true"><td>1</td><td>For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>8</td><td>As this continues, more homes will hit the market, and more supply should take pressure off of prices.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>9</td><td>But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr><tr class="verdict-true"><td>14</td><td>Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></td></tr><tr class="verdict-true"><td>2</td><td>That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>1</td><td>For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>2</td><td>That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code></td></tr><tr class="verdict-true"><td>14</td><td>Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>As this continues, more homes will hit the market, and more supply should take pressure off of prices.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>9</td><td>But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>1</td><td>For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></td></tr><tr class="verdict-true"><td>14</td><td>Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (MORTGAGE30US)</code></td></tr><tr class="verdict-mostly-true"><td>4</td><td>But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr><tr class="verdict-true"><td>8</td><td>As this continues, more homes will hit the market, and more supply should take pressure off of prices.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Odeta Kushi — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 92/100 — honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>5</td><td>In 2026, less than half of outstanding mortgages had rates below 4%, so that was the first time we'd seen that in several years.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a>; <a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025</a></td></tr>
+<tr class="verdict-mostly-true"><td>6</td><td>She said that homeowners have been giving up their cheap mortgages, because, well, life happens.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.housingwire.com/articles/buyers-aging-sellers-12-years/">HousingWire on NAR 2026 Profile of Home Buyers and Sellers</a>; <a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></td></tr>
+<tr class="verdict-true"><td>7</td><td>These are all life events that keep home sales going even in a challenging affordability environment,</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators (EXHOSLUSM495S)</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a>; <a href="https://www.housingwire.com/articles/buyers-aging-sellers-12-years/">HousingWire on NAR 2026 profile</a></td></tr>
+</tbody></table>
+<h3>Claims by Mike Fratantoni — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — honest</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>4 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>4</strong> true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s4"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>10</td><td>If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>11</td><td>because of these higher costs and higher rates.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>12</td><td>Fratantoni said any pickup in homebuying activity should boost consumer spending.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>13</td><td>They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>13</td><td>They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>12</td><td>Fratantoni said any pickup in homebuying activity should boost consumer spending.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>because of these higher costs and higher rates.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>10</td><td>If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.hmda_lar</code></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>11</td><td>because of these higher costs and higher rates.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>12</td><td>Fratantoni said any pickup in homebuying activity should boost consumer spending.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>13</td><td>They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>13</td><td>They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>because of these higher costs and higher rates.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>12</td><td>Fratantoni said any pickup in homebuying activity should boost consumer spending.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.hmda_lar</code></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>12</td><td>Fratantoni said any pickup in homebuying activity should boost consumer spending.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>13</td><td>They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</td><td><strong>true</strong></td><td>Checked against: <a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>because of these higher costs and higher rates.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>housing.hmda_lar</code></td></tr><tr class="verdict-true"><td>10</td><td>If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>housing.hmda_lar</code></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>3</td><td>But new data out this week from the Federal Housing Finance Agency</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; For several years now, interest rates on most of the outstanding mortgages in this country have been really cheap — less than 3% or 4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Below 4%: 65.2% peak (Q1 2022), 51.5% (Q3 2025, Wolf Street), 47.9% (Q3 2026, Meridian Macro citing FHFA)<ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025 data</a></li><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>True of the below-4% band from about 2021 to 2025, but not in 2026: the share was 49.9% in Q1 and 47.9% in Q3, so it is no longer 'most'. Below-3% loans were never a majority (20.0% in Q3 2025).</dd>
+<dt>Why</dt><dd>The story itself later says less than half of loans are below 4%. No outstanding-rate distribution table is in the warehouse; a data request was filed.</dd>
+<dt>Warehouse searched for</dt><dd>outstanding mortgages by interest rate distribution share below 4 percent (National Mortgage Database)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; That's despite the fact that average rates on new fixed-rate mortgages are sitting north of 7% right now.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>7.21% (Freddie Mac 30-year, week of Dec 24, 2026) <code>econ.fred_indicators (MORTGAGE30US)</code></dd>
+<dt>Vintage article / warehouse</dt><dd> / 2026-12-24</dd>
+<dt>Why</dt><dd>Weekly rate has been above 7% every week since Sept. 24. This is the 30-year series; 15-year rates were not checked.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MORTGAGE30US' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; But new data out this week from the Federal Housing Finance Agency</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>FHFA NMDB page: outstanding-mortgage statistics through 2026 Q3 released 12/22/2026<ul class="claim-sources"><li><a href="https://www.fhfa.gov/data/nmdb">FHFA NMDB Aggregate Statistics</a></li></ul></dd>
+<dt>Why</dt><dd>Release date confirmed on FHFA's page. The drop below half already appeared in Q1 2026 data; this release continues it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; But new data out this week from the Federal Housing Finance Agency shows that the lock-in effect could be fading.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>30-year rate 6.05% (Feb 2026 average) to 7.20% (Dec 2026 average); existing-home sales 3.49M in Nov 2026 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026 data</a></li><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></li><li><a href="https://www.foxbusiness.com/economy/key-hurdle-homebuyers-may-stick-around-through-2027">Fox Business: MBA forecast, Fratantoni on lock-in</a></li><li><a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>FHFA's release is a set of statistics on the stock of loans. As cited by Meridian Macro, the Q3 2026 share below 4% was 47.9% (51.0% a year earlier), the average outstanding rate 4.5% and new loans averaged 6.68%.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The data show the stock of very cheap loans shrinking. They do not show that owners are more willing to move, and the gap between current rates and existing loans widened during 2026.</dd>
+<dt>Why</dt><dd>Fewer sub-4% loans is a real structural easing, and the story says 'could'. The rate gap and sales cut the other way in the near term.</dd>
+<dt>Warehouse searched for</dt><dd>outstanding mortgages by interest rate distribution share below 4 percent (National Mortgage Database)</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT SUBSTRING(CAST(&quot;date&quot; AS VARCHAR),1,7) AS ym, ROUND(AVG(&quot;value&quot;),2) AS rate FROM econ.fred_indicators WHERE series='MORTGAGE30US' AND &quot;date&quot; &gt;= '2025-11-01' GROUP BY SUBSTRING(CAST(&quot;date&quot; AS VARCHAR),1,7) ORDER BY ym</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; In 2026, less than half of outstanding mortgages had rates below 4%, so that was the first time we'd seen that in several years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Odeta Kushi — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>49.9% (Q1), 49.1% (Q2), 47.9% (Q3 2026); Q3 2025's 51.5% was the lowest since Q4 2020<ul class="claim-sources"><li><a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></li><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></li><li><a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street on FHFA Q3 2025</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>'First time in several years' is inferred: if 51.5% in Q3 2025 was the lowest since Q4 2020, the last reading under half was in 2020 or earlier. The exact last quarter was not read. Q3 2025 is reported as 51.5% by Wolf Street and 51.0% by Meridian; both are above half.</dd>
+<dt>Warehouse searched for</dt><dd>outstanding mortgages by interest rate distribution share below 4 percent (National Mortgage Database)</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; She said that homeowners have been giving up their cheap mortgages, because, well, life happens.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Odeta Kushi — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NAR 2026 profile: proximity to friends and family is the top reason repeat buyers move; job moves fell to 5% of buyers from 25% in 2000<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/buyers-aging-sellers-12-years/">HousingWire on NAR 2026 Profile of Home Buyers and Sellers</a></li><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Life events do drive moves, but the falling sub-4% share also reflects new higher-rate loans entering the pool; nothing checked here separates the two.</dd>
+<dt>Why</dt><dd>Share of loans at 6% or higher rose to 23.6% from 21.4% over a year, which shows new loans are part of the change.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; These are all life events that keep home sales going even in a challenging affordability environment,</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Odeta Kushi — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>3.49M existing-home annual sales rate, November 2026 <code>econ.fred_indicators (EXHOSLUSM495S)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></li><li><a href="https://www.housingwire.com/articles/buyers-aging-sellers-12-years/">HousingWire on NAR 2026 profile</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Sales continue, though at the lowest rate since July 2010, and NAR's survey shows personal reasons driving moves. The quoted list is diplomas, diapers, divorce, downsizing and death.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'EXHOSLUSM495S' AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; As this continues, more homes will hit the market, and more supply should take pressure off of prices.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FHFA WP 24-03: lock-in reduced supply and raised prices 5.7% (2022 Q2 to 2023 Q4). NAR Nov 2026: inventory 1.50M, up 4.2% on the year and down 3.2% on the month; median price down 0.1% on the year<ul class="claim-sources"><li><a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a></li><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>A forecast. The direction of the mechanism is supported by FHFA research; the size and timing are not testable.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; But that also means more homeowners will be stuck with higher monthly payments and less disposable income.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Principal and interest per $100,000 over 30 years: about $507 at 4.5% and $679 at 7.21%, about 34% more <code>econ.fred_indicators (MORTGAGE30US)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Own amortization arithmetic for a mover who borrows the same amount; the 4.5% average outstanding rate is FHFA's figure as cited by Meridian Macro.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MORTGAGE30US' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; If you look at a measure like debt-to-income ratio, more homebuyers are stretching a bit to get into that home</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mike Fratantoni — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Home-purchase originations with DTI of 44% or more: 25.1% (2020), 25.4% (2021), 37.2% (2024), 36.8% (2025) <code>housing.hmda_lar</code></dd>
+<dt>Vintage article / warehouse</dt><dd> / 2018-2025</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Clear multi-year rise, flat since 2023. No 2026 data was found, and the share excludes exempt and unreported ratios, so it is not a measure of all loans.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT activity_year, COUNT(*) AS n, CAST(SUM(CASE WHEN debt_to_income_ratio IN ('44','45','46','47','48','49','50%-60%','&gt;60%') THEN 1 ELSE 0 END) AS DOUBLE)/COUNT(*) AS share_44plus FROM housing.hmda_lar WHERE action_taken = '1' AND loan_purpose = '1' AND debt_to_income_ratio IS NOT NULL AND debt_to_income_ratio NOT IN ('Exempt','NA') GROUP BY activity_year ORDER BY activity_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; because of these higher costs and higher rates.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mike Fratantoni — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>DTI 44%+ share: 25.4% (2021), 31.1% (2022), 36.4% (2023) <code>housing.hmda_lar</code></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#10</dd>
+<dt>What that evidence found</dt><dd>HMDA: the share of purchase loans with DTI of 44% or more was 25.4% in 2021 and 36.4% in 2023, the years in which mortgage rates jumped.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>A higher rate raises the payment, which is the numerator of the ratio, and the timing matches. Home prices and incomes were not separated out.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT activity_year, COUNT(*) AS n, CAST(SUM(CASE WHEN debt_to_income_ratio IN ('44','45','46','47','48','49','50%-60%','&gt;60%') THEN 1 ELSE 0 END) AS DOUBLE)/COUNT(*) AS share_44plus FROM housing.hmda_lar WHERE action_taken = '1' AND loan_purpose = '1' AND debt_to_income_ratio IS NOT NULL AND debt_to_income_ratio NOT IN ('Exempt','NA') GROUP BY activity_year ORDER BY activity_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Fratantoni said any pickup in homebuying activity should boost consumer spending.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mike Fratantoni — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NAHB: buyers spend about $8,750 (new) and $8,674 (existing) more in the first year than similar non-movers, on 2020-2023 survey data<ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>A forecast consistent with NAHB's controlled estimates.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; They're buying furniture, they're painting the house, they're doing renovations to get it ready to sale</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Mike Fratantoni — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NAHB: existing-home buyers spend about $5,498 more on alterations and repairs and $1,973 more on furnishings in year one<ul class="claim-sources"><li><a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing, July 2026</a></li></ul></dd>
+<dt>Why</dt><dd>NAHB measures buyers, not sellers preparing a home for sale; the seller part was not separately tested.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Either way, more than three-quarters of outstanding mortgages are more than a full percentage point cheaper than today’s rates, so the lock-in effect has a lot of room to keep fading away.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>30-year rate 7.21% on Dec 24, 2026 <code>econ.fred_indicators (MORTGAGE30US)</code></dd>
+<dt>Independent evidence</dt><dd>23.6% of loans at 6% or higher in Q3 2026, so 76.4% are below 6%; today's cutoff is about 6.21%<ul class="claim-sources"><li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro on FHFA Q3 2026</a></li><li><a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk on FHFA Q2 2026</a></li></ul></dd>
+<dt>Why</dt><dd>The loan distribution is as of Q3 2026 and comes from a secondary citation of FHFA. The same fact also means the lock-in incentive is still large.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MORTGAGE30US' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+
+</section>
+<section>
+<h2>How the article was read</h2>
+<p>AskAmerica could not load https://www.marketplace.org/story/2026/12/25/could-the-mortgage-rate-lockin-effect-be-easing. The claims were taken from text the assistant read with its own fetch tool; AskAmerica did not load or verify that text.</p>
+</section>
+<section>
+<h2>What the story leaves out</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><table><tr><th><label class="srth" for="s5-t1-s1">Measure<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Earlier<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">Latest<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>30-year rate, monthly average</td><td>6.05% (Feb 2026)</td><td>7.20% (Dec 2026)</td></tr><tr><td>Average rate on outstanding loans (FHFA via Meridian Macro)</td><td>4.4% (Q3 2025)</td><td>4.5% (Q3 2026)</td></tr><tr><td>Existing-home sales, annual rate</td><td>4.09M (Nov 2025)</td><td>3.49M (Nov 2026)</td></tr><tr><td>Share of loans below 4% (FHFA via secondary sources)</td><td>65.2% (Q1 2022)</td><td>47.9% (Q3 2026)</td></tr></tbody><tbody class="srt s1"><tr><td>30-year rate, monthly average</td><td>6.05% (Feb 2026)</td><td>7.20% (Dec 2026)</td></tr><tr><td>Average rate on outstanding loans (FHFA via Meridian Macro)</td><td>4.4% (Q3 2025)</td><td>4.5% (Q3 2026)</td></tr><tr><td>Existing-home sales, annual rate</td><td>4.09M (Nov 2025)</td><td>3.49M (Nov 2026)</td></tr><tr><td>Share of loans below 4% (FHFA via secondary sources)</td><td>65.2% (Q1 2022)</td><td>47.9% (Q3 2026)</td></tr></tbody><tbody class="srt s2"><tr><td>Share of loans below 4% (FHFA via secondary sources)</td><td>65.2% (Q1 2022)</td><td>47.9% (Q3 2026)</td></tr><tr><td>30-year rate, monthly average</td><td>6.05% (Feb 2026)</td><td>7.20% (Dec 2026)</td></tr><tr><td>Average rate on outstanding loans (FHFA via Meridian Macro)</td><td>4.4% (Q3 2025)</td><td>4.5% (Q3 2026)</td></tr><tr><td>Existing-home sales, annual rate</td><td>4.09M (Nov 2025)</td><td>3.49M (Nov 2026)</td></tr></tbody><tbody class="srt s3"><tr><td>Share of loans below 4% (FHFA via secondary sources)</td><td>65.2% (Q1 2022)</td><td>47.9% (Q3 2026)</td></tr><tr><td>30-year rate, monthly average</td><td>6.05% (Feb 2026)</td><td>7.20% (Dec 2026)</td></tr><tr><td>Average rate on outstanding loans (FHFA via Meridian Macro)</td><td>4.4% (Q3 2025)</td><td>4.5% (Q3 2026)</td></tr><tr><td>Existing-home sales, annual rate</td><td>4.09M (Nov 2025)</td><td>3.49M (Nov 2026)</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>MBA's Mike Fratantoni, quoted in the story, separately told Fox Business this autumn that spiking rates are "just going to reinforce that effect." NAR attributes the November sales drop to buyers' borrowing costs, so the drop alone does not disprove that lock-in is easing. To its credit, the story hedges with "could" and says that over three-quarters of loans are still far cheaper than today's rates.</p>
+</section>
+<section>
+<h2>How this was checked, and limits</h2>
+<ul><li>The connector could not load the article (timeout, then HTTP 403). The sentences graded here were read with a separate fetch tool, which returned them in pieces. AskAmerica did not verify that text, and sentences that tool did not return were not graded.</li><li>The warehouse has no table of outstanding mortgages by interest rate. FHFA's data file is a zip that could not be read. The Q3 2026 figures (47.9%, 23.6%, 4.5%) come from a newsletter, Meridian Macro, citing FHFA. Q2 (49.1%) comes from CalculatedRisk.</li><li>Q3 2025 appears as 51.5% (Wolf Street) and 51.0% (Meridian). The two were not combined.</li><li>The debt-to-income test uses HMDA loan records through 2025; nothing for 2026 was found.</li><li>The 'first time in several years' remark is supported by inference, not by reading the quarterly series.</li><li>Not graded: the headline, which is a question, and the "five Ds" list itself, which is a mnemonic.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Extract every factual claim and attributed quote</strong>: Claims and quotes were taken from the sentences returned by a separate fetch tool in pieces; the connector could not load the full page, so a sentence that tool did not return may be missing.</li><li><strong>Check each against warehouse data first, else independent primary sources, and say so</strong>: The outstanding-loan distribution is not in the warehouse and FHFA's zip file could not be read, so those figures rest on secondary citations of FHFA.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 17 rows — 4112 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MORTGAGE30US' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 29 rows — 762 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('EXHOSLUSM495S','CSUSHPINSA','MSACSR','HOSINVUSM495N') AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 639 ms</summary><pre><code>SELECT activity_year, COUNT(*) AS n, APPROX_COUNT_DISTINCT(lei) AS lenders FROM housing.hmda_lar WHERE 1=0 GROUP BY activity_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 339 ms</summary><pre><code>SELECT &quot;year&quot;, &quot;quarter&quot;, loan_type, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE 1=0</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 77655 ms</summary><pre><code>SELECT activity_year, COUNT(*) AS n, AVG(CASE WHEN debt_to_income_ratio IN ('50%-60%','&gt;60%') THEN 1.0 ELSE 0 END) AS share_50plus, AVG(CASE WHEN debt_to_income_ratio IN ('44','45','46','47','48','49','50%-60%','&gt;60%') THEN 1.0 ELSE 0 END) AS share_44plus FROM housing.hmda_lar WHERE action_taken = '1' AND loan_purpose = '1' AND debt_to_income_ratio IS NOT NULL AND debt_to_income_ratio NOT IN ('Exempt','NA') GROUP BY activity_year ORDER BY activity_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 9855 ms</summary><pre><code>SELECT activity_year, COUNT(*) AS n, CAST(SUM(CASE WHEN debt_to_income_ratio IN ('44','45','46','47','48','49','50%-60%','&gt;60%') THEN 1 ELSE 0 END) AS DOUBLE)/COUNT(*) AS share_44plus, CAST(SUM(CASE WHEN debt_to_income_ratio IN ('50%-60%','&gt;60%') THEN 1 ELSE 0 END) AS DOUBLE)/COUNT(*) AS share_50plus FROM housing.hmda_lar WHERE action_taken = '1' AND loan_purpose = '1' AND debt_to_income_ratio IS NOT NULL AND debt_to_income_ratio NOT IN ('Exempt','NA') GROUP BY activity_year ORDER BY activity_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 3661 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series='MORTGAGE30US' AND (&quot;date&quot; BETWEEN '2025-09-15' AND '2025-10-05' OR &quot;date&quot; BETWEEN '2025-12-15' AND '2025-12-31' OR &quot;date&quot; BETWEEN '2026-02-01' AND '2026-03-01') ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 14 rows — 1747 ms</summary><pre><code>SELECT SUBSTRING(CAST(&quot;date&quot; AS VARCHAR),1,7) AS ym, ROUND(AVG(&quot;value&quot;),2) AS rate FROM econ.fred_indicators WHERE series='MORTGAGE30US' AND &quot;date&quot; &gt;= '2025-11-01' GROUP BY SUBSTRING(CAST(&quot;date&quot; AS VARCHAR),1,7) ORDER BY ym</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.fhfa.gov/data/nmdb">FHFA NMDB Aggregate Statistics</a></li>
+<li><a href="https://meridianmacroweekly.substack.com/p/us-mortgages-are-back-above-7-and">Meridian Macro (FHFA Q3 2026 figures)</a></li>
+<li><a href="https://calculatedrisk.substack.com/p/fhfas-q2-national-mortgage-database-0d6">CalculatedRisk (FHFA Q2 2026)</a></li>
+<li><a href="https://wolfstreet.com/2026/01/03/locked-in-homeowners-nevertheless-pay-off-below-4-mortgages-their-share-of-all-mortgages-drops-to-lowest-since-q4-2020/">Wolf Street (FHFA Q3 2025)</a></li>
+<li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November 2026 existing-home sales</a></li>
+<li><a href="https://www.foxbusiness.com/economy/key-hurdle-homebuyers-may-stick-around-through-2027">Fox Business, MBA forecast</a></li>
+<li><a href="https://www.fhfa.gov/research/papers/wp2403">FHFA Working Paper 24-03</a></li>
+<li><a href="https://eyeonhousing.org/2026/07/how-a-home-purchase-boosts-consumer-spending-3/">NAHB Eye on Housing</a></li>
+<li><a href="https://www.housingwire.com/articles/buyers-aging-sellers-12-years/">HousingWire on NAR 2026 profile</a></li>
+<li><a href="https://fred.stlouisfed.org/series/MORTGAGE30US">econ.fred_indicators</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'MORTGAGE30US' AND &quot;date&quot; &gt;= '2026-09-01' ORDER BY &quot;date&quot;</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

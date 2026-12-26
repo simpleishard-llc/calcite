@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Startup Fortune article's claims about S&amp;P 500 buybacks, cloud companies and chip suppliers are somewhat biased and mostly accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+#s4-t1-s1:checked ~ table tbody.s0{display:none}
+#s4-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"]{color:var(--link)}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"] .srtcue{opacity:1}
+#s4-t1-s1:checked ~ .srtreset{display:inline-block}
+#s4-t1-s2:checked ~ table tbody.s0{display:none}
+#s4-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"]{color:var(--link)}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"] .srtcue{opacity:1}
+#s4-t1-s2:checked ~ .srtreset{display:inline-block}
+#s4-t1-s3:checked ~ table tbody.s0{display:none}
+#s4-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"]{color:var(--link)}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"] .srtcue{opacity:1}
+#s4-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Startup Fortune article's claims about S&amp;P 500 buybacks, cloud companies and chip suppliers are somewhat biased and mostly accurate.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://startupfortune.com/deutsche-bank-sees-sp-500-buybacks-hitting-12-trillion-as-chipmakers-buy/">https://startupfortune.com/deutsche-bank-sees-sp-500-buybacks-hitting-12-trillion-as-chipmakers-buy/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 617" width="880" height="617" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="617" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Buybacks in SEC filings: cloud companies and two suppliers</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Cash paid for share repurchases, $ billions, SEC 10-Q/10-K XBRL</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">Five cloud firms, Jan-Sep 2026</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">$13.6B</text>
+  <text class="stat-delta" x="36" y="168" fill="#6b7280">FT: $26.4B</text>
+  </g>
+  <text class="caption" x="24" y="203" fill="#6b7280">About $9.6B without Microsoft's tax-withholding shares.</text>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Same basis, Jan-Sep 2025</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">$81.4B</text>
+  <text class="stat-delta" x="464" y="168" fill="#dc2626">2026 down 83%</text>
+  </g>
+  <text class="caption" x="452" y="203" fill="#6b7280">About $77.1B without withholding (down about 88%).</text>
+  <rect class="panel-edge" x="20" y="238" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="238" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Five cloud firms, Jan-Sep</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="60" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="52" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="156.50" x2="390" y2="156.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="52" y="160.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="123" x2="390" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="52" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="89.50" x2="390" y2="89.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="52" y="93.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="123" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 123)">$ billions</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-alphabet" class="tick" x="93" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Alphabet</text>
+      <text id="p3-xtick-meta" class="tick" x="159" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Meta</text>
+      <text id="p3-xtick-microsoft" class="tick" x="225" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Microsoft</text>
+      <text id="p3-xtick-oracle" class="tick" x="291" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Oracle</text>
+      <text id="p3-xtick-amazon" class="tick" x="357" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Amazon</text>
+    </g>
+    <g id="p3-series-2025" class="series">
+      <g class="hover">
+        <title>Alphabet — 2025: 39.8</title>
+        <rect id="p3-mark-2025-alphabet" class="bar" x="71.88" y="56.67" width="20.12" height="133.33" fill="#2563eb"/>
+        <rect class="hit" x="71.88" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2025-alphabet" class="value-label" x="81.94" y="52.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">39.8</text>
+      <g class="hover">
+        <title>Meta — 2025: 26.2</title>
+        <rect id="p3-mark-2025-meta" class="bar" x="137.88" y="102.23" width="20.12" height="87.77" fill="#2563eb"/>
+        <rect class="hit" x="137.88" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2025-meta" class="value-label" x="147.94" y="98.23" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">26.2</text>
+      <g class="hover">
+        <title>Microsoft — 2025: 15</title>
+        <rect id="p3-mark-2025-microsoft" class="bar" x="203.88" y="139.75" width="20.12" height="50.25" fill="#2563eb"/>
+        <rect class="hit" x="203.88" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2025-microsoft" class="value-label" x="213.94" y="135.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">15</text>
+      <g class="hover">
+        <title>Oracle — 2025: 0.4</title>
+        <rect id="p3-mark-2025-oracle" class="bar" x="269.88" y="188.66" width="20.12" height="1.34" fill="#2563eb"/>
+        <rect class="hit" x="269.88" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2025-oracle" class="value-label" x="279.94" y="184.66" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0.4</text>
+      <g class="hover">
+        <title>Amazon — 2025: 0</title>
+        <rect id="p3-mark-2025-amazon" class="bar" x="335.88" y="190" width="20.12" height="0" fill="#2563eb"/>
+        <rect class="hit" x="335.88" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2025-amazon" class="value-label" x="345.94" y="186" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0</text>
+    </g>
+    <g id="p3-series-2026" class="series">
+      <g class="hover">
+        <title>Alphabet — 2026: 0</title>
+        <rect id="p3-mark-2026-alphabet" class="bar" x="93" y="190" width="20.12" height="0" fill="#ea580c"/>
+        <rect class="hit" x="93" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-alphabet" class="value-label" x="103.06" y="186" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0</text>
+      <g class="hover">
+        <title>Meta — 2026: 0</title>
+        <rect id="p3-mark-2026-meta" class="bar" x="159" y="190" width="20.12" height="0" fill="#ea580c"/>
+        <rect class="hit" x="159" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-meta" class="value-label" x="169.06" y="186" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0</text>
+      <g class="hover">
+        <title>Microsoft — 2026: 13.6</title>
+        <rect id="p3-mark-2026-microsoft" class="bar" x="225" y="144.44" width="20.12" height="45.56" fill="#ea580c"/>
+        <rect class="hit" x="225" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-microsoft" class="value-label" x="235.06" y="140.44" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">13.6</text>
+      <g class="hover">
+        <title>Oracle — 2026: 0</title>
+        <rect id="p3-mark-2026-oracle" class="bar" x="291" y="190" width="20.12" height="0" fill="#ea580c"/>
+        <rect class="hit" x="291" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-oracle" class="value-label" x="301.06" y="186" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0</text>
+      <g class="hover">
+        <title>Amazon — 2026: 0</title>
+        <rect id="p3-mark-2026-amazon" class="bar" x="357" y="190" width="20.12" height="0" fill="#ea580c"/>
+        <rect class="hit" x="357" y="56" width="20.12" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-amazon" class="value-label" x="367.06" y="186" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0</text>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-2025" x="154" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-2025" class="legend-label" x="170" y="243" fill="#1f2328" font-size="11" style="font-size:11px">2025</text>
+      <rect id="p3-legend-swatch-2026" x="214" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-2026" class="legend-label" x="230" y="243" fill="#1f2328" font-size="11" style="font-size:11px">2026</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="519" fill="#6b7280">Microsoft includes withholding shares; re-cut to calendar months.</text>
+  <text class="caption" x="24" y="532" fill="#6b7280">Oracle Dec-Aug.</text>
+  <rect class="panel-edge" x="448" y="238" width="412" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="238" width="412" height="268" viewBox="0 0 412 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Two suppliers, nine months</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="60" y1="190" x2="390" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="52" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="170.86" x2="390" y2="170.86" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="52" y="174.86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="151.71" x2="390" y2="151.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="52" y="155.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="132.57" x2="390" y2="132.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="52" y="136.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="113.43" x2="390" y2="113.43" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="52" y="117.43" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="94.29" x2="390" y2="94.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="52" y="98.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="60" y1="75.14" x2="390" y2="75.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="52" y="79.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="60" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-7" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">70</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="190" x2="390" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="123" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 123)">$ billions</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-nvidia" class="tick" x="142.50" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nvidia</text>
+      <text id="p4-xtick-dell" class="tick" x="307.50" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dell</text>
+    </g>
+    <g id="p4-series-year-earlier" class="series">
+      <g class="hover">
+        <title>Nvidia — Year earlier: 36.3</title>
+        <rect id="p4-mark-year-earlier-nvidia" class="bar" x="89.70" y="120.51" width="51.80" height="69.49" fill="#2563eb"/>
+        <rect class="hit" x="89.70" y="56" width="51.80" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-year-earlier-nvidia" class="value-label" x="115.60" y="116.51" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">36.3</text>
+      <g class="hover">
+        <title>Dell — Year earlier: 4.2</title>
+        <rect id="p4-mark-year-earlier-dell" class="bar" x="254.70" y="181.96" width="51.80" height="8.04" fill="#2563eb"/>
+        <rect class="hit" x="254.70" y="56" width="51.80" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-year-earlier-dell" class="value-label" x="280.60" y="177.96" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">4.2</text>
+    </g>
+    <g id="p4-series-latest" class="series">
+      <g class="hover">
+        <title>Nvidia — Latest: 61.2</title>
+        <rect id="p4-mark-latest-nvidia" class="bar" x="142.50" y="72.85" width="51.80" height="117.15" fill="#ea580c"/>
+        <rect class="hit" x="142.50" y="56" width="51.80" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-latest-nvidia" class="value-label" x="168.40" y="68.85" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">61.2</text>
+      <g class="hover">
+        <title>Dell — Latest: 9.8</title>
+        <rect id="p4-mark-latest-dell" class="bar" x="307.50" y="171.24" width="51.80" height="18.76" fill="#ea580c"/>
+        <rect class="hit" x="307.50" y="56" width="51.80" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-latest-dell" class="value-label" x="333.40" y="167.24" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">9.8</text>
+    </g>
+    <g id="p4-legend">
+      <rect id="p4-legend-swatch-year-earlier" x="135.50" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p4-legend-label-year-earlier" class="legend-label" x="151.50" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Year earlier</text>
+      <rect id="p4-legend-swatch-latest" x="228.50" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p4-legend-label-latest" class="legend-label" x="244.50" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Latest</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="519" fill="#6b7280">Fiscal periods ending late October.</text>
+  <text class="footnote" x="20" y="564" fill="#6b7280">SEC XBRL via AskAmerica (sec.financial_line_items). Deutsche Bank's repurchase definition is not public.</text>
+  <g id="brand">
+  <svg x="20" y="576" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="591" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:49349/a/4efe1497ecdaa91a6f977ef145177429.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>The article holds up well. My rating is 1 Pinocchio.</strong> The headline forecast ($1.2 trillion for 2026, nearly $1.4 trillion for 2027) matches Deutsche Bank's numbers as the Financial Times reported them, and the piece says plainly that it is a forecast. The company figures for Nvidia, Dell, Sandisk, Alphabet and Meta match SEC filings or company releases.</p><p>The faults are small. The closing line says the orders come from a company that has stopped buying its own shares, but Microsoft has not stopped. The $26.4 billion for five cloud companies matches the Financial Times figure, but their filings, read on one consistent basis, give a lower total: $13.6 billion including Microsoft's tax-withholding shares, or about $9.6 billion without them.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 95/100 — honest</strong> &middot; <strong>Bias +40/100 — somewhat biased</strong></p><p>25 claims graded, 0 not gradable, 4 fell short. In this article only. <strong>Citejacking:</strong> #27 leans on cited evidence that does not carry it.</p></div>
+<p><strong>21</strong> true &middot; <strong>4</strong> mostly true &middot; <strong>25</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</td><td><strong>true</strong> &middot; central claim</td><td>#2, #9 — supported<br>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>27</td><td>For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#8, #9 — overreach<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The big cloud companies have stepped back.</td><td><strong>mostly true</strong></td><td>#6 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>In most past years it was around one point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>2</td><td>Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a>; <a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></td></tr><tr class="verdict-true"><td>3</td><td>S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>4</td><td>Yes, stock buybacks are at a record high in 2026, at least so far.</td><td><strong>true</strong></td><td>#3 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>5</td><td>Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>8</td><td>Alphabet and Meta bought back nothing at all in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>9</td><td>Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></td></tr><tr class="verdict-true"><td>11</td><td>Nvidia alone added $150 billion to its authorization in September.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>12</td><td>which it called a record increase</td><td><strong>true</strong></td><td>Checked against: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>13</td><td>its own filings show $22.2 billion of buybacks in the quarter ended October 25.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>14</td><td>Sandisk has announced $20 billion in buyback authorizations this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></td></tr><tr class="verdict-true"><td>15</td><td>Dell spent $9.8 billion in the nine months to the end of October, up 135%.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>16</td><td>Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>17</td><td>Nvidia's extra buying stopped that drop from being more than twice as deep.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>18</td><td>Over the same quarter, capital spending across the index hit a record $512 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>19</td><td>Banks and energy companies have stepped up</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>20</td><td>Apple authorized another $100 billion in April.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></td></tr><tr class="verdict-true"><td>21</td><td>A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</td><td><strong>true</strong></td><td>#3, #9 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>23</td><td>Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>25</td><td>The hyperscalers have gone from net buyers of their own stock to net issuers.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>26</td><td>It looks like two separate sources of strength, but much of the second is paid for by the first.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>27</td><td>For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#8, #9 — overreach<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>26</td><td>It looks like two separate sources of strength, but much of the second is paid for by the first.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>25</td><td>The hyperscalers have gone from net buyers of their own stock to net issuers.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>In most past years it was around one point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>23</td><td>Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>21</td><td>A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</td><td><strong>true</strong></td><td>#3, #9 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>20</td><td>Apple authorized another $100 billion in April.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></td></tr><tr class="verdict-true"><td>19</td><td>Banks and energy companies have stepped up</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>18</td><td>Over the same quarter, capital spending across the index hit a record $512 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>17</td><td>Nvidia's extra buying stopped that drop from being more than twice as deep.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>16</td><td>Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>15</td><td>Dell spent $9.8 billion in the nine months to the end of October, up 135%.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>14</td><td>Sandisk has announced $20 billion in buyback authorizations this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></td></tr><tr class="verdict-true"><td>13</td><td>its own filings show $22.2 billion of buybacks in the quarter ended October 25.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>12</td><td>which it called a record increase</td><td><strong>true</strong></td><td>Checked against: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>11</td><td>Nvidia alone added $150 billion to its authorization in September.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>9</td><td>Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></td></tr><tr class="verdict-true"><td>8</td><td>Alphabet and Meta bought back nothing at all in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The big cloud companies have stepped back.</td><td><strong>mostly true</strong></td><td>#6 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>4</td><td>Yes, stock buybacks are at a record high in 2026, at least so far.</td><td><strong>true</strong></td><td>#3 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>3</td><td>S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>2</td><td>Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a>; <a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></td></tr><tr class="verdict-true"><td>1</td><td>Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</td><td><strong>true</strong> &middot; central claim</td><td>#2, #9 — supported<br>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>21</td><td>A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</td><td><strong>true</strong></td><td>#3, #9 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>8</td><td>Alphabet and Meta bought back nothing at all in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Apple authorized another $100 billion in April.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></td></tr><tr class="verdict-true"><td>23</td><td>Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>19</td><td>Banks and energy companies have stepped up</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>5</td><td>Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>16</td><td>Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>15</td><td>Dell spent $9.8 billion in the nine months to the end of October, up 135%.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>2</td><td>Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a>; <a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></td></tr><tr class="verdict-true"><td>1</td><td>Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</td><td><strong>true</strong> &middot; central claim</td><td>#2, #9 — supported<br>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>9</td><td>Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></td></tr><tr class="verdict-mostly-true"><td>27</td><td>For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#8, #9 — overreach<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>In most past years it was around one point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>26</td><td>It looks like two separate sources of strength, but much of the second is paid for by the first.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>13</td><td>its own filings show $22.2 billion of buybacks in the quarter ended October 25.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>11</td><td>Nvidia alone added $150 billion to its authorization in September.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>17</td><td>Nvidia's extra buying stopped that drop from being more than twice as deep.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>18</td><td>Over the same quarter, capital spending across the index hit a record $512 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>3</td><td>S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>14</td><td>Sandisk has announced $20 billion in buyback authorizations this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The big cloud companies have stepped back.</td><td><strong>mostly true</strong></td><td>#6 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>25</td><td>The hyperscalers have gone from net buyers of their own stock to net issuers.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>12</td><td>which it called a record increase</td><td><strong>true</strong></td><td>Checked against: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>4</td><td>Yes, stock buybacks are at a record high in 2026, at least so far.</td><td><strong>true</strong></td><td>#3 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>6</td><td>Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The big cloud companies have stepped back.</td><td><strong>mostly true</strong></td><td>#6 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>In most past years it was around one point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-mostly-true"><td>27</td><td>For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#8, #9 — overreach<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a>; <a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></td></tr><tr class="verdict-true"><td>3</td><td>S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>4</td><td>Yes, stock buybacks are at a record high in 2026, at least so far.</td><td><strong>true</strong></td><td>#3 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>5</td><td>Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>8</td><td>Alphabet and Meta bought back nothing at all in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>9</td><td>Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></td></tr><tr class="verdict-true"><td>11</td><td>Nvidia alone added $150 billion to its authorization in September.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>12</td><td>which it called a record increase</td><td><strong>true</strong></td><td>Checked against: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>13</td><td>its own filings show $22.2 billion of buybacks in the quarter ended October 25.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>14</td><td>Sandisk has announced $20 billion in buyback authorizations this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></td></tr><tr class="verdict-true"><td>15</td><td>Dell spent $9.8 billion in the nine months to the end of October, up 135%.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>16</td><td>Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>17</td><td>Nvidia's extra buying stopped that drop from being more than twice as deep.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>18</td><td>Over the same quarter, capital spending across the index hit a record $512 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>19</td><td>Banks and energy companies have stepped up</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>20</td><td>Apple authorized another $100 billion in April.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></td></tr><tr class="verdict-true"><td>21</td><td>A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</td><td><strong>true</strong></td><td>#3, #9 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>23</td><td>Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>25</td><td>The hyperscalers have gone from net buyers of their own stock to net issuers.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>26</td><td>It looks like two separate sources of strength, but much of the second is paid for by the first.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>1</td><td>Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</td><td><strong>true</strong> &middot; central claim</td><td>#2, #9 — supported<br>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>26</td><td>It looks like two separate sources of strength, but much of the second is paid for by the first.</td><td><strong>true</strong> &middot; causal claim</td><td>#10 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>1</td><td>Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</td><td><strong>true</strong> &middot; central claim</td><td>#2, #9 — supported<br>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-true"><td>4</td><td>Yes, stock buybacks are at a record high in 2026, at least so far.</td><td><strong>true</strong></td><td>#3 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>21</td><td>A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</td><td><strong>true</strong></td><td>#3, #9 — supported<br>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>The big cloud companies have stepped back.</td><td><strong>mostly true</strong></td><td>#6 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>27</td><td>For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#8, #9 — overreach<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>20</td><td>Apple authorized another $100 billion in April.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></td></tr><tr class="verdict-true"><td>16</td><td>Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>18</td><td>Over the same quarter, capital spending across the index hit a record $512 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>9</td><td>Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>In most past years it was around one point.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>3</td><td>S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>5</td><td>Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>19</td><td>Banks and energy companies have stepped up</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>23</td><td>Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>2</td><td>Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a>; <a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></td></tr><tr class="verdict-true"><td>12</td><td>which it called a record increase</td><td><strong>true</strong></td><td>Checked against: <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr><tr class="verdict-true"><td>14</td><td>Sandisk has announced $20 billion in buyback authorizations this year.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></td></tr><tr class="verdict-true"><td>8</td><td>Alphabet and Meta bought back nothing at all in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>17</td><td>Nvidia's extra buying stopped that drop from being more than twice as deep.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></td></tr><tr class="verdict-true"><td>15</td><td>Dell spent $9.8 billion in the nine months to the end of October, up 135%.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</td><td><strong>mostly true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a>; <a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></td></tr><tr class="verdict-true"><td>25</td><td>The hyperscalers have gone from net buyers of their own stock to net issuers.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></td></tr><tr class="verdict-true"><td>13</td><td>its own filings show $22.2 billion of buybacks in the quarter ended October 25.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></td></tr><tr class="verdict-true"><td>11</td><td>Nvidia alone added $150 billion to its authorization in September.</td><td><strong>true</strong></td><td>Checked against: <code>sec.financial_line_items</code>; <a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Claims by Parag Thatte — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>10</td><td>the cloud giants' capital spending has lifted supplier profits, and the suppliers are now handing that money to shareholders.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#9 — supported<br>Checked against: <code>sec.financial_line_items</code>; <a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q, Oct 25 2026</a></td></tr>
+<tr class="verdict-true"><td>22</td><td>Thatte has already warned that if the tech selloff that began in early October carries on, companies may cut repurchases first.</td><td><strong>true</strong></td><td>Checked against: <a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Deutsche Bank sees S&amp;P 500 buybacks hitting $1.2 trillion as chipmakers buy</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1.2 trillion</dd>
+<dt>Independent evidence</dt><dd>$1.2 trillion (FT, as relayed by CNA)<ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #9</dd>
+<dt>What that evidence found</dt><dd>Deutsche Bank estimates about $1.2 trillion for 2026 and $140.5 billion of chip, hardware and engineering repurchases through September.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>A forecast, matching Deutsche Bank's estimate as relayed. The group it names is wider than chipmakers, which the body states.</dd>
+<dt>Warehouse searched for</dt><dd>S&amp;P 500 share repurchases buybacks SEC XBRL PaymentsForRepurchaseOfCommonStock</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Deutsche Bank now expects the full year to reach about $1.2 trillion, and 2027 to come in at nearly $1.4 trillion, in projections reported on December 24.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1.2T; nearly $1.4T</dd>
+<dt>Independent evidence</dt><dd>$1.2T; almost $1.4T<ul class="claim-sources"><li><a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></li><li><a href="https://en.sedaily.com/world/2026/12/25/us-buybacks-hit-record-12-trillion-on-ai-boom">Seoul Economic Daily</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the FT projections relayed on December 24. These are estimates.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; S&amp;P 500 companies completed $825.4 billion of repurchases in the first nine months, according to Birinyi Associates, 15% above the previous high for that stretch.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$825.4B, +15%</dd>
+<dt>Independent evidence</dt><dd>$825.4B, +15% over 2025<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Bloomberg's December 3 report of Birinyi data.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Yes, stock buybacks are at a record high in 2026, at least so far.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>record</dd>
+<dt>Independent evidence</dt><dd>record for Jan-Sep (Birinyi)<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>Birinyi counted a record $825.4 billion of completed S&amp;P 500 buybacks in the first three quarters.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True on completed dollar buybacks through September per Birinyi, the only nine-month series found. Bloomberg notes buybacks fell relative to market value.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Birinyi also counted $1.59 trillion of announced buybacks through November 30, up 22%</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1.59T, +22%</dd>
+<dt>Independent evidence</dt><dd>$1.59T, +22%<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. The count covers all US companies, not only the S&amp;P 500.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; Amazon, Alphabet, Microsoft, Meta and Oracle spent a combined $26.4 billion on their own shares from January to September, down nearly 75%, according to the Financial Times figures carried by Taiwan's Central News Agency.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$26.4B, down nearly 75%</dd>
+<dt>Warehouse says</dt><dd>$13.6B as reported, down 83%; about $9.6B without Microsoft withholding, down about 88% <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd>$26.4B, down nearly 75% (CNA)<ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></li></ul></dd>
+<dt>Errs</dt><dd>against their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the five spent $26.4B; their filings give $13.6B including Microsoft's tax-withholding shares, or about $9.6B without them. No consistent basis found reproduces $26.4B.</dd>
+<dt>Why</dt><dd>Faithful to the named source, and the direction of the fall is right, but filings give a smaller 2026 total.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT f.cik, c.period_start, c.period_end, f.concept, MAX(f.value_numeric) FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.accession_number IN ('0001193125-26-323660','0001193125-26-027207','0001193125-26-436133') AND f.concept IN ('us-gaap:PaymentsForRepurchaseOfCommonStock','us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation') AND c.segment IS NULL GROUP BY f.cik, c.period_start, c.period_end, f.concept</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; The big cloud companies have stepped back.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>all five named</dd>
+<dt>Warehouse says</dt><dd>$81.4B to $13.6B as reported <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li></ul></dd>
+<dt>Rests on</dt><dd>#6</dd>
+<dt>What that evidence found</dt><dd>The five companies' combined repurchases fell nearly 75% from a year earlier.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim covers all five; the drop is almost all Alphabet and Meta. Amazon bought none in 2025 either, and Microsoft's reported line fell only from $15.0B to $13.6B.</dd>
+<dt>Why</dt><dd>True as a total, not true of each company.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Alphabet and Meta bought back nothing at all in the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>zero</dd>
+<dt>Warehouse says</dt><dd>zero for Jan-Sep 2026 <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></li></ul></dd>
+<dt>Why</dt><dd>10-Q filings show no repurchases in the first nine months, which includes the third quarter.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Deutsche Bank's data shows chip, hardware and engineering companies spending $140.5 billion on buybacks through September, more than four times the 2023 level.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$140.5B, over 4x</dd>
+<dt>Independent evidence</dt><dd>$140.5B, more than quadrupled<ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li><li><a href="https://www.edwardconard.com/macro-roundup/wall-street-buybacks-hit-record-1-2tn-despite-ai-spending/">Macro Roundup summary of FT</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the FT figures as relayed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; the cloud giants' capital spending has lifted supplier profits, and the suppliers are now handing that money to shareholders.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Parag Thatte — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Nvidia net income $77.1B to $183.3B; repurchases $36.3B to $61.2B <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q, Oct 25 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#9</dd>
+<dt>What that evidence found</dt><dd>Supplier repurchases more than quadrupled from 2023 to $140.5 billion.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Filings show it for Nvidia, the largest supplier buyer: profit and buybacks up sharply, over half of data center revenue from hyperscale buyers. I found no measurement for the whole group.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Nvidia alone added $150 billion to its authorization in September.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$150B</dd>
+<dt>Warehouse says</dt><dd>$150B <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Nvidia's September 28 release and 10-Q.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; which it called a record increase</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>'largest share repurchase authorization increase in history'<ul class="claim-sources"><li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></li></ul></dd>
+<dt>Why</dt><dd>The release says so.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; its own filings show $22.2 billion of buybacks in the quarter ended October 25.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$22.2B</dd>
+<dt>Warehouse says</dt><dd>$22.21B <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></li></ul></dd>
+<dt>Why</dt><dd>Repurchase value in the 10-Q; cash paid was $22.1B.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Sandisk has announced $20 billion in buyback authorizations this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$20B</dd>
+<dt>Independent evidence</dt><dd>$6B (April 30) + $14B (August 5)<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></li></ul></dd>
+<dt>Why</dt><dd>Both announced in 2026.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Dell spent $9.8 billion in the nine months to the end of October, up 135%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$9.8B, +135%</dd>
+<dt>Warehouse says</dt><dd>$9.80B vs $4.17B, +135% <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li></ul></dd>
+<dt>Why</dt><dd>Cash paid for repurchases in the 10-Q.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Bloomberg Intelligence tracks 20 AI-linked firms, and their third-quarter repurchases fell 26% to $32.2 billion while the S&amp;P 500 total rose 15%, Quartz reported.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>-26%, $32.2B, +15%</dd>
+<dt>Independent evidence</dt><dd>-26%, $32.2B, +15%<ul class="claim-sources"><li><a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches a copy of the Bloomberg story. Quartz itself refused both fetch tools and was not read.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Nvidia's extra buying stopped that drop from being more than twice as deep.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>about -68% excluding Nvidia (22.2B vs 12.6B a year earlier) <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd>excluding Nvidia the decline was more than double<ul class="claim-sources"><li><a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the source and a recomputation from Nvidia's filings.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Over the same quarter, capital spending across the index hit a record $512 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$512B</dd>
+<dt>Independent evidence</dt><dd>$512B (BI)<ul class="claim-sources"><li><a href="https://www.itiger.com/news/1189136428">Bloomberg story copy (Tiger)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Bloomberg Intelligence figure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; Banks and energy companies have stepped up</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>banks and energy increased buybacks<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Why</dt><dd>Bloomberg reports the same.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Apple authorized another $100 billion in April.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$100B</dd>
+<dt>Independent evidence</dt><dd>$100B<ul class="claim-sources"><li><a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></li></ul></dd>
+<dt>Why</dt><dd>Apple's April 30 release. An authorization does not itself show higher buying: fiscal 2026 repurchases were $86.4B against $90.7B.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; A $140.5 billion slice through September is big and fast growing, but it's still a minority of the $825.4 billion total.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>minority</dd>
+<dt>Independent evidence</dt><dd>about 17%<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3, #9</dd>
+<dt>What that evidence found</dt><dd>Deutsche Bank: $140.5 billion for suppliers. Birinyi: $825.4 billion total.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Arithmetic holds, though it sets one firm's series against another's.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Thatte has already warned that if the tech selloff that began in early October carries on, companies may cut repurchases first.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Parag Thatte — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>same warning<ul class="claim-sources"><li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA: FT report on buybacks</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the CNA report of the FT story. It is a conditional forecast.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; Bank of America's Jill Carey Hall estimates that net buybacks, which take new share issuance into account, will add about half a percentage point to S&amp;P 500 earnings growth in 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.5 point</dd>
+<dt>Independent evidence</dt><dd>0.5 point<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Bloomberg. It is a forecast.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; In most past years it was around one point.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>most past years</dd>
+<dt>Independent evidence</dt><dd>most recent years<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 'most past years'; the source says 'most recent years'.</dd>
+<dt>Why</dt><dd>The wording is broader than the source.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; The hyperscalers have gone from net buyers of their own stock to net issuers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Alphabet issued $42.9B and Oracle $19.9B of stock <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd>flipped to net issuers over the last year<ul class="claim-sources"><li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">FA Magazine (Bloomberg)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Bank of America as a group statement.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; It looks like two separate sources of strength, but much of the second is paid for by the first.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Hyperscale $60.1B of Nvidia's $107.6B data center revenue <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#10</dd>
+<dt>What that evidence found</dt><dd>Thatte says hyperscaler capital spending raised supplier profits that fund supplier buybacks.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Nvidia, the largest supplier buyer, earns most of its data center revenue from hyperscale customers. I found no estimate covering all suppliers.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#27 &middot; <strong>mostly true</strong> &mdash; For a growing share, the answer is a chip or hardware order placed by a company that has stopped buying its own shares.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Microsoft $13.6B; Alphabet, Meta, Amazon, Oracle zero <code>sec.financial_line_items</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#8, #9</dd>
+<dt>What that evidence found</dt><dd>Alphabet and Meta bought back nothing; suppliers' repurchases rose.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the buyers placing orders have stopped buying their own shares; Microsoft has not, with $13.6B of reported repurchases (including tax-withholding shares) in January to September.</dd>
+<dt>Why</dt><dd>Right for four of the five, wrong for Microsoft; the share is not quantified.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$750 billion</strong> &mdash; Teaser box for a different article</li><li><strong>$750</strong> &mdash; Teaser box for a different article</li><li><strong>$24,950</strong> &mdash; Sidebar headline</li><li><strong>$5.2 Billion</strong> &mdash; Related-link headline</li><li><strong>$5.2</strong> &mdash; Related-link headline about New Era Energy</li><li><strong>$0.0062</strong> &mdash; Advertisement</li><li><strong>$37</strong> &mdash; Advertisement</li></ul>
+</section>
+<section>
+<h2>What SEC filings show for the five cloud companies</h2>
+<p>Cash paid for repurchases, $ billions, January to September. Microsoft's line is as its cash flow statement reports it and includes shares withheld for employee taxes; Alphabet's and Meta's lines exclude their withholding, which they report separately. Microsoft's fiscal quarters are re-cut to calendar months. Oracle's window is December to August.</p><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s0" checked><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s1"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s2"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s3"><table><tr><th><label class="srth" for="s4-t1-s1">Company<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s4-t1-s2">2025<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s3">2026<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Alphabet</td><td>39.8</td><td>0</td></tr><tr><td>Meta</td><td>26.2</td><td>0</td></tr><tr><td>Microsoft (as reported)</td><td>15.0</td><td>13.6</td></tr><tr><td>Oracle</td><td>0.4</td><td>0</td></tr><tr><td>Amazon</td><td>0</td><td>0</td></tr><tr><td><strong>Total as reported</strong></td><td><strong>81.4</strong></td><td><strong>13.6</strong></td></tr><tr><td>Total without Microsoft's withholding</td><td>about 77.1</td><td>about 9.6</td></tr></tbody><tbody class="srt s1"><tr><td>Alphabet</td><td>39.8</td><td>0</td></tr><tr><td>Amazon</td><td>0</td><td>0</td></tr><tr><td>Meta</td><td>26.2</td><td>0</td></tr><tr><td>Microsoft (as reported)</td><td>15.0</td><td>13.6</td></tr><tr><td>Oracle</td><td>0.4</td><td>0</td></tr><tr><td><strong>Total as reported</strong></td><td><strong>81.4</strong></td><td><strong>13.6</strong></td></tr><tr><td>Total without Microsoft's withholding</td><td>about 77.1</td><td>about 9.6</td></tr></tbody><tbody class="srt s2"><tr><td><strong>Total as reported</strong></td><td><strong>81.4</strong></td><td><strong>13.6</strong></td></tr><tr><td>Total without Microsoft's withholding</td><td>about 77.1</td><td>about 9.6</td></tr><tr><td>Alphabet</td><td>39.8</td><td>0</td></tr><tr><td>Meta</td><td>26.2</td><td>0</td></tr><tr><td>Microsoft (as reported)</td><td>15.0</td><td>13.6</td></tr><tr><td>Oracle</td><td>0.4</td><td>0</td></tr><tr><td>Amazon</td><td>0</td><td>0</td></tr></tbody><tbody class="srt s3"><tr><td>Microsoft (as reported)</td><td>15.0</td><td>13.6</td></tr><tr><td><strong>Total as reported</strong></td><td><strong>81.4</strong></td><td><strong>13.6</strong></td></tr><tr><td>Total without Microsoft's withholding</td><td>about 77.1</td><td>about 9.6</td></tr><tr><td>Alphabet</td><td>39.8</td><td>0</td></tr><tr><td>Meta</td><td>26.2</td><td>0</td></tr><tr><td>Oracle</td><td>0.4</td><td>0</td></tr><tr><td>Amazon</td><td>0</td><td>0</td></tr></tbody></table><label class="srtreset" for="s4-t1-s0">reset order</label><p>The fall is 83% on the first total and about 88% on the second, so the direction the article reports is not in doubt.</p><p><strong>A possible explanation for $26.4 billion, not a confirmed one.</strong> Microsoft's $13.59 billion plus Meta's $12.77 billion of tax withholding is $26.35 billion. But Alphabet also withheld $16.2 billion, which that sum leaves out; counting all three gives about $42.6 billion. The match may be coincidence. Deutsche Bank's definition is not published.</p><p>Alphabet and Meta account for almost all of the drop. Amazon bought none in either year.</p>
+</section>
+<section>
+<h2>Figures checked, article beside source</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><table><tr><th><label class="srth" for="s5-t1-s1">Item<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Article<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">Source<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr><td>Nvidia, quarter to Oct 25</td><td>$22.2B</td><td>$22.21B repurchased (10-Q); $22.1B cash paid</td></tr><tr><td>Nvidia authorization, Sept 28</td><td>$150B, record</td><td>$150B; 'largest ... in history' (Nvidia release)</td></tr><tr><td>Dell, nine months</td><td>$9.8B, +135%</td><td>$9.80B vs $4.17B, +135% (10-Q)</td></tr><tr><td>Sandisk authorizations</td><td>$20B</td><td>$6B (Apr 30) + $14B (Aug 5) (10-K)</td></tr><tr><td>Apple, April</td><td>$100B</td><td>$100B (Apple release)</td></tr><tr><td>Birinyi, Jan-Sep</td><td>$825.4B, +15%</td><td>same (Bloomberg)</td></tr><tr><td>Announced to Nov 30</td><td>$1.59T, +22%</td><td>same, all US companies (Bloomberg)</td></tr><tr><td>Bloomberg Intelligence, 20 AI firms</td><td>$32.2B, -26%; S&amp;P +15%; capex $512B</td><td>same (Bloomberg copy)</td></tr><tr><td>Bank of America</td><td>0.5 point in 2027; 'most past years' about 1</td><td>0.5 point; 'most recent years' about 1</td></tr></tbody><tbody class="srt s1"><tr><td>Announced to Nov 30</td><td>$1.59T, +22%</td><td>same, all US companies (Bloomberg)</td></tr><tr><td>Apple, April</td><td>$100B</td><td>$100B (Apple release)</td></tr><tr><td>Bank of America</td><td>0.5 point in 2027; 'most past years' about 1</td><td>0.5 point; 'most recent years' about 1</td></tr><tr><td>Birinyi, Jan-Sep</td><td>$825.4B, +15%</td><td>same (Bloomberg)</td></tr><tr><td>Bloomberg Intelligence, 20 AI firms</td><td>$32.2B, -26%; S&amp;P +15%; capex $512B</td><td>same (Bloomberg copy)</td></tr><tr><td>Dell, nine months</td><td>$9.8B, +135%</td><td>$9.80B vs $4.17B, +135% (10-Q)</td></tr><tr><td>Nvidia authorization, Sept 28</td><td>$150B, record</td><td>$150B; 'largest ... in history' (Nvidia release)</td></tr><tr><td>Nvidia, quarter to Oct 25</td><td>$22.2B</td><td>$22.21B repurchased (10-Q); $22.1B cash paid</td></tr><tr><td>Sandisk authorizations</td><td>$20B</td><td>$6B (Apr 30) + $14B (Aug 5) (10-K)</td></tr></tbody><tbody class="srt s2"><tr><td>Birinyi, Jan-Sep</td><td>$825.4B, +15%</td><td>same (Bloomberg)</td></tr><tr><td>Nvidia authorization, Sept 28</td><td>$150B, record</td><td>$150B; 'largest ... in history' (Nvidia release)</td></tr><tr><td>Apple, April</td><td>$100B</td><td>$100B (Apple release)</td></tr><tr><td>Nvidia, quarter to Oct 25</td><td>$22.2B</td><td>$22.21B repurchased (10-Q); $22.1B cash paid</td></tr><tr><td>Sandisk authorizations</td><td>$20B</td><td>$6B (Apr 30) + $14B (Aug 5) (10-K)</td></tr><tr><td>Dell, nine months</td><td>$9.8B, +135%</td><td>$9.80B vs $4.17B, +135% (10-Q)</td></tr><tr><td>Announced to Nov 30</td><td>$1.59T, +22%</td><td>same, all US companies (Bloomberg)</td></tr><tr><td>Bank of America</td><td>0.5 point in 2027; 'most past years' about 1</td><td>0.5 point; 'most recent years' about 1</td></tr><tr><td>Bloomberg Intelligence, 20 AI firms</td><td>$32.2B, -26%; S&amp;P +15%; capex $512B</td><td>same (Bloomberg copy)</td></tr></tbody><tbody class="srt s3"><tr><td>Apple, April</td><td>$100B</td><td>$100B (Apple release)</td></tr><tr><td>Nvidia authorization, Sept 28</td><td>$150B, record</td><td>$150B; 'largest ... in history' (Nvidia release)</td></tr><tr><td>Nvidia, quarter to Oct 25</td><td>$22.2B</td><td>$22.21B repurchased (10-Q); $22.1B cash paid</td></tr><tr><td>Sandisk authorizations</td><td>$20B</td><td>$6B (Apr 30) + $14B (Aug 5) (10-K)</td></tr><tr><td>Dell, nine months</td><td>$9.8B, +135%</td><td>$9.80B vs $4.17B, +135% (10-Q)</td></tr><tr><td>Bank of America</td><td>0.5 point in 2027; 'most past years' about 1</td><td>0.5 point; 'most recent years' about 1</td></tr><tr><td>Bloomberg Intelligence, 20 AI firms</td><td>$32.2B, -26%; S&amp;P +15%; capex $512B</td><td>same (Bloomberg copy)</td></tr><tr><td>Birinyi, Jan-Sep</td><td>$825.4B, +15%</td><td>same (Bloomberg)</td></tr><tr><td>Announced to Nov 30</td><td>$1.59T, +22%</td><td>same, all US companies (Bloomberg)</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label>
+</section>
+<section>
+<h2>Context the reader should have</h2>
+<ul><li><strong>Two different series.</strong> The $1.2 trillion is Deutsche Bank's and the $825.4 billion is Birinyi's. Subtracting one from the other implies a $375 billion fourth quarter against a $275 billion average, but their definitions may differ (Deutsche put first-quarter gross buybacks near $300 billion). The article does not make that subtraction.</li><li><strong>Concentration.</strong> Nvidia alone repurchased $61 billion in the nine months to late October. That period does not match Deutsche's calendar January to September exactly, but it suggests Nvidia is a large part of the $140.5 billion.</li><li><strong>Relative size.</strong> Bloomberg reported that buybacks as a share of market value have declined even as dollar totals rose. The article does not mention this.</li><li><strong>Hyperscaler dependence.</strong> Hyperscale customers were $60.1 billion of Nvidia's $107.6 billion data center revenue last quarter (55.9%), down from 68.6% a year earlier as other customers grew faster.</li></ul>
+</section>
+<section>
+<h2>Limits and ungraded lines</h2>
+<ul><li>Deutsche Bank's note and the Financial Times story were not read directly. Their figures come from Taiwan's Central News Agency, Seoul Economic Daily and a summary at edwardconard.com.</li><li>Quartz refused both fetch tools. Its Bloomberg Intelligence figures were checked against a copy of the Bloomberg story.</li><li>No S&amp;P Dow Jones Indices dollar total for 2026 was found, so the nine-month record rests on Birinyi alone.</li><li>I found no measurement of how much of the whole supplier group's buybacks comes from cloud spending.</li><li>Not graded, as opinion, prediction or explanation: the standfirst about your index fund; that an announcement is permission to buy and may never be completed; that an S&amp;P 500 tracker owns both ends of the trade; that a data center cut would reach suppliers; and that buybacks are easier to trim than dividends.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 9 rows — 49589 ms</summary><pre><code>SELECT cik, ticker, title FROM ref.sec_company_tickers WHERE as_of = (SELECT MAX(as_of) FROM ref.sec_company_tickers) AND ticker IN ('AMZN','GOOGL','MSFT','META','ORCL','NVDA','DELL','SNDK','AAPL') ORDER BY ticker</code></pre></details>
+<details class="sqltoggle"><summary>query — 65 rows — 4524 ms</summary><pre><code>SELECT cik, accession_number, filing_type, filing_date, period_of_report FROM sec.filing_metadata WHERE cik IN ('0001018724','0001652044','0000789019','0001326801','0001341439','0001045810','0001571996','0002023554','0000320193') AND &quot;year&quot; IN (2025,2026) AND filing_type IN ('10-K','10-Q') ORDER BY cik, filing_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 4646 ms</summary><pre><code>SELECT f.cik, f.accession_number, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik IN ('0001018724','0001652044','0001326801') AND f.&quot;year&quot;=2026 AND c.&quot;year&quot;=2026 AND f.accession_number IN ('0001018724-26-000040','0001652044-26-000084','0001628280-26-066773') AND c.accession_number IN ('0001018724-26-000040','0001652044-26-000084','0001628280-26-066773') AND f.concept IN ('us-gaap:PaymentsForRepurchaseOfCommonStock','us-gaap:PaymentsForRepurchaseOfEquity','us-gaap:StockRepurchasedAndRetiredDuringPeriodValue','us-gaap:TreasuryStockValueAcquiredCostMethod','us-gaap:StockRepurchasedDuringPeriodValue') AND c.segment IS NULL GROUP BY f.cik, f.accession_number, f.concept, c.period_start, c.period_end ORDER BY f.cik, f.concept, c.period_end, c.period_start</code></pre></details>
+<details class="sqltoggle"><summary>query — 34 rows — 4945 ms</summary><pre><code>SELECT f.cik, f.accession_number, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik IN ('0000789019','0001341439') AND f.&quot;year&quot; IN (2025,2026) AND c.&quot;year&quot; IN (2025,2026) AND f.accession_number IN ('0001193125-25-315925','0001193125-26-027207','0001193125-26-323660','0001193125-26-436133','0001193125-26-277521','0001193125-26-389274') AND c.accession_number IN ('0001193125-25-315925','0001193125-26-027207','0001193125-26-323660','0001193125-26-436133','0001193125-26-277521','0001193125-26-389274') AND f.concept IN ('us-gaap:PaymentsForRepurchaseOfCommonStock','us-gaap:PaymentsForRepurchaseOfEquity','us-gaap:StockRepurchasedAndRetiredDuringPeriodValue','us-gaap:StockRepurchasedDuringPeriodValue','us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation') AND c.segment IS NULL GROUP BY f.cik, f.accession_number, f.concept, c.period_start, c.period_end ORDER BY f.cik, f.concept, c.period_end, c.period_start</code></pre></details>
+<details class="sqltoggle"><summary>query — 60 rows — 1395 ms</summary><pre><code>SELECT f.cik, f.accession_number, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik IN ('0001045810','0001571996','0000320193','0002023554','0001018724') AND f.&quot;year&quot;=2026 AND c.&quot;year&quot;=2026 AND f.accession_number IN ('0001045810-26-000101','0001045810-26-000075','0001571996-26-000054','0000320193-26-000026','0002023554-26-000000','0001628280-26-068601','0001628280-26-057406','0001018724-26-000040') AND c.accession_number IN ('0001045810-26-000101','0001045810-26-000075','0001571996-26-000054','0000320193-26-000026','0001628280-26-068601','0001628280-26-057406','0001018724-26-000040') AND (f.concept ILIKE '%Repurchase%' OR f.concept ILIKE '%TreasuryStock%Value%') AND c.segment IS NULL GROUP BY f.cik, f.accession_number, f.concept, c.period_start, c.period_end ORDER BY f.cik, f.concept, c.period_end, c.period_start</code></pre></details>
+<details class="sqltoggle"><summary>query — 39 rows — 1902 ms</summary><pre><code>SELECT f.cik, f.accession_number, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik IN ('0001018724','0001652044','0001326801','0001341439') AND f.&quot;year&quot;=2026 AND c.&quot;year&quot;=2026 AND f.accession_number IN ('0001018724-26-000040','0001652044-26-000084','0001628280-26-066773','0001193125-26-389274') AND c.accession_number IN ('0001018724-26-000040','0001652044-26-000084','0001628280-26-066773','0001193125-26-389274') AND (f.concept ILIKE '%TaxWithholding%' OR f.concept ILIKE '%NetShareSettlement%' OR f.concept ILIKE '%StockBasedAward%' OR f.concept ILIKE '%ShareBasedPaymentArrangement%' OR f.concept ILIKE '%RepurchaseOf%' OR f.concept ILIKE '%IssuanceOfCommonStock') AND c.segment IS NULL GROUP BY f.cik, f.accession_number, f.concept, c.period_start, c.period_end ORDER BY f.cik, f.concept, c.period_end</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 1833 ms</summary><pre><code>SELECT f.cik, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik IN ('0001045810','0001571996','0002023554','0001018724','0001652044','0001326801') AND f.&quot;year&quot;=2026 AND c.&quot;year&quot;=2026 AND f.accession_number IN ('0001045810-26-000101','0001571996-26-000054','0001628280-26-068601','0001018724-26-000040','0001652044-26-000084','0001628280-26-066773') AND c.accession_number IN ('0001045810-26-000101','0001571996-26-000054','0001628280-26-068601','0001018724-26-000040','0001652044-26-000084','0001628280-26-066773') AND f.concept IN ('us-gaap:NetIncomeLoss','us-gaap:PaymentsToAcquirePropertyPlantAndEquipment','us-gaap:PaymentsToAcquireProductiveAssets') AND c.segment IS NULL GROUP BY f.cik, f.concept, c.period_start, c.period_end ORDER BY f.cik, f.concept, c.period_end, c.period_start</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1737 ms</summary><pre><code>SELECT f.concept, c.period_start, c.period_end, MAX(f.value_numeric) AS v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.cik='0001341439' AND f.&quot;year&quot;=2026 AND c.&quot;year&quot;=2026 AND f.accession_number='0001193125-26-389274' AND c.accession_number='0001193125-26-389274' AND (f.concept ILIKE '%Repurchase%' OR f.concept ILIKE '%TreasuryStock%') GROUP BY f.concept, c.period_start, c.period_end ORDER BY f.concept, c.period_end</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica sec.financial_line_items (Microsoft repurchases) <span class="note">— 10-Q/10-K facts through Oct 2026</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT f.cik, f.concept, c.period_start, c.period_end, MAX(f.value_numeric) v FROM sec.financial_line_items f JOIN sec.filing_contexts c ON c.cik=f.cik AND c.accession_number=f.accession_number AND c.context_id=f.context_ref WHERE f.accession_number IN ('0001193125-26-323660','0001193125-26-027207','0001193125-26-436133') AND f.concept='us-gaap:PaymentsForRepurchaseOfCommonStock' AND c.segment IS NULL GROUP BY f.cik, f.concept, c.period_start, c.period_end</code></pre></details></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm">Microsoft 10-K FY2026</a></li>
+<li><a href="https://cna.com.tw/news/aopl/202612240203.aspx">CNA report of the FT story</a></li>
+<li><a href="https://fa-mag.com/news/stock-buybacks-soar-to-records-even-as-cash-heads-to-ai-spending-89434.html?print=">Bloomberg story on Birinyi data (FA Magazine)</a></li>
+<li><a href="https://www.itiger.com/news/1189136428">Bloomberg Intelligence story copy</a></li>
+<li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-a-150-billion-share-repurchase-authorization-increase">Nvidia release</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm">Nvidia 10-Q</a></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0002023554/000162828026057406/sndk-20260703.htm">Sandisk 10-K</a></li>
+<li><a href="https://www.apple.com/newsroom/2026/04/apple-reports-second-quarter-results/">Apple release</a></li>
+<li><a href="https://www.foreignpolicyjournal.com/2026/06/28/ai-spending-surge-poses-little-threat-to-sp-500-buybacks-deutsche-bank-says-nasdaq-amzn-msft-googl-meta-nyse-orcl/">Deutsche Bank June note, as reported</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-26</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
