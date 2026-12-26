@@ -243,6 +243,11 @@ partitionedTables:
       name rather than fuzzy-matching sponsor_name against sec company facts or
       ref.gleif_entities.legal_name by hand.
 
+      For review times of novel drugs (new molecular entities and new biologics) use
+      fda_novel_drug_approvals, which carries FDA's own receipt date, approval date and review
+      designation for every one; fda_approval_review_times is missing the receipt date on
+      resubmitted applications.
+
     columns:
       - name: application_number
         type: string
@@ -507,7 +512,9 @@ partitionedTables:
       no receipt date: those rows stay with a null received_date and letter_status saying why,
       so coverage by approval year is measurable. Only CDER letters hosted on accessdata.fda.gov
       are read; a BLA whose letter is not linked there has letter_status NO_LETTER_LINKED.
-      FK to fda_drug_approvals.application_number.
+      FK to fda_drug_approvals.application_number. For review times of novel drugs (new molecular
+      entities and new biologics) use fda_novel_drug_approvals: FDA publishes the receipt date for
+      every one, which a resubmitted application's letter here does not name.
 
     columns:
       - name: application_number
@@ -594,6 +601,188 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.drugsfda"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # FDA NOVEL DRUG APPROVALS — CDER's own compilation of NME and new-biologic approvals
+  # ==========================================================================
+  - name: fda_novel_drug_approvals
+    pattern: "type=fda_novel_drug_approvals"
+    freshness:
+      type: last_modified
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      FDA CDER's compilation of Novel Drug Approvals: every new molecular entity (NDA) and new
+      therapeutic biologic (BLA) approved from 1985 on, one row per approval, with the date FDA
+      received the application, the approval date and the review designation (Standard or one of
+      the Priority variants) as FDA publishes them. Use this table, not
+      fda_approval_review_times, for review times of novel drugs: FDA states the receipt date
+      for every approval, while fda_approval_review_times reads it from the approval letter,
+      which for a resubmitted application does not name the original receipt, so its review_days
+      is missing on a non-random share of novel drugs and its medians skew. review_days here is
+      receipt_date to approval_date. review_designation keeps FDA's text ('Priority (used
+      priority review voucher)', 'Priority (indication [A] only)' are priority variants);
+      review_priority folds every variant to PRIORITY. Also carries FDA's orphan, accelerated
+      approval, breakthrough, fast track, QIDP and priority-review-voucher flags. Novel drugs only: generics,
+      supplements and non-novel NDAs are in fda_drug_approvals and fda_approval_review_times.
+      application_number is the NDA/BLA number in fda_drug_approvals form (NDA020240); an
+      approval covering several application numbers carries the extras in application_number_2/3.
+      Source: https://www.fda.gov/media/177921/download (the workbook is replaced in place as FDA
+      adds approvals; the media id is the publication's, so re-check it if the download 404s).
+
+    columns:
+      - name: application_number
+        type: string
+        nullable: false
+        comment: "Application number in fda_drug_approvals form, e.g. NDA020240 or BLA125160 (the workbook publishes the bare number plus an NDA/BLA column) \u2014 PK; joins to fda_drug_approvals.application_number and fda_approval_review_times.application_number"
+      - name: application_type
+        type: string
+        nullable: false
+        comment: "NDA or BLA"
+      - name: application_number_2
+        type: string
+        nullable: true
+        comment: "Second application number the same approval covers (e.g. a companion strength or combination product), same NDA/BLA form; NULL when none"
+      - name: application_number_3
+        type: string
+        nullable: true
+        comment: "Third application number the same approval covers; NULL when none"
+      - name: proprietary_name
+        type: string
+        nullable: false
+        comment: "Brand name as published"
+      - name: active_ingredient
+        type: string
+        nullable: true
+        comment: "Active ingredient or moiety as published"
+      - name: applicant
+        type: string
+        nullable: true
+        comment: "Applicant (sponsor) as published"
+      - name: dosage_form_1
+        type: string
+        nullable: true
+        comment: "First dosage form"
+      - name: route_of_administration_1
+        type: string
+        nullable: true
+        comment: "Route of administration of the first dosage form"
+      - name: dosage_form_2
+        type: string
+        nullable: true
+        comment: "Second dosage form, for a multi-form or co-packaged product"
+      - name: route_of_administration_2
+        type: string
+        nullable: true
+        comment: "Route of administration of the second dosage form"
+      - name: dosage_form_3
+        type: string
+        nullable: true
+        comment: "Third dosage form"
+      - name: route_of_administration_3
+        type: string
+        nullable: true
+        comment: "Route of administration of the third dosage form"
+      - name: receipt_date
+        type: date
+        nullable: true
+        comment: "Date FDA received the application (the first submission), as published in the compilation"
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: "Date FDA approved the application"
+      - name: review_days
+        type: long
+        nullable: true
+        comment: "Days from receipt_date to approval_date, the full clock from original submission; includes time spent resubmitting after a complete response. NULL when either date is missing"
+      - name: approval_year
+        type: integer
+        nullable: true
+        comment: "Approval year as published (1985 on)"
+      - name: abbreviated_indications
+        type: string
+        nullable: true
+        comment: "FDA abbreviated indication(s)"
+      - name: approved_uses
+        type: string
+        nullable: true
+        comment: "Approved use(s), the indication text"
+      - name: review_designation
+        type: string
+        nullable: true
+        comment: "Review designation exactly as published: 'Standard', 'Priority', 'Priority (used priority review voucher)', 'Priority (indication [A] only)' or 'Priority (indication [B] only)'. The variants change a priority median, so filter on the text you mean"
+      - name: review_priority
+        type: string
+        nullable: true
+        comment: "PRIORITY when review_designation starts with 'Priority' (any variant), else STANDARD; same vocabulary as fda_approval_review_times.review_priority"
+      - name: orphan_drug_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: accelerated_approval
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: breakthrough_therapy_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published (designation exists from 2012)"
+      - name: fast_track_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: qualified_infectious_disease_product
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published (designation exists from 2012)"
+      - name: issued_priority_review_voucher
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: redeemed_priority_review_voucher
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: notes
+        type: string
+        nullable: true
+        comment: "FDA's note, e.g. an NDA product transitioned to a BLA under the BPCI Act or assigned a new license number"
+
+    source:
+      type: http
+      url: "https://www.fda.gov/media/177921/download"
+      method: GET
+      response:
+        format: TEXT   # FdaNovelDrugApprovalsTransformer re-downloads the XLSX and emits JSON rows
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.FdaNovelDrugApprovalsTransformer"
+
+    dimensions:
+      type:
+        - fda_novel_drug_approvals
 
     materialize:
       enabled: true

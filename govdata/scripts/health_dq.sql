@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Health Data Quality Checks
 -- Schema: health
--- Tables: fda_ndc_products, fda_drug_approvals, fda_approval_review_times, fda_drug_recalls, fda_drug_shortages,
+-- Tables: fda_ndc_products, fda_drug_approvals, fda_approval_review_times, fda_novel_drug_approvals, fda_drug_recalls, fda_drug_shortages,
 --         fda_drug_shortages_history, fda_adverse_events, fda_device_recalls, clinical_trials,
 --         clinical_trial_conditions, clinical_trial_interventions, cdc_covid_vaccinations,
 --         cms_hospital_quality, medicaid_drug_utilization, cdc_mortality, cdc_brfss,
@@ -280,6 +280,97 @@ FROM (SELECT COUNT(*) AS dup FROM (
         SELECT application_number, submission_number
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_approval_review_times', allow_moved_paths := true)
         GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fda_novel_drug_approvals
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true));
+
+-- T2: row_count (1,387 approvals 1985-2025 at the 2026-05 revision; the file only grows)
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T2_row_count',
+  CASE WHEN n >= 1350 THEN 'pass' ELSE 'fail' END,
+  n, 1350, 'Expected at least 1350 novel drug approvals'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      -- application_type is NDA/BLA (COUNT(DISTINCT) = 2); approx_unique reads it as 1
+      AND column_name NOT IN ('type', 'application_type')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL application_number rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true) WHERE application_number IS NULL);
+
+-- T7: dates present and in order; every approval has both dates, receipt precedes approval
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T7_dates',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'missing receipt/approval date, approval before receipt, or review_days over 12000'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true)
+      WHERE receipt_date IS NULL OR approval_date IS NULL OR approval_date < receipt_date
+         OR review_days > 12000 OR YEAR(approval_date) <> approval_year);
+
+-- T8: designation vocabulary and year range
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T8_designation_and_years',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'review_designation outside the five published values, or approval_year outside 1985..current'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true)
+      WHERE review_designation IS NULL
+         OR NOT (review_designation IN ('Standard', 'Priority', 'Priority (used priority review voucher)',
+                                        'Priority (indication [A] only)', 'Priority (indication [B] only)'))
+         OR review_priority NOT IN ('STANDARD', 'PRIORITY')
+         OR approval_year < 1985 OR approval_year > YEAR(CURRENT_DATE));
+
+-- T9: PK duplication
+INSERT INTO dq_results
+SELECT 'health', 'fda_novel_drug_approvals', 'T9_pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  dup, 0, 'Duplicate application_number keys'
+FROM (SELECT COUNT(*) AS dup FROM (
+        SELECT application_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_novel_drug_approvals', allow_moved_paths := true)
+        GROUP BY 1 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: fda_drug_recalls
