@@ -419,6 +419,31 @@ prepare_sec_submissions_bulk() {
   done
 }
 
+# Daily window: the nightly zip answers the per-filer submissions fetches that a daily run would
+# otherwise send to data.sec.gov (thousands of requests; the first HTTP 403 starts a host cool-down
+# that ends the run before it writes anything). The zip is non-authoritative here, so a filing newer
+# than it is still rechecked live, per accession. A zip younger than SUBMISSIONS_DAILY_MAX_AGE_MIN is
+# used as is; an older one is refreshed with a conditional GET, and when that fails the older zip is
+# still used (the live recheck covers what it lacks). Without any zip the run fetches live as before.
+SUBMISSIONS_DAILY_MAX_AGE_MIN="${SEC_SUBMISSIONS_DAILY_MAX_AGE_MIN:-720}"
+prepare_sec_submissions_bulk_daily() {
+  local window_log="$1" zip="$SUBMISSIONS_BULK_DIR/submissions.zip" rc=0
+  if [ -f "$zip" ] && [ -n "$(find "$zip" -maxdepth 0 -mmin "-$SUBMISSIONS_DAILY_MAX_AGE_MIN" 2>/dev/null)" ]; then
+    export SEC_BULK_SUBMISSIONS_ZIP="$zip"
+    echo "[$(ts)] submissions.zip (daily): fresh enough, reused $zip" >> "$window_log"
+    return 0
+  fi
+  "$SCRIPT_DIR/../fetch-submissions-bulk.sh" "$SUBMISSIONS_BULK_DIR" >> "$window_log" 2>&1 || rc=$?
+  if [ -f "$zip" ]; then
+    export SEC_BULK_SUBMISSIONS_ZIP="$zip"
+    echo "[$(ts)] submissions.zip (daily): refresh rc=$rc; using $zip, filings newer than it are rechecked live" >> "$window_log"
+  else
+    unset SEC_BULK_SUBMISSIONS_ZIP 2>/dev/null || true
+    log_error "WARNING: no submissions.zip for the daily run (fetch rc=$rc); per-filer submissions are fetched live"
+    echo "[$(ts)] submissions.zip (daily): none available (fetch rc=$rc); per-filer fetches go live" >> "$window_log"
+  fi
+}
+
 # ── Daily-busy marker ─────────────────────────────────────────────────────────
 #
 # The R2 catchup walks every table's closure and reads the same disk MinIO serves the daily
@@ -490,8 +515,9 @@ run_window() {
       prepare_sec_submissions_bulk "$window_log" "$window_end" || break
     else
       unset GOVDATA_START_YEAR 2>/dev/null || true
-      # Daily runs fetch submissions live: a filing made since the nightly zip was built is not in it.
-      unset SEC_BULK_SUBMISSIONS_ZIP 2>/dev/null || true
+      # Daily runs use the nightly zip non-authoritatively: a filing made since it was built is not
+      # in it and is rechecked live.
+      prepare_sec_submissions_bulk_daily "$window_log"
     fi
 
     attempt=$(( attempt + 1 ))
