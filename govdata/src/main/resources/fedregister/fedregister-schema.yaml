@@ -104,6 +104,19 @@ dimension_values:
     values: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
     descending: true
 
+  oira_current_files: &oira_current_files
+    type: list
+    values: ["EO_RULES_UNDER_REVIEW", "EO_RULE_COMPLETED_YTD"]
+
+  # reginfo.gov publishes EO_RULE_COMPLETED_<year>.xml only for completed years (the current
+  # year is EO_RULE_COMPLETED_YTD.xml; requesting it by year returns an HTML page with HTTP 200).
+  oira_archive_years: &oira_archive_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+    publicationLagMonths: 12
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -919,6 +932,327 @@ partitionedTables:
         incrementalKeys: [year, month]
         overwritePartitions: true
         failOnPartitionShrink: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # OIRA EO 12866 reviews (reginfo.gov)
+  # ---------------------------------------------------------------------------
+  - name: oira_reviews_current
+    pattern: "review_file=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: review_file
+          type: VARCHAR
+    comment: >
+      Rules under EO 12866 review at the White House Office of Information and Regulatory
+      Affairs (OIRA), and reviews OIRA concluded so far this calendar year, from reginfo.gov's
+      bulk XML reports (refreshed by OIRA daily). review_file = EO_RULES_UNDER_REVIEW holds the
+      reviews open now (date_completed and decision are NULL); review_file =
+      EO_RULE_COMPLETED_YTD holds this year's concluded reviews. A rule appears here before
+      anything is in the Federal Register: a pending rule shows as soon as an agency sends it
+      to OIRA (date_received). Use oira_reviews_archive for concluded reviews of earlier
+      years. Join rin to fr_documents.rin to follow a rule into the Federal Register. The YTD
+      file restarts each January, so last year's concluded reviews are only in
+      oira_reviews_archive once reginfo.gov publishes that year's file.
+
+    dimensions:
+      review_file: *oira_current_files
+
+    columns:
+      - name: agency_code
+        type: string
+        nullable: true
+        comment: >
+          OIRA agency code: the first four digits of the RIN's agency prefix (e.g. 0694 = Commerce/BIS)
+      - name: rin
+        type: string
+        nullable: true
+        comment: >
+          Regulation Identifier Number (e.g. 0694-AK63); joins to fr_documents.rin. A RIN can appear in several rows, one per review stage
+      - name: title
+        type: string
+        nullable: true
+        comment: >
+          Title of the rule as submitted to OIRA
+      - name: stage
+        type: string
+        nullable: true
+        comment: >
+          Rulemaking stage under review: Proposed Rule, Final Rule, Interim Final Rule, Notice, Statement of Policy, Direct Final Rule, etc.
+      - name: economically_significant
+        type: string
+        nullable: true
+        comment: >
+          Economically significant under EO 12866 (Yes/No)
+      - name: date_received
+        type: string
+        nullable: true
+        comment: >
+          Date OIRA received the rule for review (YYYY-MM-DD)
+      - name: legal_deadline
+        type: string
+        nullable: true
+        comment: >
+          Statutory or judicial deadline type (None, Statutory, Judicial) as reported by the agency
+      - name: date_completed
+        type: string
+        nullable: true
+        comment: >
+          Date the review concluded (YYYY-MM-DD); NULL while the rule is still under review
+      - name: decision
+        type: string
+        nullable: true
+        comment: >
+          OIRA's conclusion (e.g. Consistent with Change, Approved without Change, Withdrawn); NULL while under review
+      - name: date_published
+        type: string
+        nullable: true
+        comment: >
+          Federal Register publication date when reginfo.gov has recorded it; often empty
+      - name: pandemic_response
+        type: string
+        nullable: true
+        comment: >
+          Flagged as pandemic response (Yes/No)
+      - name: health_care_act
+        type: string
+        nullable: true
+        comment: >
+          Related to the Affordable Care Act (Yes/No)
+      - name: dodd_frank_act
+        type: string
+        nullable: true
+        comment: >
+          Related to the Dodd-Frank Act (Yes/No)
+      - name: international_impacts
+        type: string
+        nullable: true
+        comment: >
+          Agency expects international impacts (Yes/No)
+      - name: unfunded_mandates
+        type: string
+        nullable: true
+        comment: >
+          Contains an unfunded mandate (Yes/No); present only on concluded reviews
+      - name: major
+        type: string
+        nullable: true
+        comment: >
+          Major rule under the Congressional Review Act (Yes/No); present only on concluded reviews
+      - name: homeland_security
+        type: string
+        nullable: true
+        comment: >
+          Homeland-security related (Yes/No); present only on concluded reviews
+      - name: regulatory_flexibility_analysis
+        type: string
+        nullable: true
+        comment: >
+          Regulatory Flexibility Act analysis required (Yes/No); present only on concluded reviews
+      - name: small_entities_affected
+        type: string
+        nullable: true
+        comment: >
+          Small entities affected; present only on concluded reviews and often empty
+      - name: federalism_implications
+        type: string
+        nullable: true
+        comment: >
+          Federalism implications (Yes/No); present only on concluded reviews
+      - name: tcja
+        type: string
+        nullable: true
+        comment: >
+          Related to the Tax Cuts and Jobs Act (Yes/No)
+
+    source:
+      type: http
+      url: "https://www.reginfo.gov/public/do/XMLViewFileAction?f={review_file}.xml"
+      method: GET
+      response:
+        format: xml
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fedregister.OiraReviewTransformer"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [review_file]
+      output:
+        pattern: "review_file={review_file}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [review_file]
+        incrementalKeys: [review_file]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: oira_reviews_archive
+    pattern: "year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+    comment: >
+      EO 12866 reviews OIRA concluded in each completed calendar year, from reginfo.gov's
+      yearly EO_RULE_COMPLETED_<year>.xml reports (1981 onward published; loaded from 2010 by
+      default, GOVDATA_START_YEAR). Same columns as oira_reviews_current; every row has
+      date_received, date_completed and decision. year is the year of the report file (the
+      year the review concluded). Reviews concluded this year are in oira_reviews_current.
+
+    dimensions:
+      year: *oira_archive_years
+
+    columns:
+      - name: agency_code
+        type: string
+        nullable: true
+        comment: >
+          OIRA agency code: the first four digits of the RIN's agency prefix (e.g. 0694 = Commerce/BIS)
+      - name: rin
+        type: string
+        nullable: true
+        comment: >
+          Regulation Identifier Number (e.g. 0694-AK63); joins to fr_documents.rin. A RIN can appear in several rows, one per review stage
+      - name: title
+        type: string
+        nullable: true
+        comment: >
+          Title of the rule as submitted to OIRA
+      - name: stage
+        type: string
+        nullable: true
+        comment: >
+          Rulemaking stage under review: Proposed Rule, Final Rule, Interim Final Rule, Notice, Statement of Policy, Direct Final Rule, etc.
+      - name: economically_significant
+        type: string
+        nullable: true
+        comment: >
+          Economically significant under EO 12866 (Yes/No)
+      - name: date_received
+        type: string
+        nullable: true
+        comment: >
+          Date OIRA received the rule for review (YYYY-MM-DD)
+      - name: legal_deadline
+        type: string
+        nullable: true
+        comment: >
+          Statutory or judicial deadline type (None, Statutory, Judicial) as reported by the agency
+      - name: date_completed
+        type: string
+        nullable: true
+        comment: >
+          Date the review concluded (YYYY-MM-DD); NULL while the rule is still under review
+      - name: decision
+        type: string
+        nullable: true
+        comment: >
+          OIRA's conclusion (e.g. Consistent with Change, Approved without Change, Withdrawn); NULL while under review
+      - name: date_published
+        type: string
+        nullable: true
+        comment: >
+          Federal Register publication date when reginfo.gov has recorded it; often empty
+      - name: pandemic_response
+        type: string
+        nullable: true
+        comment: >
+          Flagged as pandemic response (Yes/No)
+      - name: health_care_act
+        type: string
+        nullable: true
+        comment: >
+          Related to the Affordable Care Act (Yes/No)
+      - name: dodd_frank_act
+        type: string
+        nullable: true
+        comment: >
+          Related to the Dodd-Frank Act (Yes/No)
+      - name: international_impacts
+        type: string
+        nullable: true
+        comment: >
+          Agency expects international impacts (Yes/No)
+      - name: unfunded_mandates
+        type: string
+        nullable: true
+        comment: >
+          Contains an unfunded mandate (Yes/No); present only on concluded reviews
+      - name: major
+        type: string
+        nullable: true
+        comment: >
+          Major rule under the Congressional Review Act (Yes/No); present only on concluded reviews
+      - name: homeland_security
+        type: string
+        nullable: true
+        comment: >
+          Homeland-security related (Yes/No); present only on concluded reviews
+      - name: regulatory_flexibility_analysis
+        type: string
+        nullable: true
+        comment: >
+          Regulatory Flexibility Act analysis required (Yes/No); present only on concluded reviews
+      - name: small_entities_affected
+        type: string
+        nullable: true
+        comment: >
+          Small entities affected; present only on concluded reviews and often empty
+      - name: federalism_implications
+        type: string
+        nullable: true
+        comment: >
+          Federalism implications (Yes/No); present only on concluded reviews
+      - name: tcja
+        type: string
+        nullable: true
+        comment: >
+          Related to the Tax Cuts and Jobs Act (Yes/No)
+
+    source:
+      type: http
+      url: "https://www.reginfo.gov/public/do/XMLViewFileAction?f=EO_RULE_COMPLETED_{year}.xml"
+      method: GET
+      response:
+        format: xml
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fedregister.OiraReviewTransformer"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year]
+      output:
+        pattern: "year={year}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
 

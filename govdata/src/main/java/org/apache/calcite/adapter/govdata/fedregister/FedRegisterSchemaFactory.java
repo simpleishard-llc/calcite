@@ -78,7 +78,7 @@ public class FedRegisterSchemaFactory implements GovDataSubSchemaFactory {
   private static final Set<String> DOCUMENT_TABLES =
       new HashSet<>(Arrays.asList("fr_documents", "fr_document_text", "fr_significance",
           "presidential_documents", "fr_comment_counts", "regulations_comment_headers",
-          "regulations_document_posted_counts"));
+          "regulations_document_posted_counts", "oira_reviews_current", "oira_reviews_archive"));
 
   private static final Set<String> AGENCY_TABLES =
       new HashSet<>(Collections.singletonList("fr_agencies"));

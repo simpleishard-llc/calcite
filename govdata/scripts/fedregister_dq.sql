@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Federal Register Data Quality Checks
 -- Schema: fedregister
--- Tables: fr_documents, fr_document_text, fr_significance, fr_comment_counts, regulations_comment_headers,
+-- Tables: oira_reviews_current, oira_reviews_archive, fr_documents, fr_document_text, fr_significance, fr_comment_counts, regulations_comment_headers,
 -- regulations_document_posted_counts, presidential_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 for fr_documents exclude partition columns 'year' and 'month'.
@@ -704,6 +704,105 @@ SELECT 'fedregister', 'regulations_document_posted_counts', 'T7_fk_fr_comment_co
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0, 'documents not found in fr_comment_counts'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/regulations_document_posted_counts', allow_moved_paths := true) p LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/fr_comment_counts', allow_moved_paths := true) f ON p.regulations_gov_document_id = f.regulations_gov_document_id WHERE f.regulations_gov_document_id IS NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: oira_reviews_current
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true));
+
+-- T4_all_null_cols (concluded-only columns are legitimately NULL for under-review rows)
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * EXCLUDE (review_file, date_published, small_entities_affected) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true))
+  WHERE null_percentage >= 100
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL rin, stage or date_received'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true) WHERE rin IS NULL OR stage IS NULL OR date_received IS NULL);
+
+-- T8_pk_unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Duplicated (rin, stage, date_received)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (rin, stage, date_received)) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true));
+
+-- T7_date_format
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T7_date_format',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'date_received/date_completed not YYYY-MM-DD'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true)
+      WHERE NOT regexp_matches(date_received, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+         OR (date_completed IS NOT NULL AND NOT regexp_matches(date_completed, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: oira_reviews_archive
+-- ─────────────────────────────────────────────────────────────
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true));
+
+-- T4_all_null_cols (concluded-only columns are legitimately NULL for under-review rows)
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No all-null columns' ELSE 'All-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * EXCLUDE (year, date_published, small_entities_affected) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true))
+  WHERE null_percentage >= 100
+);
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL rin, stage or date_received'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true) WHERE rin IS NULL OR stage IS NULL OR date_received IS NULL);
+
+-- T8_pk_unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T8_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Duplicated (rin, stage, date_received)'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (rin, stage, date_received)) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true));
+
+-- T7_date_format
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T7_date_format',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'date_received/date_completed not YYYY-MM-DD'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true)
+      WHERE NOT regexp_matches(date_received, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+         OR (date_completed IS NOT NULL AND NOT regexp_matches(date_completed, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+
+-- T7_under_review_open
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_current', 'T7_under_review_open',
+  CASE WHEN bad = 0 AND n > 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'EO_RULES_UNDER_REVIEW rows with date_completed set (bad) / row count ' || n
+FROM (SELECT COUNT(*) AS n, COUNT(date_completed) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_current', allow_moved_paths := true)
+      WHERE review_file = 'EO_RULES_UNDER_REVIEW');
+
+-- T7_concluded_complete
+INSERT INTO dq_results
+SELECT 'fedregister', 'oira_reviews_archive', 'T7_concluded_complete',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Concluded reviews missing date_completed or decision'
+FROM (SELECT COUNT(*) AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/oira_reviews_archive', allow_moved_paths := true)
+      WHERE date_completed IS NULL OR decision IS NULL);
 
 -- ─────────────────────────────────────────────────────────────
 -- Final results
