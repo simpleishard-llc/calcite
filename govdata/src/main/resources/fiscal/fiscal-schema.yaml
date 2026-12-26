@@ -7813,7 +7813,12 @@ partitionedTables:
       and obligation, last modified on an earlier day), which are almost all Army and Defense
       Logistics Agency actions. The newest fiscal year is incomplete for the Department of
       Defense, which releases its contract actions about 90 days late. Orders against an
-      indefinite-delivery vehicle name it in parent_award_id_piid. recipient_parent_uei and recipient_parent_name are the SAM.gov
+      indefinite-delivery vehicle name it in parent_award_id_piid. Actions are kept as USAspending
+      published them, including entry errors that a later action reverses: award W912QR08C0053
+      (Army Corps, FY2008) carries a $13.9B original action that modification P00001 de-obligates
+      in FY2009, so a single fiscal year's sum can be off by that amount while the award nets to
+      its total_dollars_obligated; compare an action's federal_action_obligation with its award's
+      total_dollars_obligated when a year's total looks too large. recipient_parent_uei and recipient_parent_name are the SAM.gov
       ownership hierarchy as USAspending recorded it on each action, not today's owner: it changes
       between and within fiscal years, can name a sibling subsidiary or the recipient itself as the
       parent (actions from late FY2023 through FY2025 record most RTX and Raytheon awards under
