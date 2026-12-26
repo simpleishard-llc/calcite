@@ -5604,6 +5604,303 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FERC1_TRANSMISSION_LINES - FERC Form 1 via Catalyst Cooperative PUDL
+  # ---------------------------------------------------------------------------
+  - name: ferc1_transmission_lines
+    timeColumn: report_year
+    pattern: "type=ferc1_transmission_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Transmission lines of U.S. investor-owned electric utilities from FERC Form 1 Schedule
+      422 (Transmission Line Statistics): one row per reported line segment or group, per
+      utility and report year, with voltage, structure type, conductor, circuits, length in
+      miles, and the line's capital cost and annual operating, maintenance and rent expense.
+      Utilities (IOUs and some other FERC Form 1 respondents) file annually; the source is the
+      Catalyst Cooperative PUDL release of the FERC Form 1 filings (CC BY 4.0), which merges
+      the 1994-2020 DBF filings and the 2021-onward XBRL filings under one stable utility id
+      (utility_id_ferc1). report_year runs 1994 to the latest filed year. ~693,000 rows.
+      Answers "how many line-miles of transmission, at what voltage, does this utility
+      report, and what did the lines cost" — sum transmission_line_length_miles by
+      report_year and utility for line-mile series. Caveats: only FERC Form 1 respondents are
+      covered (not public power, co-ops or federal power marketing administrations); a line
+      shared with another utility or with several structure types can appear on more than one
+      row, so a sum of lengths is a reported-miles total, not a unique route-mile count;
+      length and cost fields are as the utility reported them and are null where it left them
+      blank. Companion to ferc1_plant_in_service (annual transmission capital additions
+      and balances). Does not carry FERC wholesale transmission rates (those are tariff
+      filings, not Form 1). Snapshot table: the source is replaced wholesale each PUDL
+      release. SOURCE DURABILITY: ferc.gov sits behind a Cloudflare managed challenge, so the
+      data is read from the public PUDL S3 bucket (stable/ release path, which moves to the
+      newest certified release); a missing object means the PUDL path layout changed.
+    dimensions:
+      type:
+        - ferc1_transmission_lines
+
+    columns:
+      - name: source_row
+        type: integer
+        nullable: false
+        comment: Position of the row in the source Parquet file (row identifier; record_id repeats on some rows)
+      - name: record_id
+        type: string
+        nullable: false
+        comment: PUDL record identifier; repeats on ~0.2% of transmission-line rows and ~18% of plant-in-service rows, so use source_row as the row key
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: FERC Form 1 report year (calendar year the filing covers)
+      - name: utility_id_ferc1
+        type: integer
+        nullable: true
+        comment: PUDL-assigned stable FERC Form 1 utility id (consistent across the DBF and XBRL eras)
+      - name: utility_id_ferc1_dbf
+        type: integer
+        nullable: true
+        comment: Respondent id in the 1994-2020 DBF filings; null for XBRL-only filers
+      - name: utility_id_ferc1_xbrl
+        type: string
+        nullable: true
+        comment: Respondent entity id in the 2021-onward XBRL filings; null for DBF-only years
+      - name: utility_id_pudl
+        type: integer
+        nullable: true
+        comment: PUDL cross-dataset utility id (joins to EIA utility ids via PUDL)
+      - name: utility_name_ferc1
+        type: string
+        nullable: true
+        comment: Utility name as standardized by PUDL
+      - name: start_point
+        type: string
+        nullable: true
+        comment: Line termination point where the line starts, as the utility reported it
+      - name: end_point
+        type: string
+        nullable: true
+        comment: Line termination point where the line ends, as the utility reported it
+      - name: operating_voltage_kv
+        type: double
+        nullable: true
+        comment: Operating voltage in kV
+      - name: designed_voltage_kv
+        type: double
+        nullable: true
+        comment: Design voltage in kV
+      - name: supporting_structure_type
+        type: string
+        nullable: true
+        comment: Supporting structure type exactly as the utility wrote it (not standardized; e.g. ST, SP, 'Steel Tower'); null on ~8% of rows
+      - name: transmission_line_length_miles
+        type: double
+        nullable: true
+        comment: Length of the line in miles as the utility reported it on this row
+      - name: transmission_line_and_structures_length_miles
+        type: double
+        nullable: true
+        comment: Length of the line in miles including the structures, as reported (a separate field from transmission_line_length_miles)
+      - name: num_transmission_circuits
+        type: integer
+        nullable: true
+        comment: Number of circuits
+      - name: conductor_size_and_material
+        type: string
+        nullable: true
+        comment: Conductor size and material as reported
+      - name: capex_land
+        type: double
+        nullable: true
+        comment: Cost of land and land rights, USD
+      - name: capex_other
+        type: double
+        nullable: true
+        comment: Cost of poles, towers, fixtures, conductors and other construction, USD
+      - name: capex_total
+        type: double
+        nullable: true
+        comment: Total line cost (capital), USD
+      - name: opex_operations
+        type: double
+        nullable: true
+        comment: Annual operating expense of the line, USD
+      - name: opex_maintenance
+        type: double
+        nullable: true
+        comment: Annual maintenance expense of the line, USD
+      - name: opex_rents
+        type: double
+        nullable: true
+        comment: Annual rent expense of the line, USD
+      - name: opex_total
+        type: double
+        nullable: true
+        comment: Total annual operating, maintenance and rent expense, USD
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/stable/out_ferc1__yearly_transmission_lines_sched422.parquet"
+      method: GET
+      response:
+        format: json  # ignored: PudlFerc1Provider reads the Parquet itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.PudlFerc1Provider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ferc1_transmission_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ferc1_transmission_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FERC1_PLANT_IN_SERVICE - FERC Form 1 via Catalyst Cooperative PUDL
+  # ---------------------------------------------------------------------------
+  - name: ferc1_plant_in_service
+    timeColumn: report_year
+    pattern: "type=ferc1_plant_in_service/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FERC Form 1 Schedule 204 (Electric Plant in Service) of U.S. investor-owned electric
+      utilities: for each utility, report year and FERC account, the starting balance,
+      additions, retirements, adjustments, transfers and ending balance in USD, from the
+      Catalyst Cooperative PUDL release of the Form 1 filings (CC BY 4.0, 1994 to the latest
+      filed year, DBF and XBRL eras merged under utility_id_ferc1). ~299,000 rows. This is the
+      series for utility capital spending on the grid: filter ferc_account_label =
+      'transmission_plant' (the subtotal of accounts 350-359) and read additions for the
+      year's capital that entered service, ending_balance for the installed base; the other
+      *_transmission_plant labels split it into land, towers, poles, conductors and station
+      equipment, and distribution_plant / generation labels give the other functions. Also
+      carries regional_transmission_and_market_operation_plant for ISO/RTO-related plant.
+      Caveats: additions are plant placed in service, not cash capex or construction work in
+      progress; only FERC Form 1 respondents are covered; subtotal and detail rows coexist,
+      so summing across all ferc_account_label values double counts (pick one label); XBRL-era
+      calculated totals are marked in row_type_xbrl. Companion to ferc1_transmission_lines
+      (line-miles and line costs). Snapshot table replaced each PUDL release. SOURCE
+      DURABILITY: ferc.gov is behind a Cloudflare managed challenge, so the data is read
+      from the public PUDL S3 bucket (stable/ release path).
+    dimensions:
+      type:
+        - ferc1_plant_in_service
+
+    columns:
+      - name: source_row
+        type: integer
+        nullable: false
+        comment: Position of the row in the source Parquet file (row identifier; record_id repeats on some rows)
+      - name: record_id
+        type: string
+        nullable: false
+        comment: PUDL record identifier; repeats on ~0.2% of transmission-line rows and ~18% of plant-in-service rows, so use source_row as the row key
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: FERC Form 1 report year (calendar year the filing covers)
+      - name: utility_id_ferc1
+        type: integer
+        nullable: true
+        comment: PUDL-assigned stable FERC Form 1 utility id (consistent across the DBF and XBRL eras)
+      - name: utility_id_ferc1_dbf
+        type: integer
+        nullable: true
+        comment: Respondent id in the 1994-2020 DBF filings; null for XBRL-only filers
+      - name: utility_id_ferc1_xbrl
+        type: string
+        nullable: true
+        comment: Respondent entity id in the 2021-onward XBRL filings; null for DBF-only years
+      - name: utility_id_pudl
+        type: integer
+        nullable: true
+        comment: PUDL cross-dataset utility id (joins to EIA utility ids via PUDL)
+      - name: utility_name_ferc1
+        type: string
+        nullable: true
+        comment: Utility name as standardized by PUDL
+      - name: utility_type
+        type: string
+        nullable: true
+        comment: Utility type; electric on every row (a real constant, this schedule is the electric plant schedule)
+      - name: plant_status
+        type: string
+        nullable: true
+        comment: Plant status; in_service on every row (a real constant)
+      - name: ferc_account
+        type: string
+        nullable: true
+        comment: FERC account number where the schedule row maps to one (e.g. 101_and_106 for the summed account); null on the transmission_plant subtotal rows, so identify transmission plant by ferc_account_label
+      - name: ferc_account_label
+        type: string
+        nullable: true
+        comment: Standardized account label, e.g. transmission_plant (subtotal of accounts 350-359), station_equipment_transmission_plant, overhead_conductors_and_devices_transmission_plant, land_and_land_rights_transmission_plant
+      - name: row_type_xbrl
+        type: string
+        nullable: true
+        comment: reported_value (filed figure), calculated_value (total computed by PUDL/XBRL from its parts) or correction; null on a few rows
+      - name: starting_balance
+        type: double
+        nullable: true
+        comment: Plant balance at the start of the year, USD
+      - name: additions
+        type: double
+        nullable: true
+        comment: Plant added during the year, USD (capital spending that entered service)
+      - name: retirements
+        type: double
+        nullable: true
+        comment: Plant retired during the year, USD
+      - name: adjustments
+        type: double
+        nullable: true
+        comment: Adjustments during the year, USD
+      - name: transfers
+        type: double
+        nullable: true
+        comment: Transfers into or out of the account during the year, USD
+      - name: ending_balance
+        type: double
+        nullable: true
+        comment: Plant balance at the end of the year, USD
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/stable/out_ferc1__yearly_plant_in_service_sched204.parquet"
+      method: GET
+      response:
+        format: json  # ignored: PudlFerc1Provider reads the Parquet itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.PudlFerc1Provider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ferc1_plant_in_service/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ferc1_plant_in_service
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
