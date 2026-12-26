@@ -47,6 +47,8 @@ import java.util.Set;
  *       (annual Point-in-Time homeless count {@code .xlsb}, long format; no key)</li>
  *   <li><b>Treasury FIO</b> — {@code homeowners_insurance_zip}
  *       (ZIP x year metrics {@code .xlsx}, 2018-2022; no key)</li>
+ *   <li><b>Census ACS PUMS</b> — {@code homeowners_insurance_cost_state}
+ *       (microdata API aggregated to state x year; {@code CENSUS_API_KEY})</li>
  *   <li><b>NYC Open Data</b> — {@code homeless_shelter_census}
  *       (two Socrata DHS Daily Report resources, current + historical, JSON; no key)</li>
  * </ul>
@@ -75,6 +77,7 @@ public class HousingSchemaFactory implements GovDataSubSchemaFactory {
     m.put("building_permits", "census");
     m.put("soc_new_single_family_houses", "census");
     m.put("homeowners_insurance_zip", "treasury");
+    m.put("homeowners_insurance_cost_state", "census");
     m.put("fair_market_rents", "hud");
     m.put("income_limits", "hud");
     m.put("income_limits_county", "hud");
@@ -108,11 +111,18 @@ public class HousingSchemaFactory implements GovDataSubSchemaFactory {
           + "income_limits_county disabled (CFPB/ArcGIS tables unaffected)");
     }
 
+    boolean censusKeyPresent = isCensusKeyPresent();
+    if (!censusKeyPresent) {
+      LOGGER.info("HOUSING: CENSUS_API_KEY absent — homeowners_insurance_cost_state disabled");
+    }
+
     for (Map.Entry<String, String> entry : TABLE_SOURCE.entrySet()) {
       String tableName = entry.getKey();
       String source = entry.getValue();
+      boolean keyMissing = "homeowners_insurance_cost_state".equals(tableName) && !censusKeyPresent;
       builder.isEnabled(tableName,
-          ctx -> isTableEnabled(tableName, source, enabledSources, hudTokenPresent));
+          ctx -> !keyMissing
+              && isTableEnabled(tableName, source, enabledSources, hudTokenPresent));
     }
   }
 
@@ -132,6 +142,11 @@ public class HousingSchemaFactory implements GovDataSubSchemaFactory {
   private boolean isHudTokenPresent() {
     String token = VariableResolver.resolveEnvVars("${HUD_TOKEN:}");
     return token != null && !token.trim().isEmpty();
+  }
+
+  private boolean isCensusKeyPresent() {
+    String key = VariableResolver.resolveEnvVars("${CENSUS_API_KEY:}");
+    return key != null && !key.trim().isEmpty();
   }
 
   private Set<String> parseEnabledSources(Map<String, Object> operand) {
