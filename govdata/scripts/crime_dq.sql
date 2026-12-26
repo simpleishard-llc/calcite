@@ -1735,6 +1735,71 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/ussc_sentencing_counts', allo
 WHERE year = 2024 AND citizenship_code = 1;
 
 -- ============================================================================
+-- nopd_police_reports (NOPD Electronic Police Report, data.nola.gov; partitioned by type)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000000, '2010-2025 resources hold about 2.5 million report rows (offender x victim per report)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'item_number/year/occurred_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true)
+WHERE item_number IS NULL OR year IS NULL OR occurred_date IS NULL;
+
+-- year must agree with the resource: a resource holds its own year (a few late-filed rows
+-- can fall in the prior year)
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T7_year_range',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year outside 2009 to the current year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true)
+WHERE year < 2009 OR year > EXTRACT(year FROM current_date);
+
+-- 2023 NOPD murders: the city reported 2023 as its deadliest recent year; report-level count
+-- of homicide signal types must be in the hundreds, not tens or thousands
+INSERT INTO dq_results
+SELECT 'crime', 'nopd_police_reports', 'T7_2023_homicide_reports',
+  CASE WHEN COUNT(DISTINCT item_number) BETWEEN 100 AND 400 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT item_number), 200, '2023 reports with a HOMICIDE signal, expected 100 to 400'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nopd_police_reports', allow_moved_paths := true)
+WHERE year = 2023 AND signal_description LIKE 'HOMICIDE%';
+
+-- ============================================================================
 -- T8 worker coverage summary
 -- ============================================================================
 SELECT '=== WORKER COVERAGE (T8) ===' AS section;
