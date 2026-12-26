@@ -2365,6 +2365,98 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_small_scale_solar_capacity
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true);
+
+-- T2: row_count (DQ window 2022+: 2 year-end years x 4 + 33 months x 4 = 140; prod adds 2016-2021)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100, 'expected >= 100 sector-month rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true) ORDER BY capacity_year DESC, capacity_month DESC LIMIT 8;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true))
+  WHERE null_percentage >= 100
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls (capacity_year, capacity_month, sector NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'capacity_year/capacity_month/sector IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true)
+WHERE capacity_year IS NULL OR capacity_month IS NULL OR sector IS NULL;
+
+-- T7: expected_values — capacity positive, and the 'total' row equals the sum of the three
+-- sector rows to within EIA's rounding (0.5 MW).
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'non-positive capacity, or total != residential+commercial+industrial by > 0.5 MW'
+FROM (
+  SELECT
+    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true) WHERE capacity_mw <= 0)
+    + (SELECT COUNT(*) FROM (
+         SELECT capacity_year, capacity_month,
+                MAX(CASE WHEN sector = 'total' THEN capacity_mw END) AS tot,
+                SUM(CASE WHEN sector <> 'total' THEN capacity_mw END) AS parts
+         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true) GROUP BY 1, 2
+       ) WHERE ABS(tot - parts) > 0.5) AS bad
+) t;
+
+-- T8: PK duplication guard (one row per year + month + sector)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_small_scale_solar_capacity', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate capacity_year/capacity_month/sector keys'
+FROM (
+  SELECT capacity_year, capacity_month, sector
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_small_scale_solar_capacity', allow_moved_paths := true)
+  GROUP BY 1, 2, 3 HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_refinery_operations
 -- ============================================================
 

@@ -320,6 +320,14 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
+  # EIA small-scale solar capacity (EPM Table 6.1.B): year-end values from 2016, monthly values
+  # for the latest ~3 years. Years before 2016 have no published values.
+  eia_small_solar_years: &eia_small_solar_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 2
+
   # EIA refinery operations year range
   eia_refinery_years: &eia_refinery_years
     type: yearRange
@@ -4087,6 +4095,90 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_crude_oil_imports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: eia_small_scale_solar_capacity
+    # EPM restates the preliminary current-year months each release and finalizes the prior
+    # year; 2 periods covers both. https://www.eia.gov/electricity/monthly/pdf/technotes.pdf
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_small_solar/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA Electric Power Monthly Table 6.1.B: estimated net summer small-scale (behind-the-meter,
+      rooftop) solar photovoltaic capacity in MW, NATIONAL by sector (residential, commercial,
+      industrial, total), from EIA-861M/EIA-861 plus EIA's estimation method. Long format: one
+      row per year + month + sector. Monthly values exist only for the latest ~3 years;
+      earlier years (2016 on) carry one year-end row (capacity_month 12, resolution
+      'annual_year_end'). Capacity is a cumulative stock, so monthly additions are the
+      difference between consecutive months (e.g. a quarter's residential installs = last
+      month of the quarter minus last month of the prior quarter). Monthly small-scale solar
+      GENERATION by state and sector is not here: it is in eia_electricity_generation under
+      energy_source_code 'DPV' (generation_thousand_mwh; sector_code 8 residential, 96
+      commercial, 97 industrial, 99 all). State-level small-scale capacity is published by EIA
+      only as a two-snapshot table (EPM 6.2.B), not a time series, so it is not loaded.
+      Sum sectors with sector_is_rollup = false; 'total' already includes the other three.
+      Latest month lags about two months; 2026 values are preliminary.
+
+    dimensions:
+      type:
+        - eia_small_solar
+      year: *eia_small_solar_years
+
+    columns:
+      - name: capacity_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the capacity estimate
+      - name: capacity_month
+        type: integer
+        nullable: false
+        comment: Month (1-12) of the estimate; 12 on year-end rows
+      - name: sector
+        type: string
+        nullable: false
+        comment: "residential, commercial, industrial, or total (the sum of the three)"
+      - name: sector_is_rollup
+        type: boolean
+        nullable: false
+        comment: True for the 'total' row, which already contains the three sector rows
+      - name: capacity_mw
+        type: double
+        nullable: false
+        comment: Estimated net summer small-scale solar PV capacity in megawatts, end of the month
+      - name: resolution
+        type: string
+        nullable: false
+        comment: "'monthly' for a published monthly value, 'annual_year_end' for the December value of a year with no monthly block"
+
+    source:
+      type: http
+      url: "https://www.eia.gov/electricity/monthly/xls/table_6_01_b.xlsx"
+      method: GET
+      parallel: 1
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaSmallScaleSolarCapacityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_small_solar/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_small_scale_solar_capacity
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
