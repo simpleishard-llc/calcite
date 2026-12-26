@@ -71,6 +71,7 @@ public class FdaApprovalReviewTimesTransformer extends AbstractOpenFdaResponseTr
   /** Longest review accepted: NDA021164 took 24 years (received 1999, approved 2023). */
   static final long MAX_REVIEW_DAYS = 12000L;
   static final String INCONSISTENT = "RECEIPT_DATE_INCONSISTENT";
+  static final String ORIGINAL_RECEIPT_MISSING = "ORIGINAL_RECEIPT_NOT_IN_LETTER";
 
   private static final HttpClient CLIENT = HttpClient.newBuilder()
       .version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NORMAL)
@@ -178,6 +179,14 @@ public class FdaApprovalReviewTimesTransformer extends AbstractOpenFdaResponseTr
     if (receipts.last().isAfter(approvedOn) || receipts.last().isBefore(receipts.first())
         || ChronoUnit.DAYS.between(receipts.first(), approvedOn) > MAX_REVIEW_DAYS) {
       row.put("letter_status", INCONSISTENT);
+      return;
+    }
+    if (receipts.originalReceiptMissing()) {
+      // The letter names only the resubmission that answered a complete response letter; when the
+      // application was first received is not stated, so the whole-application review time is unknown.
+      row.put("letter_status", ORIGINAL_RECEIPT_MISSING);
+      row.put("last_received_date", receipts.last().toString());
+      row.put("final_cycle_review_days", ChronoUnit.DAYS.between(receipts.last(), approvedOn));
       return;
     }
     row.put("letter_status", OK);
