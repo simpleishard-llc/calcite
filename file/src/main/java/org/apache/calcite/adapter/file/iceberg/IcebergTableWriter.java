@@ -1488,10 +1488,12 @@ public class IcebergTableWriter {
       return null;
     }
 
-    // Handle null indicators like "-" (used by BLS for missing values)
+    // "-" is a missing-value marker only for typed (non-string) columns. In a STRING column it
+    // is a real code (e.g. NNDSS flag "-" = no reported cases) and must be kept.
     if (value instanceof String) {
       String strVal = ((String) value).trim();
-      if (strVal.isEmpty() || "-".equals(strVal)) {
+      boolean isString = type.typeId() == org.apache.iceberg.types.Type.TypeID.STRING;
+      if (strVal.isEmpty() || (!isString && "-".equals(strVal))) {
         return null;
       }
     }
