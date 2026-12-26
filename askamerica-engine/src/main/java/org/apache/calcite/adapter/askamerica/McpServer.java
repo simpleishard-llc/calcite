@@ -10339,20 +10339,40 @@ public class McpServer {
         return msg.toString();
     }
 
-    /** What a report has to mention to be disclosing {@code predicate}: the quoted literal if
-     *  there is one, else the tested column without its table alias, which prose does not use. */
-    private static String exclusionKeyTerm(String predicate) {
+    /** What a report has to mention to be disclosing {@code predicate}: any of the quoted
+     *  literals, else any multi-digit number in the listed values ({@code yr NOT IN (2004,
+     *  2005)} is disclosed by "2004 and 2005 excluded"), else the tested column without its
+     *  table alias, which prose does not use. */
+    private static java.util.List<String> exclusionKeyTerms(String predicate) {
+        java.util.List<String> terms = new java.util.ArrayList<>();
         java.util.regex.Matcher qm = QUOTED_LITERAL.matcher(predicate);
-        if (qm.find()) {
-            return qm.group(1);
+        while (qm.find()) {
+            terms.add(qm.group(1));
+        }
+        if (!terms.isEmpty()) {
+            return terms;
         }
         java.util.regex.Matcher im = TESTED_COLUMN.matcher(predicate);
         if (!im.find()) {
-            return predicate.trim();
+            terms.add(predicate.trim());
+            return terms;
         }
         String column = im.group(1);
-        return column.substring(column.lastIndexOf('.') + 1);
+        if (im.group().matches("(?is).*(?:NOT\\s+IN\\b|<>|!=).*")) {
+            java.util.regex.Matcher nm = NUMBER_LITERAL.matcher(predicate.substring(im.end()));
+            while (nm.find()) {
+                terms.add(nm.group());
+            }
+            if (!terms.isEmpty()) {
+                return terms;
+            }
+        }
+        terms.add(column.substring(column.lastIndexOf('.') + 1));
+        return terms;
     }
+
+    private static final java.util.regex.Pattern NUMBER_LITERAL =
+        java.util.regex.Pattern.compile("\\b\\d{2,}\\b");
 
     private static final java.util.regex.Pattern QUOTED_LITERAL =
         java.util.regex.Pattern.compile("'([^']+)'");
@@ -10364,13 +10384,13 @@ public class McpServer {
         java.util.LinkedHashSet<String> predicates = new java.util.LinkedHashSet<>();
         // key term per predicate: the quoted literal if present, else the column/identifier the
         // predicate tests (e.g. "metro_nonmetro" out of "metro_nonmetro IS NOT NULL").
-        java.util.LinkedHashMap<String, String> keyTermByPredicate = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashMap<String, java.util.List<String>> keyTermByPredicate = new java.util.LinkedHashMap<>();
         java.util.LinkedHashSet<String> units = new java.util.LinkedHashSet<>();
         for (ObjectNode e : snapshot) {
             for (JsonNode pnode : e.path("exclusions")) {
                 String pred = pnode.asText();
                 predicates.add(pred);
-                keyTermByPredicate.put(pred, exclusionKeyTerm(pred));
+                keyTermByPredicate.put(pred, exclusionKeyTerms(pred));
             }
             for (JsonNode u : e.path("dropped_units")) {
                 units.add(u.asText());
@@ -10392,20 +10412,25 @@ public class McpServer {
         String body = text.toString().replaceAll("<[^>]+>", " ");
         String lower = body.toLowerCase(java.util.Locale.ROOT);
         java.util.List<String> undisclosed = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, String> pe : keyTermByPredicate.entrySet()) {
-            String term = pe.getValue().toLowerCase(java.util.Locale.ROOT);
+        for (java.util.Map.Entry<String, java.util.List<String>> pe : keyTermByPredicate.entrySet()) {
             boolean nearDisclosure = false;
-            int from = 0;
-            int idx;
-            while ((idx = lower.indexOf(term, from)) >= 0) {
-                int winStart = Math.max(0, idx - DISCLOSURE_PROXIMITY_CHARS);
-                int winEnd = Math.min(lower.length(), idx + term.length()
-                    + DISCLOSURE_PROXIMITY_CHARS);
-                if (DISCLOSURE_WORDS.matcher(body.substring(winStart, winEnd)).find()) {
-                    nearDisclosure = true;
+            for (String keyTerm : pe.getValue()) {
+                String term = keyTerm.toLowerCase(java.util.Locale.ROOT);
+                int from = 0;
+                int idx;
+                while ((idx = lower.indexOf(term, from)) >= 0) {
+                    int winStart = Math.max(0, idx - DISCLOSURE_PROXIMITY_CHARS);
+                    int winEnd = Math.min(lower.length(), idx + term.length()
+                        + DISCLOSURE_PROXIMITY_CHARS);
+                    if (DISCLOSURE_WORDS.matcher(body.substring(winStart, winEnd)).find()) {
+                        nearDisclosure = true;
+                        break;
+                    }
+                    from = idx + term.length();
+                }
+                if (nearDisclosure) {
                     break;
                 }
-                from = idx + term.length();
             }
             if (!nearDisclosure) {
                 undisclosed.add(pe.getKey());

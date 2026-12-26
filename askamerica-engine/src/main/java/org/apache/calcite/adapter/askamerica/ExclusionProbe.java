@@ -113,7 +113,7 @@ final class ExclusionProbe {
           || pruneInertPredicates(warning, sql, original, diffAliases, runner)) {
         return true;
       }
-      String label = labelColumn(original, wider, OutputShape.of(sql));
+      String label = labelColumn(original, wider, OutputShape.of(sql), valueTestedColumns(warning));
       List<String> units = missingUnits(label, original, wider);
       warning.put("excluded_unit_column", label);
       warning.put("excluded_unit_count", units.size());
@@ -471,8 +471,8 @@ final class ExclusionProbe {
   /** The column that identifies a unit, found by value rather than by a fixed list, in the
    *  columns both results share and that the SQL passes through as identifiers (never an
    *  aggregate or computed column). A {@code name} column is preferred over a code. */
-  static String labelColumn(ArrayNode original, ArrayNode wider, OutputShape shape)
-      throws Unavailable {
+  static String labelColumn(ArrayNode original, ArrayNode wider, OutputShape shape,
+      List<String> testedColumns) throws Unavailable {
     if (wider == null || wider.size() == 0) {
       throw new Unavailable("the query without its exclusions returned no rows");
     }
@@ -483,6 +483,15 @@ final class ExclusionProbe {
       if ((original == null || original.size() == 0 || original.get(0).has(c))
           && shape.isPassThrough(c)) {
         shared.add(c);
+      }
+    }
+    // A column the caller's own predicate tests against listed values ("yr NOT IN (2004)") is
+    // the unit that was removed, whatever its name.
+    for (String tested : testedColumns) {
+      for (String c : shared) {
+        if (c.equalsIgnoreCase(tested)) {
+          return c;
+        }
       }
     }
     String fallback = null;
@@ -504,6 +513,28 @@ final class ExclusionProbe {
           + "excluded units cannot be named");
     }
     return fallback;
+  }
+
+  private static final java.util.regex.Pattern VALUE_TESTED_COLUMN =
+      java.util.regex.Pattern.compile("^\\s*([\\w.]+)\\s*(?:NOT\\s+IN\\b|<>)",
+          java.util.regex.Pattern.CASE_INSENSITIVE);
+
+  /** Bare names of the columns the warning's predicates compare against listed values, in
+   *  predicate order. {@code IS NOT NULL} tests a covariate, not a unit, and is not included. */
+  private static List<String> valueTestedColumns(ObjectNode warning) {
+    List<String> columns = new ArrayList<>();
+    JsonNode predicates = warning.get("predicates");
+    if (predicates == null) {
+      return columns;
+    }
+    for (JsonNode p : predicates) {
+      java.util.regex.Matcher m = VALUE_TESTED_COLUMN.matcher(p.asText());
+      if (m.find()) {
+        String col = m.group(1);
+        columns.add(col.substring(col.lastIndexOf('.') + 1));
+      }
+    }
+    return columns;
   }
 
   private static List<String> missingUnits(String label, ArrayNode original, ArrayNode wider) {
