@@ -61,6 +61,21 @@ final class GhcndStationStates {
     return load(rateLimit).get(stationId);
   }
 
+  /**
+   * Returns every station the station file assigns to the state, in station-file order.
+   */
+  static java.util.List<String> stationsInState(String stateFips,
+      HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    java.util.List<String> out = new java.util.ArrayList<String>();
+    for (Map.Entry<String, String> e : load(rateLimit).entrySet()) {
+      if (stateFips.equals(e.getValue())) {
+        out.add(e.getKey());
+      }
+    }
+    java.util.Collections.sort(out);
+    return out;
+  }
+
   private static Map<String, String> load(HttpSourceConfig.RateLimitConfig rateLimit)
       throws IOException {
     Map<String, String> loaded = stateFipsByStation;
