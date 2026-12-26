@@ -1943,6 +1943,321 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # FRPP REAL PROPERTY — GSA Federal Real Property Profile public data set (asset level)
+  # ---------------------------------------------------------------------------
+  - name: frpp_real_property
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # GSA replaces the file each fiscal year at a new data.gov resource URL; probe the
+    # Last-Modified of the pinned file and skip the ~155 MB download while unchanged.
+    freshness:
+      type: last_modified
+    pattern: "type=frpp_real_property/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      GSA Federal Real Property Profile (FRPP) public data set: the federal government's
+      asset-level inventory of real property held by civilian executive-branch agencies, as of
+      September 30 of the stated fiscal year. One row per building, structure or land parcel
+      (about 307,000 rows for FY2025: ~112,000 buildings, ~156,000 structures, ~38,000 land
+      parcels), keyed by reporting agency, the agency's own real_property_id, asset type and
+      using agency/bureau. Carries location (state, county, ZIP, lat/lon, installation),
+      use (real_property_use, utilization, asset_status, historical_status), size
+      (square_feet, acres), age (year_of_construction), value and condition
+      (replacement_value_usd, repair_needs_usd, condition_index), lease cost (annual rent,
+      maintenance, operations, lease dates), owned-asset operations and maintenance cost, and
+      the disposal fields (excess/disposition dates and method). Use it for questions such as
+      which agencies lease the most space and at what rent, how large the repair backlog is by
+      agency or state, or how many buildings are underutilized.
+
+      **Scope limits.** Civilian agencies only at asset level: Department of War (Defense)
+      assets are published by GSA only as installation-level summaries, which this table does
+      not carry. Under the Federal Assets Sale and Transfer Act of 2016 agencies withhold some
+      assets for national security or FOIA reasons; 612 FY2025 rows publish only the agency and
+      the exemption (real_property_type and all details are NULL), so asset counts are a floor.
+      Dollar values are agency-estimated, not audited. year_of_construction carries placeholder
+      values in the source (1500 to 9999) and is published as received. This is the current
+      vintage only (FY2025); GSA keeps FY2016-FY2024 as separate files at other URLs.
+
+      **URL drift caveat.** The file is hosted on inventory.data.gov under a per-vintage resource
+      id. When GSA publishes the next fiscal year, update the url to the new resource listed on
+      gsa.gov/policy-regulations/policy/real-property-policy-division-overview/asset-management/
+      federal-real-property-profile/federal-real-property-public-data-set. No key required.
+
+    dimensions:
+      type:
+        - frpp_real_property
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: 'Federal fiscal year of the inventory (as of September 30 of that year); one vintage per file (FY2025). PK component'
+      - name: reporting_agency
+        type: string
+        nullable: false
+        comment: 'Agency that reports the asset to FRPP (e.g. INTERIOR, AGRICULTURE, GENERAL SERVICES ADMINISTRATION)'
+      - name: reporting_agency_code
+        type: string
+        nullable: false
+        comment: 'Two-digit OMB agency code of the reporting agency (PK component)'
+      - name: reporting_bureau
+        type: string
+        nullable: true
+        comment: 'Bureau of the reporting agency'
+      - name: reporting_bureau_code
+        type: string
+        nullable: true
+        comment: 'Two-digit bureau code of the reporting bureau'
+      - name: real_property_id
+        type: string
+        nullable: false
+        comment: 'Real Property Unique Identifier assigned by the reporting agency; unique only within a reporting agency (PK component, with real_property_type and using agency/bureau, since one id can be both a building and a structure)'
+      - name: using_agency
+        type: string
+        nullable: true
+        comment: 'Agency that occupies or uses the asset (differs from reporting_agency for outleased or shared assets)'
+      - name: using_agency_code
+        type: string
+        nullable: true
+        comment: 'Two-digit OMB agency code of the using agency (PK component)'
+      - name: using_bureau
+        type: string
+        nullable: true
+        comment: 'Bureau of the using agency'
+      - name: using_bureau_code
+        type: string
+        nullable: true
+        comment: 'Bureau code of the using bureau (PK component)'
+      - name: us_foreign
+        type: string
+        nullable: true
+        comment: 'Whether the asset is in the US or abroad'
+      - name: country_name
+        type: string
+        nullable: true
+        comment: 'Country name'
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: 'Two-digit state FIPS code (''State Code'' in the source); NULL for foreign assets and FOIA-withheld rows'
+      - name: state_name
+        type: string
+        nullable: true
+        comment: 'State or territory name'
+      - name: county_code
+        type: string
+        nullable: true
+        comment: 'Three-digit county FIPS within the state; concatenate with state_fips for the 5-digit county FIPS'
+      - name: county_name
+        type: string
+        nullable: true
+        comment: 'County name'
+      - name: city_name
+        type: string
+        nullable: true
+        comment: 'City name'
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: 'ZIP code as reported, 5 or 9 digits without a hyphen'
+      - name: cbsa_name
+        type: string
+        nullable: true
+        comment: 'Core-based statistical area name'
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: 'Core-based statistical area code'
+      - name: street_address
+        type: string
+        nullable: true
+        comment: 'Street address; blank for most land and structures'
+      - name: installation_id
+        type: string
+        nullable: true
+        comment: 'Installation identifier grouping assets on one site'
+      - name: installation_name
+        type: string
+        nullable: true
+        comment: 'Installation name'
+      - name: latitude
+        type: double
+        nullable: true
+        comment: 'Latitude in decimal degrees as reported by the agency'
+      - name: longitude
+        type: double
+        nullable: true
+        comment: 'Longitude in decimal degrees as reported by the agency'
+      - name: legal_interest
+        type: string
+        nullable: true
+        comment: 'Legal interest: Owned, Leased, Withdrawn Land, State Government-Owned, Foreign Government-Owned, Tribally Owned'
+      - name: real_property_type
+        type: string
+        nullable: true
+        comment: 'Building, Structure or Land. NULL on the FOIA-withheld rows, which publish only the agency and exemption'
+      - name: real_property_use
+        type: string
+        nullable: true
+        comment: 'Use category (Office, Laboratories, Warehouse, Housing, ...); the vocabulary depends on real_property_type'
+      - name: utilization
+        type: string
+        nullable: true
+        comment: 'Utilization status (Utilized, Underutilized, Not Utilized, ...) for the asset types that report it'
+      - name: asset_status
+        type: string
+        nullable: true
+        comment: 'Asset status (Active, Excess, Surplus, Disposed, ...)'
+      - name: historical_status
+        type: string
+        nullable: true
+        comment: 'National Register historic status of the asset'
+      - name: acres
+        type: double
+        nullable: true
+        comment: 'Acres, reported for land and some structures'
+      - name: year_of_construction
+        type: integer
+        nullable: true
+        comment: 'Year built as reported by the agency. Source contains placeholder values (the range runs 1500 to 9999), published as received'
+      - name: square_feet
+        type: double
+        nullable: true
+        comment: 'Gross building square feet (''Square Feet (Buildings)''); reported for buildings only'
+      - name: usable_office_square_feet
+        type: double
+        nullable: true
+        comment: 'Usable office square feet; reported for the buildings that carry it'
+      - name: replacement_value_usd
+        type: double
+        nullable: true
+        comment: 'Plant replacement value in US dollars, as estimated by the reporting agency'
+      - name: repair_needs_usd
+        type: double
+        nullable: true
+        comment: 'Repair needs (deferred maintenance and repair) in US dollars'
+      - name: condition_index
+        type: double
+        nullable: true
+        comment: 'Facility Condition Index (higher is better; 100 is best), as reported. Most assets carry no value. About 2,300 FY2025 rows are negative, down to extreme outliers, where the agency reported repair needs above replacement value; they are published as received'
+      - name: lease_annual_rent_usd
+        type: double
+        nullable: true
+        comment: 'Annual rent paid to the lessor in US dollars, for leased assets'
+      - name: lease_annual_maintenance_usd
+        type: double
+        nullable: true
+        comment: 'Annual maintenance cost paid under the lease in US dollars'
+      - name: lease_annual_operations_usd
+        type: double
+        nullable: true
+        comment: 'Annual operations cost paid under the lease in US dollars'
+      - name: lease_authority
+        type: string
+        nullable: true
+        comment: 'Statutory lease authority'
+      - name: lease_start_date
+        type: date
+        nullable: true
+        comment: 'Lease start date'
+      - name: lease_occupancy_date
+        type: date
+        nullable: true
+        comment: 'Lease occupancy date'
+      - name: lease_expiration_date
+        type: date
+        nullable: true
+        comment: 'Lease expiration date'
+      - name: owned_annual_operations_usd
+        type: double
+        nullable: true
+        comment: 'Annual operations cost of an owned or otherwise managed asset in US dollars'
+      - name: owned_annual_maintenance_usd
+        type: double
+        nullable: true
+        comment: 'Annual maintenance cost of an owned or otherwise managed asset in US dollars'
+      - name: estimated_future_capital_usd
+        type: double
+        nullable: true
+        comment: 'Estimated future capital expenditures in US dollars'
+      - name: historical_capital_usd
+        type: double
+        nullable: true
+        comment: 'Historical capital expenditures in US dollars'
+      - name: federal_employees
+        type: integer
+        nullable: true
+        comment: 'Number of federal employees housed at the asset'
+      - name: federal_contractors
+        type: integer
+        nullable: true
+        comment: 'Number of federal contractors housed at the asset'
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: 'Congressional district number as reported'
+      - name: outgrant_indicator
+        type: string
+        nullable: true
+        comment: 'Whether the asset is outgranted to a non-federal party (Y/N)'
+      - name: is_public_building
+        type: string
+        nullable: true
+        comment: 'Whether the asset is a public building under the Public Buildings Act'
+      - name: excess_date
+        type: date
+        nullable: true
+        comment: 'Date the asset was declared excess'
+      - name: disposition_date
+        type: date
+        nullable: true
+        comment: 'Date the asset was disposed of'
+      - name: disposition_method
+        type: string
+        nullable: true
+        comment: 'Disposition method'
+      - name: foia_exemption
+        type: string
+        nullable: true
+        comment: 'FOIA exemption under which an asset''s details are withheld (''No FOIA exemption'' otherwise). Withheld rows publish only the agency and exemption'
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always ''frpp_real_property'''
+
+    source:
+      type: http
+      # FY2025 public data set, civilian agencies, detailed asset level (see URL-drift caveat above)
+      url: "https://inventory.data.gov/dataset/f9c6364b-7d88-4621-b649-f1282a9132f6/resource/ab42c97a-445f-42d1-81c7-bc8fc92f5407/download/frpp_public_dataset_fy25_final.xlsx"
+      method: GET
+      response:
+        format: TEXT   # FrppRealPropertyTransformer re-downloads the XLSX and streams it into JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FrppRealPropertyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=frpp_real_property/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: frpp_real_property
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+
+  # ---------------------------------------------------------------------------
   # BLM FIELD OFFICES — BLM administrative unit boundaries (static reference)
   # ---------------------------------------------------------------------------
   - name: blm_field_offices
