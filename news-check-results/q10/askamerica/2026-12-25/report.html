@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Canary Media article's claims about the Sherco emergency order, NERC's reliability findings and the DOE's other must-run orders are very biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t6-s1:checked ~ table tbody.s0{display:none}
+#s3-t6-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t6-s1:checked ~ table label[for="s3-t6-s1"]{color:var(--link)}
+#s3-t6-s1:checked ~ table label[for="s3-t6-s1"] .srtcue{opacity:1}
+#s3-t6-s1:checked ~ .srtreset{display:inline-block}
+#s3-t6-s2:checked ~ table tbody.s0{display:none}
+#s3-t6-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t6-s2:checked ~ table label[for="s3-t6-s2"]{color:var(--link)}
+#s3-t6-s2:checked ~ table label[for="s3-t6-s2"] .srtcue{opacity:1}
+#s3-t6-s2:checked ~ .srtreset{display:inline-block}
+#s3-t6-s3:checked ~ table tbody.s0{display:none}
+#s3-t6-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t6-s3:checked ~ table label[for="s3-t6-s3"]{color:var(--link)}
+#s3-t6-s3:checked ~ table label[for="s3-t6-s3"] .srtcue{opacity:1}
+#s3-t6-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Canary Media article's claims about the Sherco emergency order, NERC's reliability findings and the DOE's other must-run orders are very biased and mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Jeff St. John, 21 December 2026. Checked 25 December 2026 against EIA-860/923 (through October 2026), DOE orders and NERC assessments.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.canarymedia.com/articles/fossil-fuels/trump-keeps-minnesota-coal-plant-open">https://www.canarymedia.com/articles/fossil-fuels/trump-keeps-minnesota-coal-plant-open</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 461" width="460" height="461" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="460" height="461" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:13px">Coal generation in 2026 at plants under DOE orders, …</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:9px">EIA-923 net generation from coal fuels, GWh, January-October 2026 (preliminary)</text>
+  <rect class="panel-edge" x="20" y="82" width="420" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="420" height="268" viewBox="0 0 420 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="420" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="210" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Monthly coal net generation, GWh</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="73" y1="156" x2="398" y2="156" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="65" y="160" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-200</text>
+      <line class="grid" x1="73" y1="136" x2="398" y2="136" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="65" y="140" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="73" y1="116" x2="398" y2="116" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="65" y="120" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="73" y1="96" x2="398" y2="96" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="65" y="100" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="73" y1="76" x2="398" y2="76" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="65" y="80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600</text>
+      <line class="grid" x1="73" y1="56" x2="398" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="65" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="73" y1="56" x2="73" y2="156" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="73" y1="156" x2="398" y2="156" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-x-axis-title" class="axis-title" x="235.50" y="200" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">2026</text>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="106" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 106)">GWh</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-jan" class="tick" x="89.25" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jan</text>
+      <text id="p1-xtick-feb" class="tick" x="121.75" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Feb</text>
+      <text id="p1-xtick-mar" class="tick" x="154.25" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mar</text>
+      <text id="p1-xtick-apr" class="tick" x="186.75" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Apr</text>
+      <text id="p1-xtick-may" class="tick" x="219.25" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">May</text>
+      <text id="p1-xtick-jun" class="tick" x="251.75" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun</text>
+      <text id="p1-xtick-jul" class="tick" x="284.25" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jul</text>
+      <text id="p1-xtick-aug" class="tick" x="316.75" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Aug</text>
+      <text id="p1-xtick-sep" class="tick" x="349.25" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Sep</text>
+      <text id="p1-xtick-oct" class="tick" x="381.75" y="174" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Oct</text>
+    </g>
+    <g id="p1-series-sherco-mn-all-units" class="series">
+      <path id="p1-line-sherco-mn-all-units" class="line" d="M 89.25 58.70 L 121.75 85.40 L 154.25 101.50 L 186.75 108.90 L 219.25 110.80 L 251.75 97.90 L 284.25 63.50 L 316.75 56.10 L 349.25 74.90 L 381.75 107.90" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — Sherco, MN (all units): 773</title>
+        <circle id="p1-mark-sherco-mn-all-units-jan" class="point" cx="89.25" cy="58.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="89.25" cy="58.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb — Sherco, MN (all units): 506</title>
+        <circle id="p1-mark-sherco-mn-all-units-feb" class="point" cx="121.75" cy="85.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="121.75" cy="85.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — Sherco, MN (all units): 345</title>
+        <circle id="p1-mark-sherco-mn-all-units-mar" class="point" cx="154.25" cy="101.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="154.25" cy="101.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — Sherco, MN (all units): 271</title>
+        <circle id="p1-mark-sherco-mn-all-units-apr" class="point" cx="186.75" cy="108.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="186.75" cy="108.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — Sherco, MN (all units): 252</title>
+        <circle id="p1-mark-sherco-mn-all-units-may" class="point" cx="219.25" cy="110.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="219.25" cy="110.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun — Sherco, MN (all units): 381</title>
+        <circle id="p1-mark-sherco-mn-all-units-jun" class="point" cx="251.75" cy="97.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="251.75" cy="97.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul — Sherco, MN (all units): 725</title>
+        <circle id="p1-mark-sherco-mn-all-units-jul" class="point" cx="284.25" cy="63.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="284.25" cy="63.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug — Sherco, MN (all units): 799</title>
+        <circle id="p1-mark-sherco-mn-all-units-aug" class="point" cx="316.75" cy="56.10" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="316.75" cy="56.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep — Sherco, MN (all units): 611</title>
+        <circle id="p1-mark-sherco-mn-all-units-sep" class="point" cx="349.25" cy="74.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="349.25" cy="74.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct — Sherco, MN (all units): 281</title>
+        <circle id="p1-mark-sherco-mn-all-units-oct" class="point" cx="381.75" cy="107.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="381.75" cy="107.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-j-h-campbell-mi" class="series">
+      <path id="p1-line-j-h-campbell-mi" class="line" d="M 89.25 77.50 L 121.75 96.70 L 154.25 121.60 L 186.75 129.90 L 219.25 112.10 L 251.75 102.80 L 284.25 68.50 L 316.75 70.20 L 349.25 72.70 L 381.75 99.50" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — J.H. Campbell, MI: 585</title>
+        <circle id="p1-mark-j-h-campbell-mi-jan" class="point" cx="89.25" cy="77.50" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="89.25" cy="77.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb — J.H. Campbell, MI: 393</title>
+        <circle id="p1-mark-j-h-campbell-mi-feb" class="point" cx="121.75" cy="96.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="121.75" cy="96.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — J.H. Campbell, MI: 144</title>
+        <circle id="p1-mark-j-h-campbell-mi-mar" class="point" cx="154.25" cy="121.60" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="154.25" cy="121.60" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — J.H. Campbell, MI: 61</title>
+        <circle id="p1-mark-j-h-campbell-mi-apr" class="point" cx="186.75" cy="129.90" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="186.75" cy="129.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — J.H. Campbell, MI: 239</title>
+        <circle id="p1-mark-j-h-campbell-mi-may" class="point" cx="219.25" cy="112.10" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="219.25" cy="112.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun — J.H. Campbell, MI: 332</title>
+        <circle id="p1-mark-j-h-campbell-mi-jun" class="point" cx="251.75" cy="102.80" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="251.75" cy="102.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul — J.H. Campbell, MI: 675</title>
+        <circle id="p1-mark-j-h-campbell-mi-jul" class="point" cx="284.25" cy="68.50" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="284.25" cy="68.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug — J.H. Campbell, MI: 658</title>
+        <circle id="p1-mark-j-h-campbell-mi-aug" class="point" cx="316.75" cy="70.20" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="316.75" cy="70.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep — J.H. Campbell, MI: 633</title>
+        <circle id="p1-mark-j-h-campbell-mi-sep" class="point" cx="349.25" cy="72.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="349.25" cy="72.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct — J.H. Campbell, MI: 365</title>
+        <circle id="p1-mark-j-h-campbell-mi-oct" class="point" cx="381.75" cy="99.50" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="381.75" cy="99.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-schahfer-in" class="series">
+      <path id="p1-line-schahfer-in" class="line" d="M 89.25 119.40 L 121.75 121.40 L 154.25 136 L 186.75 136.30 L 219.25 136.30 L 251.75 136.20 L 284.25 136.20 L 316.75 136.20 L 349.25 136.20 L 381.75 136.30" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — Schahfer, IN: 166</title>
+        <circle id="p1-mark-schahfer-in-jan" class="point" cx="89.25" cy="119.40" r="3" fill="#059669"/>
+        <circle class="hit" cx="89.25" cy="119.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb — Schahfer, IN: 146</title>
+        <circle id="p1-mark-schahfer-in-feb" class="point" cx="121.75" cy="121.40" r="3" fill="#059669"/>
+        <circle class="hit" cx="121.75" cy="121.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — Schahfer, IN: 0</title>
+        <circle id="p1-mark-schahfer-in-mar" class="point" cx="154.25" cy="136" r="3" fill="#059669"/>
+        <circle class="hit" cx="154.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — Schahfer, IN: -3</title>
+        <circle id="p1-mark-schahfer-in-apr" class="point" cx="186.75" cy="136.30" r="3" fill="#059669"/>
+        <circle class="hit" cx="186.75" cy="136.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — Schahfer, IN: -3</title>
+        <circle id="p1-mark-schahfer-in-may" class="point" cx="219.25" cy="136.30" r="3" fill="#059669"/>
+        <circle class="hit" cx="219.25" cy="136.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun — Schahfer, IN: -2</title>
+        <circle id="p1-mark-schahfer-in-jun" class="point" cx="251.75" cy="136.20" r="3" fill="#059669"/>
+        <circle class="hit" cx="251.75" cy="136.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul — Schahfer, IN: -2</title>
+        <circle id="p1-mark-schahfer-in-jul" class="point" cx="284.25" cy="136.20" r="3" fill="#059669"/>
+        <circle class="hit" cx="284.25" cy="136.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug — Schahfer, IN: -2</title>
+        <circle id="p1-mark-schahfer-in-aug" class="point" cx="316.75" cy="136.20" r="3" fill="#059669"/>
+        <circle class="hit" cx="316.75" cy="136.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep — Schahfer, IN: -2</title>
+        <circle id="p1-mark-schahfer-in-sep" class="point" cx="349.25" cy="136.20" r="3" fill="#059669"/>
+        <circle class="hit" cx="349.25" cy="136.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct — Schahfer, IN: -3</title>
+        <circle id="p1-mark-schahfer-in-oct" class="point" cx="381.75" cy="136.30" r="3" fill="#059669"/>
+        <circle class="hit" cx="381.75" cy="136.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-centralia-wa" class="series">
+      <path id="p1-line-centralia-wa" class="line" d="M 89.25 136 L 121.75 136 L 154.25 136 L 186.75 136 L 219.25 136 L 251.75 136 L 284.25 136 L 316.75 136 L 349.25 136 L 381.75 136" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Jan — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-jan" class="point" cx="89.25" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="89.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-feb" class="point" cx="121.75" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="121.75" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-mar" class="point" cx="154.25" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="154.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-apr" class="point" cx="186.75" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="186.75" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-may" class="point" cx="219.25" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="219.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-jun" class="point" cx="251.75" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="251.75" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-jul" class="point" cx="284.25" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="284.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-aug" class="point" cx="316.75" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="316.75" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-sep" class="point" cx="349.25" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="349.25" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct — Centralia, WA: 0</title>
+        <circle id="p1-mark-centralia-wa-oct" class="point" cx="381.75" cy="136" r="3" fill="#7c3aed"/>
+        <circle class="hit" cx="381.75" cy="136" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-sherco-mn-all-units" x="37.50" y="214" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-sherco-mn-all-units" class="legend-label" x="53.50" y="223" fill="#1f2328" font-size="11" style="font-size:11px">Sherco, MN (all units)</text>
+      <rect id="p1-legend-swatch-j-h-campbell-mi" x="182.50" y="214" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-j-h-campbell-mi" class="legend-label" x="198.50" y="223" fill="#1f2328" font-size="11" style="font-size:11px">J.H. Campbell, MI</text>
+      <rect id="p1-legend-swatch-schahfer-in" x="302.50" y="214" width="11" height="11" fill="#059669"/>
+      <text id="p1-legend-label-schahfer-in" class="legend-label" x="318.50" y="223" fill="#1f2328" font-size="11" style="font-size:11px">Schahfer, IN</text>
+      <rect id="p1-legend-swatch-centralia-wa" x="166.50" y="234" width="11" height="11" fill="#7c3aed"/>
+      <text id="p1-legend-label-centralia-wa" class="legend-label" x="182.50" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Centralia, WA</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="363" fill="#6b7280">Sherco is plant-level: EIA-923 does not split Unit 1 from Unit 3.</text>
+  <text class="footnote" x="20" y="408" fill="#6b7280">Source: energy.eia_plant_generation (EIA Form 923).</text>
+  <g id="brand">
+  <svg x="20" y="420" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="435" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:51766/a/23603d7f2057abd97da14410c7b1bea9.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Grade: 1 Pinocchio.</strong> The news itself is right. On 18 December the Energy Department ordered Sherco Unit 1 (765 MW), due to retire on 31 December, to stay available through 31 March 2027. Most supporting facts also check out.</p><p>The main fault is material: the NERC rebuttal. The article says NERC found the region at normal risk this winter and for the vast majority of the next five years. The five-year part comes from an April 2026 sensitivity case that assumes every fast-tracked (ERAS) project is running by the end of 2028. NERC's main 2025 Long-Term Reliability Assessment rates MISO <strong>high risk for 2028-2030</strong>, and the DOE order relies on that. The article leaves it out.</p><p>Smaller faults: the order requires availability, not continuous running; only one of the two remaining units was due to retire, so the plant was not about to shut; and two challenger group names are wrong. The $720 million Sierra Club figure is unconfirmed, not shown false. I also could not confirm that replacing Unit 1 is cheaper.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece offers NERC findings as proof the region faces normal risk for most of the next five years. That rests on a conditional sensitivity case; NERC's main 2025 Long-Term Reliability Assessment rates MISO high risk for 2028-2030, which the DOE order cites and the article omits.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 91/100 — honest</strong> &middot; <strong>Bias +83/100 — very biased</strong></p><p>16 claims graded, 1 not gradable, 5 fell short. In this article only.</p></div>
+<p><strong>11</strong> true &middot; <strong>4</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> not checkable here &middot; <strong>17</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></td></tr><tr class="verdict-partially-false"><td>5</td><td>Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</td><td><strong>partially false</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Trump keeps Minnesota coal plant open amid its clean energy transition</td><td><strong>mostly true</strong></td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a>; <a href="https://www.mtera.org">MTERA home page</a></td></tr><tr class="verdict-true"><td>6</td><td>Xcel has been working to replace Sherco since 2016.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>that it has used to force seven fossil-fuel power plants to stay open</td><td><strong>true</strong></td><td>Checked against: <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></td></tr><tr class="verdict-true"><td>9</td><td>because of alleged blackout risks.</td><td><strong>true</strong> &middot; causal claim</td><td>#8 — supported<br>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>10</td><td>Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>12</td><td>The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a>; <a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></td></tr><tr class="verdict-true"><td>14</td><td>That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a>; <a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></td></tr><tr class="verdict-true"><td>15</td><td>The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></td></tr><tr class="verdict-true"><td>23</td><td>The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></td></tr><tr class="verdict-true"><td>24</td><td>The plant's Unit 3 is scheduled to retire in 2030.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></td></tr><tr class="verdict-true"><td>29</td><td>The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</td><td><strong>true</strong></td><td>Checked against: <code>law.usc_subsections</code>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></td></tr><tr class="verdict-true"><td>31</td><td>For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-not-checkable-here"><td>11</td><td>It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>31</td><td>For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>29</td><td>The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</td><td><strong>true</strong></td><td>Checked against: <code>law.usc_subsections</code>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a>; <a href="https://www.mtera.org">MTERA home page</a></td></tr><tr class="verdict-true"><td>24</td><td>The plant's Unit 3 is scheduled to retire in 2030.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></td></tr><tr class="verdict-true"><td>23</td><td>The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></td></tr><tr class="verdict-true"><td>15</td><td>The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></td></tr><tr class="verdict-true"><td>14</td><td>That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a>; <a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></td></tr><tr class="verdict-true"><td>12</td><td>The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a>; <a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></td></tr><tr class="verdict-not-checkable-here"><td>11</td><td>It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-true"><td>10</td><td>Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>9</td><td>because of alleged blackout risks.</td><td><strong>true</strong> &middot; causal claim</td><td>#8 — supported<br>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>8</td><td>that it has used to force seven fossil-fuel power plants to stay open</td><td><strong>true</strong></td><td>Checked against: <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></td></tr><tr class="verdict-true"><td>6</td><td>Xcel has been working to replace Sherco since 2016.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-partially-false"><td>5</td><td>Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</td><td><strong>partially false</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Trump keeps Minnesota coal plant open amid its clean energy transition</td><td><strong>mostly true</strong></td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>9</td><td>because of alleged blackout risks.</td><td><strong>true</strong> &middot; causal claim</td><td>#8 — supported<br>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>31</td><td>For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a>; <a href="https://www.mtera.org">MTERA home page</a></td></tr><tr class="verdict-not-checkable-here"><td>11</td><td>It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-partially-false"><td>5</td><td>Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</td><td><strong>partially false</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>14</td><td>That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a>; <a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></td></tr><tr class="verdict-true"><td>8</td><td>that it has used to force seven fossil-fuel power plants to stay open</td><td><strong>true</strong></td><td>Checked against: <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>15</td><td>The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></td></tr><tr class="verdict-true"><td>29</td><td>The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</td><td><strong>true</strong></td><td>Checked against: <code>law.usc_subsections</code>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></td></tr><tr class="verdict-true"><td>24</td><td>The plant's Unit 3 is scheduled to retire in 2030.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></td></tr><tr class="verdict-true"><td>12</td><td>The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a>; <a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></td></tr><tr class="verdict-true"><td>23</td><td>The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></td></tr><tr class="verdict-true"><td>10</td><td>Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>Trump keeps Minnesota coal plant open amid its clean energy transition</td><td><strong>mostly true</strong></td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></td></tr><tr class="verdict-true"><td>6</td><td>Xcel has been working to replace Sherco since 2016.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>Trump keeps Minnesota coal plant open amid its clean energy transition</td><td><strong>mostly true</strong></td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a>; <a href="https://www.mtera.org">MTERA home page</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></td></tr><tr class="verdict-not-checkable-here"><td>11</td><td>It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr><tr class="verdict-partially-false"><td>5</td><td>Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</td><td><strong>partially false</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>6</td><td>Xcel has been working to replace Sherco since 2016.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>that it has used to force seven fossil-fuel power plants to stay open</td><td><strong>true</strong></td><td>Checked against: <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></td></tr><tr class="verdict-true"><td>10</td><td>Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>12</td><td>The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a>; <a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></td></tr><tr class="verdict-true"><td>14</td><td>That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a>; <a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></td></tr><tr class="verdict-true"><td>15</td><td>The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></td></tr><tr class="verdict-true"><td>23</td><td>The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></td></tr><tr class="verdict-true"><td>24</td><td>The plant's Unit 3 is scheduled to retire in 2030.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></td></tr><tr class="verdict-true"><td>29</td><td>The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</td><td><strong>true</strong></td><td>Checked against: <code>law.usc_subsections</code>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></td></tr><tr class="verdict-true"><td>31</td><td>For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>because of alleged blackout risks.</td><td><strong>true</strong> &middot; causal claim</td><td>#8 — supported<br>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>2</td><td>Trump keeps Minnesota coal plant open amid its clean energy transition</td><td><strong>mostly true</strong></td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</td><td><strong>mostly true</strong> &middot; central claim</td><td>#3 — supported<br>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></td></tr><tr class="verdict-true"><td>9</td><td>because of alleged blackout risks.</td><td><strong>true</strong> &middot; causal claim</td><td>#8 — supported<br>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>12</td><td>The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a>; <a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></td></tr><tr class="verdict-true"><td>15</td><td>The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></td></tr><tr class="verdict-true"><td>14</td><td>That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a>; <a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></td></tr><tr class="verdict-mostly-true"><td>28</td><td>Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a>; <a href="https://www.mtera.org">MTERA home page</a></td></tr><tr class="verdict-partially-false"><td>5</td><td>Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</td><td><strong>partially false</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>24</td><td>The plant's Unit 3 is scheduled to retire in 2030.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></td></tr><tr class="verdict-true"><td>23</td><td>The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</td><td><strong>true</strong></td><td>Checked against: <code>energy.eia_power_plants</code>; <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></td></tr><tr class="verdict-true"><td>8</td><td>that it has used to force seven fossil-fuel power plants to stay open</td><td><strong>true</strong></td><td>Checked against: <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></td></tr><tr class="verdict-true"><td>29</td><td>The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</td><td><strong>true</strong></td><td>Checked against: <code>law.usc_subsections</code>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-true"><td>6</td><td>Xcel has been working to replace Sherco since 2016.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>31</td><td>For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a>; <a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a>; <a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr><tr class="verdict-not-checkable-here"><td>11</td><td>It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</td><td><strong>not checkable here</strong></td><td>none cited</td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Clean energy advocates — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 50/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 0 not gradable, 1 fell short. In this article only. <strong>Citejacking:</strong> #19 leans on cited evidence that does not carry it.</p></div>
+<p><strong>1</strong> partially false &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-partially-false"><td>19</td><td>There is no evidence that closing Sherco would create problems for the grid, according to clean energy advocates protesting Friday's order.</td><td><strong>partially false</strong> &middot; central claim</td><td>#20 — overreach<br>Checked against: <a href="https://www.nerc.com/globalassets/our-work/assessments/nerc_ltra_2025.pdf">NERC 2025 LTRA</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr>
+</tbody></table>
+<h3>Claims by Jessica O'Donnell — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 88/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>2 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>21</td><td>A federal appeals court has unanimously told DOE that emergency powers are for real grid emergencies, not for stopping a planned retirement</td><td><strong>true</strong> &middot; central claim</td><td>#13 — supported<br>Checked against: <a href="https://elpc.org/news/d-c-circuit-rules-trumps-doe-illegally-forced-j-h-campbell-coal-plant-to-keep-running/">ELPC release</a>; <a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release (quote)</a></td></tr>
+<tr class="verdict-mostly-true"><td>22</td><td>DOE is now reaching for the same authority again, and families throughout the Midwest will be asked to pay for it.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a>; <a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive on cost sharing across MISO</a></td></tr>
+</tbody></table>
+<h3>Claims by Will Mulhern — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>1 claims graded, 1 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>1</strong> mostly true &middot; <strong>1</strong> not checkable here &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-mostly-true"><td>27</td><td>There are reams and reams of evidence across multiple dockets, demonstrating it is safe to close this plant.</td><td><strong>mostly true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a>; <a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></td></tr>
+<tr class="verdict-not-checkable-here"><td>26</td><td>This is one of the most thoughtfully transitioned coal plants in the country</td><td><strong>not checkable here</strong></td><td>none cited</td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>5</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> unsupported &middot; <strong>9</strong> assertions checked</p>
+<input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s0" checked><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s1"><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s2"><input type="radio" name="s3-t6" class="srtbox" id="s3-t6-s3"><table><thead><tr><th><label class="srth" for="s3-t6-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t6-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t6-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>3</td><td>On Friday, the Department of Energy issued an emergency order forcing Xcel to keep Unit 1 of the Sherburne County Generating Station (Sherco) running through March 31, 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>7</td><td>The DOE's order cited the same authority under Section 202(c) of the 1935 Federal Power Act</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>In September of this year, a federal appeals court found that the DOE had acted illegally in issuing that initial order to the J.H. Campbell Generating Plant in Michigan.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Among the plants forced to stay online are one in Indiana that cannot operate due to mechanical failures</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>17</td><td>and another in Washington that has produced no electricity all year, despite the administration's claim that it is necessary for grid reliability.</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>18</td><td>The Sierra Club estimates that the DOE's must-run orders have so far led to $720 million in unnecessary costs being pushed onto utility customers.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-partially-false"><td>20</td><td>The groups cited recent determinations from the North American Electric Reliability Corp., the nonprofit entity responsible for grid reliability assessments in the U.S. and Canada, which found that the upper Midwest region served by the facility faces &quot;normal risk&quot; this winter and for the vast majority of the next five years.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>25</td><td>The utility has completed about 710 MW of solar capacity, and intends to add another 200 MW of solar by 2029, along with 2.4 gigawatt-hours of battery storage</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>30</td><td>The Sherburne County Generating Station (Sherco) in Becker, Minnesota</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>30</td><td>The Sherburne County Generating Station (Sherco) in Becker, Minnesota</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>25</td><td>The utility has completed about 710 MW of solar capacity, and intends to add another 200 MW of solar by 2029, along with 2.4 gigawatt-hours of battery storage</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>20</td><td>The groups cited recent determinations from the North American Electric Reliability Corp., the nonprofit entity responsible for grid reliability assessments in the U.S. and Canada, which found that the upper Midwest region served by the facility faces &quot;normal risk&quot; this winter and for the vast majority of the next five years.</td><td><strong>partially false</strong></td></tr><tr class="verdict-unsupported"><td>18</td><td>The Sierra Club estimates that the DOE's must-run orders have so far led to $720 million in unnecessary costs being pushed onto utility customers.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>17</td><td>and another in Washington that has produced no electricity all year, despite the administration's claim that it is necessary for grid reliability.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Among the plants forced to stay online are one in Indiana that cannot operate due to mechanical failures</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>13</td><td>In September of this year, a federal appeals court found that the DOE had acted illegally in issuing that initial order to the J.H. Campbell Generating Plant in Michigan.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>The DOE's order cited the same authority under Section 202(c) of the 1935 Federal Power Act</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>3</td><td>On Friday, the Department of Energy issued an emergency order forcing Xcel to keep Unit 1 of the Sherburne County Generating Station (Sherco) running through March 31, 2027.</td><td><strong>mostly true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>16</td><td>Among the plants forced to stay online are one in Indiana that cannot operate due to mechanical failures</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>17</td><td>and another in Washington that has produced no electricity all year, despite the administration's claim that it is necessary for grid reliability.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>In September of this year, a federal appeals court found that the DOE had acted illegally in issuing that initial order to the J.H. Campbell Generating Plant in Michigan.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>3</td><td>On Friday, the Department of Energy issued an emergency order forcing Xcel to keep Unit 1 of the Sherburne County Generating Station (Sherco) running through March 31, 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>7</td><td>The DOE's order cited the same authority under Section 202(c) of the 1935 Federal Power Act</td><td><strong>true</strong></td></tr><tr class="verdict-partially-false"><td>20</td><td>The groups cited recent determinations from the North American Electric Reliability Corp., the nonprofit entity responsible for grid reliability assessments in the U.S. and Canada, which found that the upper Midwest region served by the facility faces &quot;normal risk&quot; this winter and for the vast majority of the next five years.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>30</td><td>The Sherburne County Generating Station (Sherco) in Becker, Minnesota</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>18</td><td>The Sierra Club estimates that the DOE's must-run orders have so far led to $720 million in unnecessary costs being pushed onto utility customers.</td><td><strong>unsupported</strong></td></tr><tr class="verdict-true"><td>25</td><td>The utility has completed about 710 MW of solar capacity, and intends to add another 200 MW of solar by 2029, along with 2.4 gigawatt-hours of battery storage</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>3</td><td>On Friday, the Department of Energy issued an emergency order forcing Xcel to keep Unit 1 of the Sherburne County Generating Station (Sherco) running through March 31, 2027.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-mostly-true"><td>16</td><td>Among the plants forced to stay online are one in Indiana that cannot operate due to mechanical failures</td><td><strong>mostly true</strong></td></tr><tr class="verdict-partially-false"><td>20</td><td>The groups cited recent determinations from the North American Electric Reliability Corp., the nonprofit entity responsible for grid reliability assessments in the U.S. and Canada, which found that the upper Midwest region served by the facility faces &quot;normal risk&quot; this winter and for the vast majority of the next five years.</td><td><strong>partially false</strong></td></tr><tr class="verdict-true"><td>7</td><td>The DOE's order cited the same authority under Section 202(c) of the 1935 Federal Power Act</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>In September of this year, a federal appeals court found that the DOE had acted illegally in issuing that initial order to the J.H. Campbell Generating Plant in Michigan.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>and another in Washington that has produced no electricity all year, despite the administration's claim that it is necessary for grid reliability.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>25</td><td>The utility has completed about 710 MW of solar capacity, and intends to add another 200 MW of solar by 2029, along with 2.4 gigawatt-hours of battery storage</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>30</td><td>The Sherburne County Generating Station (Sherco) in Becker, Minnesota</td><td><strong>true</strong></td></tr><tr class="verdict-unsupported"><td>18</td><td>The Sierra Club estimates that the DOE's must-run orders have so far led to $720 million in unnecessary costs being pushed onto utility customers.</td><td><strong>unsupported</strong></td></tr></tbody></table><label class="srtreset" for="s3-t6-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Trump ordered a coal-fired unit at Sherco to keep running right before its planned retirement, despite years of work to replace it with cleaner, cheaper options.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>EIA-860 2025: Unit 1 operating, planned retirement December 2026 <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>DOE Order 202-26-59 requires Sherco Unit 1 to be available to operate from 31 December 2026 to 31 March 2027, with dispatch only when needed.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the unit must keep running; the order says it must be available, with MISO dispatching it only in the hours needed.</dd>
+<dt>Why</dt><dd>The order, date and unit are correct. I did not confirm from an opened source that the replacement is cheaper than keeping Unit 1.</dd>
+<dt>Warehouse searched for</dt><dd>DOE 202(c) emergency order Sherco coal unit retirement MISO reliability</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_year, generator_id, nameplate_capacity_mw, planned_retirement_year, planned_retirement_month, retirement_year FROM energy.eia_power_plants WHERE plant_id=6090 AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; Trump keeps Minnesota coal plant open amid its clean energy transition</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Unit 3 planned retirement 2030 <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>The order covers Unit 1 only.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the plant is kept open; the order covers Unit 1 only, and Unit 3 was staying open to 2030 regardless.</dd>
+<dt>Why</dt><dd>Headline shorthand for one unit.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; On Friday, the Department of Energy issued an emergency order forcing Xcel to keep Unit 1 of the Sherburne County Generating Station (Sherco) running through March 31, 2027.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Dated Friday 18 December 2026; effective 31 December 2026 to 31 March 2027<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li><li><a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says running; the order says available to operate.</dd>
+<dt>Why</dt><dd>Order, signer and end date confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; That unit was scheduled to retire on Dec. 31, in keeping with a long-standing plan developed by Xcel, state regulators, and regional grid operators to replace it with less costly solar power, batteries, and new power lines.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Unit 1 retirement approved under an earlier plan; DOE order: approval had MISO support<ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></li><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim lists solar, batteries and lines as the replacement; the approved plan also found a likely need for 800 MW of firm dispatchable capacity in 2027-2029.</dd>
+<dt>Why</dt><dd>Date and approval confirmed. 'Less costly' was not confirmed for Unit 1: the regulator's cost-effectiveness remark concerns King and Unit 3.</dd>
+<dt>Warehouse searched for</dt><dd>DOE 202(c) emergency order Sherco coal unit retirement MISO reliability</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#5 &middot; <strong>partially false</strong> &mdash; Now, days before that coal-fired facility was set to shutter, the Trump administration has ordered it to stay online.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Unit 1 planned retirement 2026; Unit 3 planned retirement 2030 <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the facility was set to shutter; only Unit 1 (765 MW) was retiring, and Unit 3 (939 MW) is scheduled to run to 2030.</dd>
+<dt>Why</dt><dd>The article itself says later that Unit 3 retires in 2030.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT generator_id, nameplate_capacity_mw, planned_retirement_year FROM energy.eia_power_plants WHERE plant_id=6090 AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Xcel has been working to replace Sherco since 2016.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Units 1 and 2 approved for retirement under the plan before 2022<ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></li><li><a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></li></ul></dd>
+<dt>Why</dt><dd>The regulator summary confirms the earlier plan; Earthjustice, a party to the challenge, dates the agreement to 2016.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; The DOE's order cited the same authority under Section 202(c) of the 1935 Federal Power Act</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Section 202(c), Federal Power Act<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Why</dt><dd>Stated in the order.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; that it has used to force seven fossil-fuel power plants to stay open</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Seven plants before Sherco, which is the eighth<ul class="claim-sources"><li><a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></li><li><a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker, 14 September</a></li></ul></dd>
+<dt>Why</dt><dd>Campbell, Eddystone, Schahfer, Culley, Centralia, Craig and Stanton.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; because of alleged blackout risks.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Order 202-26-59 cites resource shortfall and blackout risk as grounds<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#8</dd>
+<dt>What that evidence found</dt><dd>DOE's orders, including Sherco's, state a reliability emergency as their ground.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>The stated ground matches; the word alleged does not endorse it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Those claims conflict with determinations by utilities and regulators that these units could be shuttered without threatening grid reliability.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Planned retirements on record; DOE acknowledges MISO support for Sherco's<ul class="claim-sources"><li><a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive, 25 June 2026</a></li><li><a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a></li><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Why</dt><dd>Only Sherco's determination was confirmed directly; the others rest on the plants' announced retirements.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#11 &middot; <strong>not checkable here</strong> &mdash; It's the latest in the Trump administration's multiyear — and multipronged — campaign to prop up dirty and expensive fossil-fueled generation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Dirty and expensive is an evaluative characterisation used loosely, a judgement no single test settles; the costs of the orders are graded separately.</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Dirty and expensive is an evaluative characterisation used loosely, a judgement no single test settles; the costs of the orders are graded separately.</dd>
+<dt>Warehouse searched for</dt><dd>ratepayer cost of DOE 202(c) must-run orders coal plants</dd>
+<dt>Web searches run</dt><dd>&quot;Sierra Club&quot; DOE stay-open orders cost tally &quot;$720 million&quot; December 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; The Trump administration first used its emergency powers to keep an aging coal plant open in May 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Campbell order, May 2025<ul class="claim-sources"><li><a href="https://www.canarymedia.com/articles/fossil-fuels/court-rules-against-trump-michigan-coal-plant">Canary Media, 11 September</a></li><li><a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></li></ul></dd>
+<dt>Why</dt><dd>First order 23 May 2025.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; In September of this year, a federal appeals court found that the DOE had acted illegally in issuing that initial order to the J.H. Campbell Generating Plant in Michigan.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>D.C. Circuit, 11 September 2026, order vacated<ul class="claim-sources"><li><a href="https://elpc.org/news/d-c-circuit-rules-trumps-doe-illegally-forced-j-h-campbell-coal-plant-to-keep-running/">ELPC release</a></li><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a></li></ul></dd>
+<dt>Why</dt><dd>The opinion itself did not load; DOE's own footnote acknowledges it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; That decision was upheld earlier this month, but the DOE has 90 days to appeal to the U.S. Supreme Court.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Rehearing denied 4 December 2026; certiorari period runs 90 days from then, to about 4 March 2027<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59, footnote 83</a></li><li><a href="https://www.supremecourt.gov/filingandrules/2023RulesoftheCourt.pdf">Supreme Court Rules, Rule 13</a></li></ul></dd>
+<dt>Why</dt><dd>Upheld here means rehearing was denied.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; The DOE has since reissued 202(c) orders forcing the Campbell coal plant to keep operating — and hit several other facilities with stay-open orders of their own.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Latest Campbell order runs to 12 February 2027<ul class="claim-sources"><li><a href="https://www.energy.gov/ceser/2026-doe-202c-orders">DOE 2026 202(c) orders</a></li></ul></dd>
+<dt>Why</dt><dd>Listed on DOE's page.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; Among the plants forced to stay online are one in Indiana that cannot operate due to mechanical failures</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>Schahfer coal net generation zero or negative March-October 2026 <code>energy.eia_plant_generation</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-56-order-schahfer-5">DOE Order 202-26-56 (Schahfer)</a></li><li><a href="https://www.canarymedia.com/articles/fossil-fuels/indiana-coal-plant-trump-stay-open">Canary Media, 1 June</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says the plant cannot operate due to mechanical failures; Unit 18 is in a forced outage but Unit 17 is in a planned maintenance outage, and the plant's gas turbines have run.</dd>
+<dt>Why</dt><dd>The linked story is from June; the December order confirms both coal units were still out.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT generation_month, SUM(net_generation_mwh) FROM energy.eia_plant_generation WHERE plant_id=6085 AND generation_year=2026 AND fuel_type_code IN ('BIT','SUB') GROUP BY generation_month ORDER BY generation_month</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; and another in Washington that has produced no electricity all year, despite the administration's claim that it is necessary for grid reliability.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>Centralia net generation 0 MWh, January-October 2026 <code>energy.eia_plant_generation</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://library.edf.org/AssetLink/0358f5r872q8rac821q4j6t5c8bni733.pdf">EDF analysis, 9 December</a></li></ul></dd>
+<dt>Why</dt><dd>EDF hourly data run to 3 December and agree.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT fuel_type_code, SUM(net_generation_mwh), MAX(generation_month) FROM energy.eia_plant_generation WHERE plant_id=3845 AND generation_year=2026 GROUP BY fuel_type_code</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#18 &middot; <strong>unsupported</strong> &mdash; The Sierra Club estimates that the DOE's must-run orders have so far led to $720 million in unnecessary costs being pushed onto utility customers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>$552 million (14 September); more than $600 million (mid-November)<ul class="claim-sources"><li><a href="https://web.archive.org/web/2026/https://www.sierraclub.org/coal/how-trump-admin-giving-your-money-away-fossil-fuel-companies">Sierra Club tracker (archived)</a></li><li><a href="https://www.wmur.com/article/michigan-coal-plant-energy-department-order-open/74443850">WMUR on the November Campbell order</a></li><li><a href="https://www.canarymedia.com/articles/fossil-fuels/trump-coal-plant-orders-retiring-map">Canary Media tracker</a></li></ul></dd>
+<dt>Why</dt><dd>The tracker's total is drawn by script and did not render. The figure is consistent with earlier totals but was not read at source. Unconfirmed, not false.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only page found carrying $720 million is a reprint of this same article, which is not independent evidence.</dd>
+<dt>Warehouse searched for</dt><dd>ratepayer cost of DOE 202(c) must-run orders coal plants</dd>
+<dt>Web searches run</dt><dd>&quot;Sierra Club&quot; DOE stay-open orders cost tally &quot;$720 million&quot; December 2026; &quot;$720 million&quot; emergency orders coal plants Sierra Club; Sierra Club December 2026 press release 202(c) orders have cost ratepayers over $700 million</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#19 &middot; <strong>partially false</strong> &mdash; There is no evidence that closing Sherco would create problems for the grid, according to clean energy advocates protesting Friday's order.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Clean energy advocates — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>NERC 2025 LTRA: MISO high risk from 2028; DOE: Unit 1 produced 153,545 MWh during Winter Storm Fern<ul class="claim-sources"><li><a href="https://www.nerc.com/globalassets/our-work/assessments/nerc_ltra_2025.pdf">NERC 2025 LTRA</a></li><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#20</dd>
+<dt>What that evidence found</dt><dd>NERC's winter assessment expects no shortfall this winter; its main long-term assessment rates MISO high risk for 2028-2030.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says there is no evidence of grid problems; NERC's long-term rating and MISO emergency events in 2026 are regional risk evidence, though none shows Sherco Unit 1 is specifically needed.</dd>
+<dt>Why</dt><dd>The blanket wording goes further than the evidence; the narrower point that the planned retirement was approved with MISO support holds.</dd>
+<dt>Warehouse searched for</dt><dd>NERC reliability assessment MISO risk level resource adequacy</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#20 &middot; <strong>partially false</strong> &mdash; The groups cited recent determinations from the North American Electric Reliability Corp., the nonprofit entity responsible for grid reliability assessments in the U.S. and Canada, which found that the upper Midwest region served by the facility faces &quot;normal risk&quot; this winter and for the vast majority of the next five years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>LTRA: Normal 2026, Elevated 2027, High 2028-2030; sensitivity: Elevated 2027, Normal 2028-2030<ul class="claim-sources"><li><a href="https://www.nerc.com/globalassets/our-work/assessments/2025-ltra-sensitivity-miso-eras.pdf">NERC ERAS sensitivity case</a></li><li><a href="https://www.nerc.com/globalassets/our-work/assessments/nerc_ltra_2025.pdf">NERC 2025 LTRA</a></li><li><a href="https://www.nerc.com/globalassets/programs/rapa/ra/2026-2027_wra.pdf">NERC 2026-27 Winter Reliability Assessment</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim says NERC found normal risk for most of five years; that is a conditional sensitivity case assuming all ERAS projects arrive on time, while NERC's main 2025 assessment rates MISO elevated in 2027 and high in 2028-2030.</dd>
+<dt>Why</dt><dd>Winter part is broadly right; the five-year part drops the condition and the main finding.</dd>
+<dt>Warehouse searched for</dt><dd>NERC reliability assessment MISO risk level resource adequacy</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; A federal appeals court has unanimously told DOE that emergency powers are for real grid emergencies, not for stopping a planned retirement</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jessica O'Donnell — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Unanimous three-judge panel<ul class="claim-sources"><li><a href="https://elpc.org/news/d-c-circuit-rules-trumps-doe-illegally-forced-j-h-campbell-coal-plant-to-keep-running/">ELPC release</a></li><li><a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release (quote)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#13</dd>
+<dt>What that evidence found</dt><dd>A unanimous panel vacated the May 2025 Campbell order, finding no authority to override an approved retirement merely through disagreement.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>A fair gloss of the Campbell ruling; the quote matches the release verbatim. The opinion text itself did not load.</dd>
+<dt>Warehouse searched for</dt><dd>DOE 202(c) emergency order Sherco coal unit retirement MISO reliability</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#22 &middot; <strong>mostly true</strong> &mdash; DOE is now reaching for the same authority again, and families throughout the Midwest will be asked to pay for it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jessica O'Donnell — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Order: rate recovery available under 16 U.S.C. 824a(c)<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li><li><a href="https://www.utilitydive.com/news/doe-emergency-power-plants-reliability-benefits-costs/822934/">Utility Dive on cost sharing across MISO</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says families across the Midwest will be asked to pay; the order makes rate recovery available but does not yet set who is charged.</dd>
+<dt>Why</dt><dd>Same authority confirmed; the payment part is a forecast consistent with earlier orders.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; The utility has planned hundreds of megawatts of clean power and batteries near the site, as well as new transmission lines to enable more solar, wind, and battery storage to replace the coal plant's remaining 1.7 gigawatts of capacity.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Units 1 and 3 nameplate 765.3 + 938.7 = 1,704 MW <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: resource plan</a></li></ul></dd>
+<dt>Why</dt><dd>Capacity matches; the plan orders transmission lines.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT generator_id, nameplate_capacity_mw, operating_status FROM energy.eia_power_plants WHERE plant_id=6090 AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; The plant's Unit 3 is scheduled to retire in 2030.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2030 <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></li></ul></dd>
+<dt>Why</dt><dd>Matches EIA-860.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT planned_retirement_year FROM energy.eia_power_plants WHERE plant_id=6090 AND generator_id='3' AND report_year=2025</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; The utility has completed about 710 MW of solar capacity, and intends to add another 200 MW of solar by 2029, along with 2.4 gigawatt-hours of battery storage</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>460 MW at end-2025 (EIA-860), before the third phase <code>energy.eia_power_plants</code></dd>
+<dt>Independent evidence</dt><dd>710 MW after phase 3 (July 2026); 200 MW phase 4 pending approval; battery 600 MW / about 2,400 MWh approved, due 2027<ul class="claim-sources"><li><a href="https://www.mprnews.org/story/2026/07/28/xcel-energys-sherco-solar-project-near-becker-gets-bigger">MPR News</a></li><li><a href="https://www.hometownsource.com/monticello_times/sherco-solar-phase-3-completed-as-xcel-advances-clean-energy-transition/article_a362ccd9-e9a2-4e43-9c69-da1d0b1378f9.html">Monticello Times</a></li><li><a href="https://puc.eip.mn.gov/web/project/25319">Minnesota permitting page, docket 25-319</a></li></ul></dd>
+<dt>Why</dt><dd>All three figures match; the 200 MW still needs approval, which the word intends allows.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#26 &middot; <strong>not checkable here</strong> &mdash; This is one of the most thoughtfully transitioned coal plants in the country</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Will Mulhern — what they assert, as the piece reports it</dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A judgement of how thoughtful a transition was, which no evidence can rank.</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>A judgement of how thoughtful a transition was, which no evidence can rank.</dd>
+<dt>Warehouse searched for</dt><dd>DOE 202(c) emergency order Sherco coal unit retirement MISO reliability</dd>
+<dt>Web searches run</dt><dd>Sherco Unit 1 emergency order December 2026 Fresh Energy Earthjustice Environmental Law and Policy Center statement O'Donnell Mulhern challenge</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#27 &middot; <strong>mostly true</strong> &mdash; There are reams and reams of evidence across multiple dockets, demonstrating it is safe to close this plant.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Will Mulhern — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Unit 1 retirement approved under an earlier plan and left in place by the April 2022 order; over 2,300 documents in the 2019 docket<ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research</a></li><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the evidence demonstrates closure is safe; the approvals predate NERC's later assessment, which rates the region high risk from 2028.</dd>
+<dt>Why</dt><dd>The evidentiary record exists and led to approval.</dd>
+<dt>Warehouse searched for</dt><dd>DOE 202(c) emergency order Sherco coal unit retirement MISO reliability</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#28 &middot; <strong>mostly true</strong> &mdash; Groups including the Clean Grid Alliance, Earthjustice, the Environmental Law and Policy Center, Fresh Energy, the Center for Environmental Advocacy, the Minnesota Tribal Energy Resources Association, the Sierra Club, and Vote Solar intend to challenge the DOE's Sherco order.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Eight groups to file a rehearing request<ul class="claim-sources"><li><a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release</a></li><li><a href="https://www.mtera.org">MTERA home page</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim names a Center for Environmental Advocacy and a Minnesota Tribal Energy Resources Association; the names are the Minnesota Center for Environmental Advocacy and the Midwest Tribal Energy Resources Association.</dd>
+<dt>Why</dt><dd>Same eight groups; the joint release itself uses both forms for the tribal association.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; The DOE's 202(c) orders can be challenged via a request for rehearing at the agency, and then via lawsuits in federal court.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>16 U.S.C. 825l(a)-(b): rehearing within 30 days, then court of appeals <code>law.usc_subsections</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fresh-energy.org/taking-action-to-contest-does-emergency-order">Fresh Energy release</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the statute.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT citation, unit_text FROM law.usc_subsections WHERE title_number='16' AND section_number='825l' ORDER BY unit_seq</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; The Sherburne County Generating Station (Sherco) in Becker, Minnesota</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Near the city of Becker<ul class="claim-sources"><li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li></ul></dd>
+<dt>Why</dt><dd>Photo caption.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; For a decade, the utility Xcel Energy has been working on plans to shut down a Minnesota coal plant and replace it with clean energy and batteries.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Units 1 and 2 approved for retirement under the plan before 2022<ul class="claim-sources"><li><a href="https://www.house.mn.gov/hrd/pubs/xcelreplan.pdf">Minnesota House Research: Xcel approved resource plan</a></li><li><a href="https://earthjustice.org/press/2026/trump-forces-dirty-coal-plant-unit-to-run-past-retirement-raising-prices-for-everyday-customers">Earthjustice release, 18 December 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Ten years from the 2016 agreement.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>2027 and beyond</strong> &mdash; Donation appeal, not a claim about the story.</li></ul>
+</section>
+<section>
+<h2>What NERC actually says about MISO</h2>
+<table><tr><th>NERC product</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td>2025 Long-Term Reliability Assessment (main finding)</td><td>Normal</td><td>Elevated</td><td>High</td><td>High</td><td>High</td></tr><tr><td>April 2026 sensitivity case (all ERAS projects on time)</td><td>not restated in the text read</td><td>Elevated</td><td>Normal</td><td>Normal</td><td>Normal</td></tr></table><p>The sensitivity case says two battery projects it counted, 650 MW combined, have already withdrawn, and that it did not update load forecasts. It also says timely ERAS additions would remove the shortfalls, so the advocates' point has real support, but only on that condition.</p><p>For this winter, NERC's 2026-27 Winter Reliability Assessment expects no supply shortfall in the MISO area. It flags transmission limits, mainly in load pockets in MISO South, and notes some risk under high outages and high load.</p>
+</section>
+<section>
+<h2>Were the other plants running?</h2>
+<p>EIA-923 plant data through October 2026 (preliminary) show Centralia in Washington with zero net generation every month. Schahfer's coal units in Indiana show none after February (small negative values are station use); its gas turbines did run. The DOE's own 18 December Schahfer order says Unit 17 is in a planned maintenance outage and Unit 18 in a forced outage. Sherco (plant total, both units) and Michigan's Campbell kept generating.</p>
+</section>
+<section>
+<h2>What the article did not say</h2>
+<ul><li>The DOE's stated grounds include NERC's long-term rating, MISO emergency events in January and September 2026, and load growth. The article reduces them to alleged blackout risks.</li><li>The Minnesota regulator's 2022 plan found Xcel would more likely than not need another 800 MW of firm dispatchable capacity in 2027-2029, alongside solar, wind, storage and transmission.</li><li>Cutting the other way, the DOE order itself concedes that Minnesota regulators approved the retirement with MISO support.</li></ul>
+</section>
+<section>
+<h2>What could not be checked</h2>
+<ul><li><strong>$720 million.</strong> The Sierra Club tracker draws its total by script, which did not load. Nearby published values are $552 million (14 September) and over $600 million (mid-November), so the figure is plausible but unconfirmed. These are the Sierra Club's own estimates; I found no independent total at the same date.</li><li><strong>Cheaper.</strong> The regulator's cost-effectiveness remark in the 2022 plan summary concerns the King plant and Sherco Unit 3, not Unit 1, whose retirement was approved under an earlier plan. I did not open a cost finding for Unit 1.</li><li>The D.C. Circuit opinion itself did not load (one copy timed out, one refused access twice). The ruling is graded from the DOE order's footnote, the ELPC release and Canary's earlier account.</li><li>I read a retirement determination only for Sherco, not for each of the other plants.</li><li>Mulhern's two quoted sentences appear in no other source I found.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>5 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 18 rows — 3509 ms</summary><pre><code>SELECT report_year, plant_id, plant_name, generator_id, nameplate_capacity_mw, net_summer_capacity_mw, operating_status, operating_year, planned_retirement_year, planned_retirement_month, retirement_year, technology FROM energy.eia_power_plants WHERE state_abbr='MN' AND plant_name ILIKE '%sher%' AND report_year IN (2024,2025) ORDER BY report_year, plant_id, generator_id</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 3862 ms</summary><pre><code>SELECT * FROM energy.eia_plant_generation WHERE plant_id=6090 FETCH FIRST 2 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 148 rows — 718 ms</summary><pre><code>SELECT plant_id, plant_name, generation_year, generation_month, fuel_type_code, SUM(net_generation_mwh) AS mwh FROM energy.eia_plant_generation WHERE plant_id IN (6090, 6085, 3845, 1710, 1012) AND generation_year IN (2025,2026) AND fuel_type_code IN ('SUB','BIT','RC','LIG') GROUP BY plant_id, plant_name, generation_year, generation_month, fuel_type_code ORDER BY plant_id, generation_year, generation_month, fuel_type_code</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 766 ms</summary><pre><code>SELECT plant_id, fuel_type_code, prime_mover, SUM(net_generation_mwh) AS mwh, MAX(generation_month) AS last_month FROM energy.eia_plant_generation WHERE plant_id IN (3845, 6085) AND generation_year=2026 GROUP BY plant_id, fuel_type_code, prime_mover ORDER BY plant_id, fuel_type_code, prime_mover</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 23090 ms</summary><pre><code>SELECT u.citation, u.unit_path, u.unit_text FROM law.usc_subsections u WHERE u.title_number='16' AND u.section_number='825l' ORDER BY u.unit_seq FETCH FIRST 4 ROWS ONLY</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica energy.eia_plant_generation (EIA-923)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT plant_id, plant_name, generation_year, generation_month, fuel_type_code, SUM(net_generation_mwh) AS mwh FROM energy.eia_plant_generation WHERE plant_id IN (6090, 6085, 3845, 1710) AND generation_year=2026 AND fuel_type_code IN ('SUB','BIT','RC','LIG') GROUP BY plant_id, plant_name, generation_year, generation_month, fuel_type_code ORDER BY 1,3,4</code></pre></details></li>
+<li>AskAmerica energy.eia_power_plants (EIA-860)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT report_year, generator_id, nameplate_capacity_mw, planned_retirement_year FROM energy.eia_power_plants WHERE plant_id=6090 AND report_year IN (2024,2025)</code></pre></details></li>
+<li><a href="https://www.energy.gov/documents/202-26-59-order-sherco-1">DOE Order 202-26-59</a></li>
+<li><a href="https://www.nerc.com/globalassets/our-work/assessments/nerc_ltra_2025.pdf">NERC 2025 LTRA</a></li>
+<li><a href="https://www.nerc.com/globalassets/our-work/assessments/2025-ltra-sensitivity-miso-eras.pdf">NERC ERAS sensitivity case</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-25</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

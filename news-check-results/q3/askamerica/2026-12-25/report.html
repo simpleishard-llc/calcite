@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The HousingWire article's claims about homeowner equity, credit stress and housing supply are very biased and mostly accurate, with misleading framing; 6 claims could not be confirmed.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s4:checked ~ table tbody.s0{display:none}
+#s5-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"]{color:var(--link)}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"] .srtcue{opacity:1}
+#s5-t1-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s5:checked ~ table tbody.s0{display:none}
+#s5-t1-s5:checked ~ table tbody.s5{display:table-row-group}
+#s5-t1-s5:checked ~ table label[for="s5-t1-s5"]{color:var(--link)}
+#s5-t1-s5:checked ~ table label[for="s5-t1-s5"] .srtcue{opacity:1}
+#s5-t1-s5:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The HousingWire article's claims about homeowner equity, credit stress and housing supply are very biased and mostly accurate, with misleading framing; 6 claims could not be confirmed.</h1>
+<p class="subtitle">Logan Mohtashami, HousingWire, Dec 22 2026. NY Fed Q3 2026, Census ACS 2024, FRED, FHFA via a republisher, Cotality Q2 2026, NAR Nov 2026.</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.housingwire.com/articles/homeowner-credit-no-recession-2026/">https://www.housingwire.com/articles/homeowner-credit-no-recession-2026/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Mortgage stress is low; other consumer credit is not</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">New York Fed Household Debt and Credit, Q3 2026; GDP from FRED</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Share of balance 90+ days delinquent</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="60" y1="228" x2="818" y2="228" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="52" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="203.43" x2="818" y2="203.43" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="52" y="207.43" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="60" y1="178.86" x2="818" y2="178.86" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="52" y="182.86" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="60" y1="154.29" x2="818" y2="154.29" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="52" y="158.29" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="60" y1="129.71" x2="818" y2="129.71" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="52" y="133.71" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="60" y1="105.14" x2="818" y2="105.14" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="52" y="109.14" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="80.57" x2="818" y2="80.57" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="52" y="84.57" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-7" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">14</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="228" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="228" x2="818" y2="228" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="142" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 142)">Percent</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-mortgage" class="tick" x="135.80" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mortgage</text>
+      <text id="p1-xtick-auto" class="tick" x="287.40" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Auto</text>
+      <text id="p1-xtick-credit-card" class="tick" x="439" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Credit card</text>
+      <text id="p1-xtick-student-loan" class="tick" x="590.60" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Student loan</text>
+      <text id="p1-xtick-all-debt" class="tick" x="742.20" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">All debt</text>
+    </g>
+    <g id="p1-series-q3-2007" class="series">
+      <g class="hover">
+        <title>Mortgage — Q3 2007: 2.23</title>
+        <rect id="p1-mark-q3-2007-mortgage" class="bar" x="87.29" y="200.60" width="31.34" height="27.40" fill="#2563eb"/>
+        <rect class="hit" x="87.29" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Auto — Q3 2007: 2.76</title>
+        <rect id="p1-mark-q3-2007-auto" class="bar" x="238.89" y="194.09" width="31.34" height="33.91" fill="#2563eb"/>
+        <rect class="hit" x="238.89" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Credit card — Q3 2007: 9.34</title>
+        <rect id="p1-mark-q3-2007-credit-card" class="bar" x="390.49" y="113.25" width="31.34" height="114.75" fill="#2563eb"/>
+        <rect class="hit" x="390.49" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Student loan — Q3 2007: 7.59</title>
+        <rect id="p1-mark-q3-2007-student-loan" class="bar" x="542.09" y="134.75" width="31.34" height="93.25" fill="#2563eb"/>
+        <rect class="hit" x="542.09" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>All debt — Q3 2007: 3.06</title>
+        <rect id="p1-mark-q3-2007-all-debt" class="bar" x="693.69" y="190.41" width="31.34" height="37.59" fill="#2563eb"/>
+        <rect class="hit" x="693.69" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-q3-2019" class="series">
+      <g class="hover">
+        <title>Mortgage — Q3 2019: 0.97</title>
+        <rect id="p1-mark-q3-2019-mortgage" class="bar" x="119.63" y="216.08" width="31.34" height="11.92" fill="#ea580c"/>
+        <rect class="hit" x="119.63" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Auto — Q3 2019: 4.71</title>
+        <rect id="p1-mark-q3-2019-auto" class="bar" x="271.23" y="170.13" width="31.34" height="57.87" fill="#ea580c"/>
+        <rect class="hit" x="271.23" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Credit card — Q3 2019: 8.27</title>
+        <rect id="p1-mark-q3-2019-credit-card" class="bar" x="422.83" y="126.40" width="31.34" height="101.60" fill="#ea580c"/>
+        <rect class="hit" x="422.83" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Student loan — Q3 2019: 10.9</title>
+        <rect id="p1-mark-q3-2019-student-loan" class="bar" x="574.43" y="94.09" width="31.34" height="133.91" fill="#ea580c"/>
+        <rect class="hit" x="574.43" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>All debt — Q3 2019: 3.04</title>
+        <rect id="p1-mark-q3-2019-all-debt" class="bar" x="726.03" y="190.65" width="31.34" height="37.35" fill="#ea580c"/>
+        <rect class="hit" x="726.03" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-q3-2026" class="series">
+      <g class="hover">
+        <title>Mortgage — Q3 2026: 1.13</title>
+        <rect id="p1-mark-q3-2026-mortgage" class="bar" x="151.97" y="214.12" width="31.34" height="13.88" fill="#059669"/>
+        <rect class="hit" x="151.97" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Auto — Q3 2026: 5.66</title>
+        <rect id="p1-mark-q3-2026-auto" class="bar" x="303.57" y="158.46" width="31.34" height="69.54" fill="#059669"/>
+        <rect class="hit" x="303.57" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Credit card — Q3 2026: 12.9</title>
+        <rect id="p1-mark-q3-2026-credit-card" class="bar" x="455.17" y="69.51" width="31.34" height="158.49" fill="#059669"/>
+        <rect class="hit" x="455.17" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Student loan — Q3 2026: 10.92</title>
+        <rect id="p1-mark-q3-2026-student-loan" class="bar" x="606.77" y="93.84" width="31.34" height="134.16" fill="#059669"/>
+        <rect class="hit" x="606.77" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>All debt — Q3 2026: 3.26</title>
+        <rect id="p1-mark-q3-2026-all-debt" class="bar" x="758.37" y="187.95" width="31.34" height="40.05" fill="#059669"/>
+        <rect class="hit" x="758.37" y="56" width="31.34" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-q3-2007" x="309.50" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-q3-2007" class="legend-label" x="325.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Q3 2007</text>
+      <rect id="p1-legend-swatch-q3-2019" x="388.50" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-q3-2019" class="legend-label" x="404.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Q3 2019</text>
+      <rect id="p1-legend-swatch-q3-2026" x="467.50" y="272" width="11" height="11" fill="#059669"/>
+      <text id="p1-legend-label-q3-2026" class="legend-label" x="483.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Q3 2026</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Household debt as % of GDP (Q4; 2026 is Q3)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="67" y1="239.84" x2="390" y2="239.84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="59" y="243.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="67" y1="203.07" x2="390" y2="203.07" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="59" y="207.07" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="67" y1="166.30" x2="390" y2="166.30" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="59" y="170.30" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="67" y1="129.54" x2="390" y2="129.54" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="59" y="133.54" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="67" y1="92.77" x2="390" y2="92.77" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="59" y="96.77" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80</text>
+      <line class="grid" x1="67" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="59" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="67" y1="56" x2="67" y2="239.84" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="67" y1="239.84" x2="390" y2="239.84" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="147.92" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 147.92)">Percent</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2003" class="tick" x="79.42" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 79.42 253.84)">2003</text>
+      <text id="p2-xtick-2005" class="tick" x="104.27" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 104.27 253.84)">2005</text>
+      <text id="p2-xtick-2007" class="tick" x="129.12" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 129.12 253.84)">2007</text>
+      <text id="p2-xtick-2009" class="tick" x="153.96" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 153.96 253.84)">2009</text>
+      <text id="p2-xtick-2011" class="tick" x="178.81" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 178.81 253.84)">2011</text>
+      <text id="p2-xtick-2013" class="tick" x="203.65" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 203.65 253.84)">2013</text>
+      <text id="p2-xtick-2015" class="tick" x="228.50" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 228.50 253.84)">2015</text>
+      <text id="p2-xtick-2017" class="tick" x="253.35" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 253.35 253.84)">2017</text>
+      <text id="p2-xtick-2019" class="tick" x="278.19" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 278.19 253.84)">2019</text>
+      <text id="p2-xtick-2021" class="tick" x="303.04" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 303.04 253.84)">2021</text>
+      <text id="p2-xtick-2023" class="tick" x="327.88" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 327.88 253.84)">2023</text>
+      <text id="p2-xtick-2025" class="tick" x="352.73" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 352.73 253.84)">2025</text>
+      <text id="p2-xtick-2026" class="tick" x="377.58" y="253.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 377.58 253.84)">2026</text>
+    </g>
+    <g id="p2-series-debt-gdp" class="series">
+      <path id="p2-line-debt-gdp" class="line" d="M 79.42 113.91 L 104.27 101.78 L 129.12 85.23 L 153.96 87.25 L 178.81 106.00 L 203.65 116.67 L 228.50 119.06 L 253.35 119.24 L 278.19 121.26 L 303.04 124.57 L 327.88 126.78 L 352.73 130.09 L 377.58 133.58" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2003 — Debt / GDP: 68.5</title>
+        <circle id="p2-mark-debt-gdp-2003" class="point" cx="79.42" cy="113.91" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="79.42" cy="113.91" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — Debt / GDP: 75.1</title>
+        <circle id="p2-mark-debt-gdp-2005" class="point" cx="104.27" cy="101.78" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="104.27" cy="101.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — Debt / GDP: 84.1</title>
+        <circle id="p2-mark-debt-gdp-2007" class="point" cx="129.12" cy="85.23" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="129.12" cy="85.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — Debt / GDP: 83</title>
+        <circle id="p2-mark-debt-gdp-2009" class="point" cx="153.96" cy="87.25" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="153.96" cy="87.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — Debt / GDP: 72.8</title>
+        <circle id="p2-mark-debt-gdp-2011" class="point" cx="178.81" cy="106.00" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="178.81" cy="106.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — Debt / GDP: 67</title>
+        <circle id="p2-mark-debt-gdp-2013" class="point" cx="203.65" cy="116.67" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="203.65" cy="116.67" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Debt / GDP: 65.7</title>
+        <circle id="p2-mark-debt-gdp-2015" class="point" cx="228.50" cy="119.06" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="228.50" cy="119.06" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Debt / GDP: 65.6</title>
+        <circle id="p2-mark-debt-gdp-2017" class="point" cx="253.35" cy="119.24" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="253.35" cy="119.24" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Debt / GDP: 64.5</title>
+        <circle id="p2-mark-debt-gdp-2019" class="point" cx="278.19" cy="121.26" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="278.19" cy="121.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Debt / GDP: 62.7</title>
+        <circle id="p2-mark-debt-gdp-2021" class="point" cx="303.04" cy="124.57" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="303.04" cy="124.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Debt / GDP: 61.5</title>
+        <circle id="p2-mark-debt-gdp-2023" class="point" cx="327.88" cy="126.78" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="327.88" cy="126.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Debt / GDP: 59.7</title>
+        <circle id="p2-mark-debt-gdp-2025" class="point" cx="352.73" cy="130.09" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="352.73" cy="130.09" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — Debt / GDP: 57.8</title>
+        <circle id="p2-mark-debt-gdp-2026" class="point" cx="377.58" cy="133.58" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="377.58" cy="133.58" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="14" style="font-size:14px" font-weight="600" text-anchor="middle">Consumers with a new foreclosure (thousands)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="49" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="41" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="49" y1="212.80" x2="390" y2="212.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="41" y="216.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+      <line class="grid" x1="49" y1="173.60" x2="390" y2="173.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="41" y="177.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="49" y1="134.40" x2="390" y2="134.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="41" y="138.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">300</text>
+      <line class="grid" x1="49" y1="95.20" x2="390" y2="95.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="41" y="99.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="49" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="41" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="49" y1="56" x2="49" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="49" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-q3-2005" class="tick" x="83.10" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2005</text>
+      <text id="p3-xtick-q3-2010" class="tick" x="151.30" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2010</text>
+      <text id="p3-xtick-q4-2012" class="tick" x="219.50" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q4 2012</text>
+      <text id="p3-xtick-q3-2019" class="tick" x="287.70" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2019</text>
+      <text id="p3-xtick-q3-2026" class="tick" x="355.90" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Q3 2026</text>
+    </g>
+    <g id="p3-series-thousands" class="series">
+      <g class="hover">
+        <title>Q3 2005 — Thousands: 157.9</title>
+        <rect id="p3-mark-thousands-q3-2005" class="bar" x="61.28" y="190.10" width="42.65" height="61.90" fill="#2563eb"/>
+        <rect class="hit" x="61.28" y="56" width="42.65" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-thousands-q3-2005" class="value-label" x="82.60" y="186.10" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">157.9</text>
+      <g class="hover">
+        <title>Q3 2010 — Thousands: 457.3</title>
+        <rect id="p3-mark-thousands-q3-2010" class="bar" x="129.48" y="72.74" width="42.65" height="179.26" fill="#2563eb"/>
+        <rect class="hit" x="129.48" y="56" width="42.65" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-thousands-q3-2010" class="value-label" x="150.80" y="68.74" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">457.3</text>
+      <g class="hover">
+        <title>Q4 2012 — Thousands: 209.7</title>
+        <rect id="p3-mark-thousands-q4-2012" class="bar" x="197.68" y="169.80" width="42.65" height="82.20" fill="#2563eb"/>
+        <rect class="hit" x="197.68" y="56" width="42.65" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-thousands-q4-2012" class="value-label" x="219.00" y="165.80" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">209.7</text>
+      <g class="hover">
+        <title>Q3 2019 — Thousands: 64.6</title>
+        <rect id="p3-mark-thousands-q3-2019" class="bar" x="265.88" y="226.68" width="42.65" height="25.32" fill="#2563eb"/>
+        <rect class="hit" x="265.88" y="56" width="42.65" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-thousands-q3-2019" class="value-label" x="287.20" y="222.68" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">64.6</text>
+      <g class="hover">
+        <title>Q3 2026 — Thousands: 61.9</title>
+        <rect id="p3-mark-thousands-q3-2026" class="bar" x="334.08" y="227.74" width="42.65" height="24.26" fill="#2563eb"/>
+        <rect class="hit" x="334.08" y="56" width="42.65" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-thousands-q3-2026" class="value-label" x="355.40" y="223.74" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">61.9</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:55320/a/b7266d20284168ffddca2c265283f55d.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: one Pinocchio.</strong> The core mortgage story holds. Mortgage balances 90+ days late were 1.13% in Q3 2026, new foreclosures (about 61,900) are below 2005 and 2019 levels, and household debt has fallen from 86.8% of GDP in early 2009 to 57.8%.</p><p>The piece goes wrong or overreaches in places. Its 2011 loan-to-value starting point of 86% does not match the CoreLogic series (70.3%) whose current value matches its 44.2%. It says there is no major credit stress, but auto, credit card and student loan delinquencies are high, and 90+ day delinquency across all household debt (3.26%) is slightly above its Q3 2007 level (3.06%), though far below the series peak of 8.71%. Its underwater comparison sets a CoreLogic 2010 figure beside FHFA data for today. Its crisis-era weekly new-listing counts could not be verified.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece says credit data show no major stress while discussing mainly home loans; auto, credit card and student loan delinquencies are high, and total 90+ day delinquency is slightly above Q3 2007 (though far below its 8.71% peak). It also sets a 2010 CoreLogic underwater share beside an FHFA figure for today, and uses a loan-to-value starting point of 86% that comparable series do not show.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 81/100 — mostly honest</strong> &middot; <strong>Bias +76/100 — very biased</strong></p><p>31 claims graded, 2 not gradable, 18 fell short, 1 personal attack not gradable. In this article only. <strong>Citejacking:</strong> #4, #9, #34 lean on cited evidence that does not carry them.</p></div>
+<p><strong>13</strong> true &middot; <strong>6</strong> mostly true &middot; <strong>5</strong> partially false &middot; <strong>1</strong> mostly false &middot; <strong>6</strong> unsupported &middot; <strong>2</strong> not checkable here &middot; <strong>33</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>Homeowner credit strength helps explain why there’s been no recession in 2026</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#2, #10, #19 — supported<br>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a>; <a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></td></tr><tr class="verdict-mostly-false"><td>18</td><td>The total LTV data, which was at 86% around 2011</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>or the normal 2-2.5 million we’ve seen for decades.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-unsupported"><td>29</td><td>new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a>; <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>30</td><td>In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>31</td><td>Last week, new listing data was at 32,770.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></td></tr><tr class="verdict-unsupported"><td>34</td><td>due to massive credit stress.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#29 — overreach<br>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>home sales tend to grow during recessions</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>because rates go lower and most people are employed</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>there’s no major economic credit stress in the data that warrants a recession discussion.</td><td><strong>partially false</strong></td><td>#7 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-partially-false"><td>28</td><td>there’s been no forced selling in any big way in over 14 years.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>it’s only not housing 2008; it’s not even housing 2005 or 2019.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>40% of homes in America don’t even have a mortgage</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_mortgage_status</code>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>over 23% of homes in America were underwater in 2010</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></td></tr><tr class="verdict-mostly-true"><td>22</td><td>that rising wage variable not only gives them more disposable income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></td></tr><tr class="verdict-true"><td>2</td><td>the U.S. economy hasn’t gone into a recession in the last few years</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>5</td><td>FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>our household debt-to-GDP ratio has been falling for years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>12</td><td>we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-true"><td>15</td><td>the ones that do have massive equity in scale terms</td><td><strong>true</strong></td><td>#19 — supported<br>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>now, it’s less than 2% based on FHFA data.</td><td><strong>true</strong></td><td>Checked against: <a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a>; <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>(total LTV) is at 44.2% today.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>most consumer debt is mortgage debt</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>21</td><td>most people have a 30-year fixed loan, fixed debt costs</td><td><strong>true</strong></td><td>Checked against: <a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a>; <a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></td></tr><tr class="verdict-true"><td>23</td><td>people have been living longer and longer in their homes</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></td></tr><tr class="verdict-true"><td>25</td><td>total active inventory in America stands at 1.5 million today</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>not the 4 million we saw in 2007</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a>; <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-not-checkable-here"><td>32</td><td>If it wasn’t for COVID, we would still be in the longest economic expansion in history.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>Remember, doomers need attention; they couldn’t care less about being right.</td><td><strong>not checkable here</strong> &middot; personal attack</td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-unsupported"><td>34</td><td>due to massive credit stress.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#29 — overreach<br>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>Remember, doomers need attention; they couldn’t care less about being right.</td><td><strong>not checkable here</strong> &middot; personal attack</td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-not-checkable-here"><td>32</td><td>If it wasn’t for COVID, we would still be in the longest economic expansion in history.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-unsupported"><td>31</td><td>Last week, new listing data was at 32,770.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></td></tr><tr class="verdict-unsupported"><td>30</td><td>In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>29</td><td>new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a>; <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-partially-false"><td>28</td><td>there’s been no forced selling in any big way in over 14 years.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>or the normal 2-2.5 million we’ve seen for decades.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>26</td><td>not the 4 million we saw in 2007</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a>; <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>25</td><td>total active inventory in America stands at 1.5 million today</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></td></tr><tr class="verdict-true"><td>23</td><td>people have been living longer and longer in their homes</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></td></tr><tr class="verdict-mostly-true"><td>22</td><td>that rising wage variable not only gives them more disposable income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></td></tr><tr class="verdict-true"><td>21</td><td>most people have a 30-year fixed loan, fixed debt costs</td><td><strong>true</strong></td><td>Checked against: <a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a>; <a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></td></tr><tr class="verdict-true"><td>20</td><td>most consumer debt is mortgage debt</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>19</td><td>(total LTV) is at 44.2% today.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-false"><td>18</td><td>The total LTV data, which was at 86% around 2011</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></td></tr><tr class="verdict-true"><td>17</td><td>now, it’s less than 2% based on FHFA data.</td><td><strong>true</strong></td><td>Checked against: <a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a>; <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>over 23% of homes in America were underwater in 2010</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></td></tr><tr class="verdict-true"><td>15</td><td>the ones that do have massive equity in scale terms</td><td><strong>true</strong></td><td>#19 — supported<br>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>40% of homes in America don’t even have a mortgage</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_mortgage_status</code>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>12</td><td>we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></td></tr><tr class="verdict-true"><td>10</td><td>our household debt-to-GDP ratio has been falling for years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>there’s no major economic credit stress in the data that warrants a recession discussion.</td><td><strong>partially false</strong></td><td>#7 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>it’s only not housing 2008; it’s not even housing 2005 or 2019.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-true"><td>5</td><td>FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>because rates go lower and most people are employed</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>home sales tend to grow during recessions</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>2</td><td>the U.S. economy hasn’t gone into a recession in the last few years</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>1</td><td>Homeowner credit strength helps explain why there’s been no recession in 2026</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#2, #10, #19 — supported<br>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a>; <a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>19</td><td>(total LTV) is at 44.2% today.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>40% of homes in America don’t even have a mortgage</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_mortgage_status</code>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>because rates go lower and most people are employed</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-unsupported"><td>34</td><td>due to massive credit stress.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#29 — overreach<br>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-true"><td>5</td><td>FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>home sales tend to grow during recessions</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>1</td><td>Homeowner credit strength helps explain why there’s been no recession in 2026</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#2, #10, #19 — supported<br>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a>; <a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></td></tr><tr class="verdict-not-checkable-here"><td>32</td><td>If it wasn’t for COVID, we would still be in the longest economic expansion in history.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-unsupported"><td>30</td><td>In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>it’s only not housing 2008; it’s not even housing 2005 or 2019.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-unsupported"><td>31</td><td>Last week, new listing data was at 32,770.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></td></tr><tr class="verdict-true"><td>20</td><td>most consumer debt is mortgage debt</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>21</td><td>most people have a 30-year fixed loan, fixed debt costs</td><td><strong>true</strong></td><td>Checked against: <a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a>; <a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></td></tr><tr class="verdict-unsupported"><td>29</td><td>new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a>; <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-true"><td>26</td><td>not the 4 million we saw in 2007</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a>; <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>17</td><td>now, it’s less than 2% based on FHFA data.</td><td><strong>true</strong></td><td>Checked against: <a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a>; <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>or the normal 2-2.5 million we’ve seen for decades.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>10</td><td>our household debt-to-GDP ratio has been falling for years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>over 23% of homes in America were underwater in 2010</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></td></tr><tr class="verdict-true"><td>23</td><td>people have been living longer and longer in their homes</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>Remember, doomers need attention; they couldn’t care less about being right.</td><td><strong>not checkable here</strong> &middot; personal attack</td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-mostly-true"><td>22</td><td>that rising wage variable not only gives them more disposable income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>the ones that do have massive equity in scale terms</td><td><strong>true</strong></td><td>#19 — supported<br>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-false"><td>18</td><td>The total LTV data, which was at 86% around 2011</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></td></tr><tr class="verdict-true"><td>2</td><td>the U.S. economy hasn’t gone into a recession in the last few years</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-partially-false"><td>28</td><td>there’s been no forced selling in any big way in over 14 years.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>there’s no major economic credit stress in the data that warrants a recession discussion.</td><td><strong>partially false</strong></td><td>#7 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-true"><td>25</td><td>total active inventory in America stands at 1.5 million today</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></td></tr><tr class="verdict-true"><td>12</td><td>we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-false"><td>18</td><td>The total LTV data, which was at 86% around 2011</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>it’s only not housing 2008; it’s not even housing 2005 or 2019.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>40% of homes in America don’t even have a mortgage</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_mortgage_status</code>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>over 23% of homes in America were underwater in 2010</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></td></tr><tr class="verdict-mostly-true"><td>22</td><td>that rising wage variable not only gives them more disposable income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></td></tr><tr class="verdict-not-checkable-here"><td>32</td><td>If it wasn’t for COVID, we would still be in the longest economic expansion in history.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>Remember, doomers need attention; they couldn’t care less about being right.</td><td><strong>not checkable here</strong> &middot; personal attack</td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>home sales tend to grow during recessions</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>there’s no major economic credit stress in the data that warrants a recession discussion.</td><td><strong>partially false</strong></td><td>#7 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-partially-false"><td>28</td><td>there’s been no forced selling in any big way in over 14 years.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>because rates go lower and most people are employed</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>2</td><td>the U.S. economy hasn’t gone into a recession in the last few years</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>5</td><td>FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>our household debt-to-GDP ratio has been falling for years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>12</td><td>we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-true"><td>15</td><td>the ones that do have massive equity in scale terms</td><td><strong>true</strong></td><td>#19 — supported<br>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>now, it’s less than 2% based on FHFA data.</td><td><strong>true</strong></td><td>Checked against: <a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a>; <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>(total LTV) is at 44.2% today.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>most consumer debt is mortgage debt</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>21</td><td>most people have a 30-year fixed loan, fixed debt costs</td><td><strong>true</strong></td><td>Checked against: <a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a>; <a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></td></tr><tr class="verdict-true"><td>23</td><td>people have been living longer and longer in their homes</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></td></tr><tr class="verdict-true"><td>25</td><td>total active inventory in America stands at 1.5 million today</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>not the 4 million we saw in 2007</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a>; <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>1</td><td>Homeowner credit strength helps explain why there’s been no recession in 2026</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#2, #10, #19 — supported<br>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a>; <a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>or the normal 2-2.5 million we’ve seen for decades.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-unsupported"><td>29</td><td>new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a>; <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>30</td><td>In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>31</td><td>Last week, new listing data was at 32,770.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></td></tr><tr class="verdict-unsupported"><td>34</td><td>due to massive credit stress.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#29 — overreach<br>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>15</td><td>the ones that do have massive equity in scale terms</td><td><strong>true</strong></td><td>#19 — supported<br>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-mostly-false"><td>18</td><td>The total LTV data, which was at 86% around 2011</td><td><strong>mostly false</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></td></tr><tr class="verdict-mostly-true"><td>16</td><td>over 23% of homes in America were underwater in 2010</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></td></tr><tr class="verdict-true"><td>17</td><td>now, it’s less than 2% based on FHFA data.</td><td><strong>true</strong></td><td>Checked against: <a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a>; <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-true"><td>19</td><td>(total LTV) is at 44.2% today.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></td></tr><tr class="verdict-unsupported"><td>34</td><td>due to massive credit stress.</td><td><strong>unsupported</strong> &middot; causal claim</td><td>#29 — overreach<br>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-unsupported"><td>29</td><td>new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a>; <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-unsupported"><td>30</td><td>In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-mostly-true"><td>22</td><td>that rising wage variable not only gives them more disposable income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-true"><td>23</td><td>people have been living longer and longer in their homes</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></td></tr><tr class="verdict-not-checkable-here"><td>33</td><td>Remember, doomers need attention; they couldn’t care less about being right.</td><td><strong>not checkable here</strong> &middot; personal attack</td><td>Checked against: <a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></td></tr><tr class="verdict-true"><td>21</td><td>most people have a 30-year fixed loan, fixed debt costs</td><td><strong>true</strong></td><td>Checked against: <a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a>; <a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></td></tr><tr class="verdict-unsupported"><td>27</td><td>or the normal 2-2.5 million we’ve seen for decades.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-partially-false"><td>9</td><td>there’s no major economic credit stress in the data that warrants a recession discussion.</td><td><strong>partially false</strong></td><td>#7 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>because rates go lower and most people are employed</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-partially-false"><td>8</td><td>The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>7</td><td>it’s only not housing 2008; it’s not even housing 2005 or 2019.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-true"><td>12</td><td>we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></td></tr><tr class="verdict-true"><td>20</td><td>most consumer debt is mortgage debt</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-partially-false"><td>28</td><td>there’s been no forced selling in any big way in over 14 years.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></td></tr><tr class="verdict-true"><td>25</td><td>total active inventory in America stands at 1.5 million today</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>not the 4 million we saw in 2007</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a>; <a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></td></tr><tr class="verdict-true"><td>1</td><td>Homeowner credit strength helps explain why there’s been no recession in 2026</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#2, #10, #19 — supported<br>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a>; <a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></td></tr><tr class="verdict-unsupported"><td>11</td><td>we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</td><td><strong>unsupported</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></td></tr><tr class="verdict-unsupported"><td>31</td><td>Last week, new listing data was at 32,770.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></td></tr><tr class="verdict-partially-false"><td>3</td><td>home sales tend to grow during recessions</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>40% of homes in America don’t even have a mortgage</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_mortgage_status</code>; <a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></td></tr><tr class="verdict-true"><td>2</td><td>the U.S. economy hasn’t gone into a recession in the last few years</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr><tr class="verdict-true"><td>10</td><td>our household debt-to-GDP ratio has been falling for years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit, econ.fred_indicators</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></td></tr><tr class="verdict-not-checkable-here"><td>32</td><td>If it wasn’t for COVID, we would still be in the longest economic expansion in history.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> unsupported &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-unsupported"><td>6</td><td>the Federal Reserve has said that this is what they track</td><td><strong>unsupported</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Homeowner credit strength helps explain why there’s been no recession in 2026</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Mortgage 90+ days delinquent 1.13% (Q3 2026); no recession months through Nov 2026 <code>econ.household_debt_credit, econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>Fed FSR Nov 2026: household balance sheets solid; Mian and Sufi: leverage predicted 2007-09 severity<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></li><li><a href="https://www.nber.org/papers/w15896">Mian and Sufi, Household Leverage and the Recession of 2007 to 2009</a></li><li><a href="https://uhero.hawaii.edu/would-we-be-in-a-recession-without-ai/">UHERO, Would we be in a recession without AI?</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #10, #19</dd>
+<dt>What that evidence found</dt><dd>No NBER recession through November 2026; household debt to GDP has fallen; average LTV about 44%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>The claim is hedged ('helps explain') and the evidence is consistent with it, though no test isolates this channel and it is one support among several.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='pct_balance_90plus_delinquent' AND loan_type='mortgage' ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; the U.S. economy hasn’t gone into a recession in the last few years</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>USREC = 0 after April 2020 through Nov 2026; real GDP up in Q1-Q3 2026; unemployment 4.0% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></li></ul></dd>
+<dt>Why</dt><dd>NBER's latest peak and trough are February and April 2020.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series IN ('USREC','UNRATE','GDPC1') AND &quot;date&quot;&gt;='2025-01-01' ORDER BY series,&quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#3 &middot; <strong>partially false</strong> &mdash; home sales tend to grow during recessions</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>HSN1F peak-month to trough-month: 1973-75 547 to 477; 1980 592 to 636; 1981-82 431 to 554; 1990-91 542 to 507; 2001 939 to 924; 2007-09 619 to 393; 2020 707 to 576 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says sales grow in recessions; new home sales ended below their pre-recession level in 5 of the 7 recessions since 1973 (all but 1980 and 1981-82).</dd>
+<dt>Why</dt><dd>Tested on new-home sales only; the warehouse holds existing-home sales for one year. Sales often rebound late in a recession, but the net change is usually negative.</dd>
+<dt>Windows tested</dt><dd>1973-75: -13%; 1981-82: +29%; 2007-09: -37%; 2020: -19%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series,&quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='HSN1F' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#4 &middot; <strong>partially false</strong> &mdash; because rates go lower and most people are employed</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Rates fell in 1980, 1981-82, 1990-91, 2001, 2007-09 and 2020; sales fell in the last four <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>Sales mostly fell over recessions.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says lower rates and employment lift sales in recessions; rates did fall in 6 of 7 recessions, but new home sales still ended lower in 4 of those 6.</dd>
+<dt>Why</dt><dd>Lower rates are usual; rising sales during the recession itself are not.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='MORTGAGE30US' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; FHA loans have, and will always have, the highest default rates in a normal credit cycle and are the riskiest loans in a late-cycle lending period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Fed FSR Nov 2026 figure 2.13: FHA delinquency highest of FHA, VA and conventional<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Current data support the ranking among the loan types the Fed charts.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#6 &middot; <strong>unsupported</strong> &mdash; the Federal Reserve has said that this is what they track</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></li><li><a href="https://www.federalreserve.gov/publications/financial-stability-report.htm">Federal Reserve, Financial Stability Report page</a></li></ul></dd>
+<dt>Why</dt><dd>The chart is not identified in the retrieved text, and no Federal Reserve statement singling one out was found in the November 2026 report.</dd>
+<dt>Warehouse searched for</dt><dd>mortgage delinquency rate, household debt to GDP ratio, loan-to-value, negative equity underwater mortgages</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#7 &middot; <strong>mostly true</strong> &mdash; it’s only not housing 2008; it’s not even housing 2005 or 2019.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Mortgage 90+: 1.13% (2026Q3), 0.97% (2019Q3), 0.91% (2005Q3) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd>NY Fed workbook page 17: new foreclosures 157.9k, 64.6k, 61.9k<ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>True for new foreclosures (61,900 in Q3 2026 against 157,900 in Q3 2005 and 64,600 in Q3 2019). Not true for mortgage balances 90+ days late: 1.13% against 0.91% and 0.97%.</dd>
+<dt>Why</dt><dd>The chart was not visible in the text; the author's earlier article points to the NY Fed foreclosure series.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='pct_balance_90plus_delinquent' AND loan_type='mortgage' AND period IN ('2005Q3','2019Q3','2026Q3') ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#8 &middot; <strong>partially false</strong> &mdash; The U.S. had a major credit boom in 2002-2005; that boom saw a massive increase in early-stress data that took four years to build up before the 2008 recession.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>30+ flow: 5.38 (2003Q1), 4.64 (2005Q2), 5.03 (2006Q3), 7.99 (2007Q4) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Mortgage flow into 30+ days late fell from 5.38% in Q1 2003 to 4.64% in Q2 2005 and rose only from 2006, about two years before the recession.</dd>
+<dt>Why</dt><dd>The series shows a short build-up, not a four-year one; the author's chart was not visible.</dd>
+<dt>Windows tested</dt><dd>2003Q1-2005Q2: 5.38 to 4.64; 2005Q2-2007Q4: 4.64 to 7.99</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='flow_into_early_delinquency_30plus' AND loan_type='mortgage' ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#9 &middot; <strong>partially false</strong> &mdash; there’s no major economic credit stress in the data that warrants a recession discussion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Auto 5.66, card 12.9, student 10.9, total 3.26 (% 90+ days late, 2026Q3) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></li><li><a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></li></ul></dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>Foreclosures are low, but that measures home-loan stress only.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says the data show no major stress; auto 90+ delinquency (5.66%) is the highest in a series starting in 2003, credit card is 12.9% against 8.27% in Q3 2019, and all household debt (3.26%) is slightly above Q3 2007 (3.06%), though far below the 8.71% peak.</dd>
+<dt>Why</dt><dd>Whether stress warrants a recession discussion is judgment; the statement that none shows in the data is too broad.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT loan_type,period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='pct_balance_90plus_delinquent' AND period IN ('2007Q3','2019Q3','2026Q3') ORDER BY loan_type,period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; our household debt-to-GDP ratio has been falling for years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>86.8% (2009Q1), 64.5% (2019Q4), 57.8% (2026Q3) <code>econ.household_debt_credit, econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></li></ul></dd>
+<dt>Why</dt><dd>Computed from NY Fed debt and nominal GDP.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT d.period, d.&quot;value&quot;*100000/g.&quot;value&quot; AS pct FROM econ.household_debt_credit d JOIN econ.fred_indicators g ON g.series='GDP' AND EXTRACT(YEAR FROM g.&quot;date&quot;)=d.&quot;year&quot; AND (EXTRACT(MONTH FROM g.&quot;date&quot;)+2)/3=d.quarter WHERE d.metric='balance' AND d.loan_type='total' ORDER BY d.period</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#11 &middot; <strong>unsupported</strong> &mdash; we can’t replicate that massive credit boom — thanks to the 2005 bankruptcy reform law and Dodd-Frank, which created the qualified mortgage rule</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Li, White and Zhu (NBER w15968): mortgage default rates rose after the 2005 reform<ul class="claim-sources"><li><a href="https://www.nber.org/papers/w15968">Li, White, Zhu: Did Bankruptcy Reform Cause Mortgage Default to Rise?</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Dodd-Frank underwriting rules plausibly limit risky lending, but no evidence read establishes that a boom cannot recur, and research finds the 2005 bankruptcy law raised mortgage default rates.</dd>
+<dt>Warehouse searched for</dt><dd>mortgage delinquency rate, household debt to GDP ratio, loan-to-value, negative equity underwater mortgages</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; we had a massive debt-deleveraging process that took years to finish, with foreclosures and short sales.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Household debt $12.68T (2008Q3) to $11.15T (2013Q2) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, 2026Q3</a></li></ul></dd>
+<dt>Why</dt><dd>Balances fell for about five years.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='balance' AND loan_type='total' ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; in the last decade we had mortgage rates between 3.25%-5% for almost a decade and we never saw the kind of massive credit boom we did from 2002-2005.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>All weekly rates 2012-2019 were between 3.25% and 5% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The long stretch was about 2011-2019, not the last ten years: rates were below 3.25% in much of 2020-21 and above 5% from 2023 on.</dd>
+<dt>Why</dt><dd>Substance holds; the dating is loose.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, MIN(&quot;value&quot;), MAX(&quot;value&quot;) FROM econ.fred_indicators WHERE series='MORTGAGE30US' AND &quot;year&quot;&gt;=2009 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; 40% of homes in America don’t even have a mortgage</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>39.6% of owner-occupied units (ACS 5-year 2024) <code>census.acs_mortgage_status</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, Mortgages may be the sunny spot</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 40% of homes; the figure is 39.6% of owner-occupied homes, which leaves out rentals and vacant homes.</dd>
+<dt>Why</dt><dd>The figure matches for owner-occupied homes.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, SUM(units_without_mortgage)*100.0/SUM(owner_occupied_units) FROM census.acs_mortgage_status WHERE county_fips IS NULL GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; the ones that do have massive equity in scale terms</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Cotality Q2 2026: $17.9T equity for mortgaged borrowers, average LTV 44%<ul class="claim-sources"><li><a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></li></ul></dd>
+<dt>Rests on</dt><dd>#19</dd>
+<dt>What that evidence found</dt><dd>Average LTV about 44%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Supported in aggregate; it does not describe every borrower.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; over 23% of homes in America were underwater in 2010</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>23.1% of mortgaged properties, Q4 2010<ul class="claim-sources"><li><a href="https://prnewswire.com/news-releases/new-corelogic-data-shows-23-percent-of-borrowers-underwater-with-750-billion-dollars-of-negative-equity-117578353.html">CoreLogic Q4 2010 negative equity release</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>CoreLogic's 23.1% (Q4 2010) is a share of mortgaged properties, not of all homes.</dd>
+<dt>Why</dt><dd>The number matches with a narrower base.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; now, it’s less than 2% based on FHFA data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FHFA NMDB 0.3% (Q3 2026), as republished; Cotality 2.1% (Q2 2026)<ul class="claim-sources"><li><a href="https://americandefault.org/indicators/underwater-mortgages-owing-more-than-the-home-is-worth/">American Default, FHFA NMDB underwater series</a></li><li><a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></li></ul></dd>
+<dt>Why</dt><dd>FHFA's figure is well under 2%. It was read from a republisher, not FHFA's file, and it is not comparable with the 2010 CoreLogic figure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#18 &middot; <strong>mostly false</strong> &mdash; The total LTV data, which was at 86% around 2011</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>70.3% (CoreLogic, Q4 2011, US row); FHFA's series began in 2013 at about 70%<ul class="claim-sources"><li><a href="https://prnewswire.com/news-releases/corelogic-reports-negative-equity-increase-in-q4-2011-141058473.html">CoreLogic Q4 2011 negative equity release</a></li><li><a href="https://www.housingwire.com/articles/fhfa-mortgage-database-ltv-delinquency-equity-interest-rates-home-prices/">HousingWire, FHFA database article</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says 86% around 2011; CoreLogic's national loan-to-value ratio for mortgaged properties was 70.3% in Q4 2011. No source for 86% was found.</dd>
+<dt>Why</dt><dd>The article names no series; the comparable ones found give about 70%, so the drop is overstated.</dd>
+<dt>Windows tested</dt><dd>CoreLogic Q4 2011 to Cotality Q2 2026: 70.3% to 44%; FHFA 2013 to end-2024: 70% to 46.9%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; (total LTV) is at 44.2% today.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Cotality: 'just 44%' (Q2 2026)<ul class="claim-sources"><li><a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches to rounding; the exact 44.2% was not seen.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; most consumer debt is mortgage debt</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Mortgage $13.37T of $19.10T (70%; 72.5% with HELOCs) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report 2026Q3</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT loan_type,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='balance' AND period='2026Q3' ORDER BY loan_type</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; most people have a 30-year fixed loan, fixed debt costs</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>About 90% of mortgages are 30-year loans (ConsumerAffairs); more than 90% of outstanding mortgages are fixed-rate (secondary analysis)<ul class="claim-sources"><li><a href="https://consumeraffairs.com/finance/mortgage-statistics.html">ConsumerAffairs mortgage statistics</a></li><li><a href="https://longyield.substack.com/p/2008-vs-2026-the-balance-sheet-was">2008 vs. 2026: The Balance Sheet Was Always the Story</a></li></ul></dd>
+<dt>Why</dt><dd>Both secondary sources point the same way; no primary loan-term tabulation was read.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#22 &middot; <strong>mostly true</strong> &mdash; that rising wage variable not only gives them more disposable income</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BLS Real Earnings, November 2026<ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says rising wages add disposable income; nominal hourly earnings rose 3.0% in the year to November 2026, but after inflation they fell 0.7%.</dd>
+<dt>Why</dt><dd>True against a fixed mortgage payment and over the long run; not true in real terms over the past year.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; people have been living longer and longer in their homes</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NAR 2026 Profile: median seller tenure 12 years, a record<ul class="claim-sources"><li><a href="https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers">NAR, takeaways from the 2026 Profile</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; it’s coming from a better place since 2010, when all the laws were put into place, as the FICO score data shows.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Median origination score 707-726 in 2004-07, 751-788 from 2010<ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 7</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim cites FICO data; NY Fed origination data use Equifax Risk Score and VantageScore, and scores were already high in 2009, before the 2010 law.</dd>
+<dt>Why</dt><dd>Credit quality at origination has been much higher than in the bubble years.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; total active inventory in America stands at 1.5 million today</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NAR: 1.50 million existing homes, November 2026<ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches NAR's existing-home count; it excludes new homes.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; not the 4 million we saw in 2007</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>NAR's chief economist: inventory reached 4 million; contemporaneous 2007 monthly prints ran above 4 million<ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></li><li><a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#27 &middot; <strong>unsupported</strong> &mdash; or the normal 2-2.5 million we’ve seen for decades.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.calculatedriskblog.com/2007/07/more-on-june-existing-home-sales.html">Calculated Risk, June 2007 existing home sales</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No long-run source establishing 2 to 2.5 million as normal was read; web searches on historical NAR inventory and the warehouse did not supply one.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#28 &middot; <strong>partially false</strong> &mdash; there’s been no forced selling in any big way in over 14 years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Mortgage flow into 90+ delinquency: 3.48% (2012Q4), 0.99% (2019Q3), 1.60% (2026Q3) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd>NY Fed new foreclosures: 209.7k (2012Q4), 183.5k (2013Q1), 61.9k (2026Q3)<ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says over 14 years, back to late 2012; new foreclosures were about 209,700 in Q4 2012 and 157,000 to 200,000 a quarter in 2013, against 62,000 to 71,000 in 2019. The statement fits roughly the last 11 to 12 years.</dd>
+<dt>Why</dt><dd>Forced selling was still large for part of the stated period.</dd>
+<dt>Windows tested</dt><dd>2012Q4: 209.7k; 2014Q4: 121.8k</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='flow_into_serious_delinquency_90plus' AND loan_type='mortgage' ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#29 &middot; <strong>unsupported</strong> &mdash; new listings data, which was running at 250,000-400,000 per week for years during the housing bubble years</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></li><li><a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Only the publisher's own material states this. At face value it implies 13 to 21 million listings a year, several times annual home sales, so it is probably not comparable with today's weekly series. No independent series for those years was found.</dd>
+<dt>Evidence found and set aside because</dt><dd>The matching passage is by the same author and publisher, so it repeats the claim and does not confirm it.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#30 &middot; <strong>unsupported</strong> &mdash; In 2009, new listings were running at 271,923 last week, in 2010 it was 338,854 and in 2011 it was 300,875.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>The figures could not be found outside the publisher, and their scale is hard to reconcile with annual sales.</dd>
+<dt>Evidence found and set aside because</dt><dd>The earlier article is by the same author and publisher and gives counts for a different week, so it is not independent confirmation.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#31 &middot; <strong>unsupported</strong> &mdash; Last week, new listing data was at 32,770.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.housingwire.com/national-single-family-new-listings/">HousingWire new listings page</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>This is HousingWire's own weekly series; its public page did not show the figure. It is plausible for a holiday week but not verifiable.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#32 &middot; <strong>not checkable here</strong> &mdash; If it wasn’t for COVID, we would still be in the longest economic expansion in history.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.nber.org/research/business-cycle-dating">NBER business cycle dating</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is a belief about a counterfactual history that no evidence can test.</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>This is a belief about a counterfactual history that no evidence can test.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#33 &middot; <strong>not checkable here</strong> &mdash; Remember, doomers need attention; they couldn’t care less about being right.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/why-the-2026-fake-foreclosure-crisis-never-happened/">HousingWire, Why the 2026 fake foreclosure crisis never happened</a></li></ul></dd>
+<dt>Asserts</dt><dd>a personal attack — not checkable: This is a personal attack on unnamed critics' motives that no evidence can test.</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>This is a personal attack on unnamed critics' motives that no evidence can test.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#34 &middot; <strong>unsupported</strong> &mdash; due to massive credit stress.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>New foreclosures 566k (2009Q2) against 158k (2005Q3)<ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed Household Debt and Credit data, page 17</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#29</dd>
+<dt>What that evidence found</dt><dd>Foreclosures were very high in 2009-2011, but the listing counts themselves rest only on the publisher.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Why</dt><dd>Credit stress was real, but nothing read ties weekly listing volumes of that size to it.</dd>
+<dt>Warehouse searched for</dt><dd>active housing inventory, new listings, existing home sales, homeowners without a mortgage, mortgage rate, recession indicator, FICO score originations</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>835,583</strong> &mdash; Site header inventory ticker, not part of the article</li><li><strong>11,803</strong> &mdash; Site header ticker</li><li><strong>7.50%</strong> &mdash; Site header mortgage-rate ticker</li><li><strong>0.07%</strong> &mdash; Site header ticker</li><li><strong>5.25%</strong> &mdash; Hypothetical rate level in a forecast</li><li><strong>5.5%</strong> &mdash; Hypothetical rate level in a forecast</li></ul>
+</section>
+<section>
+<h2>What the article leaves out</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s4"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s5"><table><tr><th><label class="srth" for="s5-t1-s1">90+ days delinquent, % of balance<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Q3 2005<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">Q3 2007<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s4">Q3 2019<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s5">Q3 2026<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr></tbody><tbody class="srt s1"><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr></tbody><tbody class="srt s2"><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr></tbody><tbody class="srt s3"><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr></tbody><tbody class="srt s4"><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr></tbody><tbody class="srt s5"><tr><td>Credit card</td><td>9.07</td><td>9.34</td><td>8.27</td><td>12.90</td></tr><tr><td>Student loan</td><td>6.99</td><td>7.59</td><td>10.90</td><td>10.92</td></tr><tr><td>Auto</td><td>2.03</td><td>2.76</td><td>4.71</td><td>5.66 (highest in the series, which begins in 2003)</td></tr><tr><td>All household debt (series peak 8.71)</td><td>2.02</td><td>3.06</td><td>3.04</td><td>3.26</td></tr><tr><td>Mortgage</td><td>0.91</td><td>2.23</td><td>0.97</td><td>1.13</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>Student loan figures are affected by the pandemic payment pause and its end. The Federal Reserve's November 2026 Financial Stability Report calls household balance sheets solid and mortgage delinquency low, while noting elevated auto delinquencies and rising FHA delinquencies. So the mortgage case is well supported, and the wider 'no credit stress' wording is too broad.</p><p>Also absent: real average hourly earnings were down 0.7% from November 2025 to November 2026 (BLS), and existing-home months' supply was 5.2, the highest since May 2015 (NAR).</p><p><code>balance_share_by_delinquency_status</code> was excluded from one exploratory query to keep its output small. Each reported figure comes from a single named metric, so the headline 1.13% mortgage figure is the same with and without that exclusion.</p>
+</section>
+<section>
+<h2>Why no recession: what the evidence can and cannot show</h2>
+<p>There has been no recession in the data through November 2026: real GDP rose in each of the first three quarters and unemployment was 4.0%. Research by Mian and Sufi ties high household leverage to a deeper 2007-09 downturn, so low leverage is a reasonable part of the story. It is not the only one offered. A University of Hawaii (UHERO) analysis weighs AI-related investment and stock-market wealth as supports for growth. No test here isolates the homeowner channel.</p>
+</section>
+<section>
+<h2>Not testable or not checked</h2>
+<p>The article's charts did not come through in the retrieved text, so no statement about what a chart shows was graded. Sentences about 'the chart below' were tested against the nearest published series. Remarks about what would happen at 5.25%-5.5% mortgage rates, or without COVID, are forecasts or counterfactuals.</p>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Check against warehouse first, otherwise independent primary sources and say so</strong>: Most claims were checked that way. The FHFA underwater figure was read from a republisher, the 30-year loan share from secondary pages, and the new-listings figures could not be independently verified.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>17 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 306 rows — 3453 ms</summary><pre><code>SELECT * FROM econ.household_debt_credit WHERE period IN ('2003Q1','2005Q1','2005Q3','2006Q3','2007Q3','2010Q1','2019Q3','2019Q4','2025Q3','2026Q2','2026Q3') AND metric &lt;&gt; 'balance_share_by_delinquency_status' ORDER BY metric, loan_type, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 85 rows — 5026 ms</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot;, series FROM econ.fred_indicators WHERE series = 'USREC' AND &quot;date&quot; &gt;= '1960-01-01' AND &quot;value&quot; = 1 ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 28 rows — 1505 ms</summary><pre><code>SELECT metric, loan_type, MAX(CASE WHEN period='2003Q1' THEN &quot;value&quot; END) AS q2003_1, MAX(CASE WHEN period='2005Q3' THEN &quot;value&quot; END) AS q2005_3, MAX(CASE WHEN period='2007Q3' THEN &quot;value&quot; END) AS q2007_3, MAX(CASE WHEN period='2019Q3' THEN &quot;value&quot; END) AS q2019_3, MAX(CASE WHEN period='2019Q4' THEN &quot;value&quot; END) AS q2019_4, MAX(CASE WHEN period='2025Q3' THEN &quot;value&quot; END) AS q2025_3, MAX(CASE WHEN period='2026Q2' THEN &quot;value&quot; END) AS q2026_2, MAX(CASE WHEN period='2026Q3' THEN &quot;value&quot; END) AS q2026_3 FROM econ.household_debt_credit WHERE metric &lt;&gt; 'balance_share_by_delinquency_status' GROUP BY metric, loan_type ORDER BY metric, loan_type</code></pre></details>
+<details class="sqltoggle"><summary>query — 95 rows — 4105 ms</summary><pre><code>SELECT d.period, d.&quot;value&quot;*1000 AS debt_bn, g.&quot;value&quot; AS gdp_bn, d.&quot;value&quot;*100000/g.&quot;value&quot; AS debt_gdp_pct FROM econ.household_debt_credit d JOIN econ.fred_indicators g ON g.series='GDP' AND EXTRACT(YEAR FROM g.&quot;date&quot;)=d.&quot;year&quot; AND (EXTRACT(MONTH FROM g.&quot;date&quot;)+2)/3=d.quarter WHERE d.metric='balance' AND d.loan_type='total' ORDER BY d.period</code></pre></details>
+<details class="sqltoggle"><summary>query — 19 rows — 2673 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) AS weeks, SUM(CASE WHEN &quot;value&quot; BETWEEN 3.25 AND 5 THEN 1 ELSE 0 END) AS in_band, SUM(CASE WHEN &quot;value&quot; &lt; 3.25 THEN 1 ELSE 0 END) AS below_band, SUM(CASE WHEN &quot;value&quot; &gt; 5 THEN 1 ELSE 0 END) AS above_band, MIN(&quot;value&quot;) AS lo, MAX(&quot;value&quot;) AS hi, AVG(&quot;value&quot;) AS avg_rate FROM econ.fred_indicators WHERE series='MORTGAGE30US' AND &quot;year&quot; &gt;= 2008 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 176 rows — 4283 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('HSN1F','MORTGAGE30US') AND ((&quot;date&quot; BETWEEN '1973-11-01' AND '1975-04-07') OR (&quot;date&quot; BETWEEN '1980-01-01' AND '1980-08-07') OR (&quot;date&quot; BETWEEN '1981-07-01' AND '1982-12-07') OR (&quot;date&quot; BETWEEN '1990-07-01' AND '1991-04-07') OR (&quot;date&quot; BETWEEN '2001-03-01' AND '2001-12-07') OR (&quot;date&quot; BETWEEN '2007-12-01' AND '2009-07-07') OR (&quot;date&quot; BETWEEN '2020-02-01' AND '2020-06-07')) AND (series='HSN1F' OR EXTRACT(DAY FROM &quot;date&quot;) &lt;= 7) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 3399 ms</summary><pre><code>SELECT series, MIN(&quot;date&quot;) AS d0, MAX(&quot;date&quot;) AS d1, COUNT(*) AS n FROM econ.fred_indicators WHERE series IN ('EXHOSLUSM495S','USREC','UNRATE','GDPC1','HSN1F') GROUP BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 61 rows — 4083 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE (series='UNRATE' AND &quot;date&quot; &gt;= '2025-01-01') OR (series='GDPC1' AND &quot;date&quot; &gt;= '2025-01-01') OR (series='EXHOSLUSM495S') OR (series='MEHOINUSA672N' AND &quot;year&quot; &gt;= 2009) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 943 ms</summary><pre><code>SELECT loan_type, metric, MAX(&quot;value&quot;) AS max_all, MAX(CASE WHEN period &lt; '2020Q1' THEN &quot;value&quot; END) AS max_pre2020 FROM econ.household_debt_credit WHERE metric IN ('pct_balance_90plus_delinquent','flow_into_serious_delinquency_90plus') AND loan_type IN ('auto','credit_card','mortgage','total','student_loan') GROUP BY loan_type, metric ORDER BY loan_type, metric</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1609 ms</summary><pre><code>SELECT * FROM housing.cfpb_mortgage_performance WHERE geo_level='national' ORDER BY 1 DESC FETCH FIRST 1 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 523 ms</summary><pre><code>SELECT &quot;year&quot;, geography, SUM(owner_occupied_units) AS oo, SUM(units_without_mortgage) AS free, SUM(units_without_mortgage)*100.0/SUM(owner_occupied_units) AS pct FROM census.acs_mortgage_status WHERE county_fips IS NULL GROUP BY &quot;year&quot;, geography ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 2523 ms</summary><pre><code>SELECT period_key, loans, equity, loans*100.0/equity AS mortgage_to_realestate_pct FROM (SELECT &quot;year&quot;*10+quarter AS period_key, SUM(CASE WHEN item='home_mortgages' THEN level_millions_usd END) AS loans, SUM(CASE WHEN item='real_estate' THEN level_millions_usd END) AS equity FROM econ.household_wealth_distribution WHERE distribution='generation' GROUP BY &quot;year&quot;, quarter) t WHERE period_key IN (20054,20071,20094,20104,20111,20114,20124,20194,20254,20262) ORDER BY period_key</code></pre></details>
+<details class="sqltoggle"><summary>query — 21 rows — 464 ms</summary><pre><code>SELECT &quot;month&quot;, pct_30_89_delinquent, pct_90_plus_delinquent FROM housing.cfpb_mortgage_performance WHERE geo_level='national' AND (&quot;month&quot; LIKE '2008-%' OR &quot;month&quot; LIKE '2010-03' OR &quot;month&quot; LIKE '2019-%9' OR &quot;month&quot; &gt;= '2025-09') ORDER BY &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 24 rows — 901 ms</summary><pre><code>SELECT period, MAX(CASE WHEN metric='flow_into_early_delinquency_30plus' THEN &quot;value&quot; END) AS mort_30plus_flow, MAX(CASE WHEN metric='flow_into_serious_delinquency_90plus' THEN &quot;value&quot; END) AS mort_90_flow, MAX(CASE WHEN metric='pct_balance_90plus_delinquent' THEN &quot;value&quot; END) AS mort_90_stock FROM econ.household_debt_credit WHERE loan_type='mortgage' AND &quot;year&quot; BETWEEN 2003 AND 2008 GROUP BY period ORDER BY period</code></pre></details>
+<details class="sqltoggle"><summary>query — 40 rows — 1139 ms</summary><pre><code>SELECT period, loan_type, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE ((metric='pct_balance_90plus_delinquent' AND period IN ('2003Q1','2005Q3','2007Q3','2019Q3','2026Q3')) OR (metric='balance' AND loan_type='total' AND period IN ('2008Q3','2013Q2')) OR (metric='flow_into_serious_delinquency_90plus' AND loan_type='mortgage' AND period IN ('2012Q4','2019Q3','2026Q3'))) ORDER BY metric, loan_type, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 25 rows — 3441 ms</summary><pre><code>SELECT d.period, d.&quot;value&quot;*100000/g.&quot;value&quot; AS debt_gdp_pct FROM econ.household_debt_credit d JOIN econ.fred_indicators g ON g.series='GDP' AND EXTRACT(YEAR FROM g.&quot;date&quot;)=d.&quot;year&quot; AND (EXTRACT(MONTH FROM g.&quot;date&quot;)+2)/3=d.quarter WHERE d.metric='balance' AND d.loan_type='total' AND (d.quarter=4 OR d.period IN ('2009Q1','2026Q3')) ORDER BY d.period</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 883 ms</summary><pre><code>SELECT MAX(&quot;value&quot;) AS max_total_90, MIN(period) AS first_period FROM econ.household_debt_credit WHERE metric='pct_balance_90plus_delinquent' AND loan_type='total'</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">NY Fed Household Debt and Credit Report, 2026Q3</a></li>
+<li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3.xlsx">NY Fed report data workbook, 2026Q3</a></li>
+<li>AskAmerica econ.household_debt_credit<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT loan_type,period,&quot;value&quot; FROM econ.household_debt_credit WHERE metric='pct_balance_90plus_delinquent' AND period IN ('2005Q3','2007Q3','2019Q3','2026Q3') ORDER BY loan_type,period</code></pre></details></li>
+<li><a href="https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf">Federal Reserve Financial Stability Report, Nov 2026</a></li>
+<li><a href="https://www.cotality.com/press-releases/home-equity-q2-2026">Cotality Homeowner Equity, Q2 2026</a></li>
+<li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR Existing-Home Sales, November 2026</a></li>
+<li><a href="https://www.bls.gov/news.release/archives/realer_12102026.htm">BLS Real Earnings, November 2026</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

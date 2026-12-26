@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The TechTarget article's claims about the Quest breach, 2026 healthcare breach sizes and ransomware trends are mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The TechTarget article's claims about the Quest breach, 2026 healthcare breach sizes and ransomware trends are mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Alissa Irei, TechTarget, Dec. 22, 2026. Checked Dec. 25, 2026 against HHS OCR breach data, company and state filings, and Comparitech's own report.</p>
+<p class="under-review"><span>Article under review</span><a href="https://techtarget.com/news/quest-breach-highlights-healthcare-cyber-risks-heading-into-2027/886669">https://techtarget.com/news/quest-breach-highlights-healthcare-cyber-risks-heading-into-2027/886669</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 762" width="460" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="460" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">What the article's numbers leave …</text>
+  <rect class="panel-edge" x="20" y="64" width="420" height="283" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="64" width="420" height="283" viewBox="0 0 420 283" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="420" height="283" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="210" y="26" fill="#1f2328" font-size="12" style="font-size:12px" font-weight="600" text-anchor="middle">Largest 2026 healthcare breaches on the HHS OCR portal</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="174" y1="56" x2="174" y2="215" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="174" y="231" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0</text>
+      <line class="grid" x1="237.67" y1="56" x2="237.67" y2="215" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="237.67" y="231" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">5.0</text>
+      <line class="grid" x1="301.33" y1="56" x2="301.33" y2="215" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="301.33" y="231" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10.0</text>
+      <line class="grid" x1="365" y1="56" x2="365" y2="215" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="365" y="231" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">15.0</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="174" y1="56" x2="174" y2="215" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="174" y1="215" x2="365" y2="215" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-value-axis-title" class="axis-title" x="269.50" y="259" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Millions of people</text>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-dentaquest" class="tick" x="166" y="69.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">DentaQuest</text>
+      <text id="p1-xtick-aesto-not-in-article" class="tick" x="166" y="89.81" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Aesto (not in article)</text>
+      <text id="p1-xtick-irhythm" class="tick" x="166" y="109.69" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">iRhythm</text>
+      <text id="p1-xtick-lumexa" class="tick" x="166" y="129.56" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Lumexa</text>
+      <text id="p1-xtick-marathon-health" class="tick" x="166" y="149.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Marathon Health</text>
+      <text id="p1-xtick-adapthealth" class="tick" x="166" y="169.31" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">AdaptHealth</text>
+      <text id="p1-xtick-unlimited-tech-not-in-article" class="tick" x="166" y="189.19" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Unlimited Tech (not in article)</text>
+      <text id="p1-xtick-carecloud" class="tick" x="166" y="209.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">CareCloud</text>
+    </g>
+    <g id="p1-series-millions-of-people" class="series">
+      <g class="hover">
+        <title>DentaQuest — Millions of people: 15.0</title>
+        <rect id="p1-mark-millions-of-people-dentaquest" class="bar" x="174" y="59.58" width="191" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="57.44" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-dentaquest" class="value-label" x="369" y="69.94" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">15.0</text>
+      <g class="hover">
+        <title>Aesto (not in article) — Millions of people: 9.5</title>
+        <rect id="p1-mark-millions-of-people-aesto-not-in-article" class="bar" x="174" y="79.45" width="121.48" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="77.31" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-aesto-not-in-article" class="value-label" x="299.48" y="89.81" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">9.5</text>
+      <g class="hover">
+        <title>iRhythm — Millions of people: 8.2</title>
+        <rect id="p1-mark-millions-of-people-irhythm" class="bar" x="174" y="99.33" width="104.16" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="97.19" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-irhythm" class="value-label" x="282.16" y="109.69" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">8.2</text>
+      <g class="hover">
+        <title>Lumexa — Millions of people: 5.8</title>
+        <rect id="p1-mark-millions-of-people-lumexa" class="bar" x="174" y="119.20" width="74.24" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="117.06" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-lumexa" class="value-label" x="252.24" y="129.56" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">5.8</text>
+      <g class="hover">
+        <title>Marathon Health — Millions of people: 5.7</title>
+        <rect id="p1-mark-millions-of-people-marathon-health" class="bar" x="174" y="139.08" width="72.45" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="136.94" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-marathon-health" class="value-label" x="250.45" y="149.44" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">5.7</text>
+      <g class="hover">
+        <title>AdaptHealth — Millions of people: 4.1</title>
+        <rect id="p1-mark-millions-of-people-adapthealth" class="bar" x="174" y="158.95" width="52.46" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="156.81" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-adapthealth" class="value-label" x="230.46" y="169.31" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">4.1</text>
+      <g class="hover">
+        <title>Unlimited Tech (not in article) — Millions of people: 3.8</title>
+        <rect id="p1-mark-millions-of-people-unlimited-tech-not-in-article" class="bar" x="174" y="178.83" width="48.39" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="176.69" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-unlimited-tech-not-in-article" class="value-label" x="226.39" y="189.19" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">3.8</text>
+      <g class="hover">
+        <title>CareCloud — Millions of people: 3.8</title>
+        <rect id="p1-mark-millions-of-people-carecloud" class="bar" x="174" y="198.70" width="47.88" height="11.72" fill="#2563eb"/>
+        <rect class="hit" x="174" y="196.56" width="191" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-millions-of-people-carecloud" class="value-label" x="225.88" y="209.06" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">3.8</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="360" fill="#6b7280">Portal data through Nov. 25, 2026. A later DentaQuest filing with Iowa</text>
+  <text class="caption" x="24" y="373" fill="#6b7280">puts it above 29 million.</text>
+  <rect class="panel-edge" x="20" y="395" width="420" height="283" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="395" width="420" height="283" viewBox="0 0 420 283" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="420" height="283" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="210" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Ransomware attacks, H2 2025 to H1 2026</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="66" y1="205" x2="398" y2="205" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="58" y="209" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-10</text>
+      <line class="grid" x1="66" y1="175.20" x2="398" y2="175.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="58" y="179.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="66" y1="145.40" x2="398" y2="145.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="58" y="149.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="66" y1="115.60" x2="398" y2="115.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="58" y="119.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="66" y1="85.80" x2="398" y2="85.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="58" y="89.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="66" y1="56" x2="398" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="58" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="66" y1="56" x2="66" y2="205" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="66" y1="205" x2="398" y2="205" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="130.50" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 130.50)">% change</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-providers" class="tick" x="149" y="223" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Providers</text>
+      <text id="p2-xtick-healthcare-businesses" class="tick" x="315" y="223" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Healthcare businesses</text>
+    </g>
+    <g id="p2-series-worldwide" class="series">
+      <g class="hover">
+        <title>Providers — Worldwide: 3</title>
+        <rect id="p2-mark-worldwide-providers" class="bar" x="95.88" y="165.37" width="52.12" height="9.83" fill="#2563eb"/>
+        <rect class="hit" x="95.88" y="56" width="52.12" height="149" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-worldwide-providers" class="value-label" x="121.94" y="161.37" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">3</text>
+      <g class="hover">
+        <title>Healthcare businesses — Worldwide: 35</title>
+        <rect id="p2-mark-worldwide-healthcare-businesses" class="bar" x="261.88" y="71.79" width="52.12" height="103.41" fill="#2563eb"/>
+        <rect class="hit" x="261.88" y="56" width="52.12" height="149" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-worldwide-healthcare-businesses" class="value-label" x="287.94" y="67.79" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">35</text>
+    </g>
+    <g id="p2-series-united-states" class="series">
+      <g class="hover">
+        <title>Providers — United States: -7</title>
+        <rect id="p2-mark-united-states-providers" class="bar" x="149" y="175.20" width="52.12" height="20.86" fill="#ea580c"/>
+        <rect class="hit" x="149" y="56" width="52.12" height="149" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-united-states-providers" class="value-label" x="175.06" y="210.06" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">-7</text>
+      <g class="hover">
+        <title>Healthcare businesses — United States: 11</title>
+        <rect id="p2-mark-united-states-healthcare-businesses" class="bar" x="315" y="142.42" width="52.12" height="32.78" fill="#ea580c"/>
+        <rect class="hit" x="315" y="56" width="52.12" height="149" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-united-states-healthcare-businesses" class="value-label" x="341.06" y="138.42" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">11</text>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-worldwide" x="123.50" y="249" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-worldwide" class="legend-label" x="139.50" y="258" fill="#1f2328" font-size="11" style="font-size:11px">Worldwide</text>
+      <rect id="p2-legend-swatch-united-states" x="210.50" y="249" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-united-states" class="legend-label" x="226.50" y="258" fill="#1f2328" font-size="11" style="font-size:11px">United States</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">Comparitech. US provider change is stated as 'over 7 percent' down.</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:65245/a/38781b2779f6d6852dead3bd4a7c9f25.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>The figures hold up. Rating: 1 Pinocchio.</strong> The Quest numbers, the breach sizes and the Comparitech percentages all match their sources. Two things mislead by omission.</p><ul><li><strong>The ransomware trend is worldwide, and the article does not say so.</strong> Comparitech's +14% covers all countries, and most of the attacks are unconfirmed claims by ransomware groups (333 of 410). On the same page, attacks on <em>US</em> healthcare providers fell by more than 7%.</li><li><strong>The "Biggest healthcare data breaches in 2026" section leaves out the second-largest one.</strong> Aesto, with 9,540,683 people on the HHS portal, is absent. So is Unlimited Technology Systems (3,803,750), which is larger than CareCloud, which the article does list.</li></ul>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The Comparitech ransomware percentages are worldwide and mostly unconfirmed gang claims, but the article sets them beside US federal records without saying so; on the same page US provider attacks fell by more than 7%. The 'biggest breaches' section also omits Aesto, the second-largest on the HHS portal.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 96/100 — honest</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>19 claims graded, 0 not gradable, 2 fell short. In this article only. <strong>Citejacking:</strong> #19 leans on cited evidence that does not carry it.</p></div>
+<p><strong>17</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>19</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>17</td><td>The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</td><td><strong>true</strong> &middot; central claim</td><td>#1, #10, #14 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>Biggest healthcare data breaches in 2026</td><td><strong>mostly true</strong></td><td>#10, #12, #14, #15, #16 — overreach<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></td></tr><tr class="verdict-true"><td>1</td><td>Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></td></tr><tr class="verdict-true"><td>2</td><td>According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></td></tr><tr class="verdict-true"><td>3</td><td>Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a>; <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></td></tr><tr class="verdict-true"><td>4</td><td>ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>a notice filed with the State of Iowa, affected more than 29 million people nationwide.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a>; <a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></td></tr><tr class="verdict-true"><td>9</td><td>The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</td><td><strong>true</strong></td><td>Checked against: <a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></td></tr><tr class="verdict-true"><td>10</td><td>The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></td></tr><tr class="verdict-true"><td>14</td><td>According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></td></tr><tr class="verdict-true"><td>15</td><td>AdaptHealth, with 4.1 million affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></td></tr><tr class="verdict-true"><td>16</td><td>and CareCloud, Inc., with 3.8 million affected.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code></td></tr><tr class="verdict-true"><td>18</td><td>In May, DentaQuest suffered the largest reported healthcare breach of the year</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></td></tr><tr class="verdict-true"><td>20</td><td>Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a>; <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></td></tr><tr class="verdict-true"><td>21</td><td>As a CISO charged with defending 18 hospitals and more than 300 clinics</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a>; <a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>21</td><td>As a CISO charged with defending 18 hospitals and more than 300 clinics</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a>; <a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></td></tr><tr class="verdict-true"><td>20</td><td>Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a>; <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>Biggest healthcare data breaches in 2026</td><td><strong>mostly true</strong></td><td>#10, #12, #14, #15, #16 — overreach<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></td></tr><tr class="verdict-true"><td>18</td><td>In May, DentaQuest suffered the largest reported healthcare breach of the year</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></td></tr><tr class="verdict-true"><td>17</td><td>The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</td><td><strong>true</strong> &middot; central claim</td><td>#1, #10, #14 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>and CareCloud, Inc., with 3.8 million affected.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code></td></tr><tr class="verdict-true"><td>15</td><td>AdaptHealth, with 4.1 million affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></td></tr><tr class="verdict-true"><td>14</td><td>According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></td></tr><tr class="verdict-true"><td>10</td><td>The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></td></tr><tr class="verdict-true"><td>9</td><td>The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</td><td><strong>true</strong></td><td>Checked against: <a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></td></tr><tr class="verdict-true"><td>8</td><td>a notice filed with the State of Iowa, affected more than 29 million people nationwide.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a>; <a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></td></tr><tr class="verdict-true"><td>7</td><td>Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a>; <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></td></tr><tr class="verdict-true"><td>2</td><td>According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></td></tr><tr class="verdict-true"><td>1</td><td>Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>8</td><td>a notice filed with the State of Iowa, affected more than 29 million people nationwide.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a>; <a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></td></tr><tr class="verdict-true"><td>2</td><td>According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></td></tr><tr class="verdict-true"><td>14</td><td>According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></td></tr><tr class="verdict-true"><td>15</td><td>AdaptHealth, with 4.1 million affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></td></tr><tr class="verdict-true"><td>16</td><td>and CareCloud, Inc., with 3.8 million affected.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code></td></tr><tr class="verdict-true"><td>21</td><td>As a CISO charged with defending 18 hospitals and more than 300 clinics</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a>; <a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>Biggest healthcare data breaches in 2026</td><td><strong>mostly true</strong></td><td>#10, #12, #14, #15, #16 — overreach<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></td></tr><tr class="verdict-true"><td>6</td><td>But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></td></tr><tr class="verdict-true"><td>18</td><td>In May, DentaQuest suffered the largest reported healthcare breach of the year</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></td></tr><tr class="verdict-true"><td>20</td><td>Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a>; <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></td></tr><tr class="verdict-true"><td>3</td><td>Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a>; <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></td></tr><tr class="verdict-true"><td>1</td><td>Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></td></tr><tr class="verdict-true"><td>4</td><td>ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>17</td><td>The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</td><td><strong>true</strong> &middot; central claim</td><td>#1, #10, #14 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></td></tr><tr class="verdict-true"><td>9</td><td>The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</td><td><strong>true</strong></td><td>Checked against: <a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>19</td><td>Biggest healthcare data breaches in 2026</td><td><strong>mostly true</strong></td><td>#10, #12, #14, #15, #16 — overreach<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></td></tr><tr class="verdict-true"><td>1</td><td>Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></td></tr><tr class="verdict-true"><td>2</td><td>According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></td></tr><tr class="verdict-true"><td>3</td><td>Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a>; <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></td></tr><tr class="verdict-true"><td>4</td><td>ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>a notice filed with the State of Iowa, affected more than 29 million people nationwide.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a>; <a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></td></tr><tr class="verdict-true"><td>9</td><td>The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</td><td><strong>true</strong></td><td>Checked against: <a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></td></tr><tr class="verdict-true"><td>10</td><td>The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></td></tr><tr class="verdict-true"><td>14</td><td>According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></td></tr><tr class="verdict-true"><td>15</td><td>AdaptHealth, with 4.1 million affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></td></tr><tr class="verdict-true"><td>16</td><td>and CareCloud, Inc., with 3.8 million affected.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code></td></tr><tr class="verdict-true"><td>18</td><td>In May, DentaQuest suffered the largest reported healthcare breach of the year</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></td></tr><tr class="verdict-true"><td>20</td><td>Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a>; <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></td></tr><tr class="verdict-true"><td>21</td><td>As a CISO charged with defending 18 hospitals and more than 300 clinics</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a>; <a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></td></tr><tr class="verdict-true"><td>17</td><td>The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</td><td><strong>true</strong> &middot; central claim</td><td>#1, #10, #14 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>17</td><td>The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</td><td><strong>true</strong> &middot; central claim</td><td>#1, #10, #14 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>Biggest healthcare data breaches in 2026</td><td><strong>mostly true</strong></td><td>#10, #12, #14, #15, #16 — overreach<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a>; <a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></td></tr><tr class="verdict-true"><td>18</td><td>In May, DentaQuest suffered the largest reported healthcare breach of the year</td><td><strong>true</strong></td><td>#8 — supported<br>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></td></tr><tr class="verdict-true"><td>20</td><td>Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a>; <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></td></tr><tr class="verdict-true"><td>4</td><td>ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></td></tr><tr class="verdict-true"><td>16</td><td>and CareCloud, Inc., with 3.8 million affected.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code></td></tr><tr class="verdict-true"><td>7</td><td>Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></td></tr><tr class="verdict-true"><td>8</td><td>a notice filed with the State of Iowa, affected more than 29 million people nationwide.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a>; <a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></td></tr><tr class="verdict-true"><td>10</td><td>The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</td><td><strong>mostly true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></td></tr><tr class="verdict-true"><td>14</td><td>According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></td></tr><tr class="verdict-true"><td>15</td><td>AdaptHealth, with 4.1 million affected</td><td><strong>true</strong></td><td>Checked against: <code>health.hhs_ocr_breaches</code>; <a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></td></tr><tr class="verdict-true"><td>21</td><td>As a CISO charged with defending 18 hospitals and more than 300 clinics</td><td><strong>true</strong></td><td>Checked against: <a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a>; <a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></td></tr><tr class="verdict-true"><td>1</td><td>Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></td></tr><tr class="verdict-true"><td>3</td><td>Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a>; <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></td></tr><tr class="verdict-true"><td>2</td><td>According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></td></tr><tr class="verdict-true"><td>9</td><td>The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</td><td><strong>true</strong></td><td>Checked against: <a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Jason Elrod — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 3 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>3</strong> not checkable here &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>22</td><td>Attackers are increasingly able to move at machine speed while most of our defensive processes still operate at human speed. That's a pretty significant gap, and it's not going to close on its own.</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview</a></td></tr>
+<tr class="verdict-not-checkable-here"><td>23</td><td>I've been pushing a concept I call the 'Minimum Viable Hospital'</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://healthtechmagazine.net/article/2025/11/minimum-viable-hospital-protect-patient-care-and-build-cyber-resilience">HealthTech Magazine, Nov. 2025</a></td></tr>
+<tr class="verdict-not-checkable-here"><td>24</td><td>We can't expect modern security and resilience from technology environments that were never designed to support them. This isn't just a cybersecurity problem. It's a business modernization problem.</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>11</td><td>The company said in an SEC filing that the threat actor gained access to its third-party hosted business applications through a social engineering attack.</td><td><strong>true</strong></td></tr>
+<tr class="verdict-true"><td>13</td><td>In a disclosure letter filed with the State of California, the company said attackers might have accessed names, Social Security numbers, addresses, dates of birth, clinical diagnoses and more.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Quest Diagnostics is notifying 2.45 million people that their personal information was compromised in an October 2026 security incident, the company disclosed in an SEC filing on Dec. 18.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>2.45 million; Dec. 18</dd>
+<dt>Independent evidence</dt><dd>'approximately 2.45 million individuals', 8-K signed Dec. 18, 2026<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Item 8.01 8-K.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; According to Quest, a threat actor gained access to its patient data on Oct. 12 after compromising the company's Quanum Lab Services Manager system, which healthcare providers use to order lab tests and view results. Quest said it discovered the intrusion on Oct. 21 and fully remediated it on Oct. 23.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>Oct. 12, 21, 23</dd>
+<dt>Independent evidence</dt><dd>Access Oct. 12-21; identified Oct. 21; remediated and restored by Oct. 23<ul class="claim-sources"><li><a href="https://www.questdiagnostics.com/links/quanum-notice">Quest Quanum notice</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Quest's own notice page.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Potentially compromised information includes patients' names, Social Security numbers, laboratory test results, diagnosis codes, health insurance information, contact information and dates of birth.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Name, contact information, date of birth, Social Security number, test results, diagnosis codes, health plan information<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></li><li><a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></li></ul></dd>
+<dt>Why</dt><dd>All listed elements appear in the 8-K and notice, which say they varied by individual.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; ransomware attacks on healthcare organizations rose 14% in the first half of 2026, compared to the previous six-month period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>14%</dd>
+<dt>Independent evidence</dt><dd>360 to 410 = 13.9% (worldwide, confirmed plus unconfirmed)<ul class="claim-sources"><li><a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Comparitech. The figure is worldwide, which the article does not say; see the framing note.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Clinical facilities, such as hospitals and medical practices, saw a modest increase of just over 3%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>just over 3%</dd>
+<dt>Independent evidence</dt><dd>Just over 3% worldwide; US down more than 7%<ul class="claim-sources"><li><a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the worldwide figure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; But attacks on healthcare businesses — e.g., pharmaceutical and device manufacturers, administrative services providers and healthcare tech vendors — jumped 35%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>35%</dd>
+<dt>Independent evidence</dt><dd>'nearly 35 percent' worldwide; US +11%<ul class="claim-sources"><li><a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the worldwide figure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Federal records list 699 healthcare data breaches between January and October 2026 that affected 500 or more individuals, according to analysis by the HIPAA Journal.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>699</dd>
+<dt>Warehouse says</dt><dd>700 (Jan-Oct by submission date; snapshot through Nov. 25) <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd>HIPAA Journal: 'the running total for 2026 now stands at 699 data breaches' (read with the checker's own fetch tool; web_fetch got HTTP 403)<ul class="claim-sources"><li><a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches HIPAA Journal; our count differs by one, consistent with later portal updates.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT COUNT(*) FROM health.hhs_ocr_breaches WHERE breach_year = 2026 AND breach_submission_date &lt;= DATE '2026-10-31'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; a notice filed with the State of Iowa, affected more than 29 million people nationwide.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>more than 29 million</dd>
+<dt>Warehouse says</dt><dd>15,000,000 on the HHS portal (earlier July report) <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd>'just over 29 million individuals' (Oct. 27, 2026 filing)<ul class="claim-sources"><li><a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG filing</a></li><li><a href="https://www.iowaattorneygeneral.gov/for-consumers/security-breach-notifications">Iowa AG breach notifications page</a></li></ul></dd>
+<dt>Why</dt><dd>The later state filing supersedes the portal figure.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'DentaQuest, LLC' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The ShinyHunters gang claimed responsibility for the attack on the Massachusetts-based dental and vision benefits administrator.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>ShinyHunters listed DentaQuest on its leak site in May and published data<ul class="claim-sources"><li><a href="https://securityaffairs.com/193274/cyber-crime/dentaquest-breach-shinyhunters-publish-data-impacting-2-6m-people.html">Security Affairs</a></li></ul></dd>
+<dt>Why</dt><dd>DentaQuest itself has not named an attacker.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The following month, a breach at iRhythm Technologies, a manufacturer of wearable cardiac devices, exposed 8.2 million people's private information, including names, addresses and device serial numbers.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>8.2 million</dd>
+<dt>Warehouse says</dt><dd>8,179,772 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://finviz.com/news/398417/irhythm-provides-update-on-cybersecurity-incident-previously-disclosed-in-june-2026">iRhythm Oct. 2 release</a></li></ul></dd>
+<dt>Why</dt><dd>Count matches HHS; data fields and June dates match iRhythm's Oct. 2 release.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'iRhythm Technologies, Inc.' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; The company said in an SEC filing that the threat actor gained access to its third-party hosted business applications through a social engineering attack.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>8-K: affected data 'was obtained through social engineering and is from certain third-party-hosted business applications'<ul class="claim-sources"><li><a href="https://www.sec.gov/Archives/edgar/data/1388658/000138865826000055/irtc-20260610.htm">iRhythm 8-K</a></li></ul></dd>
+<dt>Why</dt><dd>The June 8-K says this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; In April, a data breach involving a third-party contractor for Lumexa Imaging, a diagnostic imaging services provider, potentially exposed the data of 5.8 million patients.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>April; 5.8 million</dd>
+<dt>Warehouse says</dt><dd>5,830,949 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Documents were taken from March 31 to April 9, so the intrusion began in March.</dd>
+<dt>Why</dt><dd>Count is right; the timing is slightly loose.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'Lumexa Imaging' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; In a disclosure letter filed with the State of California, the company said attackers might have accessed names, Social Security numbers, addresses, dates of birth, clinical diagnoses and more.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Letter: name, date of birth, address, phone, Social Security number, insurance and clinical information including diagnoses may have been viewed or obtained<ul class="claim-sources"><li><a href="https://oag.ca.gov/system/files/Lumexa%20-%20California%20Notification.pdf">Lumexa notice</a></li></ul></dd>
+<dt>Why</dt><dd>The letter says this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; According to the Department of Health and Human Services, other significant attacks reported this year targeted Marathon Health, with 5.7 million people affected</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>5.7 million</dd>
+<dt>Warehouse says</dt><dd>5,687,724 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://oag.ca.gov/system/files/Marathon_California%20Notification.pdf">Marathon notice</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the portal.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'Marathon Health' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; AdaptHealth, with 4.1 million affected</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>4.1 million</dd>
+<dt>Warehouse says</dt><dd>4,115,802 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.medtechdive.com/news/adapthealth-discloses-patient-data-was-stolen-in-cyberattack/824590">MedTech Dive</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the portal.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'AdaptHealth, LLC' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; and CareCloud, Inc., with 3.8 million affected.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.8 million</dd>
+<dt>Warehouse says</dt><dd>3,756,469 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Why</dt><dd>Matches the portal.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT individuals_affected FROM health.hhs_ocr_breaches WHERE entity_name = 'CareCloud, Inc.' AND breach_year = 2026</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; The attack is the latest in a series of multimillion-person healthcare data breaches reported this year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>15 breaches of 2 million or more people in 2026 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive, 5 biggest breaches of 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1, #10, #14</dd>
+<dt>What that evidence found</dt><dd>Quest reports 2.45 million; HHS shows many 2026 breaches in the millions.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Confirmed on the portal.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT entity_name, individuals_affected FROM health.hhs_ocr_breaches WHERE breach_year = 2026 AND individuals_affected &gt;= 2000000</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; In May, DentaQuest suffered the largest reported healthcare breach of the year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>15,000,000, the largest of 2026 <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.dentaquest.com/en/notice-of-data-breach">DentaQuest notice</a></li></ul></dd>
+<dt>Rests on</dt><dd>#8</dd>
+<dt>What that evidence found</dt><dd>The incident began May 17 and affects more than 29 million per the Iowa filing.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Largest on either figure.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT entity_name, individuals_affected FROM health.hhs_ocr_breaches WHERE breach_year = 2026 ORDER BY individuals_affected DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#19 &middot; <strong>mostly true</strong> &mdash; Biggest healthcare data breaches in 2026</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Aesto 9,540,683 (2nd largest) and Unlimited Technology Systems 3,803,750 are missing <code>health.hhs_ocr_breaches</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://oag.ca.gov/system/files/Everside%20-%20California%20Notification_Redacted.pdf">Aesto notice</a></li><li><a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive top five</a></li></ul></dd>
+<dt>Rests on</dt><dd>#10, #12, #14, #15, #16</dd>
+<dt>What that evidence found</dt><dd>The HHS portal ranks Aesto second and Unlimited Technology Systems above CareCloud.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The section under this heading leaves out the second-largest breach on the HHS portal.</dd>
+<dt>Why</dt><dd>The entries given are correct; the list is incomplete and does not claim to be complete.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT entity_name, individuals_affected FROM health.hhs_ocr_breaches WHERE breach_year = 2026 AND individuals_affected &gt;= 2000000 ORDER BY individuals_affected DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Many experts predict that cyberattacks on healthcare organizations will accelerate in 2027, as increasingly sophisticated AI speeds up vulnerability discovery and exploitation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>AHA advisers name frontier-AI misuse as a 2027 concern and say AI is accelerating breaches<ul class="claim-sources"><li><a href="https://www.chiefhealthcareexecutive.com/view/hospitals-and-cybersecurity-what-to-watch-in-2027">Chief Healthcare Executive, Nov. 30, 2026</a></li><li><a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview with Elrod</a></li></ul></dd>
+<dt>Why</dt><dd>It is a forecast, so this grades only that experts say it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; As a CISO charged with defending 18 hospitals and more than 300 clinics</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>18 hospitals, 300+ clinics</dd>
+<dt>Independent evidence</dt><dd>13 hospitals before the Nov. merger plus Samaritan's 5 = 18; more than 300 care locations<ul class="claim-sources"><li><a href="https://finance.yahoo.com/healthcare/articles/multicare-samaritan-complete-merger-153912997.html">Healthcare Dive via Yahoo</a></li><li><a href="https://www.yahoo.com/news/articles/tacoma-based-health-giant-expanding-212520237.html">Yahoo News</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Healthcare Dive's merger report and a local report.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#22 &middot; <strong>not checkable here</strong> &mdash; Attackers are increasingly able to move at machine speed while most of our defensive processes still operate at human speed. That's a pretty significant gap, and it's not going to close on its own.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jason Elrod — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is a figurative professional judgment from a private interview; no evidence can test it as worded. He voiced a similar view to ISMG in June.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>This is a figurative professional judgment from a private interview; no evidence can test it as worded. He voiced a similar view to ISMG in June.</dd>
+<dt>Warehouse searched for</dt><dd>healthcare data breaches HIPAA breach portal individuals affected</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#23 &middot; <strong>not checkable here</strong> &mdash; I've been pushing a concept I call the 'Minimum Viable Hospital'</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jason Elrod — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://healthtechmagazine.net/article/2025/11/minimum-viable-hospital-protect-patient-care-and-build-cyber-resilience">HealthTech Magazine, Nov. 2025</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: It is a personal account of what he advocates, a belief no evidence can test; the term itself was already in use before it.</dd>
+<dt>Why</dt><dd>It is a personal account of what he advocates, a belief no evidence can test; the term itself was already in use before it.</dd>
+<dt>Warehouse searched for</dt><dd>healthcare data breaches HIPAA breach portal individuals affected</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#24 &middot; <strong>not checkable here</strong> &mdash; We can't expect modern security and resilience from technology environments that were never designed to support them. This isn't just a cybersecurity problem. It's a business modernization problem.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jason Elrod — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bankinfosecurity.com/ai-exploit-risks-pushing-healthcare-security-shift-a-31914">ISMG interview</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: This is a belief about strategy that no evidence can settle.</dd>
+<dt>Why</dt><dd>This is a belief about strategy that no evidence can settle.</dd>
+<dt>Warehouse searched for</dt><dd>healthcare data breaches HIPAA breach portal individuals affected</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Ransomware: worldwide versus United States</h2>
+<table><tr><th>H2 2025 to H1 2026</th><th>Worldwide (the article's figure)</th><th>United States (same Comparitech page)</th></tr><tr><td>All healthcare</td><td>+14% (360 to 410)</td><td>225 attacks in H1 2026; about flat (our derivation)</td></tr><tr><td>Providers (hospitals, clinics)</td><td>+3%</td><td>down more than 7%</td></tr><tr><td>Healthcare businesses</td><td>+35%</td><td>+11% (71 to 79)</td></tr></table><p>Only 31 of the 225 US attacks were confirmed. The "about flat" US total is derived from the page's US figures; Comparitech does not print it.</p>
+</section>
+<section>
+<h2>2026 breaches on the HHS OCR portal</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><table><tr><th><label class="srth" for="s5-t1-s1">Entity<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">People affected (OCR)<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">In the article?<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>DentaQuest</td><td>15,000,000 (the Oct. 27 Iowa filing says just over 29 million)</td><td>Yes, as 29 million+</td></tr><tr><td>Aesto</td><td>9,540,683</td><td><strong>No</strong></td></tr><tr><td>iRhythm</td><td>8,179,772</td><td>Yes, 8.2M</td></tr><tr><td>Lumexa Imaging</td><td>5,830,949</td><td>Yes, 5.8M</td></tr><tr><td>Marathon Health</td><td>5,687,724</td><td>Yes, 5.7M</td></tr><tr><td>AdaptHealth</td><td>4,115,802</td><td>Yes, 4.1M</td></tr><tr><td>Unlimited Technology Systems</td><td>3,803,750</td><td><strong>No</strong></td></tr><tr><td>CareCloud</td><td>3,756,469</td><td>Yes, 3.8M</td></tr></tbody><tbody class="srt s1"><tr><td>AdaptHealth</td><td>4,115,802</td><td>Yes, 4.1M</td></tr><tr><td>Aesto</td><td>9,540,683</td><td><strong>No</strong></td></tr><tr><td>CareCloud</td><td>3,756,469</td><td>Yes, 3.8M</td></tr><tr><td>DentaQuest</td><td>15,000,000 (the Oct. 27 Iowa filing says just over 29 million)</td><td>Yes, as 29 million+</td></tr><tr><td>iRhythm</td><td>8,179,772</td><td>Yes, 8.2M</td></tr><tr><td>Lumexa Imaging</td><td>5,830,949</td><td>Yes, 5.8M</td></tr><tr><td>Marathon Health</td><td>5,687,724</td><td>Yes, 5.7M</td></tr><tr><td>Unlimited Technology Systems</td><td>3,803,750</td><td><strong>No</strong></td></tr></tbody><tbody class="srt s2"><tr><td>DentaQuest</td><td>15,000,000 (the Oct. 27 Iowa filing says just over 29 million)</td><td>Yes, as 29 million+</td></tr><tr><td>Aesto</td><td>9,540,683</td><td><strong>No</strong></td></tr><tr><td>iRhythm</td><td>8,179,772</td><td>Yes, 8.2M</td></tr><tr><td>Lumexa Imaging</td><td>5,830,949</td><td>Yes, 5.8M</td></tr><tr><td>Marathon Health</td><td>5,687,724</td><td>Yes, 5.7M</td></tr><tr><td>AdaptHealth</td><td>4,115,802</td><td>Yes, 4.1M</td></tr><tr><td>Unlimited Technology Systems</td><td>3,803,750</td><td><strong>No</strong></td></tr><tr><td>CareCloud</td><td>3,756,469</td><td>Yes, 3.8M</td></tr></tbody><tbody class="srt s3"><tr><td>DentaQuest</td><td>15,000,000 (the Oct. 27 Iowa filing says just over 29 million)</td><td>Yes, as 29 million+</td></tr><tr><td>iRhythm</td><td>8,179,772</td><td>Yes, 8.2M</td></tr><tr><td>Lumexa Imaging</td><td>5,830,949</td><td>Yes, 5.8M</td></tr><tr><td>Marathon Health</td><td>5,687,724</td><td>Yes, 5.7M</td></tr><tr><td>AdaptHealth</td><td>4,115,802</td><td>Yes, 4.1M</td></tr><tr><td>CareCloud</td><td>3,756,469</td><td>Yes, 3.8M</td></tr><tr><td>Aesto</td><td>9,540,683</td><td><strong>No</strong></td></tr><tr><td>Unlimited Technology Systems</td><td>3,803,750</td><td><strong>No</strong></td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>Aesto's intrusion was in December 2025 and was reported in 2026, so it falls within "attacks reported this year". The article never says its list is complete. The warehouse copy of the portal runs to Nov. 25, 2026; Healthcare Dive's Dec. 22 reading of the portal shows the same top five.</p>
+</section>
+<section>
+<h2>Context and limits</h2>
+<ul><li><strong>DentaQuest's two numbers.</strong> The HHS portal shows 15 million, from the July report. The article's 29 million comes from a later filing with Iowa's attorney general. Both make it the year's largest.</li><li><strong>Quest dates.</strong> Oct. 12 and Oct. 23 come from Quest's own notice page. The SEC 8-K gives only Oct. 21. Quest says it has no evidence the data was misused and that financial and driver's license data were not involved; the article omits this.</li><li><strong>Warehouse gaps.</strong> Quest is not yet in the HHS table. The SEC cyber-incident table covers Item 1.05 filings only, and Quest filed under Item 8.01, so the Quest claims rest on the filing and the company notice.</li><li><strong>AI framing.</strong> None of the sources read attributes any of the listed breaches to AI. iRhythm, AdaptHealth and Marathon describe social engineering or impersonation. Quest has not said how the intruder got in.</li><li><strong>"Minimum Viable Hospital".</strong> The term was already in use (HealthTech Magazine, November 2025) before this interview.</li><li><strong>Not graded.</strong> Elrod's stated 2027 priority and his advice on identity controls, zero trust, patching, recovery and defensive AI are interview remarks and recommendations with no published source to check. General lines such as "the healthcare sector experienced its share of threat activity" and "CISOs often face notoriously challenging operating environments" are commentary.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>6 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 15 rows — 3438 ms</summary><pre><code>SELECT entity_name, &quot;state&quot;, covered_entity_type, individuals_affected, breach_submission_date, breach_type, report_status FROM health.hhs_ocr_breaches WHERE breach_year = 2026 AND individuals_affected &gt;= 2000000 ORDER BY individuals_affected DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 10 rows — 404 ms</summary><pre><code>SELECT entity_name, individuals_affected, breach_submission_date, breach_year FROM health.hhs_ocr_breaches WHERE breach_year &gt;= 2025 AND (LOWER(entity_name) LIKE '%quest%' OR LOWER(entity_name) LIKE '%irhythm%' OR LOWER(entity_name) LIKE '%lumexa%' OR LOWER(entity_name) LIKE '%marathon health%' OR LOWER(entity_name) LIKE '%adapthealth%' OR LOWER(entity_name) LIKE '%carecloud%' OR LOWER(entity_name) LIKE '%us radiology%' OR LOWER(entity_name) LIKE '%multicare%') ORDER BY entity_name</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 451 ms</summary><pre><code>SELECT EXTRACT(MONTH FROM breach_submission_date) AS m, COUNT(*) AS n, SUM(individuals_affected) AS people, MAX(breach_submission_date) AS maxd FROM health.hhs_ocr_breaches WHERE breach_year = 2026 GROUP BY EXTRACT(MONTH FROM breach_submission_date) ORDER BY m</code></pre></details>
+<details class="sqltoggle"><summary>query — 1650 ms</summary><pre><code>SELECT company_name, cik, filing_date, filing_type, items, SUBSTRING(incident_text FROM 1 FOR 1500) AS t FROM sec.cyber_incident_disclosures WHERE LOWER(company_name) LIKE '%quest%' OR LOWER(company_name) LIKE '%irhythm%' OR LOWER(company_name) LIKE '%adapthealth%' OR LOWER(company_name) LIKE '%carecloud%' ORDER BY filing_date</code></pre></details>
+<details class="sqltoggle"><summary>define_dataset — 0 ms</summary><pre><code>SELECT entity_name, individuals_affected, breach_submission_date, breach_type, covered_entity_type FROM health.hhs_ocr_breaches WHERE breach_year = 2026</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 736 ms</summary><pre><code>WITH ocr2026 AS (SELECT entity_name, individuals_affected, breach_submission_date, breach_type, covered_entity_type FROM health.hhs_ocr_breaches WHERE breach_year = 2026) SELECT COUNT(*) AS n_all, SUM(CASE WHEN breach_submission_date &lt;= DATE '2026-10-31' THEN 1 ELSE 0 END) AS jan_oct, SUM(CASE WHEN breach_submission_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-31' THEN 1 ELSE 0 END) AS oct_n, SUM(individuals_affected) AS people, MAX(breach_submission_date) AS max_date FROM ocr2026</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica health.hhs_ocr_breaches (HHS OCR portal) <span class="note">— 2026 rows through Nov. 25</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT entity_name, individuals_affected, breach_submission_date FROM health.hhs_ocr_breaches WHERE breach_year = 2026 AND individuals_affected &gt;= 2000000 ORDER BY individuals_affected DESC</code></pre></details></li>
+<li><a href="https://www.sec.gov/Archives/edgar/data/0001022079/000094787126001111/ss7181133_8k.htm">Quest 8-K</a></li>
+<li><a href="https://www.questdiagnostics.com/links/quanum-notice">Quest notice</a></li>
+<li><a href="https://www.comparitech.com/news/healthcare-ransomware-roundup-h1-2026-stats-on-attacks-ransoms-and-data-breaches/">Comparitech H1 2026 healthcare roundup</a></li>
+<li><a href="https://datawrapper.dwcdn.net/gPdJA/1/dataset.csv">Comparitech country chart data</a></li>
+<li><a href="https://www.iowaattorneygeneral.gov/media/cms/10272026_DentaQuest_LLC_Supplementa_20256FF3C4474.pdf">Iowa AG DentaQuest filing</a></li>
+<li><a href="https://www.hipaajournal.com/october-2026-healthcare-data-breach-report/">HIPAA Journal October 2026</a></li>
+<li><a href="https://www.healthcaredive.com/news/5-biggest-healthcare-data-breaches-in-2026/886695/">Healthcare Dive: 5 biggest breaches of 2026</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

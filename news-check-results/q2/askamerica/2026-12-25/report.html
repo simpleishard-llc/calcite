@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Utility Dive article's claims about transmission spending, retail electricity prices and what drove the increase are somewhat biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+#s6-t2-s1:checked ~ table tbody.s0{display:none}
+#s6-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s6-t2-s1:checked ~ table label[for="s6-t2-s1"]{color:var(--link)}
+#s6-t2-s1:checked ~ table label[for="s6-t2-s1"] .srtcue{opacity:1}
+#s6-t2-s1:checked ~ .srtreset{display:inline-block}
+#s6-t2-s2:checked ~ table tbody.s0{display:none}
+#s6-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s6-t2-s2:checked ~ table label[for="s6-t2-s2"]{color:var(--link)}
+#s6-t2-s2:checked ~ table label[for="s6-t2-s2"] .srtcue{opacity:1}
+#s6-t2-s2:checked ~ .srtreset{display:inline-block}
+#s6-t2-s3:checked ~ table tbody.s0{display:none}
+#s6-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s6-t2-s3:checked ~ table label[for="s6-t2-s3"]{color:var(--link)}
+#s6-t2-s3:checked ~ table label[for="s6-t2-s3"] .srtcue{opacity:1}
+#s6-t2-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Utility Dive article's claims about transmission spending, retail electricity prices and what drove the increase are somewhat biased and mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Checked against the LBNL report (Dec. 2026), EIA retail prices and BLS CPI and PPI data</p>
+<p class="under-review"><span>Article under review</span><a href="https://www.utilitydive.com/news/transmission-spending-to-blame-for-20-of-retail-electricity-price-rise-lb/886599/">https://www.utilitydive.com/news/transmission-spending-to-blame-for-20-of-retail-electricity-price-rise-lb/886599/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 777" width="880" height="777" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="777" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Nominal prices rose; inflation-adjusted prices did not</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">US all-sector average retail price (EIA) and producer prices (BLS)</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="268" viewBox="0 0 840 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Average retail electricity price, cents per kWh</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="60" y1="190" x2="818" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="52" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="173.25" x2="818" y2="173.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="52" y="177.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="60" y1="156.50" x2="818" y2="156.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="52" y="160.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="60" y1="139.75" x2="818" y2="139.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="52" y="143.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="60" y1="123" x2="818" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="52" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="60" y1="106.25" x2="818" y2="106.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="52" y="110.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="89.50" x2="818" y2="89.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="52" y="93.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+      <line class="grid" x1="60" y1="72.75" x2="818" y2="72.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-7" class="tick" x="52" y="76.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">14</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-8" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">16</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="190" x2="818" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-y-axis-title" class="axis-title" x="14" y="123" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 123)">cents/kWh</text>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-2010" class="tick" x="83.69" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2010</text>
+      <text id="p1-xtick-2011" class="tick" x="131.06" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2011</text>
+      <text id="p1-xtick-2012" class="tick" x="178.44" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2012</text>
+      <text id="p1-xtick-2013" class="tick" x="225.81" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2013</text>
+      <text id="p1-xtick-2014" class="tick" x="273.19" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2014</text>
+      <text id="p1-xtick-2015" class="tick" x="320.56" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2015</text>
+      <text id="p1-xtick-2016" class="tick" x="367.94" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2016</text>
+      <text id="p1-xtick-2017" class="tick" x="415.31" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2017</text>
+      <text id="p1-xtick-2018" class="tick" x="462.69" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="510.06" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2019</text>
+      <text id="p1-xtick-2020" class="tick" x="557.44" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2020</text>
+      <text id="p1-xtick-2021" class="tick" x="604.81" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2021</text>
+      <text id="p1-xtick-2022" class="tick" x="652.19" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2022</text>
+      <text id="p1-xtick-2023" class="tick" x="699.56" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="746.94" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p1-xtick-2025" class="tick" x="794.31" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+    </g>
+    <g id="p1-series-nominal" class="series">
+      <path id="p1-line-nominal" class="line" d="M 83.69 107.67 L 131.06 107.09 L 178.44 107.59 L 225.81 105.66 L 273.19 102.57 L 320.56 102.82 L 367.94 103.99 L 415.31 102.23 L 462.69 101.81 L 510.06 101.73 L 557.44 101.31 L 604.81 97.04 L 652.19 86.49 L 699.56 83.81 L 746.94 81.63 L 794.31 76.44" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2010 — Nominal: 9.83</title>
+        <circle id="p1-mark-nominal-2010" class="point" cx="83.69" cy="107.67" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="83.69" cy="107.67" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — Nominal: 9.9</title>
+        <circle id="p1-mark-nominal-2011" class="point" cx="131.06" cy="107.09" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="131.06" cy="107.09" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — Nominal: 9.84</title>
+        <circle id="p1-mark-nominal-2012" class="point" cx="178.44" cy="107.59" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="178.44" cy="107.59" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — Nominal: 10.07</title>
+        <circle id="p1-mark-nominal-2013" class="point" cx="225.81" cy="105.66" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="225.81" cy="105.66" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — Nominal: 10.44</title>
+        <circle id="p1-mark-nominal-2014" class="point" cx="273.19" cy="102.57" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="273.19" cy="102.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Nominal: 10.41</title>
+        <circle id="p1-mark-nominal-2015" class="point" cx="320.56" cy="102.82" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="320.56" cy="102.82" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Nominal: 10.27</title>
+        <circle id="p1-mark-nominal-2016" class="point" cx="367.94" cy="103.99" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="367.94" cy="103.99" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Nominal: 10.48</title>
+        <circle id="p1-mark-nominal-2017" class="point" cx="415.31" cy="102.23" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="415.31" cy="102.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Nominal: 10.53</title>
+        <circle id="p1-mark-nominal-2018" class="point" cx="462.69" cy="101.81" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="462.69" cy="101.81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Nominal: 10.54</title>
+        <circle id="p1-mark-nominal-2019" class="point" cx="510.06" cy="101.73" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="510.06" cy="101.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Nominal: 10.59</title>
+        <circle id="p1-mark-nominal-2020" class="point" cx="557.44" cy="101.31" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="557.44" cy="101.31" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Nominal: 11.1</title>
+        <circle id="p1-mark-nominal-2021" class="point" cx="604.81" cy="97.04" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="604.81" cy="97.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Nominal: 12.36</title>
+        <circle id="p1-mark-nominal-2022" class="point" cx="652.19" cy="86.49" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="652.19" cy="86.49" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Nominal: 12.68</title>
+        <circle id="p1-mark-nominal-2023" class="point" cx="699.56" cy="83.81" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="699.56" cy="83.81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Nominal: 12.94</title>
+        <circle id="p1-mark-nominal-2024" class="point" cx="746.94" cy="81.63" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="746.94" cy="81.63" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Nominal: 13.56</title>
+        <circle id="p1-mark-nominal-2025" class="point" cx="794.31" cy="76.44" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="794.31" cy="76.44" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-2025-dollars" class="series">
+      <path id="p1-line-2025-dollars" class="line" d="M 83.69 68.48 L 131.06 71.33 L 178.44 74.43 L 225.81 73.42 L 273.19 71.08 L 320.56 71.58 L 367.94 74.59 L 415.31 74.76 L 462.69 76.94 L 510.06 78.86 L 557.44 79.70 L 604.81 79.53 L 652.19 76.10 L 699.56 77.77 L 746.94 78.78 L 794.31 76.44" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2010 — 2025 dollars: 14.51</title>
+        <circle id="p1-mark-2025-dollars-2010" class="point" cx="83.69" cy="68.48" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="83.69" cy="68.48" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — 2025 dollars: 14.17</title>
+        <circle id="p1-mark-2025-dollars-2011" class="point" cx="131.06" cy="71.33" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="131.06" cy="71.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — 2025 dollars: 13.8</title>
+        <circle id="p1-mark-2025-dollars-2012" class="point" cx="178.44" cy="74.43" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="178.44" cy="74.43" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — 2025 dollars: 13.92</title>
+        <circle id="p1-mark-2025-dollars-2013" class="point" cx="225.81" cy="73.42" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="225.81" cy="73.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — 2025 dollars: 14.2</title>
+        <circle id="p1-mark-2025-dollars-2014" class="point" cx="273.19" cy="71.08" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="273.19" cy="71.08" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — 2025 dollars: 14.14</title>
+        <circle id="p1-mark-2025-dollars-2015" class="point" cx="320.56" cy="71.58" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="320.56" cy="71.58" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — 2025 dollars: 13.78</title>
+        <circle id="p1-mark-2025-dollars-2016" class="point" cx="367.94" cy="74.59" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="367.94" cy="74.59" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — 2025 dollars: 13.76</title>
+        <circle id="p1-mark-2025-dollars-2017" class="point" cx="415.31" cy="74.76" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="415.31" cy="74.76" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — 2025 dollars: 13.5</title>
+        <circle id="p1-mark-2025-dollars-2018" class="point" cx="462.69" cy="76.94" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="462.69" cy="76.94" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — 2025 dollars: 13.27</title>
+        <circle id="p1-mark-2025-dollars-2019" class="point" cx="510.06" cy="78.86" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="510.06" cy="78.86" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — 2025 dollars: 13.17</title>
+        <circle id="p1-mark-2025-dollars-2020" class="point" cx="557.44" cy="79.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="557.44" cy="79.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — 2025 dollars: 13.19</title>
+        <circle id="p1-mark-2025-dollars-2021" class="point" cx="604.81" cy="79.53" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="604.81" cy="79.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — 2025 dollars: 13.6</title>
+        <circle id="p1-mark-2025-dollars-2022" class="point" cx="652.19" cy="76.10" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="652.19" cy="76.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — 2025 dollars: 13.4</title>
+        <circle id="p1-mark-2025-dollars-2023" class="point" cx="699.56" cy="77.77" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="699.56" cy="77.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — 2025 dollars: 13.28</title>
+        <circle id="p1-mark-2025-dollars-2024" class="point" cx="746.94" cy="78.78" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="746.94" cy="78.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — 2025 dollars: 13.56</title>
+        <circle id="p1-mark-2025-dollars-2025" class="point" cx="794.31" cy="76.44" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="794.31" cy="76.44" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-nominal" x="340" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-nominal" class="legend-label" x="356" y="243" fill="#1f2328" font-size="11" style="font-size:11px">Nominal</text>
+      <rect id="p1-legend-swatch-2025-dollars" x="416" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-2025-dollars" class="legend-label" x="432" y="243" fill="#1f2328" font-size="11" style="font-size:11px">2025 dollars</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="363" fill="#6b7280">LBNL's 20% is a share of the nominal line's rise</text>
+  <rect class="panel-edge" x="20" y="398" width="840" height="268" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="398" width="840" height="268" viewBox="0 0 840 268" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="268" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Price change by period, percent</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="60" y1="190" x2="818" y2="190" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="52" y="194" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="167.67" x2="818" y2="167.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="52" y="171.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="60" y1="145.33" x2="818" y2="145.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="52" y="149.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="123" x2="818" y2="123" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="52" y="127" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="60" y1="100.67" x2="818" y2="100.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="52" y="104.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="78.33" x2="818" y2="78.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="52" y="82.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="60" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="190" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="190" x2="818" y2="190" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="123" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 123)">percent</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-consumer-prices" class="tick" x="186.33" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Consumer prices</text>
+      <text id="p2-xtick-power-and-distribution-transformers" class="tick" x="439" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Power and distribution transformers</text>
+      <text id="p2-xtick-switchgear" class="tick" x="691.67" y="208" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Switchgear</text>
+    </g>
+    <g id="p2-series-2010-2021" class="series">
+      <g class="hover">
+        <title>Consumer prices — 2010-2021: 24.3</title>
+        <rect id="p2-mark-2010-2021-consumer-prices" class="bar" x="105.48" y="135.73" width="79.85" height="54.27" fill="#2563eb"/>
+        <rect class="hit" x="105.48" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2010-2021-consumer-prices" class="value-label" x="145.41" y="131.73" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">24.3</text>
+      <g class="hover">
+        <title>Power and distribution transformers — 2010-2021: 22.2</title>
+        <rect id="p2-mark-2010-2021-power-and-distribution-transformers" class="bar" x="358.15" y="140.42" width="79.85" height="49.58" fill="#2563eb"/>
+        <rect class="hit" x="358.15" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2010-2021-power-and-distribution-transformers" class="value-label" x="398.07" y="136.42" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">22.2</text>
+      <g class="hover">
+        <title>Switchgear — 2010-2021: 20</title>
+        <rect id="p2-mark-2010-2021-switchgear" class="bar" x="610.81" y="145.33" width="79.85" height="44.67" fill="#2563eb"/>
+        <rect class="hit" x="610.81" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2010-2021-switchgear" class="value-label" x="650.74" y="141.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">20</text>
+    </g>
+    <g id="p2-series-2021-2025" class="series">
+      <g class="hover">
+        <title>Consumer prices — 2021-2025: 18.8</title>
+        <rect id="p2-mark-2021-2025-consumer-prices" class="bar" x="186.33" y="148.01" width="79.85" height="41.99" fill="#ea580c"/>
+        <rect class="hit" x="186.33" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2021-2025-consumer-prices" class="value-label" x="226.26" y="144.01" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">18.8</text>
+      <g class="hover">
+        <title>Power and distribution transformers — 2021-2025: 51.9</title>
+        <rect id="p2-mark-2021-2025-power-and-distribution-transformers" class="bar" x="439" y="74.09" width="79.85" height="115.91" fill="#ea580c"/>
+        <rect class="hit" x="439" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2021-2025-power-and-distribution-transformers" class="value-label" x="478.93" y="70.09" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">51.9</text>
+      <g class="hover">
+        <title>Switchgear — 2021-2025: 51.9</title>
+        <rect id="p2-mark-2021-2025-switchgear" class="bar" x="691.67" y="74.09" width="79.85" height="115.91" fill="#ea580c"/>
+        <rect class="hit" x="691.67" y="56" width="79.85" height="134" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2021-2025-switchgear" class="value-label" x="731.59" y="70.09" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">51.9</text>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-2010-2021" x="334" y="234" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-2010-2021" class="legend-label" x="350" y="243" fill="#1f2328" font-size="11" style="font-size:11px">2010-2021</text>
+      <rect id="p2-legend-swatch-2021-2025" x="428" y="234" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-2021-2025" class="legend-label" x="444" y="243" fill="#1f2328" font-size="11" style="font-size:11px">2021-2025</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="679" fill="#6b7280">Equipment outran inflation only after 2021 in these series</text>
+  <text class="footnote" x="20" y="724" fill="#6b7280">2025 CPI averages 11 months. PPI series are proxies, not LBNL's Handy-Whitman index.</text>
+  <g id="brand">
+  <svg x="20" y="736" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="751" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:62738/a/0be45d9e5e4eb986005ec5baa9cbcf38.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: Two Pinocchios.</strong> Most figures match the Lawrence Berkeley National Laboratory (LBNL) report. The 20% share is real, but it is a share of the <em>nominal</em> (not inflation-adjusted) price rise, and the article never says so. It sets that figure right after an inflation-adjusted spending total. After inflation, the national average retail price was about 6.6% <em>lower</em> in 2025 than in 2010 (14.51 cents to 13.56 cents per kWh, in 2025 dollars).</p><p>The article also says the 2010-2025 doubling in spending was driven by equipment costs outpacing inflation. LBNL ties that to recent years only (since 2021). Transformer and switchgear producer prices rose slightly less than or about as much as consumer prices from 2010 to 2021.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The headline and lead give transmission as the source of about 20% of the retail price rise, next to an inflation-adjusted spending figure, without saying the 20% is a share of the nominal rise. After inflation the national average retail price fell about 6.6% from 2010 to 2025 (LBNL's March 2026 price report says 6%). LBNL also says transmission can unlock lower-cost supply and that rising costs are not necessarily a problem, which 'to blame' does not convey.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 90/100 — honest</strong> &middot; <strong>Bias +40/100 — somewhat biased</strong></p><p>26 claims graded, 0 not gradable, 8 fell short. In this article only. <strong>Citejacking:</strong> #4, #5 lean on cited evidence that does not carry them.</p></div>
+<p><strong>18</strong> true &middot; <strong>7</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>26</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Transmission spending to blame for 20% of retail electricity price rise: LBNL</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>driven by equipment costs rising faster than inflation</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — overreach<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>That spending was the source of about 20% of the increase in retail electricity prices</td><td><strong>mostly true</strong></td><td>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>a significant decline in construction of new transmission lines and substations</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></td></tr><tr class="verdict-true"><td>3</td><td>U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>6</td><td>ISO New England saw a particularly sharp rise in transmission rates during the period</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></td></tr><tr class="verdict-true"><td>8</td><td>Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>9</td><td>Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></td></tr><tr class="verdict-true"><td>10</td><td>The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></td></tr><tr class="verdict-true"><td>13</td><td>Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>15</td><td>The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></td></tr><tr class="verdict-true"><td>16</td><td>Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></td></tr><tr class="verdict-true"><td>18</td><td>The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></td></tr><tr class="verdict-true"><td>21</td><td>A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></td></tr><tr class="verdict-true"><td>22</td><td>By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></td></tr><tr class="verdict-true"><td>24</td><td>Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></td></tr><tr class="verdict-true"><td>25</td><td>Transmission equipment price increases have outstripped inflation</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></td></tr><tr class="verdict-true"><td>26</td><td>while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></td></tr><tr class="verdict-true"><td>27</td><td>LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></td></tr><tr class="verdict-true"><td>29</td><td>LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></td></tr><tr class="verdict-true"><td>30</td><td>and for more new investments to go into higher-voltage lines</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></td></tr><tr class="verdict-true"><td>31</td><td>Lawrence Berkeley National Laboratory said in a report this month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>31</td><td>Lawrence Berkeley National Laboratory said in a report this month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></td></tr><tr class="verdict-true"><td>30</td><td>and for more new investments to go into higher-voltage lines</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></td></tr><tr class="verdict-true"><td>29</td><td>LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></td></tr><tr class="verdict-true"><td>27</td><td>LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></td></tr><tr class="verdict-true"><td>26</td><td>while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></td></tr><tr class="verdict-true"><td>25</td><td>Transmission equipment price increases have outstripped inflation</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></td></tr><tr class="verdict-true"><td>24</td><td>Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></td></tr><tr class="verdict-true"><td>22</td><td>By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></td></tr><tr class="verdict-true"><td>21</td><td>A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>a significant decline in construction of new transmission lines and substations</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></td></tr><tr class="verdict-true"><td>18</td><td>The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></td></tr><tr class="verdict-true"><td>16</td><td>Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></td></tr><tr class="verdict-true"><td>15</td><td>The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></td></tr><tr class="verdict-true"><td>13</td><td>Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>10</td><td>The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></td></tr><tr class="verdict-true"><td>9</td><td>Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></td></tr><tr class="verdict-true"><td>8</td><td>Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>6</td><td>ISO New England saw a particularly sharp rise in transmission rates during the period</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — overreach<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>driven by equipment costs rising faster than inflation</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></td></tr><tr class="verdict-true"><td>3</td><td>U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>That spending was the source of about 20% of the increase in retail electricity prices</td><td><strong>mostly true</strong></td><td>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Transmission spending to blame for 20% of retail electricity price rise: LBNL</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>19</td><td>a significant decline in construction of new transmission lines and substations</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></td></tr><tr class="verdict-true"><td>21</td><td>A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></td></tr><tr class="verdict-true"><td>9</td><td>Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — overreach<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></td></tr><tr class="verdict-true"><td>30</td><td>and for more new investments to go into higher-voltage lines</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></td></tr><tr class="verdict-true"><td>22</td><td>By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>driven by equipment costs rising faster than inflation</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></td></tr><tr class="verdict-true"><td>13</td><td>Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>24</td><td>Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></td></tr><tr class="verdict-true"><td>6</td><td>ISO New England saw a particularly sharp rise in transmission rates during the period</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></td></tr><tr class="verdict-true"><td>31</td><td>Lawrence Berkeley National Laboratory said in a report this month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></td></tr><tr class="verdict-true"><td>29</td><td>LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></td></tr><tr class="verdict-true"><td>27</td><td>LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></td></tr><tr class="verdict-true"><td>16</td><td>Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>That spending was the source of about 20% of the increase in retail electricity prices</td><td><strong>mostly true</strong></td><td>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>10</td><td>The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></td></tr><tr class="verdict-true"><td>18</td><td>The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></td></tr><tr class="verdict-true"><td>15</td><td>The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></td></tr><tr class="verdict-true"><td>8</td><td>Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>25</td><td>Transmission equipment price increases have outstripped inflation</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Transmission spending to blame for 20% of retail electricity price rise: LBNL</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></td></tr><tr class="verdict-true"><td>3</td><td>U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>26</td><td>while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>2</td><td>That spending was the source of about 20% of the increase in retail electricity prices</td><td><strong>mostly true</strong></td><td>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>a significant decline in construction of new transmission lines and substations</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — overreach<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Transmission spending to blame for 20% of retail electricity price rise: LBNL</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>driven by equipment costs rising faster than inflation</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></td></tr><tr class="verdict-true"><td>3</td><td>U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>6</td><td>ISO New England saw a particularly sharp rise in transmission rates during the period</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></td></tr><tr class="verdict-true"><td>8</td><td>Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>9</td><td>Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></td></tr><tr class="verdict-true"><td>10</td><td>The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></td></tr><tr class="verdict-true"><td>13</td><td>Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>15</td><td>The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></td></tr><tr class="verdict-true"><td>16</td><td>Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></td></tr><tr class="verdict-true"><td>18</td><td>The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></td></tr><tr class="verdict-true"><td>21</td><td>A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></td></tr><tr class="verdict-true"><td>22</td><td>By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></td></tr><tr class="verdict-true"><td>24</td><td>Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></td></tr><tr class="verdict-true"><td>25</td><td>Transmission equipment price increases have outstripped inflation</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></td></tr><tr class="verdict-true"><td>27</td><td>LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></td></tr><tr class="verdict-true"><td>29</td><td>LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></td></tr><tr class="verdict-true"><td>30</td><td>and for more new investments to go into higher-voltage lines</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></td></tr><tr class="verdict-true"><td>31</td><td>Lawrence Berkeley National Laboratory said in a report this month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></td></tr><tr class="verdict-true"><td>26</td><td>while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>5</td><td>and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#9 — overreach<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>a significant decline in construction of new transmission lines and substations</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></td></tr><tr class="verdict-true"><td>15</td><td>The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></td></tr><tr class="verdict-true"><td>6</td><td>ISO New England saw a particularly sharp rise in transmission rates during the period</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></td></tr><tr class="verdict-true"><td>30</td><td>and for more new investments to go into higher-voltage lines</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></td></tr><tr class="verdict-true"><td>29</td><td>LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></td></tr><tr class="verdict-true"><td>27</td><td>LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></td></tr><tr class="verdict-true"><td>9</td><td>Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></td></tr><tr class="verdict-true"><td>10</td><td>The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></td></tr><tr class="verdict-true"><td>26</td><td>while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></td></tr><tr class="verdict-true"><td>25</td><td>Transmission equipment price increases have outstripped inflation</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></td></tr><tr class="verdict-true"><td>21</td><td>A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></td></tr><tr class="verdict-true"><td>24</td><td>Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></td></tr><tr class="verdict-true"><td>22</td><td>By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></td></tr><tr class="verdict-true"><td>16</td><td>Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></td></tr><tr class="verdict-true"><td>18</td><td>The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></td></tr><tr class="verdict-mostly-true"><td>20</td><td>The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></td></tr><tr class="verdict-partially-false"><td>4</td><td>driven by equipment costs rising faster than inflation</td><td><strong>partially false</strong> &middot; causal claim</td><td>#3 — overreach<br>Checked against: <code>econ.ppi_commodity</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Transmission spending to blame for 20% of retail electricity price rise: LBNL</td><td><strong>mostly true</strong> &middot; causal claim &middot; central claim</td><td>#2 — supported<br>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></td></tr><tr class="verdict-mostly-true"><td>2</td><td>That spending was the source of about 20% of the increase in retail electricity prices</td><td><strong>mostly true</strong></td><td>Checked against: <code>energy.eia_electricity_prices</code>; <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>3</td><td>U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>8</td><td>Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>13</td><td>Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></td></tr><tr class="verdict-true"><td>31</td><td>Lawrence Berkeley National Laboratory said in a report this month.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Lawrence Berkeley National Laboratory — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>7</td><td>that was “almost entirely due to utility-initiated asset management and local transmission projects,” LBNL said.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#6 — supported<br>Checked against: <a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 60</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>3</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>11</td><td>“processes vary by ISO … utility-initiated transmission generally receives less regulatory scrutiny,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>12</td><td>the new law could “address many previously identified deficiencies,” it said.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>17</td><td>“Aging infrastructure and hardening, together with load growth, emerged as key drivers [of investment] alongside reliability,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>28</td><td>with “significant near-term growth” in PJM, CAISO, the Southwest Power Pool, Midcontinent Independent System Operator and Electric Reliability Council of Texas.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>28</td><td>with “significant near-term growth” in PJM, CAISO, the Southwest Power Pool, Midcontinent Independent System Operator and Electric Reliability Council of Texas.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>“Aging infrastructure and hardening, together with load growth, emerged as key drivers [of investment] alongside reliability,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>12</td><td>the new law could “address many previously identified deficiencies,” it said.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“processes vary by ISO … utility-initiated transmission generally receives less regulatory scrutiny,” LBNL said.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>12</td><td>the new law could “address many previously identified deficiencies,” it said.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>28</td><td>with “significant near-term growth” in PJM, CAISO, the Southwest Power Pool, Midcontinent Independent System Operator and Electric Reliability Council of Texas.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>“Aging infrastructure and hardening, together with load growth, emerged as key drivers [of investment] alongside reliability,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“processes vary by ISO … utility-initiated transmission generally receives less regulatory scrutiny,” LBNL said.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>12</td><td>the new law could “address many previously identified deficiencies,” it said.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>11</td><td>“processes vary by ISO … utility-initiated transmission generally receives less regulatory scrutiny,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>17</td><td>“Aging infrastructure and hardening, together with load growth, emerged as key drivers [of investment] alongside reliability,” LBNL said.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>28</td><td>with “significant near-term growth” in PJM, CAISO, the Southwest Power Pool, Midcontinent Independent System Operator and Electric Reliability Council of Texas.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Transmission spending to blame for 20% of retail electricity price rise: LBNL</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>20%</dd>
+<dt>Warehouse says</dt><dd>Nominal price +3.73 cents/kWh (9.83 to 13.56); real price -6.6% <code>energy.eia_electricity_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery (Dec. 2026)</a></li><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>Increased wholesale transmission rates were 20% of the nominal increase in the national average retail price, 2010-2025.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says transmission spending is to blame for 20% of the price rise; the evidence is an accounting decomposition showing wholesale transmission rates were 20% of the nominal rise. In inflation-adjusted terms retail prices fell.</dd>
+<dt>Why</dt><dd>Transmission rates are a component of retail price, so LBNL's attribution holds as arithmetic on a nominal basis. It is a single-study estimate; we found no competing figure.</dd>
+<dt>Warehouse searched for</dt><dd>retail electricity price by state year cents per kWh, transmission spending</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT price_year, avg_price_cents_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr='US' AND price_year BETWEEN 2010 AND 2025 ORDER BY price_year</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#2 &middot; <strong>mostly true</strong> &mdash; That spending was the source of about 20% of the increase in retail electricity prices</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>about 20%</dd>
+<dt>Warehouse says</dt><dd>0.76 of 3.73 cents = 20% (uses LBNL's 4.8% and 9.1% shares) <code>energy.eia_electricity_prices</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says spending was the source of 20% of the price increase; the evidence says wholesale transmission rates were 20% of the nominal (not inflation-adjusted) increase.</dd>
+<dt>Why</dt><dd>LBNL slides 8 and 20 say nominal. 16% for 2015-2025.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT price_year, avg_price_cents_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr='US' AND price_year IN (2010,2015,2025)</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; U.S. inflation-adjusted annual transmission spending increased from about $26 billion in 2010 to about $51 billion in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$26B to $51B</dd>
+<dt>Independent evidence</dt><dd>~$26B (2010) to ~$51B (2025), 2025 dollars<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches LBNL. Utility spending only. The dive brief's 'roughly doubled' is the same figure.</dd>
+<dt>Warehouse searched for</dt><dd>FERC Form 1 utility transmission plant capital expenditures, transmission line miles</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#4 &middot; <strong>partially false</strong> &mdash; driven by equipment costs rising faster than inflation</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>Drove the 2010-2025 doubling</dd>
+<dt>Warehouse says</dt><dd>2010-2021: transformers +22%, switchgear +20%, CPI +24%. 2021-2025: +52%, +52%, +19% <code>econ.ppi_commodity</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 16 and 49</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>Equipment prices partly drove spending growth in the most recent years (since 2021) and are likely not fully reflected in historical spending data.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim offers equipment inflation as a driver of the whole 2010-2025 doubling; the evidence ties it to recent years, and transformer and switchgear prices did not outrun CPI from 2010 to 2021.</dd>
+<dt>Why</dt><dd>LBNL calls equipment prices a partial factor. Power wire and cable did outpace CPI before 2021.</dd>
+<dt>Windows tested</dt><dd>2010-2021: transformers +22%, switchgear +20% vs CPI +24%; 2021-2025: transformers +52%, switchgear +52% vs CPI +19%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;year&quot;, AVG(&quot;value&quot;) AS v, COUNT(*) AS n FROM econ.ppi_commodity WHERE series IN ('WPU117409','WPU1175','WPU10260332','WPU1174') AND &quot;year&quot; IN (2010,2021,2022,2025) GROUP BY series,&quot;year&quot; ORDER BY series,&quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; and a shift from more cost-effective projects initiated by regional transmission operators to utility-initiated projects that receive less regulatory scrutiny</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Shift and lower scrutiny confirmed<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 5, 10, 23</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#9</dd>
+<dt>What that evidence found</dt><dd>Utility-initiated share rose from 52% to 80% and gets less scrutiny; no direct finding that RTO projects are more cost-effective.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim calls RTO projects more cost-effective; the report makes no direct comparison, only questioning whether review validates utility projects' cost-effectiveness.</dd>
+<dt>Why</dt><dd>The report also says utility-initiated spending often lacks offsetting benefits.</dd>
+<dt>Warehouse searched for</dt><dd>FERC Form 1 utility transmission plant capital expenditures, transmission line miles</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; ISO New England saw a particularly sharp rise in transmission rates during the period</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>ISO-NE highest rate (3.7 cents/kWh) and largest increase<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 60</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+<dt>Warehouse searched for</dt><dd>FERC Form 1 utility transmission plant capital expenditures, transmission line miles</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; that was “almost entirely due to utility-initiated asset management and local transmission projects,” LBNL said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Lawrence Berkeley National Laboratory — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Exact words in slide 60 title<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 60</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#6</dd>
+<dt>What that evidence found</dt><dd>Slide 60: ISO-NE rates rose almost entirely due to utility-initiated asset management and local projects; ISO-NE-planned projects were a small, diminishing share.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Quote and context match; LBNL notes some values are approximated.</dd>
+<dt>Warehouse searched for</dt><dd>FERC Form 1 utility transmission plant capital expenditures, transmission line miles</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Though LBNL did not model the Bipartisan American Affordability and Jobs Act’s expected impacts on U.S. transmission development or wholesale power pricing</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>No modeling of the act in the report<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></li></ul></dd>
+<dt>Why</dt><dd>A search of all 83 pages found only qualitative mentions of the act.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Across the seven major U.S. independent system operator regions, the share of transmission investments utilities initiated rose from 52% in the 2010-2017 period to 80% in the 2022-2025 period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>52% to 80%<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 58</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. LBNL calls these rough estimates given data gaps.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The dollar value of ISO-planned investments fell from about $10 billion a year to about $5 billion a year in the same period.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>~$10B/yr to ~$5B/yr<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 57</a></li></ul></dd>
+<dt>Why</dt><dd>Matches; utility-initiated rose from ~$10B to ~$19B a year.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; “processes vary by ISO … utility-initiated transmission generally receives less regulatory scrutiny,” LBNL said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>'processes vary by ISO, but utility-initiated transmission generally receives less regulatory scrutiny'<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 10</a></li></ul></dd>
+<dt>Why</dt><dd>Exact apart from the marked ellipsis.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; the new law could “address many previously identified deficiencies,” it said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>'BAAJA seeks to address many previously identified deficiencies'<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 12 and 76</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The article says the law 'could address'; the report says it 'seeks to address'.</dd>
+<dt>Why</dt><dd>Quoted words are exact.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Inflation-adjusted transmission costs increased in all regions between 2010 and 2025, but ISO New England, the California Independent System Operator and the PJM Interconnection showed the sharpest increases and ended the period with the country’s highest average wholesale transmission rates</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Highest 2025 rates: ISO-NE 3.7, CAISO 2.6, PJM 1.9 cents/kWh<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches slides 13 and 18.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; The non-RTO West and Southeast fared best, with prices rising just slightly above the flatline and remaining below other regions during the period, according to an LBNL graph.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Lowest rates; smallest increases shared with ERCOT and MISO<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 13, 18, 20</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says West and Southeast 'prices' fared best; the evidence covers wholesale transmission rates only, and ERCOT and MISO are also listed among the smallest increases.</dd>
+<dt>Why</dt><dd>The graph itself was not read, so 'below other regions during the whole period' is unconfirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; The New York Independent System Operator saw a relatively sharp increase from 2023 to 2025 as well.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Average local rate has increased since 2023; NYISO among larger increases since 2015<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 18 and 65</a></li></ul></dd>
+<dt>Why</dt><dd>The text supports the increase; the chart showing its steepness was not read.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Overall investment in new transmission infrastructure slowed proportionally during the 15-year analysis period as transmission owners shifted focus to replacing and hardening existing infrastructure.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>New build 55% of capital spending in 2010, 31% in 2025<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 29</a></li></ul></dd>
+<dt>Why</dt><dd>Stated as a proportion, which the report supports.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; “Aging infrastructure and hardening, together with load growth, emerged as key drivers [of investment] alongside reliability,” LBNL said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same wording in LBNL's abstract<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></li></ul></dd>
+<dt>Why</dt><dd>Verbatim on the abstract page; the slide deck words it differently.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; The high-voltage transmission system added an average of 2,940 line-miles per year from 2010 to 2015, but it added only about 1,400 line-miles per year from 2021 to 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2,940 and 1,400 miles/year<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 24</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. LBNL's sample starts at 69 kV and counts newly built miles.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#19 &middot; <strong>mostly true</strong> &mdash; a significant decline in construction of new transmission lines and substations</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>New line-miles fell about half<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slides 24 and 29</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says construction declined significantly; line-miles and share of spending did, but real new-line spending did not fall ($5.8B in 2010, $6.1B in 2025).</dd>
+<dt>Why</dt><dd>Depends on the measure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#20 &middot; <strong>mostly true</strong> &mdash; The share of total capital investment in new infrastructure fell from an average of 50% per year during the first five years to 29% per year during the final five, LBNL found. Investment in existing and other infrastructure accounted for the remainder.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>50% (2010-15) to 29% (2021-25)<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 9</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says the first five years; the evidence says 2010-2015, which is six years.</dd>
+<dt>Why</dt><dd>Figures match.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; A sustained period of strong transmission investment began in the mid-2000s, as assets deployed in the 1960s and 70s began to reach the end of their useful lives, LBNL said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Equipment began reaching end of life around 2005, when the rise in spending began<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 47</a></li></ul></dd>
+<dt>Why</dt><dd>Matches LBNL, which calls aging a prominent but not sole driver.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; By 2025, about 28% of lines existing in 2010 had been replaced or upgraded.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>~28%<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 30</a></li></ul></dd>
+<dt>Why</dt><dd>An LBNL estimate that fills gaps in line-mile data.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#23 &middot; <strong>mostly true</strong> &mdash; Lower-voltage infrastructure dominated more recent investments. The share of capital expenditures for transmission at or above 345 kV fell from 62% from 2010-2015 to 34% from 2021-2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>62% to 34% of new-asset spending<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 35</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says shares of transmission capital expenditures; the evidence says shares of spending on new assets only.</dd>
+<dt>Why</dt><dd>LBNL's abstract words it loosely too.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Intrastate investments dominated new-line spending throughout the 15-year study period, with interstate lines accounting for about 12% and inter-regional lines just 2% of the total.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>~12% cross-state, ~2% inter-regional<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 37</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; Transmission equipment price increases have outstripped inflation</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Transformers +52% vs CPI +19%, 2021-2025<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 49</a></li></ul></dd>
+<dt>Why</dt><dd>Matches LBNL's summary; the surge dates from 2021.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; while escalating operations and maintenance costs were a significant driver of transmission expenses in wildfire-prone CAISO.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>O&amp;M about 40% of CAISO's transmission rate increase since 2010<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 51</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>LBNL's FERC Form 1 data show the O&amp;M step up in 2019 in response to wildfires.</dd>
+<dt>Warehouse searched for</dt><dd>FERC Form 1 utility transmission plant capital expenditures, transmission line miles</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; LBNL sees annual transmission investment growing by about 67% over the next two years in the seven major ISO regions</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$29B (2025) to $48B (2027); LBNL states 67%<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 70</a></li></ul></dd>
+<dt>Why</dt><dd>A projection that matches the report. The two years run from 2025.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; with “significant near-term growth” in PJM, CAISO, the Southwest Power Pool, Midcontinent Independent System Operator and Electric Reliability Council of Texas.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Same five regions<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 10</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; LBNL expects utility-initiated investments to account for 61% of the expected increase, a lower share than in recent years</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>61% of the increase; utility share of total about 78% in 2025 and 72% in 2027 (six ISOs)<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 71</a></li></ul></dd>
+<dt>Why</dt><dd>A projection. The comparison mixes a share of growth with a share of totals, but the direction holds either way.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; and for more new investments to go into higher-voltage lines</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>500 kV+ share of new-line spending 16% to 34%<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL report, slide 72</a></li></ul></dd>
+<dt>Why</dt><dd>A projection, partly driven by a few large lines.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; Lawrence Berkeley National Laboratory said in a report this month.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Published 12/2026<ul class="claim-sources"><li><a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches LBNL's publication page.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>July 11, 2022</strong> &mdash; Photo caption date; not graded</li><li><strong>85%</strong> &mdash; Headline of a Recommended Reading link, not part of the article</li><li><strong>440%</strong> &mdash; Headline of an Editors' picks item, not part of the article</li></ul>
+</section>
+<section>
+<h2>Where the article departs from the report</h2>
+<ol><li><strong>Nominal basis dropped.</strong> LBNL slide 20: the 20% is in "nominal (not inflation-adjusted) terms." The same slide gives 16% for 2015-2025 and 6% to 46% across regions for that window. LBNL's key-findings slide and abstract also leave out the word nominal, so the omission starts upstream.</li><li><strong>Equipment costs.</strong> LBNL: spending growth "in the most-recent years has been driven partly" by equipment prices, and that inflation "is not likely fully reflected in historical CapEx data." Spending in 2025 was only 7% above its previous high, which preceded a COVID-era drop. That suggests most of the doubling came before the price surge (our inference; we did not read annual values). LBNL's own stated drivers of investment are aging infrastructure and hardening, load growth and reliability.</li><li><strong>"More cost-effective" RTO projects.</strong> We found no statement in the report that RTO-initiated projects are more cost-effective than utility-initiated ones. It says others question whether review validates the cost-effectiveness of utility projects, and that utility-initiated and reliability-focused spending often lacks offsetting supply-cost benefits.</li><li><strong>Smaller points.</strong> The 345 kV shares (62% to 34%) cover <em>new</em> assets only. The "first five years" window is 2010-2015, which is six years. The report says BAAJA "seeks to address" deficiencies; the article says it "could".</li></ol>
+</section>
+<section>
+<h2>The price and equipment data</h2>
+<table><tr><th>US all-sector retail price</th><th>2010</th><th>2025</th><th>Change</th></tr><tr><td>Nominal, cents/kWh (EIA)</td><td>9.83</td><td>13.56</td><td>+37.9%</td></tr><tr><td>In 2025 dollars (CPI-U)</td><td>14.51</td><td>13.56</td><td>-6.6%</td></tr></table><p>Consistency check on the 20% (not independent: the 4.8% and 9.1% transmission shares are LBNL's): 4.8% of 9.83 is 0.47 cents and 9.1% of 13.56 is 1.23 cents. The 0.76-cent rise is 20% of the 3.73-cent nominal price rise. In 2025 dollars the transmission component rose about 0.54 cents while the total price fell 0.95 cents. The 2025 CPI average covers 11 months.</p><input type="radio" name="s6-t2" class="srtbox" id="s6-t2-s0" checked><input type="radio" name="s6-t2" class="srtbox" id="s6-t2-s1"><input type="radio" name="s6-t2" class="srtbox" id="s6-t2-s2"><input type="radio" name="s6-t2" class="srtbox" id="s6-t2-s3"><table><tr><th><label class="srth" for="s6-t2-s1">Producer price change<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s6-t2-s2">2010-2021<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s6-t2-s3">2021-2025<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Consumer prices (CPI)</td><td>+24%</td><td>+19%</td></tr><tr><td>Power and distribution transformers (WPU117409)</td><td>+22%</td><td>+52%</td></tr><tr><td>Transformers and power regulators (WPU1174)</td><td>+24%</td><td>+46%</td></tr><tr><td>Switchgear (WPU1175)</td><td>+20%</td><td>+52%</td></tr></tbody><tbody class="srt s1"><tr><td>Power and distribution transformers (WPU117409)</td><td>+22%</td><td>+52%</td></tr><tr><td>Switchgear (WPU1175)</td><td>+20%</td><td>+52%</td></tr><tr><td>Transformers and power regulators (WPU1174)</td><td>+24%</td><td>+46%</td></tr><tr><td>Consumer prices (CPI)</td><td>+24%</td><td>+19%</td></tr></tbody><tbody class="srt s2"><tr><td>Consumer prices (CPI)</td><td>+24%</td><td>+19%</td></tr><tr><td>Transformers and power regulators (WPU1174)</td><td>+24%</td><td>+46%</td></tr><tr><td>Power and distribution transformers (WPU117409)</td><td>+22%</td><td>+52%</td></tr><tr><td>Switchgear (WPU1175)</td><td>+20%</td><td>+52%</td></tr></tbody><tbody class="srt s3"><tr><td>Power and distribution transformers (WPU117409)</td><td>+22%</td><td>+52%</td></tr><tr><td>Switchgear (WPU1175)</td><td>+20%</td><td>+52%</td></tr><tr><td>Transformers and power regulators (WPU1174)</td><td>+24%</td><td>+46%</td></tr><tr><td>Consumer prices (CPI)</td><td>+24%</td><td>+19%</td></tr></tbody></table><label class="srtreset" for="s6-t2-s0">reset order</label><p>Exception: power wire and cable (WPU10260332) rose about 48% from 2010 to 2021, well above CPI; its 2025 data cover only 5 months, so no 2021-2025 figure is given. These series are proxies for transmission equipment, not LBNL's Handy-Whitman index (up 27% from 2022 to 2025 against 10% for CPI).</p><p><strong>Rows excluded from the producer price averages:</strong> the filter period &lt;&gt; 'M13' removed one BLS annual-average row per series and year (M13), so that only monthly values are averaged. With or without those M13 rows the headline change is the same: for example WPU117409 averages 190.10 (2010) and 232.29 (2021) without them and 190.10 and 232.30 with them, +22% either way. No series or year was removed.</p>
+</section>
+<section>
+<h2>Limits</h2>
+<ul><li>The warehouse holds no utility transmission spending, line-mile or utility-versus-ISO data. Those figures were checked only against the LBNL report, not independently verified.</li><li>We searched for another estimate of transmission's share of the price <em>increase</em> and found none, so 20% rests on one study.</li><li>The article links LBNL's emp.lbl.gov publication page, which refused both fetch tools (HTTP 403). We read the report PDF and LBNL's eta-publications abstract page instead. The data spreadsheet was not opened and LBNL's charts were not read as images, which limits the West/Southeast and NYISO grades.</li><li>Not graded: the photo caption (Transmission towers at a CenterPoint Energy plant, Houston, July 11, 2022) and the Recommended Reading links.</li></ul>
+</section>
+<section>
+<h2>What This Report Does Not Answer</h2>
+<ul><li><strong>Independent verification of spending, line-mile and utility/ISO figures</strong>: No independent dataset in the warehouse; these were checked against the LBNL report only.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>7 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 5 rows — 1078 ms</summary><pre><code>SELECT price_year, state_abbr, state_description, avg_price_cents_kwh, sales_million_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr IN ('US') AND price_year IN (2010,2015,2017,2022,2025) ORDER BY price_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 3456 ms</summary><pre><code>SELECT &quot;year&quot;, AVG(CAST(&quot;value&quot; AS DOUBLE)) AS cpi, COUNT(*) AS n FROM econ.fred_indicators WHERE series='CPIAUCNS' AND &quot;year&quot; IN (2010,2015,2021,2022,2025) GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 18 rows — 2447 ms</summary><pre><code>SELECT series, series_title, end_year FROM econ_reference.ppi_commodity_series WHERE (series_title ILIKE '%transformer%' OR series_title ILIKE '%switchgear%' OR series_title ILIKE '%wire and cable%') AND series LIKE 'WPU%' AND end_year &gt;= 2025 ORDER BY series LIMIT 30</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 1124 ms</summary><pre><code>SELECT a.state_abbr, a.price_year, a.avg_price_cents_kwh FROM energy.eia_electricity_prices a WHERE a.sector_code='ALL' AND a.state_abbr IN ('US') AND a.price_year BETWEEN 2010 AND 2025 ORDER BY a.price_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 3245 ms</summary><pre><code>SELECT series, &quot;year&quot;, AVG(&quot;value&quot;) AS v, COUNT(*) AS n FROM econ.ppi_commodity WHERE series IN ('WPU117409','WPU1175','WPU10260332','WPU1174') AND &quot;year&quot; IN (2010,2021,2022,2025) AND period &lt;&gt; 'M13' GROUP BY series,&quot;year&quot; ORDER BY series,&quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>adjust_inflation — 3041 ms</summary><pre><code>SELECT price_year, avg_price_cents_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr='US' AND price_year BETWEEN 2010 AND 2025 ORDER BY price_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 1632 ms</summary><pre><code>SELECT series, &quot;year&quot;, AVG(&quot;value&quot;) AS v, COUNT(*) AS n FROM econ.ppi_commodity WHERE series IN ('WPU117409','WPU1175','WPU10260332','WPU1174') AND &quot;year&quot; IN (2010,2021,2022,2025) GROUP BY series,&quot;year&quot; ORDER BY series,&quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.utilitydive.com/news/transmission-spending-to-blame-for-20-of-retail-electricity-price-rise-lb/886599/">Utility Dive article under check</a></li>
+<li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-12/transmission_cost_trends_final.pdf">LBNL, The Price of Power Delivery</a></li>
+<li><a href="https://eta-publications.lbl.gov/publications/price-power-delivery-transmission">LBNL abstract page</a></li>
+<li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-03/retail_price_trends_2026_edition.pdf">LBNL, Retail Electricity Price Trends, 2026 edition</a></li>
+<li><a href="https://www.utilitydive.com/news/permitting-bill-heads-to-trumps-desk-as-democrats-eye-additional-reforms/876143/">Utility Dive, BAAJA signing (linked by the article)</a></li>
+<li>EIA retail prices, US total (AskAmerica)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT price_year, avg_price_cents_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr='US' AND price_year BETWEEN 2010 AND 2025 ORDER BY price_year</code></pre></details></li>
+<li>CPI-U deflation to 2025 dollars<details class="sqltoggle"><summary>Show tool call</summary><pre><code>adjust_inflation(base_year=2025, sql=&quot;SELECT price_year, avg_price_cents_kwh FROM energy.eia_electricity_prices WHERE sector_code='ALL' AND state_abbr='US' AND price_year BETWEEN 2010 AND 2025 ORDER BY price_year&quot;, value_col=&quot;avg_price_cents_kwh&quot;, year_col=&quot;price_year&quot;)</code></pre></details></li>
+<li>BLS producer prices (AskAmerica)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;year&quot;, AVG(&quot;value&quot;) AS v, COUNT(*) AS n FROM econ.ppi_commodity WHERE series IN ('WPU117409','WPU1175','WPU10260332','WPU1174') AND &quot;year&quot; IN (2010,2021,2022,2025) GROUP BY series,&quot;year&quot; ORDER BY series,&quot;year&quot;</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">AskAmerica fact check, prepared 2026-12-25. Scale: Washington Post Fact Checker, 0-4 Pinocchios.</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
