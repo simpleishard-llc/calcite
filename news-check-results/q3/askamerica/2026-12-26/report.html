@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Daily Caller article's claims about auto-loan delinquency, household debt and inflation are somewhat biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s4-t1-s1:checked ~ table tbody.s0{display:none}
+#s4-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"]{color:var(--link)}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"] .srtcue{opacity:1}
+#s4-t1-s1:checked ~ .srtreset{display:inline-block}
+#s4-t1-s2:checked ~ table tbody.s0{display:none}
+#s4-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"]{color:var(--link)}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"] .srtcue{opacity:1}
+#s4-t1-s2:checked ~ .srtreset{display:inline-block}
+#s4-t1-s3:checked ~ table tbody.s0{display:none}
+#s4-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"]{color:var(--link)}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"] .srtcue{opacity:1}
+#s4-t1-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Daily Caller article's claims about auto-loan delinquency, household debt and inflation are somewhat biased and mostly accurate, with misleading framing.</h1>
+<p class="subtitle">&quot;Car Loan Delinquency Rates Even Worse Than During Financial Crisis,&quot; Pete Peterson, Dec. 22, 2026. Checked Dec. 26, 2026 against New York Fed (2026Q3), BLS, BEA, Census and Fed data.</p>
+<p class="under-review"><span>Article under review</span><a href="https://dailycaller.com/2026/12/22/car-buyers-reckon-with-record-delinquent-debt">https://dailycaller.com/2026/12/22/car-buyers-reckon-with-record-delinquent-debt</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Auto loans: the stock of late debt is at a series high</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">New York Fed Consumer Credit Panel; Q4 of each year, 2026 is Q3</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="306" viewBox="0 0 840 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Percent of auto balance, 2003-2026</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="45" y1="204.32" x2="818" y2="204.32" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="37" y="208.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.0</text>
+      <line class="grid" x1="45" y1="179.60" x2="818" y2="179.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="37" y="183.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1.0</text>
+      <line class="grid" x1="45" y1="154.88" x2="818" y2="154.88" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="37" y="158.88" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2.0</text>
+      <line class="grid" x1="45" y1="130.16" x2="818" y2="130.16" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="37" y="134.16" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3.0</text>
+      <line class="grid" x1="45" y1="105.44" x2="818" y2="105.44" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="37" y="109.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4.0</text>
+      <line class="grid" x1="45" y1="80.72" x2="818" y2="80.72" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="37" y="84.72" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5.0</text>
+      <line class="grid" x1="45" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-6" class="tick" x="37" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6.0</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="45" y1="56" x2="45" y2="204.32" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="45" y1="204.32" x2="818" y2="204.32" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-2003" class="tick" x="61.10" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 61.10 218.32)">2003</text>
+      <text id="p1-xtick-2004" class="tick" x="93.31" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 93.31 218.32)">2004</text>
+      <text id="p1-xtick-2005" class="tick" x="125.52" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 125.52 218.32)">2005</text>
+      <text id="p1-xtick-2006" class="tick" x="157.73" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 157.73 218.32)">2006</text>
+      <text id="p1-xtick-2007" class="tick" x="189.94" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 189.94 218.32)">2007</text>
+      <text id="p1-xtick-2008" class="tick" x="222.15" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 222.15 218.32)">2008</text>
+      <text id="p1-xtick-2009" class="tick" x="254.35" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 254.35 218.32)">2009</text>
+      <text id="p1-xtick-2010" class="tick" x="286.56" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 286.56 218.32)">2010</text>
+      <text id="p1-xtick-2011" class="tick" x="318.77" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 318.77 218.32)">2011</text>
+      <text id="p1-xtick-2012" class="tick" x="350.98" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 350.98 218.32)">2012</text>
+      <text id="p1-xtick-2013" class="tick" x="383.19" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 383.19 218.32)">2013</text>
+      <text id="p1-xtick-2014" class="tick" x="415.40" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 415.40 218.32)">2014</text>
+      <text id="p1-xtick-2015" class="tick" x="447.60" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 447.60 218.32)">2015</text>
+      <text id="p1-xtick-2016" class="tick" x="479.81" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 479.81 218.32)">2016</text>
+      <text id="p1-xtick-2017" class="tick" x="512.02" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 512.02 218.32)">2017</text>
+      <text id="p1-xtick-2018" class="tick" x="544.23" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 544.23 218.32)">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="576.44" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 576.44 218.32)">2019</text>
+      <text id="p1-xtick-2020" class="tick" x="608.65" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 608.65 218.32)">2020</text>
+      <text id="p1-xtick-2021" class="tick" x="640.85" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 640.85 218.32)">2021</text>
+      <text id="p1-xtick-2022" class="tick" x="673.06" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 673.06 218.32)">2022</text>
+      <text id="p1-xtick-2023" class="tick" x="705.27" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 705.27 218.32)">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="737.48" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 737.48 218.32)">2024</text>
+      <text id="p1-xtick-2025" class="tick" x="769.69" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 769.69 218.32)">2025</text>
+      <text id="p1-xtick-2026q3" class="tick" x="801.90" y="218.32" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 801.90 218.32)">2026Q3</text>
+    </g>
+    <g id="p1-series-90-days-late-stock" class="series">
+      <path id="p1-line-90-days-late-stock" class="line" d="M 61.10 150.92 L 93.31 144.50 L 125.52 152.66 L 157.73 139.55 L 189.94 128.92 L 222.15 106.92 L 254.35 82.70 L 286.56 74.05 L 318.77 85.17 L 350.98 104.70 L 383.19 121.51 L 415.40 118.54 L 447.60 121.01 L 479.81 111.62 L 512.02 104.20 L 544.23 93.82 L 576.44 82.20 L 608.65 86.41 L 640.85 105.93 L 673.06 112.11 L 705.27 101.24 L 737.48 84.92 L 769.69 75.53 L 801.90 64.40" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2003 — 90+ days late (stock): 2.2</title>
+        <circle id="p1-mark-90-days-late-stock-2003" class="point" cx="61.10" cy="150.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="61.10" cy="150.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2004 — 90+ days late (stock): 2.4</title>
+        <circle id="p1-mark-90-days-late-stock-2004" class="point" cx="93.31" cy="144.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="93.31" cy="144.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — 90+ days late (stock): 2.1</title>
+        <circle id="p1-mark-90-days-late-stock-2005" class="point" cx="125.52" cy="152.66" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="125.52" cy="152.66" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — 90+ days late (stock): 2.6</title>
+        <circle id="p1-mark-90-days-late-stock-2006" class="point" cx="157.73" cy="139.55" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="157.73" cy="139.55" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — 90+ days late (stock): 3.0</title>
+        <circle id="p1-mark-90-days-late-stock-2007" class="point" cx="189.94" cy="128.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="189.94" cy="128.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — 90+ days late (stock): 3.9</title>
+        <circle id="p1-mark-90-days-late-stock-2008" class="point" cx="222.15" cy="106.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="222.15" cy="106.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — 90+ days late (stock): 4.9</title>
+        <circle id="p1-mark-90-days-late-stock-2009" class="point" cx="254.35" cy="82.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="254.35" cy="82.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — 90+ days late (stock): 5.3</title>
+        <circle id="p1-mark-90-days-late-stock-2010" class="point" cx="286.56" cy="74.05" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="286.56" cy="74.05" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — 90+ days late (stock): 4.8</title>
+        <circle id="p1-mark-90-days-late-stock-2011" class="point" cx="318.77" cy="85.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="318.77" cy="85.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — 90+ days late (stock): 4.0</title>
+        <circle id="p1-mark-90-days-late-stock-2012" class="point" cx="350.98" cy="104.70" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="350.98" cy="104.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — 90+ days late (stock): 3.4</title>
+        <circle id="p1-mark-90-days-late-stock-2013" class="point" cx="383.19" cy="121.51" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="383.19" cy="121.51" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — 90+ days late (stock): 3.5</title>
+        <circle id="p1-mark-90-days-late-stock-2014" class="point" cx="415.40" cy="118.54" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="415.40" cy="118.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — 90+ days late (stock): 3.4</title>
+        <circle id="p1-mark-90-days-late-stock-2015" class="point" cx="447.60" cy="121.01" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="447.60" cy="121.01" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — 90+ days late (stock): 3.8</title>
+        <circle id="p1-mark-90-days-late-stock-2016" class="point" cx="479.81" cy="111.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="479.81" cy="111.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — 90+ days late (stock): 4.0</title>
+        <circle id="p1-mark-90-days-late-stock-2017" class="point" cx="512.02" cy="104.20" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="512.02" cy="104.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — 90+ days late (stock): 4.5</title>
+        <circle id="p1-mark-90-days-late-stock-2018" class="point" cx="544.23" cy="93.82" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="544.23" cy="93.82" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — 90+ days late (stock): 4.9</title>
+        <circle id="p1-mark-90-days-late-stock-2019" class="point" cx="576.44" cy="82.20" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="576.44" cy="82.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — 90+ days late (stock): 4.8</title>
+        <circle id="p1-mark-90-days-late-stock-2020" class="point" cx="608.65" cy="86.41" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="608.65" cy="86.41" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — 90+ days late (stock): 4.0</title>
+        <circle id="p1-mark-90-days-late-stock-2021" class="point" cx="640.85" cy="105.93" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="640.85" cy="105.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — 90+ days late (stock): 3.7</title>
+        <circle id="p1-mark-90-days-late-stock-2022" class="point" cx="673.06" cy="112.11" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="673.06" cy="112.11" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — 90+ days late (stock): 4.2</title>
+        <circle id="p1-mark-90-days-late-stock-2023" class="point" cx="705.27" cy="101.24" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="705.27" cy="101.24" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — 90+ days late (stock): 4.8</title>
+        <circle id="p1-mark-90-days-late-stock-2024" class="point" cx="737.48" cy="84.92" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="737.48" cy="84.92" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — 90+ days late (stock): 5.2</title>
+        <circle id="p1-mark-90-days-late-stock-2025" class="point" cx="769.69" cy="75.53" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="769.69" cy="75.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026Q3 — 90+ days late (stock): 5.7</title>
+        <circle id="p1-mark-90-days-late-stock-2026q3" class="point" cx="801.90" cy="64.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="801.90" cy="64.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-series-flow-into-90-days-late" class="series">
+      <path id="p1-line-flow-into-90-days-late" class="line" d="M 61.10 153.89 L 93.31 160.32 L 125.52 163.04 L 157.73 149.44 L 189.94 144.00 L 222.15 122.99 L 254.35 124.23 L 286.56 147.22 L 318.77 162.54 L 350.98 166.75 L 383.19 165.26 L 415.40 157.85 L 447.60 152.66 L 479.81 148.70 L 512.02 146.72 L 544.23 145.98 L 576.44 145.98 L 608.65 158.84 L 640.85 165.76 L 673.06 149.44 L 705.27 138.56 L 737.48 131.15 L 769.69 131.40 L 801.90 129.67" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2003 — Flow into 90+ days late: 2.0</title>
+        <circle id="p1-mark-flow-into-90-days-late-2003" class="point" cx="61.10" cy="153.89" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="61.10" cy="153.89" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2004 — Flow into 90+ days late: 1.8</title>
+        <circle id="p1-mark-flow-into-90-days-late-2004" class="point" cx="93.31" cy="160.32" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="93.31" cy="160.32" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2005 — Flow into 90+ days late: 1.7</title>
+        <circle id="p1-mark-flow-into-90-days-late-2005" class="point" cx="125.52" cy="163.04" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="125.52" cy="163.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — Flow into 90+ days late: 2.2</title>
+        <circle id="p1-mark-flow-into-90-days-late-2006" class="point" cx="157.73" cy="149.44" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="157.73" cy="149.44" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — Flow into 90+ days late: 2.4</title>
+        <circle id="p1-mark-flow-into-90-days-late-2007" class="point" cx="189.94" cy="144.00" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="189.94" cy="144.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — Flow into 90+ days late: 3.3</title>
+        <circle id="p1-mark-flow-into-90-days-late-2008" class="point" cx="222.15" cy="122.99" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="222.15" cy="122.99" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — Flow into 90+ days late: 3.2</title>
+        <circle id="p1-mark-flow-into-90-days-late-2009" class="point" cx="254.35" cy="124.23" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="254.35" cy="124.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — Flow into 90+ days late: 2.3</title>
+        <circle id="p1-mark-flow-into-90-days-late-2010" class="point" cx="286.56" cy="147.22" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="286.56" cy="147.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — Flow into 90+ days late: 1.7</title>
+        <circle id="p1-mark-flow-into-90-days-late-2011" class="point" cx="318.77" cy="162.54" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="318.77" cy="162.54" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — Flow into 90+ days late: 1.5</title>
+        <circle id="p1-mark-flow-into-90-days-late-2012" class="point" cx="350.98" cy="166.75" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="350.98" cy="166.75" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — Flow into 90+ days late: 1.6</title>
+        <circle id="p1-mark-flow-into-90-days-late-2013" class="point" cx="383.19" cy="165.26" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="383.19" cy="165.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — Flow into 90+ days late: 1.9</title>
+        <circle id="p1-mark-flow-into-90-days-late-2014" class="point" cx="415.40" cy="157.85" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="415.40" cy="157.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Flow into 90+ days late: 2.1</title>
+        <circle id="p1-mark-flow-into-90-days-late-2015" class="point" cx="447.60" cy="152.66" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="447.60" cy="152.66" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Flow into 90+ days late: 2.3</title>
+        <circle id="p1-mark-flow-into-90-days-late-2016" class="point" cx="479.81" cy="148.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="479.81" cy="148.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Flow into 90+ days late: 2.3</title>
+        <circle id="p1-mark-flow-into-90-days-late-2017" class="point" cx="512.02" cy="146.72" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="512.02" cy="146.72" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Flow into 90+ days late: 2.4</title>
+        <circle id="p1-mark-flow-into-90-days-late-2018" class="point" cx="544.23" cy="145.98" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="544.23" cy="145.98" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Flow into 90+ days late: 2.4</title>
+        <circle id="p1-mark-flow-into-90-days-late-2019" class="point" cx="576.44" cy="145.98" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="576.44" cy="145.98" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Flow into 90+ days late: 1.8</title>
+        <circle id="p1-mark-flow-into-90-days-late-2020" class="point" cx="608.65" cy="158.84" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="608.65" cy="158.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Flow into 90+ days late: 1.6</title>
+        <circle id="p1-mark-flow-into-90-days-late-2021" class="point" cx="640.85" cy="165.76" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="640.85" cy="165.76" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Flow into 90+ days late: 2.2</title>
+        <circle id="p1-mark-flow-into-90-days-late-2022" class="point" cx="673.06" cy="149.44" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="673.06" cy="149.44" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Flow into 90+ days late: 2.7</title>
+        <circle id="p1-mark-flow-into-90-days-late-2023" class="point" cx="705.27" cy="138.56" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="705.27" cy="138.56" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Flow into 90+ days late: 3.0</title>
+        <circle id="p1-mark-flow-into-90-days-late-2024" class="point" cx="737.48" cy="131.15" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="737.48" cy="131.15" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Flow into 90+ days late: 3.0</title>
+        <circle id="p1-mark-flow-into-90-days-late-2025" class="point" cx="769.69" cy="131.40" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="769.69" cy="131.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026Q3 — Flow into 90+ days late: 3.0</title>
+        <circle id="p1-mark-flow-into-90-days-late-2026q3" class="point" cx="801.90" cy="129.67" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="801.90" cy="129.67" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-legend">
+      <rect id="p1-legend-swatch-90-days-late-stock" x="277.50" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p1-legend-label-90-days-late-stock" class="legend-label" x="293.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">90+ days late (stock)</text>
+      <rect id="p1-legend-swatch-flow-into-90-days-late" x="422.50" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p1-legend-label-flow-into-90-days-late" class="legend-label" x="438.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Flow into 90+ days late</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Now vs crisis-era high (%)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="228" x2="390" y2="228" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="199.33" x2="390" y2="199.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="203.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="42" y1="170.67" x2="390" y2="170.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="174.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="42" y1="142" x2="390" y2="142" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="146" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="42" y1="113.33" x2="390" y2="113.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="117.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="42" y1="84.67" x2="390" y2="84.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="88.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="228" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="228" x2="390" y2="228" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-90-stock" class="tick" x="100" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">90+ stock</text>
+      <text id="p2-xtick-flow-to-90" class="tick" x="216" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Flow to 90+</text>
+      <text id="p2-xtick-flow-to-30" class="tick" x="332" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Flow to 30+</text>
+    </g>
+    <g id="p2-series-2026q3" class="series">
+      <g class="hover">
+        <title>90+ stock — 2026Q3: 5.66</title>
+        <rect id="p2-mark-2026q3-90-stock" class="bar" x="62.88" y="146.87" width="36.12" height="81.13" fill="#2563eb"/>
+        <rect class="hit" x="62.88" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2026q3-90-stock" class="value-label" x="80.94" y="142.87" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">5.66</text>
+      <g class="hover">
+        <title>Flow to 90+ — 2026Q3: 3.02</title>
+        <rect id="p2-mark-2026q3-flow-to-90" class="bar" x="178.88" y="184.71" width="36.12" height="43.29" fill="#2563eb"/>
+        <rect class="hit" x="178.88" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2026q3-flow-to-90" class="value-label" x="196.94" y="180.71" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">3.02</text>
+      <g class="hover">
+        <title>Flow to 30+ — 2026Q3: 7.96</title>
+        <rect id="p2-mark-2026q3-flow-to-30" class="bar" x="294.88" y="113.91" width="36.12" height="114.09" fill="#2563eb"/>
+        <rect class="hit" x="294.88" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-2026q3-flow-to-30" class="value-label" x="312.94" y="109.91" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">7.96</text>
+    </g>
+    <g id="p2-series-crisis-era-high" class="series">
+      <g class="hover">
+        <title>90+ stock — Crisis-era high: 5.27</title>
+        <rect id="p2-mark-crisis-era-high-90-stock" class="bar" x="100" y="152.46" width="36.12" height="75.54" fill="#ea580c"/>
+        <rect class="hit" x="100" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-crisis-era-high-90-stock" class="value-label" x="118.06" y="148.46" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">5.27</text>
+      <g class="hover">
+        <title>Flow to 90+ — Crisis-era high: 3.48</title>
+        <rect id="p2-mark-crisis-era-high-flow-to-90" class="bar" x="216" y="178.12" width="36.12" height="49.88" fill="#ea580c"/>
+        <rect class="hit" x="216" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-crisis-era-high-flow-to-90" class="value-label" x="234.06" y="174.12" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">3.48</text>
+      <g class="hover">
+        <title>Flow to 30+ — Crisis-era high: 10.85</title>
+        <rect id="p2-mark-crisis-era-high-flow-to-30" class="bar" x="332" y="72.48" width="36.12" height="155.52" fill="#ea580c"/>
+        <rect class="hit" x="332" y="56" width="36.12" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-crisis-era-high-flow-to-30" class="value-label" x="350.06" y="68.48" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">10.85</text>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-2026q3" x="119.50" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-2026q3" class="legend-label" x="135.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">2026Q3</text>
+      <rect id="p2-legend-swatch-crisis-era-high" x="195.50" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-crisis-era-high" class="legend-label" x="211.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Crisis-era high</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Year-over-year inflation at publication (%)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="115" y1="56" x2="115" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-0" class="tick" x="115" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="177.25" y1="56" x2="177.25" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-1" class="tick" x="177.25" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1</text>
+      <line class="grid" x1="239.50" y1="56" x2="239.50" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-2" class="tick" x="239.50" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2</text>
+      <line class="grid" x1="301.75" y1="56" x2="301.75" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-3" class="tick" x="301.75" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">3</text>
+      <line class="grid" x1="364" y1="56" x2="364" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-value-tick-4" class="tick" x="364" y="268" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">4</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="115" y1="56" x2="115" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="115" y1="252" x2="364" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-category-axis-labels">
+      <text id="p3-xtick-article-core" class="tick" x="107" y="84.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Article: core</text>
+      <text id="p3-xtick-core-pce-oct" class="tick" x="107" y="133.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Core PCE (Oct)</text>
+      <text id="p3-xtick-core-cpi-nov" class="tick" x="107" y="182.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Core CPI (Nov)</text>
+      <text id="p3-xtick-headline-pce-oct" class="tick" x="107" y="231.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Headline PCE (Oct)</text>
+    </g>
+    <g id="p3-series-percent" class="series">
+      <g class="hover">
+        <title>Article: core — Percent: 3.8</title>
+        <rect id="p3-mark-percent-article-core" class="bar" x="115" y="64.82" width="236.55" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="115" y="64.82" width="249" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-percent-article-core" class="value-label" x="355.55" y="84.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">3.8</text>
+      <g class="hover">
+        <title>Core PCE (Oct) — Percent: 3.3</title>
+        <rect id="p3-mark-percent-core-pce-oct" class="bar" x="115" y="113.82" width="205.42" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="115" y="113.82" width="249" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-percent-core-pce-oct" class="value-label" x="324.42" y="133.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">3.3</text>
+      <g class="hover">
+        <title>Core CPI (Nov) — Percent: 2.9</title>
+        <rect id="p3-mark-percent-core-cpi-nov" class="bar" x="115" y="162.82" width="180.52" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="115" y="162.82" width="249" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-percent-core-cpi-nov" class="value-label" x="299.53" y="182.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">2.9</text>
+      <g class="hover">
+        <title>Headline PCE (Oct) — Percent: 3.8</title>
+        <rect id="p3-mark-percent-headline-pce-oct" class="bar" x="115" y="211.82" width="236.55" height="30.36" fill="#2563eb"/>
+        <rect class="hit" x="115" y="211.82" width="249" height="30.36" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-percent-headline-pce-oct" class="value-label" x="355.55" y="231.50" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">3.8</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61072/a/39340f5887ccf19b9f9136d37f2a3ad2.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Verdict: Two Pinocchios.</strong> The New York Fed auto-loan figures are almost all correct, and the share of auto debt 90+ days late (5.66%) really is the highest in the series back to 2003. But the headline rests on that one measure: new serious delinquencies are below their 2009 peak and new early delinquencies are below every recession quarter. The article also states core inflation as 3.8% when it was 3.3% (core PCE) or 2.9% (core CPI), and dates the 5.0% all-debt delinquency rate to 2025 when it is the 2026 figure.</p>
+</section>
+<section>
+<h2>Misleading framing of the central claim</h2>
+<p>The headline says delinquency rates are worse than during the financial crisis. That holds for one measure, the stock of balances 90+ days late (5.66% against 5.27% in 2010Q4), which includes charged-off and repossessed accounts still on credit reports. Measures of new delinquency in the same New York Fed data tell a weaker story. Flow into 90+ days late (3.02%) is below the 2009Q2 peak of 3.48%, though about equal to the recession average and the highest since early 2010. Flow into 30+ days late (7.96%) is below every quarter of the recession. The article prints the 3.02% without this comparison.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — mostly honest (capped by central claim #1; 76 before the cap)</strong> &middot; <strong>Bias +43/100 — somewhat biased</strong></p><p>24 claims graded, 0 not gradable, 13 fell short. In this article only. <strong>Citejacking:</strong> #1 leans on cited evidence that does not carry it.</p></div>
+<p><strong>11</strong> true &middot; <strong>10</strong> mostly true &middot; <strong>3</strong> false &middot; <strong>24</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>1</td><td>Car Loan Delinquency Rates Even Worse Than During Financial Crisis</td><td><strong>mostly true</strong> &middot; central claim</td><td>#2, #6, #8 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></td></tr><tr class="verdict-false"><td>17</td><td>Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</td><td><strong>false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-false"><td>22</td><td>Core inflation is up 3.8% year-over-year</td><td><strong>false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a>; <a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></td></tr><tr class="verdict-false"><td>25</td><td>Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</td><td><strong>false</strong></td><td>Checked against: <a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>which is higher than during the 2007 financial crisis era</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Inflation is driving up the cost of car repairs</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#14 — supported<br>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>More than half of renter households spend more than 30% of their income on housing.</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_rent_burden_by_income</code>; <a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a>; <a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a>; <a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></td></tr><tr class="verdict-true"><td>2</td><td>The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>3</td><td>The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>7</td><td>Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>9</td><td>The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>10</td><td>Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>11</td><td>The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>14</td><td>which are 57% more expensive than in 2020</td><td><strong>true</strong></td><td>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></td></tr><tr class="verdict-true"><td>18</td><td>Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>20</td><td>Americans have taken on a record $1.29 trillion of credit card debt.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>23</td><td>which prompted the Federal Reserve to raise borrowing costs in December</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-false"><td>25</td><td>Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</td><td><strong>false</strong></td><td>Checked against: <a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a>; <a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></td></tr><tr class="verdict-true"><td>23</td><td>which prompted the Federal Reserve to raise borrowing costs in December</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></td></tr><tr class="verdict-false"><td>22</td><td>Core inflation is up 3.8% year-over-year</td><td><strong>false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a>; <a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>More than half of renter households spend more than 30% of their income on housing.</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_rent_burden_by_income</code>; <a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a>; <a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></td></tr><tr class="verdict-true"><td>20</td><td>Americans have taken on a record $1.29 trillion of credit card debt.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>18</td><td>Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-false"><td>17</td><td>Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</td><td><strong>false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></td></tr><tr class="verdict-true"><td>14</td><td>which are 57% more expensive than in 2020</td><td><strong>true</strong></td><td>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Inflation is driving up the cost of car repairs</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#14 — supported<br>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></td></tr><tr class="verdict-true"><td>11</td><td>The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>10</td><td>Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>9</td><td>The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>7</td><td>Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>which is higher than during the 2007 financial crisis era</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>3</td><td>The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>2</td><td>The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Car Loan Delinquency Rates Even Worse Than During Financial Crisis</td><td><strong>mostly true</strong> &middot; central claim</td><td>#2, #6, #8 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>20</td><td>Americans have taken on a record $1.29 trillion of credit card debt.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-false"><td>25</td><td>Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</td><td><strong>false</strong></td><td>Checked against: <a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></td></tr><tr class="verdict-false"><td>17</td><td>Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</td><td><strong>false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>7</td><td>Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>10</td><td>Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Car Loan Delinquency Rates Even Worse Than During Financial Crisis</td><td><strong>mostly true</strong> &middot; central claim</td><td>#2, #6, #8 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></td></tr><tr class="verdict-false"><td>22</td><td>Core inflation is up 3.8% year-over-year</td><td><strong>false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a>; <a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Inflation is driving up the cost of car repairs</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#14 — supported<br>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>More than half of renter households spend more than 30% of their income on housing.</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_rent_burden_by_income</code>; <a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a>; <a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></td></tr><tr class="verdict-true"><td>11</td><td>The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a>; <a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>9</td><td>The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>3</td><td>The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>2</td><td>The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>18</td><td>Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>14</td><td>which are 57% more expensive than in 2020</td><td><strong>true</strong></td><td>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>which is higher than during the 2007 financial crisis era</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>23</td><td>which prompted the Federal Reserve to raise borrowing costs in December</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>17</td><td>Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</td><td><strong>false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-false"><td>22</td><td>Core inflation is up 3.8% year-over-year</td><td><strong>false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a>; <a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></td></tr><tr class="verdict-false"><td>25</td><td>Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</td><td><strong>false</strong></td><td>Checked against: <a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>which is higher than during the 2007 financial crisis era</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></td></tr><tr class="verdict-mostly-true"><td>15</td><td>Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>More than half of renter households spend more than 30% of their income on housing.</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_rent_burden_by_income</code>; <a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a>; <a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a>; <a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Inflation is driving up the cost of car repairs</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#14 — supported<br>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Car Loan Delinquency Rates Even Worse Than During Financial Crisis</td><td><strong>mostly true</strong> &middot; central claim</td><td>#2, #6, #8 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></td></tr><tr class="verdict-true"><td>2</td><td>The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>3</td><td>The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>7</td><td>Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>9</td><td>The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>10</td><td>Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>11</td><td>The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>14</td><td>which are 57% more expensive than in 2020</td><td><strong>true</strong></td><td>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></td></tr><tr class="verdict-true"><td>18</td><td>Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>20</td><td>Americans have taken on a record $1.29 trillion of credit card debt.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>23</td><td>which prompted the Federal Reserve to raise borrowing costs in December</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>15</td><td>Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></td></tr><tr class="verdict-mostly-true"><td>1</td><td>Car Loan Delinquency Rates Even Worse Than During Financial Crisis</td><td><strong>mostly true</strong> &middot; central claim</td><td>#2, #6, #8 — overreach<br>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></td></tr><tr class="verdict-false"><td>17</td><td>Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</td><td><strong>false</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>4</td><td>Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>which is higher than during the 2007 financial crisis era</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>8</td><td>This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-mostly-true"><td>19</td><td>The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>2</td><td>The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>3</td><td>The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>6</td><td>Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>7</td><td>Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>9</td><td>The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>10</td><td>Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>11</td><td>The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>18</td><td>Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-true"><td>20</td><td>Americans have taken on a record $1.29 trillion of credit card debt.</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit</code>; <a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></td></tr><tr class="verdict-false"><td>22</td><td>Core inflation is up 3.8% year-over-year</td><td><strong>false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a>; <a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>21</td><td>More than half of renter households spend more than 30% of their income on housing.</td><td><strong>mostly true</strong></td><td>Checked against: <code>census.acs_rent_burden_by_income</code>; <a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a>; <a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></td></tr><tr class="verdict-false"><td>25</td><td>Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</td><td><strong>false</strong></td><td>Checked against: <a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Inflation is driving up the cost of car repairs</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#14 — supported<br>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a>; <a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></td></tr><tr class="verdict-true"><td>14</td><td>which are 57% more expensive than in 2020</td><td><strong>true</strong></td><td>Checked against: <code>econ.new_vehicles_cpi</code>; <a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></td></tr><tr class="verdict-true"><td>23</td><td>which prompted the Federal Reserve to raise borrowing costs in December</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by George Massad — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty no checkable claims</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>0 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> not checkable here &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-not-checkable-here"><td>16</td><td>“People don’t have any money, man. They’ve got 100 bucks in their pocket, and they’re trying to get their car fixed,” George Massad, the manager of Wearmaster Auto, a small service shop in Detroit, Michigan, told The Wall Street Journal.</td><td><strong>not checkable here</strong> &middot; central claim</td><td>Checked against: <a href="https://mainstreetindependent.com/columns/2026-12-11-ashley-wagner-ar-fixing-your-old-one-is-pushing-you-in">Main Street Independent column, Dec. 11, 2026</a></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-mostly-true"><summary>#1 &middot; <strong>mostly true</strong> &mdash; Car Loan Delinquency Rates Even Worse Than During Financial Crisis</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>stock 5.66 vs 5.27; flow90 3.02 vs 3.48; flow30 7.96 vs 10.85 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2, #6, #8</dd>
+<dt>What that evidence found</dt><dd>The 90+ day stock share is above crisis levels. Flow into 90+ days late is below the crisis peak (about equal to the recession average), and flow into 30+ days late is below every recession quarter.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>True for the 90+ day stock share. Flow into serious delinquency is 3.02% against a 3.48% peak in 2009Q2 and flow into early delinquency 7.96% against 10.85%.</dd>
+<dt>Why</dt><dd>Stock share is at a series high; new delinquency is below its crisis peaks.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' ORDER BY metric, period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; The total outstanding balance of car loans that reached severe delinquency in 2026 remains at higher than the peak of the 2007-2009 Great Recession, according to the New York Fed’s Center for Microeconomic Data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$98.1B (5.66% x $1.734T) vs $37.5B in 2010Q4 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Holds in dollars (my multiplication of the Fed's rate and balance), also after inflation.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric IN ('balance','pct_balance_90plus_delinquent') ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; The severely delinquent amount of car loans is the highest since the New York Fed began reporting the figure in 2003</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2026Q3 is the maximum of the 2003Q1-2026Q3 series <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Highest both as a share and in dollars. The report text itself does not say this; its data does.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='pct_balance_90plus_delinquent' ORDER BY &quot;value&quot; DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#4 &middot; <strong>mostly true</strong> &mdash; Delinquent car loan amounts reflect the large amount of debt American consumers are carrying in 2026</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>auto balance x2.44 and rate x1.07 since 2010Q4 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Balance growth explains most of the rise in delinquent dollars, but the rate also rose, from 5.27% to 5.66%; total debt across all types does not explain an auto delinquency figure.</dd>
+<dt>Why</dt><dd>Delinquent dollars equal rate times balance.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND period IN ('2010Q4','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; which is higher than during the 2007 financial crisis era</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$19.10T vs $12.37T (2007Q4); real $18.47T vs $19.21T <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>True in current dollars only. Adjusted for inflation, total household debt is about $18.5 trillion against $19.0 to $19.2 trillion in 2007-08 (2025 dollars).</dd>
+<dt>Why</dt><dd>Deflated with CPI-U (2025 and 2026 are 11-month averages).</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='total' AND metric='balance' AND period IN ('2007Q4','2008Q3','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Around 5.66% of the total auto-loan balance is over 90 days late, severely delinquent or written off, according to the report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.66 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='pct_balance_90plus_delinquent' AND period='2026Q3'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Around 5.49% of the auto-loan balance was severely delinquent in Q2 of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.49 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='pct_balance_90plus_delinquent' AND period='2026Q2'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#8 &middot; <strong>mostly true</strong> &mdash; This 5.66% figure remains elevated above Great Recession levels, when the severely delinquent auto loan balance was 5.27% in Q4 of 2010.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.27 (2010Q4); 4.47 (2009Q2) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>2010Q4 is more than a year after the recession ended in June 2009; the rate was 4.47% in 2009Q2.</dd>
+<dt>Why</dt><dd>The figure is right and the comparison holds; the period label is loose.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='pct_balance_90plus_delinquent' AND period BETWEEN '2007Q4' AND '2010Q4' ORDER BY period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The outstanding delinquent balance in Q3 of 2025 was 5.02%, according to the New York Fed.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>5.02 <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='pct_balance_90plus_delinquent' AND period='2025Q3'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Auto debt reached $1.73 trillion, up $21 billion for the quarter and $79 billion for the year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$1.734T; +$21B; +$79B <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='balance' AND period IN ('2025Q3','2026Q2','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; The annualized flow of car balances into severe delinquency was 3.02%, up from 2.99% in 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3.02 (2026Q3); 2.99 (2025Q3) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches, comparing with 2025Q3. The report plots this as a four-quarter moving sum.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric='flow_into_serious_delinquency_90plus' AND period IN ('2025Q3','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; Consumers are increasingly relying on borrowing money for car repairs as well, according to The Wall Street Journal.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>WSJ: 'Auto dealers say that consumers are increasingly turning to lenders for routine maintenance and repairs.'<ul class="claim-sources"><li><a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture, Dec. 23, 2026)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim states the increase as a Journal finding; the visible Journal text says auto dealers say it, and no measured trend was found.</dd>
+<dt>Why</dt><dd>Read from a Wayback capture of the Journal page, which shows only the opening.</dd>
+<dt>Web searches run</dt><dd>2026 survey buy now pay later car repairs auto repairs percent of borrowers rising financing car repairs Synchrony Sunbit</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; Inflation is driving up the cost of car repairs</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>maintenance and repair CPI +55% (2020 average to Nov 2026); all items +29.8% <code>econ.new_vehicles_cpi</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/10/03/vehicle-repair-costs.html">CNBC, Oct. 3, 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#14</dd>
+<dt>What that evidence found</dt><dd>Repair prices rose far faster than overall consumer prices since 2020.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim credits inflation; repair prices rose nearly twice as fast as overall prices, so general inflation accounts for only about half.</dd>
+<dt>Why</dt><dd>The price rise is itself inflation in repair services; CNBC cites vehicle technology as one driver.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, period, &quot;value&quot; FROM econ.new_vehicles_cpi WHERE series='CUUR0000SETD' AND &quot;year&quot; IN (2020,2026) ORDER BY &quot;year&quot;, period</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; which are 57% more expensive than in 2020</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>+57.1% Jan 2020 to Oct 2026 <code>econ.new_vehicles_cpi</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://web.archive.org/web/2026/https://www.wsj.com/business/autos/cant-buy-a-new-car-fixing-your-old-one-is-pushing-you-into-high-interest-debt-8db6ae7b">WSJ (Wayback capture)</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Journal's subheadline and BLS data. From the 2020 average to November 2026 it is 55%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, period, &quot;value&quot; FROM econ.new_vehicles_cpi WHERE series='CUUR0000SETD' AND &quot;year&quot; IN (2020,2026) ORDER BY &quot;year&quot;, period</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#15 &middot; <strong>mostly true</strong> &mdash; Over 18% of people who took out a buy now, pay later loan used the money for auto repairs.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>about 18% (LendingTree, March 2026, via CNBC)<ul class="claim-sources"><li><a href="https://www.cnbc.com/2026/07/14/buy-now-pay-later-bnpl-finance-groceries-rent-and-bills.html">CNBC, July 14, 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 'over 18%' used the money for auto repairs; the evidence says 'about 18%' used it for car repairs or maintenance, a broader category.</dd>
+<dt>Why</dt><dd>Based on CNBC's account of the survey; LendingTree's own statistics page does not list the item.</dd>
+<dt>Web searches run</dt><dd>LendingTree survey 957 buy now pay later users auto repairs 18%</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#16 &middot; <strong>not checkable here</strong> &mdash; “People don’t have any money, man. They’ve got 100 bucks in their pocket, and they’re trying to get their car fixed,” George Massad, the manager of Wearmaster Auto, a small service shop in Detroit, Michigan, told The Wall Street Journal.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by George Massad — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://mainstreetindependent.com/columns/2026-12-11-ashley-wagner-ar-fixing-your-old-one-is-pushing-you-in">Main Street Independent column, Dec. 11, 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Figurative speech from a shop manager describing his customers, so no evidence can test it; the wording, name and title match a Main Street Independent column, and the Journal original was not read past its opening.</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Figurative speech from a shop manager describing his customers, so no evidence can test it; the wording, name and title match a Main Street Independent column, and the Journal original was not read past its opening.</dd>
+<dt>Warehouse searched for</dt><dd>auto loan delinquency New York Fed household debt credit card balance student loan delinquent</dd>
+<dt>Web searches run</dt><dd>George Massad Wearmaster Detroit people don't have any money</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#17 &middot; <strong>false</strong> &mdash; Around 5.0% of all household debt was in some stage of delinquency in Q3 of 2025, according to the report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2025Q3 about 4.5%; 2026Q3 about 5.0% <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>5.0% is the 2026Q3 figure; 2025Q3 was about 4.5%.</dd>
+<dt>Why</dt><dd>Wrong year. 2025Q3 is 100 minus the 95.52% current share.</dd>
+<dt>Evidence found and set aside because</dt><dd>The passage giving 5.0% is dated 'As of the end of September' 2026 in the 2026Q3 report, so it contradicts the article's 2025 date rather than supporting it.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE metric='balance_share_by_delinquency_status' AND delinquency_status='current' AND period IN ('2025Q3','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Total household debt stood at $19.1 trillion, up $5 trillion since the end of 2019.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$19.10T; +$4.96T <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='total' AND metric='balance' AND period IN ('2019Q4','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#19 &middot; <strong>mostly true</strong> &mdash; The outstanding balance of student loans facing severe delinquency (90+ days past due) was up 10.9%, up from 10.6% in Q2 of 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>10.92 (Q3); 10.60 (Q2) <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>10.9% is the share of balances 90+ days late, not an increase of 10.9%.</dd>
+<dt>Why</dt><dd>Figures right, wording garbled.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='student_loan' AND metric='pct_balance_90plus_delinquent' AND period IN ('2026Q2','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Americans have taken on a record $1.29 trillion of credit card debt.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$1.285T, highest in the series <code>econ.household_debt_credit</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed 2026Q3 report</a></li></ul></dd>
+<dt>Why</dt><dd>A record in current dollars.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='credit_card' AND metric='balance' ORDER BY &quot;value&quot; DESC</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#21 &middot; <strong>mostly true</strong> &mdash; More than half of renter households spend more than 30% of their income on housing.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>51.1% (47.6% of all renter households) <code>census.acs_rent_burden_by_income</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.jchs.harvard.edu/sites/default/files/reports/files/Harvard_JCHS_Americas_Rental_Housing_2026.pdf">Harvard JCHS, America's Rental Housing 2026</a></li><li><a href="https://dailycaller.com/2026/10/20/young-americans-lead-credit-card-spending-surge-as-cost-of-living-squeezes-paychecks/">Linked Daily Caller story</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says more than half; that holds at 51.1% counting only households with a computed ratio, but Harvard JCHS puts it at 49% and the linked Daily Caller story says 'nearly half'.</dd>
+<dt>Why</dt><dd>Depends on the denominator. ACS 2020-2024.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM census.acs_rent_burden_by_income WHERE geography='us' AND &quot;year&quot;=2024</code></pre></details>
+</details>
+<details class="claim-detail verdict-false"><summary>#22 &middot; <strong>false</strong> &mdash; Core inflation is up 3.8% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.8%</dd>
+<dt>Warehouse says</dt><dd>core PCE Oct 3.32%; core CPI Nov 2.93%; headline PCE Oct 3.90% as since revised <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA Personal Income and Outlays, October 2026</a></li><li><a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>3.8% was headline PCE for October. Core PCE was 3.3% and core CPI 2.9%.</dd>
+<dt>Why</dt><dd>Checked against the releases available on Dec. 22.</dd>
+<dt>Evidence found and set aside because</dt><dd>The page repeating 3.8% is the news foundation's own copy of this same article, so it is not independent evidence; BEA's October release gives 3.3% for the index excluding food and energy.</dd>
+<dt>Windows tested</dt><dd>core PCE, 12 months to Oct 2026: 3.3%; core CPI, 12 months to Nov 2026: 2.9%; core PCE, 12 months to Nov 2026 (released after publication): 3.4%; core PCE, 12 months to Sep 2026: 3.2%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE','CPILFESL') AND &quot;date&quot; IN ('2025-09-01','2025-10-01','2025-11-01','2026-09-01','2026-10-01','2026-11-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; which prompted the Federal Reserve to raise borrowing costs in December</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>federal funds effective rate 3.89 to 4.14 on Dec 10 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>The Dec. 9 statement raised the range to 4-4.25% and cites elevated inflation. It names no 3.8% core figure.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series='DFF' AND &quot;date&quot;&gt;='2026-12-07' ORDER BY &quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; The Iran War has imposed an estimated $1350 energy burden on each American household, according to a Brown University report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$1,323 (Brown tracker as quoted by CBS News, earlier in December)<ul class="claim-sources"><li><a href="https://cbsnews.com/news/iran-war-cost-per-family-mark-zandi-moodys">CBS News</a></li><li><a href="https://iranwarcost.watson.brown.edu/">Brown tracker</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says 'energy burden'; the Brown tracker figure covers only extra gasoline and diesel spending.</dd>
+<dt>Why</dt><dd>The tracker page returned no figures. It is a running total, so $1,350 by Dec. 22 is consistent.</dd>
+<dt>Web searches run</dt><dd>Brown University Watson Iran war energy cost tracker per household $1,350 December 2026; Iran War Energy Cost Tracker December 2026 $1,350 per household Watson</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#25 &middot; <strong>false</strong> &mdash; Apartment Owners Face Refinancing Squeeze As $297,000,000 In Debt Comes Due</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$297 million</dd>
+<dt>Independent evidence</dt><dd>$297 billion<ul class="claim-sources"><li><a href="https://dailycaller.com/2026/09/24/apartment-owners-face-refinancing-squeeze-as-297-billion-in-debt-comes-due/">Linked Daily Caller story</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says $297,000,000; the amount is $297 billion, a thousand times larger.</dd>
+<dt>Why</dt><dd>Related-story link printed inside the article.</dd>
+<dt>Evidence found and set aside because</dt><dd>The linked story's passage says $297 billion, which contradicts the printed $297,000,000.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Worse than the financial crisis? Depends on the measure</h2>
+<input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s0" checked><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s1"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s2"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s3"><table><tr><th><label class="srth" for="s4-t1-s1">Auto loans, New York Fed<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s2">2026Q3<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s3">Crisis-era comparison<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr><td>Share of balance 90+ days late (stock)</td><td>5.66%</td><td>5.27% high (2010Q4; 4.47% at the recession's end, 2009Q2)</td></tr><tr><td>Flow into 90+ days late</td><td>3.02%</td><td>2.44% to 3.48% across 2007Q4-2009Q2; peak 3.48%</td></tr><tr><td>Flow into 30+ days late</td><td>7.96%</td><td>9.41% to 10.85% across 2007Q4-2009Q2</td></tr><tr><td>Severely delinquent dollars (rate x balance, my arithmetic)</td><td>$98 billion</td><td>$37.5 billion (2010Q4)</td></tr></tbody><tbody class="srt s1"><tr><td>Share of balance 90+ days late (stock)</td><td>5.66%</td><td>5.27% high (2010Q4; 4.47% at the recession's end, 2009Q2)</td></tr><tr><td>Flow into 90+ days late</td><td>3.02%</td><td>2.44% to 3.48% across 2007Q4-2009Q2; peak 3.48%</td></tr><tr><td>Flow into 30+ days late</td><td>7.96%</td><td>9.41% to 10.85% across 2007Q4-2009Q2</td></tr><tr><td>Severely delinquent dollars (rate x balance, my arithmetic)</td><td>$98 billion</td><td>$37.5 billion (2010Q4)</td></tr></tbody><tbody class="srt s2"><tr><td>Severely delinquent dollars (rate x balance, my arithmetic)</td><td>$98 billion</td><td>$37.5 billion (2010Q4)</td></tr><tr><td>Flow into 30+ days late</td><td>7.96%</td><td>9.41% to 10.85% across 2007Q4-2009Q2</td></tr><tr><td>Share of balance 90+ days late (stock)</td><td>5.66%</td><td>5.27% high (2010Q4; 4.47% at the recession's end, 2009Q2)</td></tr><tr><td>Flow into 90+ days late</td><td>3.02%</td><td>2.44% to 3.48% across 2007Q4-2009Q2; peak 3.48%</td></tr></tbody><tbody class="srt s3"><tr><td>Severely delinquent dollars (rate x balance, my arithmetic)</td><td>$98 billion</td><td>$37.5 billion (2010Q4)</td></tr><tr><td>Flow into 90+ days late</td><td>3.02%</td><td>2.44% to 3.48% across 2007Q4-2009Q2; peak 3.48%</td></tr><tr><td>Share of balance 90+ days late (stock)</td><td>5.66%</td><td>5.27% high (2010Q4; 4.47% at the recession's end, 2009Q2)</td></tr><tr><td>Flow into 30+ days late</td><td>7.96%</td><td>9.41% to 10.85% across 2007Q4-2009Q2</td></tr></tbody></table><label class="srtreset" for="s4-t1-s0">reset order</label><p>New serious delinquencies (3.02%) are below the peak but about equal to the recession average, and the highest since 2010Q1. New early delinquencies are lower than in any recession quarter. The dollar record holds after inflation too (about $95 billion against $55 billion in 2025 dollars); it mostly reflects a balance 2.4 times larger.</p>
+</section>
+<section>
+<h2>Errors and soft spots</h2>
+<ul><li><strong>Core inflation "3.8%":</strong> 3.8% was October's headline PCE. Core PCE was 3.3% (BEA, Nov. 25) and core CPI 2.9% (BLS, November). The Daily Caller story the article links for this sentence reports the 3.8% PCE figure and wrongly says that index excludes food and energy. The Dec. 23 release, after publication, put November core PCE at about 3.4% on the loaded series.</li><li><strong>"5.0% ... in Q3 of 2025":</strong> 5.0% is 2026Q3. A year earlier it was about 4.5%.</li><li><strong>Student loans "up 10.9%":</strong> 10.9% is the share 90+ days late, not an increase.</li><li><strong>Debt "higher than during" 2007:</strong> true in current dollars ($19.1T against $12.4T to $12.7T). Adjusted by CPI-U to 2025 dollars it is about $18.5T today against $19.0T to $19.2T in 2007-08. Auto balances are higher even after inflation.</li><li><strong>More than half of renters above 30% of income:</strong> 51.1% of renter households with a computed ratio in ACS 2020-2024 (47.6% of all renter households). Harvard's JCHS says 49% for 2024, and the article's own linked source says "nearly half".</li><li><strong>Related-story headline:</strong> "$297,000,000" should be $297 billion, as that story's body says.</li></ul>
+</section>
+<section>
+<h2>What could not be checked at first hand</h2>
+<p>The Wall Street Journal article is paywalled. A Wayback capture showed its headline, the 57% subheadline and opening lines, but not the Massad quote or the 18% figure. The quote appears in a second outlet's column, and the 18% in CNBC's account of a LendingTree survey ("about 18%", car repairs or maintenance). The Brown tracker page loads no figures to a text fetch. CBS News quoted it earlier in December at $1,323 per household for gasoline and diesel, so $1,350 is consistent but not confirmed exactly.</p><p>Repair costs: CPI motor vehicle maintenance and repair rose 57.1% from January 2020 to October 2026, and 55% from the 2020 average to November 2026, against about 30% for all items.</p>
+</section>
+<section>
+<h2>Query filters</h2>
+<p>One exploratory query excluded the rows with metric balance_share_by_delinquency_status from its main selection, then added them back for 2025Q3, 2026Q2 and 2026Q3; the older share rows left out are not used by any figure here, so 5.66% and 5.0% are the same with or without them. A second query applied its month list to every series except DFF, so DFF (federal funds rate) was excluded from that list and limited to Dec. 7 onward instead; no inflation figure changes. A congressional-district renter check left out Puerto Rico and is not used in the grades.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>11 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 141 rows — 1898 ms</summary><pre><code>SELECT period, metric, loan_type, delinquency_status, &quot;value&quot; FROM econ.household_debt_credit WHERE (loan_type IN ('auto','total','student_loan','credit_card') AND metric &lt;&gt; 'balance_share_by_delinquency_status' AND period &gt;= '2025Q2') OR (metric='balance' AND loan_type IN ('auto','total','student_loan','credit_card') AND period IN ('2019Q4','2007Q4','2008Q3','2008Q4','2010Q4','2024Q3')) OR (metric='balance_share_by_delinquency_status' AND period IN ('2025Q3','2026Q2','2026Q3')) ORDER BY metric, loan_type, delinquency_status, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 285 rows — 457 ms</summary><pre><code>SELECT period, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' AND metric IN ('pct_balance_90plus_delinquent','flow_into_serious_delinquency_90plus','balance') ORDER BY metric, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 105 rows — 524 ms</summary><pre><code>SELECT metric, loan_type, period, &quot;value&quot; FROM econ.household_debt_credit WHERE (loan_type='auto' AND metric='flow_into_early_delinquency_30plus') OR (loan_type='credit_card' AND metric='balance' AND &quot;value&quot;&gt;=1.2) OR (loan_type='total' AND metric='balance' AND period IN ('2007Q4','2008Q3','2008Q4')) ORDER BY metric, loan_type, &quot;value&quot; DESC</code></pre></details>
+<details class="sqltoggle"><summary>adjust_inflation — 2247 ms</summary><pre><code>SELECT CASE WHEN period='2008Q3' THEN 2008 WHEN period='2007Q4' THEN 2007 ELSE 2010 END AS yr, period, loan_type, &quot;value&quot; AS amt FROM econ.household_debt_credit WHERE metric='balance' AND loan_type IN ('total','auto') AND period IN ('2007Q4','2008Q3','2010Q4')</code></pre></details>
+<details class="sqltoggle"><summary>query — 37 rows — 5615 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('CPILFESL','PCEPILFE','CPIAUCNS','DFF') AND ((series&lt;&gt;'DFF' AND &quot;date&quot; IN ('2024-11-01','2024-10-01','2025-10-01','2025-11-01','2026-09-01','2026-10-01','2026-11-01')) OR (series='DFF' AND &quot;date&quot; &gt;= '2026-12-07')) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 38 rows — 961 ms</summary><pre><code>SELECT series, &quot;year&quot;, period, &quot;value&quot; FROM econ.new_vehicles_cpi WHERE series IN ('CUUR0000SETD','CUUR0000SETD03') AND ((&quot;year&quot;=2020) OR (&quot;year&quot;=2025 AND period IN ('M10','M11')) OR (&quot;year&quot;=2026 AND period&gt;='M08')) ORDER BY series, &quot;year&quot;, period</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 2374 ms</summary><pre><code>SELECT &quot;year&quot;, SUM(renter_households) AS renters, SUM(renters_cost_burdened) AS burdened, AVG(renter_cost_burden_pct) AS avg_pct, COUNT(*) n FROM census.acs_congressional_district WHERE &quot;year&quot;&gt;=2023 AND cd_fips NOT LIKE '72%' GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1800 ms</summary><pre><code>SELECT * FROM census.acs_rent_burden_by_income WHERE geography='us' AND &quot;year&quot;=2024</code></pre></details>
+<details class="sqltoggle"><summary>query — 24 rows — 4930 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PCEPI','PCEPILFE','CPILFESL','CPIAUCSL') AND &quot;date&quot; IN ('2025-09-01','2025-10-01','2025-11-01','2026-09-01','2026-10-01','2026-11-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>adjust_inflation — 2435 ms</summary><pre><code>SELECT 2026 AS yr, loan_type, &quot;value&quot; AS amt FROM econ.household_debt_credit WHERE metric='balance' AND loan_type IN ('total','auto') AND period='2026Q3'</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 2278 ms</summary><pre><code>SELECT substr(CAST(&quot;date&quot; AS VARCHAR),1,4) AS y, AVG(&quot;value&quot;) AS v, COUNT(*) AS n FROM econ.fred_indicators WHERE series='CPIAUCNS' AND &quot;date&quot; BETWEEN '2020-01-01' AND '2020-12-01' GROUP BY substr(CAST(&quot;date&quot; AS VARCHAR),1,4)</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/pdf/hhdc_2026q3.pdf">New York Fed Household Debt and Credit, 2026Q3</a></li>
+<li><a href="https://www.newyorkfed.org/microeconomics/hhdc">AskAmerica econ.household_debt_credit (auto series)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT period, metric, &quot;value&quot; FROM econ.household_debt_credit WHERE loan_type='auto' ORDER BY metric, period</code></pre></details></li>
+<li><a href="https://www.bls.gov/news.release/cpi.nr0.htm">All-items CPI, 2020 average</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT AVG(&quot;value&quot;) FROM econ.fred_indicators WHERE series='CPIAUCNS' AND &quot;date&quot; BETWEEN '2020-01-01' AND '2020-12-01'</code></pre></details></li>
+<li>CPI-U deflation of 2007, 2008 and 2010 balances<details class="sqltoggle"><summary>Show tool call</summary><pre><code>adjust_inflation(base_year=2025, value_col=&quot;amt&quot;, year_col=&quot;yr&quot;)</code></pre></details></li>
+<li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026">BEA, October 2026 Personal Income and Outlays</a></li>
+<li><a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI, November 2026</a></li>
+<li><a href="https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf">FOMC statement, Dec. 9, 2026</a></li>
+<li><a href="https://dailycallernewsfoundation.org/2026/12/22/car-loan-delinquency-rates-even-worse-than-during-financial-crisis/">DCNF original of the story</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Severely delinquent dollars are my product of the Fed's rate and balance. The WSJ text and the Brown tracker figures could only be partly read.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
