@@ -241,6 +241,15 @@ dimension_values:
     dataLag: 0
     descending: true
 
+  # NLRB case filings, by the year a charge or petition was filed. nlrb.gov lists cases from 1978
+  # (sparse before about 1990: 1980 has 1 case, 1989 over 20); verified live 2026-12-23.
+  nlrb_year_range: &nlrb_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1990}"
+    minYear: 1978  # earliest filing year the source lists (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   lobbying_quarter: &lobbying_quarter
     type: quarter
 
@@ -5273,6 +5282,129 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/law"
         tableName: scotus_dockets
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # NLRB_CASES — unfair labor practice charges and representation petitions, from nlrb.gov
+  # ---------------------------------------------------------------------------
+  # Source: the CSV export behind the "Download CSV" button on the NLRB's "Recent Charges and
+  # Petitions Filings" page (nlrb.gov/reports/graphs-data/recent-filings), for one filing year at a
+  # time. NlrbCasesProvider drives the export job the same way the page's JavaScript does.
+  - name: nlrb_cases
+    pattern: "type=nlrb_cases/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Every case the National Labor Relations Board lists as filed, from 1978 (sparse until about
+      1990, then 20,000 to 40,000 a year): unfair labor practice charges (case_type CA against an
+      employer, CB against a union, CC, CD, CE, CG, CP) and representation petitions (RC union or
+      employees seeking certification, RM employer petition, RD decertification, UD, UC, AC, WH)
+      with their status. One row per case, partitioned by `year`, the year the case was filed
+      (`date_filed`). `status` is Open or Closed; `date_closed` and `reason_closed` (e.g.
+      Withdrawal Non-adjusted, Dismissal Non-adjusted, Settled, Certific. of Representative) are
+      null while a case is open. A case is only as current as the last read of its filing year: the
+      current and most recent completed years are re-read every run, older years are not, so an
+      older case that was still open when its year was last read stays open here. `employees` is
+      the number of employees the filing names; `eligible_voters`, `certified_representative` and
+      `unit_sought` are filled for representation cases that reached that stage. An Amazon or
+      other employer's charges are found by `case_name` (the charged employer for a C case, the
+      petitioned employer for an R case) and the NLRB does not publish the Board's decision stage
+      in this list: a charge is a filing, not a finding. Source: nlrb.gov, a federal agency.
+
+    dimensions:
+      type:
+        - nlrb_cases
+      year: *nlrb_year_range
+
+    columns:
+      - name: case_number
+        type: string
+        nullable: false
+        comment: NLRB case number, region-type-serial (e.g. 04-CA-401984); the primary key
+      - name: case_type
+        type: string
+        nullable: false
+        comment: Case type code from the case number (CA charge against an employer, CB charge against a union, RC union petition, RM employer petition, RD decertification petition, and others)
+      - name: region_number
+        type: integer
+        nullable: false
+        comment: Number of the NLRB regional office the case number begins with (e.g. 4)
+      - name: case_name
+        type: string
+        nullable: true
+        comment: Name of the charged party or petitioning employer as filed (e.g. United States Postal Service)
+      - name: city
+        type: string
+        nullable: true
+        comment: City of the workplace as filed
+      - name: state
+        type: string
+        nullable: true
+        comment: State or territory code of the workplace
+      - name: date_filed
+        type: string
+        nullable: false
+        comment: Date the charge or petition was filed (YYYY-MM-DD)
+      - name: region_assigned
+        type: string
+        nullable: true
+        comment: The regional office assigned, with its city (e.g. Region 04, Philadelphia, Pennsylvania)
+      - name: status
+        type: string
+        nullable: true
+        comment: Open or Closed
+      - name: date_closed
+        type: string
+        nullable: true
+        comment: Date the case was closed (YYYY-MM-DD); null while open
+      - name: reason_closed
+        type: string
+        nullable: true
+        comment: Why the case closed (e.g. Withdrawal Non-adjusted, Dismissal Non-adjusted, Certific. of Representative); null while open
+      - name: eligible_voters
+        type: integer
+        nullable: true
+        comment: Number of eligible voters in an election held in a representation case; null otherwise
+      - name: employees
+        type: integer
+        nullable: true
+        comment: Number of employees the filing names; null where not given
+      - name: certified_representative
+        type: string
+        nullable: true
+        comment: The labor organization certified, for a representation case that ended in certification
+      - name: unit_sought
+        type: string
+        nullable: true
+        comment: The bargaining unit the petition describes, for a representation petition
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://www.nlrb.gov/reports/graphs-data/recent-filings?date_start={year}-01-01&date_end={year}-12-31&case_type__all=1&case_status_open=1&case_status_closed=1"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.NlrbCasesProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nlrb_cases/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: nlrb_cases
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true

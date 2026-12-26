@@ -16905,29 +16905,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of the farm bill negotiations show S. 1262 and the other land bills in question were first considered as part of a package of 13 land bills. False if the record shows a different package size or origin. Cannot be determined if no public record of the negotiated package exists.",
-   "result": "unsupported",
-   "finding": "The Congressional Record shows Salinas saying it, and Nunn agrees only that the bill \"was left off\" the farm bill. I found no public record of a 13-bill land package. Nunn says S. 1262 began as a Van Orden amendment in the 2024 House Agriculture markup, which does not describe a 13-bill package. The warehouse has no farm-bill package data. The test's \"cannot be determined\" branch is close, but I found no evidence either way, so I graded it unsupported.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, sponsor_full_name, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress=119 AND bill_type='s' AND bill_number=1262"
-    },
-    {
-     "label": "Congressional Record H8147-H8148, Dec 21 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    },
-    {
-     "label": "Roll Call farm bill, Dec 8 2026 (searched for \"land bills\" and \"13\"; no relevant match)",
-     "url": "https://rollcall.com/2026/12/08/08farmbill"
-    },
-    {
-     "label": "E&E News Senate farm bill (no match)",
-     "url": "https://www.eenews.net/articles/senate-rolls-out-farm-bill-with-forest-conservation-programs/"
-    }
-   ],
-   "check_run": "q303/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -16962,25 +16943,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the 13-bill land package collapsed because Republicans objected to small wilderness designations in bills led by Democrats. False if the record shows a different cause for the package falling apart. Cannot be determined if the cause rests on private negotiations with no record.",
-   "result": "unsupported",
-   "finding": "I found no record of why a land package fell apart. The only account of the cause is Salinas's own statement, and Nunn's reply (\"this was left off\") neither confirms nor disputes it. The warehouse shows Democratic-sponsored wilderness bills (S. 1680 Virginia Wilderness Additions, sponsor D, held at the desk on 12/16; S. 2548 Shawnee National Forest Conservation, sponsor D, held at the desk on 12/16). That does not show why a package collapsed. The test's \"cannot be determined\" branch is nearly right, but I graded unsupported because I found no evidence for or against.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.sponsor_full_name, b.sponsor_party, b.latest_action_date, b.latest_action_text, b.law_number FROM law.bills b WHERE b.congress=119 AND (b.title ILIKE '%wilderness%' OR EXISTS (SELECT 1 FROM law.bill_titles t WHERE t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number AND t.title ILIKE '%wilderness%')) AND b.latest_action_date >= '2026-11-01' ORDER BY b.latest_action_date"
-    },
-    {
-     "label": "Congressional Record H8147-H8148, Dec 21 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    },
-    {
-     "label": "Roll Call farm bill (searched for \"wilderness\"; no match)",
-     "url": "https://rollcall.com/2026/12/08/08farmbill"
-    }
-   ],
-   "check_run": "q303/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17015,27 +16981,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show a Republican-sponsored wilderness bill had passed Congress and was awaiting the President's signature on December 21, 2026. False if no such bill was pending at the President's desk that day. Cannot be determined if the status of such a bill cannot be read.",
-   "result": "supported",
-   "finding": "H.R. 1612, the Flatside Wilderness Additions Act, has a Republican sponsor (Rep. French Hill, R-AR-2). It passed the Senate without amendment by unanimous consent on 2026-12-11, and its action record shows \"Presented to President\" on 2026-12-18. Nothing later is recorded in the warehouse through 12/21, so it was pending at the President's desk that day. The warehouse does not show whether it was signed after 12/18. The test's true branch holds.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.sponsor_full_name, b.sponsor_party, b.latest_action_date, b.latest_action_text, b.law_number FROM law.bills b WHERE b.congress=119 AND (b.title ILIKE '%wilderness%' OR EXISTS (SELECT 1 FROM law.bill_titles t WHERE t.congress=b.congress AND t.bill_type=b.bill_type AND t.bill_number=b.bill_number AND t.title ILIKE '%wilderness%')) AND b.latest_action_date >= '2026-11-01' ORDER BY b.latest_action_date"
-    },
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_seq, action_date, text, action_type FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=1612 ORDER BY action_seq DESC FETCH FIRST 8 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8147-H8148, Dec 21 2026 (Salinas statement)",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    }
-   ],
-   "check_run": "q303/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17064,21 +17013,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Republican objections in the farm bill land package were directed at wilderness bills with Democratic sponsors. False if the record shows objections also or instead to bills with Republican sponsors. Cannot be determined if the objections were not recorded.",
-   "result": "unsupported",
-   "finding": "No record of the objections was found. The Congressional Record has only Salinas's own characterization, and Nunn does not dispute it. The warehouse shows both Democratic-sponsored (S. 1680, S. 2548) and Republican-sponsored (S. 1350 Talladega National Forest boundaries) land bills held at the desk, but that does not show who objected or why. The test's \"cannot be determined\" branch is nearly right, but I graded unsupported because I found no evidence for or against.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, title, sponsor_party, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND latest_action_date >= '2026-12-10' AND (title ILIKE '%wilderness%' OR title ILIKE '%forest%' OR title ILIKE '%land%') ORDER BY latest_action_date FETCH FIRST 40 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8147-H8148, Dec 21 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    }
-   ],
-   "check_run": "q303/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17195,25 +17133,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 1262 provides for a land exchange in Wisconsin that helps a local farmer producing peat moss. False if the bill text describes no land exchange or a different beneficiary. Cannot be determined if the bill text cannot be read or whether it is an exchange is contested.",
-   "result": "unsettled",
-   "finding": "The engrossed text of S. 1262 releases the federal reversionary interest in 31.83 acres of Black River State Forest land if the State of Wisconsin agrees to convey it to Deli, Inc. in exchange for Deli's 37.27 acres, so it does facilitate a land exchange benefiting a local business. The bill calls Deli, Inc. \"a sphagnum moss production business\" and the Record calls it a harvester and fabricator of long-fiber sphagnum moss; no source read describes its product as peat moss or the business as a farm.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=1262) OR title ILIKE '%Black River State Forest%')"
-    },
-    {
-     "label": "S. 1262 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
-    },
-    {
-     "label": "Congressional Record H8147",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    }
-   ],
-   "check_run": "q304/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17244,35 +17167,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 1262 is supported by the local community, the State of Wisconsin, both Wisconsin Senators and the Congressman for the district. False if any of those named parties is on record opposing or not supporting it. Cannot be determined if support by each party cannot be documented.",
-   "result": "unsettled",
-   "finding": "I found no party on record opposing the bill. Sen. Johnson is the sponsor, Sen. Baldwin is an original cosponsor (law.bill_cosponsors), and Rep. Van Orden sponsored the House bill H.R. 5866. Rep. Nunn's floor remarks in the Record say the Senate passed S. 1262 unanimously. No document I loaded states that \"the local community\" or \"the State\" supports it. The bill text says the State and Deli, Inc. \"have agreed\" to the exchange. The only Wisconsin DNR page that loaded is a hearing notice about a 31.83-acre exchange for 30.61 acres owned by Millston Investors, Ltd. That notice does not name Deli, Inc., and I did not establish that it is the same transaction or give a date. Support from the two Senators and the Congressman is documented, but support from the State and the community is not, so the test lands in \"cannot be determined,\" not \"True\" or \"False.\" The speaker's own later remark that the bill is \"supported by the community and the congressional delegation\" is not independent evidence.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, cosponsor_count, latest_action_date, latest_action_text FROM law.bills WHERE congress=119 AND ((bill_type='s' AND bill_number=1262) OR title ILIKE '%Black River State Forest%')"
-    },
-    {
-     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='s' AND bill_number=1262"
-    },
-    {
-     "label": "Congressional Record H8147",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8147.htm"
-    },
-    {
-     "label": "S. 1262 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1262es/html/BILLS-119s1262es.htm"
-    },
-    {
-     "label": "Wisconsin DNR hearing notice",
-     "url": "https://dnr.wisconsin.gov/taxonomy/term/5326"
-    }
-   ],
-   "check_run": "q304/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17303,23 +17201,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 authorizes transfer of roughly half an acre of land within Tennessee's Chickasaw State Forest to the State of Tennessee. False if the bill text covers a materially different acreage or recipient. Cannot be determined if the bill text cannot be read.",
-   "result": "unsettled",
-   "finding": "S. 277 defines the parcel as \"approximately 0.62-acre\" in Chickasaw State Forest and names the State of Tennessee as the recipient. The bill does not transfer the land itself, because the State already holds it. It directs the Secretary of Agriculture to release the federal reversionary interest and to convey the federal mineral interest to the State by quitclaim deed. \"Roughly half an acre\" for 0.62 acre is a loose quantifier, and \"transfer of parcel land\" is looser than the bill's actual operation, so the evidence does not decide the claim either way.",
-   "evidence": [
-    {
-     "label": "S. 277 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
-    },
-    {
-     "label": "S. 277 reported text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    },
-    {
-     "label": "Congressional Record 2026-12-21 H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q305/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17350,19 +17235,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if land records show the Forest Service conveyed the parcel to the State of Tennessee in 1955 and retained a reversionary interest. False if the conveyance year or the retained interest differs. Cannot be determined if the 1955 conveyance record cannot be located.",
-   "result": "supported",
-   "finding": "S. 277 sec. 1(a)(2) finds the parcel \"was conveyed to the State by the Department of Agriculture, which retained a reversionary interest\". Sec. 1(c)(2) describes the interest as created by a deed \"from the United States to the State\", dated August 12, 1955, and recorded at pages 588-591 of book 48 of the Chester County deed records. The bill's recital therefore confirms a 1955 conveyance with a retained reversion. The bill names USDA rather than the Forest Service as grantor. I did not locate or read the 1955 deed itself, so the confirmation rests on the statute's recital.",
-   "evidence": [
-    {
-     "label": "S. 277 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
-    },
-    {
-     "label": "S. 277 reported text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    }
-   ],
-   "check_run": "q305/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17393,29 +17269,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show the Agriculture, Nutrition, and Forestry Committee reported S. 277 without amendment in October 2026 and the full Senate passed it by unanimous consent in the week before December 21, 2026. False if the reporting date, the lack of amendment or the passage method differs. Cannot be determined if the action history cannot be read.",
-   "result": "supported",
-   "finding": "The warehouse shows the committee ordered S. 277 reported without amendment on 2025-10-21 and reported it by Sen. Boozman on 2025-10-27, \"without amendment. Without written report.\" The Senate passed it \"without amendment by Unanimous Consent\" on 2026-12-15, six days before the December 21, 2026 floor debate. The October in the record is October 2025, not October 2026. The statement says only \"in October\", so it fits; the test's \"October 2026\" does not match the record, and the test's premise is wrong on the year. Amendment status and passage method both match.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text, action_type FROM law.bill_actions WHERE bill_type='s' AND congress=119 AND bill_number=277 ORDER BY action_date"
-    },
-    {
-     "label": "S. 277 reported text (Oct 27, 2025, reported without amendment)",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    },
-    {
-     "label": "S. 277 engrossed text (Passed the Senate December 15, 2026)",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
-    },
-    {
-     "label": "Congressional Record 2026-12-21 H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q305/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17520,21 +17377,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a measurement of congressional votes or legislation shows both sides agree on 80 percent of matters and the House moves forward on 80 percent of them. False if available measurements give a materially different share. Cannot be determined if no measurement of this share exists, as a rule-of-thumb figure cannot be tested.",
-   "result": "unsettled",
-   "finding": "The Record has Nunn calling this the \"Reagan rule\", a rule of thumb. No published measurement of \"things both sides agree on\" exists. As a proxy, I measured the 742 House roll calls in the 119th Congress with both parties voting. A majority of Democrats and a majority of Republicans were on the same side in 235 of them (31.7%), and the House majority voted yea in 576 (77.6%). The first figure is far from 80 percent and the second is close to it. Roll calls over-represent contested votes, and neither number measures \"things\" or \"moving forward\", so neither decides the claim.",
-   "evidence": [
-    {
-     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
-     "askamerica": true,
-     "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (d_yea*2>d_tot AND r_yea*2>r_tot) OR (d_yea*2<d_tot AND r_yea*2<r_tot) THEN 1 ELSE 0 END) AS same_side, SUM(CASE WHEN d_yea*2>d_tot AND r_yea*2>r_tot THEN 1 ELSE 0 END) AS both_yea, SUM(CASE WHEN yea*2>tot THEN 1 ELSE 0 END) AS passed FROM (SELECT session_number, roll_number, COUNT(*) AS tot, SUM(CASE WHEN vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS yea, SUM(CASE WHEN party='D' AND vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS d_yea, SUM(CASE WHEN party='D' THEN 1 ELSE 0 END) AS d_tot, SUM(CASE WHEN party='R' AND vote_cast IN ('Yea','Aye') THEN 1 ELSE 0 END) AS r_yea, SUM(CASE WHEN party='R' THEN 1 ELSE 0 END) AS r_tot FROM law.member_roll_call_votes WHERE chamber='House' AND congress=119 AND vote_cast IN ('Yea','Aye','Nay','No') GROUP BY session_number, roll_number) r"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q306/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17566,21 +17412,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if USDA soybean production statistics show Iowa and Illinois tied in soybean production in every year of the period meant. False if any year shows different production totals or ranks for the two states. Cannot be determined if the period meant is not specified and the record does not settle it.",
-   "result": "unsettled",
-   "finding": "The warehouse copy of USDA NASS annual state soybean production shows Iowa and Illinois with different totals in every year from 2015 to 2025: Iowa higher only in 2015 (553.7 million vs 544.3 million bushels) and Illinois higher every year from 2016 to 2025 (for example 688.0 million vs 597.6 million in 2024). The published NASS reports could not be read directly to confirm these figures, and in the Record the remark reads as a figure of speech about close competition.",
-   "evidence": [
-    {
-     "label": "ag.nass_crop_production (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/ag/#nass_crop_production-table",
-     "askamerica": true,
-     "sql": "SELECT state_alpha, \"year\", value, unit_desc FROM ag.nass_crop_production WHERE commodity_desc='SOYBEANS' AND statisticcat_desc='PRODUCTION' AND unit_desc='BU' AND agg_level_desc='STATE' AND state_alpha IN ('IA','IL') AND class_desc='ALL CLASSES' AND prodn_practice_desc='ALL PRODUCTION PRACTICES' AND domain_desc='TOTAL' AND source_desc='SURVEY' AND reference_period_desc='YEAR' AND \"year\">=2015 ORDER BY \"year\", state_alpha"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q306/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17609,27 +17444,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show a bipartisan coalition on biofuels in the 119th Congress overrode the positions of both parties' leadership to get the matter onto the floor. False if the floor record shows leadership of either party supported or scheduled it. Cannot be determined if the record does not show leadership positions.",
-   "result": "unsettled",
-   "finding": "The warehouse shows the biofuel-related bill H.R. 1346 (the ethanol RVP waiver bill, also titled the Nationwide Consumer and Fuel Retailer Choice Act) reached the floor through the Rules Committee. Rule H.Res. 1224 passed 216-210 on 2026-04-29, and H.R. 1346 passed 218-203 on 2026-05-13. The bill-action records list no discharge-petition action, and they do not show whether either party's leadership supported or opposed bringing it up. The Rules Committee route points toward scheduling through the usual process, but the records do not settle what the leaders' positions were or whether a coalition overrode them. That is the point the claim turns on.",
-   "evidence": [
-    {
-     "label": "law.bill_titles (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, title FROM law.bill_titles WHERE congress=119 AND (title ILIKE '%E15%' OR title ILIKE '%Fuel Retailer Choice%' OR title ILIKE '%biofuel%' OR title ILIKE '%ethanol%') FETCH FIRST 40 ROWS ONLY"
-    },
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, action_date, action_type, \"text\" FROM law.bill_actions WHERE congress=119 AND ((bill_type='hr' AND bill_number IN (1346,1768)) OR (bill_type='hres' AND bill_number=1224)) AND action_type IN ('Discharge','Floor','Calendars') ORDER BY bill_type, bill_number, action_seq"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q306/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17660,29 +17478,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 releases the federal interest in less than an acre in Chester County, Tennessee and conveys the mineral rights to the State. False if the bill text covers a different area or does not convey mineral rights. Cannot be determined if the bill text cannot be read.",
-   "result": "supported",
-   "finding": "The engrossed bill defines the \"State forest land\" as an approximately 0.62-acre parcel in Chickasaw State Forest in Henderson, Chester County, Tennessee. Subsection (c) releases the federal reversionary interest in it, and subsection (d) directs the Secretary of Agriculture to convey the federal mineral interest to the State of Tennessee by quitclaim deed.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bills WHERE bill_type='s' AND congress=119 AND CAST(bill_number AS VARCHAR)='277'"
-    },
-    {
-     "label": "S. 277 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
-    },
-    {
-     "label": "S. 277 reported text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q307/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17713,23 +17512,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of S. 277 and its committee report show no mining is at issue and the bill resolves a property-line question. False if the bill or report shows an active mining interest or a different purpose. Cannot be determined if the reading of the bill's purpose is contested.",
-   "result": "unsettled",
-   "finding": "The bill's findings say the purpose is to resolve a church encroaching about 19 inches onto State forest land, which fits the property-line part of the statement. The text never says whether mining is at issue. It conveys the federal mineral interest and waives any exploratory program or findings on mineral values, and no committee report was available to read.",
-   "evidence": [
-    {
-     "label": "S. 277 engrossed text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277es/html/BILLS-119s277es.htm"
-    },
-    {
-     "label": "S. 277 reported text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q307/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17760,25 +17546,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show S. 277 is supported by the public and the congressional delegation for the area. False if a member of that delegation or a public body is on record opposing it. Cannot be determined if support cannot be documented.",
-   "result": "unsettled",
-   "finding": "Both Tennessee Senators are on the bill: Sen. Blackburn sponsored it and Sen. Hagerty is an original cosponsor, and the Senate passed it by unanimous consent. No member of the delegation or public body was found on record opposing it, but no record documenting public support was found and the district's Representative was not checked.",
-   "evidence": [
-    {
-     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_cosponsors WHERE bill_type='s' AND congress=119 AND bill_number=277"
-    },
-    {
-     "label": "S. 277 reported text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s277rs/html/BILLS-119s277rs.htm"
-    },
-    {
-     "label": "Congressional Record H8148",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8148.htm"
-    }
-   ],
-   "check_run": "q307/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17809,25 +17580,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Smokehouse Creek fire began in February 2024 in the Texas Panhandle and is the largest wildfire in Texas history by acres burned. False if a larger Texas wildfire is on record or the fire began in another month. Cannot be determined if Texas wildfire acreage records cannot be read.",
-   "result": "supported",
-   "finding": "The warehouse shows Smokehouse Creek discovered 2024-02-26 in Hutchinson County (FIPS 48233, Texas Panhandle) at 1,054,153 GIS acres. That is the largest Texas fire in the table, and the next largest is Windy Deuce at 143,302 acres. Fox Weather (which reports the fire at about 1.058 million acres) calls it the largest in Texas history and gives the East Amarillo Complex (907,245 acres, 2006) as second. The warehouse table only runs from 2016 and is complete from 2020, so the pre-2016 comparison rests on the Fox Weather page.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, discovery_date, poo_state, county_fips, gis_acres, incident_size_acres, incident_type_category FROM disasters.wildfire_perimeters WHERE (poo_state='TX' OR state_fips='48') AND fire_year IN (2024) ORDER BY COALESCE(gis_acres, incident_size_acres) DESC NULLS LAST FETCH FIRST 8 ROWS ONLY"
-    },
-    {
-     "label": "Fox Weather on Smokehouse Creek containment",
-     "url": "https://www.foxweather.com/extreme-weather/smokehouse-creek-fire-texas-fully-contained"
-    },
-    {
-     "label": "Congressional Record H.R. 6504 debate",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q308/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17858,25 +17614,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official acreage figures show the Smokehouse Creek and Windy Deuce fires together burned more than 1.2 million acres. False if the combined official figure is 1.2 million acres or less. Cannot be determined if the official figures cannot be read or differ by source in a way that straddles 1.2 million.",
-   "result": "unsettled",
-   "finding": "The warehouse NIFC perimeter acres are 1,054,153 for Smokehouse Creek and 143,302 for Windy Deuce, together 1,197,455, just under 1.2 million. Fox Weather reports Smokehouse Creek at about 1.058 million acres, which with the same Windy Deuce figure would be just over 1.2 million, so the available figures straddle the threshold. Another member in the same debate said the fires burned over 1.1 million acres.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, discovery_date, poo_state, county_fips, gis_acres, incident_size_acres, incident_type_category FROM disasters.wildfire_perimeters WHERE (poo_state='TX' OR state_fips='48') AND fire_year IN (2024) ORDER BY COALESCE(gis_acres, incident_size_acres) DESC NULLS LAST FETCH FIRST 8 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H.R. 6504 debate",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Fox Weather on Smokehouse Creek containment",
-     "url": "https://www.foxweather.com/extreme-weather/smokehouse-creek-fire-texas-fully-contained"
-    }
-   ],
-   "check_run": "q308/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17911,25 +17652,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal law in question excludes qualified wildfire relief payments from federal income tax for victims of federally declared wildfire disasters. False if the statute has no such exclusion or a different eligibility basis. Cannot be determined if the statute's text cannot be read or its reading is contested.",
-   "result": "supported",
-   "finding": "The law is the Federal Disaster Tax Relief Act of 2023, Public Law 118-148, which added 26 U.S.C. 139M. It excludes \"qualified wildfire relief payments\" from gross income. These are payments for losses from a \"qualified wildfire disaster\", defined as a federally declared disaster (as in 165(i)(5)(A)) declared after 2014 as a result of a forest or range fire; the Code text in the warehouse also ends this at 1/1/2027. The definition says \"federally declared disaster\", not \"major disaster declaration\". Section 165(i)(5)(A) defines that as a disaster the President determines warrants Stafford Act assistance, so whether a fire management assistance declaration counts is not settled by the text I read. The statement as made matches the statute.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT citation, heading, section_text FROM law.usc_sections WHERE title_number='26' AND section_number IN ('139M','165') FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Public Law 118-148",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
-    },
-    {
-     "label": "Congressional Record H.R. 6504 debate",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q308/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -17960,25 +17686,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if FEMA and presidential disaster declaration records show no major disaster declaration was issued for the Smokehouse Creek and Windy Deuce fires. False if a major disaster declaration was issued for either fire. Cannot be determined if the declaration records cannot be read.",
-   "result": "supported",
-   "finding": "The FEMA table shows only two Texas declarations for Feb-Apr 2024 tied to these fires, and both are fire management assistance declarations (type FM): FM-5488-TX (Smokehouse Creek) and FM-5487-TX (Windy Deuce), both dated 2024-02-27. There is no DR (major disaster) record for either fire. The Senate amendment in the Record text says each fire had \"a Fire Management Assistance Declaration\" and deems them qualified wildfire disasters for section 139M. The \"needed to qualify\" part is a legal reading that the Record text is consistent with. I did not read the statute or any other source on whether a fire management assistance declaration alone would already qualify.",
-   "evidence": [
-    {
-     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
-     "askamerica": true,
-     "sql": "SELECT fema_declaration_string, declaration_type, declaration_title, incident_type, declaration_date, incident_begin_date, designated_area FROM disasters.disaster_declarations WHERE state_fips='48' AND declaration_date BETWEEN DATE '2024-02-01' AND DATE '2024-04-30' ORDER BY declaration_date FETCH FIRST 60 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H.R. 6504 debate",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Public Law 118-148",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
-    }
-   ],
-   "check_run": "q308/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18009,29 +17720,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 6504 gives victims of both fires the same tax relief as other wildfire victims, covering payments received in 2024 and 2025. False if the text excludes either fire or either year. Cannot be determined if the bill text cannot be read or its coverage is contested.",
-   "result": "supported",
-   "finding": "The Senate amendment to H.R. 6504 names both the Texas Smokehouse Creek Fire and the Texas Windy Deuce Fire as qualified wildfire disasters for section 139M. It also treats amounts received in taxable years beginning after 12/31/2023 and before 1/1/2026 (2024 and 2025) as received after 2025, solely for section 3(c) of the LaMalfa Act, whose effective date is payments received in years beginning after 12/31/2025. Both fires and both years are included, so the test's True branch applies, though 2024 and 2025 payments get relief through a deemed-receipt rule rather than directly.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
-    },
-    {
-     "label": "Congressional Record H8150-H8152, Dec 21 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "H.R. 6504 Engrossed Amendment Senate",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
-    },
-    {
-     "label": "H.R. 5366 Enrolled (Doug LaMalfa Act, new section 139M)",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5366enr/html/BILLS-119hr5366enr.htm"
-    }
-   ],
-   "check_run": "q309/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18062,33 +17754,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional bill records as of December 21, 2026 show no bill filed in Congress to extend this tax relief to California wildfire victims lacking a disaster declaration. False if any such bill had been introduced by that date. Cannot be determined if bill records cannot be searched.",
-   "result": "unsettled",
-   "finding": "On the Record page, \"this\" means tax relief for California fire survivors whose fires lacked a federal declaration, such as the Kincade fire. A title search of 119th Congress bills introduced through 12/21/2026 found none extending section 139M to state-declared or undeclared fires. The related bills H.R. 5225, H.R. 7825 and S. 3372 (extension of the section 139M exclusion) use \"federally declared disaster\" definitions, and H.R. 6645 is about earned income and child tax credits. The search covered titles, not full bill text, so it cannot prove that no such bill exists, and the test needs records to show none was filed.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, introduced_date, title FROM law.bills WHERE congress=119 AND introduced_date <= '2026-12-21' AND (title ILIKE '%wildfire%' OR title ILIKE '%fire%') AND (title ILIKE '%tax%' OR title ILIKE '%gross income%' OR title ILIKE '%Internal Revenue%' OR title ILIKE '%settlement%' OR title ILIKE '%relief payment%') ORDER BY introduced_date"
-    },
-    {
-     "label": "Congressional Record H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "H.R. 7825 text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7825ih/html/BILLS-119hr7825ih.htm"
-    },
-    {
-     "label": "H.R. 5225 text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5225ih/html/BILLS-119hr5225ih.htm"
-    },
-    {
-     "label": "H.R. 6645 text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6645ih/html/BILLS-119hr6645ih.htm"
-    }
-   ],
-   "check_run": "q309/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18119,29 +17788,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Senate had adjourned and that amending H.R. 6504 would have meant Texas received no relief this session. False if the Senate was still in session or amendments were procedurally possible without that effect. Cannot be determined if the procedural consequence is contested.",
-   "result": "unsettled",
-   "finding": "The Senate floor record for Dec 21 2026 shows it adjourned at 10:01 a.m. until 7 a.m. Dec 24, before the House debate (around 1:40 p.m.), so the adjournment is confirmed. It was an adjournment to a set date, not sine die. The Senate had passed the amendment on Dec 11 by unanimous consent. Whether any House change would have left Texas with nothing this session is a procedural prediction that no record read here settles. The Senate was due back Dec 24.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
-    },
-    {
-     "label": "Senate Floor Activity Dec 21 2026",
-     "url": "https://www.senate.gov/legislative/LIS/floor_activity/12_21_2026_Senate_Floor.htm"
-    },
-    {
-     "label": "Congressional Record H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "H.R. 6504 Engrossed Amendment Senate",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
-    }
-   ],
-   "check_run": "q309/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18173,21 +17823,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Texas Panhandle fires lacked a federal disaster declaration because of cattle outnumbering people and lower home values than in California. False if the denial record cites a different basis. Cannot be determined if no record states the reason for the lack of a declaration.",
-   "result": "unsupported",
-   "finding": "No record read states why the Texas Panhandle fires lacked a major disaster declaration. The warehouse shows only the two Fire Management Assistance declarations (FM-5487-TX and FM-5488-TX, 2024-02-27), and no denial record turned up in the warehouse or in two web searches. The cattle-versus-people and home-value reasons appear only in Smith's own remarks (and Smith's own earlier remark in the Record refers to damage not adding up on paper). I did not test the cattle and home-value comparison against census or USDA data.",
-   "evidence": [
-    {
-     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
-     "askamerica": true,
-     "sql": "SELECT DISTINCT fema_declaration_string, declaration_type, declaration_title, declaration_date, incident_begin_date FROM disasters.disaster_declarations WHERE state_fips='48' AND incident_type ILIKE '%fire%' AND declaration_date >= '2024-01-01' AND declaration_date < '2025-01-01'"
-    },
-    {
-     "label": "Congressional Record H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q309/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18218,35 +17857,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the federal wildfire tax relief law covers the Los Angeles fires that destroyed numerous homes because they received a federal disaster declaration. False if those fires lacked a declaration or are outside the law's coverage. Cannot be determined if the law's coverage of those fires is contested.",
-   "result": "supported",
-   "finding": "The warehouse shows DR-4856-CA, \"Wildfires and Straight-Line Winds\", incident type Fire, declared 2025-01-08 for Los Angeles County. 26 U.S.C. 139M, as in the H.R. 5366 enrolled text and the warehouse code, defines a qualified wildfire disaster as a federally declared disaster declared after Dec 31, 2014 and before Jan 1, 2027 as a result of any forest or range fire. A January 2025 declaration falls inside that window. The Congressional Record text carries the quoted sentence. Public Law 118-148 has the same definition with no end date.",
-   "evidence": [
-    {
-     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
-     "askamerica": true,
-     "sql": "SELECT fema_declaration_string, declaration_type, declaration_title, declaration_date, incident_type, incident_begin_date, designated_area, ih_program_declared FROM disasters.disaster_declarations WHERE state_fips = '06' AND declaration_date >= DATE '2025-01-01' AND declaration_date < DATE '2025-02-01' AND designated_area ILIKE '%Los Angeles%'"
-    },
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number = 26 AND section_number = '139M' FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8150, Dec 21 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "H.R. 5366 enrolled text",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5366enr/html/BILLS-119hr5366enr.htm"
-    },
-    {
-     "label": "Public Law 118-148",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
-    }
-   ],
-   "check_run": "q310/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18319,19 +17933,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of the negotiations over the federal wildfire tax relief law show the Senate insisted that relief be limited to victims of federally declared disasters. False if the record shows the Senate did not insist on that limit. Cannot be determined if the negotiations were not recorded.",
-   "result": "unsupported",
-   "finding": "The statement is in the House record only as Thompson's own words. The warehouse holds no negotiation record. The Senate Congressional Record of December 11, 2026 (page S6400) shows only Cruz's substitute amendment (No. 7078) and nothing about a federally-declared-disaster limit. The test's \"cannot be determined if the negotiations were not recorded\" branch is the closest fit. I found no record of the negotiations and nothing that contradicts it.",
-   "evidence": [
-    {
-     "label": "Congressional Record House 2026-12-21 H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Congressional Record Senate 2026-12-11 S6400",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
-    }
-   ],
-   "check_run": "q311/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18362,25 +17967,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show a discharge petition was used to bring the wildfire tax relief law to a vote before it went to the Senate and was signed into law. False if the bill was taken up without a discharge petition. Cannot be determined if the legislative history cannot be read.",
-   "result": "unsettled",
-   "finding": "The warehouse action history for H.R. 5366, the 2026 Doug LaMalfa Act (Public Law 119-108), shows a committee report on April 9, House passage under suspension of the rules by voice vote on April 27, Senate passage by unanimous consent on August 7 and signing on September 11, with no discharge motion recorded; the 2023 Act (H.R. 5863) shows the same pattern. Bill action records do not list discharge petitions filed or signed, and the House Clerk's discharge petition list could not be read, so whether a petition was used to prompt floor action cannot be settled.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT congress, bill_type, bill_number, action_date, text FROM law.bill_actions WHERE ((congress=118 AND bill_number=5863) OR (congress=119 AND bill_number IN (5366,6504))) AND (text ILIKE '%discharge%' OR text ILIKE '%petition%' OR text ILIKE '%amend%' OR text ILIKE '%Senate%') ORDER BY congress, bill_number, action_date FETCH FIRST 100 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record House 2026-12-21 H8151",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "House Clerk discharge petitions page, loaded with no petition list",
-     "url": "https://clerk.house.gov/DischargePetition"
-    }
-   ],
-   "check_run": "q311/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18411,25 +18001,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the California Senators sought to add these provisions to H.R. 6504 and did not succeed. False if the provisions were included or the Senators made no such attempt. Cannot be determined if no record of Senate negotiations exists.",
-   "result": "unsupported",
-   "finding": "The Senate record for December 11, 2026 (page S6400) has no mention of Padilla or Schiff, and its only California reference is Cruz's remark that California and Oregon wildfire victims already get the exclusion. The warehouse lists only two Senate amendments to H.R. 6504, both by Cruz (Nos. 7078 and 7079), and none by a California Senator. The test's \"cannot be determined\" branch fits: the record has no attempt by the California Senators, but it also does not exclude off-the-floor negotiating.",
-   "evidence": [
-    {
-     "label": "law.bill_amendments (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
-     "askamerica": true,
-     "sql": "SELECT amendment_type, amendment_number, sponsor_full_name, latest_action_date, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=6504 FETCH FIRST 50 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record Senate 2026-12-11 S6400",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
-    },
-    {
-     "label": "Congressional Record House 2026-12-21 H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q311/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18460,25 +18035,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show an attempt was made in the Senate to include California survivors' relief in H.R. 6504 and it was dismissed. False if no such attempt was made or it was accepted. Cannot be determined if no record of such an attempt exists.",
-   "result": "unsupported",
-   "finding": "The record shows no attempt in the Senate to add California survivors' relief to H.R. 6504, and no dismissal of one. The Senate passed Cruz's substitute (No. 7078) by unanimous consent on December 11, and Thompson himself prefaced the statement with \"as I understand it\". The House record shows only Thompson's statement that the Senate \"chose to go home\" and Smith's statement that the Senate adjourned. Neither describes an attempt that was dismissed.",
-   "evidence": [
-    {
-     "label": "law.bill_amendments (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
-     "askamerica": true,
-     "sql": "SELECT amendment_type, amendment_number, sponsor_full_name, latest_action_date, latest_action_text FROM law.bill_amendments WHERE congress=119 AND bill_type='hr' AND bill_number=6504 FETCH FIRST 50 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record Senate 2026-12-11 S6400",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
-    },
-    {
-     "label": "Congressional Record House 2026-12-21 H8151",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q311/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18509,21 +18069,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Rep. Mike Thompson made good-faith efforts to reach an agreement including the additional survivors. False if the record shows he made no such effort. Cannot be determined if the efforts occurred in private and are not documented.",
-   "result": "unsettled",
-   "finding": "In the same debate Rep. Smith of Missouri said he and Thompson \"have been texting over the weekend asking to be included\", and Thompson said the effort was made in the Senate and dismissed. That is some corroboration of an effort, but no document I read establishes what Thompson negotiated or whether it was in good faith. A law.bills search of the 119th Congress found no Thompson wildfire tax-relief bill. Smith also said no California legislation had been filed.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, latest_action_text FROM law.bills WHERE congress=119 AND (title ILIKE '%wildfire%') AND (sponsor_full_name ILIKE '%Thompson%' OR sponsor_full_name ILIKE '%LaMalfa%') FETCH FIRST 15 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q312/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18552,19 +18101,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the stated protocol of the current House majority requires the author of a bill considered under suspension of the rules to be present and participate in the debate. False if no such protocol exists. Cannot be determined if the protocol is unwritten and not documented.",
-   "result": "supported",
-   "finding": "The Majority Leader's 119th Congress Floor Protocols page has a \"Member Presence During Consideration of Sponsored Measures\" protocol. It says \"In order for legislation to be considered on the House floor, the original sponsor of the specific bill or resolution must be present during – and participate in – debate on the measure.\" The protocol is written for all floor legislation, not only suspension bills, and the page says suspension resolutions are the most common case. It excludes privileged Rules Committee measures and bills introduced by committee chairmen within their committee's jurisdiction. The Record page quotes Thompson saying the majority reiterated the rule \"strictly enforced\" on Friday. I did not find a source for that Friday statement, so I did not check it. The House Republican Conference suspension guidelines on the same page contain no sponsor-presence requirement.",
-   "evidence": [
-    {
-     "label": "119th Congress Floor Protocols, Majority Leader",
-     "url": "https://www.majorityleader.gov/schedule/floor-protocols.htm"
-    },
-    {
-     "label": "Congressional Record, Dec. 21, 2026, H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q316/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18593,21 +18133,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Congressional Record for the December 21, 2026 debate on H.R. 6504 shows its author neither present in the chamber nor taking part. False if the record shows the author present or speaking. Cannot be determined if the record does not show attendance.",
-   "result": "unsettled",
-   "finding": "law.bills lists the sponsor of H.R. 6504 (119th Congress) as Rep. Gregory F. Murphy (R-NC-3). The Record page for the debate (H8150-H8152) has no match for \"Murphy\" anywhere. The speakers are Smith of Missouri, Thompson, Van Duyne and Jackson of Texas, so the sponsor did not participate in this debate. The Record records speakers, not attendance, so it does not show whether Murphy was physically in the chamber. The \"not participating\" part is confirmed and the \"not present\" part is not documented. I read only this one Record page (all three H8150-H8152 pages in a single document). I did not read any other Record pages for the H.R. 6504 debate, so a Murphy statement printed elsewhere in the Record is not ruled out. The Record text I read was truncated near the end of the page. A search of the whole document for \"Murphy\" still returned nothing.",
-   "evidence": [
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bills WHERE bill_type='hr' AND congress=119 AND bill_number='6504' FETCH FIRST 5 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record, Dec. 21, 2026, H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q316/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18638,35 +18167,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if fire records show the Kincade fire burned in Sonoma County, California in October 2019, burned nearly 78,000 acres and was California's largest wildfire that year. False if the acreage differs materially or another 2019 California fire was larger. Cannot be determined if Cal Fire records cannot be read.",
-   "result": "supported",
-   "finding": "Cal Fire's incident page lists the Kincade Fire at 77,758 acres in Sonoma County, started 10/23/2019. That fits \"nearly 78,000 acres\" in October 2019. That it was California's largest 2019 fire rests only on Wikipedia (\"the largest of the 2019 California wildfire season\"). The warehouse could not test it, because wildfire_perimeters holds only five California 2019 rows (largest EASY, 1,806 acres) and no Kincade row.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, state_fips, county_fips, gis_acres, incident_size_acres, discovery_date FROM disasters.wildfire_perimeters WHERE fire_year=2019 AND (state_fips='06' OR poo_state='CA') ORDER BY COALESCE(gis_acres,incident_size_acres) DESC FETCH FIRST 10 ROWS ONLY"
-    },
-    {
-     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM disasters.disaster_declarations WHERE declaration_title ILIKE '%KINCADE%' FETCH FIRST 10 ROWS ONLY"
-    },
-    {
-     "label": "Cal Fire Kincade Fire incident page",
-     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
-    },
-    {
-     "label": "Wikipedia Kincade Fire",
-     "url": "https://en.wikipedia.org/wiki/Kincade_Fire"
-    },
-    {
-     "label": "Sonoma County Kincade AAR (77,758 acres)",
-     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
-    }
-   ],
-   "check_run": "q312/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18697,19 +18201,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show more than 190,000 residents were ordered to evacuate during the 2019 Kincade fire. False if the official evacuation figure is 190,000 or fewer. Cannot be determined if no official evacuation figure can be read.",
-   "result": "contradicted",
-   "finding": "Sonoma County's after-action report on the Kincade fire says \"over 186,000 people were evacuated from their homes\"; its table of Cal Fire evacuation orders peaks at 186,651 people on October 27, when all ten zones were under orders. That is below the 190,000 the statement gives. Wikipedia's \"about 190,000\" combines orders and warnings and is not an official count.",
-   "evidence": [
-    {
-     "label": "Sonoma County Kincade AAR",
-     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
-    },
-    {
-     "label": "Wikipedia Kincade Fire",
-     "url": "https://en.wikipedia.org/wiki/Kincade_Fire"
-    }
-   ],
-   "check_run": "q312/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18740,19 +18235,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Cal Fire records show nearly 375 structures were destroyed in the Kincade fire, including 175 homes. False if the official counts differ materially. Cannot be determined if the official counts cannot be read.",
-   "result": "unsettled",
-   "finding": "Cal Fire and the county AAR both give 374 structures destroyed and 60 damaged, which matches \"nearly 375\". Neither page gave a count of 175 homes, so that half of the claim is not decided.",
-   "evidence": [
-    {
-     "label": "Cal Fire Kincade Fire incident page",
-     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
-    },
-    {
-     "label": "Sonoma County Kincade AAR",
-     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
-    }
-   ],
-   "check_run": "q312/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18783,19 +18269,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a published estimate of the Kincade fire's economic loss exceeds $600 million. False if published estimates are all $600 million or less. Cannot be determined if no estimate is found, or estimates differ across sources in a way that straddles $600 million.",
-   "result": "supported",
-   "finding": "Sonoma County's after-action report says Moody's Analytics estimated the Kincade Fire cost about $620 million ($235 million in lost economic output and $385 million in property damage). That is above $600 million, and I found no lower published estimate that would straddle the threshold. The Cal Fire incident page lists no dollar loss.",
-   "evidence": [
-    {
-     "label": "Sonoma County 2019 Kincade Fire AAR (p.10)",
-     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
-    },
-    {
-     "label": "Congressional Record 2026-12-21",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q313/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18826,23 +18303,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the official investigation finds the Kincade fire was caused by a utility company's equipment. False if the official cause is something other than utility equipment. Cannot be determined if the cause finding is not published or is contested.",
-   "result": "supported",
-   "finding": "ABC7 (July 31, 2020) reports that CAL FIRE determined the fire was caused by electrical transmission lines owned and operated by PG&E northeast of Geyserville. The report was forwarded to the Sonoma County DA, and PG&E said only that it had not yet seen the report. The Sonoma AAR (March 2020) still said the cause was under investigation, so it predates the finding. I did not read CAL FIRE's own release: its incident page I loaded still says \"Under Investigation\", and the release URLs I tried returned a 404 or no matching text. The cause finding therefore rests on a news report of that release.",
-   "evidence": [
-    {
-     "label": "ABC7 report of CAL FIRE finding",
-     "url": "https://abc7news.com/kincade-fire-pge-cal-sonoma-county/6320672/"
-    },
-    {
-     "label": "CAL FIRE Kincade incident page",
-     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
-    },
-    {
-     "label": "Sonoma County AAR",
-     "url": "https://www.cityofsebastopol.gov/wp-content/uploads/2023/05/Sonoma-County-2019-Kincade-Fire-AAR-FINAL.pdf"
-    }
-   ],
-   "check_run": "q313/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18873,31 +18337,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Kincade fire did not receive a federal disaster declaration and survivors were therefore excluded from the federal wildfire tax relief law. False if the fire received a declaration or the exclusion rested on another basis. Cannot be determined if the law's reading on exclusion is contested.",
-   "result": "unsettled",
-   "finding": "The warehouse shows only FM-5295-CA (Fire Management Assistance, declared 2019-10-24) for Sonoma County in that window, and no major-disaster or emergency declaration. 26 U.S.C. 139M(b)(2), enacted in P.L. 118-148 §3 and repeated in the warehouse text, defines a qualified wildfire disaster as a \"federally declared disaster (as defined in section 165(i)(5)(A))\" declared after 2014. Section 165(i)(5)(A) defines that as a disaster \"subsequently determined by the President ... to warrant assistance by the Federal Government under the Robert T. Stafford Disaster Relief and Emergency Assistance Act\". Neither text mentions Fire Management Assistance Declarations, so whether an FM declaration counts is a legal reading the statutes do not state. On the House floor, Rep. Smith said the Texas fires \"never received the major disaster declaration needed to qualify\", and the Senate amendment (to H.R. 6504) treats Texas FM-declared fires as qualified wildfire disasters by special rule. That points toward FM declarations not qualifying on their own, but those are floor statements, not law text. The Kincade fire lacking a major-disaster declaration is confirmed; the statutory reading that this excluded survivors is not decided by the text I read.",
-   "evidence": [
-    {
-     "label": "disasters.disaster_declarations (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#disaster_declarations-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM disasters.disaster_declarations WHERE declaration_title ILIKE '%KINCADE%'"
-    },
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number = 26 AND (section_number LIKE '139M%' OR section_number LIKE '139%M') FETCH FIRST 5 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record 2026-12-21",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "P.L. 118-148",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
-    }
-   ],
-   "check_run": "q313/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18926,35 +18369,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the 2017 tax law changed the treatment of wildfire survivor benefits so they became taxable, and that law was enacted by the Republican party's majority. False if the 2017 law made no such change or was not enacted under a Republican majority. Cannot be determined if attribution of the change to a party is contested.",
-   "result": "unsettled",
-   "finding": "P.L. 115-97 passed with Republican majorities. The House conference report vote (roll 692) was 227 yea, all Republican, and 203 nay, 191 Democrats and 12 Republicans. The Senate's final concurrence (roll 323) was 51 Republican yeas against 46 Democratic and 2 independent nays. What I read of the Act changed deductions, not the gross-income treatment of settlement payments. Section 11044 limits personal casualty loss deductions for 2018–2025 to federally declared disasters, and section 11045 suspends miscellaneous itemized deductions. A search of the Act for \"wildfire\" found nothing. The exclusion for wildfire payments was created later, by P.L. 118-148 §3. Whether losing those deductions counts as letting survivor benefits \"be taxed\" is a characterization, so only the party-majority half of the test is confirmed.",
-   "evidence": [
-    {
-     "label": "law.bill_recorded_votes (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
-     "askamerica": true,
-     "sql": "SELECT vote_chamber, session_number, roll_number, action_date, action_text FROM law.bill_recorded_votes WHERE vote_congress=115 AND bill_type='hr' AND bill_number=1 ORDER BY action_date"
-    },
-    {
-     "label": "law.member_roll_call_votes (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
-     "askamerica": true,
-     "sql": "SELECT roll_number, party, vote_cast, COUNT(*) n FROM law.member_roll_call_votes WHERE chamber='House' AND congress=115 AND session_number=1 AND roll_number IN (692,699) GROUP BY roll_number, party, vote_cast ORDER BY roll_number, party, vote_cast"
-    },
-    {
-     "label": "P.L. 115-97",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm"
-    },
-    {
-     "label": "P.L. 118-148",
-     "url": "https://www.govinfo.gov/content/pkg/PLAW-118publ148/html/PLAW-118publ148.htm"
-    },
-    {
-     "label": "Congressional Record 2026-12-21",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q313/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -18985,31 +18403,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Kincade fire burned in the district of Rep. Jared Huffman on the California north coast. False if the fire's area lay in other districts. Cannot be determined if district and fire-perimeter records cannot be compared.",
-   "result": "supported",
-   "finding": "Cal Fire lists the Kincade fire (77,758 acres) as a Sonoma County fire, with its origin northeast of Geyserville at 38.7925,-122.7801. That point lies in California's 2nd district on the 2024 map (cd_fips 0602), and the 119th-Congress member for district 2 who is marked current is Jared Huffman (D). The warehouse has no 2019 perimeter (the wildfire table is complete only from 2020), so I checked only the ignition point, not the full burn area. The Record text says Kincade \"tore through Sonoma County\" and calls it north coast. The 2024 map is the latest district vintage loaded, not the 2019 lines.",
-   "evidence": [
-    {
-     "label": "officials.members (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
-     "askamerica": true,
-     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
-    },
-    {
-     "label": "geo.congressional_districts (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/geo/#congressional_districts-table",
-     "askamerica": true,
-     "sql": "SELECT cd_fips, cd_name, year FROM geo.congressional_districts WHERE state_fips='06' AND year=2024 AND ST_Contains(ST_GeomFromText(geometry), ST_Point(-122.780053, 38.792458))"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Cal Fire Kincade Fire",
-     "url": "https://www.fire.ca.gov/incidents/2019/10/23/kincade-fire"
-    }
-   ],
-   "check_run": "q314/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19040,31 +18437,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Zogg fire burned in Shasta County, within the district of a Republican House member named Gallagher. False if Shasta County was not in that member's district or no such member holds the seat. Cannot be determined if records cannot confirm the district or the member.",
-   "result": "supported",
-   "finding": "The warehouse perimeter for the Zogg fire (2020, 56,338 acres, origin county 06089 Shasta) falls 100% inside California's 1st district on the 2024 map. The current member for district 1 is James Gallagher (R, current_member true). Cal Fire lists the fire in Shasta and Tehama counties, so the statement is correct as far as it goes, and it does not mention Tehama. The Zogg fire year (2020) predates the district vintage loaded (2021-2024), so I used the current map, as the notes asked.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
-    },
-    {
-     "label": "officials.members (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
-     "askamerica": true,
-     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Cal Fire Zogg Fire",
-     "url": "https://www.fire.ca.gov/incidents/2020/9/27/zogg-fire"
-    }
-   ],
-   "check_run": "q314/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19095,31 +18471,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Mill fire burned in Siskiyou County, within the district of a Republican House member named Gallagher. False if the fire was elsewhere or the county was not in that member's district. Cannot be determined if records cannot confirm the location or the district.",
-   "result": "supported",
-   "finding": "The Mill fire (2022, 3,939 acres) is listed by Cal Fire as a one-county Siskiyou fire (origin in the City of Weed). Its warehouse perimeter is 100% inside California's 1st district on the 2024 map, whose current member is James Gallagher (R). The 2022-vintage district lines were not separately loaded, so this tests the current map only.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
-    },
-    {
-     "label": "officials.members (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
-     "askamerica": true,
-     "sql": "SELECT bioguide_id, congress, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND (name_last_first ILIKE 'Huffman%' OR name_last_first ILIKE 'Gallagher%' OR name_last_first ILIKE 'McClintock%' OR name_last_first ILIKE 'LaMalfa%')"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Cal Fire Mill Fire",
-     "url": "https://www.fire.ca.gov/incidents/2022/9/2/mill-fire"
-    }
-   ],
-   "check_run": "q314/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19150,31 +18505,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Mesquite fire burned in Placer and El Dorado counties, within the district of Congressman McClintock, a Republican. False if the fire was elsewhere or outside his district. Cannot be determined if the fire's location or district cannot be confirmed.",
-   "result": "unsettled",
-   "finding": "The Record's \"Mesquite\" fire in Placer and El Dorado counties matches Cal Fire's 2022 Mosquito fire (76,788 acres, El Dorado and Placer). On the district map in effect from 2023 (2024 vintage in the warehouse) its perimeter lies entirely in California's 3rd district, now held by Kevin Kiley, while McClintock holds the 5th. The fire burned in September 2022, before those lines took effect, and the earlier district lines are not in the warehouse, so whether it burned in McClintock's district at the time cannot be settled from the records read.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT p.incident_name, p.fire_year, d.cd_fips, ST_Area(ST_Intersection(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)))/ST_Area(ST_GeomFromText(p.geometry_wkt)) AS share FROM disasters.wildfire_perimeters p JOIN geo.congressional_districts d ON d.state_fips='06' AND d.year=2024 AND ST_Intersects(ST_GeomFromText(d.geometry), ST_GeomFromText(p.geometry_wkt)) WHERE p.state_fips='06' AND ((p.incident_name='ZOGG' AND p.fire_year=2020) OR (p.incident_name IN ('MILL','MCKINNEY','MOSQUITO') AND p.fire_year=2022)) ORDER BY 1,4 DESC"
-    },
-    {
-     "label": "officials.members (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
-     "askamerica": true,
-     "sql": "SELECT bioguide_id, name_last_first, party_name, district, current_member FROM officials.members WHERE state_name='California' AND congress=119 AND district IN (3,4)"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Cal Fire Mosquito Fire",
-     "url": "https://www.fire.ca.gov/incidents/2022/9/6/mosquito-fire"
-    }
-   ],
-   "check_run": "q314/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19205,31 +18539,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the McKinney fire burned in Siskiyou County, within the district of a Republican House member named Gallagher. False if the fire was elsewhere or outside that member's district. Cannot be determined if records cannot confirm the location or the district.",
-   "result": "supported",
-   "finding": "The McKinney fire (2022) is listed by CAL FIRE as burning in one county, Siskiyou, and the warehouse perimeter intersects only California's 2024-vintage CD-01, with a share of 1.0 of the perimeter area. CD-01's current member in the 119th Congress is James Gallagher, a Republican. The fire predates the current district lines, so this reflects today's district only, not the 2022 representation.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, state_fips, county_fips, gis_acres, centroid_lat, centroid_lon, length(geometry_wkt) AS len FROM disasters.wildfire_perimeters WHERE incident_name ILIKE 'MCKINNEY' AND fire_year=2022"
-    },
-    {
-     "label": "officials.members (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
-     "askamerica": true,
-     "sql": "SELECT bioguide_id, name_last_first, party_name, district, current_member FROM officials.members WHERE congress=119 AND state_name='California' AND (district=1 OR name_last_first ILIKE 'Gallagher%')"
-    },
-    {
-     "label": "CAL FIRE McKinney Fire incident page",
-     "url": "https://www.fire.ca.gov/incidents/2022/7/29/mckinney-fire"
-    },
-    {
-     "label": "Congressional Record H8150 (statement text)",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q315/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19342,27 +18655,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records show Rep. Beth Van Duyne is a cosponsor of H.R. 1169 in the 119th Congress. False if she is not listed as a cosponsor. Cannot be determined if the cosponsor list cannot be read.",
-   "result": "supported",
-   "finding": "law.bill_cosponsors lists Rep. Van Duyne (V000134, R-TX-24) as a cosponsor of H.R. 1169 (119th Congress, \"Wildfire Victim Tax Relief and Recovery Act\") from 2025-02-25, with no withdrawal date. The Record passage says she cosponsored it. I did not verify that Rep. Ronny Jackson is also a cosponsor or the sponsor, because my name-match query returned only Van Duyne.",
-   "evidence": [
-    {
-     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
-     "askamerica": true,
-     "sql": "SELECT c.bioguide_id, c.full_name, c.sponsorship_date, c.withdrawn_date FROM law.bill_cosponsors c WHERE c.congress=119 AND c.bill_type='hr' AND c.bill_number=1169 AND (c.full_name ILIKE '%Duyne%' OR c.full_name ILIKE '%Jackson%')"
-    },
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT title, introduced_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1169"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q317/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19393,33 +18689,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the 2024 Texas Panhandle wildfires burned more than 1.1 million acres and claimed three lives. False if the official acreage is 1.1 million or less or the death toll differs. Cannot be determined if the official figures cannot be read.",
-   "result": "unsettled",
-   "finding": "The acreage part holds. Warehouse perimeters for the Texas Feb-Mar 2024 fires over 5,000 acres total 1,232,338 acres (Smokehouse Creek 1,054,153; Windy Deuce 143,302; Grape Vine Creek 34,883), and the Smokehouse Creek article reports about 1,058,482 acres. The death toll is split between sources. Wikipedia's Smokehouse Creek page lists 2 confirmed deaths (Blankenship, Owen). The Texas Tribune, reporting the Texas Attorney General's December 2025 suit, says three people were killed, and the Wikipedia citation title also says \"Deaths of Three Texans\". I did not read the Attorney General's own release or a state fatality table, and the warehouse has no fire-fatality table that I queried. So \"three lives\" is not settled by a primary record I read.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, discovery_date, county_fips, incident_type_category, gis_acres, incident_size_acres FROM disasters.wildfire_perimeters WHERE state_fips='48' AND fire_year=2024 AND discovery_date BETWEEN DATE '2024-02-01' AND DATE '2024-03-31' AND COALESCE(gis_acres,incident_size_acres)>5000 ORDER BY COALESCE(gis_acres,incident_size_acres) DESC"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Wikipedia Smokehouse Creek Fire",
-     "url": "https://en.wikipedia.org/wiki/Smokehouse_Creek_Fire"
-    },
-    {
-     "label": "Texas Tribune on the AG suit",
-     "url": "https://www.texastribune.org/2025/12/16/texas-ag-ken-paxton-seeks-damages-from-energy-company-linked-to-texas-largest-wildfire/"
-    },
-    {
-     "label": "Texas Tribune on containment",
-     "url": "https://www.texastribune.org/2024/03/16/texas-wildfire-containment-smokehouse-creek"
-    }
-   ],
-   "check_run": "q317/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19450,23 +18723,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the most recent Texas statewide election results show Democrats winning its statewide offices, the ordinary meaning of a blue State. False if Republicans won those offices. Cannot be determined if the meaning of blue State is contested and no ordinary reading decides it.",
-   "result": "supported",
-   "finding": "In the Record passage the remark reads as a literal assertion (\"anybody who watched the elections realizes that Texas, by the way, is now a blue State\"), so I tested it literally. Wikipedia's 2026 Texas elections page shows Democrats winning governor (Hinojosa, 52.81% to 45.65%), lieutenant governor, attorney general, comptroller, agriculture commissioner, land commissioner and railroad commissioner. The Ballotpedia news item shows Talarico (D) winning the U.S. Senate seat. The results are preliminary; I did not read the Secretary of State's certified canvass. Whether Texas \"is\" a blue state beyond one election is a characterization, but the test as written (Democrats winning statewide offices) is met.",
-   "evidence": [
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Wikipedia 2026 Texas elections",
-     "url": "https://en.wikipedia.org/wiki/2026_Texas_elections"
-    },
-    {
-     "label": "Ballotpedia, Talarico wins Senate",
-     "url": "https://news.ballotpedia.org/2026/11/06/james-talarico-d-defeated-ken-paxton-r-and-five-other-candidates-to-win-the-general-election-for-u-s-senate-in-texas/"
-    }
-   ],
-   "check_run": "q317/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19571,33 +18831,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the Smokehouse Creek and Windy Deuce fires began in February 2024, were the largest fires in Texas history and the second largest in U.S. history. False if a larger Texas fire is on record or the U.S. ranking differs. Cannot be determined if the U.S. fire acreage ranking cannot be read.",
-   "result": "unsettled",
-   "finding": "The warehouse confirms both fires began in February 2024 (Smokehouse Creek 2024-02-26, 1,054,153 acres; Windy Deuce 2024-02-27, 143,302 acres). Smokehouse Creek is the largest fire in the table, and Wikipedia and the Texas Tribune call it the largest in Texas history. The \"second largest in U.S. history\" half rests only on a CBS News estimate of more than 1.1 million acres. That CBS page itself lists the 2004 Taylor Complex in Alaska at more than 1.3 million acres, and I read no official national ranking, so the ranking is not decided.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, discovery_date, county_fips, incident_type_category, gis_acres, incident_size_acres FROM disasters.wildfire_perimeters WHERE state_fips='48' AND fire_year=2024 AND discovery_date BETWEEN DATE '2024-02-01' AND DATE '2024-03-31' AND COALESCE(gis_acres,incident_size_acres)>10000 ORDER BY COALESCE(gis_acres,incident_size_acres) DESC"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "CBS News largest US wildfires",
-     "url": "https://www.cbsnews.com/news/largest-wildfires-us-history"
-    },
-    {
-     "label": "Wikipedia Smokehouse Creek Fire",
-     "url": "https://en.wikipedia.org/wiki/Smokehouse_Creek_Fire"
-    },
-    {
-     "label": "Texas Tribune",
-     "url": "https://www.texastribune.org/2024/05/01/texas-panhandle-wildfires-report/"
-    }
-   ],
-   "check_run": "q318/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19628,25 +18865,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official figures show the two fires burned over 1.1 million acres combined. False if the combined official figure is 1.1 million acres or less. Cannot be determined if the official figures cannot be read.",
-   "result": "supported",
-   "finding": "The warehouse gives 1,054,153 acres for Smokehouse Creek plus 143,302 for Windy Deuce, a combined 1,197,455 acres, above 1.1 million. AgriLife's 2024 text also says more than 1.2 million acres burned across the Panhandle fires, though that figure may include other fires.",
-   "evidence": [
-    {
-     "label": "disasters.wildfire_perimeters (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/disasters/#wildfire_perimeters-table",
-     "askamerica": true,
-     "sql": "SELECT incident_name, fire_year, discovery_date, county_fips, incident_type_category, gis_acres, incident_size_acres FROM disasters.wildfire_perimeters WHERE state_fips='48' AND fire_year=2024 AND discovery_date BETWEEN DATE '2024-02-01' AND DATE '2024-03-31' AND COALESCE(gis_acres,incident_size_acres)>10000 ORDER BY COALESCE(gis_acres,incident_size_acres) DESC"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Texas A&M Stories (AgriLife)",
-     "url": "https://stories.tamu.edu/news/2024/05/07/agricultural-losses-from-texas-panhandle-wildfires-top-123-million/"
-    }
-   ],
-   "check_run": "q318/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19677,19 +18899,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the fires destroyed over 500 structures and killed three people in Rep. Jackson's district. False if the structure count is 500 or fewer or the number of deaths differs. Cannot be determined if the official counts cannot be read.",
-   "result": "unsettled",
-   "finding": "No official structure count or fatality record loaded. The Texas Tribune, reporting on the House committee report, says two people died. Wikipedia names two confirmed deaths (Joyce Blankenship, Cindy Owens) and says Smokehouse Creek destroyed over 500 structures with at least 100 more lost to Windy Deuce. A search snippet attributes \"three deaths\" to other coverage, but I did not read that page. Neither the structure count nor the three-death, Jackson-district claim is settled by a primary document.",
-   "evidence": [
-    {
-     "label": "Texas Tribune",
-     "url": "https://www.texastribune.org/2024/05/01/texas-panhandle-wildfires-report/"
-    },
-    {
-     "label": "Wikipedia Smokehouse Creek Fire",
-     "url": "https://en.wikipedia.org/wiki/Smokehouse_Creek_Fire"
-    }
-   ],
-   "check_run": "q318/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19720,23 +18933,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if agricultural loss estimates show nearly $125 million in losses and more than 15,000 head of cattle lost. False if published figures are materially lower on either measure. Cannot be determined if no published estimate exists or estimates differ across sources.",
-   "result": "unsettled",
-   "finding": "Texas A&M AgriLife Extension's preliminary estimate puts agricultural losses at $123 million, close to the \"nearly $125 million\" stated. It counts \"more than 12,000 cattle deaths\" and says the estimates are likely to grow, so the 15,000 figure is neither confirmed nor ruled out by that lower bound.",
-   "evidence": [
-    {
-     "label": "Texas A&M Stories (AgriLife Extension, May 7, 2024)",
-     "url": "https://stories.tamu.edu/news/2024/05/07/agricultural-losses-from-texas-panhandle-wildfires-top-123-million/"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    },
-    {
-     "label": "Wikipedia Smokehouse Creek Fire",
-     "url": "https://en.wikipedia.org/wiki/Smokehouse_Creek_Fire"
-    }
-   ],
-   "check_run": "q318/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19767,33 +18967,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Xcel Energy acknowledged that some of its electric lines were faulty and responsible for igniting the Smokehouse Creek fire. False if Xcel made no such acknowledgment or denied responsibility. Cannot be determined if the content of Xcel's statement is contested or cannot be read.",
-   "result": "unsettled",
-   "finding": "Xcel's March 7, 2024 statement, as quoted by NBC, said its facilities \"appear to have been involved in an ignition\" and that it \"disputes claims that it acted negligently\". Its 2026 10-Q says the complaints \"allege\" its equipment ignited the fire. It cites a Texas A&M Forest Service finding that power lines failed, and it did not admit fault. Xcel therefore acknowledged involvement, but I found no acknowledgment that lines were \"faulty\" or \"responsible\". The Xcel statement was read through NBC's quotation, because the Business Wire page returned a 403 error.",
-   "evidence": [
-    {
-     "label": "sec.filing_metadata (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/sec/#filing_metadata-table",
-     "askamerica": true,
-     "sql": "SELECT accession_number, filing_type, filing_date FROM sec.filing_metadata WHERE cik='0000072903' AND year>=2024 AND filing_type IN ('10-K','10-Q') ORDER BY filing_date"
-    },
-    {
-     "label": "NBC News on Xcel statement",
-     "url": "https://www.nbcnews.com/news/us-news/xcel-energy-says-facilities-may-started-largest-texas-wildfire-state-h-rcna142260"
-    },
-    {
-     "label": "Xcel 10-Q for the quarter ended Sept. 30, 2026",
-     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000181/xel-20260930.htm"
-    },
-    {
-     "label": "Xcel 10-K for 2025",
-     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000009/xel-20251231.htm"
-    },
-    {
-     "label": "Congressional Record H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q319/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19824,21 +19001,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Xcel Energy has paid $400 million in settlements to those affected by the Texas Panhandle fires since the fire. False if the documented payments are materially different. Cannot be determined if payment totals are not published.",
-   "result": "supported",
-   "finding": "Xcel's 10-Q for the quarter ended Sept. 30, 2026 says Southwestern Public Service (SPS), its Texas utility subsidiary, reached Smokehouse Creek settlements of $410 million in expected loss payments. Of that, $405 million had been paid through Sept. 30, 2026, which matches \"$400 million\" within rounding. The payments are by the subsidiary and cover Smokehouse Creek Fire Complex claims (the 10-Q does not mention Windy Deuce), and the statement says \"fires\" generally.",
-   "evidence": [
-    {
-     "label": "sec.filing_metadata (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/sec/#filing_metadata-table",
-     "askamerica": true,
-     "sql": "SELECT accession_number, filing_type, filing_date FROM sec.filing_metadata WHERE cik='0000072903' AND year>=2024 AND filing_type IN ('10-K','10-Q') ORDER BY filing_date"
-    },
-    {
-     "label": "Xcel 10-Q for the quarter ended Sept. 30, 2026",
-     "url": "https://www.sec.gov/Archives/edgar/data/72903/000007290326000181/xel-20260930.htm"
-    }
-   ],
-   "check_run": "q319/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19869,27 +19035,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if under current federal tax law, as of December 21, 2026, wildfire settlement payments to Texas Panhandle fire victims are treated as taxable income. False if current law already excludes them from income. Cannot be determined if the law's treatment is contested.",
-   "result": "unsettled",
-   "finding": "26 U.S.C. 139M, as loaded in the warehouse, excludes \"qualified wildfire relief payments\" only for a \"Federally declared disaster\" under section 165(i)(5)(A). The Congressional Record says these two fires never received the major disaster declaration needed to qualify, and that H.R. 6504 was still being voted on as the Senate-amended bill on Dec. 21, 2026. So these payments were outside the section 139M exclusion on that date. I did not establish a blanket rule that all such payments are taxable, because section 139 and personal-injury exclusions may cover some portions. That is a legal reading I did not resolve.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number = 26 AND (section_number LIKE '139M%' OR section_number LIKE '139%M' OR heading ILIKE '%wildfire%') FETCH FIRST 5 ROWS ONLY"
-    },
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text FROM law.bill_actions WHERE bill_type='hr' AND bill_number=6504 AND congress=119 AND source_system<>'Library of Congress' ORDER BY action_date, action_seq FETCH FIRST 40 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8150-H8152",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q319/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19918,27 +19067,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if House records show the Doug LaMalfa Federal Disaster Tax Relief Certainty Act passed the House by voice vote. False if the House passed it by recorded vote or did not pass it. Cannot be determined if the House action history cannot be read.",
-   "result": "supported",
-   "finding": "The warehouse shows H.R. 5366, the Doug LaMalfa Federal Disaster Tax Relief Certainty Act, \"On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote\" in the House on 2026-04-27. It passed the Senate without amendment on 2026-08-07 and became Public Law 119-108 on 2026-09-11. I read the voice vote from the warehouse, not from the Congressional Record page cited for the House action (CR H3107-3108), which I did not fetch.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_actions WHERE bill_type='hr' AND bill_number=5366 AND congress=119 ORDER BY action_date FETCH FIRST 60 ROWS ONLY"
-    },
-    {
-     "label": "law.bills (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
-     "askamerica": true,
-     "sql": "SELECT bill_type, bill_number, congress, title FROM law.bills WHERE title ILIKE '%LaMalfa%' OR title ILIKE '%Disaster Tax Relief%' FETCH FIRST 20 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8150-H8152 (speaker's statement and context)",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q319/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -19969,25 +19101,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Senate records show the Senate passed the legislation with no Senator objecting and the Finance Committee leadership of both parties clearing the language. False if a Senator objected or the vote was contested. Cannot be determined if the Senate record cannot be read.",
-   "result": "supported",
-   "finding": "The Senate Congressional Record for Dec 11, 2026 (S6400) shows H.R. 6504 passed by unanimous consent, with each unanimous-consent request granted \"without objection\". Sen. Cruz called it 100-to-nothing and thanked Finance Chairman Crapo and Ranking Member Wyden for supporting the provision. The Finance Committee was discharged by unanimous consent. The record shows no Senator objecting and no contested vote. The Crapo and Wyden support rests on Cruz's floor statement, not on a separate committee record I read.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=6504 ORDER BY action_date"
-    },
-    {
-     "label": "Congressional Record Senate Dec 11 2026 S6400",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6400.htm"
-    },
-    {
-     "label": "Congressional Record House Dec 21 2026 H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q320/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20018,25 +19135,10 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the text of H.R. 6504 gives victims of the Smokehouse Creek and Windy Deuce fires the same tax treatment as other wildfire victims and the change is a modest fix. False if the bill text gives them a different tax treatment than other wildfire victims. Cannot be determined if the word modest rests on a judgment that no measure decides.",
-   "result": "unsettled",
-   "finding": "The Senate-passed text deems the two fires \"qualified wildfire disasters\" for purposes of 26 U.S.C. 139M. That is the same exclusion other wildfire victims get, since 139M covers only federally declared disasters. This part is confirmed. The bill also treats payments received in 2024-2025 as received after 2025 for purposes of section 3(c) of the LaMalfa Act, a timing rule the statute text I read does not show for other victims. \"Modest\" is a judgment no measure decides. Rep. Thompson also argued on the floor that the bill leaves out other states' victims, such as Kincade fire victims in California. So \"same tax treatment\" is confirmed in substance, and \"modest\" is not decidable.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT section_number, heading, section_text FROM law.usc_sections WHERE title_number='26' AND section_number LIKE '139M%'"
-    },
-    {
-     "label": "Senate-passed text H.R. 6504 (EAS)",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6504eas/html/BILLS-119hr6504eas.htm"
-    },
-    {
-     "label": "Congressional Record House Dec 21 2026 H8150",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm"
-    }
-   ],
-   "check_run": "q320/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20099,21 +19201,10 @@
    "kind": "factual",
    "test": "True if TSA and statute records show the September 11 Security Fee is $5.60 per one-way trip as of December 21, 2026. False if the fee is a different amount. Cannot be determined if the current fee cannot be confirmed.",
    "premise": null,
-   "result": "supported",
-   "finding": "The warehouse text of 49 U.S.C. 44940(c)(1) (release point 119-154) sets the fee at $5.60 per one-way trip, with round trips capped at $11.20. The Congressional Record page carries the statement. The TSA fee page returned HTTP 403 and the uscode.house.gov URL returned 404, so the statute was read from the warehouse table only, not from a page.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8071",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    }
-   ],
-   "check_run": "q321/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20142,21 +19233,10 @@
    "kind": "factual",
    "test": "True if official budget or GAO records show an estimated $15 billion in September 11 Security Fee revenue was diverted to purposes other than aviation security over the past decade. False if estimates show a materially different total. Cannot be determined if only estimates exist and differ in a way that straddles $15 billion.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "49 U.S.C. 44940(i)(4), as loaded in the warehouse, lists the fee amounts deposited to the general fund for FY2018 through FY2027 (including a reduced $760 million for FY2024), but the text read omits the earlier years, so a decade total could not be computed. No official or GAO total for the amount diverted was read, and the statute calls these deposits offsetting receipts, not diversions.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8071",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    }
-   ],
-   "check_run": "q321/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20185,21 +19265,10 @@
    "kind": "factual",
    "test": "True if budget records show that since 2014 billions of dollars collected through the September 11 Security Fee were diverted each year to purposes unrelated to aviation security. False if any year since 2014 shows no diversion. Cannot be determined if the year-by-year diverted amounts cannot be read.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "Section 44940(i)(4) shows deposits of $0.76B to $1.68B in every fiscal year from 2018 through 2027, so those years show no zero-diversion year. The FY2014 to FY2017 amounts were not in the text I read and no budget record was read, so the year-by-year claim is not fully confirmed.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8071",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    }
-   ],
-   "check_run": "q321/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20228,21 +19297,10 @@
    "kind": "factual",
    "test": "True if the text of H.R. 8770 directs a portion of fee revenue beginning in fiscal year 2028 to baggage screening modernization and checkpoint upgrades, when the current diversion expires. False if the bill text has no such direction or a different start year. Cannot be determined if the bill text cannot be read.",
    "premise": null,
-   "result": "supported",
-   "finding": "The bill text in the Congressional Record (Sec. 2 and Sec. 3) directs, for fiscal years 2028 through 2038, the first $400M of fee receipts to the Aviation Security Capital Fund and the next $250M to a new Aviation Security Checkpoint Technology Fund. That second fund covers checkpoint technology including CT scanners and explosives detection. Section 44940(c)(3) in the warehouse starts offsetting collections to TSA on Oct. 1, 2027 (FY2028). A Representative's remarks in the same Record page say the diversion is \"scheduled to end next year\". The Record text does not name baggage screening as such, and I did not read the Aviation Security Capital Fund's statutory purposes.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.usc_sections WHERE title_number=49 AND section_number LIKE '44940%' FETCH FIRST 3 ROWS ONLY"
-    },
-    {
-     "label": "Congressional Record H8071 (bill text and debate)",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    }
-   ],
-   "check_run": "q321/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20271,25 +19329,10 @@
    "kind": "factual",
    "test": "True if the text of H.R. 8770 does not raise the September 11 Security Fee or any other charge paid by travelers. False if the bill raises the fee or adds a charge. Cannot be determined if the bill's effect on traveler costs is contested.",
    "premise": null,
-   "result": "supported",
-   "finding": "The Senate-amended text of H.R. 8770, read on the Congressional Record page, only redirects the first $400M and then $250M a year of existing 49 U.S.C. 44940(a)(1) fee receipts into two security funds, starting in FY2028. It sets no new fee, raises no rate and adds no traveler charge. The $5.60 September 11 Security Fee is described as existing and unchanged. One caveat: the text tells TSA to impose the fee so as to collect at least those amounts, but the bill does not change the fee rate. I read that as a floor on collections, not an increase.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
-    },
-    {
-     "label": "Congressional Record, Dec. 21, 2026, H8071-H8072 (Senate amendment text and debate)",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    },
-    {
-     "label": "Airports Council International-North America (ACI-NA) blog, Airports Support SAFEGUARDS Act",
-     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
-    }
-   ],
-   "check_run": "q322/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20318,35 +19361,10 @@
    "kind": "factual",
    "test": "True if records show H.R. 8770 passed both chambers with votes from both parties and has backing from the administration and the aviation industry. False if the vote record shows it was not bipartisan in both chambers or the administration or industry opposed it. Cannot be determined if the meaning of broad bipartisan support is not settled by the votes.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "Industry backing is confirmed: the sponsor's press release names Airlines for America, American Airlines, Southwest, U.S. Travel, ACI-NA and AAAE, and ACI-NA's own page endorses the bill. The votes are weaker support for \"broad bipartisan support in both Chambers\". The House passed it by voice vote on 2026-07-13, the Senate passed it with an amendment by voice vote on 2026-12-16, and the House concurred on Dec. 21 by a two-thirds vote with no tally in the record. The committee vote was 26-3, and the cosponsors are 5 Republicans and 1 Democrat (Kennedy). Voice votes record no party breakdown. I found no Statement of Administration Policy or other source stating administration backing. ACI-NA says only that the Biden and Trump administrations proposed ending the fee diversions. Industry support is confirmed; the votes are consistent with, but do not settle, the bipartisan claim; administration backing is not found.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
-    },
-    {
-     "label": "law.bill_cosponsors (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_cosponsors-table",
-     "askamerica": true,
-     "sql": "SELECT * FROM law.bill_cosponsors WHERE congress=119 AND bill_type='hr' AND bill_number=8770"
-    },
-    {
-     "label": "Congressional Record, Dec. 21, 2026",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    },
-    {
-     "label": "Strong press release, July 14, 2026",
-     "url": "https://strong.house.gov/media/press-releases/strong-delivers-house-victory-aviation-security"
-    },
-    {
-     "label": "ACI-NA blog, July 15, 2026",
-     "url": "https://airportscouncil.org/2026/07/15/airports-support-safeguards-act-to-strengthen-aviation-security/"
-    }
-   ],
-   "check_run": "q322/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20407,25 +19425,10 @@
    "kind": "factual",
    "test": "True if statute shows the current diversion of September 11 Security Fee revenue is scheduled to end in 2027, the year after December 21, 2026, regardless of H.R. 8770. False if the diversion's end date differs or depends on this bill. Cannot be determined if the statute's end date cannot be read.",
    "premise": null,
-   "result": "supported",
-   "finding": "The warehouse text of 49 U.S.C. 44940(i)(4) lists the general-fund deposit amounts through (N) $1,680,000,000 for fiscal year 2027, and no later fiscal year. The diversion therefore ends with FY2027, which closes on Sept. 30, 2027. The House-passed text (Sec. 2(4)) also says the diversion should end no later than 2027 under existing law. The Senate amendment only adds new funds that apply after the 44940(i) requirement ends. Note that \"next year\" is read as fiscal year 2027.",
-   "evidence": [
-    {
-     "label": "law.usc_sections (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
-     "askamerica": true,
-     "sql": "SELECT substr(section_text, position('(i)' in section_text), 100) AS x, section_text FROM law.usc_sections WHERE title_number=49 AND section_number='44940'"
-    },
-    {
-     "label": "Congressional Record H8071-72",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    },
-    {
-     "label": "H.R. 8770 EH",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
-    }
-   ],
-   "check_run": "q323/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20454,15 +19457,10 @@
    "kind": "factual",
    "test": "True if records show thousands of TSA screening lanes need modernized technology and Congress has at times struggled to fund recapitalization across all airports. False if the record shows no such shortage or full funding was provided. Cannot be determined if thousands and struggled are loose terms the data cannot settle.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "The pages I read did not decide the claim. A GAO page (GAO product 591697) says about 2,300 checkpoint lanes at about 450 airports, which is a dated figure. It has no recapitalization or \"thousands of lanes need modernized technology\" finding. The TSA capital investment plan returned HTTP 403, so I did not read it. \"Thousands\" and \"struggled\" are loose terms.",
-   "evidence": [
-    {
-     "label": "GAO product 591697",
-     "url": "https://www.gao.gov/pdf/product/591697"
-    }
-   ],
-   "check_run": "q323/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20491,21 +19489,10 @@
    "kind": "factual",
    "test": "True if House records show H.R. 8770 passed the House in July of the current Congress, before the December 21, 2026 debate. False if the House passed it in another month or did not pass it. Cannot be determined if the House action history cannot be read.",
    "premise": null,
-   "result": "supported",
-   "finding": "The warehouse action history shows the House passed H.R. 8770 on 2026-07-13 by voice vote under suspension. The engrossed House text says \"Passed the House of Representatives July 13, 2026.\"",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
-    },
-    {
-     "label": "H.R. 8770 EH",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
-    }
-   ],
-   "check_run": "q323/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -20534,29 +19521,10 @@
    "kind": "factual",
    "test": "True if the Senate-passed version of H.R. 8770 differs from the House-passed version in ways that create significant concern. False if the Senate passed the House version unchanged. Cannot be determined if the concern is a judgment, which no record measures, so only the differences can be checked.",
    "premise": null,
-   "result": "unsettled",
-   "finding": "Only the differences can be checked, and they exist. The Senate passed an amendment on Dec. 16, 2026 that struck all after the enacting clause. Compared with the House version, it drops the sense-of-Congress section. It sets the Capital Fund at $250M through FY2027 and $400M for FY2028-2038, where the House set $500M each year beginning FY2028 with no end date. It ends the checkpoint-technology fund after FY2038 and lists specific technologies. It adds reports and Inspector General audits. Whether those differences create \"significant concern\" is a judgment that no record measures.",
-   "evidence": [
-    {
-     "label": "law.bill_actions (queried Dec. 23, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
-     "askamerica": true,
-     "sql": "SELECT action_date, text FROM law.bill_actions WHERE congress=119 AND bill_type='hr' AND bill_number=8770 ORDER BY action_date"
-    },
-    {
-     "label": "H.R. 8770 EAS",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eas/html/BILLS-119hr8770eas.htm"
-    },
-    {
-     "label": "H.R. 8770 EH",
-     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8770eh/html/BILLS-119hr8770eh.htm"
-    },
-    {
-     "label": "Congressional Record H8071-72",
-     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8071-2.htm"
-    }
-   ],
-   "check_run": "q323/askamerica/2026-12-23",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
