@@ -9962,6 +9962,128 @@ partitionedTables:
 
 
   # ---------------------------------------------------------------------------
+  # spm_state_poverty - Census P60 Table 17, state poverty by Official+ and SPM
+  # ---------------------------------------------------------------------------
+  - name: spm_state_poverty
+    timeColumn: period_end_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=spm_state_poverty/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      State poverty rates and counts under the Supplemental Poverty Measure (SPM) and the
+      Official+ measure (the official poverty line with unrelated individuals under 15 included),
+      each as a three-year average, from Table 17 of the latest Census Bureau P60 poverty report
+      (CPS ASEC). One row per state, the District of Columbia and a United States total row. The
+      three-year window is period_start_year to period_end_year (the latest report covers
+      2023-2025; the income year is the calendar year before the March survey). Counts are in
+      thousands of people; rates and margins of error are percent or thousands as named, 90
+      percent confidence. difference_* is SPM minus Official+. This is the SPM, which counts
+      taxes, non-cash benefits and regional housing costs; it is not the official-measure
+      poverty_history_national, nor the ACS- or model-based acs_poverty / saipe_poverty. Only the
+      latest report is held; earlier reports are not. The California Poverty Measure (PPIC and
+      Stanford) is a non-government product and is not here; the California row of this table is
+      the Census SPM estimate for California. Source:
+      https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/data/tables.html
+
+    dimensions:
+      type:
+        - spm_state_poverty
+
+    columns:
+      - name: period_start_year
+        type: integer
+        nullable: false
+        comment: First income year of the three-year average
+      - name: period_end_year
+        type: integer
+        nullable: false
+        comment: Last income year of the three-year average (for example 2025 for 2023-2025)
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State or District of Columbia name, or "United States" for the national total
+      - name: official_plus_people
+        type: long
+        nullable: true
+        comment: People below the Official+ poverty line, thousands
+      - name: official_plus_people_moe
+        type: long
+        nullable: true
+        comment: Margin of error of official_plus_people, thousands
+      - name: official_plus_rate_pct
+        type: double
+        nullable: true
+        comment: Official+ poverty rate, percent
+      - name: official_plus_rate_moe
+        type: double
+        nullable: true
+        comment: Margin of error of official_plus_rate_pct, percentage points
+      - name: spm_people
+        type: long
+        nullable: true
+        comment: People below the SPM poverty line, thousands
+      - name: spm_people_moe
+        type: long
+        nullable: true
+        comment: Margin of error of spm_people, thousands
+      - name: spm_rate_pct
+        type: double
+        nullable: true
+        comment: Supplemental Poverty Measure rate, percent
+      - name: spm_rate_moe
+        type: double
+        nullable: true
+        comment: Margin of error of spm_rate_pct, percentage points
+      - name: difference_people
+        type: long
+        nullable: true
+        comment: spm_people minus official_plus_people, thousands
+      - name: difference_rate_pct
+        type: double
+        nullable: true
+        comment: spm_rate_pct minus official_plus_rate_pct, percentage points
+
+    source:
+      type: http
+      # The SPM tables page links the current P60 report page, which links the workbook; the
+      # transformer follows both links and downloads the xlsx itself.
+      url: "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/data/tables.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.SpmStatePovertyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=spm_state_poverty/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: spm_state_poverty
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # btos_estimates - Census Business Trends and Outlook Survey, national/state/sector
   # ---------------------------------------------------------------------------
   - name: btos_estimates
