@@ -128,7 +128,7 @@ final class ErsAgTradeOutlookParser {
             + " header does not end: " + header);
       }
     }
-    List<Column> valueColumns = columns(table, header, reportNumber, "value");
+    List<Column> valueColumns = columns(table, header, reportNumber);
     String flowDefault = table == 3 || table == 4 ? "export" : table == 5 || table == 6 ? "import"
         : null;
 
@@ -289,8 +289,8 @@ final class ErsAgTradeOutlookParser {
     return null;
   }
 
-  private static List<Column> columns(int table, List<String> header, String reportNumber,
-      String measure) throws IOException {
+  private static List<Column> columns(int table, List<String> header, String reportNumber)
+      throws IOException {
     String all = String.join(" ", header);
     String last = header.get(header.size() - 1);
     List<String> months = new ArrayList<String>();
