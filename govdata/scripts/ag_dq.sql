@@ -1032,8 +1032,9 @@ SELECT 'ag', 'agricultural_exports', 'T7_agricultural_only',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_exports', allow_moved_paths := true) WHERE LEFT(hs10, 2) IN ('03', '27', '40'));
 INSERT INTO dq_results
 SELECT 'ag', 'agricultural_exports', 'T7_all_months',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years without all 12 months'
-FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_exports', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT month) <> 12));
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years before the newest year without all 12 months (the newest year holds only the months Census has published)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_exports', allow_moved_paths := true) GROUP BY year
+  HAVING COUNT(DISTINCT month) <> 12 AND year < (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_exports', allow_moved_paths := true))));
 INSERT INTO dq_results
 SELECT 'ag', 'agricultural_exports', 'T7_countries_sum_to_world',
   CASE WHEN n > 0 AND worst <= 0.001 THEN 'pass' ELSE 'fail' END, worst, 0.001, 'Largest yearly relative gap between summed countries and the Census world rows'
@@ -1088,8 +1089,9 @@ SELECT 'ag', 'agricultural_imports', 'T7_agricultural_only',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true) WHERE LEFT(hs10, 2) IN ('03', '27', '40'));
 INSERT INTO dq_results
 SELECT 'ag', 'agricultural_imports', 'T7_all_months',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years without all 12 months'
-FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT month) <> 12));
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years before the newest year without all 12 months (the newest year holds only the months Census has published)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true) GROUP BY year
+  HAVING COUNT(DISTINCT month) <> 12 AND year < (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_imports', allow_moved_paths := true))));
 INSERT INTO dq_results
 SELECT 'ag', 'agricultural_imports', 'T7_countries_sum_to_world',
   CASE WHEN n > 0 AND worst <= 0.001 THEN 'pass' ELSE 'fail' END, worst, 0.001, 'Largest yearly relative gap between summed countries and the Census world rows'
