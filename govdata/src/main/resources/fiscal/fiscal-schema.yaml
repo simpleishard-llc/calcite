@@ -8222,6 +8222,134 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # USASPENDING_CONTRACTS_SUMMARY — rollup of usaspending_contracts; reads the committed Iceberg
+  # table, so it must stay declared after it.
+  # ---------------------------------------------------------------------------
+  - name: usaspending_contracts_summary
+    lookbackPeriods: 2
+    pattern: "type=usaspending_contracts_summary/year=*/*.parquet"
+    partitions: *standard_partitions
+    dqRowLimit: 200000
+    comment: >
+      Federal contract obligations by fiscal year (Oct-Sep, year = fiscal year of action_date),
+      awarding agency, recipient, recipient parent, place of performance (state and county) and
+      award type, summed from usaspending_contracts. federal_action_obligation is the sum and
+      action_count the number of contract actions behind it. Use it for agency totals,
+      agency-by-recipient or recipient-parent concentration, and state or county totals across
+      all years: it is a small fraction of the 98 million rows of usaspending_contracts, which
+      takes minutes to aggregate over a remote connection. Filter award_type_code in
+      ('A','B','C','D') to reproduce published USAspending and CRS contract totals; IDV rows
+      (award_or_idv_flag = 'IDV', award_type_code null) are kept as grain. The recipient parent
+      is the one recorded on each action, not today's owner (see usaspending_contracts for the
+      caveats and for the ARG_MAX-by-recipient_uei restatement). The cumulative per-award values
+      (total_dollars_obligated and similar) are not carried; use usaspending_contracts for them
+      and to name an individual award. Rebuilt for the 2 newest fiscal years after each
+      usaspending_contracts load. Source: usaspending_contracts.
+
+    dimensions:
+      type:
+        - usaspending_contracts_summary
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2007}"
+        minYear: 2007
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        descending: true
+
+    columns:
+      - name: awarding_agency_code
+        type: string
+        nullable: true
+        comment: "Awarding top-tier agency code (Treasury CGAC); same value as usaspending_contracts.awarding_agency_code"
+      - name: awarding_agency_name
+        type: string
+        nullable: true
+        comment: "Awarding top-tier agency name"
+      - name: recipient_parent_uei
+        type: string
+        nullable: true
+        comment: "Recipient parent UEI as recorded on the actions (SAM.gov hierarchy at the time of each action); null when none"
+      - name: recipient_parent_name
+        type: string
+        nullable: true
+        comment: "Recipient parent name as recorded on the actions; one value per grain row (the greatest name when the actions spell it differently)"
+      - name: recipient_uei
+        type: string
+        nullable: true
+        comment: "Recipient UEI; joins usaspending_contracts, fac_audits.auditee_uei and usaspending_assistance.recipient_uei"
+      - name: recipient_name
+        type: string
+        nullable: true
+        comment: "Recipient name; one value per grain row (the greatest name when the actions spell it differently)"
+      - name: pop_state_code
+        type: string
+        nullable: true
+        comment: "Place-of-performance state code"
+      - name: pop_county_fips
+        type: string
+        nullable: true
+        comment: "Place-of-performance 5-digit county FIPS (FK to geo.counties)"
+      - name: pop_county_name
+        type: string
+        nullable: true
+        comment: "Place-of-performance county name; one value per grain row"
+      - name: award_type_code
+        type: string
+        nullable: true
+        comment: "Contract award type: A, B, C or D for the definitive contracts, purchase orders and delivery or task orders that published contract totals count; null for indefinite-delivery vehicles"
+      - name: award_or_idv_flag
+        type: string
+        nullable: true
+        comment: "AWARD, or IDV for an indefinite-delivery vehicle"
+      - name: federal_action_obligation
+        type: double
+        nullable: true
+        comment: "Sum of federal_action_obligation over the grain row"
+      - name: action_count
+        type: long
+        nullable: true
+        comment: "Number of contract actions (usaspending_contracts rows) in the grain row"
+
+    # The ETL pipeline only runs for a table that declares a source. The provider ignores it and
+    # reads the committed usaspending_contracts Iceberg table.
+    source:
+      type: http
+      url: "https://files.usaspending.gov/award_data_archive/"
+      method: GET
+      response:
+        format: csv
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.UsaSpendingContractsSummaryProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=usaspending_contracts_summary/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: usaspending_contracts_summary
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FAC_AUDITS — FAC current bulk file general.csv (full daily extract, refreshed monthly)
   # ---------------------------------------------------------------------------
   - name: fac_audits
@@ -10704,6 +10832,7 @@ constraints:
 
   usaspending_contracts:
     primaryKey: [year, contract_transaction_unique_key]
+
 
   fac_audits:
     primaryKey: [report_id]
