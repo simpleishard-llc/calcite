@@ -143,13 +143,16 @@ dimension_values:
     descending: true
 
   # T-100 Domestic Segment: full monthly history; the DownLoad_Table.asp POST is
-  # filtered per year. dataLag 1 keeps to complete prior years (T-100 lags ~3-4mo).
+  # filtered per year and returns every month published so far. BTS posts a month about ten
+  # weeks after it closes (verified 2026-12-21: September 2026 added 2026-12-10), so
+  # dataMonthLag 3 caps the year axis at the year of the newest published month. A whole-year
+  # lag would defer the open year of a monthly series to the next calendar year.
   t100_year_range: &t100_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     minYear: 1990
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 1
+    dataMonthLag: 3
     descending: true
 
   # FHWA Highway Statistics MV-1 publishes annually ~2 years in arrears (verified
@@ -2242,8 +2245,8 @@ partitionedTables:
       mail, seats, and departures performed/scheduled. Complements airline_ontime
       (which has punctuality but no volumes). One fetch per year returns all
       months. T-100 has no stable download URL, so a DataProvider reproduces the
-      TranStats ASP.NET postback (gnoyr_VQ=GEE). Delta by year; dataLag 1 keeps to
-      complete prior years. Source: transtats.bts.gov DL_SelectFields.aspx.
+      TranStats ASP.NET postback (gnoyr_VQ=GEE). Delta by year; dataMonthLag 3 requests
+      the open year, whose partition is refreshed as BTS posts each month. Source: transtats.bts.gov DL_SelectFields.aspx.
 
     dimensions:
       type:

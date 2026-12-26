@@ -14,6 +14,7 @@ import org.apache.calcite.adapter.file.etl.CompleteBody;
 import org.apache.calcite.adapter.file.etl.CsvRecordReader;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.RawCache;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 
@@ -100,6 +101,9 @@ public class BtsT100DataProvider implements CachingDataProvider {
    */
   private static final int MAX_HANDSHAKE_ATTEMPTS = 3;
 
+  /** Months BTS takes to post a month; matches dataMonthLag on the schema's year dimension. */
+  private static final int OPEN_YEAR_LAG_MONTHS = 3;
+
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
     String year = variables.get("effective_year");
@@ -123,12 +127,27 @@ public class BtsT100DataProvider implements CachingDataProvider {
     // Keyed on the base URL plus the year, since the year is what the postback body selects.
     final String zipUrl = baseUrl;
     final String zipYear = year;
-    byte[] zip = readFully(rawCache.openStream(baseUrl + "/t100?year=" + year,
+    byte[] zip = readFully(rawCache.openStream(baseUrl + "/t100?year=" + year
+        + openYearCacheSuffix(year),
         () -> new java.io.ByteArrayInputStream(handshakeAndDownload(zipUrl, zipYear))));
 
     List<Map<String, Object>> rows = parseZip(zip, year);
     LOGGER.info("t100_segments: {} segment rows for year {}", rows.size(), year);
     return rows.iterator();
+  }
+
+  /**
+   * Raw-cache entries are immutable, so the zip of a year BTS is still adding months to would be
+   * replayed unchanged forever. The year of the newest published month (BTS posts a month about
+   * three months after it closes) is keyed by the current month, so each month fetches it afresh;
+   * closed years keep their single entry.
+   */
+  static String openYearCacheSuffix(String year) {
+    java.time.YearMonth today = java.time.YearMonth.from(PipelineClock.today());
+    if (Integer.parseInt(year) >= today.minusMonths(OPEN_YEAR_LAG_MONTHS).getYear()) {
+      return "&asof=" + today;
+    }
+    return "";
   }
 
   private String buildPostBody(String viewState, String viewStateGen, String eventValidation,
