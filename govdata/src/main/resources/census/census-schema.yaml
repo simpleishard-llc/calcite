@@ -9743,6 +9743,263 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # USCIS FORM N-400 - naturalization applications by field office and category
+  # ---------------------------------------------------------------------------
+  - name: uscis_n400_naturalization
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=uscis_n400/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Applications for naturalization (Form N-400, U.S. citizenship) by USCIS field office, from
+      the quarterly N-400 performance workbook of the Department of Homeland Security / USCIS
+      Chief Data and Analytics Office. One row per fiscal year x fiscal quarter x field office x
+      category, where category is Naturalization (civilian), Naturalization (Military) or Total.
+      Counts are receipts (applications received in the quarter), approvals and denials (decisions
+      made in the quarter, which may relate to applications received earlier) and pending
+      (applications awaiting a decision at quarter end; the naturalization backlog). A field
+      office is placed under the state where the office sits, so a count is NOT the number of
+      residents of that state who naturalized: applicants are assigned to the office that
+      handles their case. fiscal_year is the U.S. federal fiscal year (Oct 1 - Sep 30):
+      fiscal_quarter 1 is October-December of the previous calendar year.
+
+      CAUTION: these are application FLOWS and a backlog, not counts of people who became
+      citizens (oath-ceremony counts are a separate, later step and are not in this workbook).
+      USCIS marks small cells "D" (suppressed); those load as null, so summing offices can
+      understate the Total. Counts are restated by USCIS in later releases. Pending cannot be
+      reconstructed by summing quarters. Coverage starts at FY2025 Q4; earlier quarterly N-400
+      workbooks are not served at the same address. For national totals by form across all
+      USCIS forms use uscis_all_forms_quarterly.
+      Source: https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data
+
+    dimensions:
+      type:
+        - uscis_n400
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2025
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: fiscal_quarter
+        type: integer
+        nullable: false
+        comment: Federal fiscal quarter (1 = Oct-Dec of the previous calendar year, 4 = Jul-Sep)
+      - name: state
+        type: string
+        nullable: false
+        comment: State or territory name as USCIS groups its field offices (the office location, not the applicant residence)
+      - name: field_office
+        type: string
+        nullable: false
+        comment: USCIS field office city
+      - name: field_office_code
+        type: string
+        nullable: false
+        comment: USCIS three-letter field office code (e.g. MGA Montgomery, ANC Anchorage)
+      - name: category
+        type: string
+        nullable: false
+        comment: Naturalization, Naturalization (Military) or Total (the sum of the two)
+      - name: receipts
+        type: long
+        nullable: true
+        comment: N-400 applications received during the quarter; null when USCIS suppresses a small cell
+      - name: approvals
+        type: long
+        nullable: true
+        comment: Applications approved during the quarter (may have been received earlier); null when suppressed
+      - name: denials
+        type: long
+        nullable: true
+        comment: Applications denied during the quarter (may have been received earlier); null when suppressed
+      - name: pending
+        type: long
+        nullable: true
+        comment: Applications awaiting a decision at quarter end (a point-in-time backlog, not additive across quarters); null when suppressed
+
+    source:
+      type: http
+      # The URL is never fetched: the streaming transformer locates and downloads each quarter's
+      # workbook itself (see UscisWorkbookSource) from a local directory or through a headed
+      # browser, because uscis.gov answers HTTP 403 to non-browser clients at times.
+      url: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data?fy={year}"
+      method: GET
+      parameters:
+        uscisLocalDir: "${USCIS_I765_LOCAL_DIR:}"
+        uscisBrowserScript: "${USCIS_BROWSER_SCRIPT:}"
+        uscisNodeCommand: "${USCIS_NODE_COMMAND:node}"
+        uscisChromeExecutable: "${USCIS_CHROME_EXECUTABLE:}"
+        uscisBrowserCacheDir: "${USCIS_BROWSER_CACHE_DIR:}"
+        uscisRequestDelayMs: "${USCIS_REQUEST_DELAY_MS:4000}"
+        uscisDataPageUrl: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.UscisN400Transformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=uscis_n400/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: uscis_n400_naturalization
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # USCIS all forms - service-wide quarterly flows by form
+  # ---------------------------------------------------------------------------
+  - name: uscis_all_forms_quarterly
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=uscis_all_forms/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Service-wide USCIS case flows for every form the agency reports, from the quarterly "Number
+      of Service-wide Forms" workbook of the Department of Homeland Security / USCIS. One row per
+      fiscal year x fiscal quarter x benefit category x form number x form title. Covers N-400
+      naturalization, I-485 green card, I-130 family petition, I-765 work permit, I-90, I-129,
+      I-140, asylum and others. Quarter columns are forms received, approved, denied, total
+      completions, pending (backlog at quarter end) and processing_time_months; the fytd_*
+      columns are the fiscal-year-to-date totals through that quarter. fiscal_year is the U.S.
+      federal fiscal year (Oct 1 - Sep 30): fiscal_quarter 1 is October-December of the previous
+      calendar year.
+
+      CAUTION: these are application FLOWS and a backlog, not counts of people; approvals
+      and denials in a quarter may relate to forms received earlier; the same form number can
+      appear on several rows (sub-types such as I-130 immediate relative vs all other relative).
+      Counts are restated by USCIS in later releases, and pending cannot be reconstructed by
+      summing quarters. Coverage starts at FY2024 Q1. For N-400 by field office use
+      uscis_n400_naturalization.
+      Source: https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data
+
+    dimensions:
+      type:
+        - uscis_all_forms
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2024
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: fiscal_quarter
+        type: integer
+        nullable: false
+        comment: Federal fiscal quarter (1 = Oct-Dec of the previous calendar year, 4 = Jul-Sep)
+      - name: category
+        type: string
+        nullable: false
+        comment: USCIS benefit-category heading the form is listed under (e.g. Family Based, Humanitarian, Citizenship)
+      - name: form_number
+        type: string
+        nullable: false
+        comment: USCIS form number (e.g. N-400, I-485, I-130); the same number can appear on several rows for different sub-types
+      - name: form_title
+        type: string
+        nullable: true
+        comment: USCIS form title or sub-type description
+      - name: forms_received
+        type: long
+        nullable: true
+        comment: Forms received during the quarter
+      - name: approved
+        type: long
+        nullable: true
+        comment: Forms approved during the quarter (may have been received earlier)
+      - name: denied
+        type: long
+        nullable: true
+        comment: Forms denied during the quarter (may have been received earlier)
+      - name: total_completions
+        type: long
+        nullable: true
+        comment: Approved + denied + other completions during the quarter
+      - name: pending
+        type: long
+        nullable: true
+        comment: Forms awaiting a decision at the end of the quarter (point-in-time backlog)
+      - name: processing_time_months
+        type: double
+        nullable: true
+        comment: USCIS-reported processing time in months for the quarter; null when USCIS reports N/A
+      - name: fytd_forms_received
+        type: long
+        nullable: true
+        comment: Forms received fiscal-year-to-date through this quarter
+      - name: fytd_approved
+        type: long
+        nullable: true
+        comment: Forms approved fiscal-year-to-date through this quarter
+      - name: fytd_denied
+        type: long
+        nullable: true
+        comment: Forms denied fiscal-year-to-date through this quarter
+      - name: fytd_total_completions
+        type: long
+        nullable: true
+        comment: Total completions fiscal-year-to-date through this quarter
+
+    source:
+      type: http
+      # The URL is never fetched: the streaming transformer locates and downloads each quarter's
+      # workbook itself (see UscisWorkbookSource) from a local directory or through a headed
+      # browser, because uscis.gov answers HTTP 403 to non-browser clients at times.
+      url: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data?fy={year}"
+      method: GET
+      parameters:
+        uscisLocalDir: "${USCIS_I765_LOCAL_DIR:}"
+        uscisBrowserScript: "${USCIS_BROWSER_SCRIPT:}"
+        uscisNodeCommand: "${USCIS_NODE_COMMAND:node}"
+        uscisChromeExecutable: "${USCIS_CHROME_EXECUTABLE:}"
+        uscisBrowserCacheDir: "${USCIS_BROWSER_CACHE_DIR:}"
+        uscisRequestDelayMs: "${USCIS_REQUEST_DELAY_MS:4000}"
+        uscisDataPageUrl: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.UscisAllFormsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=uscis_all_forms/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: uscis_all_forms_quarterly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # poverty_history_national - Census CPS ASEC historical national table
   # ---------------------------------------------------------------------------
   - name: poverty_history_national
