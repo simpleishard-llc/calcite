@@ -641,7 +641,7 @@ class ClaimGroupsTest {
     String url = "https://thehill.com/opinion/immigration/6116385-some-op-ed/";
     String html = ReportPage.render("Title", "Subtitle",
         Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
-        null, null, Collections.<ReportPage.Source>emptyList(), null, null,
+        null, Collections.<ReportPage.Source>emptyList(), null, null,
         Collections.<ReportPage.Filter>emptyList(), url);
     int link = html.indexOf("<a href=\"" + url + "\">");
     assertTrue(link >= 0, "the article link is missing");
@@ -649,10 +649,20 @@ class ClaimGroupsTest {
         "the article link belongs in the header, above the summary");
   }
 
+  @Test void theDashboardDownloadLinkIsSelfContained() {
+    String html = ReportPage.render("Title", null,
+        Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>",
+        Collections.<ReportPage.Source>emptyList(), null, null,
+        Collections.<ReportPage.Filter>emptyList(), null);
+    assertTrue(html.contains("class=\"dl\" href=\"data:image/svg+xml;base64,"), html);
+    assertFalse(html.contains("127.0.0.1"));
+  }
+
   @Test void aReportThatIsNotAValidationHasNoArticleLine() {
     String html = ReportPage.render("Title", null,
         Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
-        null, null, Collections.<ReportPage.Source>emptyList(), null, null,
+        null, Collections.<ReportPage.Source>emptyList(), null, null,
         Collections.<ReportPage.Filter>emptyList(), null);
     assertFalse(html.contains("class=\"under-review\""));
   }
