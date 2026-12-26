@@ -16050,6 +16050,142 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- CENSUS QUARTERLY FINANCIAL REPORT: BANK LOANS TO MANUFACTURERS ---
+  - name: qfr_bank_debt
+    timeColumn: quarter_end
+    # The index page is the one resource that changes when Census posts a new quarter's workbook,
+    # so hash its body: an unchanged page skips the workbook downloads and the commit.
+    freshness:
+      type: hash
+    pattern: "type=qfr_bank_debt/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: year
+          type: VARCHAR
+    comment: >
+      Census Bureau Quarterly Financial Report (QFR): what U.S. manufacturing corporations owe
+      banks and other lenders, by NAICS industry group and corporate asset size, quarterly from
+      2008Q1. One row per (quarter_end, table_id, industry, asset_size, line_item), in millions
+      of dollars, as first published for that quarter (each workbook is read for its own latest
+      quarter only; later restatements are not applied). line_item is one of
+      short_term_bank_loans, short_term_other_loans (debt with original maturity of one year or
+      less), current_portion_bank_loans, current_portion_other_loans (long-term debt due within a
+      year), long_term_bank_loans, long_term_other_loans (due in more than a year), plus
+      total_assets, total_liabilities and stockholders_equity for scale. "Loans from banks"
+      is the QFR's bank-borrowing line: bank debt of a manufacturing industry is the sum of the
+      three *_bank_loans lines. industry is the workbook's own group name (All Manufacturing,
+      Food, Chemicals, Transportation Equipment and so on; table_id is the QFR table number and
+      naics_codes the NAICS subsector or industry-group codes it covers, null for aggregates
+      such as All Manufacturing or Durable Manufacturing). asset_size is the QFR asset class of
+      the corporations (All Total Asset Sizes, Total Assets Under $25 Million (later $50 Million),
+      $25 Million to $250 Million, $250 Million and Over). value_million_usd is null where Census
+      suppresses the cell.
+      National figures only: the QFR has no state breakdown and covers borrowers, not lenders,
+      so it does not show bank lending by state or the loan book of any one bank. Mining,
+      wholesale, retail, information and professional-services groups are in the workbooks but
+      only the manufacturing balance sheets are loaded. Source: census.gov/econ/qfr (public, no
+      key). Workbooks before 2008 use a different layout and are not parsed.
+
+    dimensions:
+      type:
+        - qfr_bank_debt
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2008}"
+        minYear: 2008
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        descending: true
+
+    columns:
+      - name: quarter_end
+        type: date
+        nullable: false
+        expression: 'CAST(src."quarter_end" AS DATE)'
+        comment: Last day of the reporting quarter (PK part)
+      - name: quarter
+        type: integer
+        nullable: false
+        expression: 'CAST(src."quarter" AS INTEGER)'
+        comment: Calendar quarter 1-4
+      - name: table_id
+        type: string
+        nullable: false
+        expression: 'src."table_id"'
+        comment: QFR balance sheet table number, for example 1.1 (All Manufacturing) or 3.1 (Food) (PK part)
+      - name: industry
+        type: string
+        nullable: false
+        expression: 'src."industry"'
+        comment: Industry group name as printed in the workbook (PK part)
+      - name: naics_codes
+        type: string
+        nullable: true
+        expression: 'src."naics_codes"'
+        comment: Comma-separated NAICS subsector or industry-group codes the table covers; null for aggregates
+      - name: asset_size
+        type: string
+        nullable: false
+        expression: 'src."asset_size"'
+        comment: Corporate asset-size class of the block (PK part)
+      - name: line_item
+        type: string
+        nullable: false
+        expression: 'src."line_item"'
+        comment: >
+          short_term_bank_loans, short_term_other_loans, current_portion_bank_loans,
+          current_portion_other_loans, long_term_bank_loans, long_term_other_loans,
+          total_assets, total_liabilities or stockholders_equity (PK part)
+      - name: value_million_usd
+        type: long
+        nullable: true
+        expression: 'CAST(src."value_million_usd" AS BIGINT)'
+        comment: Amount outstanding at quarter end, millions of dollars, not seasonally adjusted; null where suppressed
+
+    source:
+      type: http
+      # The index page lists one workbook per quarter; the transformer downloads and parses
+      # the year's workbooks. year= is ignored by the server and keeps each year's raw-cache
+      # key distinct.
+      url: "https://www.census.gov/econ/qfr/hist_financial.html?year={year}"
+      method: GET
+      parallel: 1
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.QfrBankDebtTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=qfr_bank_debt/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        overwritePartitions: true
+
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -16061,6 +16197,8 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  qfr_bank_debt:
+    primaryKey: [quarter_end, table_id, industry, asset_size, line_item]
   family_employment_characteristics:
     primaryKey: [year, series_id]
   childcare_prices:
