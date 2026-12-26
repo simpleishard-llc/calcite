@@ -5253,6 +5253,151 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- NATIONAL INDUSTRY HOURS AND EARNINGS (BLS CES) ---
+  - name: national_industry_earnings
+    # Same bulk flat file as national_industry_employment (BLS republishes it, with revisions,
+    # on each monthly release), filtered to the hours-and-earnings data types instead of
+    # data type 01. No year dimension: each row's own year selects its year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=national_industry_earnings/frequency=*/year=*/national_industry_earnings.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly average hourly earnings (dollars), average weekly hours and average weekly earnings
+      (dollars) of all employees for every NAICS industry BLS publishes in the Current Employment
+      Statistics (CES / establishment survey) program, down to detailed industries such as
+      residential building construction (20236100) and residential remodelers (20236118), both
+      seasonally adjusted (S) and not seasonally adjusted (U). Where this table is the wage
+      level by industry, national_industry_employment is the payroll headcount for the same
+      industry codes and wage_growth holds the total-private wage series only.
+      SERIES ID LAYOUT (13 characters): CE + seasonal(1: S or U) + industry code(8) + data type(2).
+      data_type 03 = average hourly earnings of all employees (dollars), 02 = average weekly hours
+      of all employees, 11 = average weekly earnings of all employees (dollars). Examples:
+      CES2023611803 residential remodelers hourly earnings, CES2023610003 residential building
+      construction hourly earnings (both seasonally adjusted). Production and nonsupervisory
+      employee series (other data types) and overtime hours are not loaded. Not every industry
+      carries every data type or every month; BLS publishes hours and earnings for fewer
+      detailed industries than it publishes employment for. Decode industry_code with
+      https://download.bls.gov/pub/time.series/ce/ce.industry (not loaded as a table).
+      Latest months are preliminary: footnotes = 'P'. ALWAYS filter on data_type: value is
+      dollars for 03 and 11 and hours for 02, so averaging across data types is meaningless.
+      One row per (series, year, period).
+
+    dimensions:
+      type:
+        - national_industry_earnings
+      frequency: *monthly_frequency
+
+    # BLS CE-program flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS CES series identifier, 13 characters: CES (seasonally adjusted) or CEU (not
+          seasonally adjusted) + 8-digit industry code + 2-digit data type. Long-format: one row
+          per (series, period), so ALWAYS filter on series or on industry_code, seasonal and
+          data_type. E.g. CES2023611803 is residential remodelers average hourly earnings,
+          seasonally adjusted.
+        source: series_id
+      - name: industry_code
+        type: string
+        nullable: true
+        comment: >
+          8-digit CES industry code, characters 4-11 of the series id (the first two digits are the
+          supersector). 20236100 = residential building construction, 20236118 = residential
+          remodelers, 05000000 = total private.
+        source: industryCode
+        expression: "SUBSTR(TRIM(series), 4, 8)"
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted (series prefix CES), U = not seasonally adjusted (prefix CEU)"
+        source: seasonal
+        expression: "SUBSTR(TRIM(series), 3, 1)"
+      - name: data_type
+        type: string
+        nullable: true
+        comment: >
+          2-digit CES data type, characters 12-13 of the series id: 03 = average hourly earnings of
+          all employees (dollars), 02 = average weekly hours of all employees (hours), 11 = average
+          weekly earnings of all employees (dollars).
+        source: dataType
+        expression: "SUBSTR(TRIM(series), 12, 2)"
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12 monthly, M13 annual average)
+        source: period
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          The series value in the unit its data_type implies: dollars per hour (03), hours per week
+          (02), dollars per week (11).
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes for the data point (P = preliminary)
+        source: footnote_codes
+
+    # Same bulk flat-file source as national_industry_employment; the row filter keeps only the
+    # all-employee hours and earnings data types (02, 03, 11).
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/ce/ce.data.0.AllCESSeries"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      rowFilter:
+        column: series_id
+        pattern: '^CE[SU]\d{8}(02|03|11)\s*$'
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=national_industry_earnings/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- METRO WAGES ---
   - name: metro_wages
     # BLS QCEW revises the most recent quarters as it finalizes each year's annual
