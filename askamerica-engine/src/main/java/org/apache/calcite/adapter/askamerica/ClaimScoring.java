@@ -828,6 +828,14 @@ final class ClaimScoring {
                         problems.add("claim " + n + " rests on cited evidence but carries no "
                             + "valid `support` (" + String.join(" | ", SUPPORTS) + ")");
                     }
+                    if (SUPPORT_CONTRADICTED.equals(support(c)) && verdictCredit(c) >= 0.5) {
+                        problems.add("claim " + n + " is graded '" + verdict(c) + "' but its "
+                            + "evidence is `contradicted`: the two grades disagree, and "
+                            + "`contradicted` zeroes the claim's credit. If the evidence only "
+                            + "falls short of the claim (it does not test the cause, or covers "
+                            + "less than the claim says), use `overreach`; if it contradicts "
+                            + "the claim, the verdict is 'mostly false' or 'false'");
+                    }
                     if (c.path("source_finding").asText("").trim().isEmpty()) {
                         problems.add("claim " + n + " rests on cited evidence but carries no "
                             + "`source_finding`: state what that evidence itself found, from "
