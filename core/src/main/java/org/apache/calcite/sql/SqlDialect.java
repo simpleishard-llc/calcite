@@ -857,6 +857,15 @@ public class SqlDialect {
     }
   }
 
+  /** Returns the operator to emit for a user-written {@code /} whose result
+   * type is an exact integer, or null when the dialect's {@code /} already
+   * truncates integer operands. A dialect whose {@code /} is fractional division
+   * (such as DuckDB) returns its truncating operator, so that the SQL it receives
+   * agrees with the integer result type Calcite assigned. */
+  public @Nullable SqlOperator integerDivisionOperator() {
+    return null;
+  }
+
   public CalendarPolicy getCalendarPolicy() {
     return CalendarPolicy.NULL;
   }
