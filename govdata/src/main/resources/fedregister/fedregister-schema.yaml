@@ -767,6 +767,9 @@ partitionedTables:
       parameters:
         min_request_interval_ms: "3700"
         dq_document_limit: "3"
+      # One month at a time: every month shares the one throttle, so months in parallel each run
+      # at a fraction of its pace and none finishes (and commits) before the window ends.
+      parallel: 1
       response:
         format: json
       rateLimit:
