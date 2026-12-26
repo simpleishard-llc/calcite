@@ -1132,6 +1132,7 @@ public class HttpSource implements DataSource {
     failFastIfKnown404(fullUrl);
     SharedHttpClient.Request request = new SharedHttpClient.Request("GET", fullUrl)
         .setReadTimeoutMs(300000) // 5 min for large CSV files
+        .setHttp11(true)
         .setFollowRedirects(config.isFollowRedirects())
         .setRequestProperty("User-Agent", DEFAULT_USER_AGENT);
     for (Map.Entry<String, String> e : config.getHeaders().entrySet()) {
