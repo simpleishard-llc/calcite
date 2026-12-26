@@ -1081,7 +1081,11 @@ partitionedTables:
       received). Filter date_of_last_update <> '000000' to keep filed months only. A filed
       month can still hold 0 or a small count that is not the agency's own published
       figure (an agency can file Return A late, partially, or classify differently from its
-      local reporting), and that cannot be told from a genuine low month. Some agencies
+      local reporting), and that cannot be told from a genuine low month. A large agency can
+      also carry a filed date_of_last_update with every count zero for a run of recent months
+      (Chicago, ILCPD00, 2026 months 5-8 and 11: the master file itself holds a filed date and
+      zero counts); such a month is not a month with no crimes, so for a large agency treat
+      a month with zero actual_all_crimes as not reported. Some agencies
       appear twice under the same ori and agency_name (the other record typically reports
       no counts); sum the two. Some
       agencies record a whole year's counts in a single month (typically December), so
