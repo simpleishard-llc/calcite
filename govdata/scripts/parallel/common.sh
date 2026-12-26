@@ -1249,7 +1249,7 @@ generate_sec_reprocess_model() {
 
   local filing_types_json
   case "$slot_type" in
-    sec_primary)   filing_types_json='["10-K", "10-K/A", "10-Q", "10-Q/A"]' ;;
+    sec_primary)   filing_types_json='["10-K", "10-K/A", "10-Q", "10-Q/A", "20-F", "20-F/A", "40-F", "40-F/A"]' ;;
     sec_secondary) filing_types_json='["8-K", "8-K/A", "DEF 14A", "3", "4", "5", "SC 13D", "SC 13D/A", "SC 13G", "SC 13G/A"]' ;;
     sec_13f)       filing_types_json='["13F-HR", "13F-HR/A"]' ;;
     *)

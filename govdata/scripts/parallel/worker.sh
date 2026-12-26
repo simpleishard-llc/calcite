@@ -224,7 +224,7 @@ case "$SCHEMA" in
     # Two vocabularies share this arm, same as sec_secondary/sec_13f below:
     #   • daily|historical (DQ harness)         → DQ_SAMPLE scope (or caller GOVDATA_CIKS)
     #   • <year>|current   (run-pool prod)      → _ALL_EDGAR_FILERS full universe
-    SEC1_FORMS='"10-K","10-K/A","10-Q","10-Q/A"'
+    SEC1_FORMS='"10-K","10-K/A","10-Q","10-Q/A","20-F","20-F/A","40-F","40-F/A"'
     case "$MODE" in
       historical) SEC1_START="${GOVDATA_START_YEAR:-2010}"; SEC1_END=$((INCREMENTAL_YEAR - 1)); SEC1_DQ=1 ;;
       daily)      SEC1_START="$INCREMENTAL_YEAR";           SEC1_END="$INCREMENTAL_YEAR";       SEC1_DQ=1 ;;

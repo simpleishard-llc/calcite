@@ -21,6 +21,12 @@ public enum FormType {
   FORM_10K_A("10-K/A", true, true, true, true, true, false, false, true, false, false),
   FORM_10Q("10-Q", true, true, true, true, true, false, false, true, false, false),
   FORM_10Q_A("10-Q/A", true, true, true, true, true, false, false, true, false, false),
+  // 20-F / 40-F: foreign private issuer annual reports. Facts, contexts and relationships come from
+  // the filing's XBRL (IFRS or US-GAAP); no MD&A, chunk or earnings extraction is modeled for them.
+  FORM_20F("20-F", true, true, true, true, false, false, false, false, false, false),
+  FORM_20F_A("20-F/A", true, true, true, true, false, false, false, false, false, false),
+  FORM_40F("40-F", true, true, true, true, false, false, false, false, false, false),
+  FORM_40F_A("40-F/A", true, true, true, true, false, false, false, false, false, false),
   FORM_8K("8-K", true, false, false, false, false, false, true, true, false, false),
   FORM_8K_A("8-K/A", true, false, false, false, false, false, true, true, false, false),
   FORM_DEF14A("DEF 14A", true, true, true, false, false, false, false, false, false, false),
@@ -213,6 +219,18 @@ public enum FormType {
     }
     if (normalized.equals("10-K/A") || normalized.equals("10K/A")) {
       return FORM_10K_A;
+    }
+    if (normalized.equals("20-F") || normalized.equals("20F")) {
+      return FORM_20F;
+    }
+    if (normalized.equals("20-F/A") || normalized.equals("20F/A")) {
+      return FORM_20F_A;
+    }
+    if (normalized.equals("40-F") || normalized.equals("40F")) {
+      return FORM_40F;
+    }
+    if (normalized.equals("40-F/A") || normalized.equals("40F/A")) {
+      return FORM_40F_A;
     }
     if (normalized.equals("10-Q") || normalized.equals("10Q")) {
       return FORM_10Q;
