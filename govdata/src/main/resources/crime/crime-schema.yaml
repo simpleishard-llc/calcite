@@ -608,6 +608,14 @@ partitionedTables:
       **API key**: uses API_DATA_GOV env var (same key already used by cde_agencies). The PE
       endpoint itself is keyless; only the agency-list call routes through api.usa.gov.
 
+      **Known FBI source errors**: five agency-years carry counts the FBI itself publishes but
+      that are implausible against each agency's other years: Woodburn PD OR0240500 2011 (9,000
+      female officers), Mount Angel PD OR0240800 2011 (5,000 male officers), Silverton PD
+      OR0240300 2011 (2,000 female officers), Bowdon PD GA0220300 2016 (379 male officers) and
+      Kendall PD WI0420400 2024 (186 male officers). For these rows the four employee counts and
+      officers_per_1000 are NULL and participated_population is kept. The list is
+      source.suppressedAgencyYears.
+
     dimensions:
       type:
         - pe_by_agency
@@ -674,6 +682,15 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
+      # (ori, year) pairs where the FBI's published counts are implausible against the agency's
+      # own history. Counts and the derived rate are emitted NULL; remove an entry when the FBI
+      # corrects the source.
+      suppressedAgencyYears:
+        - {ori: OR0240500, year: 2011}   # Woodburn PD
+        - {ori: OR0240800, year: 2011}   # Mount Angel PD
+        - {ori: OR0240300, year: 2011}   # Silverton PD
+        - {ori: GA0220300, year: 2016}   # Bowdon PD
+        - {ori: WI0420400, year: 2024}   # Kendall PD
 
     hooks:
       dataProvider: "org.apache.calcite.adapter.govdata.crime.CdeAgencyPoliceEmploymentProvider"

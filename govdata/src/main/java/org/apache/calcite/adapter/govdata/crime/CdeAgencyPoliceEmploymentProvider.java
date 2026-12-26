@@ -29,10 +29,12 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * DataProvider for {@code cde_police_employment_by_agency} — agency-year sworn-officer and
@@ -97,6 +99,7 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     // Step 1: list agencies for this state (fresh fetch per (state, year) combo — cheap, one
     // call, and the cache key includes the year so a lookback re-fetch is a raw-cache hit).
     long intervalMs = requestIntervalMs(config);
+    Set<String> suppressed = suppressedAgencyYears(config);
     Map<String, AgencyInfo> agencies =
         fetchAgencies(stateAbbr, apiKey, year, rawCache, intervalMs);
     LOGGER.info("cde_police_employment_by_agency: {} agencies in {} for year {}",
@@ -109,10 +112,61 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       AgencyInfo info = entry.getValue();
       Map<String, Object> row = fetchPeForAgency(ori, info, stateAbbr, year, rawCache, intervalMs);
       if (row != null) {
+        suppressIfListed(row, suppressed);
         rows.add(row);
       }
     }
     return rows.iterator();
+  }
+
+  /** NULLs the counts and derived rate of a row whose (ori, year) is on the suppression list. */
+  static void suppressIfListed(Map<String, Object> row, Set<String> suppressed) {
+    if (!suppressed.contains(suppressionKey((String) row.get("ori"), String.valueOf(row.get("year"))))) {
+      return;
+    }
+    LOGGER.info("cde_police_employment_by_agency: suppressing source-erroneous counts for {} {}",
+        row.get("ori"), row.get("year"));
+    row.put("male_officers", null);
+    row.put("female_officers", null);
+    row.put("male_civilians", null);
+    row.put("female_civilians", null);
+    row.put("officers_per_1000", null);
+  }
+
+  private static String suppressionKey(String ori, String year) {
+    return ori + ":" + year;
+  }
+
+  /**
+   * The (ori, year) pairs whose published counts are known source errors, read from
+   * {@code source.suppressedAgencyYears} in the schema YAML. Their counts and the rate derived
+   * from them are emitted as NULL; the row and its population are kept.
+   */
+  private static Set<String> suppressedAgencyYears(EtlPipelineConfig config) {
+    return suppressedAgencyYears(config.getRawSourceConfig());
+  }
+
+  static Set<String> suppressedAgencyYears(Map<String, Object> source) {
+    Object v = source == null ? null : source.get("suppressedAgencyYears");
+    if (!(v instanceof List)) {
+      throw new IllegalStateException("cde_police_employment_by_agency: "
+          + "source.suppressedAgencyYears is required in the schema YAML, got " + v);
+    }
+    Set<String> out = new HashSet<String>();
+    for (Object o : (List<?>) v) {
+      if (!(o instanceof Map)) {
+        throw new IllegalStateException("cde_police_employment_by_agency: "
+            + "suppressedAgencyYears entry must be {ori, year}, got " + o);
+      }
+      Object ori = ((Map<?, ?>) o).get("ori");
+      Object year = ((Map<?, ?>) o).get("year");
+      if (ori == null || year == null) {
+        throw new IllegalStateException("cde_police_employment_by_agency: "
+            + "suppressedAgencyYears entry needs ori and year, got " + o);
+      }
+      out.add(suppressionKey(ori.toString(), year.toString()));
+    }
+    return out;
   }
 
   /**
