@@ -409,6 +409,86 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS PLACE POPULATION - city/town/CDP population from the ACS 5-Year survey
+  # ---------------------------------------------------------------------------
+  - name: acs_place_population
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      City, town and census-designated-place (Census "place") total population, male and female
+      population from the ACS 5-Year survey (table B01001), one row per place and vintage year.
+      Covers every place the 5-year survey publishes, about 32,000 per vintage including small
+      towns and CDPs; the ACS 1-Year only covers places of 65,000+ (see acs1_place_income_poverty).
+      Complements acs_population, which stops at state and county. Keys: state (2-digit FIPS)
+      plus place (5-digit place FIPS); the place code is unique only within a state and the
+      7-digit GEOID is state || place (Camden city, NJ = state 34, place 10000, GEOID 3410000).
+      A smoothed 5-year period estimate, published about 2 years behind the current year; it is
+      an ACS estimate, not the decennial count, so it differs from geo.gazetteer_places.
+      Worked check: Camden city, NJ 2023 vintage has 71,471 people (33,281 male, 38,190 female).
+      Place boundaries are the vintage's own, so a place can appear, disappear or merge between years.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range
+      geography:
+        - place
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: place
+        type: string
+        nullable: true
+        comment: Census place FIPS code (5 digits, unique only within a state; GEOID = state || place)
+      - name: total_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_001E" AS BIGINT)'
+        comment: Total population (Census variable B01001_001E)
+      - name: male_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_002E" AS BIGINT)'
+        comment: Male population (Census variable B01001_002E)
+      - name: female_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_026E" AS BIGINT)'
+        comment: Female population (Census variable B01001_026E)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B01001_001E,B01001_002E,B01001_026E&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_place_population
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS INCOME - Household income statistics
   # ---------------------------------------------------------------------------
   - name: acs_income
@@ -10690,6 +10770,14 @@ constraints:
 
   acs1_income:
     primaryKey: [year, state]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs_place_population:
+    primaryKey: [year, state, place]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
