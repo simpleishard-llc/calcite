@@ -16471,8 +16471,9 @@ public class McpServer {
     }
 
     /**
-     * Extracts plain text from PDF bytes via PDFBox ({@code PDFTextStripper}) — text only, no
-     * table-structure reconstruction. A long PDF is not read starting at page 1 by default any
+     * Extracts text from PDF bytes via PDFBox. Table rows are cell-separated with " | " and an
+     * empty cell is marked "[blank]" ({@link PdfTableText}); rows that cannot be placed are
+     * listed in {@code table_notes}. A long PDF is not read starting at page 1 by default any
      * more: if the document has a bookmark outline, it is always returned (cheap — no extra
      * page extraction) alongside whatever page range was requested, so the caller can inspect
      * it and make a second, TARGETED call with {@code start_page} naming the actual section it
@@ -16500,11 +16501,15 @@ public class McpServer {
 
                 int start = Math.max(1, startPage);
                 int end = Math.min(totalPages, start + maxPages - 1);
-                org.apache.pdfbox.text.PDFTextStripper stripper =
-                    new org.apache.pdfbox.text.PDFTextStripper();
-                stripper.setStartPage(start);
-                stripper.setEndPage(Math.max(start, end));
-                String extracted = stripper.getText(doc);
+                List<String> tableNotes = new ArrayList<>();
+                String extracted = PdfTableText.extract(doc, start, Math.max(start, end),
+                    tableNotes);
+                if (!tableNotes.isEmpty()) {
+                    ArrayNode notes = out.putArray("table_notes");
+                    for (String n : tableNotes) {
+                        notes.add(n);
+                    }
+                }
                 boolean truncated = end < totalPages || start > 1;
                 out.put("pages_extracted", start + "-" + Math.max(start, end));
                 out.put("truncated", truncated);
