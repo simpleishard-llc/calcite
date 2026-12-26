@@ -39,6 +39,38 @@ try {
   fail('puppeteer is not installed (run govdata/scripts/browser-fetch/install.sh): ' + e.message);
 }
 
+// ScienceBase's origin sits behind Cloudflare and intermittently either hangs a load or answers
+// 5xx (524 origin timeout). Only a navigation timeout or a 5xx answer is retried; any other
+// error or status, and the last failure, is reported as it is.
+const NAV_ATTEMPTS = 4;
+const NAV_TIMEOUT_MS = 30000;
+const NAV_RETRY_DELAY_MS = 5000;
+
+async function loadEntryPage(page) {
+  for (let attempt = 1; ; attempt++) {
+    let resp = null;
+    let timedOut = null;
+    try {
+      resp = await page.goto(entryPage, {waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT_MS});
+    } catch (e) {
+      if (!/Navigation timeout/.test(e.message)) {
+        throw e;
+      }
+      timedOut = e;
+    }
+    const transient = timedOut !== null || (resp && resp.status() >= 500);
+    if (!transient || attempt >= NAV_ATTEMPTS) {
+      if (timedOut !== null) {
+        throw new Error(timedOut.message + ' (' + attempt + ' attempt(s))');
+      }
+      return resp;
+    }
+    process.stderr.write('entry page ' + (timedOut ? 'timed out' : 'answered HTTP ' + resp.status())
+        + ', attempt ' + attempt + ' of ' + NAV_ATTEMPTS + '\n');
+    await new Promise(r => setTimeout(r, NAV_RETRY_DELAY_MS * attempt));
+  }
+}
+
 async function main() {
   // protocolTimeout bounds one in-page fetch, including a large file download.
   const opts = {headless: false, protocolTimeout: 900000};
@@ -60,7 +92,7 @@ async function main() {
     fs.writeFileSync(outFile, chunk);
     outBytes += chunk.length;
   });
-  const resp = await page.goto(entryPage, {waitUntil: 'domcontentloaded', timeout: 90000});
+  const resp = await loadEntryPage(page);
   if (!resp || resp.status() !== 200) {
     await browser.close();
     fail(entryPage + ' answered HTTP ' + (resp ? resp.status() : 'none') + ' to the headed browser');
