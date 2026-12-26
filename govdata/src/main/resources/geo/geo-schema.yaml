@@ -3469,6 +3469,118 @@ partitionedTables:
         compactionMinFiles: 3
         compactionSmallFileSizeBytes: 10485760
 
+  # --------------------------------------------------------------------------
+  # County to Congressional District (Census relationship files, one per Congress)
+  # --------------------------------------------------------------------------
+  - name: county_cd_crosswalk
+    # Four Congresses in one table (congress is a column, not a partition): the Census Bureau
+    # publishes each relationship file once and never revises it, so the whole table is ~14,400
+    # rows re-read as a snapshot; the hash probe skips the write when the parsed rows are
+    # unchanged. A new Congress file is added to CountyCongressionalDistrictProvider.FILES.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=county_cd_crosswalk/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      County to U.S. House congressional district relationship from the Census Bureau
+      relationship files: one row per county per district that overlaps it per Congress, so a
+      county split between districts has several rows and a district spanning counties appears
+      once per county. Four Congresses: 113th (2013-2015, the 2012 redistricting plan), 115th
+      (2017-2019), 116th (2019-2021, the plan in force through the 2020 election) and 118th
+      (2023-2025, 2020-census lines). There is no 114th, 117th or 119th file: Census does not
+      publish a national county file for them (for the 119th only a Connecticut planning-region
+      file exists), and the 2025 mid-decade redistricting plans (e.g. California) are therefore
+      not in this table; geo.congressional_districts carries district boundaries.
+      The 113th, 115th and 116th files list only states with more than one district (single-
+      district states such as Alaska, Delaware, Montana, North Dakota, South Dakota, Vermont,
+      Wyoming and the District of Columbia are absent from them); the 118th file includes
+      every state. The 118th file also gives the land and water area of the county that lies
+      inside the district (county_land_area_in_cd_sqm, county_water_area_in_cd_sqm) so a
+      county's area-weighted share of a district can be computed; both are null for the older
+      Congresses. At-large districts are district 00; delegates (DC, PR) are 98. The
+      118th file's placeholder district ZZ (water with no land) is not loaded. (congress,
+      county_fips, cd_fips) is unique. Joins to geo.counties on county_fips and to
+      geo.congressional_districts on cd_fips. For people-weighted allocation
+      use geo.zip_cd_crosswalk with geo.zip_county_crosswalk instead. Source: Census Bureau
+      relationship files (www2.census.gov/geo/relfiles/cdsld13|16|18/natl/natl_cocd_delim.txt;
+      www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11820_county20_natl.txt).
+
+    dimensions:
+      type:
+        - county_cd_crosswalk
+
+    columns:
+      - name: congress
+        type: integer
+        nullable: false
+        comment: 'Congress number, one of 113, 115, 116 or 118 (PK component)'
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: '5-digit county FIPS (state + county), PK component. FK to geo.counties.county_fips'
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: '2-digit state FIPS code (FK to geo.state_ref.state_fips)'
+      - name: cd_fips
+        type: string
+        nullable: false
+        comment: >-
+          4-digit congressional district code (state FIPS + 2-digit district), PK component;
+          same form as geo.congressional_districts.cd_fips. District 00 is at-large, 98 a
+          non-voting delegate
+      - name: district
+        type: string
+        nullable: false
+        comment: '2-digit district number within the state (00 at-large, 98 delegate)'
+      - name: county_land_area_in_cd_sqm
+        type: long
+        nullable: true
+        comment: >-
+          Land area in square metres of the part of the county inside the district. Published
+          for the 118th Congress only; null for 113th, 115th and 116th
+      - name: county_water_area_in_cd_sqm
+        type: long
+        nullable: true
+        comment: >-
+          Water area in square metres of the part of the county inside the district. Published
+          for the 118th Congress only; null for 113th, 115th and 116th
+
+    source:
+      type: http
+      # Placeholder URL: CountyCongressionalDistrictProvider downloads the four relationship
+      # files through rawCache itself and returns the parsed rows; HttpSource's own fetch path
+      # is never used.
+      url: "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11820_county20_natl.txt"
+      method: GET
+      response:
+        format: json  # ignored: CountyCongressionalDistrictProvider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.geo.CountyCongressionalDistrictProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=county_cd_crosswalk/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/geo"
+        tableName: county_cd_crosswalk
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        compactionSmallFileSizeBytes: 10485760
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -3541,6 +3653,19 @@ constraints:
     indexes:
       - [county_fips]
       - [cbsa_code]
+
+  county_cd_crosswalk:
+    primaryKey: [congress, county_fips, cd_fips]
+    foreignKeys:
+      - columns: [county_fips]
+        targetTable: counties
+        targetColumns: [county_fips]
+      - columns: [state_fips]
+        targetTable: state_ref
+        targetColumns: [state_fips]
+    indexes:
+      - [county_fips]
+      - [cd_fips]
 
   county_adjacency:
     primaryKey: [county_fips, neighbor_county_fips, year]
