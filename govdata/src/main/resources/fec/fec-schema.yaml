@@ -2100,8 +2100,10 @@ partitionedTables:
       mention a federal candidate within 30 days of a primary or 60 days of a
       general election. Carries the reported disbursement amount plus, when one ad
       buy names multiple candidates, number_of_candidates and calculated_candidate_share
-      to apportion the cost per candidate. Source: ElectioneeringComm_{YYYY}.csv (CSV
-      with headers).
+      to apportion the cost per candidate. One row per line of the published file:
+      FEC assigns these lines no record identifier and lists some of them more than
+      once with every field identical, and each line is loaded as published.
+      Source: ElectioneeringComm_{YYYY}.csv (CSV with headers).
 
     columns:
       - name: candidate_id
@@ -2176,6 +2178,32 @@ partitionedTables:
         nullable: true
         comment: Calculated per-candidate share of disbursement
         source: CALCULATED_CANDIDATE_SHARE
+      - name: image_num
+        type: string
+        nullable: true
+        comment: FEC image number of the filing page reporting the disbursement
+        source: SB_IMAGE_NUM
+      - name: payee_street
+        type: string
+        nullable: true
+        comment: Payee street address
+        source: PAYEE_STREET
+      - name: payee_city
+        type: string
+        nullable: true
+        comment: Payee city
+        source: PAYEE_CITY
+      - name: payee_state
+        type: string
+        nullable: true
+        comment: Payee state
+        source: PAYEE_STATE
+      - name: public_disbursement_date
+        type: date
+        nullable: true
+        comment: Date the communication was publicly distributed, as reported in PUBLIC_DISBURSEMENT_DATE
+        source: PUBLIC_DISBURSEMENT_DATE
+        dateFormat: DD_MON_YY
 
     source:
       type: http
@@ -2349,6 +2377,21 @@ partitionedTables:
         nullable: true
         comment: FEC filing ID number
         source: FILE_NUM
+      - name: sub_id
+        type: string
+        nullable: true
+        comment: FEC unique record identifier for the reported communication
+        source: SUB_ID
+      - name: transaction_id
+        type: string
+        nullable: true
+        comment: Filer-assigned transaction ID; not unique across filings
+        source: TRAN_ID
+      - name: image_num
+        type: string
+        nullable: true
+        comment: Link to the FEC image of the filing page
+        source: IMAGE_NUM
 
     source:
       type: http
@@ -2626,8 +2669,12 @@ partitionedTables:
           storedDigits: 4
 
     comment: >
-      Aggregated per-committee financial summary for each election cycle — one row
-      per committee, not a transaction. Includes total receipts, disbursements, cash
+      Aggregated per-committee financial summary for each election cycle, not a
+      transaction table. A row is a committee and candidate pairing: a committee linked
+      to more than one candidate_id has one row for each, repeating the same committee
+      totals, and a committee can also carry separate rows for separate coverage
+      periods. Take one row per committee_id and coverage period before summing money
+      columns. Includes total receipts, disbursements, cash
       on hand, debts, independent expenditures, party coordinated expenditures, and
       the nonfederal (non-election-account) share of transfers and expenditures.
       Rolls up the transaction-level committee_contributions and
@@ -2642,6 +2689,13 @@ partitionedTables:
         nullable: false
         comment: FEC committee ID (e.g., C00000042)
         source: CMTE_ID
+      - name: candidate_id
+        type: string
+        nullable: true
+        comment: >
+          FEC candidate ID linked to the committee; null for committees with no candidate.
+          A committee linked to several candidates repeats its totals on each row.
+        source: CAND_ID
       - name: committee_name
         type: string
         nullable: true
@@ -2778,6 +2832,12 @@ partitionedTables:
         nullable: true
         comment: Committee state
         source: CMTE_ST
+      - name: coverage_start_date
+        type: date
+        nullable: true
+        comment: Coverage start date
+        source: CVG_START_DT
+        dateFormat: YYYYMMDD
 
     source:
       type: http
@@ -3470,8 +3530,9 @@ partitionedTables:
 
     comment: >
       California Cal-Access filer registry — every registered filer (candidate, committee,
-      party, ballot-measure committee, lobbyist client, etc.), one row per filer-name/status
-      record. filer_id is the join key to ca_contributions.committee_id and
+      party, ballot-measure committee, lobbyist client, etc.), one row per distinct
+      filer-name/status record (lines the export repeats with every field identical are
+      loaded once). filer_id is the join key to ca_contributions.committee_id and
       ca_expenditures.committee_id. Source: Cal-Access full-database export,
       FILERNAME_CD.TSV member. Not a strict 1-row-per-filer table — a filer with a name or
       status change over time carries multiple rows (xref_filer_id + effective_date vary).
@@ -3571,6 +3632,11 @@ partitionedTables:
         nullable: true
         comment: Email address
         source: EMAIL
+
+    hooks:
+      rowTransformers:
+        - type: class
+          class: "org.apache.calcite.adapter.govdata.fec.CalAccessFilerRepeatedRowTransformer"
 
     source:
       type: http
@@ -3774,7 +3840,6 @@ constraints:
         targetColumns: [state_abbr]
 
   electioneering_communications:
-    primaryKey: [type, year, committee_id, candidate_id, communication_date]
     foreignKeys:
       - columns: [committee_id]
         targetTable: committees
@@ -3788,7 +3853,7 @@ constraints:
         targetColumns: [state_abbr]
 
   communication_costs:
-    primaryKey: [type, year, filing_id, candidate_id]
+    primaryKey: [type, year, sub_id]
     foreignKeys:
       - columns: [committee_id]
         targetTable: committees
@@ -3813,7 +3878,6 @@ constraints:
         targetColumns: [state_abbr]
 
   committee_summaries:
-    primaryKey: [type, year, committee_id]
     foreignKeys:
       - columns: [committee_id]
         targetTable: committees
@@ -3851,7 +3915,6 @@ constraints:
     primaryKey: [type, filing_id, amend_id, line_item]
 
   ca_filers:
-    primaryKey: [type, xref_filer_id, filer_id, effective_date]
     foreignKeys:
       - columns: [state]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
