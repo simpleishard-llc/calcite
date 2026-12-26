@@ -8456,6 +8456,38 @@ public class McpServer {
         return out;
     }
 
+    /** An upload-folder year and month in a document's path, as {@code /2026/12/}. */
+    private static final java.util.regex.Pattern UPLOAD_MONTH = java.util.regex.Pattern
+        .compile("/((?:19|20)\\d{2})/(0?[1-9]|1[0-2])/");
+
+    /** A month.day stamp in a document's file name, as {@code Updated-12.10}. */
+    private static final java.util.regex.Pattern NAME_DATE = java.util.regex.Pattern
+        .compile("(?<![0-9])(0?[1-9]|1[0-2])\\.(0?[1-9]|[12][0-9]|3[01])(?![0-9])");
+
+    /** Whether {@code listed} was published after {@code cited}. A listed document counts as
+     *  later unless both addresses carry an upload month and the listed one is not after the
+     *  cited one; within one upload month the file-name month.day decides when both have it. */
+    static boolean isLaterIssue(String cited, String listed) {
+        java.util.regex.Matcher c = UPLOAD_MONTH.matcher(cited);
+        java.util.regex.Matcher l = UPLOAD_MONTH.matcher(listed);
+        if (!c.find() || !l.find()) {
+            return true;
+        }
+        int byMonth = Integer.compare(
+            Integer.parseInt(l.group(1)) * 12 + Integer.parseInt(l.group(2)),
+            Integer.parseInt(c.group(1)) * 12 + Integer.parseInt(c.group(2)));
+        if (byMonth != 0) {
+            return byMonth > 0;
+        }
+        java.util.regex.Matcher cd = NAME_DATE.matcher(cited.substring(cited.lastIndexOf('/') + 1));
+        java.util.regex.Matcher ld = NAME_DATE.matcher(listed.substring(listed.lastIndexOf('/') + 1));
+        if (!cd.find() || !ld.find()) {
+            return true;
+        }
+        return Integer.parseInt(ld.group(1)) * 100 + Integer.parseInt(ld.group(2))
+            > Integer.parseInt(cd.group(1)) * 100 + Integer.parseInt(cd.group(2));
+    }
+
     /** The words of a document's file name, lower-cased, extension and revision words left
      *  out. */
     private static java.util.Set<String> fileNameWords(String url) {
@@ -8542,7 +8574,8 @@ public class McpServer {
                         continue;
                     }
                     String label = link.getKey() + " " + link.getValue();
-                    if (!REVISION_WORD.matcher(label).find()) {
+                    if (!REVISION_WORD.matcher(label).find()
+                            || !isLaterIssue(doc.getValue(), link.getKey())) {
                         continue;
                     }
                     java.util.Set<String> other = fileNameWords(link.getKey());

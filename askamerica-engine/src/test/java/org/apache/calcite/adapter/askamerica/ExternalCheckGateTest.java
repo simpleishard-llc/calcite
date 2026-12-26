@@ -104,6 +104,28 @@ class ExternalCheckGateTest {
             ARTICLE));
     }
 
+    @Test void anEarlierUploadListedByThePublisherIsNotALaterIssue() throws Exception {
+        String base = "https://example.org/wp-content/uploads/";
+        String dec = base + "2026/12/2026-Confinement-Report-Updated-12.10-1.pdf";
+        String jul = base + "2026/07/2026-Confinment-Report-Updated-7.14-2.pdf";
+        assertFalse(McpServer.isLaterIssue(dec, jul));
+        assertTrue(McpServer.isLaterIssue(jul, dec));
+        assertTrue(McpServer.isLaterIssue(base + "2026/12/Report-Updated-12.10.pdf",
+            base + "2026/12/Report-Updated-12.20.pdf"));
+        assertFalse(McpServer.isLaterIssue(base + "2026/12/Report-Updated-12.10.pdf",
+            base + "2026/12/Report-Updated-12.01.pdf"));
+        assertTrue(McpServer.isLaterIssue(base + "Report.pdf", jul));
+        String home = "https://example.org/";
+        String html = "<html><body><a href='" + jul + "'>Updated report</a></body></html>";
+        McpServer.DOCUMENT_LINKS.put(McpServer.normalizeUrlForMatch(home),
+            McpServer.documentLinks(org.jsoup.Jsoup.parse(html, home)));
+        fetch(home, null);
+        fetch(dec, null);
+        assertNull(McpServer.enforceCitedDocumentCurrent(MAPPER.readTree(
+            "[{\"assertion\":\"x\",\"verdict\":\"true\",\"sources\":[{\"url\":\""
+            + dec + "\"}]}]"), ARTICLE));
+    }
+
     @Test void aClaimThatCitesNoDocumentIsNotHeldToThePublishersSite() throws Exception {
         fetch("https://newamerica.org/insights/dc-evictions", null);
         assertNull(McpServer.enforceCitedDocumentCurrent(MAPPER.readTree(
