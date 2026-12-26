@@ -53,6 +53,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -96,6 +98,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * because that needs a trusted certificate injected into the client.
  */
 @Tag("unit")
+// A header timeout retires the client shared by the whole JVM, so methods run one at a time.
+@Execution(ExecutionMode.SAME_THREAD)
 class SharedHttpClientTest {
 
   private HttpServer http11;
@@ -435,8 +439,10 @@ class SharedHttpClientTest {
     readAll(SharedHttpClient.execute(
         new SharedHttpClient.Request("GET", h2Url + "/ok")).getInputStream());
 
+    // Which earlier connection carried "/hang" is not fixed: a header timeout in another test
+    // class retires the shared client too. The request after the timeout must be on neither.
     assertEquals(3, h2Connections.size());
-    assertSame(h2Connections.get(0), h2Connections.get(1));
+    assertNotSame(h2Connections.get(0), h2Connections.get(2));
     assertNotSame(h2Connections.get(1), h2Connections.get(2));
   }
 

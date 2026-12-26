@@ -21,6 +21,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -40,6 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * reads them on a force-reprocess; unlisted tables and the automatically derived
  * forceReprocessAll keep dropping or bypassing the cache.
  */
+// The methods set and clear JVM-wide system properties, so they run one at a time.
+@Execution(ExecutionMode.SAME_THREAD)
 @Tag("unit")
 class ReparseCacheTablesTest {
   private static final String TABLE = "reparse_test_pipeline";
