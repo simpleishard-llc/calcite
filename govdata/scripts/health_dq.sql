@@ -2828,6 +2828,138 @@ SELECT 'health', 'cms_open_payments', 'T7_payment_type_coverage',
 FROM (SELECT COUNT(DISTINCT payment_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: cms_open_payments_provider_profiles
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true));
+
+-- T2: row_count (full file is about 1.6 million rows)
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T2_row_count',
+  CASE WHEN n >= 1000000 THEN 'pass' ELSE 'fail' END,
+  n, 1000000, 'Profile supplement holds about 1.6M profiles'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+  )
+);
+
+-- T5: all_same_value (type is the constant discriminator)
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: PK nulls
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T6_pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Null primary-key values'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true) WHERE physician_profile_id IS NULL);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_provider_profiles', 'T8_pk_duplicates',
+  CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END,
+  d, 0, 'Duplicate physician_profile_id rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT physician_profile_id) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_provider_profiles', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: cms_open_payments_profile_id_mapping
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true));
+
+-- T2: row_count (published file has about 3,000 rows)
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END,
+  n, 2000, 'Mapping file holds about 3,000 pairs'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+  )
+);
+
+-- T5: all_same_value (type is the constant discriminator)
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: PK nulls
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T6_pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Null primary-key values'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true) WHERE primary_profile_id IS NULL OR secondary_profile_id IS NULL);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'cms_open_payments_profile_id_mapping', 'T8_pk_duplicates',
+  CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END,
+  d, 0, 'Duplicate (primary, secondary) pairs; a secondary can legitimately map to more than one primary in the source'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT (primary_profile_id, secondary_profile_id)) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cms_open_payments_profile_id_mapping', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: rxnorm_drugs
 -- ─────────────────────────────────────────────────────────────
 

@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * Transforms CMS Open Payments CSV bulk downloads.
  *
  * <p>Source: download.cms.gov direct CSV files (general/research/ownership).
- * Maps CMS CSV headers (Title_Case) to 15 target columns.
+ * Maps CMS CSV headers (Title_Case) to 17 target columns.
  * The payment_type dimension value is injected by the framework.
  */
 public class CmsOpenPaymentsResponseTransformer extends AbstractCsvResponseTransformer {
@@ -27,7 +27,9 @@ public class CmsOpenPaymentsResponseTransformer extends AbstractCsvResponseTrans
     put(row, "change_type", col(headers, values, "Change_Type"));
     put(row, "physician_profile_id", col(headers, values, "Covered_Recipient_Profile_ID"));
     put(row, "physician_first_name", col(headers, values, "Covered_Recipient_First_Name"));
+    put(row, "physician_middle_name", col(headers, values, "Covered_Recipient_Middle_Name"));
     put(row, "physician_last_name", col(headers, values, "Covered_Recipient_Last_Name"));
+    put(row, "physician_npi", col(headers, values, "Covered_Recipient_NPI"));
     put(row, "physician_specialty", col(headers, values, "Covered_Recipient_Specialty_1"));
     put(row, "physician_state", col(headers, values, "Recipient_State"));
     put(row, "physician_country", col(headers, values, "Recipient_Country"));

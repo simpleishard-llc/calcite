@@ -9216,8 +9216,16 @@ partitionedTables:
         comment: "Covered recipient first name"
         type: VARCHAR
         nullable: true
+      - name: physician_middle_name
+        comment: "Covered recipient middle name as reported in the payment record; blank on many rows"
+        type: VARCHAR
+        nullable: true
       - name: physician_last_name
         comment: "Covered recipient last name"
+        type: VARCHAR
+        nullable: true
+      - name: physician_npi
+        comment: "Covered recipient National Provider Identifier (10 digits) as reported in the payment record; joins to cms_open_payments_provider_profiles.npi"
         type: VARCHAR
         nullable: true
       - name: physician_specialty
@@ -9338,6 +9346,256 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
         sortOrder: [physician_last_name, physician_first_name, physician_state]
+
+  - name: cms_open_payments_provider_profiles
+    # Same CMS release stamp (P06302026_06032026) as cms_open_payments; refresh the literal in
+    # the URL with it when CMS republishes. Last-Modified probe skips unchanged runs.
+    freshness:
+      type: last_modified
+    releaseWindow:
+      months: [1, 6, 7]   # CMS republishes the profile files in January and with the June/July release
+    comment: >
+      CMS Open Payments Covered Recipient Profile Supplement: one row per covered-recipient
+      profile (about 1.6 million), with NPI, name including middle and alternate names, business
+      city/state/ZIP, primary specialty, NUCC taxonomy codes and license states. Street address
+      lines are not carried; person matching needs only city, state and ZIP. The same doctor can
+      hold more than one profile: the profile without an NPI points at the one that has it through
+      associated_profile_id_1/2 (an associated ID can be missing from this file, and those links
+      are kept). NPI is unique across the file. Complements cms_open_payments_profile_id_mapping,
+      the separately published list of duplicate profile ID pairs. Joins to
+      cms_open_payments.physician_profile_id.
+    columns:
+      - name: profile_type
+        comment: "Covered recipient type (e.g. Covered Recipient Physician, Covered Recipient Non-Physician Practitioner)"
+        type: VARCHAR
+        nullable: true
+      - name: physician_profile_id
+        comment: "CMS-assigned profile ID, one row per profile; joins to cms_open_payments.physician_profile_id"
+        type: VARCHAR
+        nullable: false
+      - name: associated_profile_id_1
+        comment: "Profile ID CMS links to this one as the same person; may be absent from this file"
+        type: VARCHAR
+        nullable: true
+      - name: associated_profile_id_2
+        comment: "Second linked profile ID; may be absent from this file"
+        type: VARCHAR
+        nullable: true
+      - name: npi
+        comment: "National Provider Identifier; null on profiles that CMS links to another profile carrying the NPI"
+        type: VARCHAR
+        nullable: true
+      - name: first_name
+        comment: "Profile first name"
+        type: VARCHAR
+        nullable: true
+      - name: middle_name
+        comment: "Profile middle name"
+        type: VARCHAR
+        nullable: true
+      - name: last_name
+        comment: "Profile last name"
+        type: VARCHAR
+        nullable: true
+      - name: suffix
+        comment: "Profile name suffix"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_first_name
+        comment: "Alternate first name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_middle_name
+        comment: "Alternate middle name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_last_name
+        comment: "Alternate last name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_suffix
+        comment: "Alternate name suffix"
+        type: VARCHAR
+        nullable: true
+      - name: city
+        comment: "Profile business address city"
+        type: VARCHAR
+        nullable: true
+      - name: state
+        comment: "Profile business address state (2-letter USPS)"
+        type: VARCHAR
+        nullable: true
+      - name: zipcode
+        comment: "Profile business address ZIP (ZIP+4 where published)"
+        type: VARCHAR
+        nullable: true
+      - name: country
+        comment: "Profile business address country name"
+        type: VARCHAR
+        nullable: true
+      - name: province
+        comment: "Province for non-US addresses"
+        type: VARCHAR
+        nullable: true
+      - name: primary_specialty
+        comment: "Primary specialty as pipe-delimited taxonomy path (e.g. Allopathic & Osteopathic Physicians|Anesthesiology)"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_1
+        comment: "NUCC taxonomy code 1"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_2
+        comment: "NUCC taxonomy code 2"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_3
+        comment: "NUCC taxonomy code 3"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_4
+        comment: "NUCC taxonomy code 4"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_5
+        comment: "NUCC taxonomy code 5"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_6
+        comment: "NUCC taxonomy code 6"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_1
+        comment: "State of medical license 1"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_2
+        comment: "State of medical license 2"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_3
+        comment: "State of medical license 3"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_4
+        comment: "State of medical license 4"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_5
+        comment: "State of medical license 5"
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator cms_open_payments_provider_profiles"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://download.cms.gov/openpayments/PHPRFL_P06302026_06032026/OP_CVRD_RCPNT_PRFL_SPLMTL_P06302026_06032026.csv"
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+        pagination:
+          type: CSV_STREAM
+          pageSize: 5000
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CmsOpenPaymentsProviderProfileTransformer"
+
+    dimensions:
+      type:
+        - cms_open_payments_provider_profiles
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cms_open_payments_profile_id_mapping
+    # Same CMS release stamp (P06302026_06032026) as cms_open_payments; refresh the literal in
+    # the URL with it when CMS republishes. Last-Modified probe skips unchanged runs.
+    freshness:
+      type: last_modified
+    releaseWindow:
+      months: [1, 6, 7]   # CMS republishes the profile files in January and with the June/July release
+    comment: >
+      CMS Open Payments provider profile ID mapping table: pairs of profile IDs CMS has
+      identified as the same provider (about 3,000 rows). primary_profile_id is the surviving ID
+      and secondary_profile_id the duplicate. The pairs overlap only partly with the associated
+      profile IDs in cms_open_payments_provider_profiles (the two files are published on different
+      dates), so use both when collapsing a doctor's profiles to one person.
+    columns:
+      - name: primary_profile_id
+        comment: "Surviving CMS profile ID"
+        type: VARCHAR
+        nullable: true
+      - name: secondary_profile_id
+        comment: "Duplicate CMS profile ID mapped to the primary"
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator cms_open_payments_profile_id_mapping"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_PRVDR_PRFL_MAPPING_P06302026_06032026.csv"
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+        pagination:
+          type: CSV_STREAM
+          pageSize: 5000
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CmsOpenPaymentsProfileIdMappingTransformer"
+
+    dimensions:
+      type:
+        - cms_open_payments_profile_id_mapping
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
 
   - name: rxnorm_drugs
     # Freshness: rxnav has no version endpoint; hash the downloaded body (single
@@ -13950,6 +14208,12 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: Links physician practice state to geographic data
+
+  cms_open_payments_provider_profiles:
+    primaryKey: [physician_profile_id]
+
+  cms_open_payments_profile_id_mapping:
+    primaryKey: [primary_profile_id, secondary_profile_id]
 
   cms_pos_facilities:
     primaryKey: [provider_number]
