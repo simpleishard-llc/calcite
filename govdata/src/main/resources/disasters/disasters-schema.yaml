@@ -3631,6 +3631,358 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  - name: nid_dams
+    # USACE republishes the whole National Inventory of Dams as one national file that state
+    # dam-safety programs update continuously (the file header carries its own "Data Last
+    # Updated" date), so the table is a hash-gated snapshot overwritten whenever it changes.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nid_dams/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USACE National Inventory of Dams, one row per dam or associated structure (dike, saddle)
+      across all 50 states, DC and territories, about 92,700 rows. Carries the dam-safety
+      fields: hazard_potential_classification (downstream consequence class High / Significant
+      / Low / Undetermined, about 17,000 High), condition_assessment (Satisfactory, Fair, Poor,
+      Unsatisfactory, Not Rated), last_inspection_date, inspection_frequency_years,
+      eap_prepared and eap_last_revision_date (Emergency Action Plan), plus owner type, purpose,
+      dam type, height, storage, spillway, year_completed and latitude/longitude. Hazard class
+      says what would be lost if a dam failed, not how likely failure is; condition is a
+      state-reported rating and is blank or Not Rated for most small dams. Verified live
+      2026-12-23 against the NID national CSV (file dated 2026-12-17): Oroville Dam
+      (CA00035) is High hazard and 770 ft high. The source has state and county names but no
+      FIPS, so it does not join to geo.counties on a code. The unique key is (nid_id,
+      other_structure_id, dam_name); nid_id alone repeats for associated structures.
+      Source: https://nid.sec.usace.army.mil (keyless national export).
+
+    dimensions:
+      type:
+        - nid_dams
+
+    columns:
+      - name: dam_name
+        type: string
+        nullable: true
+        comment: >-
+          Dam name as listed in the NID; not unique (several states have e.g. a "Hoover Dam") and null on about 4,300 records the source leaves unnamed
+      - name: other_names
+        type: string
+        nullable: true
+        comment: >-
+          Alternate names
+      - name: former_names
+        type: string
+        nullable: true
+        comment: >-
+          Former names
+      - name: nid_id
+        type: string
+        nullable: true
+        comment: >-
+          NID identifier (state code plus number, e.g. CA00035); null on 3 records the NID has not yet assigned an ID. Associated structures (dikes, saddles) share the ID of their main dam
+      - name: other_structure_id
+        type: string
+        nullable: true
+        comment: >-
+          Suffix (e.g. S001) identifying an associated structure under the same nid_id; null for a main dam
+      - name: federal_id
+        type: string
+        nullable: true
+        comment: >-
+          Federal agency identifier
+      - name: owner_names
+        type: string
+        nullable: true
+        comment: >-
+          Owner names
+      - name: primary_owner_type
+        type: string
+        nullable: true
+        comment: >-
+          Private, Local Government, State, Federal, Public Utility, Tribal Government or Not Listed
+      - name: number_of_associated_structures
+        type: integer
+        nullable: true
+        comment: >-
+          Count of associated structures (dikes, saddles) attached to this dam
+      - name: is_associated_structure
+        type: boolean
+        nullable: true
+        comment: >-
+          True when the row is an associated structure of another dam rather than a dam itself
+      - name: non_federal_dam_on_federal_property
+        type: boolean
+        nullable: true
+        comment: >-
+          True when a non-federal dam sits on federal land
+      - name: primary_purpose
+        type: string
+        nullable: true
+        comment: >-
+          Primary purpose (Recreation, Flood Risk Reduction, Irrigation, Water Supply, Hydroelectric, ...)
+      - name: purposes
+        type: string
+        nullable: true
+        comment: >-
+          All purposes, semicolon-separated as published
+      - name: source_agency
+        type: string
+        nullable: true
+        comment: >-
+          State or federal agency that supplied the record
+      - name: latitude
+        type: double
+        nullable: true
+        comment: >-
+          Latitude in decimal degrees; null on 161 records
+      - name: longitude
+        type: double
+        nullable: true
+        comment: >-
+          Longitude in decimal degrees; null on 161 records
+      - name: state_name
+        type: string
+        nullable: true
+        comment: >-
+          Full state or territory name as published
+      - name: county_name
+        type: string
+        nullable: true
+        comment: >-
+          County name as published (no FIPS in the source)
+      - name: city
+        type: string
+        nullable: true
+        comment: >-
+          Nearest city
+      - name: distance_to_nearest_city_miles
+        type: double
+        nullable: true
+        comment: >-
+          Distance to the nearest city in miles
+      - name: river_name
+        type: string
+        nullable: true
+        comment: >-
+          River or stream the dam impounds
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: >-
+          Congressional district, e.g. "Oklahoma, Congressional District 02"
+      - name: state_regulated
+        type: boolean
+        nullable: true
+        comment: >-
+          True when the dam is regulated by a state dam-safety program
+      - name: federally_regulated
+        type: boolean
+        nullable: true
+        comment: >-
+          True when the dam is federally regulated
+      - name: federal_agency_owners
+        type: string
+        nullable: true
+        comment: >-
+          Federal agencies that own the dam
+      - name: primary_dam_type
+        type: string
+        nullable: true
+        comment: >-
+          Primary dam type (Earth, Concrete, Gravity, Rockfill, Masonry, ...)
+      - name: dam_types
+        type: string
+        nullable: true
+        comment: >-
+          All dam types
+      - name: foundation
+        type: string
+        nullable: true
+        comment: >-
+          Foundation type
+      - name: dam_height_ft
+        type: double
+        nullable: true
+        comment: >-
+          Dam height in feet
+      - name: hydraulic_height_ft
+        type: double
+        nullable: true
+        comment: >-
+          Hydraulic height in feet
+      - name: structural_height_ft
+        type: double
+        nullable: true
+        comment: >-
+          Structural height in feet
+      - name: nid_height_ft
+        type: double
+        nullable: true
+        comment: >-
+          Height used for NID inclusion and categories, feet
+      - name: nid_height_category
+        type: string
+        nullable: true
+        comment: >-
+          Height band, e.g. "Less than 25 feet"
+      - name: dam_length_ft
+        type: double
+        nullable: true
+        comment: >-
+          Crest length in feet
+      - name: volume_cubic_yards
+        type: double
+        nullable: true
+        comment: >-
+          Embankment volume in cubic yards
+      - name: year_completed
+        type: integer
+        nullable: true
+        comment: >-
+          Year construction was completed; null where unknown
+      - name: years_modified
+        type: string
+        nullable: true
+        comment: >-
+          Years of major modification as published
+      - name: nid_storage_acre_ft
+        type: double
+        nullable: true
+        comment: >-
+          Storage used for NID criteria, acre-feet
+      - name: max_storage_acre_ft
+        type: double
+        nullable: true
+        comment: >-
+          Maximum storage, acre-feet
+      - name: normal_storage_acre_ft
+        type: double
+        nullable: true
+        comment: >-
+          Normal storage, acre-feet
+      - name: surface_area_acres
+        type: double
+        nullable: true
+        comment: >-
+          Reservoir surface area in acres
+      - name: drainage_area_sq_miles
+        type: double
+        nullable: true
+        comment: >-
+          Drainage area in square miles
+      - name: max_discharge_cfs
+        type: double
+        nullable: true
+        comment: >-
+          Maximum discharge in cubic feet per second
+      - name: spillway_type
+        type: string
+        nullable: true
+        comment: >-
+          Spillway type
+      - name: spillway_width_ft
+        type: double
+        nullable: true
+        comment: >-
+          Spillway width in feet
+      - name: outlet_gate_type
+        type: string
+        nullable: true
+        comment: >-
+          Outlet gate type
+      - name: record_last_updated
+        type: date
+        nullable: true
+        comment: >-
+          Date the dam record was last updated by its source agency
+      - name: last_inspection_date
+        type: date
+        nullable: true
+        comment: >-
+          Date of the most recent inspection; null for dams never inspected or not reported
+      - name: inspection_frequency_years
+        type: double
+        nullable: true
+        comment: >-
+          Required inspection interval in years; 0 where none is set
+      - name: hazard_potential_classification
+        type: string
+        nullable: true
+        comment: "Downstream hazard potential if the dam failed: High, Significant, Low or Undetermined. A consequence class, not a likelihood or condition"
+      - name: condition_assessment
+        type: string
+        nullable: true
+        comment: "Condition rating: Satisfactory, Fair, Poor, Unsatisfactory, Not Rated or Not Available; null where the source is blank"
+      - name: condition_assessment_date
+        type: date
+        nullable: true
+        comment: >-
+          Date of the condition assessment
+      - name: operational_status
+        type: string
+        nullable: true
+        comment: >-
+          Operational status; null on most rows (reported mainly for dams under remediation or enforcement)
+      - name: operational_status_date
+        type: date
+        nullable: true
+        comment: >-
+          Date of the operational status
+      - name: eap_prepared
+        type: string
+        nullable: true
+        comment: "Emergency Action Plan prepared: Yes, No or Not Required"
+      - name: eap_last_revision_date
+        type: date
+        nullable: true
+        comment: >-
+          Date the Emergency Action Plan was last revised
+      - name: inundation_maps_added
+        type: string
+        nullable: true
+        comment: >-
+          Whether inundation maps have been added to the NID: Yes, No or N/A
+      - name: website_url
+        type: string
+        nullable: true
+        comment: >-
+          State dam-safety program web page
+
+    source:
+      type: http
+      url: "https://nid.sec.usace.army.mil/api/nation/csv"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: TEXT   # NidDamsTransformer parses the CSV (it has a one-line preamble) and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.disasters.NidDamsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nid_dams/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/disasters"
+        tableName: nid_dams
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   - name: fema_nri_earthquake_by_county
     # Latest-snapshot table (no year axis): FEMA republishes the NRI layer periodically, not as
     # a continuous series, and the hash probe skips the write when the layer is unchanged since
