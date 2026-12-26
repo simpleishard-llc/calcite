@@ -397,6 +397,8 @@ dimension_values:
     # GDP & national accounts
     - "GDP"
     - "GDPC1"
+    - "A939RX0Q048SBEA" # Real GDP per capita, chained 2017 dollars, SAAR (quarterly; BEA via FRED)
+    - "POPTHM"         # Population incl. armed forces overseas, thousands, NSA (monthly; BEA via FRED)
     # Employment & labor
     - "UNRATE"
     - "U6RATE"
@@ -10687,7 +10689,11 @@ partitionedTables:
           = Federal Reserve balance sheet total assets, weekly, millions of dollars; GDP = nominal
           gross domestic product, quarterly, billions of dollars, seasonally adjusted annual rate;
           GDPC1 = real GDP (economic growth), quarterly, billions of chained 2017 dollars, seasonally
-          adjusted annual rate; UNRATE = national unemployment rate (U-3), monthly, percent,
+          adjusted annual rate; A939RX0Q048SBEA = real GDP per capita (real income per person,
+          living standards), quarterly, chained 2017 dollars per person, seasonally adjusted annual
+          rate, from 1947 (BEA via FRED); POPTHM = U.S. population (resident population plus armed
+          forces overseas), monthly, thousands of people, not seasonally adjusted, from 1959 (BEA
+          via FRED; the denominator for per-capita figures); UNRATE = national unemployment rate (U-3), monthly, percent,
           seasonally adjusted; U6RATE = U-6 unemployment rate including marginally attached and
           part-time for economic reasons (underemployment), monthly, percent; PAYEMS = total nonfarm
           payroll employment (jobs report, jobs added), monthly, thousands, seasonally adjusted;
@@ -10844,6 +10850,8 @@ partitionedTables:
         # GDP & national accounts
         - "GDP"          # Nominal GDP
         - "GDPC1"        # Real GDP (chained 2017 dollars)
+        - "A939RX0Q048SBEA" # Real GDP per capita, chained 2017 dollars, SAAR (quarterly; BEA via FRED)
+        - "POPTHM"       # Population incl. armed forces overseas, thousands, NSA (monthly; BEA via FRED)
         # Employment & labor
         - "UNRATE"       # Unemployment rate
         - "U6RATE"       # Broad unemployment (U-6: underemployed + marginally attached)
