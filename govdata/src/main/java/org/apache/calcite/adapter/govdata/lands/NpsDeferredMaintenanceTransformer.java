@@ -31,7 +31,9 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -107,9 +109,13 @@ public class NpsDeferredMaintenanceTransformer implements ResponseTransformer {
           throw new IllegalStateException("nps_deferred_maintenance: no fact-sheet link in index line: "
               + line);
         }
-        String[] head = line.split(",", 3);
-        String parkName = head[0].trim();
-        String states = unquote(head[1]);
+        List<String> fields = parseCsvLine(line);
+        if (fields.size() != 3) {
+          throw new IllegalStateException("nps_deferred_maintenance: expected 3 CSV fields but got "
+              + fields.size() + " in index line: " + line);
+        }
+        String parkName = fields.get(0).trim();
+        String states = fields.get(1).trim();
         String pdfUrl = link.group(1).replace(" ", "%20");
         byte[] pdf;
         try {
@@ -270,12 +276,39 @@ public class NpsDeferredMaintenanceTransformer implements ResponseTransformer {
     return Math.round(Double.parseDouble(t) * mult);
   }
 
-  private static String unquote(String s) {
-    String t = s.trim();
-    if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"")) {
-      t = t.substring(1, t.length() - 1);
+  /** Splits one CSV record; quoted fields may contain commas and doubled quotes. */
+  static List<String> parseCsvLine(String line) {
+    List<String> fields = new ArrayList<String>();
+    StringBuilder cur = new StringBuilder();
+    boolean quoted = false;
+    for (int i = 0; i < line.length(); i++) {
+      char c = line.charAt(i);
+      if (quoted) {
+        if (c == '"') {
+          if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
+            cur.append('"');
+            i++;
+          } else {
+            quoted = false;
+          }
+        } else {
+          cur.append(c);
+        }
+      } else if (c == '"') {
+        quoted = true;
+      } else if (c == ',') {
+        fields.add(cur.toString());
+        cur.setLength(0);
+      } else {
+        cur.append(c);
+      }
     }
-    return t;
+    if (quoted) {
+      throw new IllegalStateException("nps_deferred_maintenance: unterminated quote in index line: "
+          + line);
+    }
+    fields.add(cur.toString());
+    return fields;
   }
 
   private static byte[] download(String url) throws IOException {
