@@ -3912,12 +3912,12 @@ SELECT 'econ', 'retail_sales_revision_vintages', 'existence',
   CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true) LIMIT 1));
 
--- 7 series; ALFRED reports 5.6k (RSAFS), 5.5k (RSXFS), 5.6k (RSFSXMV), 3.0k (RSMVPD), 2.8k (RSGASS), 3.0k (RSBMGESD), 2.6k (RSFSDP) rows.
+-- 17 series (ten kind-of-business series add ~2.7k-3.1k rows each); ALFRED reports 5.6k (RSAFS), 5.5k (RSXFS), 5.6k (RSFSXMV), 3.0k (RSMVPD), 2.8k (RSGASS), 3.0k (RSBMGESD), 2.6k (RSFSDP) rows.
 INSERT INTO dq_results
 SELECT 'econ', 'retail_sales_revision_vintages', 'row_count',
-  CASE WHEN n >= 25000 THEN 'pass' ELSE 'fail' END,
-  CAST(n AS VARCHAR), '25000',
-  CASE WHEN n >= 25000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '50000',
+  CASE WHEN n >= 50000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true));
 
 INSERT INTO dq_results
@@ -3937,9 +3937,9 @@ INSERT INTO dq_results
 SELECT 'econ', 'retail_sales_revision_vintages', 'expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   CAST(bad AS VARCHAR), '0',
-  'rows with series outside the 7 scoped FRED retail sales series'
+  'rows with series outside the 17 scoped FRED retail sales series'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true)
-      WHERE series NOT IN ('RSAFS','RSXFS','RSFSXMV','RSMVPD','RSGASS','RSBMGESD','RSFSDP'));
+      WHERE series NOT IN ('RSAFS','RSXFS','RSFSXMV','RSMVPD','RSGASS','RSBMGESD','RSFSDP','RSNSR','RSDBS','RSGMS','RSSGHBMS','RSAOMV','RSCCAS','RSEAS','RSFHFS','RSHPCS','RSMSR'));
 
 -- Retail sales are positive dollar amounts; a non-positive or NULL value is a parse defect
 -- (none of the seven series carries a '.' vintage).
@@ -3989,6 +3989,14 @@ SELECT 'econ', 'retail_sales_revision_vintages', 'pk_duplicates',
 FROM (SELECT COUNT(*) AS dups FROM (
         SELECT series, date, realtime_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true)
         GROUP BY 1,2,3 HAVING COUNT(*) > 1));
+
+-- Every one of the 17 series must be present (a missing series would otherwise pass the row-count floor).
+INSERT INTO dq_results
+SELECT 'econ', 'retail_sales_revision_vintages', 'expected_values',
+  CASE WHEN n = 17 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '17',
+  'distinct series present'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true));
 
 -- social_security_trustees_projections
 INSERT INTO dq_results

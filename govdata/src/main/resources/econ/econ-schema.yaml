@@ -10094,7 +10094,7 @@ partitionedTables:
       type: hash
     comment: >
       Monthly Advance Retail Sales vintages from ALFRED (the St. Louis Fed's archive of FRED
-      real-time periods), the Census Bureau's Advance Monthly Retail Trade report, for seven
+      real-time periods), the Census Bureau's Advance Monthly Retail Trade report, for seventeen
       seasonally adjusted series in millions of dollars: RSAFS retail trade and food services,
       RSXFS retail trade (ex food services), RSFSXMV retail and food services ex motor vehicle and
       parts dealers, and the four components that define the "control group" (total retail and
@@ -10113,6 +10113,12 @@ partitionedTables:
       the annual benchmark revision shows as new rows for prior months. Vintage depth differs: RSAFS,
       RSXFS and RSFSXMV have vintages from 2001-06-13; the four components only from 2013-05-13,
       so a control-group revision can be computed for months from 2013-05 onward, not for 2010-2013.
+      Kind-of-business series, all with vintages from 2013-05-13: RSNSR nonstore retailers (what
+      news stories call "ecommerce"), RSDBS food and beverage stores, RSGMS general merchandise
+      stores, RSSGHBMS sporting goods, hobby, musical instrument and book stores, RSAOMV
+      automobile and other motor vehicle dealers, RSCCAS clothing and clothing accessories stores,
+      RSEAS electronics and appliance stores, RSFHFS furniture and home furnishings stores,
+      RSHPCS health and personal care stores, RSMSR miscellaneous store retailers.
       Months older than a series' first vintage appear once, stamped with that first realtime_start,
       and are not true advance prints. The change for a month is its value minus the PRIOR month's
       value as of the same realtime_start, not as of the current vintage.
@@ -10127,6 +10133,16 @@ partitionedTables:
         - RSGASS
         - RSBMGESD
         - RSFSDP
+        - RSNSR
+        - RSDBS
+        - RSGMS
+        - RSSGHBMS
+        - RSAOMV
+        - RSCCAS
+        - RSEAS
+        - RSFHFS
+        - RSHPCS
+        - RSMSR
 
     columns:
       - name: series
@@ -10136,7 +10152,12 @@ partitionedTables:
           FRED series id (partition column). RSAFS retail trade and food services, RSXFS retail
           trade, RSFSXMV retail and food services ex motor vehicle and parts, RSMVPD motor vehicle
           and parts dealers, RSGASS gasoline stations, RSBMGESD building materials and garden
-          equipment dealers, RSFSDP food services and drinking places. Always filter on series.
+          equipment dealers, RSFSDP food services and drinking places, RSNSR nonstore retailers, RSDBS
+          food and beverage stores, RSGMS general merchandise stores, RSSGHBMS sporting goods, hobby,
+          musical instrument and book stores, RSAOMV automobile and other motor vehicle dealers,
+          RSCCAS clothing stores, RSEAS electronics and appliance stores, RSFHFS furniture and home
+          furnishings stores, RSHPCS health and personal care stores, RSMSR miscellaneous store
+          retailers. Always filter on series.
       - name: realtime_start
         type: date
         nullable: false
