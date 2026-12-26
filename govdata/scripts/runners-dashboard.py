@@ -595,12 +595,38 @@ def is_stale_running(issue, live_issues):
         and issue["number"] not in live_issues
 
 
-def is_stale_investigating(issue, active_issues):
-    """status:investigating or status:running for over 2 hours with no agent, pool/worker process or PR
-    in CI behind it.  A label is a status, never activity."""
-    return issue["state"] == "OPEN" and \
-        bool({"status:investigating", "status:running"} & issue["labelset"]) and \
-        issue["number"] not in active_issues and iso_age(issue["updatedAt"]) > 2 * 3600
+def investigating_group(issue, active_issues):
+    """Where an open status:investigating/running issue with no agent, pool/worker process or PR behind it
+    belongs, or None when it is being worked.  A label is a status, never activity.
+      awaiting-you  needs:approval and not approved: the worker stopped on purpose, nothing is wrong
+      concluded     a resolution: label: the worker is done and the lead must close or decide
+      orphaned      neither, idle over 2 hours: the only group that is a fault
+    An issue with an open PR is in flight, so it is in active_issues and never reaches a group."""
+    if issue["state"] != "OPEN" or not ({"status:investigating", "status:running"} & issue["labelset"]) \
+            or issue["number"] in active_issues:
+        return None
+    labels = issue["labelset"]
+    if "needs:approval" in labels and "approved" not in labels:
+        return "awaiting-you"
+    if any(l.startswith("resolution:") for l in labels):
+        return "concluded"
+    if iso_age(issue["updatedAt"]) > 2 * 3600:
+        return "orphaned"
+    return None
+
+
+def group_waits_for(issue, group):
+    """What a grouped issue waits for: the approval question (first line of the last comment), the
+    resolution, or nothing."""
+    if group == "concluded":
+        return next(l for l in sorted(issue["labelset"]) if l.startswith("resolution:"))
+    if group == "orphaned":
+        return "nothing (no agent, process, PR or approval wait)"
+    cs, err = guarded(comments_of, issue)
+    if err:
+        return "approval question " + unreadable(err)
+    lines = [l.strip() for l in (cs[-1]["body"] if cs else "").splitlines() if l.strip()]
+    return clip(lines[0], 70) if lines else "approval (no comment)"
 
 
 def render(ttl):
@@ -778,7 +804,7 @@ def render(ttl):
             out.append("  %-21s #%-4d %-6s %s" % (status_of(i), i["number"],
                                                   age(iso_age(i["updatedAt"])), clip(i["title"], width - 42)))
         stale = [i for i in iss if is_stale_running(i, live_issues)]
-        stale_inv = []
+        groups = {"awaiting-you": [], "concluded": [], "orphaned": []}
         for i in sorted(stale, key=lambda i: i["number"]):
             out.append("  %s #%-4d %-6s %s" % (red("STALE running   "), i["number"],
                                                age(iso_age(i["updatedAt"])),
@@ -786,15 +812,21 @@ def render(ttl):
         if not ag_err and not pr_err and not dq_err:
             active = {a["issue"] for a in ag} | set(dq_runs or {}) | set(flight)
             for i in sorted(iss, key=lambda i: i["number"]):
-                if is_stale_investigating(i, active) and i not in stale:
-                    stale_inv.append(i)
-        for i in stale_inv:
-            out.append("  %s #%-4d %-6s %s" % (red("STALE investigating"), i["number"],
-                                               age(iso_age(i["updatedAt"])),
-                                               clip(i["title"] + "  (no agent, process or CI)", width - 36)))
+                g = investigating_group(i, active) if i not in stale else None
+                if g:
+                    groups[g].append(i)
+        titles = (("awaiting-you", "awaiting you", str), ("concluded", "concluded, awaiting lead", str),
+                  ("orphaned", "orphaned", red))
+        for key, label, paint in titles:
+            for i in groups[key]:
+                out.append("  %s #%-4d %-6s %s" % (paint("%-26s" % label), i["number"],
+                                                   age(iso_age(i["updatedAt"])),
+                                                   clip(i["title"], width - 40)))
+                out.append("        waits for: " + group_waits_for(i, key))
+        listed = stale or any(groups.values())
         if failed_inputs:
             out.append(red("  stale check not run: %s unreadable" % ", ".join(n for n, _ in failed_inputs)))
-        elif not blocked and not stale and not stale_inv:
+        elif not blocked and not listed:
             out.append(green("  none"))
     if pl:
         for mg in pl:
