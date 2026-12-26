@@ -86,6 +86,19 @@ public class GovDataCatalogCoverageTest {
   }
 
   /**
+   * The weather daily tables load the current year, so their year ranges must not inherit the
+   * schema-level one-year lag that would report the newest year as missing.
+   */
+  @Test void currentYearWeatherTablesDeclareNoPublicationLag() {
+    ArrayNode catalog = GovDataCatalog.build(Arrays.asList("weather"));
+    for (String table : Arrays.asList("threadex_daily", "ghcnd_daily", "snotel_daily")) {
+      JsonNode cov = coverageOf(catalog, "weather", table);
+      assertNotNull(cov, table + " should have a coverage node");
+      assertEquals(0, cov.path("dataLag").asInt(-1), table + " loads the current year");
+    }
+  }
+
+  /**
    * A bulk-sourced table declares no yearRange at all and reaches the partitionColumn branch,
    * which emits no floor whatsoever. That branch is exactly where a caller was left with
    * first_year null, so it must carry observed bounds too.
