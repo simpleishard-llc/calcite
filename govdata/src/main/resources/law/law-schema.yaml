@@ -529,7 +529,7 @@ partitionedTables:
       - name: section_number
         type: string
         nullable: false
-        comment: "Section number as printed, stored as text, including letter suffixes and ranges for grouped repealed sections (101, 1395w-4, 2 to 15). Compare with a quoted literal, section_number = '101'"
+        comment: "Section number as printed, stored as text, including letter suffixes and ranges for grouped repealed sections (101, 1395w-4, 2 to 15). Dashes are ASCII hyphens (the Code prints an en dash; it is normalized), so a citation typed 7a-2 matches. Compare with a quoted literal, section_number = '101'"
       - name: section_seq
         type: integer
         nullable: false
@@ -644,7 +644,7 @@ partitionedTables:
       - name: section_number
         type: string
         nullable: false
-        comment: "Section number as printed, stored as text, including letter suffixes (for example 101, 1395w-4). Compare with a quoted literal, section_number = '101'"
+        comment: "Section number as printed, stored as text, including letter suffixes (for example 101, 1395w-4). Dashes are ASCII hyphens, matching usc_sections. Compare with a quoted literal, section_number = '101'"
       - name: section_seq
         type: integer
         nullable: false
