@@ -1478,6 +1478,36 @@ FROM (
   WHERE public_mv IS NOT NULL AND all_mv IS NOT NULL
 );
 
+-- Money market, time deposit and short-term funding series: every one must have values, within a plausible
+-- band, in each completed calendar year the run loaded (loaded years read from DFF) between the series'
+-- first and last observation years. WIMFNS is discontinued, so it is only expected through 2021.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN missing = 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(missing AS VARCHAR) || ' missing series-years, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '0 missing series-years, 0 out of range',
+  'SOFR, DTB6, TB6MS, MMMFFAQ027S, WRMFNS, WIMFNS, STDSL, LTDACBW027SBOG present and in range'
+FROM (
+  WITH expected(series, first_year, last_year, lo, hi) AS (
+    VALUES ('SOFR', 2018, 9999, -1, 20), ('DTB6', 1967, 9999, -1, 20), ('TB6MS', 1967, 9999, -1, 20),
+           ('MMMFFAQ027S', 1967, 9999, 1, 30000000), ('WRMFNS', 1981, 9999, 1, 20000),
+           ('WIMFNS', 1981, 2021, 1, 20000), ('STDSL', 1967, 9999, 1, 5000),
+           ('LTDACBW027SBOG', 1974, 9999, 1, 20000)
+  ),
+  obs AS (
+    SELECT series, year(date) AS y, value
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  ),
+  loaded AS (SELECT DISTINCT y FROM obs WHERE series = 'DFF' AND y < year(current_date))
+  SELECT
+    (SELECT COUNT(*) FROM expected e JOIN loaded l ON l.y BETWEEN e.first_year AND e.last_year
+      WHERE NOT EXISTS (SELECT 1 FROM obs o
+                        WHERE o.series = e.series AND o.y = l.y AND o.value IS NOT NULL)) AS missing,
+    (SELECT COUNT(*) FROM obs o JOIN expected e ON o.series = e.series
+      WHERE o.value NOT BETWEEN e.lo AND e.hi) AS bad
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
