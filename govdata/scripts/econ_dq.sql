@@ -5010,3 +5010,143 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_pat
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
 HAVING COUNT(*) > 0;
+
+-- pce_price_indexes / pce_underlying_price_indexes (monthly BEA PCE price indexes and spending)
+
+INSERT INTO dq_existence_counts SELECT 'pce_price_indexes', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_row_count_counts SELECT 'pce_price_indexes', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)), 1000;
+SELECT 'pce_price_indexes' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('month', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
+-- frequency is always M (monthly), type is the table name, and cl_unit/units is always 'Level' (BEA's label for indexes and dollar levels alike): expected constants
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'cl_unit', 'units');
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'pk_nulls', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)
+WHERE table_id IS NULL OR line_number IS NULL OR time_period IS NULL OR month IS NULL
+HAVING COUNT(*) > 0;
+
+-- the headline PCE line (DPCERG: price index in the first table, spending in the second) has all
+-- 12 months of 2017 with the 2017=100 price index near 100 and spending positive
+INSERT INTO dq_results
+WITH h AS (
+  SELECT table_id, COUNT(*) AS n, MIN(value) AS lo, MAX(value) AS hi
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)
+  WHERE series_code IN ('DPCERG', 'DPCERC') AND year = 2017
+  GROUP BY table_id
+)
+SELECT 'econ', 'pce_price_indexes', 'expected_values',
+  CASE WHEN COUNT(*) = 2 AND COUNT(*) FILTER (WHERE n <> 12 OR lo IS NULL OR lo <= 0) = 0
+        AND COUNT(*) FILTER (WHERE table_id IN ('T20804') AND (lo < 97 OR hi > 103)) = 0
+       THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR) || ' tables, ' || CAST(COUNT(*) FILTER (WHERE n <> 12 OR lo <= 0) AS VARCHAR) || ' bad',
+  'headline PCE: 12 months of 2017, price index within 97-103, spending positive', 'DPCERG/DPCERC 2017'
+FROM h;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'tables_present', 'fail', 'table_id', 'both the price-index and spending tables',
+  'missing ' || string_agg(e.table_id, ', ')
+FROM (VALUES ('T20804'), ('T20805')) AS e(table_id)
+WHERE e.table_id NOT IN (SELECT DISTINCT table_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_existence_counts SELECT 'pce_underlying_price_indexes', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_row_count_counts SELECT 'pce_underlying_price_indexes', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)), 10000;
+SELECT 'pce_underlying_price_indexes' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('month', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
+-- frequency is always M (monthly), type is the table name, and cl_unit/units is always 'Level' (BEA's label for indexes and dollar levels alike): expected constants
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'cl_unit', 'units');
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'pk_nulls', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)
+WHERE table_id IS NULL OR line_number IS NULL OR time_period IS NULL OR month IS NULL
+HAVING COUNT(*) > 0;
+
+-- the headline PCE line (DPCERG: price index in the first table, spending in the second) has all
+-- 12 months of 2017 with the 2017=100 price index near 100 and spending positive
+INSERT INTO dq_results
+WITH h AS (
+  SELECT table_id, COUNT(*) AS n, MIN(value) AS lo, MAX(value) AS hi
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)
+  WHERE series_code IN ('DPCERG', 'DPCERC') AND year = 2017
+  GROUP BY table_id
+)
+SELECT 'econ', 'pce_underlying_price_indexes', 'expected_values',
+  CASE WHEN COUNT(*) = 2 AND COUNT(*) FILTER (WHERE n <> 12 OR lo IS NULL OR lo <= 0) = 0
+        AND COUNT(*) FILTER (WHERE table_id IN ('U20404') AND (lo < 97 OR hi > 103)) = 0
+       THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR) || ' tables, ' || CAST(COUNT(*) FILTER (WHERE n <> 12 OR lo <= 0) AS VARCHAR) || ' bad',
+  'headline PCE: 12 months of 2017, price index within 97-103, spending positive', 'DPCERG/DPCERC 2017'
+FROM h;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'tables_present', 'fail', 'table_id', 'both the price-index and spending tables',
+  'missing ' || string_agg(e.table_id, ', ')
+FROM (VALUES ('U20404'), ('U20405')) AS e(table_id)
+WHERE e.table_id NOT IN (SELECT DISTINCT table_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+HAVING COUNT(*) > 0;
+
+-- core goods (PCE goods excluding food and energy) and core services (PCE services excluding
+-- energy and housing in pce_price_indexes) are loaded as selectable lines
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'core_goods_line', 'fail', 'IA000062', 'present with positive price index in 2017',
+  CAST(COUNT(*) AS VARCHAR) || ' rows'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA000062' AND table_id = 'U20404' AND year = 2017 AND value > 0)
+HAVING COUNT(*) <> 12;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'core_services_line', 'fail', 'IA001260', 'present with positive price index in 2017',
+  CAST(COUNT(*) AS VARCHAR) || ' rows'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA001260' AND table_id = 'T20804' AND year = 2017 AND value > 0)
+HAVING COUNT(*) <> 12;

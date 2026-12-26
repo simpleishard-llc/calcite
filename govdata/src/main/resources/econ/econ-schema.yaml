@@ -361,6 +361,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  year_range_pce_monthly: &year_range_pce_monthly
+    type: yearRange
+    # Monthly NIPA PCE price indexes (pce_price_indexes, pce_underlying_price_indexes). BEA's first
+    # monthly year for these tables is 1959; the current year's months are published within it, so
+    # the range carries no lag. A year BEA has not published answers error 201, which the BEA
+    # response check treats as an empty result.
+    start: "${GOVDATA_START_YEAR:1959}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   year_range_from_2000: &year_range_from_2000
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -11465,6 +11475,344 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  - name: pce_price_indexes
+    # Same BEA revision cycle as national_accounts: the monthly price indexes are restated in the
+    # annual NIPA update, which reaches back several years.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=pce_price_indexes/frequency=*/year=*/tablename=*/pce_price_indexes.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: frequency
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: tablename
+          type: VARCHAR
+    comment: >
+      Monthly U.S. personal consumption expenditures (PCE) price indexes by major type of product from
+      BEA NIPA, national, seasonally adjusted, January 1959 onward. This is the component detail behind
+      the headline and core PCE inflation series in pce_inflation: durable goods, nondurable goods
+      (food and beverages for off-premises consumption, clothing, gasoline and other energy goods),
+      services (housing and utilities, health care, transportation, recreation, food services and
+      accommodations, financial services and insurance, other), and the aggregates PCE excluding food
+      and energy (core PCE), PCE excluding food, energy and housing, energy goods and services, PCE
+      services excluding energy and housing, housing, and market-based PCE (headline and ex food and
+      energy). tablename/table_id selects the measure: T20804 is the price index (Fisher, 2017=100,
+      level), T20805 is the matching current-dollar spending in millions of dollars at a seasonally
+      adjusted annual rate, which gives the expenditure weights for aggregating indexes. Select a line
+      by series_code (or line_number within one table): line numbers are the same in T20804 and T20805
+      and series codes differ only in the last letters (DSERRG services price index, DSERRC services
+      spending). Year over year inflation is value / value twelve months earlier - 1 on the same
+      series_code (month 1-12 is the month column). Core goods are not a line here: use
+      pce_underlying_price_indexes (PCE goods excluding food and energy, series IA000062). Revised
+      in the annual NIPA update, which reaches back several years.
+    columns:
+      - name: table_name
+        type: string
+        source: table_name
+        nullable: true
+        comment: BEA table identifier (e.g., 'T20804')
+      - name: line_number_raw
+        type: string
+        source: line_number_raw
+        nullable: true
+        comment: Line number within the BEA table (raw string)
+      - name: line_description
+        type: string
+        source: line_description
+        nullable: true
+        comment: Product or aggregate the line measures (e.g., 'Services', 'PCE excluding food and energy')
+      - name: series_code
+        type: string
+        source: series_code
+        nullable: true
+        comment: BEA series code; stable across tables for the same line (DPCERG is headline PCE in the price-index table)
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: BEA month (e.g., '2025M03')
+      - name: data_value
+        type: string
+        source: data_value
+        nullable: true
+        comment: Raw data value from BEA API
+      - name: cl_unit
+        type: string
+        source: cl_unit
+        nullable: true
+        comment: Units of measurement as published by BEA
+      - name: unit_mult
+        type: string
+        source: unit_mult
+        nullable: true
+        comment: Power-of-ten unit multiplier (0 for price indexes, 6 for millions of dollars)
+      - name: note_ref
+        type: string
+        source: note_ref
+        nullable: true
+        comment: Note reference
+      - name: table_id
+        expression: "table_name"
+        comment: BEA table identifier
+      - name: line_number
+        type: integer
+        expression: "CAST(line_number_raw AS INTEGER)"
+        comment: Line number within the BEA table
+      - name: year
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
+        comment: Year extracted from time period
+      - name: month
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 6, 2) AS INTEGER)"
+        comment: Month number 1-12 extracted from time period
+      - name: value
+        type: double
+        expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
+        comment: >
+          Value in the table's measure: price index (2017=100) for T20804, millions of dollars at a
+          seasonally adjusted annual rate for T20805
+      - name: units
+        expression: "cl_unit"
+        comment: Units of measurement
+      - name: frequency
+        expression: "CASE WHEN time_period LIKE '%M%' THEN 'M' ELSE NULL END"
+        comment: Data frequency (always M, monthly)
+
+    source:
+      type: http
+      url: "https://apps.bea.gov/api/data"
+      method: GET
+      parameters:
+        UserID: "{env:BEA_API_KEY}"
+        method: "GetData"
+        DataSetName: "NIPA"
+        TableName: "{tablename}"
+        Frequency: "{frequency}"
+        Year: "{effective_year}"
+        ResultFormat: "JSON"
+      response:
+        format: json
+        errorPath: "BEAAPI.Results.Error|BEAAPI.Error"
+      rateLimit:
+        requestsPerSecond: 1.5
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.NationalAccountsTransformer"
+
+    dimensions:
+      type:
+        - pce_price_indexes
+      frequency:
+        - M
+      year: *year_range_pce_monthly
+      tablename:
+        - T20804   # PCE price indexes by major type of product (monthly, 2017=100)
+        - T20805   # PCE by major type of product, current dollars (monthly, SAAR)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=pce_price_indexes/frequency=*/year=*/tablename=*/"
+      partition:
+        columns: [type, frequency, year, tablename]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: pce_underlying_price_indexes
+    # Same BEA revision cycle as national_accounts: the monthly price indexes are restated in the
+    # annual NIPA update, which reaches back several years.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=pce_underlying_price_indexes/frequency=*/year=*/tablename=*/pce_underlying_price_indexes.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: frequency
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: tablename
+          type: VARCHAR
+    comment: >
+      Monthly U.S. PCE price indexes and spending from BEA NIPA underlying detail (NIUnderlyingDetail),
+      national, seasonally adjusted, January 1959 onward: about 400 product lines (new motor vehicles,
+      air transportation, housing, insurance, video streaming, gasoline, and so on) plus the aggregates
+      PCE food and energy, PCE energy goods and services, PCE excluding energy, PCE excluding food and
+      energy (core PCE), PCE goods excluding food and energy (core goods, series IA000062), PCE services
+      excluding energy (series IA000063) and the market-based variants. tablename/table_id selects the
+      measure: U20404 is the price index (Fisher, 2017=100, level), U20405 is the matching current-dollar
+      spending in millions of dollars at a seasonally adjusted annual rate, which gives the weights for
+      aggregating indexes. Select a line by series_code (or line_number within one table): descriptions
+      can repeat across sections, and line numbers differ from pce_price_indexes. The coarse
+      major-type-of-product lines (goods, services, durables) are also in pce_price_indexes. Year over
+      year inflation is value / value twelve months earlier - 1 on the same series_code. Revised in the
+      annual NIPA update, which reaches back several years.
+    columns:
+      - name: table_name
+        type: string
+        source: table_name
+        nullable: true
+        comment: BEA table identifier (e.g., 'U20404')
+      - name: line_number_raw
+        type: string
+        source: line_number_raw
+        nullable: true
+        comment: Line number within the BEA table (raw string)
+      - name: line_description
+        type: string
+        source: line_description
+        nullable: true
+        comment: Product or aggregate the line measures (e.g., 'Services', 'PCE excluding food and energy')
+      - name: series_code
+        type: string
+        source: series_code
+        nullable: true
+        comment: BEA series code; stable across tables for the same line (DPCERG is headline PCE in the price-index table)
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: BEA month (e.g., '2025M03')
+      - name: data_value
+        type: string
+        source: data_value
+        nullable: true
+        comment: Raw data value from BEA API
+      - name: cl_unit
+        type: string
+        source: cl_unit
+        nullable: true
+        comment: Units of measurement as published by BEA
+      - name: unit_mult
+        type: string
+        source: unit_mult
+        nullable: true
+        comment: Power-of-ten unit multiplier (0 for price indexes, 6 for millions of dollars)
+      - name: note_ref
+        type: string
+        source: note_ref
+        nullable: true
+        comment: Note reference
+      - name: table_id
+        expression: "table_name"
+        comment: BEA table identifier
+      - name: line_number
+        type: integer
+        expression: "CAST(line_number_raw AS INTEGER)"
+        comment: Line number within the BEA table
+      - name: year
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
+        comment: Year extracted from time period
+      - name: month
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 6, 2) AS INTEGER)"
+        comment: Month number 1-12 extracted from time period
+      - name: value
+        type: double
+        expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
+        comment: >
+          Value in the table's measure: price index (2017=100) for U20404, millions of dollars at a
+          seasonally adjusted annual rate for U20405
+      - name: units
+        expression: "cl_unit"
+        comment: Units of measurement
+      - name: frequency
+        expression: "CASE WHEN time_period LIKE '%M%' THEN 'M' ELSE NULL END"
+        comment: Data frequency (always M, monthly)
+
+    source:
+      type: http
+      url: "https://apps.bea.gov/api/data"
+      method: GET
+      parameters:
+        UserID: "{env:BEA_API_KEY}"
+        method: "GetData"
+        DataSetName: "NIUnderlyingDetail"
+        TableName: "{tablename}"
+        Frequency: "{frequency}"
+        Year: "{effective_year}"
+        ResultFormat: "JSON"
+      response:
+        format: json
+        errorPath: "BEAAPI.Results.Error|BEAAPI.Error"
+      rateLimit:
+        requestsPerSecond: 1.5
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.NationalAccountsTransformer"
+
+    dimensions:
+      type:
+        - pce_underlying_price_indexes
+      frequency:
+        - M
+      year: *year_range_pce_monthly
+      tablename:
+        - U20404   # PCE price indexes by type of product, underlying detail (monthly, 2017=100)
+        - U20405   # PCE by type of product, underlying detail, current dollars (monthly, SAAR)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=pce_underlying_price_indexes/frequency=*/year=*/tablename=*/"
+      partition:
+        columns: [type, frequency, year, tablename]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- REGIONAL PRICE PARITIES ---
   - name: regional_price_parities
     # BEA advances quarterly GDP-family estimates (advance -> second -> third,
@@ -16631,6 +16979,16 @@ constraints:
         targetColumns:
           - table_name
         comment: Links national accounts data to the NIPA table catalog for table descriptions
+  pce_price_indexes:
+    primaryKey:
+      - table_id
+      - line_number
+      - time_period
+  pce_underlying_price_indexes:
+    primaryKey:
+      - table_id
+      - line_number
+      - time_period
   private_fixed_investment:
     primaryKey:
       - table_id
