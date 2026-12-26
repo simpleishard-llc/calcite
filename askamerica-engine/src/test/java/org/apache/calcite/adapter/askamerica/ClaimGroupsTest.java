@@ -56,7 +56,7 @@ class ClaimGroupsTest {
   }
 
   private static String verdictClause(JsonNode score) {
-    return ClaimScoring.verdictClause(score, NO_FRAMING);
+    return ClaimScoring.verdictClause(score, NO_FRAMING, score.path("unsupported").asInt());
   }
 
   private static ObjectNode claim(String assertion, String group, String verdict) {
@@ -139,7 +139,7 @@ class ClaimGroupsTest {
         + "<td>Stated as fact; no evidence offered and none found</td><td>not scored</td>"),
         key);
     assertTrue(key.contains("<td>Not checkable here</td>"
-        + "<td>An opinion or personal attack no evidence can test</td><td>not scored</td>"),
+        + "<td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td>"),
         key);
     assertTrue(key.contains("<td>Stale vintage</td>"), key);
     assertEquals(8, key.split("<tr><td>").length - 1);
@@ -323,6 +323,27 @@ class ClaimGroupsTest {
     assertEquals(2, score.path("citejacked").size());
     assertEquals(2, score.path("citejacked").get(0).asInt());
     assertEquals(4, score.path("citejacked").get(1).asInt());
+  }
+
+  @Test void leaningOnAnotherStatementInTheArticleIsNotCitejacking() {
+    ArrayNode claims = claims(author("Rents rose 1.4 percent", "true", null),
+        restingOn(author("Rents rose everywhere", "true", "toward_thesis"), 1, "overreach"));
+    JsonNode score = ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR);
+    assertEquals(0, score.path("citejacked").size());
+    assertFalse(ClaimScoring.isCitejacked(claims.get(1), claims));
+    // The credit deduction for evidence that does not carry the claim still applies.
+    assertEquals(0.5, ClaimScoring.credit(claims.get(1)));
+  }
+
+  @Test void theUnconfirmedCountCoversEveryBlock() {
+    ObjectNode quoted = claim("Crossings stopped", "subject_claims", "unsupported");
+    quoted.put("speaker", "Senator Vale");
+    ArrayNode claims = claims(author("Rents rose 4 percent", "true", null),
+        author("Wages rose 3 percent", "true", null), author("Jobs rose", "true", null),
+        author("Lots of people think so", "unsupported", "toward_thesis"), quoted,
+        claim("Everyone knows it", "fidelity", "unsupported"));
+    String clause = ClaimScoring.headlineClause(claims, NO_FRAMING);
+    assertTrue(clause.endsWith("; 3 claims in the article could not be confirmed"), clause);
   }
 
   @Test void aSentenceAssertingACauseIsGradedAsACausalClaim() {
