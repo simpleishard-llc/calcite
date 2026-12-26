@@ -2149,6 +2149,11 @@ partitionedTables:
     # current one); release_file is part of the combination identity, so a new build is an
     # unprocessed combination and replaces its element partition. Not a snapshot table (see
     # tropical_cyclone_best_track: snapshot + a custom dimension processes one partition only).
+    # A declared freshness gate is required: without one, EtlPipeline's skip-if-materialized
+    # shortcut sees the (type, element) partition already exists and skips the new build, which
+    # froze the table at October 2026 while NCEI published the 20261207 build with November.
+    freshness:
+      type: hash
     pattern: "type=nclimdiv/element=*/*.parquet"
     partitions: *nclimdiv_partitions
     comment: >
