@@ -781,8 +781,8 @@ partitionedTables:
 
   # ==========================================================================
   # NAEP ACHIEVEMENT LEVELS — proficiency distribution from ALD stattype calls
-  # Source: api.nationsreportcard.gov GetAdhocData, stattype=ALD:BA/BC/PR/AD
-  # Same key structure as naep_scores; one row per key × level (4 levels each)
+  # Source: api.nationsreportcard.gov GetAdhocData, stattype=ALD:BB/BA/PR/AD
+  # Same key structure as naep_scores; one row per key × level (4 levels each: BB below_basic, BA basic, PR proficient, AD advanced)
   # Joins to naep_scores via (jurisdiction, year, subject, grade, variable_type, subgroup_name)
   # ==========================================================================
   - name: naep_achievement_levels
@@ -859,6 +859,10 @@ partitionedTables:
       url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
       method: GET
       urlRules:
+        - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BB&Year={year}"
+          variableMatch:
+            subscale: MRPCM
+            level: BB
         - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
           variableMatch:
             subscale: MRPCM
@@ -871,6 +875,10 @@ partitionedTables:
           variableMatch:
             subscale: MRPCM
             level: AD
+        - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=RED&grade={grade}&subscale=RRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BB&Year={year}"
+          variableMatch:
+            subscale: RRPCM
+            level: BB
         - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=RED&grade={grade}&subscale=RRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
           variableMatch:
             subscale: RRPCM
@@ -918,6 +926,7 @@ partitionedTables:
         - MRPCM
         - RRPCM
       level:
+        - BB
         - BA
         - PR
         - AD
