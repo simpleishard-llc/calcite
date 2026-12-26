@@ -267,6 +267,18 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # Calendar years of the House Statement of Disbursements detail grids. The Chief Administrative
+  # Officer's page carries machine-readable CSV grids from the first quarter of 2016 (verified live
+  # 2026-12-25: the archive lists a CSV pair per quarter 2016q1-2026q2, and PDF-only books for
+  # 2009-2015). A quarter is published within 60 days of its end, so the newest year gains rows
+  # only as each statement appears. The end follows GOVDATA_END_YEAR, else the current year.
+  house_disbursements_year_range: &house_disbursements_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    minYear: 2016  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Calendar years of the chambers' own roll-call XML: the Senate's begins with the 101st Congress
   # (1989) and the House Clerk's with 1990 (verified live 2026-11-15: clerk.house.gov/evs/1990/
   # roll001.xml answers, 1989 does not). The House's 2001 files carry no bioguide id. The end
@@ -5521,6 +5533,155 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: house_disbursements
+    pattern: "type=house_disbursements/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Every transaction line of the House's quarterly Statement of Disbursements, which the Chief
+      Administrative Officer publishes within 60 days of each calendar quarter: what each House
+      office spent, line by line, 2016 to the latest published quarter. Organizations are every
+      member's personal office (by member name), the Speaker, the leaders and whips, committees,
+      and the House officers (Clerk, Sergeant at Arms, Chief Administrative Officer, Inspector
+      General, ...). Lines cover staff payroll, member and staff travel, supplies, rent and
+      communications, printing, contributions and other services, so a travel or payroll claim
+      about one member's office can be checked here. `expense_category` is the statement's own
+      grouping (PERSONNEL COMPENSATION, TRAVEL, ...); `program` separates the member's
+      Representatives' allowance (OFFICIAL EXPENSES OF MEMBERS) from other accounts. `year` and
+      `quarter` are the calendar period of the statement; a line can pay for a period before it
+      (`perform_start_date`). Amounts are in dollars and can be negative (refunds, reversals). The
+      grids carry only DETAIL lines here; their subtotal and grand-total lines are left out
+      because they restate the detail. The Senate's counterpart, the Report of the Secretary of the
+      Senate, is published only as PDF books (2009 onward) and is NOT in this table: nothing here
+      covers Senate office spending. Senator financial disclosures are in the fd_* tables, and
+      senators' reported travel in fd_travel, which is not office spending. Columns added by the
+      House in the third quarter of 2023 (organization code, program code, budget object class and
+      code, vendor id, fiscal or legislative year) are null for earlier quarters. Dates the source
+      leaves blank (payroll lines carry only a performance period) are null, and so is a date whose
+      year the source mistyped (14-MAR-0026, 22-AUG-1818, 08-MAR-3019: a few cells in all). The
+      grids restate a few old postings in later quarters, so a line is identified by its quarter's
+      statement, not by `transaction_date`. Cross-checked: the Speaker's office July-September 2026
+      GENERAL EXPENDITURES categories equal the House's own summary grid to the cent.
+
+    dimensions:
+      type:
+        - house_disbursements
+      year: *house_disbursements_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: "Calendar quarter of the statement (1 = January-March ... 4 = October-December); with year, the statement the line was published in"
+      - name: row_seq
+        type: integer
+        nullable: false
+        comment: "1-based order of this line among the DETAIL lines of its quarter's grid; with year and quarter, the natural key. Grids are republished when revised, so the number is stable only within one publication"
+      - name: organization
+        type: string
+        nullable: false
+        comment: "The House organization exactly as the grid prints it: a year or \"FISCAL YEAR yyyy\" followed by the name, e.g. \"2026 OFFICE OF THE SPEAKER\" or \"2021 HON. CAROLYN B. MALONEY\" (a member's office carries the member's name; a former member's office appears under the year they left)"
+      - name: organization_name
+        type: string
+        nullable: false
+        comment: "organization with the leading year or \"FISCAL YEAR yyyy\" removed; the office, committee, leadership or officer name"
+      - name: organization_year
+        type: integer
+        nullable: true
+        comment: "The year printed at the front of organization: the legislative or fiscal year the organization's account belongs to, which can precede the statement's year for an account still settling"
+      - name: organization_code
+        type: string
+        nullable: true
+        comment: "The House's organization code (e.g. 21SH203); null before the third quarter of 2023, when the grid added it"
+      - name: fiscal_or_legislative_year
+        type: string
+        nullable: true
+        comment: "LYyyyy (legislative year) or FYyyyy (fiscal year) as the grid prints it; null before the third quarter of 2023"
+      - name: program
+        type: string
+        nullable: false
+        comment: "Spending program, e.g. OFFICIAL EXPENSES OF MEMBERS (a member's office allowance), GENERAL EXPENDITURES, GOVERNMENT CONTRIBUTIONS, INTERN ALLOWANCES, SALARIES  OFFICERS & EMPLOYEES"
+      - name: program_code
+        type: string
+        nullable: true
+        comment: "The House's program code; null before the third quarter of 2023"
+      - name: expense_category
+        type: string
+        nullable: false
+        comment: "The statement's subtotal group the line rolls up to (the grid's SORT SUBTOTAL DESCRIPTION): PERSONNEL COMPENSATION, TRAVEL, SUPPLIES AND MATERIALS, RENT  COMMUNICATION  UTILITIES, PRINTING AND REPRODUCTION, OTHER SERVICES, ..."
+      - name: budget_object_class
+        type: string
+        nullable: true
+        comment: "Two-digit federal budget object class (11 personnel compensation, 21 travel, ...); null before the third quarter of 2023"
+      - name: budget_object_code
+        type: string
+        nullable: true
+        comment: "Four-digit budget object code; null before the third quarter of 2023"
+      - name: transaction_date
+        type: date
+        nullable: true
+        comment: "Date the disbursement posted (the grid's TRANSACTION DATE); null for payroll lines, which carry only a performance period"
+      - name: data_source
+        type: string
+        nullable: true
+        comment: "Source ledger of the line: AP (accounts payable), GL (general ledger, includes payroll) or AR (accounts receivable); null on payroll lines in grids before 2023"
+      - name: document
+        type: string
+        nullable: true
+        comment: "The House document or voucher number; null on payroll lines"
+      - name: vendor_name
+        type: string
+        nullable: true
+        comment: "Payee: a vendor, or a person's name on a payroll or reimbursement line (staff and member names appear as printed, LAST FIRST MIDDLE); \"CITI PCARD-CNDTL CR\" marks a purchase-card transaction, with the merchant in the line's description or a second name"
+      - name: vendor_id
+        type: string
+        nullable: true
+        comment: "The House's vendor id; null before the third quarter of 2023"
+      - name: perform_start_date
+        type: date
+        nullable: true
+        comment: "Start of the period the line pays for (a pay period, travel date or service month)"
+      - name: perform_end_date
+        type: date
+        nullable: true
+        comment: "End of the period the line pays for"
+      - name: description
+        type: string
+        nullable: true
+        comment: "What the line pays for, as the grid prints it: a staff title on a payroll line, an expense type (OFFICE SUPPLIES, TRAINING, MILEAGE, ...) elsewhere"
+      - name: amount
+        type: double
+        nullable: false
+        comment: "Dollars for the line; negative for a refund, credit or reversal. The sum over a quarter's lines of one organization is that organization's spending in the statement"
+
+    source:
+      type: http
+      url: "https://www.house.gov/the-house-explained/open-government/statement-of-disbursements/archive"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.HouseDisbursementsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=house_disbursements/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: house_disbursements
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   - name: member_roll_call_votes
     pattern: "type=member_roll_call_votes/year=*/*.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
@@ -8379,6 +8540,12 @@ constraints:
     # as free text, not a bioguide_id, and name-matching across schemas is not done at ingest —
     # see the table comment.
     primaryKey: [filing_id, row_seq]
+
+  house_disbursements:
+    # No foreign key to officials.members: the organization is the grid's printed office name
+    # ("2021 HON. CAROLYN B. MALONEY"), not a bioguide_id, and name-matching across schemas is
+    # not done at ingest.
+    primaryKey: [year, quarter, row_seq]
 
   # ── Senate eFD financial disclosures ──────────────────────────────────────────────────────
   # fd_filings has one row per filing, identified by the eFD report UUID. Each detail table
