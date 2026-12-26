@@ -9865,6 +9865,113 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # spm_history_national - Census P60 Table 8, Supplemental Poverty Measure history
+  # ---------------------------------------------------------------------------
+  - name: spm_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=spm_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Supplemental Poverty Measure (SPM) poverty counts and rates, 2009 to the latest CPS ASEC
+      year, national: Census Bureau P60 report Table 8 (table_8_spm_hist.xlsx). The SPM counts
+      benefits and taxes and subtracts necessary expenses, so it differs from the official measure
+      in census.poverty_history_national (use that for the official rate back to 1959). One row per
+      year, vintage, race / Hispanic-origin group and age group, with margins of error. race_group
+      is one of: all races; white alone; white alone, not hispanic; black alone or in combination;
+      black alone; black alone, not hispanic; asian alone or in combination; asian alone; american
+      indian and alaska native alone or in combination; american indian and alaska native alone;
+      two or more races; hispanic (any race). age_group is all_ages, under_18, 18_to_64 or
+      65_and_over. Counts are in thousands of people; rates and margins of error are percent
+      (margins of error 90 percent confidence). The survey year is the calendar year the income
+      refers to (collected the following March). Filter vintage = 'primary' for one row per year:
+      'alternate' is the second listing of 2013, 2017 and 2019, published when
+      processing or income questions changed. Annual, released with the September poverty report.
+      Source: https://www.census.gov/topics/income-poverty/supplemental-poverty-measure.html
+
+    dimensions:
+      type:
+        - spm_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the poverty status refers to (calendar year of income)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year in the source) or 'alternate' (second listing of the same year after a processing or questionnaire change)"
+      - name: race_group
+        type: string
+        nullable: false
+        comment: Race / Hispanic-origin block of the table, lower case, e.g. 'all races', 'black alone', 'hispanic (any race)'
+      - name: age_group
+        type: string
+        nullable: false
+        comment: all_ages, under_18, 18_to_64 or 65_and_over
+      - name: people_total
+        type: long
+        nullable: true
+        comment: People in the group, thousands
+      - name: people_below_poverty
+        type: long
+        nullable: true
+        comment: People below the SPM poverty line, thousands
+      - name: people_below_poverty_moe
+        type: long
+        nullable: true
+        comment: Margin of error of people_below_poverty, thousands
+      - name: poverty_rate_pct
+        type: double
+        nullable: true
+        comment: SPM poverty rate, percent
+      - name: poverty_rate_moe_pct
+        type: double
+        nullable: true
+        comment: Margin of error of poverty_rate_pct, percentage points
+
+    source:
+      type: http
+      # Stable SPM topic page; the transformer follows it to the newest P60 data-tables page and
+      # reads the workbook link there (the report number changes each September).
+      url: "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsSupplementalPovertyHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=spm_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: spm_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # household_income_history_national - Census CPS ASEC historical national table
   # ---------------------------------------------------------------------------
   - name: household_income_history_national

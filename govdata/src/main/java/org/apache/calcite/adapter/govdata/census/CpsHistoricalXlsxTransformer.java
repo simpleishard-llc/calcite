@@ -63,17 +63,23 @@ public abstract class CpsHistoricalXlsxTransformer implements ResponseTransforme
   /** Parses the workbook into a JSON array of rows. */
   protected abstract ArrayNode parseWorkbook(XSSFWorkbook workbook);
 
+  /** Finds the workbook URL from the configured page; subclasses may follow further pages. */
+  protected String resolveWorkbookUrl(String response, String pageUrl) throws IOException {
+    Matcher m = workbookLink().matcher(response);
+    if (!m.find()) {
+      throw new IOException("no workbook link matching " + workbookLink() + " on " + pageUrl);
+    }
+    String url = m.group(1);
+    if (url.startsWith("//")) {
+      url = "https:" + url;
+    }
+    return url;
+  }
+
   @Override public String transform(String response, RequestContext context) {
     String pageUrl = context.getUrl();
     try {
-      Matcher m = workbookLink().matcher(response);
-      if (!m.find()) {
-        throw new IOException("no workbook link matching " + workbookLink() + " on " + pageUrl);
-      }
-      String url = m.group(1);
-      if (url.startsWith("//")) {
-        url = "https:" + url;
-      }
+      String url = resolveWorkbookUrl(response, pageUrl);
       LOGGER.info("CPS ASEC historical workbook: {}", url);
       XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(download(url)));
       try {
@@ -130,7 +136,7 @@ public abstract class CpsHistoricalXlsxTransformer implements ResponseTransforme
     void visit(Row row, ObjectNode node);
   }
 
-  private static byte[] download(String url) throws IOException {
+  protected static byte[] download(String url) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
