@@ -405,6 +405,62 @@ FROM (SELECT SUM(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}
   WHERE pollutant = 'SO2' AND year = 1990);
 
 -- ------------------------------------------------------------
+-- TABLE: ghg_state_inventory (partition col: type)
+-- inventory_end_year and release_version are constant within one release by design; fuel2 is
+-- 'Wood' wherever it is present (the workbook's only detailed fuel, on biomass lines).
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T2_row_count',
+  CASE WHEN n >= 400000 THEN 'pass' ELSE 'fail' END, n, 400000, 'Expected >=400000 non-zero source cells'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'inventory_end_year', 'release_version', 'fuel2')));
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL year/state/ghg/gwp/value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true) WHERE year IS NULL OR state IS NULL OR ghg IS NULL OR gwp IS NULL OR emissions_mmt_co2e IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate classification keys per state and year'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true)
+  GROUP BY year, state, COALESCE(econ_sector, ''), COALESCE(econ_subsector, ''), COALESCE(sector, ''), COALESCE(subsector, ''),
+    COALESCE(category, ''), COALESCE(sub_category, ''), COALESCE(carbon_pool, ''), COALESCE(fuel1, ''), COALESCE(fuel2, ''), ghg
+  HAVING COUNT(*) > 1));
+-- T7: every state plus DC is present, the series starts 1990, and the 2022 sum over all
+-- state values matches the national inventory net total (5,489 million metric tons, +-2%).
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T7_state_count',
+  CASE WHEN n >= 51 THEN 'pass' ELSE 'fail' END, n, 51, 'Distinct states and DC with data'
+FROM (SELECT COUNT(DISTINCT state) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true) WHERE state IN ('AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'));
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T7_min_year',
+  CASE WHEN v = 1990 THEN 'pass' ELSE 'fail' END, v, 1990, 'Series starts in 1990'
+FROM (SELECT MIN(year) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'ghg_state_inventory', 'T7_us_net_total_2022',
+  CASE WHEN v BETWEEN 5489*0.98 AND 5489*1.02 THEN 'pass' ELSE 'fail' END, v, 5489, 'Sum of all state net emissions 2022 (Tg CO2e) vs national net 5,489'
+FROM (SELECT SUM(emissions_mmt_co2e) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/ghg_state_inventory', allow_moved_paths := true) WHERE year = 2022);
+
+-- ------------------------------------------------------------
 -- TABLE: water_sites (partition cols: type, state)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
