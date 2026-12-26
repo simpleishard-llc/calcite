@@ -1382,6 +1382,61 @@ FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transp
       WHERE teu IS NOT NULL AND (teu < 1000 OR teu > 2000000));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: port_container_dwell (PMSA San Pedro Bay truck/rail dwell, monthly from Aug 2023)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T2_row_count',
+  CASE WHEN n >= 60 THEN 'pass' ELSE 'fail' END, n, 60,
+  'Aug 2023 to the latest post is 40+ months x 2 modes; at least 60 rows expected'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL report_date/mode/dwell_days rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
+      WHERE report_date IS NULL OR mode IS NULL OR dwell_days IS NULL);
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (report_date, mode) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT report_date, mode FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
+        GROUP BY report_date, mode HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T7_date_range',
+  CASE WHEN miny = '2023-08-01' AND maxy >= '2026-11-01' THEN 'pass' ELSE 'fail' END,
+  0, 0, 'Expected 2023-08-01 through at least 2026-11-01: got ' || miny || ' to ' || maxy
+FROM (SELECT MIN(report_date)::VARCHAR AS miny, MAX(report_date)::VARCHAR AS maxy
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T7_mode_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'mode other than truck or rail'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
+      WHERE mode NOT IN ('truck', 'rail'));
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T7_dwell_plausible',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END, bad, 0,
+  'dwell_days outside plausible (1, 20) for a monthly port-complex average'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
+      WHERE dwell_days <= 1 OR dwell_days >= 20);
+
+INSERT INTO dq_results
+SELECT 'transport', 'port_container_dwell', 'T7_known_value',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2,
+  'Mar 2026 truck 2.61 and Nov 2026 rail 10.26 as printed in the PMSA posts'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/port_container_dwell', allow_moved_paths := true)
+      WHERE (report_date = DATE '2026-03-01' AND mode = 'truck' AND dwell_days = 2.61)
+         OR (report_date = DATE '2026-11-01' AND mode = 'rail' AND dwell_days = 10.26));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: bts_tsi_monthly (BTS Transportation Services Index; one row per month, Jan 2000-present)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
