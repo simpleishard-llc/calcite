@@ -9960,6 +9960,228 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # household_income_gini_history_national - Census CPS ASEC historical national table
+  # ---------------------------------------------------------------------------
+  - name: household_income_gini_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=household_income_gini_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Gini index of household money income for the United States, 1967 to the latest CPS ASEC
+      year, overall and by race and Hispanic origin of householder: Census Bureau historical
+      income Table H-4 (h04.xlsx). The long-run series for questions on whether income inequality
+      has risen since the 1960s, 1970s or 1980s: the all-races index is 0.397 in 1967, 0.403 in
+      1980, 0.43 around 1990 and about 0.49 by 2025. Pre-tax money income, before taxes and
+      transfers other than cash. gini_all_races is the headline column; the race columns follow
+      Census's definitions (single-race "White"/"Black" series run the full period; the "alone"
+      and "alone or in combination" series start in 2002 when respondents could mark several
+      races), and a column is NULL for years Census marks N. One row per year and vintage. The
+      ACS-based county and state Gini index is acs_income_distribution.gini_index (2012 on).
+      Source: https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html
+
+    dimensions:
+      type:
+        - household_income_gini_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the income refers to (calendar year; the CPS ASEC interview is the following March)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year, Census's current basis) or 'alternate' (second listing of the same year, published when processing or the income questions changed, 2013 and 2017). Filter vintage = 'primary' for one row per year."
+      - name: gini_all_races
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, All households; 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White alone householders (2002 on; race self-identification changed in 2002); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White householders, single-race basis before 2002 (all years listed; 'White (32)' in Census's table); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_alone_not_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White alone, not Hispanic householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_not_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White, not Hispanic householders (1972 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black_aoic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black alone or in combination householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black alone householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black householders, single-race basis (all years listed); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_asian_aoic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Asian alone or in combination householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_asian_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Asian alone householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Hispanic (any race) householders (1972 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook link from it and
+      # downloads the xlsx itself.
+      url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsHouseholdIncomeGiniHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=household_income_gini_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: household_income_gini_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # household_income_shares_history_national - Census CPS ASEC historical national table
+  # ---------------------------------------------------------------------------
+  - name: household_income_shares_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=household_income_shares_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Share of aggregate household money income received by each household income quintile and
+      by the top 5 percent, all households, United States, 1967 to the latest CPS ASEC year:
+      Census Bureau historical income Table H-2 (h02ar.xlsx, "All Households" file). Use it for
+      claims about how much of national income the top fifth or top 5 percent receives and how
+      that has changed since the 1960s: the highest quintile's share is about 43.6 percent in
+      1967 and about 52 percent in 2025; the bottom quintile's is about 4 percent and 3 percent.
+      Pre-tax money income of households ranked by their own income; the five quintile shares sum
+      to 100 and the top 5 percent is part of the highest quintile. One row per year and vintage.
+      Race and Hispanic-origin versions of H-2 are not loaded. The ACS-based income bracket
+      counts are in acs_income_distribution.
+      Source: https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html
+
+    dimensions:
+      type:
+        - household_income_shares_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the income refers to (calendar year; the CPS ASEC interview is the following March)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year, Census's current basis) or 'alternate' (second listing of the same year, published when processing or the income questions changed, 2013 and 2017). Filter vintage = 'primary' for one row per year."
+      - name: households_thousands
+        type: long
+        nullable: true
+        comment: Households, thousands
+      - name: share_lowest_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Lowest (bottom 20 percent) quintile
+      - name: share_second_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Second quintile
+      - name: share_third_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Third (middle) quintile
+      - name: share_fourth_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Fourth quintile
+      - name: share_highest_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Highest (top 20 percent) quintile
+      - name: share_top_5_percent
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Top 5 percent of households
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook link from it and
+      # downloads the xlsx itself.
+      url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsHouseholdIncomeSharesHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=household_income_shares_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: household_income_shares_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 
   # ---------------------------------------------------------------------------
   # btos_estimates - Census Business Trends and Outlook Survey, national/state/sector
