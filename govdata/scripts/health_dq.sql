@@ -4575,7 +4575,8 @@ FROM (SELECT COUNT(DISTINCT eligibility_group) AS n FROM iceberg_scan('s3://${GO
 
 -- ============================================================================
 -- TABLE: meps_ic_employer_coverage (new 15 Nov 2026) — issue #1249
--- 13 survey years (2008-2020) x 16 tables x 52 geographies x 8 firm-size columns = 86,528 rows
+-- 18 survey years (2008-2025) x 16 tables x 52 geographies x 8 firm-size columns = 119,808 rows
+-- (2008-2020 from the HTML state tables, 2021-2025 from the per-geography workbooks; #2320)
 -- Excluded from T5 (all-same-value): none expected to be constant.
 -- ============================================================================
 INSERT INTO dq_results
@@ -4583,7 +4584,7 @@ SELECT 'health', 'meps_ic_employer_coverage', 'T1_existence', CASE WHEN n > 0 TH
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true));
 
 INSERT INTO dq_results
-SELECT 'health', 'meps_ic_employer_coverage', 'T2_row_count', CASE WHEN n >= 80000 THEN 'pass' ELSE 'fail' END, n, 86528, '13 years x 16 tables x 52 geographies x 8 size columns'
+SELECT 'health', 'meps_ic_employer_coverage', 'T2_row_count', CASE WHEN n >= 115000 THEN 'pass' ELSE 'fail' END, n, 119808, '18 years x 16 tables x 52 geographies x 8 size columns'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true));
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true) LIMIT 3;
@@ -4605,8 +4606,16 @@ SELECT 'health', 'meps_ic_employer_coverage', 'T8_pk_duplicates', CASE WHEN d = 
 FROM (SELECT COUNT(*) AS d FROM (SELECT survey_year, source_table, measure, COALESCE(state_abbr,'US'), firm_size FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
 
 INSERT INTO dq_results
-SELECT 'health', 'meps_ic_employer_coverage', 'T7_years', CASE WHEN n = 13 THEN 'pass' ELSE 'fail' END, n, 13, 'Survey years 2008-2020'
+SELECT 'health', 'meps_ic_employer_coverage', 'T7_years', CASE WHEN n = 18 THEN 'pass' ELSE 'fail' END, n, 18, 'Survey years 2008-2025'
 FROM (SELECT COUNT(DISTINCT survey_year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'meps_ic_employer_coverage', 'T7_recent_premium', CASE WHEN n >= 1 AND lo >= 5000 AND hi <= 12000 THEN 'pass' ELSE 'fail' END, n, 1, 'US Total average single premium 2021-2025 is a plausible dollar figure (5,000-12,000)'
+FROM (SELECT COUNT(*) AS n, MIN(estimate) AS lo, MAX(estimate) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true) WHERE source_table = 'tiic1' AND geo_level = 'national' AND firm_size = 'Total' AND survey_year >= 2021);
+
+INSERT INTO dq_results
+SELECT 'health', 'meps_ic_employer_coverage', 'T7_recent_geographies', CASE WHEN n = 52 THEN 'pass' ELSE 'fail' END, n, 52, 'Every 2021-2025 year carries United States + 50 states + DC'
+FROM (SELECT MIN(g) AS n FROM (SELECT survey_year, COUNT(DISTINCT COALESCE(state_abbr,'US')) AS g FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/meps_ic_employer_coverage', allow_moved_paths := true) WHERE survey_year >= 2021 GROUP BY survey_year));
 
 INSERT INTO dq_results
 SELECT 'health', 'meps_ic_employer_coverage', 'T7_tables', CASE WHEN n = 16 THEN 'pass' ELSE 'fail' END, n, 16, 'Sixteen AHRQ state tables per year'

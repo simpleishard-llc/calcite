@@ -45,6 +45,9 @@ import java.util.Map;
  * {@code *} (does not meet the standard of reliability or precision) loads as the value with
  * {@code low_reliability} true. Any other non-numeric cell fails the batch.
  *
+ * <p>Survey years 2021 onward exist only as per-geography Excel workbooks and are read by
+ * {@link MepsIcStateWorkbookReader} into the same rows.
+ *
  * <p>Only the layout used by the 2008-2020 pages is parsed (an estimate table followed by a
  * standard-error table, each a header row plus one row per geography). The 1996-2006 pages use
  * other layouts and 2007 has no state tables; none of those years is requested.
@@ -55,7 +58,7 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
       LoggerFactory.getLogger(MepsIcStateTableTransformer.class);
 
   private static final String SE_MARKER = "Standard error";
-  private static final String US = "United States";
+  static final String US = "United States";
 
   /** Table id to {measure, unit}. */
   private static final Map<String, String[]> TABLES = new LinkedHashMap<String, String[]>();
@@ -80,7 +83,28 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
     TABLES.put("tiif2", new String[] {"single_deductible", "dollars"});
   }
 
-  private static final Map<String, String> STATE_ABBR = buildStateAbbr();
+  static final Map<String, String> STATE_ABBR = buildStateAbbr();
+
+  /** AHRQ table number in the 2021-onward workbooks, by table id. */
+  private static final Map<String, String> WORKBOOK_NUMBER = new LinkedHashMap<String, String>();
+
+  static {
+    String[] ids = {"tiia1", "tiia2", "tiib1", "tiib2", "tiib3", "tiic1", "tiic2", "tiic3",
+        "tiid1", "tiid2", "tiid3", "tiie1", "tiie2", "tiie3", "tiif1", "tiif2"};
+    String[] numbers = {"II.A.1", "II.A.2", "II.B.1", "II.B.2", "II.B.3", "II.C.1", "II.C.2",
+        "II.C.3", "II.D.1", "II.D.2", "II.D.3", "II.E.1", "II.E.2", "II.E.3", "II.F.1",
+        "II.F.2"};
+    for (int i = 0; i < ids.length; i++) {
+      WORKBOOK_NUMBER.put(ids[i], numbers[i]);
+    }
+  }
+
+  private static final String WORKBOOK_URL =
+      "https://meps.ahrq.gov/data_stats/summ_tables/insr/excel/%d/%s%d.xlsx";
+
+  /** Workbook rows per survey year, so the 16 table requests of a year fetch 52 files once. */
+  private static final Map<Integer, Map<String, List<Map<String, Object>>>> WORKBOOK_YEARS =
+      new HashMap<Integer, Map<String, List<Map<String, Object>>>>();
 
   private static final HttpClient CLIENT = HttpClient.newBuilder()
       .connectTimeout(Duration.ofSeconds(30))
@@ -99,11 +123,86 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
     if (meta == null) {
       throw new IllegalStateException("MEPS-IC: unknown table_id '" + table + "'");
     }
+    if (year >= MepsIcStateWorkbookReader.FIRST_WORKBOOK_YEAR) {
+      List<Map<String, Object>> rows = workbookRows(year, table);
+      LOGGER.debug("MEPS-IC {} {}: {} rows from workbooks", year, table, rows.size());
+      return rows.iterator();
+    }
     String url = context.getUrl();
     String html = download(url);
     List<Map<String, Object>> rows = parse(html, year, table, meta[0], meta[1], url);
     LOGGER.debug("MEPS-IC {}: {} rows", url, rows.size());
     return rows.iterator();
+  }
+
+  /** Rows of one table for one survey year, read from the per-geography workbooks. */
+  private static List<Map<String, Object>> workbookRows(int year, String table)
+      throws IOException {
+    synchronized (WORKBOOK_YEARS) {
+      Map<String, List<Map<String, Object>>> byTable = WORKBOOK_YEARS.get(year);
+      if (byTable == null) {
+        byTable = readWorkbooks(year);
+        WORKBOOK_YEARS.put(year, byTable);
+      }
+      List<Map<String, Object>> rows = byTable.get(table);
+      if (rows == null) {
+        throw new IllegalStateException("MEPS-IC: no workbook rows for " + table + " " + year);
+      }
+      return rows;
+    }
+  }
+
+  private static Map<String, List<Map<String, Object>>> readWorkbooks(int year)
+      throws IOException {
+    Map<String, String[]> numbers = new LinkedHashMap<String, String[]>();
+    Map<String, List<Map<String, Object>>> byTable =
+        new LinkedHashMap<String, List<Map<String, Object>>>();
+    for (Map.Entry<String, String> e : WORKBOOK_NUMBER.entrySet()) {
+      String[] meta = TABLES.get(e.getKey());
+      numbers.put(e.getValue(), new String[] {e.getKey(), meta[0], meta[1]});
+      byTable.put(e.getKey(), new ArrayList<Map<String, Object>>());
+    }
+    List<String> geographies = new ArrayList<String>();
+    geographies.add(US);
+    geographies.addAll(STATE_ABBR.keySet());
+    for (String geo : geographies) {
+      String url = String.format(WORKBOOK_URL, year, MepsIcStateWorkbookReader.fileStem(geo),
+          year);
+      byte[] body = downloadBytes(url);
+      for (Map<String, Object> row
+          : MepsIcStateWorkbookReader.read(body, year, geo, numbers, url)) {
+        byTable.get((String) row.get("source_table")).add(row);
+      }
+      pause();
+    }
+    return byTable;
+  }
+
+  /** Keeps the 53 workbook downloads to about one request per second. */
+  private static void pause() throws IOException {
+    try {
+      Thread.sleep(1000L);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException("MEPS-IC: interrupted between workbook downloads", e);
+    }
+  }
+
+  private static byte[] downloadBytes(String url) throws IOException {
+    HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+        .timeout(Duration.ofSeconds(120))
+        .GET()
+        .build();
+    try {
+      HttpResponse<byte[]> resp = CLIENT.send(req, HttpResponse.BodyHandlers.ofByteArray());
+      if (resp.statusCode() != 200) {
+        throw new IOException("MEPS-IC: HTTP " + resp.statusCode() + " for " + url);
+      }
+      return resp.body();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException("MEPS-IC: interrupted fetching " + url, e);
+    }
   }
 
   private static String download(String url) throws IOException {
@@ -277,10 +376,10 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
     }
   }
 
-  /** Parses "51.1%", "$5,234", "1,234", "--" and a trailing "*" low-reliability flag. */
+  /** Parses "51.1%", "$5,234", "1,234", "--" or "suppressed" (workbooks) and a trailing "*" low-reliability flag. */
   static Cell cell(String raw, String row, String url) {
     String s = raw.replace('\u00a0', ' ').trim();
-    if (s.equals("--")) {
+    if (s.equals("--") || s.equals("suppressed")) {
       return new Cell(null, false);
     }
     boolean low = s.endsWith("*");
