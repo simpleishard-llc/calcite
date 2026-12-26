@@ -75,9 +75,12 @@ class LintTest {
    * fork uses that convention rather than {@code [CALCITE-nnnn]}, and
    * release-please parses it to decide each release's version. Its type and
    * description are lower-case by definition, so the upper-case and Chore rules
-   * below cannot be applied to such a subject. */
+   * below cannot be applied to such a subject. The automated daily runs commit
+   * as {@code eval(news-check): ...} and {@code news-check: ...}; release-please
+   * ignores those types, so they never cut a release. */
   private static final Pattern CONVENTIONAL_PATTERN =
-      compile("^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)"
+      compile("^(build|chore|ci|docs|eval|feat|fix|news-check|perf|refactor|revert"
+          + "|style|test)"
           + "(\\([^)]+\\))?!?: .+");
   private static final Path ROOT_PATH = Paths.get(System.getProperty("gradle.rootDir"));
 
@@ -392,6 +395,10 @@ class LintTest {
     assertThat(
         f.apply("Finishing up [CALCITE-4937], remove workarounds for "
             + "[CALCITE-4877]", ""),
+        empty());
+    assertThat(f.apply("eval(news-check): 2026-12-25, 10 stories", ""),
+        empty());
+    assertThat(f.apply("news-check: 2026-12-24 daily run, 10 stories", ""),
         empty());
     assertThat(f.apply("Fix typo in filterable-model.yaml", ""),
         empty());
