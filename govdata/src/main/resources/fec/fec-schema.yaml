@@ -1954,9 +1954,32 @@ partitionedTables:
         nullable: true
         comment: >
           Expenditure date as filed (source exp_date, DD-MON-YY). NULL where the filer left
-          exp_date blank (about 20% of 2026 rows and 35-41% of 2022-2024 rows); the
-          dissemination and receipt dates are not carried in this table.
+          exp_date blank (about 20% of 2026 rows and 35-41% of 2022-2024 rows). When it is
+          NULL use dissemination_date (the date the communication was publicly distributed;
+          filled on all but 15 such rows in 2018 and 3 in 2020, none in other years), and receipt_date (when FEC received the
+          filing) after that. A date filter or ORDER BY on transaction_date alone silently
+          drops those rows and their dollars; COALESCE(transaction_date, dissemination_date,
+          receipt_date) keeps them.
         source: exp_date
+        dateFormat: DD_MON_YY
+      - name: dissemination_date
+        type: date
+        nullable: true
+        comment: >
+          Date the communication was publicly disseminated (source dissem_dt, DD-MON-YY).
+          Filled on every row whose transaction_date is NULL except 15 in 2018 and 3 in 2020;
+          blank on most 2010-2012 rows, where transaction_date is always filled. Use it as the
+          event date when transaction_date is NULL.
+        source: dissem_dt
+        dateFormat: DD_MON_YY
+      - name: receipt_date
+        type: date
+        nullable: true
+        comment: >
+          Date FEC received the filing (source receipt_dat, DD-MON-YY). Filled on every row;
+          it is when the filing arrived, not when the money was spent, so prefer
+          transaction_date or dissemination_date for timing.
+        source: receipt_dat
         dateFormat: DD_MON_YY
       - name: amount
         type: double
