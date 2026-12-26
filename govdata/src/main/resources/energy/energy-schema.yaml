@@ -2143,6 +2143,118 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NRC research and test (non-power) reactors - licensed U.S. facilities
+  # ---------------------------------------------------------------------------
+  - name: nrc_research_reactors
+    timeColumn: operating_license_issued  # observation time; this table has no column named 'year'
+    pattern: "type=nrc_research_reactors/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. research and test (non-power) reactors licensed by the Nuclear Regulatory
+      Commission, one row per reactor: the 29 university, government and industrial research
+      reactors on the NRC Facility Finder's "Research and Test Reactors" list (for example the
+      TRIGA reactors at Oregon State, Penn State and Texas A&M, the NIST Center for Neutron
+      Research reactor and the University of Missouri research reactor). Carries the
+      licensee-site name, city and state, NRC license number, docket number, operating license
+      issue date, reactor type (TRIGA, pool, tank, Argonaut, AGN-201M, ...) and licensed
+      thermal power in kilowatts. Answers how many research reactors the U.S. has, which
+      universities operate one, and how large each is. Licensed power is in KILOWATTS thermal
+      (power reactors elsewhere are in MW); the largest here is 20,000 kW (NIST).
+      Not included: power reactors (see nuclear_reactors for worldwide IAEA PRIS power units and
+      eia_power_plants for U.S. generators), the medical-radioisotope facilities and the
+      advanced test reactors still under construction-permit review that the same NRC page
+      lists, and reactors whose license has ended or that are being decommissioned (the NRC
+      keeps those on its decommissioning list, which this table does not load). The NRC page
+      does not carry license expiration or renewal dates, so none are here. Current snapshot,
+      replaced when the NRC page changes; it carries no history of revisions.
+      Source: www.nrc.gov/facilities-safety/facility-finder/nonpower (public NRC pages;
+      nrc.gov answers HTTP 403 to non-browser clients, so they are read through a headed
+      browser session, which needs a display).
+
+    dimensions:
+      type:
+        - nrc_research_reactors
+
+    columns:
+      - name: facility_slug
+        type: string
+        nullable: false
+        comment: NRC Facility Finder page name of the reactor (last path segment, e.g. osu-or-triga); unique per reactor
+      - name: facility_name
+        type: string
+        nullable: false
+        comment: Licensee site name as the NRC lists it; two reactors at one site are distinguished by a suffix (Texas A&M University—TRIGA vs —AGN-201M #106)
+      - name: city
+        type: string
+        nullable: false
+        comment: City of the reactor as the NRC gives it (the city can differ from the licensee's campus, e.g. the University of California, Davis reactor is listed at Sacramento)
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state abbreviation of the reactor location
+      - name: license_number
+        type: string
+        nullable: false
+        comment: NRC operating license number (R-nn for research reactors, TR-5 for the NIST test reactor, CX-22 for the Rensselaer critical assembly)
+      - name: docket_number
+        type: string
+        nullable: false
+        comment: NRC docket number, 8 digits starting 0500 (unique per reactor); joins nothing else in govdata
+      - name: operating_license_issued
+        type: date
+        nullable: false
+        comment: Date the original operating license was issued; later renewals are not carried
+      - name: reactor_type
+        type: string
+        nullable: false
+        comment: Reactor design as the NRC states it (TRIGA, TRIGA Mark I, TRIGA Mark II, Pool, GE Pool, Tank, Argonaut, Pulstar, Lockheed, AGN-201M #106, Nuclear Test, ...)
+      - name: power_level_kw
+        type: double
+        nullable: false
+        comment: Licensed thermal power in kilowatts (not megawatts); 0.005 kW for the AGN-201M at Texas A&M, 20,000 kW for the NIST reactor
+
+    # The NRC pages send no ETag and the page set is small (one index and 29 detail pages),
+    # so change is detected by hashing the rows. The raw cache stays off for the same reason as
+    # nuclear_reactors: it would hand the hash the previous run's bytes.
+    freshness:
+      type: hash
+    source:
+      type: http
+      url: "https://www.nrc.gov/facilities-safety/facility-finder/nonpower"
+      method: GET
+      # www.nrc.gov answers HTTP 403 (Akamai) to every non-browser client; the provider reads
+      # its pages through a headed browser session configured below. When the browser cannot
+      # start the table fails, naming the cause.
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.nrc.gov/facilities-safety/non-power-facilities"
+      response:
+        format: json  # ignored: NrcResearchReactorProvider reads the pages itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.NrcResearchReactorProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nrc_research_reactors/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: nrc_research_reactors
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EIA CAPACITY CHANGES - EIA-860M Monthly Generator Capacity Changes
   # ---------------------------------------------------------------------------
   - name: eia_capacity_changes
