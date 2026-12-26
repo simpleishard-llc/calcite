@@ -1418,6 +1418,170 @@ FROM (
     AND units_with_mortgage + units_without_mortgage != owner_occupied_units
 );
 
+-- ----------------------------------------------------------------------------
+-- Detailed Asian groups (B02015 alone, B02018 any combination) and race/ethnicity by
+-- congressional district. Vintages 2022+ only. Sources: census.acs_race_ethnicity (state/county).
+-- ----------------------------------------------------------------------------
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups', 'T2_row_count',
+  CASE WHEN n >= 3200 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '3200',
+  'Expected >= 3200 rows (state + county for one vintage)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true));
+SELECT 'acs_asian_alone_groups' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) LIMIT 1;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_alone_groups', 'T4_all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_alone_groups', 'T5_all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type','geography');
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups', 'T6_pk_nulls_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', 'NULL key rows plus duplicate (year, geography, state, county) keys'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) WHERE state IS NULL)
+      + (SELECT COUNT(*) FROM (SELECT year, geography, state, county FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)) AS n);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups', 'T2_row_count',
+  CASE WHEN n >= 3200 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '3200',
+  'Expected >= 3200 rows (state + county for one vintage)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true));
+SELECT 'acs_asian_any_groups' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true) LIMIT 1;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_any_groups', 'T4_all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_any_groups', 'T5_all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type','geography');
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups', 'T6_pk_nulls_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', 'NULL key rows plus duplicate (year, geography, state, county) keys'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true) WHERE state IS NULL)
+      + (SELECT COUNT(*) FROM (SELECT year, geography, state, county FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)) AS n);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups_cd', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups_cd', 'T2_row_count',
+  CASE WHEN n >= 435 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '435',
+  'Expected >= 435 rows (one vintage of House districts)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true));
+SELECT 'acs_asian_alone_groups_cd' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true) LIMIT 1;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_alone_groups_cd', 'T4_all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_alone_groups_cd', 'T5_all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups_cd', 'T6_pk_nulls_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', 'NULL key rows plus duplicate (year, cd_fips) keys'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true) WHERE cd_fips IS NULL OR congress IS NULL)
+      + (SELECT COUNT(*) FROM (SELECT year, cd_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)) AS n);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups_cd', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups_cd', 'T2_row_count',
+  CASE WHEN n >= 435 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '435',
+  'Expected >= 435 rows (one vintage of House districts)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true));
+SELECT 'acs_asian_any_groups_cd' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true) LIMIT 1;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_any_groups_cd', 'T4_all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_asian_any_groups_cd', 'T5_all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups_cd', 'T6_pk_nulls_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', 'NULL key rows plus duplicate (year, cd_fips) keys'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true) WHERE cd_fips IS NULL OR congress IS NULL)
+      + (SELECT COUNT(*) FROM (SELECT year, cd_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)) AS n);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_race_ethnicity_cd', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'census', 'acs_race_ethnicity_cd', 'T2_row_count',
+  CASE WHEN n >= 435 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '435',
+  'Expected >= 435 rows (one vintage of House districts)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true));
+SELECT 'acs_race_ethnicity_cd' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true) LIMIT 1;
+INSERT INTO dq_results SELECT 'census', 'acs_race_ethnicity_cd', 'T4_all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs_race_ethnicity_cd', 'T5_all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type');
+INSERT INTO dq_results
+SELECT 'census', 'acs_race_ethnicity_cd', 'T6_pk_nulls_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', 'NULL key rows plus duplicate (year, cd_fips) keys'
+FROM (SELECT
+        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true) WHERE cd_fips IS NULL OR congress IS NULL)
+      + (SELECT COUNT(*) FROM (SELECT year, cd_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)) AS n);
+
+-- B02015 is a partition of Asian alone: the groups sum to the total (null cells count as 0; allow a
+-- small slack because suppressed cells are null, not zero).
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups', 'T7_groups_sum_to_total',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows where the group columns do not sum to asian_alone_total'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true)
+      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
+
+-- B02015 is a partition of Asian alone: the groups sum to the total (null cells count as 0; allow a
+-- small slack because suppressed cells are null, not zero).
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups_cd', 'T7_groups_sum_to_total',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows where the group columns do not sum to asian_alone_total'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true)
+      WHERE asian_alone_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0) + COALESCE(two_or_more_asian_groups,0)) <> asian_alone_total);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups', 'T7_groups_sum_to_total',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows where the group columns do not sum to group_tallies_total'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups', allow_moved_paths := true)
+      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_any_groups_cd', 'T7_groups_sum_to_total',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows where the group columns do not sum to group_tallies_total'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_any_groups_cd', allow_moved_paths := true)
+      WHERE group_tallies_total IS NOT NULL AND (COALESCE(chinese,0) + COALESCE(hmong,0) + COALESCE(japanese,0) + COALESCE(korean,0) + COALESCE(mongolian,0) + COALESCE(okinawan,0) + COALESCE(taiwanese,0) + COALESCE(other_east_asian,0) + COALESCE(burmese,0) + COALESCE(cambodian,0) + COALESCE(filipino,0) + COALESCE(indonesian,0) + COALESCE(laotian,0) + COALESCE(malaysian,0) + COALESCE(mien,0) + COALESCE(singaporean,0) + COALESCE(thai,0) + COALESCE(vietnamese,0) + COALESCE(other_southeast_asian,0) + COALESCE(asian_indian,0) + COALESCE(bangladeshi,0) + COALESCE(bhutanese,0) + COALESCE(nepalese,0) + COALESCE(pakistani,0) + COALESCE(sikh,0) + COALESCE(sri_lankan,0) + COALESCE(other_south_asian,0) + COALESCE(afghan,0) + COALESCE(kazakh,0) + COALESCE(uzbek,0) + COALESCE(other_central_asian,0) + COALESCE(other_asian_specified,0) + COALESCE(other_asian_not_specified,0)) <> group_tallies_total);
+
+-- Districts tile the nation: district Asian-alone sums to the state-level Asian-alone for each vintage.
+INSERT INTO dq_results
+SELECT 'census', 'acs_asian_alone_groups_cd', 'T7_districts_sum_to_states',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR) || ' state-vintages / ' || CAST(bad AS VARCHAR) || ' differ', '>0 / 0 differ',
+  'State-vintages where the district sum of asian_alone_total differs from the state value in acs_asian_alone_groups'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE d <> s) AS bad FROM (
+        SELECT c.year, c.state_fips, SUM(c.asian_alone_total) AS d, MAX(g.asian_alone_total) AS s
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups_cd', allow_moved_paths := true) c
+        JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) g ON g.year = c.year AND g.geography = 'state' AND g.state = c.state_fips
+        GROUP BY c.year, c.state_fips));
+
+-- race_ethnicity_cd: key shape and non-negativity; districts sum to the state population.
+INSERT INTO dq_results
+SELECT 'census', 'acs_race_ethnicity_cd', 'T7_row_invariants',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, CAST(bad AS VARCHAR), '0',
+  'Rows violating key shape, positive population, or race parts exceeding the total population'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true)
+      WHERE LENGTH(cd_fips) <> 4 OR cd_fips <> state_fips || district OR total_population <= 0
+         OR white_alone + black_alone + american_indian_alone + asian_alone + pacific_islander_alone
+            + other_race_alone + two_or_more_races <> total_population
+         OR hispanic_latino + not_hispanic_latino <> total_population);
+
+INSERT INTO dq_results
+SELECT 'census', 'acs_race_ethnicity_cd', 'T7_districts_sum_to_states',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR) || ' state-vintages / ' || CAST(bad AS VARCHAR) || ' differ', '>0 / 0 differ',
+  'State-vintages where the district sum of asian_alone (B02001_005) differs from asian_alone_total (B02015_001, same people) of acs_asian_alone_groups'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE d <> s) AS bad FROM (
+        SELECT c.year, c.state_fips, SUM(c.asian_alone) AS d, MAX(r.asian_alone_total) AS s
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_race_ethnicity_cd', allow_moved_paths := true) c
+        JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_asian_alone_groups', allow_moved_paths := true) r ON r.year = c.year AND r.geography = 'state' AND r.state = c.state_fips
+        GROUP BY c.year, c.state_fips));
+
 -- ============================================================================
 -- RESULTS SUMMARY
 -- ============================================================================

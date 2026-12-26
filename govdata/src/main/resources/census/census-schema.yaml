@@ -1105,6 +1105,491 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS ASIAN GROUPS - B02015 (alone) and B02018 (any combination), state and county
+  # Two tables because the two tables together exceed the Census API limit of 50 variables per request.
+  # group(Bxxxxx) requests the whole table; the transformer maps the 2024 Afghan line shift.
+  # ---------------------------------------------------------------------------
+  - name: acs_asian_alone_groups
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Asian population by detailed Asian group (Chinese, Taiwanese, Hmong, Japanese, Korean,
+      Filipino, Vietnamese, Cambodian, Laotian, Thai, Burmese, Indonesian, Asian Indian,
+      Pakistani, Bangladeshi, Nepalese, Bhutanese, Sri Lankan, Sikh, Kazakh, Uzbek and others) for
+      people reporting exactly one Asian group (ACS 5-year table B02015, Detailed Asian Groups,
+      Asian alone by selected groups); the group columns sum to asian_alone_total, with
+      two_or_more_asian_groups counted separately. At state and county levels. Vintages 2022 and
+      later only: from the 2022 5-year release (2018-2022) the Census Bureau regrouped these
+      tables by region with new line numbering, so earlier vintages do not line up column for
+      column. Estimates only; margins of error are not loaded. year is the last year of the 5-year
+      window (year 2022 = ACS 2018-2022). Small areas have small counts and are noisy. Source:
+      Census Data API api.census.gov/data/{year}/acs/acs5. Requires CENSUS_API_KEY.
+
+    dimensions:
+      type:
+        - acs
+      # publish year; vintage = year - 2 (dataLag 2, as acs_year_range). minYear 2024 -> vintage 2022,
+      # the first with the regional B02015/B02018 layout.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2024
+        dataLag: 2
+      geography: *all_geographies
+
+    columns:
+      - *name_column
+      - *state_column
+      - *county_column
+      - *county_fips_column
+      - name: asian_alone_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_001E" AS BIGINT)'
+        comment: "Total Asian alone, equal to the sum of the group columns below (B02015_001)"
+      - name: chinese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_002E" AS BIGINT)'
+        comment: "Chinese, except Taiwanese: Asian alone, reporting this one Asian group only (B02015_002)"
+      - name: hmong
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_003E" AS BIGINT)'
+        comment: "Hmong: Asian alone, reporting this one Asian group only (B02015_003)"
+      - name: japanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_004E" AS BIGINT)'
+        comment: "Japanese: Asian alone, reporting this one Asian group only (B02015_004)"
+      - name: korean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_005E" AS BIGINT)'
+        comment: "Korean: Asian alone, reporting this one Asian group only (B02015_005)"
+      - name: mongolian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_006E" AS BIGINT)'
+        comment: "Mongolian: Asian alone, reporting this one Asian group only (B02015_006)"
+      - name: okinawan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_007E" AS BIGINT)'
+        comment: "Okinawan: Asian alone, reporting this one Asian group only (B02015_007)"
+      - name: taiwanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_008E" AS BIGINT)'
+        comment: "Taiwanese: Asian alone, reporting this one Asian group only (B02015_008)"
+      - name: other_east_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_009E" AS BIGINT)'
+        comment: "Other East Asian: Asian alone, reporting this one Asian group only (B02015_009)"
+      - name: burmese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_010E" AS BIGINT)'
+        comment: "Burmese: Asian alone, reporting this one Asian group only (B02015_010)"
+      - name: cambodian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_011E" AS BIGINT)'
+        comment: "Cambodian: Asian alone, reporting this one Asian group only (B02015_011)"
+      - name: filipino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_012E" AS BIGINT)'
+        comment: "Filipino: Asian alone, reporting this one Asian group only (B02015_012)"
+      - name: indonesian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_013E" AS BIGINT)'
+        comment: "Indonesian: Asian alone, reporting this one Asian group only (B02015_013)"
+      - name: laotian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_014E" AS BIGINT)'
+        comment: "Laotian: Asian alone, reporting this one Asian group only (B02015_014)"
+      - name: malaysian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_015E" AS BIGINT)'
+        comment: "Malaysian: Asian alone, reporting this one Asian group only (B02015_015)"
+      - name: mien
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_016E" AS BIGINT)'
+        comment: "Mien: Asian alone, reporting this one Asian group only (B02015_016)"
+      - name: singaporean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_017E" AS BIGINT)'
+        comment: "Singaporean: Asian alone, reporting this one Asian group only (B02015_017)"
+      - name: thai
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_018E" AS BIGINT)'
+        comment: "Thai: Asian alone, reporting this one Asian group only (B02015_018)"
+      - name: vietnamese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_019E" AS BIGINT)'
+        comment: "Vietnamese: Asian alone, reporting this one Asian group only (B02015_019)"
+      - name: other_southeast_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_020E" AS BIGINT)'
+        comment: "Other Southeast Asian: Asian alone, reporting this one Asian group only (B02015_020)"
+      - name: asian_indian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_021E" AS BIGINT)'
+        comment: "Asian Indian: Asian alone, reporting this one Asian group only (B02015_021)"
+      - name: bangladeshi
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_022E" AS BIGINT)'
+        comment: "Bangladeshi: Asian alone, reporting this one Asian group only (B02015_022)"
+      - name: bhutanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_023E" AS BIGINT)'
+        comment: "Bhutanese: Asian alone, reporting this one Asian group only (B02015_023)"
+      - name: nepalese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_024E" AS BIGINT)'
+        comment: "Nepalese: Asian alone, reporting this one Asian group only (B02015_024)"
+      - name: pakistani
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_025E" AS BIGINT)'
+        comment: "Pakistani: Asian alone, reporting this one Asian group only (B02015_025)"
+      - name: sikh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_026E" AS BIGINT)'
+        comment: "Sikh: Asian alone, reporting this one Asian group only (B02015_026)"
+      - name: sri_lankan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_027E" AS BIGINT)'
+        comment: "Sri Lankan: Asian alone, reporting this one Asian group only (B02015_027)"
+      - name: other_south_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_028E" AS BIGINT)'
+        comment: "Other South Asian: Asian alone, reporting this one Asian group only (B02015_028)"
+      - name: kazakh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_029E" AS BIGINT)'
+        comment: "Kazakh: Asian alone, reporting this one Asian group only (B02015_029)"
+      - name: uzbek
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_030E" AS BIGINT)'
+        comment: "Uzbek: Asian alone, reporting this one Asian group only (B02015_030)"
+      - name: other_central_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_031E" AS BIGINT)'
+        comment: "Other Central Asian: Asian alone, reporting this one Asian group only (B02015_031)"
+      - name: other_asian_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_032E" AS BIGINT)'
+        comment: "Other Asian, specified: Asian alone, reporting this one Asian group only (B02015_032)"
+      - name: other_asian_not_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_033E" AS BIGINT)'
+        comment: "Other Asian, not specified: Asian alone, reporting this one Asian group only (B02015_033)"
+      - name: afghan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."afghan_B02015" AS BIGINT)'
+        comment: "Afghan: Asian alone, reporting this one Asian group only (B02015 line 29 of the 2024 vintage on); NULL for earlier vintages, which did not publish Afghan separately (such people fall in other_central_asian or other_asian_specified)"
+      - name: two_or_more_asian_groups
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_034E" AS BIGINT)'
+        comment: "People reporting two or more Asian groups with no other race (B02015_034)"
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B02015)&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsAsianGroupsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_asian_alone_groups
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: acs_asian_any_groups
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Asian population by detailed Asian group (Chinese, Taiwanese, Hmong, Japanese, Korean,
+      Filipino, Vietnamese, Cambodian, Laotian, Thai, Burmese, Indonesian, Asian Indian,
+      Pakistani, Bangladeshi, Nepalese, Bhutanese, Sri Lankan, Sikh, Kazakh, Uzbek and others)
+      counting every person who reports the group, alone or in any combination (ACS 5-year table
+      B02018, Asian alone or in any combination by selected groups); a person reporting two Asian
+      groups, or an Asian group plus another race, is tallied under each, so the columns overlap
+      and sum to group_tallies_total, which exceeds the number of Asian people. Use the
+      acs_asian_alone_groups tables for non-overlapping counts. At state and county levels.
+      Vintages 2022 and later only: from the 2022 5-year release (2018-2022) the Census Bureau
+      regrouped these tables by region with new line numbering, so earlier vintages do not line up
+      column for column. Estimates only; margins of error are not loaded. year is the last year of
+      the 5-year window (year 2022 = ACS 2018-2022). Small areas have small counts and are noisy.
+      Source: Census Data API api.census.gov/data/{year}/acs/acs5. Requires CENSUS_API_KEY.
+
+    dimensions:
+      type:
+        - acs
+      # publish year; vintage = year - 2 (dataLag 2, as acs_year_range). minYear 2024 -> vintage 2022,
+      # the first with the regional B02015/B02018 layout.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2024
+        dataLag: 2
+      geography: *all_geographies
+
+    columns:
+      - *name_column
+      - *state_column
+      - *county_column
+      - *county_fips_column
+      - name: group_tallies_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_001E" AS BIGINT)'
+        comment: "Total Asian group tallies, the sum of the group columns below; a person reporting two Asian groups is tallied under both, so this exceeds the number of Asian people (B02018_001)"
+      - name: chinese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_002E" AS BIGINT)'
+        comment: "Chinese, except Taiwanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_002)"
+      - name: hmong
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_003E" AS BIGINT)'
+        comment: "Hmong: Asian alone or in any combination, including with other Asian groups or other races (B02018_003)"
+      - name: japanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_004E" AS BIGINT)'
+        comment: "Japanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_004)"
+      - name: korean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_005E" AS BIGINT)'
+        comment: "Korean: Asian alone or in any combination, including with other Asian groups or other races (B02018_005)"
+      - name: mongolian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_006E" AS BIGINT)'
+        comment: "Mongolian: Asian alone or in any combination, including with other Asian groups or other races (B02018_006)"
+      - name: okinawan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_007E" AS BIGINT)'
+        comment: "Okinawan: Asian alone or in any combination, including with other Asian groups or other races (B02018_007)"
+      - name: taiwanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_008E" AS BIGINT)'
+        comment: "Taiwanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_008)"
+      - name: other_east_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_009E" AS BIGINT)'
+        comment: "Other East Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_009)"
+      - name: burmese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_010E" AS BIGINT)'
+        comment: "Burmese: Asian alone or in any combination, including with other Asian groups or other races (B02018_010)"
+      - name: cambodian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_011E" AS BIGINT)'
+        comment: "Cambodian: Asian alone or in any combination, including with other Asian groups or other races (B02018_011)"
+      - name: filipino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_012E" AS BIGINT)'
+        comment: "Filipino: Asian alone or in any combination, including with other Asian groups or other races (B02018_012)"
+      - name: indonesian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_013E" AS BIGINT)'
+        comment: "Indonesian: Asian alone or in any combination, including with other Asian groups or other races (B02018_013)"
+      - name: laotian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_014E" AS BIGINT)'
+        comment: "Laotian: Asian alone or in any combination, including with other Asian groups or other races (B02018_014)"
+      - name: malaysian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_015E" AS BIGINT)'
+        comment: "Malaysian: Asian alone or in any combination, including with other Asian groups or other races (B02018_015)"
+      - name: mien
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_016E" AS BIGINT)'
+        comment: "Mien: Asian alone or in any combination, including with other Asian groups or other races (B02018_016)"
+      - name: singaporean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_017E" AS BIGINT)'
+        comment: "Singaporean: Asian alone or in any combination, including with other Asian groups or other races (B02018_017)"
+      - name: thai
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_018E" AS BIGINT)'
+        comment: "Thai: Asian alone or in any combination, including with other Asian groups or other races (B02018_018)"
+      - name: vietnamese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_019E" AS BIGINT)'
+        comment: "Vietnamese: Asian alone or in any combination, including with other Asian groups or other races (B02018_019)"
+      - name: other_southeast_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_020E" AS BIGINT)'
+        comment: "Other Southeast Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_020)"
+      - name: asian_indian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_021E" AS BIGINT)'
+        comment: "Asian Indian: Asian alone or in any combination, including with other Asian groups or other races (B02018_021)"
+      - name: bangladeshi
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_022E" AS BIGINT)'
+        comment: "Bangladeshi: Asian alone or in any combination, including with other Asian groups or other races (B02018_022)"
+      - name: bhutanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_023E" AS BIGINT)'
+        comment: "Bhutanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_023)"
+      - name: nepalese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_024E" AS BIGINT)'
+        comment: "Nepalese: Asian alone or in any combination, including with other Asian groups or other races (B02018_024)"
+      - name: pakistani
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_025E" AS BIGINT)'
+        comment: "Pakistani: Asian alone or in any combination, including with other Asian groups or other races (B02018_025)"
+      - name: sikh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_026E" AS BIGINT)'
+        comment: "Sikh: Asian alone or in any combination, including with other Asian groups or other races (B02018_026)"
+      - name: sri_lankan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_027E" AS BIGINT)'
+        comment: "Sri Lankan: Asian alone or in any combination, including with other Asian groups or other races (B02018_027)"
+      - name: other_south_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_028E" AS BIGINT)'
+        comment: "Other South Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_028)"
+      - name: kazakh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_029E" AS BIGINT)'
+        comment: "Kazakh: Asian alone or in any combination, including with other Asian groups or other races (B02018_029)"
+      - name: uzbek
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_030E" AS BIGINT)'
+        comment: "Uzbek: Asian alone or in any combination, including with other Asian groups or other races (B02018_030)"
+      - name: other_central_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_031E" AS BIGINT)'
+        comment: "Other Central Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_031)"
+      - name: other_asian_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_032E" AS BIGINT)'
+        comment: "Other Asian, specified: Asian alone or in any combination, including with other Asian groups or other races (B02018_032)"
+      - name: other_asian_not_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_033E" AS BIGINT)'
+        comment: "Other Asian, not specified: Asian alone or in any combination, including with other Asian groups or other races (B02018_033)"
+      - name: afghan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."afghan_B02018" AS BIGINT)'
+        comment: "Afghan: Asian alone or in any combination (B02018 line 29 of the 2024 vintage on); NULL for earlier vintages, which did not publish Afghan separately"
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B02018)&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsAsianGroupsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_asian_any_groups
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+
+  # ---------------------------------------------------------------------------
   # ACS AGE - Age distribution and median age
   # ---------------------------------------------------------------------------
   - name: acs_age
@@ -6042,6 +6527,746 @@ partitionedTables:
         incrementalKeys: [year]
         overwritePartitions: true
 
+  - name: acs_asian_alone_groups_cd
+    pattern: "type=acs_cd/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Asian population by detailed Asian group (Chinese, Taiwanese, Hmong, Japanese, Korean,
+      Filipino, Vietnamese, Cambodian, Laotian, Thai, Burmese, Indonesian, Asian Indian,
+      Pakistani, Bangladeshi, Nepalese, Bhutanese, Sri Lankan, Sikh, Kazakh, Uzbek and others) for
+      people reporting exactly one Asian group (ACS 5-year table B02015, Detailed Asian Groups,
+      Asian alone by selected groups); the group columns sum to asian_alone_total, with
+      two_or_more_asian_groups counted separately. For every U.S. House district. Vintages 2022
+      and later only: from the 2022 5-year release (2018-2022) the Census Bureau regrouped these
+      tables by region with new line numbering, so earlier vintages do not line up column for
+      column. Estimates only; margins of error are not loaded. year is the last year of the 5-year
+      window (year 2022 = ACS 2018-2022). Small areas have small counts and are noisy. Covers the
+      435 voting districts plus the non-voting delegates (district 98) for each vintage from 2022;
+      placeholder rows for states whose districts are undefined in a vintage are not stored. The
+      congress column says which Congress's lines each vintage uses; never compare a district
+      across Congresses without checking it, and do not join geo.congressional_districts on
+      cd_fips alone. Source: Census Data API api.census.gov/data/{year}/acs/acs5 with
+      for=congressional district. Requires CENSUS_API_KEY.
+    dqRowLimit: 10000
+
+    dimensions:
+      type:
+        - acs_cd
+      # publish year; vintage = year - 1 (released December of V+1). minYear 2023 -> vintage 2022,
+      # the first with the regional B02015/B02018 layout.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2023
+        dataLag: 1
+        releaseMonth: 12
+        descending: true
+
+    columns:
+      - name: cd_fips
+        type: string
+        nullable: false
+        expression: 'src."state" || src."congressional district"'
+        comment: 4-digit congressional district code, state FIPS + district number (00 = at-large, 98 = non-voting delegate or resident commissioner); joins geo.congressional_districts.cd_fips for the same Congress
+      - name: state_fips
+        type: string
+        nullable: false
+        expression: 'src."state"'
+        comment: 2-digit state FIPS code (FK to geo.state_ref)
+      - name: district
+        type: string
+        nullable: false
+        expression: 'src."congressional district"'
+        comment: 2-digit district number within the state; 00 at-large, 98 non-voting delegate (DC, Puerto Rico)
+      - name: congress
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(regexp_extract(src."NAME", ''\((\d+)(st|nd|rd|th) Congress'', 1) AS INTEGER)'
+        comment: Congress whose district lines the row uses (118 = 118th Congress), parsed from the Census geography name; district lines change with it
+      - name: geo_name
+        type: string
+        nullable: false
+        expression: 'src."NAME"'
+        comment: Census geography name, e.g. Congressional District 1 (118th Congress), Alabama
+      - name: asian_alone_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_001E" AS BIGINT)'
+        comment: "Total Asian alone, equal to the sum of the group columns below (B02015_001)"
+      - name: chinese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_002E" AS BIGINT)'
+        comment: "Chinese, except Taiwanese: Asian alone, reporting this one Asian group only (B02015_002)"
+      - name: hmong
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_003E" AS BIGINT)'
+        comment: "Hmong: Asian alone, reporting this one Asian group only (B02015_003)"
+      - name: japanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_004E" AS BIGINT)'
+        comment: "Japanese: Asian alone, reporting this one Asian group only (B02015_004)"
+      - name: korean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_005E" AS BIGINT)'
+        comment: "Korean: Asian alone, reporting this one Asian group only (B02015_005)"
+      - name: mongolian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_006E" AS BIGINT)'
+        comment: "Mongolian: Asian alone, reporting this one Asian group only (B02015_006)"
+      - name: okinawan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_007E" AS BIGINT)'
+        comment: "Okinawan: Asian alone, reporting this one Asian group only (B02015_007)"
+      - name: taiwanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_008E" AS BIGINT)'
+        comment: "Taiwanese: Asian alone, reporting this one Asian group only (B02015_008)"
+      - name: other_east_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_009E" AS BIGINT)'
+        comment: "Other East Asian: Asian alone, reporting this one Asian group only (B02015_009)"
+      - name: burmese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_010E" AS BIGINT)'
+        comment: "Burmese: Asian alone, reporting this one Asian group only (B02015_010)"
+      - name: cambodian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_011E" AS BIGINT)'
+        comment: "Cambodian: Asian alone, reporting this one Asian group only (B02015_011)"
+      - name: filipino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_012E" AS BIGINT)'
+        comment: "Filipino: Asian alone, reporting this one Asian group only (B02015_012)"
+      - name: indonesian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_013E" AS BIGINT)'
+        comment: "Indonesian: Asian alone, reporting this one Asian group only (B02015_013)"
+      - name: laotian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_014E" AS BIGINT)'
+        comment: "Laotian: Asian alone, reporting this one Asian group only (B02015_014)"
+      - name: malaysian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_015E" AS BIGINT)'
+        comment: "Malaysian: Asian alone, reporting this one Asian group only (B02015_015)"
+      - name: mien
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_016E" AS BIGINT)'
+        comment: "Mien: Asian alone, reporting this one Asian group only (B02015_016)"
+      - name: singaporean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_017E" AS BIGINT)'
+        comment: "Singaporean: Asian alone, reporting this one Asian group only (B02015_017)"
+      - name: thai
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_018E" AS BIGINT)'
+        comment: "Thai: Asian alone, reporting this one Asian group only (B02015_018)"
+      - name: vietnamese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_019E" AS BIGINT)'
+        comment: "Vietnamese: Asian alone, reporting this one Asian group only (B02015_019)"
+      - name: other_southeast_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_020E" AS BIGINT)'
+        comment: "Other Southeast Asian: Asian alone, reporting this one Asian group only (B02015_020)"
+      - name: asian_indian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_021E" AS BIGINT)'
+        comment: "Asian Indian: Asian alone, reporting this one Asian group only (B02015_021)"
+      - name: bangladeshi
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_022E" AS BIGINT)'
+        comment: "Bangladeshi: Asian alone, reporting this one Asian group only (B02015_022)"
+      - name: bhutanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_023E" AS BIGINT)'
+        comment: "Bhutanese: Asian alone, reporting this one Asian group only (B02015_023)"
+      - name: nepalese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_024E" AS BIGINT)'
+        comment: "Nepalese: Asian alone, reporting this one Asian group only (B02015_024)"
+      - name: pakistani
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_025E" AS BIGINT)'
+        comment: "Pakistani: Asian alone, reporting this one Asian group only (B02015_025)"
+      - name: sikh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_026E" AS BIGINT)'
+        comment: "Sikh: Asian alone, reporting this one Asian group only (B02015_026)"
+      - name: sri_lankan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_027E" AS BIGINT)'
+        comment: "Sri Lankan: Asian alone, reporting this one Asian group only (B02015_027)"
+      - name: other_south_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_028E" AS BIGINT)'
+        comment: "Other South Asian: Asian alone, reporting this one Asian group only (B02015_028)"
+      - name: kazakh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_029E" AS BIGINT)'
+        comment: "Kazakh: Asian alone, reporting this one Asian group only (B02015_029)"
+      - name: uzbek
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_030E" AS BIGINT)'
+        comment: "Uzbek: Asian alone, reporting this one Asian group only (B02015_030)"
+      - name: other_central_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_031E" AS BIGINT)'
+        comment: "Other Central Asian: Asian alone, reporting this one Asian group only (B02015_031)"
+      - name: other_asian_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_032E" AS BIGINT)'
+        comment: "Other Asian, specified: Asian alone, reporting this one Asian group only (B02015_032)"
+      - name: other_asian_not_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_033E" AS BIGINT)'
+        comment: "Other Asian, not specified: Asian alone, reporting this one Asian group only (B02015_033)"
+      - name: afghan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."afghan_B02015" AS BIGINT)'
+        comment: "Afghan: Asian alone, reporting this one Asian group only (B02015 line 29 of the 2024 vintage on); NULL for earlier vintages, which did not publish Afghan separately (such people fall in other_central_asian or other_asian_specified)"
+      - name: two_or_more_asian_groups
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02015_034E" AS BIGINT)'
+        comment: "People reporting two or more Asian groups with no other race (B02015_034)"
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B02015)&for=congressional%20district:*&in=state:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsAsianGroupsCdTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs_cd/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_asian_alone_groups_cd
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  - name: acs_asian_any_groups_cd
+    pattern: "type=acs_cd/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Asian population by detailed Asian group (Chinese, Taiwanese, Hmong, Japanese, Korean,
+      Filipino, Vietnamese, Cambodian, Laotian, Thai, Burmese, Indonesian, Asian Indian,
+      Pakistani, Bangladeshi, Nepalese, Bhutanese, Sri Lankan, Sikh, Kazakh, Uzbek and others)
+      counting every person who reports the group, alone or in any combination (ACS 5-year table
+      B02018, Asian alone or in any combination by selected groups); a person reporting two Asian
+      groups, or an Asian group plus another race, is tallied under each, so the columns overlap
+      and sum to group_tallies_total, which exceeds the number of Asian people. Use the
+      acs_asian_alone_groups tables for non-overlapping counts. For every U.S. House district.
+      Vintages 2022 and later only: from the 2022 5-year release (2018-2022) the Census Bureau
+      regrouped these tables by region with new line numbering, so earlier vintages do not line up
+      column for column. Estimates only; margins of error are not loaded. year is the last year of
+      the 5-year window (year 2022 = ACS 2018-2022). Small areas have small counts and are noisy.
+      Covers the 435 voting districts plus the non-voting delegates (district 98) for each vintage
+      from 2022; placeholder rows for states whose districts are undefined in a vintage are not
+      stored. The congress column says which Congress's lines each vintage uses; never compare a
+      district across Congresses without checking it, and do not join geo.congressional_districts
+      on cd_fips alone. Source: Census Data API api.census.gov/data/{year}/acs/acs5 with
+      for=congressional district. Requires CENSUS_API_KEY.
+    dqRowLimit: 10000
+
+    dimensions:
+      type:
+        - acs_cd
+      # publish year; vintage = year - 1 (released December of V+1). minYear 2023 -> vintage 2022,
+      # the first with the regional B02015/B02018 layout.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2023
+        dataLag: 1
+        releaseMonth: 12
+        descending: true
+
+    columns:
+      - name: cd_fips
+        type: string
+        nullable: false
+        expression: 'src."state" || src."congressional district"'
+        comment: 4-digit congressional district code, state FIPS + district number (00 = at-large, 98 = non-voting delegate or resident commissioner); joins geo.congressional_districts.cd_fips for the same Congress
+      - name: state_fips
+        type: string
+        nullable: false
+        expression: 'src."state"'
+        comment: 2-digit state FIPS code (FK to geo.state_ref)
+      - name: district
+        type: string
+        nullable: false
+        expression: 'src."congressional district"'
+        comment: 2-digit district number within the state; 00 at-large, 98 non-voting delegate (DC, Puerto Rico)
+      - name: congress
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(regexp_extract(src."NAME", ''\((\d+)(st|nd|rd|th) Congress'', 1) AS INTEGER)'
+        comment: Congress whose district lines the row uses (118 = 118th Congress), parsed from the Census geography name; district lines change with it
+      - name: geo_name
+        type: string
+        nullable: false
+        expression: 'src."NAME"'
+        comment: Census geography name, e.g. Congressional District 1 (118th Congress), Alabama
+      - name: group_tallies_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_001E" AS BIGINT)'
+        comment: "Total Asian group tallies, the sum of the group columns below; a person reporting two Asian groups is tallied under both, so this exceeds the number of Asian people (B02018_001)"
+      - name: chinese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_002E" AS BIGINT)'
+        comment: "Chinese, except Taiwanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_002)"
+      - name: hmong
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_003E" AS BIGINT)'
+        comment: "Hmong: Asian alone or in any combination, including with other Asian groups or other races (B02018_003)"
+      - name: japanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_004E" AS BIGINT)'
+        comment: "Japanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_004)"
+      - name: korean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_005E" AS BIGINT)'
+        comment: "Korean: Asian alone or in any combination, including with other Asian groups or other races (B02018_005)"
+      - name: mongolian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_006E" AS BIGINT)'
+        comment: "Mongolian: Asian alone or in any combination, including with other Asian groups or other races (B02018_006)"
+      - name: okinawan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_007E" AS BIGINT)'
+        comment: "Okinawan: Asian alone or in any combination, including with other Asian groups or other races (B02018_007)"
+      - name: taiwanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_008E" AS BIGINT)'
+        comment: "Taiwanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_008)"
+      - name: other_east_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_009E" AS BIGINT)'
+        comment: "Other East Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_009)"
+      - name: burmese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_010E" AS BIGINT)'
+        comment: "Burmese: Asian alone or in any combination, including with other Asian groups or other races (B02018_010)"
+      - name: cambodian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_011E" AS BIGINT)'
+        comment: "Cambodian: Asian alone or in any combination, including with other Asian groups or other races (B02018_011)"
+      - name: filipino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_012E" AS BIGINT)'
+        comment: "Filipino: Asian alone or in any combination, including with other Asian groups or other races (B02018_012)"
+      - name: indonesian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_013E" AS BIGINT)'
+        comment: "Indonesian: Asian alone or in any combination, including with other Asian groups or other races (B02018_013)"
+      - name: laotian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_014E" AS BIGINT)'
+        comment: "Laotian: Asian alone or in any combination, including with other Asian groups or other races (B02018_014)"
+      - name: malaysian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_015E" AS BIGINT)'
+        comment: "Malaysian: Asian alone or in any combination, including with other Asian groups or other races (B02018_015)"
+      - name: mien
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_016E" AS BIGINT)'
+        comment: "Mien: Asian alone or in any combination, including with other Asian groups or other races (B02018_016)"
+      - name: singaporean
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_017E" AS BIGINT)'
+        comment: "Singaporean: Asian alone or in any combination, including with other Asian groups or other races (B02018_017)"
+      - name: thai
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_018E" AS BIGINT)'
+        comment: "Thai: Asian alone or in any combination, including with other Asian groups or other races (B02018_018)"
+      - name: vietnamese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_019E" AS BIGINT)'
+        comment: "Vietnamese: Asian alone or in any combination, including with other Asian groups or other races (B02018_019)"
+      - name: other_southeast_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_020E" AS BIGINT)'
+        comment: "Other Southeast Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_020)"
+      - name: asian_indian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_021E" AS BIGINT)'
+        comment: "Asian Indian: Asian alone or in any combination, including with other Asian groups or other races (B02018_021)"
+      - name: bangladeshi
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_022E" AS BIGINT)'
+        comment: "Bangladeshi: Asian alone or in any combination, including with other Asian groups or other races (B02018_022)"
+      - name: bhutanese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_023E" AS BIGINT)'
+        comment: "Bhutanese: Asian alone or in any combination, including with other Asian groups or other races (B02018_023)"
+      - name: nepalese
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_024E" AS BIGINT)'
+        comment: "Nepalese: Asian alone or in any combination, including with other Asian groups or other races (B02018_024)"
+      - name: pakistani
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_025E" AS BIGINT)'
+        comment: "Pakistani: Asian alone or in any combination, including with other Asian groups or other races (B02018_025)"
+      - name: sikh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_026E" AS BIGINT)'
+        comment: "Sikh: Asian alone or in any combination, including with other Asian groups or other races (B02018_026)"
+      - name: sri_lankan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_027E" AS BIGINT)'
+        comment: "Sri Lankan: Asian alone or in any combination, including with other Asian groups or other races (B02018_027)"
+      - name: other_south_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_028E" AS BIGINT)'
+        comment: "Other South Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_028)"
+      - name: kazakh
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_029E" AS BIGINT)'
+        comment: "Kazakh: Asian alone or in any combination, including with other Asian groups or other races (B02018_029)"
+      - name: uzbek
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_030E" AS BIGINT)'
+        comment: "Uzbek: Asian alone or in any combination, including with other Asian groups or other races (B02018_030)"
+      - name: other_central_asian
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_031E" AS BIGINT)'
+        comment: "Other Central Asian: Asian alone or in any combination, including with other Asian groups or other races (B02018_031)"
+      - name: other_asian_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_032E" AS BIGINT)'
+        comment: "Other Asian, specified: Asian alone or in any combination, including with other Asian groups or other races (B02018_032)"
+      - name: other_asian_not_specified
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02018_033E" AS BIGINT)'
+        comment: "Other Asian, not specified: Asian alone or in any combination, including with other Asian groups or other races (B02018_033)"
+      - name: afghan
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."afghan_B02018" AS BIGINT)'
+        comment: "Afghan: Asian alone or in any combination (B02018 line 29 of the 2024 vintage on); NULL for earlier vintages, which did not publish Afghan separately"
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B02018)&for=congressional%20district:*&in=state:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsAsianGroupsCdTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs_cd/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_asian_any_groups_cd
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  - name: acs_race_ethnicity_cd
+    pattern: "type=acs_cd/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Population counts by race (White, Black, American Indian/Alaska Native, Asian, Pacific
+      Islander, other, two-or-more) and by Hispanic/Latino origin, from the ACS 5-year survey, for
+      every U.S. House district (the congressional-district counterpart of acs_race_ethnicity; the
+      same race and Hispanic columns plus total_population). Margins of error are included. year
+      is the last year of the 5-year window (year 2022 = ACS 2018-2022). Covers the 435 voting
+      districts plus the non-voting delegates (district 98) for each vintage from 2022;
+      placeholder rows for states whose districts are undefined in a vintage are not stored. The
+      congress column says which Congress's lines each vintage uses; never compare a district
+      across Congresses without checking it, and do not join geo.congressional_districts on
+      cd_fips alone. Source: Census Data API api.census.gov/data/{year}/acs/acs5 with
+      for=congressional district. Requires CENSUS_API_KEY.
+    dqRowLimit: 10000
+
+    dimensions:
+      type:
+        - acs_cd
+      # publish year; vintage = year - 1 (released December of V+1). minYear 2023 -> vintage 2022,
+      # the first with the regional B02015/B02018 layout.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2023
+        dataLag: 1
+        releaseMonth: 12
+        descending: true
+
+    columns:
+      - name: cd_fips
+        type: string
+        nullable: false
+        expression: 'src."state" || src."congressional district"'
+        comment: 4-digit congressional district code, state FIPS + district number (00 = at-large, 98 = non-voting delegate or resident commissioner); joins geo.congressional_districts.cd_fips for the same Congress
+      - name: state_fips
+        type: string
+        nullable: false
+        expression: 'src."state"'
+        comment: 2-digit state FIPS code (FK to geo.state_ref)
+      - name: district
+        type: string
+        nullable: false
+        expression: 'src."congressional district"'
+        comment: 2-digit district number within the state; 00 at-large, 98 non-voting delegate (DC, Puerto Rico)
+      - name: congress
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(regexp_extract(src."NAME", ''\((\d+)(st|nd|rd|th) Congress'', 1) AS INTEGER)'
+        comment: Congress whose district lines the row uses (118 = 118th Congress), parsed from the Census geography name; district lines change with it
+      - name: geo_name
+        type: string
+        nullable: false
+        expression: 'src."NAME"'
+        comment: Census geography name, e.g. Congressional District 1 (118th Congress), Alabama
+      - name: total_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_001E" AS BIGINT)'
+        comment: "Total population (B02001_001)"
+      - name: white_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_002E" AS BIGINT)'
+        comment: "White alone (B02001_002)"
+      - name: white_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_002M" AS BIGINT) END'
+        comment: "90% CI margin of error for white_alone (Census variable B02001_002M; negative sentinels normalized to null)"
+      - name: black_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_003E" AS BIGINT)'
+        comment: "Black or African American alone (B02001_003)"
+      - name: black_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_003M" AS BIGINT) END'
+        comment: "90% CI margin of error for black_alone (Census variable B02001_003M; negative sentinels normalized to null)"
+      - name: american_indian_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_004E" AS BIGINT)'
+        comment: "American Indian and Alaska Native alone (B02001_004)"
+      - name: american_indian_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_004M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_004M" AS BIGINT) END'
+        comment: "90% CI margin of error for american_indian_alone (Census variable B02001_004M; negative sentinels normalized to null)"
+      - name: asian_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_005E" AS BIGINT)'
+        comment: "Asian alone (B02001_005)"
+      - name: asian_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_005M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_005M" AS BIGINT) END'
+        comment: "90% CI margin of error for asian_alone (Census variable B02001_005M; negative sentinels normalized to null)"
+      - name: pacific_islander_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_006E" AS BIGINT)'
+        comment: "Native Hawaiian and Other Pacific Islander alone (B02001_006)"
+      - name: pacific_islander_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_006M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_006M" AS BIGINT) END'
+        comment: "90% CI margin of error for pacific_islander_alone (Census variable B02001_006M; negative sentinels normalized to null)"
+      - name: other_race_alone
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_007E" AS BIGINT)'
+        comment: "Some other race alone (B02001_007)"
+      - name: other_race_alone_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_007M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_007M" AS BIGINT) END'
+        comment: "90% CI margin of error for other_race_alone (Census variable B02001_007M; negative sentinels normalized to null)"
+      - name: two_or_more_races
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B02001_008E" AS BIGINT)'
+        comment: "Two or more races (B02001_008)"
+      - name: two_or_more_races_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B02001_008M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B02001_008M" AS BIGINT) END'
+        comment: "90% CI margin of error for two_or_more_races (Census variable B02001_008M; negative sentinels normalized to null)"
+      - name: hispanic_latino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B03003_003E" AS BIGINT)'
+        comment: "Hispanic or Latino origin (any race) (B03003_003)"
+      - name: hispanic_latino_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B03003_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B03003_003M" AS BIGINT) END'
+        comment: "90% CI margin of error for hispanic_latino (Census variable B03003_003M; negative sentinels normalized to null)"
+      - name: not_hispanic_latino
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B03003_002E" AS BIGINT)'
+        comment: "Not Hispanic or Latino (B03003_002)"
+      - name: not_hispanic_latino_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B03003_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B03003_002M" AS BIGINT) END'
+        comment: "90% CI margin of error for not_hispanic_latino (Census variable B03003_002M; negative sentinels normalized to null)"
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B02001_001E,B02001_002E,B02001_002M,B02001_003E,B02001_003M,B02001_004E,B02001_004M,B02001_005E,B02001_005M,B02001_006E,B02001_006M,B02001_007E,B02001_007M,B02001_008E,B02001_008M,B03003_003E,B03003_003M,B03003_002E,B03003_002M&for=congressional%20district:*&in=state:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsCongressionalDistrictTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs_cd/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_race_ethnicity_cd
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
 # ============================================================================
 # COUNTY BUSINESS PATTERNS (CBP)
 # Annual business establishment and employment data by industry
@@ -10655,6 +11880,54 @@ constraints:
         targetColumns: [county_fips]
 
   acs_congressional_district:
+    primaryKey: [year, cd_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs_asian_alone_groups:
+    primaryKey: [year, geography, state, county]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  acs_asian_any_groups:
+    primaryKey: [year, geography, state, county]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  acs_asian_alone_groups_cd:
+    primaryKey: [year, cd_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs_asian_any_groups_cd:
+    primaryKey: [year, cd_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs_race_ethnicity_cd:
     primaryKey: [year, cd_fips]
     foreignKeys:
       - columns: [state_fips]
