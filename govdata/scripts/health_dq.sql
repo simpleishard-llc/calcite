@@ -7,7 +7,7 @@
 --         cms_hospital_quality, medicaid_drug_utilization, cdc_mortality, cdc_brfss,
 --         cms_open_payments, rxnorm_drugs, who_gho_indicators, cms_pos_facilities,
 --         ahrf_physician_supply, cms_pos_termination_history, hospital_cost_report_financials,
---         chr_premature_death_trends
+--         chr_premature_death_trends, oecd_health_expenditure
 -- All tables are Iceberg; reads via iceberg_scan.
 -- Partition columns per table:
 --   Most tables: 'type'
@@ -3929,6 +3929,66 @@ SELECT 'health', 'chr_premature_death_trends', 'T7_rate_plausible',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_premature_death_trends', allow_moved_paths := true)
       WHERE geo_level = 'county' AND premature_death_rate IS NOT NULL
         AND (premature_death_rate <= 0 OR premature_death_rate > 100000));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: oecd_health_expenditure (OECD SHA, snapshot; partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T2_row_count',
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END, n, 50000, 'Expected >=50000 rows (72,886 at onboard: ~60 areas x financing schemes x units x years)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+-- T5: obs_status is excluded: OECD flags only a minority of observations, so it can be sparse.
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'obs_status')));
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE ref_area IS NULL OR year IS NULL OR financing_scheme IS NULL OR unit_measure IS NULL OR price_base IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (ref_area, year, financing_scheme, unit_measure, price_base) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) GROUP BY ref_area, year, financing_scheme, unit_measure, price_base HAVING COUNT(*) > 1));
+
+-- T7: U.S. 2022 total current health expenditure is about 16.7 percent of GDP (OECD Health at a Glance 2023/24)
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T7_usa_2022_pct_gdp',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'USA 2022 total expenditure percent of GDP between 16 and 17.5'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE ref_area = 'USA' AND year = 2022 AND financing_scheme = '_T' AND unit_measure = 'PT_B1GQ' AND value BETWEEN 16.0 AND 17.5);
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T7_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with year outside [1970, current year]'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE year < 1970 OR year > YEAR(CURRENT_DATE));
+
+INSERT INTO dq_results
+SELECT 'health', 'oecd_health_expenditure', 'T7_pct_gdp_plausible',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'PT_B1GQ rows outside [0, 40] percent of GDP (zero is a real value: a scheme with no spending)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/oecd_health_expenditure', allow_moved_paths := true) WHERE unit_measure = 'PT_B1GQ' AND value IS NOT NULL AND (value < 0 OR value > 40));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: aca_qhp_county_premiums (new 7 Nov 2026)
