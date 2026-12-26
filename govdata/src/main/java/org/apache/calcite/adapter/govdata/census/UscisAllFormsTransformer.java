@@ -58,7 +58,7 @@ public class UscisAllFormsTransformer implements StreamingResponseTransformer {
       "I-601A", "I-730", "I-751", "I-765", "I-800", "I-817", "I-821", "I-821D", "I-824", "I-829",
       "I-870", "I-881", "I-899", "I-90", "I-914", "I-918", "I-924", "I-924A", "I-929", "I-941",
       "I-956", "I-956F", "I-956G", "I-956H", "I-956K", "N-336", "N-400", "N-565", "N-600",
-      "N-648"));
+      "N-648", "Legalization", "EOIR Adjustment", "Waivers"));
   private static final int MAX_HEADING_LENGTH = 60;
   private static final int FIRST_COL = 2;
   private static final int FYTD_FIRST_COL = 8;
@@ -136,18 +136,23 @@ public class UscisAllFormsTransformer implements StreamingResponseTransformer {
       if (code.isEmpty() || code.equalsIgnoreCase("TOTAL")) {
         continue;
       }
+      if (code.endsWith(":")) {
+        // "Notes:", "Source:", "References:", "Table Key:" start the footnotes below the table
+        break;
+      }
       Cell received = row.getCell(FIRST_COL);
-      if (received == null || received.getCellType() != CellType.NUMERIC) {
-        if (!isHeadingOnly(row, fmt)) {
-          throw new IllegalStateException("uscis_all_forms: row '" + code
-              + "' has no numeric forms-received count for " + where);
-        }
+      boolean numeric = received != null && received.getCellType() == CellType.NUMERIC;
+      if (!numeric && isHeadingOnly(row, fmt)) {
         if (code.length() > MAX_HEADING_LENGTH) {
           // the source and footnote lines below the table
           break;
         }
         category = code;
         continue;
+      }
+      if (!numeric && fmt.formatCellValue(row.getCell(1)).trim().isEmpty()) {
+        throw new IllegalStateException("uscis_all_forms: row '" + code
+            + "' is neither a category heading nor a titled form row for " + where);
       }
       if (category == null) {
         throw new IllegalStateException("uscis_all_forms: form '" + code

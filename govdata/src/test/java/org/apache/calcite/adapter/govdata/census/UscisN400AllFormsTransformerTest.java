@@ -43,6 +43,7 @@ class UscisN400AllFormsTransformerTest {
     assertEquals("I-526", UscisAllFormsTransformer.formNumber("I-5269"));
     assertEquals("I-600", UscisAllFormsTransformer.formNumber("I-6007"));
     assertEquals("DS-230 (IV)", UscisAllFormsTransformer.formNumber("DS-230 (IV)24"));
+    assertEquals("Legalization", UscisAllFormsTransformer.formNumber("Legalization13"));
     assertEquals("I-90", UscisAllFormsTransformer.formNumber("I-90"));
     assertEquals("I-130", UscisAllFormsTransformer.formNumber("I-130"));
   }
