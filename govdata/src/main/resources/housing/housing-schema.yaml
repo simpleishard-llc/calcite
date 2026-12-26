@@ -2059,8 +2059,8 @@ partitionedTables:
       Homeowners insurance premiums, claims and non-renewals by ZIP Code and year,
       2018-2022, from the U.S. Treasury Federal Insurance Office release of January 2025
       (NAIC / state regulator data call). One row per (zip, data_year). Measures:
-      premium_per_policy_usd (average annual written premium per policy, nominal
-      dollars), claim_frequency, claim_severity_usd, paid_loss_ratio, nonrenewal_rate,
+      premium_per_policy_usd (average annual written premium per policy, inflation-adjusted
+      dollars), claim_frequency, claim_severity_usd (inflation-adjusted dollars), paid_loss_ratio, nonrenewal_rate,
       nonpayment_cancellation_rate and other_cancellation_rate; all rates are fractions,
       not percents. Only ZIP Codes with at least 10 reporting insurers and 50 policies are
       published. Excludes residual-market (FAIR plan) and surplus-lines policies and flood
@@ -2101,7 +2101,10 @@ partitionedTables:
       - name: claim_severity_usd
         type: double
         nullable: false
-        comment: Losses paid in the year divided by paid claims, nominal USD; can be negative (recoveries)
+        comment: >-
+          Losses paid in the year divided by paid claims, in real (inflation-adjusted) USD, not nominal:
+          Treasury deflated losses with the average of the BLS Producer Price Index for single-family
+          residential construction (goods and services); can be negative (recoveries)
       - name: paid_loss_ratio
         type: double
         nullable: false
@@ -2109,7 +2112,10 @@ partitionedTables:
       - name: premium_per_policy_usd
         type: double
         nullable: false
-        comment: Written premium divided by policies in force at year end, nominal USD per policy
+        comment: >-
+          Written premium divided by policies in force at year end, in real (inflation-adjusted) USD per
+          policy, not nominal: Treasury deflated premiums with the BLS Consumer Price Index for All Urban
+          Consumers (CPI-U). Values are comparable across 2018-2022 without further deflating
       - name: nonrenewal_rate
         type: double
         nullable: true
@@ -3701,7 +3707,7 @@ views:
     comment: >
       State-year homeowners insurance premiums, 2018-2022, summarised across the ZIP
       Codes of homeowners_insurance_zip: median_zip_premium_usd and mean_zip_premium_usd
-      (nominal USD per policy), median_zip_nonrenewal_rate (fraction) and zip_count.
+      (inflation-adjusted USD per policy, as published by Treasury), median_zip_nonrenewal_rate (fraction) and zip_count.
       These are ZIP-level statistics in which every published ZIP Code counts equally;
       they are NOT the policy-weighted state average premium that NAIC or Treasury would
       report, because the source publishes no policy counts. Each ZIP Code is assigned to
