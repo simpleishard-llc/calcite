@@ -632,7 +632,7 @@ final class QuestionDiagnostics {
     /** Exact dimension values that denote a pre-aggregated total rather than a part. */
     private static final Set<String> ROLLUP_EXACT = new HashSet<>(Arrays.asList(
         "total", "totals", "all", "overall", "any", "all sectors", "all industries", "all types", "all ages",
-        "all races", "both sexes", "all workers", "all items", "all other", "combined"));
+        "all races", "both sexes", "all workers", "all items", "combined"));
 
     /**
      * Census divisions and regions. These are rollups of states, but unlike "All Sectors" the
@@ -670,6 +670,10 @@ final class QuestionDiagnostics {
         "virginia", "washington", "west virginia", "wisconsin", "wyoming"));
 
     private static boolean looksLikeRollup(String v) {
+        // "All Other X" is a residual leaf bucket (the parts not listed separately), not a sum of them.
+        if (v.startsWith("all other")) {
+            return false;
+        }
         if (ROLLUP_EXACT.contains(v)) {
             return true;
         }
