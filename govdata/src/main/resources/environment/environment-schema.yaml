@@ -1951,6 +1951,146 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA STATE GHG INVENTORY — all-sector greenhouse gas emissions by state (snapshot zip/XLSX)
+  # ---------------------------------------------------------------------------
+  - name: ghg_state_inventory
+    # Freshness gate: landing-page scrape (the zip URL embeds the release date). A
+    # Last-Modified probe skips the re-download and re-materialize on unchanged runs.
+    freshness:
+      type: last_modified
+    pattern: "type=ghg_state_inventory/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks by State — every source of
+      greenhouse gas in each state (vehicles, homes, farms, power plants, industry, land use),
+      not just reporting facilities, 1990 through the latest inventory year (2022 in the
+      1990-2022 release). One row per state, year, economic sector, source line (sector,
+      subsector, category, sub_category) and gas, in million metric tons of CO2 equivalent
+      (Tg CO2e, AR5 100-year GWPs, so 1 Tg = 1 million metric tons). econ_sector is
+      Agriculture, Commercial, Electric Power Industry, Industry, Residential, Transportation,
+      U.S. Territories or 'LULUCF Sector Net Total' (land use, land-use change and forestry,
+      net of removals: sinks are negative). Summing emissions_mmt_co2e over every row for a
+      state and year gives its net total; exclude the LULUCF econ_sector for gross emissions,
+      and filter ghg_category (CO2, CH4, N2O, HFC, PFC, SF6, NF3) for one gas. state is the
+      postal code for states and DC, plus territory codes (PR, GU, VI, AS ...), FO (federal
+      offshore oil and gas), USTERR (aggregated territories) and National (not yet allocated
+      to a state, kept so totals match the national inventory); the sum over all state values
+      in 2022 is about 5,490 million metric tons net, matching the national inventory. Zero
+      cells in the workbook are not rows (zero means no activity, not occurring or not
+      estimated per EPA's README). This is EPA's consistent-method estimate for every state, not a
+      state's own official inventory (Washington's or California's own totals differ), and
+      it is a full snapshot replaced on each release; inventory_end_year and release_version
+      identify the release so revisions can be told apart. Energy-related CO2 by state and
+      fuel from EIA is a different method; the national EIA series is energy.eia_co2_emissions
+      and facility-level reporting is environment.ghg_emissions. Source: EPA, All State GHG
+      Inventory Data workbook, sheet 'Data by Economic Sectors', linked from
+      https://www.epa.gov/ghgemissions/state-ghg-emissions-and-removals.
+
+    dimensions:
+      type:
+        - ghg_state_inventory
+
+    columns:
+      - <<: *year_column
+      - name: state
+        type: string
+        nullable: false
+        comment: "State, DC or territory postal code; FO (federal offshore), USTERR (aggregated territories) or National (unallocated); PK component"
+      - name: econ_sector
+        type: string
+        nullable: true
+        comment: "Economic sector: Agriculture, Commercial, Electric Power Industry, Industry, Residential, Transportation, U.S. Territories, LULUCF Sector Net Total; PK component"
+      - name: econ_subsector
+        type: string
+        nullable: true
+        comment: "Source group within the economic sector, e.g. 'Carbon Dioxide from Fossil Fuel Combustion', 'Enteric Fermentation'; null for the LULUCF net total; PK component"
+      - name: sector
+        type: string
+        nullable: true
+        comment: "IPCC/UNFCCC sector (Energy, Industrial Processes, Agriculture, Waste, LULUCF); PK component"
+      - name: subsector
+        type: string
+        nullable: true
+        comment: "IPCC subsector, e.g. Fossil Fuel Combustion; PK component"
+      - name: category
+        type: string
+        nullable: true
+        comment: "IPCC category within the subsector; PK component"
+      - name: sub_category
+        type: string
+        nullable: true
+        comment: "Finer source detail, the workbook's SubCategory1 to SubCategory5 joined with ' > '; PK component"
+      - name: carbon_pool
+        type: string
+        nullable: true
+        comment: "LULUCF carbon pool or flux (Aboveground Biomass, Mineral Soil ...); null outside LULUCF; PK component"
+      - name: fuel1
+        type: string
+        nullable: true
+        comment: "High-level fuel for fossil fuel combustion lines (Coal, Natural Gas, Petroleum ...); PK component"
+      - name: fuel2
+        type: string
+        nullable: true
+        comment: "Detailed fuel for fossil fuel combustion lines; PK component"
+      - name: ghg
+        type: string
+        nullable: false
+        comment: "Specific gas as published (Carbon Dioxide, Methane, Nitrous Oxide or an individual HFC/PFC compound); PK component"
+      - name: ghg_category
+        type: string
+        nullable: true
+        comment: "Gas group: CO2, CH4, N2O, HFC, PFC, SF6 or NF3"
+      - name: gwp
+        type: double
+        nullable: false
+        comment: "AR5 100-year global warming potential applied to convert the gas to CO2 equivalent"
+      - name: emissions_mmt_co2e
+        type: double
+        nullable: false
+        comment: "Emissions in million metric tons of CO2 equivalent (Tg CO2e); negative for removals by sinks; never zero"
+      - name: inventory_end_year
+        type: integer
+        nullable: false
+        comment: "Last year covered by the inventory release this row came from (2022 for the 1990-2022 release)"
+      - name: release_version
+        type: string
+        nullable: false
+        comment: "EPA workbook version tag from the file name, e.g. v082924 (August 29, 2024)"
+
+    source:
+      type: http
+      url: "https://www.epa.gov/ghgemissions/state-ghg-emissions-and-removals"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EpaStateGhgInventoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ghg_state_inventory/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: ghg_state_inventory
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # USGS WATER SITES — NWIS site RDB (per-state snapshot, transformer)
   # ---------------------------------------------------------------------------
   - name: water_sites
