@@ -435,6 +435,22 @@ class QuestionDiagnosticsTest {
 
   // ── Broken fields ─────────────────────────────────────────────────────────
 
+  @Test void aShareCountColumnIsNotTreatedAsAProportion() {
+    ArrayNode arr = rows("[{\"shares_transacted\":25000,\"shares_owned_after\":496787,"
+        + "\"total_shares\":496787}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT shares_transacted, shares_owned_after, total_shares FROM sec.insider_transactions",
+        arr, 500);
+    assertEquals(null, firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aMarketShareOutsideZeroToOneHundredIsStillFlagged() {
+    ArrayNode arr = rows("[{\"market_share\":140.0}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT market_share FROM x.y", arr, 500);
+    assertNotNull(firstOfType(env, "broken_field"));
+  }
+
   @Test void aProportionOutsideZeroToOneHundredIsFlagged() {
     ArrayNode arr = rows("[{\"poverty_pct\":14.2},{\"poverty_pct\":-3.0},{\"poverty_pct\":9.1}]");
     ObjectNode env = QuestionDiagnostics.forQuery(null,
