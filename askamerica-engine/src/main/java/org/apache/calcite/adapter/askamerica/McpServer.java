@@ -3817,7 +3817,7 @@ public class McpServer {
             + "**MANDATORY**: use this tool for every URL. NEVER use WebFetch or Fetch, except "
             + "to retry a URL this tool reports as refused, as its message directs. Detects "
             + "the content type from the actual fetched bytes and returns it fully parsed: a "
-            + "PDF's text, an .xlsx workbook as JSON sheets/rows, a .docx's text, a .pptx's "
+            + "PDF's text, an .xlsx or .xls workbook as JSON sheets/rows, a .docx's text, a .pptx's "
             + "slide text, or an HTML page converted to Markdown — full content in every case, "
             + "never a summary. Gzip-compressed files (a raw .gz resource, not just a "
             + "compressed transfer) are decompressed automatically before detection, so a "
@@ -16371,8 +16371,8 @@ public class McpServer {
     }
 
     /**
-     * Converts .xlsx bytes (already fetched by {@link #webFetch}) to a JSON sheet/row/column
-     * structure using Apache POI, already a govdata dependency for the same purpose during
+     * Converts .xlsx or .xls bytes (already fetched by {@link #webFetch}) to a JSON
+     * sheet/row/column structure using Apache POI, already a govdata dependency for the same purpose during
      * ETL. Always returns {@code sheets_available} (every sheet's name and row/column count,
      * regardless of {@code maxSheets}) so a workbook with dozens of sheets doesn't silently
      * extract whichever ones happen to come first — the caller can see the full list and name
@@ -16464,9 +16464,7 @@ public class McpServer {
         // fallback-guard: allow -- error text is the answer, see comment above
         } catch (Exception e) {
             log.println("[askamerica-mcp] web_fetch xlsx parse error: " + e.getMessage());
-            return "Could not parse " + urlStr + " as an .xlsx workbook: " + e.getMessage()
-                + ". If this is a .xls (old binary format) or .csv file, this tool cannot "
-                + "help with it — read .csv directly as text via WebFetch.";
+            return "Could not parse " + urlStr + " as an Excel workbook: " + e.getMessage();
         }
     }
 
@@ -17228,7 +17226,8 @@ public class McpServer {
      * magic numbers; telling xlsx apart from docx requires looking at which top-level entry
      * the zip actually contains ({@code xl/} vs {@code word/}). The HTTP {@code Content-Type}
      * header is used only as a secondary signal once magic bytes are inconclusive — a server
-     * can mislabel the header, but it can't fake a PDF's or zip's magic number.
+     * can mislabel the header, but it can't fake a PDF's or zip's magic number. An Excel
+     * 97-2003 .xls file is reported as "xlsx": the same POI call reads both formats.
      */
     /**
      * Strips multipart/form-data framing from a PDF a server returns wrapped in a single
@@ -17265,6 +17264,34 @@ public class McpServer {
         return java.util.Arrays.copyOfRange(bytes, start, end);
     }
 
+    /** The OLE2 container's magic number, shared by .xls, .doc, .ppt and .msi files. */
+    private static boolean isOle2(byte[] bytes) {
+        return bytes.length >= 8
+            && (bytes[0] & 0xFF) == 0xD0 && (bytes[1] & 0xFF) == 0xCF
+            && (bytes[2] & 0xFF) == 0x11 && (bytes[3] & 0xFF) == 0xE0
+            && (bytes[4] & 0xFF) == 0xA1 && (bytes[5] & 0xFF) == 0xB1
+            && (bytes[6] & 0xFF) == 0x1A && (bytes[7] & 0xFF) == 0xE1;
+    }
+
+    /**
+     * True when an OLE2 container holds an Excel 97-2003 workbook: its root has a
+     * {@code Workbook} stream ({@code Book} in Excel 5/95, which POI does not read).
+     */
+    private static boolean isLegacyExcel(byte[] bytes) {
+        try (org.apache.poi.poifs.filesystem.POIFSFileSystem fs =
+                 new org.apache.poi.poifs.filesystem.POIFSFileSystem(
+                     new ByteArrayInputStream(bytes))) {
+            return fs.getRoot().hasEntryCaseInsensitive("Workbook");
+        // A container POI cannot open is not a readable workbook; the caller reports the bytes
+        // as unrecognized and names the served Content-Type.
+        // fallback-guard: allow -- false means "not a readable workbook", see comment above
+        } catch (java.io.IOException | RuntimeException e) {
+            log.println("[askamerica-mcp] web_fetch OLE2 container unreadable: "
+                + e.getMessage());
+            return false;
+        }
+    }
+
     static String sniffContentKind(byte[] bytes, String contentType) {
         if (bytes.length >= 5
                 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F'
@@ -17292,6 +17319,9 @@ public class McpServer {
                 // Fall through — a zip we can't enumerate is still not html/text/pdf.
             }
             return "unknown";
+        }
+        if (isOle2(bytes)) {
+            return isLegacyExcel(bytes) ? "xlsx" : "unknown";
         }
         String head = new String(bytes, 0, Math.min(bytes.length, 512),
             java.nio.charset.StandardCharsets.UTF_8).trim().toLowerCase(java.util.Locale.ROOT);
