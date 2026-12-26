@@ -1295,6 +1295,96 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # LEGISLATOR_IDS — member of Congress ID crosswalk (unitedstates/congress-legislators)
+  # ---------------------------------------------------------------------------
+  - name: legislator_ids
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=legislator_ids/roster=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: roster
+          type: VARCHAR
+    comment: >
+      Crosswalk from each member of Congress's Bioguide ID to the identifiers other datasets use
+      for the same person, 1789 to the present, from the unitedstates/congress-legislators project
+      (CC0), the same files as legislator_terms. One row per (bioguide_id, id_type, id_value); a
+      person can have several rows of one id_type, notably fec, which holds every FEC candidate
+      ID the person has had. id_type values: fec, icpsr, govtrack, opensecrets, votesmart, lis,
+      cspan, house_history, thomas, wikidata, wikipedia, ballotpedia, maplight, google_entity_id,
+      pictorial, house_history_alternate, bioguide_previous. Coverage differs by type: wikidata
+      is present for nearly every member, fec for almost every current member but under 10% of
+      historical ones, and icpsr for most. The fec IDs are House (H), Senate (S) and a handful of
+      presidential (P) IDs, and a member's presidential candidate IDs are mostly missing (Bernie
+      Sanders has H8VT01016 and S4VT00033 but not his P60007168), so a link to a presidential
+      campaign needs another source. Join on bioguide_id to legislator_terms, members,
+      member_ideology and committee_membership; an id_value of type icpsr joins to
+      member_ideology.icpsr and an fec value to FEC candidate tables. Example: the fec row for
+      K000377 (Mark Kelly) is S0AZ00350. roster is 'current' for people serving today and
+      'historical' for everyone else.
+
+    dimensions:
+      type:
+        - legislator_ids
+      roster:
+        - historical
+        - current
+
+    columns:
+      - name: bioguide_id
+        type: string
+        nullable: false
+        comment: >
+          Bioguide identifier of the member; joins to legislator_terms.bioguide_id and members.bioguide_id
+      - name: id_type
+        type: string
+        nullable: false
+        comment: >
+          Which system the identifier belongs to, e.g. fec, icpsr, govtrack, opensecrets, votesmart, lis, wikidata
+      - name: id_value
+        type: string
+        nullable: false
+        comment: >
+          The identifier as text in that system (numeric IDs such as icpsr and govtrack are stored as text)
+      - name: roster
+        type: VARCHAR
+        comment: current (serving today) or historical
+
+    source:
+      type: http
+      url: "https://unitedstates.github.io/congress-legislators/legislators-{roster}.json"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.officials.CongressLegislatorIdsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=legislator_ids/roster=*/"
+      partition:
+        columns: [type, roster]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: legislator_ids
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # ELECTORAL_COLLEGE_VOTES — presidential/VP electoral votes by state, per election
   # ---------------------------------------------------------------------------
   - name: electoral_college_votes
@@ -3153,6 +3243,8 @@ constraints:
         comment: >
           Non-enforcing: state_ref covers 50 states + DC, so territorial delegates and
           defunct territories do not resolve.
+  legislator_ids:
+    primaryKey: [bioguide_id, id_type, id_value]
   committee_membership:
     # Non-enforcing: bioguide_id targets one component of members' composite
     # [bioguide_id, congress] key, since this file carries no congress number of its
