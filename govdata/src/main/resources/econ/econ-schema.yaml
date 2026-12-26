@@ -14099,7 +14099,7 @@ partitionedTables:
         type: long
         nullable: true
         expression: 'TRY_CAST(src."GEN_CHA_MO" AS BIGINT)'
-        comment: Import charges for the month (USD): freight and insurance added to the customs value, i.e. CIF value minus value_usd. Not the CIF value itself
+        comment: "Import charges for the month (USD), meaning freight and insurance added to the customs value (CIF value minus value_usd). Not the CIF value itself"
 
     source:
       type: http
@@ -14440,7 +14440,7 @@ partitionedTables:
         type: long
         nullable: true
         expression: 'TRY_CAST(src."GEN_CHA_MO" AS BIGINT)'
-        comment: Import charges for the month (USD): freight and insurance added to the customs value, i.e. CIF value minus value_usd. Not the CIF value itself
+        comment: "Import charges for the month (USD), meaning freight and insurance added to the customs value (CIF value minus value_usd). Not the CIF value itself"
       - name: quantity
         type: long
         nullable: true
