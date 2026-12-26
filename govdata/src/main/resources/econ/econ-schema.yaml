@@ -16050,6 +16050,191 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # CENSUS QUARTERLY FINANCIAL REPORT — bank loan balances by industry
+  # ---------------------------------------------------------------------------
+  - name: qfr_bank_loans_by_industry
+    # Quarterly publication: the newest four quarters are revised in later releases, so the
+    # lookback reopens the recent years; the hash check skips the write when nothing changed.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=qfr_bank_loans/frequency=quarterly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Bank loans on the balance sheets of U.S. corporations, by industry, from the Census
+      Bureau's Quarterly Financial Report (QFR, EITS timeseries API), quarterly from 2001Q1.
+      One row per quarter x industry x loan line. Three lines: ST_BANK_LOANS short-term debt
+      (original maturity one year or less) owed to banks (QFR item STBANK, API code 301);
+      CURRENT_LTD_BANK_LOANS current portion of long-term debt owed to banks, due within
+      a year (INSTBANKS, 310); LT_BANK_LOANS long-term debt owed to banks, due in more than
+      a year (LTBNKDEBT, 316). amount_millions_usd is in MILLIONS of dollars, not seasonally
+      adjusted, all asset sizes combined (the published universe total; asset-size
+      breakdowns are in the QFR historical workbooks and are not loaded here). Industries are
+      the QFR publication groups: manufacturing subsectors (industry_code 311-339, 371-386,
+      ANL apparel and leather), wholesale, retail, information, professional and technical
+      services, and mining. Group totals (is_rollup = true: MFG all manufacturing, DUR
+      durable, NDU nondurable, CHE, COM, PRI and TRA subgroups, MIN, WHS, RET, INF, PTS)
+      contain other rows: never sum is_rollup = true with is_rollup = false rows. Bank loans
+      are one slice of corporate debt; commercial paper, bonds and other loans are not in
+      this table. There is no borrower-state breakdown: QFR is national only.
+      Source: api.census.gov/data/timeseries/eits/qfr.
+
+    dimensions:
+      type:
+        - qfr_bank_loans
+      frequency:
+        - quarterly
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2001}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2001
+        dataLag: 0
+      line_code:
+        - '301'
+        - '310'
+        - '316'
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        expression: 'src."time"'
+        comment: Census period label, YYYY-Qn (for example 2024-Q1)
+      - name: quarter
+        type: integer
+        nullable: false
+        expression: 'CAST(RIGHT(src."time", 1) AS INTEGER)'
+        comment: Calendar quarter 1-4
+      - name: industry_code
+        type: string
+        nullable: false
+        expression: 'src."category_code"'
+        comment: QFR industry code as published by the Census API (numeric NAICS-based group, or an alphabetic group code such as MFG)
+      - name: industry_name
+        type: string
+        nullable: false
+        expression: >
+          CASE src."category_code"
+            WHEN '311' THEN 'Food'
+            WHEN '312' THEN 'Beverage and Tobacco Products'
+            WHEN '313' THEN 'Textile Mills and Textile Product Mills'
+            WHEN 'ANL' THEN 'Apparel and Leather Products'
+            WHEN '321' THEN 'Wood Products'
+            WHEN '322' THEN 'Paper'
+            WHEN '323' THEN 'Printing and Related Support Activities'
+            WHEN '324' THEN 'Petroleum and Coal Products'
+            WHEN '325' THEN 'All Other Chemicals'
+            WHEN '326' THEN 'Plastics and Rubber Products'
+            WHEN '327' THEN 'Nonmetallic Mineral Products'
+            WHEN '331' THEN 'Foundries'
+            WHEN '332' THEN 'Fabricated Metal Products'
+            WHEN '333' THEN 'Machinery'
+            WHEN '334' THEN 'All Other Electronic Products'
+            WHEN '335' THEN 'Electrical Equipment, Appliances, and Components'
+            WHEN '337' THEN 'Furniture and Related Products'
+            WHEN '339' THEN 'Miscellaneous Manufacturing'
+            WHEN '371' THEN 'Iron, Steel, and Ferroalloys'
+            WHEN '374' THEN 'Computer and Peripheral Equipment'
+            WHEN '375' THEN 'Basic Chemicals, Resins, and Synthetics'
+            WHEN '376' THEN 'Motor Vehicles and Parts'
+            WHEN '381' THEN 'Nonferrous Metals'
+            WHEN '384' THEN 'Communications Equipment'
+            WHEN '385' THEN 'Pharmaceuticals and Medicines'
+            WHEN '386' THEN 'Aerospace Products and Parts'
+            WHEN '421' THEN 'Wholesale Trade, Durable Goods'
+            WHEN '422' THEN 'Wholesale Trade, Nondurable Goods'
+            WHEN '445' THEN 'Food and Beverage Stores'
+            WHEN '458' THEN 'General Merchandise and Clothing Stores'
+            WHEN 'OTR' THEN 'All Other Retail Trade'
+            WHEN '512' THEN 'Motion Picture and Sound Recording'
+            WHEN '513' THEN 'Publishing Industries'
+            WHEN '516' THEN 'Broadcasting and Content Providers'
+            WHEN '517' THEN 'Telecommunications'
+            WHEN '519' THEN 'All Other Information'
+            WHEN '545' THEN 'Computer Systems Design and Related Services'
+            WHEN '546' THEN 'Management and Technical Consulting Services'
+            WHEN '547' THEN 'Scientific Research and Development Services'
+            WHEN '549' THEN 'All Other Professional and Technical Services (except Legal Services)'
+            WHEN 'CHE' THEN 'Chemicals'
+            WHEN 'COM' THEN 'Computer and Electronic Products'
+            WHEN 'PRI' THEN 'Primary Metals'
+            WHEN 'DUR' THEN 'All Durable Manufacturing'
+            WHEN 'NDU' THEN 'All Nondurable Manufacturing'
+            WHEN 'MFG' THEN 'All Manufacturing'
+            WHEN 'MIN' THEN 'All Mining'
+            WHEN 'INF' THEN 'All Information'
+            WHEN 'PTS' THEN 'All Professional and Technical Services (except Legal Services)'
+            WHEN 'TRA' THEN 'Transportation Equipment'
+            WHEN 'RET' THEN 'All Retail Trade'
+            WHEN 'WHS' THEN 'All Wholesale Trade'
+          END
+        comment: QFR publication title of the industry group
+      - name: is_rollup
+        type: boolean
+        nullable: false
+        expression: >
+          src."category_code" IN ('CHE', 'COM', 'DUR', 'INF', 'MFG', 'MIN', 'NDU', 'PRI', 'PTS', 'RET', 'TRA', 'WHS')
+        comment: true for a group total that contains other rows (see table comment)
+      - name: line_code
+        type: string
+        nullable: false
+        expression: 'src."data_type_code"'
+        comment: Census EITS data type code, 301, 310 or 316
+      - name: loan_line
+        type: string
+        nullable: false
+        expression: >
+          CASE src."data_type_code"
+            WHEN '301' THEN 'ST_BANK_LOANS'
+            WHEN '310' THEN 'CURRENT_LTD_BANK_LOANS'
+            WHEN '316' THEN 'LT_BANK_LOANS'
+          END
+        comment: ST_BANK_LOANS, CURRENT_LTD_BANK_LOANS or LT_BANK_LOANS (see table comment)
+      - name: amount_millions_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."cell_value" AS BIGINT)'
+        comment: Balance at quarter end in MILLIONS of dollars, not seasonally adjusted. Null where Census suppresses the cell
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/timeseries/eits/qfr?get=cell_value,data_type_code,category_code,time_slot_id,error_data,seasonally_adj&time={effective_year}&data_type_code={line_code}&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+        # Census returns a 2D array - CensusResponseTransformer handles conversion
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=qfr_bank_loans/frequency=quarterly/year=*/"
+      partition:
+        columns: [type, frequency, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: qfr_bank_loans_by_industry
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
