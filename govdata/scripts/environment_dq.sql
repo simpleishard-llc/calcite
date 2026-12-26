@@ -1329,6 +1329,102 @@ SELECT 'environment', 'usbr_reservoir_conditions', 'T7_reservoir_parameter_cover
 FROM (SELECT COUNT(*) AS n FROM (SELECT DISTINCT reservoir, parameter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)));
 
 -- ------------------------------------------------------------
+-- TABLE: bor_reservoir_stations
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 reservoir stations'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type','end_date')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) WHERE station_id IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (station_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) GROUP BY station_id HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: bor_reservoir_storage
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected >=5000 station-days (current year, 12 states)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type','year')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE station_id IS NULL OR date IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (station_id, date) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT station_id, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) GROUP BY station_id, date HAVING COUNT(*) > 1));
+-- T7: no single Reclamation reservoir here exceeds 30,000,000 af. Negative storage is published by
+-- NRCS for a few near-empty reservoirs (stage below the gauge datum, e.g. 09214600:WY:BOR,
+-- 06016110:CO:BOR; ~0.3% of rows), so only the magnitude is bounded; the table comment says so. Every storage station must exist in the station table; Blue Mesa
+-- (09009010:CO:BOR, capacity ~829,000 af) must report.
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_storage_bounds',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage magnitude above 30,000,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE ABS(storage_af) > 30000000);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_blue_mesa_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Blue Mesa storage outside 0-829,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true)
+  WHERE station_id = '09009010:CO:BOR' AND (storage_af < 0 OR storage_af > 829000));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_blue_mesa_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Blue Mesa rows present'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE station_id = '09009010:CO:BOR');
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_station_join',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage station_ids missing from bor_reservoir_stations'
+FROM (SELECT COUNT(DISTINCT station_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true)
+  WHERE station_id NOT IN (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true)));
+
+-- ------------------------------------------------------------
 -- TABLE: colorado_river_consumptive_use
 -- ------------------------------------------------------------
 INSERT INTO dq_results
