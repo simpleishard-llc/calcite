@@ -29,6 +29,7 @@ import java.util.Map;
  * <p>AirData daily-summary columns → schema columns: {@code State Code}→state_fips,
  * {@code State Code}+{@code County Code}→county_fips, {@code Site Num}→site_number,
  * {@code Parameter Code}/{@code Parameter Name}→parameter_code/parameter_name,
+ * {@code POC}→poc, {@code Units of Measure}→units_of_measure, {@code Event Type}→event_type,
  * {@code Date Local}→date (+derived year), {@code Sample Duration}/{@code Pollutant Standard},
  * {@code Arithmetic Mean}, {@code 1st Max Value}→first_max_value, {@code AQI},
  * {@code Observation Count}, {@code Latitude}/{@code Longitude}. Non-US (territory) rows are
@@ -51,10 +52,13 @@ public class EpaAirDataDailyTransformer implements RowTransformer {
     out.put("county_fips", countyCode == null ? null : stateFips + countyCode);
     out.put("site_number", n.get("sitenum"));
     out.put("parameter_code", n.get("parametercode"));
+    out.put("poc", n.get("poc"));
     out.put("parameter_name", n.get("parametername"));
     out.put("date", date);
     out.put("year", EpaAirDataSupport.yearOf(date));
     out.put("sample_duration", n.get("sampleduration"));
+    out.put("units_of_measure", n.get("unitsofmeasure"));
+    out.put("event_type", n.get("eventtype"));
     out.put("pollutant_standard", n.get("pollutantstandard"));
     out.put("arithmetic_mean", EpaAirDataSupport.parseDouble(n.get("arithmeticmean")));
     out.put("first_max_value", EpaAirDataSupport.parseDouble(n.get("1stmaxvalue")));
