@@ -28,7 +28,10 @@ import java.util.regex.Pattern;
  * <p>The MCP server is a stdio process serving one client, so a process-wide registry is a
  * per-session registry. A dataset is not a database object: a reference is expanded into a
  * {@code WITH name AS (...)} prefix just before the statement is executed, so every tool sees
- * exactly the same text for the same name and nothing is created in the warehouse.
+ * exactly the same text for the same name and nothing is created in the warehouse. The
+ * server computes a dataset once when it is defined and registers its rows as an inline
+ * {@code VALUES} select ({@link DatasetMaterializer}), so later statements do not re-run the
+ * definition's joins.
  *
  * <p>Each stored definition is self-contained — references to earlier datasets are expanded at
  * registration time — so redefining a dataset never changes what another dataset already
@@ -40,8 +43,22 @@ final class DatasetRegistry {
 
   private final Map<String, String> definitions = new LinkedHashMap<>();
 
+  /** Turns a dataset's resolved definition into the SELECT stored in its place. */
+  interface Materializer {
+    String materialize(String name, String resolvedSql) throws Exception;
+  }
+
   /** Registers (or replaces) {@code name} as the given SELECT or WITH statement. */
   synchronized String define(String name, String sql) {
+    return define(name, sql, null);
+  }
+
+  /**
+   * As {@link #define(String, String)}, storing the {@code materializer}'s output instead of
+   * the definition. When it throws, nothing is registered and an existing dataset of that name
+   * is left as it was.
+   */
+  synchronized String define(String name, String sql, Materializer materializer) {
     String key = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
     if (key.length() > MAX_NAME_LENGTH || !NAME.matcher(key).matches()) {
       throw new IllegalArgumentException("Dataset name '" + name + "' must be 1-"
@@ -58,6 +75,16 @@ final class DatasetRegistry {
           "A dataset must be a SELECT or WITH statement; got: " + abbreviate(body));
     }
     String resolved = expand(body);
+    if (materializer != null) {
+      try {
+        resolved = materializer.materialize(key, resolved);
+      } catch (RuntimeException e) {
+        throw e;
+      } catch (Exception e) {
+        throw new IllegalStateException("Dataset '" + key + "' could not be built: "
+            + e.getMessage(), e);
+      }
+    }
     definitions.put(key, resolved);
     return resolved;
   }

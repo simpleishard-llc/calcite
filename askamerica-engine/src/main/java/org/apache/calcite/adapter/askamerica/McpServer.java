@@ -4060,7 +4060,8 @@ public class McpServer {
                 case "define_dataset": {
                     String datasetName = args.path("name").asText();
                     log.println("[askamerica-mcp] tool=define_dataset name=" + datasetName);
-                    DATASETS.define(datasetName, args.path("sql").asText());
+                    DATASETS.define(datasetName, args.path("sql").asText(),
+                        McpServer::materializeDataset);
                     text = "Dataset '" + datasetName.trim().toLowerCase(java.util.Locale.ROOT)
                         + "' registered. Registered datasets: " + DATASETS.names();
                     break;
@@ -12172,6 +12173,43 @@ public class McpServer {
 
     private static ArrayNode runSqlRows(String sql, int limit) throws Exception {
         return runSqlRows(sql, limit, 0);
+    }
+
+    /** Maximum rows a dataset may hold; override with {@code -Daskamerica.dataset.max.rows}. */
+    private static int datasetMaxRows() {
+        String raw = System.getProperty("askamerica.dataset.max.rows");
+        if (raw == null || raw.trim().isEmpty()) {
+            return DatasetMaterializer.DEFAULT_MAX_ROWS;
+        }
+        return Math.max(1, Integer.parseInt(raw.trim()));
+    }
+
+    /**
+     * Runs a dataset's definition once and returns the SELECT over its captured rows. A build
+     * that exceeds the query timeout fails with an error naming the dataset.
+     */
+    private static String materializeDataset(String name, String resolvedSql) throws Exception {
+        int timeoutSeconds = queryTimeoutSeconds();
+        Connection c = getCatalogConnection();
+        Statement stmt = c.createStatement();
+        stmt.setQueryTimeout(timeoutSeconds);
+        ACTIVE_STATEMENTS.put(stmt,
+            new long[]{System.currentTimeMillis(), timeoutSeconds});
+        try {
+            ResultSet rs = executeWithRepair(stmt,
+                repairDateTruncDateArg(stripRedundantLimitClause(resolvedSql)));
+            String values = DatasetMaterializer.toValuesSelect(name, rs, datasetMaxRows());
+            rs.close();
+            return values;
+        } catch (java.sql.SQLException ex) {
+            throw new java.sql.SQLException("Dataset '" + name + "' could not be built within "
+                + timeoutSeconds + "s or failed: " + ex.getMessage()
+                + " Narrow the definition (fewer joins, a WHERE on year or state) and define it "
+                + "again.", ex);
+        } finally {
+            ACTIVE_STATEMENTS.remove(stmt);
+            stmt.close();
+        }
     }
 
     /**
