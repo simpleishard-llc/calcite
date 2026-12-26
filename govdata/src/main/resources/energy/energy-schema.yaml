@@ -379,8 +379,10 @@ partitionedTables:
       they already contain, on all three axes at once, and a SUM that ignores any of them
       multiplies the answer:
       (1) energy_source_code mixes leaves with EIA's own rollups — 'ALL', 'FOS', 'REN' and
-      'NUC' each already total other rows, and even some leaf-looking codes are nested
-      (COL = BIT + SUB + LIG). Use fuel_is_rollup to pick one level.
+      'NUC' each already total other rows, and so do nested codes such as COL (= BIT + SUB +
+      LIG), NGO (= NG + OOG), WND (= WNT + WNS) and SUN (= SPV + STH). fuel_is_rollup = false
+      marks the leaf codes: for one state, month and sector they sum to 'ALL', except
+      DPV (small-scale solar), which 'ALL' does not include.
       (2) sector_code likewise carries '99' = "All Sectors" alongside the individual
       sectors it sums; see sector_is_rollup.
       (3) geo_level mixes 'state', 'division' and 'national' rows — see that column.
@@ -429,10 +431,11 @@ partitionedTables:
         type: boolean
         nullable: true
         comment: >
-          True when energy_source_code is a rollup/aggregate fuel code (e.g. 'COW'
-          aggregates 'COL'/'LIG'/'SUB', 'TSN' aggregates 'SPV'/'DPV') rather than a
-          true leaf-level fuel, so it should be excluded from a naive SUM alongside
-          its constituent codes.
+          True when energy_source_code is a rollup of other codes in this table (e.g.
+          'COW' = 'COL' + 'WOC', 'COL' = 'BIT' + 'SUB' + 'LIG', 'NGO' = 'NG' + 'OOG',
+          'TSN' = 'SPV' + 'DPV' + 'STH') rather than a leaf fuel. Rows with
+          fuel_is_rollup = false do not overlap and sum to 'ALL' within a state, month
+          and sector, except 'DPV', which 'ALL' excludes.
       - name: sector_code
         type: string
         nullable: true

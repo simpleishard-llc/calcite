@@ -108,6 +108,24 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_electricity_generation', allow_moved_paths := true)
 WHERE generation_year IS NULL OR generation_month IS NULL;
 
+-- T6b: fuel_is_rollup identity — non-rollup fuels (except small-scale solar DPV, which ALL excludes)
+-- must sum to the 'ALL' row for each state, month and all-sectors; a nested code flagged as a leaf double counts
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_electricity_generation', 'T6b_fuel_rollup_identity',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'state-months where leaf fuels differ from ALL by more than 10%'
+FROM (
+  SELECT state_abbr, generation_year, generation_month,
+    SUM(CASE WHEN energy_source_code = 'ALL' THEN generation_thousand_mwh END) AS all_mwh,
+    SUM(CASE WHEN NOT fuel_is_rollup AND energy_source_code <> 'DPV' THEN generation_thousand_mwh END) AS leaf_mwh
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_electricity_generation', allow_moved_paths := true)
+  WHERE geo_level = 'state' AND sector_code = '99'
+  GROUP BY state_abbr, generation_year, generation_month
+) t
+WHERE all_mwh > 1000 AND ABS(leaf_mwh - all_mwh) > 0.10 * all_mwh;
+
 -- T7: expected_values — negative MWh is legitimate for pumped-storage net consumption
 INSERT INTO dq_results
 SELECT
