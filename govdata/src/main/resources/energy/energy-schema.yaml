@@ -4590,6 +4590,135 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # EIA WEEKLY FUEL ETHANOL - plant production, imports, exports, blender net input
+  # ---------------------------------------------------------------------------
+  - name: eia_ethanol_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only
+    # (same reasoning as eia_petroleum_stocks): the current year keeps gaining ~52 weeks of rows.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_ethanol_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly fuel ethanol flows from the Weekly Petroleum Status Report (EIA API v2
+      petroleum/sum/sndw, product EPOOXE), week ending Friday, from 2010-06. One row per series
+      + report week. Processes: YOP oxygenate (ethanol) plant production, YIR refinery and
+      blender net input, IM0 imports, EEX exports. Production and blender input are published
+      nationally (area NUS) and for PADDs 1-5 (R10-R50); imports by PADD (R10-Z00 .. R50-Z00)
+      and nationally (NUS-Z00); exports nationally only (NUS-Z00) and only from 2023-05-26, the
+      first week EIA publishes them. Values are thousand barrels
+      per day (MBBL/D). The headline U.S. series are W_EPOOXE_YOP_NUS_MBBLD (production),
+      W_EPOOXE_YIR_NUS_MBBLD (blender input), W_EPOOXE_IM0_NUS-Z00_MBBLD (imports) and
+      W_EPOOXE_EEX_NUS-Z00_MBBLD (exports). Weekly fuel ethanol stocks (process SAE) are in
+      eia_petroleum_stocks; this table holds the flow series only. Use it for ethanol output
+      trends, export demand, and ethanol-to-gasoline blending questions.
+
+    dimensions:
+      type:
+        - eia_ethanol_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: >
+          EIA area code: NUS national, R10..R50 PADDs 1-5, and NUS-Z00 / R10-Z00..R50-Z00 for
+          the import and export series
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: EIA product code; always EPOOXE (fuel ethanol)
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description; always 'Fuel Ethanol'
+      - name: process_code
+        type: string
+        nullable: true
+        comment: >
+          EIA process code: YOP plant production, YIR refinery and blender net input, IM0 imports,
+          EEX exports
+      - name: process_name
+        type: string
+        nullable: true
+        comment: >
+          Process description ('Oxygenate Plant Production', 'Refinery and Blender Net Input',
+          'Imports', 'Exports')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier, composite of product, process and area (e.g.
+          W_EPOOXE_YOP_NUS_MBBLD). Long format: ALWAYS filter on series_id or process_code plus
+          eia_area_code, because PADD rows and national rows coexist and summing across them
+          double counts. Enumerate with SELECT DISTINCT series_id, series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: Units of value; MBBL/D (thousand barrels per day) for every series
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Volume in the unit named in units. Null for a PADD-week EIA does not report (the
+          series begin 2010-06 with some PADD weeks blank).
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/sum/sndw/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&facets[product][]=EPOOXE&facets[process][]=YOP&facets[process][]=YIR&facets[process][]=IM0&facets[process][]=EEX&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaProductSuppliedWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_ethanol_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_ethanol_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # EIA PRODUCT SUPPLIED (CONSUMPTION) - monthly (EIA API v2 petroleum/cons/psup)
   # ---------------------------------------------------------------------------
   - name: eia_petroleum_product_supplied_monthly
@@ -5725,6 +5854,9 @@ constraints:
     primaryKey: [eia_area_code, product_code, process_code, report_date]
 
   eia_petroleum_product_supplied_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_ethanol_weekly:
     primaryKey: [series_id, report_date]
 
   eia_petroleum_product_supplied_monthly:
