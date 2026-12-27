@@ -1464,6 +1464,29 @@ FROM (
   WHERE series IN ('MEHOINUSA672N', 'DFF')
 );
 
+-- OEHRENWBSHNO households owners' equity in real estate ($M, Z.1), HOEREPHRE its share of household real
+-- estate (percent) and DRSFRMACBS single-family mortgage delinquency rate at commercial banks (percent):
+-- quarterly series, must be present. Owners' equity is positive and in the trillions ($M > 1e6, < 1e8); the
+-- share is a percentage in (0, 100); the delinquency rate is a small percentage in [0, 20]. Row floor is
+-- 3 quarters, enough to show the series was loaded without tying the check to the run's year span.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_eq >= 3 AND n_sh >= 3 AND n_dr >= 3 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_eq AS VARCHAR) || '/' || CAST(n_sh AS VARCHAR) || '/' || CAST(n_dr AS VARCHAR) || ' rows, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '>=3 rows each, 0 out of range',
+  'OEHRENWBSHNO in (1e6,1e8) $M, HOEREPHRE in (0,100), DRSFRMACBS in [0,20]'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'OEHRENWBSHNO') AS n_eq,
+         COUNT(*) FILTER (WHERE series = 'HOEREPHRE') AS n_sh,
+         COUNT(*) FILTER (WHERE series = 'DRSFRMACBS') AS n_dr,
+         COUNT(*) FILTER (WHERE (series = 'OEHRENWBSHNO' AND value NOT BETWEEN 1000000 AND 100000000)
+                             OR (series = 'HOEREPHRE' AND value NOT BETWEEN 1 AND 99.9)
+                             OR (series = 'DRSFRMACBS' AND value NOT BETWEEN 0 AND 20)) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('OEHRENWBSHNO', 'HOEREPHRE', 'DRSFRMACBS')
+);
+
 -- FYFSGDA188S federal deficit as percent of GDP and FYFSD deficit in millions of dollars: annual fiscal-year
 -- series (one row per fiscal year), must be present with plausible values. Federal deficits never
 -- exceeded 30 percent of GDP (peak FY1943 about -30); the percent series stays within [-35, 35] and the

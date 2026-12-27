@@ -532,6 +532,9 @@ dimension_values:
     - "NASDAQCOM"         # NASDAQ Composite daily close, from 1971
     - "BOGZ1LM883164115Q" # Z.1 market value of U.S. public corporate equities, quarterly, $M
     - "BOGZ1LM883164105Q" # Z.1 market value of all U.S. corporate equities, quarterly, $M
+    - "OEHRENWBSHNO"      # Z.1 households owners' equity in real estate, quarterly, $M, NSA
+    - "HOEREPHRE"         # Z.1 owners' equity as percent of household real estate, quarterly, percent, NSA
+    - "DRSFRMACBS"        # Delinquency rate on single-family residential mortgages, all commercial banks, quarterly, percent, SA
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -11164,7 +11167,14 @@ partitionedTables:
           Financial Accounts, all domestic sectors), published about 10 weeks after the quarter
           ends, and before 1996 Q4 it also includes closely held shares; BOGZ1LM883164105Q = market
           value of ALL corporate equities issued by U.S. companies, publicly traded plus closely
-          held, quarterly, millions of dollars, end of quarter (Fed Z.1).
+          held, quarterly, millions of dollars, end of quarter (Fed Z.1); OEHRENWBSHNO = households
+          owners' equity in real estate (total homeowner equity), quarterly, millions of dollars, end
+          of quarter, not seasonally adjusted (Fed Z.1); HOEREPHRE = households owners' equity in
+          real estate as a percentage of household real estate (homeowner equity share), quarterly,
+          percent, end of quarter (Fed Z.1); DRSFRMACBS = delinquency rate on single-family
+          residential mortgages at all commercial banks (mortgage delinquency), quarterly, percent,
+          seasonally adjusted, from 1991 (Fed charge-off and delinquency release; all loan types
+          combined, not split by fixed vs adjustable rate).
       - *date_column
       - name: value
         type: double
@@ -11302,6 +11312,9 @@ partitionedTables:
         - "NASDAQCOM"    # NASDAQ Composite
         - "BOGZ1LM883164115Q" # Market value, U.S. public corporate equities
         - "BOGZ1LM883164105Q" # Market value, all U.S. corporate equities
+        - "OEHRENWBSHNO"  # Households owners' equity in real estate (Z.1)
+        - "HOEREPHRE"     # Owners' equity as percent of household real estate (Z.1)
+        - "DRSFRMACBS"    # Single-family mortgage delinquency rate, commercial banks
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5
