@@ -85,6 +85,32 @@ class Calcite(Oracle):
         }
 
 
+#: This server's own database name, set once at startup by ``catalog.set_database_name``.
+#: Until set, no qualifier is treated as the own database (nothing is stripped).
+_database_name = None
+
+
+def set_database_name(name: str) -> None:
+    global _database_name
+    _database_name = name
+
+
+def _strip_database_qualifier(tree: exp.Expression, database) -> None:
+    """Drop a leading qualifier equal to this server's own database name.
+
+    PostgreSQL accepts ``db.schema.table`` when ``db`` is the current database; the
+    Calcite connection has no such catalog level, so the qualifier is removed before
+    the statement reaches it. A qualifier naming any other database is left in place
+    and fails as an unknown object, as it does in PostgreSQL.
+    """
+    if database is None:
+        return
+    for node in tree.find_all(exp.Table, exp.Column):
+        catalog = node.args.get("catalog")
+        if catalog is not None and catalog.name == database and node.args.get("db") is not None:
+            node.set("catalog", None)
+
+
 def transpile_pg_to_calcite(
     sql: str, json_enabled: bool = False, vector_enabled: bool = False
 ) -> str:
@@ -99,6 +125,7 @@ def transpile_pg_to_calcite(
         sql = transforms.rewrite_vector_ops(sql)
         sql = transforms.rewrite_embed_calls(sql)
     tree = parse_one(sql, read="postgres")
+    _strip_database_qualifier(tree, _database_name)
     tree = transforms.apply(tree, json_enabled=json_enabled)
     return tree.sql(dialect=Calcite)
 

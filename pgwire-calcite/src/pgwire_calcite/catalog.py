@@ -141,6 +141,9 @@ def set_database_name(name: str) -> None:
     if not name or not name.strip():
         raise ValueError("database name must be a non-empty string")
     _DATABASE_NAME = name.strip()
+    from pgwire_calcite import dialect
+
+    dialect.set_database_name(_DATABASE_NAME)
 
 _SET_RE = re.compile(r"^\s*SET\b", re.IGNORECASE)
 _SHOW_RE = re.compile(r"^\s*SHOW\b", re.IGNORECASE)
