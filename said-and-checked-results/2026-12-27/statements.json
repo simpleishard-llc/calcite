@@ -2736,10 +2736,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public U.S. intelligence assessments and official statements contain no finding that Cuba poses an immediate threat to the United States. False if an official record identifies an immediate threat. Cannot be determined if official documents call Cuba a threat without addressing immediacy, or conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Executive Orders 14380 and 14404 call Cuba's government an unusual and extraordinary threat, and 14380 says it directly threatens U.S. security, but neither addresses immediacy. None of the official documents read states an immediate threat, and the 2026 Annual Threat Assessment mentions Cuba only on migration risk and Russian ties.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title FROM fedregister.fr_documents d WHERE d.\"year\" = 2026 AND (LOWER(d.title) LIKE '%cuba%') ORDER BY d.publication_date"
+    },
+    {
+     "label": "Fox News report",
+     "url": "https://www.foxnews.com/politics/democrat-warns-war-cuba-illegal-unconstitutional-us-pressure-mounts"
+    },
+    {
+     "label": "EO 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "EO 14404",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "SOUTHCOM 2026 posture statement",
+     "url": "https://www.southcom.mil/Portals/7/Documents/Posture%20Statements/2026_SOUTHCOM_Posture_Statement_FINAL.pdf"
+    },
+    {
+     "label": "Southern Command Senate opening statement",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/donovan_opening_statement1.pdf"
+    },
+    {
+     "label": "Al Jazeera, Trump remarks of December 24",
+     "url": "https://www.aljazeera.com/news/2026/12/25/trump-says-rubio-talks-to-cuba-a-lot-calls-island-a-failed-nation"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2768,10 +2803,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution, the War Powers Resolution and controlling court rulings bar the president from starting a war with Cuba without Congress. False if controlling rulings allow it. Cannot be determined if the question is legally disputed and no court has settled it. State whether Congress has authorized force against Cuba.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Congress has the power to declare war, the Prize Cases say the President \"has no power to initiate or declare a war\", and no authorization for force against Cuba was found. The Justice Department's Office of Legal Counsel holds that the President may use force short of a constitutional \"war\" without Congress, while conceding that a war may require authorization, and no controlling ruling read here decides where a Cuba operation would fall.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, policy_area, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND LOWER(title) LIKE '%cuba%' ORDER BY introduced_date"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, status, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1545','1546','1547','1548') ORDER BY section_number"
+    },
+    {
+     "label": "Constitution",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Prize Cases, p. 668",
+     "url": "https://www.govinfo.gov/content/pkg/USREPORTS-67/pdf/USREPORTS-67-635.pdf"
+    },
+    {
+     "label": "OLC Libya opinion (2011)",
+     "url": "https://www.justice.gov/olc/file/2011-04-01-libya-deployment/download"
+    },
+    {
+     "label": "Campbell v. Clinton",
+     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-caDC-99-05214/pdf/USCOURTS-caDC-99-05214-0.pdf"
+    },
+    {
+     "label": "Public Law 87-733",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    },
+    {
+     "label": "Public Law 107-40",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-107publ40/html/PLAW-107publ40.htm"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
