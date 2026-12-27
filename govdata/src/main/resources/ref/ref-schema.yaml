@@ -1984,9 +1984,12 @@ partitionedTables:
   # (same run, same listener instance). See entity-resolution-plan.md.
   - name: entity_person_bridge
     comment: >
-      Tall N-way pairwise person-match log across person-type sources (fec.candidates,
-      sec.insider_transactions individual-type rows, health.cms_open_payments,
-      transport.faa_aircraft_registry individual-type registrants). One row per matched
+      Pairs of person records in two sources that may be the same person: candidates, corporate
+      insiders, physicians, aircraft owners, patent owners, members of Congress, judges,
+      lobbyists, lobbying honorees and Supreme Court opinion writers. A row with
+      match_confidence 'high' has evidence beyond the name and is joined in
+      canonical_person_entity; a 'low' row is a shared or similar name only, which for common
+      names is usually a different person. One row per matched
       pair of source entities; only holds rows where a match was found — most people
       known to one source are never in another, so a "no match" majority is expected
       and not written. A person appearing in 3+ sources yields multiple pairwise rows
@@ -2028,15 +2031,23 @@ partitionedTables:
       - name: match_method
         type: string
         nullable: false
-        comment: exact_normalized | fuzzy_first_name
+        comment: >
+          wikidata_crosswalk (Wikidata lists the FEC candidate ID for that member of Congress) |
+          declared_seat_in_congress (the lobbyist's filings declare the seat that member held) |
+          exact_normalized (same first and last name) | fuzzy_first_name (same last name,
+          similar first name)
       - name: match_confidence
         type: string
         nullable: false
-        comment: high | low — low is never silently promoted
+        comment: >
+          high = evidence beyond the name, joined in canonical_person_entity; low = name only, a
+          possible match that is never joined
       - name: match_score
         type: double
         nullable: false
-        comment: First-name jaro_winkler_similarity for fuzzy rows; 1.0 for exact
+        comment: >
+          Similarity of the first names for fuzzy_first_name rows, 1.0 for the others. Not a
+          probability that the two are the same person
       - name: match_run_id
         type: string
         nullable: false
@@ -2560,18 +2571,18 @@ partitionedTables:
   # ==========================================================================
   # CANONICAL_PERSON_ENTITY — wide hub, one row per real-world individual
   # ==========================================================================
-  # No source: block — pivoted from entity_person_bridge (plus each source's
-  # otherwise-unmatched rows) by EntityBridgeListener.
+  # No source: block — built by EntityBridgeListener.
   - name: canonical_person_entity
     comment: >
-      One row per real-world person known to any person-type registry source, whether
-      or not they cross-matched another source. A row with 2+ FKs populated is a
-      person-track match (e.g. a political candidate who is also a corporate insider);
-      a row with only one FK populated is simply "known to that one source, never
-      cross-matched" — both are legitimate outcomes. No third-party canonical
-      individual registry exists (unlike GLEIF for orgs), so these FKs are direct
-      pairwise links between source pools, not resolutions to an external hub. Law-schema
-      sources: law.lobbyists (lobbying_lobbyist_id), the person-shaped rows of
+      One row per person known to any person-type source, with that source's ID for them. IDs are
+      joined on one row only with evidence beyond a shared name, which today covers members of
+      Congress: their FEC candidate IDs (listed by Wikidata) and their lobbyist IDs (the lobbyist
+      declared the seat that member held). Every other ID has a row of its own, so the same
+      person can appear on several rows; a row with one ID does not mean the person is in no other
+      source. Name-only matches are in entity_person_bridge with match_confidence 'low'. A column
+      holds one ID even when the person has several (a candidate ID per office, a lobbyist ID per
+      employer): use person_entity_ids for the full list and to look up a person by ID.
+      Law-schema sources: law.lobbyists (lobbying_lobbyist_id), the person-shaped rows of
       law.lobbying_contribution_items.honoree_name (lobbying_honoree_name) and
       law.scotus_reports_cases.opinion_writer (scotus_opinion_writer_name).
 
@@ -2579,17 +2590,18 @@ partitionedTables:
       - name: canonical_entity_id
         type: string
         nullable: false
-        comment: Surrogate PK — deterministic hash of the first-seen source key; no external hub key exists for individuals
+        comment: Surrogate PK, a hash of the member of Congress ID when the row has one, otherwise of its only source key
       - name: canonical_name
         type: string
         nullable: true
-        comment: Best-available parsed (first, last) name
+        comment: Name as the source writes it (the member of Congress record when the row has one)
       - name: fec_candidate_id
         type: string
         nullable: true
       - name: fec_candidate_id_confidence
         type: string
         nullable: true
+        comment: "'high' when the row joins IDs from several sources, null when it holds one ID; the same for every _confidence column"
       - name: sec_reporting_person_cik
         type: string
         nullable: true
@@ -2735,6 +2747,102 @@ partitionedTables:
         # Unpartitioned. canonical_name is the only column the person path searches on, so it
         # leads; canonical_entity_id follows as the exact-identifier lookup.
         sortOrder: [canonical_name, canonical_entity_id]
+
+  # ==========================================================================
+  # PERSON_ENTITY_IDS — every source ID of every canonical person
+  # ==========================================================================
+  # No source: block — built by EntityBridgeListener alongside canonical_person_entity.
+  - name: person_entity_ids
+    comment: >
+      Every person ID from every person-type source, one row per ID, with the canonical person it
+      belongs to. Use it to get all of a person's IDs (a member of Congress can have an FEC
+      candidate ID per office sought and a lobbyist ID per employer) and to go from any one ID to
+      the person. Each (source_schema, source_table, source_key) appears once. Most people have
+      one row, because IDs are tied together only with evidence beyond a shared name.
+
+    columns:
+      - name: canonical_entity_id
+        type: string
+        nullable: false
+        comment: "The person; joins canonical_person_entity.canonical_entity_id"
+      - name: canonical_name
+        type: string
+        nullable: true
+        comment: "The name on the person's canonical_person_entity row"
+      - name: source_schema
+        type: string
+        nullable: false
+        comment: "Schema the ID comes from"
+      - name: source_table
+        type: string
+        nullable: false
+        comment: "Table the ID comes from"
+      - name: source_column
+        type: string
+        nullable: false
+        comment: "The canonical_person_entity column for this kind of ID, e.g. fec_candidate_id"
+      - name: source_key
+        type: string
+        nullable: false
+        comment: "The ID, or the normalized last|first name where the source has no ID"
+      - name: source_name_raw
+        type: string
+        nullable: true
+        comment: "The name on the source's own record"
+      - name: id_type
+        type: string
+        nullable: false
+        comment: "dataset (identifies the person within that source) | attributed (also depends on an employer or office and changes with it) | derived (assigned by another organization's name matching) | name (the source has no ID)"
+      - name: link_method
+        type: string
+        nullable: true
+        comment: "How the ID was tied to the member of Congress: wikidata_crosswalk | declared_seat_in_congress. Null for the member's own ID and for an ID tied to nothing"
+
+    hooks:
+      enabled: false
+
+    materialize:
+      enabled: true
+      format: iceberg
+      targetTableId: person_entity_ids
+      # See entity_org_bridge's materialize.columns comment for why this is declared here.
+      # Keep in sync with the columns: above.
+      columns:
+        - name: canonical_entity_id
+          type: VARCHAR
+        - name: canonical_name
+          type: VARCHAR
+        - name: source_schema
+          type: VARCHAR
+        - name: source_table
+          type: VARCHAR
+        - name: source_column
+          type: VARCHAR
+        - name: source_key
+          type: VARCHAR
+        - name: source_name_raw
+          type: VARCHAR
+        - name: id_type
+          type: VARCHAR
+        - name: link_method
+          type: VARCHAR
+      output:
+        pattern: ""
+      partition:
+        columns: []
+      options:
+        compression: snappy
+        batchSize: 5000
+        stagingMode: local
+      # See entity_org_bridge's materialize.iceberg comment for why runMaintenance is set here.
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Unpartitioned; the lookup is by ID.
+        sortOrder: [source_key, canonical_entity_id]
 
   # ==========================================================================
   # WIKIDATA — entity-resolution reference from the weekly JSON dump (CC0)
@@ -2976,6 +3084,13 @@ constraints:
 
   canonical_person_entity:
     primaryKey: [canonical_entity_id]
+
+  person_entity_ids:
+    primaryKey: [source_schema, source_table, source_key]
+    foreignKeys:
+      - columns: [canonical_entity_id]
+        targetTable: canonical_person_entity
+        targetColumns: [canonical_entity_id]
 
   naics:
     primaryKey: [naics_code]

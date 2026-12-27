@@ -46,12 +46,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * Builds the cross-schema entity-resolution bridge described in {@code entity-resolution-plan.md}
@@ -64,7 +66,8 @@ import java.util.NoSuchElementException;
  *
  * <p>The matching pipeline is generic — every org-type source runs the same
  * EIN-exact / name-exact / blocked-fuzzy pipeline; every person-type pair runs the same
- * exact-last-name-block / fuzzy-first-name pipeline. Adding a 9th source is a new
+ * exact-last-name-block / fuzzy-first-name pipeline, whose results are possible matches only. The
+ * links that join person IDs into one person come from {@link PublishedPersonLinks}. Adding a 9th source is a new
  * {@link OrgSource}/{@link PersonSource} registry entry, not new match logic.
  */
 public class EntityBridgeListener implements TableLifecycleListener {
@@ -380,6 +383,19 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "s.honoree_name", null, null,
           "honoree_name", HONOREE_ORG_FILTER, null, "lobbying_honoree_org_name"));
 
+  /** The ID names the person within one dataset. */
+  private static final String ID_DATASET = "dataset";
+  /** The ID also depends on an attribute (employer, office) and changes with it. */
+  private static final String ID_ATTRIBUTED = "attributed";
+  /** The ID was assigned by another organization's own name matching. */
+  private static final String ID_DERIVED = "derived";
+  /** The source has no ID; the key is the name. */
+  private static final String ID_NAME = "name";
+
+  private static final String MEMBER_COLUMN = "officials_member_bioguide_id";
+  private static final String FEC_CANDIDATE_COLUMN = "fec_candidate_id";
+  private static final String LOBBYIST_COLUMN = "lobbying_lobbyist_id";
+
   /** One row per person-type entry in entity-resolution-plan.md's "Person-type sources" table. */
   private static final List<PersonSource> PERSON_SOURCES = Arrays.asList(
       new PersonSource(
@@ -390,7 +406,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "NULLIF(array_to_string(list_slice(string_split("
               + "trim(split_part(s.candidate_name, ',', 2)), ' '), 2, "
               + "len(string_split(trim(split_part(s.candidate_name, ',', 2)), ' '))), ' '), '')",
-          null, "s.year", "fec_candidate_id"),
+          null, "s.year", "fec_candidate_id", ID_ATTRIBUTED),
       new PersonSource(
           "sec", "insider_transactions", null,
           "s.reporting_person_cik", "s.reporting_person_name",
@@ -398,13 +414,13 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "list_element(string_split(trim(s.reporting_person_name), ' '), 2)",
           "NULLIF(array_to_string(list_slice(string_split(trim(s.reporting_person_name), ' '), 3, "
               + "len(string_split(trim(s.reporting_person_name), ' '))), ' '), '')",
-          SEC_PERSON_FILTER, null, "sec_reporting_person_cik"),
+          SEC_PERSON_FILTER, null, "sec_reporting_person_cik", ID_DATASET),
       new PersonSource(
           "health", "cms_open_payments", null,
           "s.physician_profile_id",
           "s.physician_first_name || ' ' || s.physician_last_name",
           "s.physician_last_name", "s.physician_first_name", null,
-          null, "s.program_year", "cms_physician_profile_id"),
+          null, "s.program_year", "cms_physician_profile_id", ID_DATASET),
       // Raw name format not yet sampled (per entity-resolution-plan.md's Person track section)
       // — applying the same space-separated "LAST FIRST [MIDDLE]" heuristic as SEC as a
       // documented starting assumption; verify against a live sample and correct if wrong.
@@ -415,7 +431,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "list_element(string_split(trim(s.registrant_name), ' '), 2)",
           "NULLIF(array_to_string(list_slice(string_split(trim(s.registrant_name), ' '), 3, "
               + "len(string_split(trim(s.registrant_name), ' '))), ' '), '')",
-          FAA_PERSON_FILTER, null, "faa_registrant_name"),
+          FAA_PERSON_FILTER, null, "faa_registrant_name", ID_NAME),
       // assignee_type '4'/'5' (US/foreign individual) — a patent assigned directly to a person
       // rather than a company; distinct from and excluded by the org-track's patents entry
       // above (which requires '2'/'3'). Confirmed live: 167,198 rows, 99.5% with clean
@@ -425,7 +441,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "patents", "patent_assignees", null,
           "s.assignee_id", "s.assignee_name_first || ' ' || s.assignee_name_last",
           "s.assignee_name_last", "s.assignee_name_first", null,
-          "s.assignee_type IN ('4','5')", null, "patents_individual_assignee_id"),
+          "s.assignee_type IN ('4','5')", null, "patents_individual_assignee_id", ID_DERIVED),
       // Coverage-gap audit (2026-08-09). "Last, First Middle" comma format, same as
       // fec.candidates above -- identical parsing expressions, different source columns. A
       // member serving N congresses has N rows sharing one bioguide_id; orderByExpr picks the
@@ -438,19 +454,19 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "NULLIF(array_to_string(list_slice(string_split("
               + "trim(split_part(s.name_last_first, ',', 2)), ' '), 2, "
               + "len(string_split(trim(split_part(s.name_last_first, ',', 2)), ' '))), ' '), '')",
-          null, "s.congress", "officials_member_bioguide_id"),
+          null, "s.congress", "officials_member_bioguide_id", ID_DATASET),
       new PersonSource(
           "officials", "federal_judges", null,
           "s.jid", "s.first_name || ' ' || s.last_name",
           "s.last_name", "s.first_name", "s.middle_name",
-          null, null, "officials_judge_jid"),
+          null, null, "officials_judge_jid", ID_DATASET),
       // law schema. lobbyists is the LDA lobbyist dimension (name already split; the copies of these
       // names in lobbying_activity_lobbyists and the disclosure tables are not registered again).
       new PersonSource(
           "law", "lobbyists", null,
           "CAST(s.lobbyist_id AS VARCHAR)", "s.first_name || ' ' || s.last_name",
           "s.last_name", "s.first_name", "s.middle_name",
-          null, null, "lobbying_lobbyist_id"),
+          null, null, "lobbying_lobbyist_id", ID_ATTRIBUTED),
       // Person-shaped rows of a mixed column (see HONOREE_ORG_MARKER); name-only, so the source key
       // is the normalized last|first name. Officials and candidates are honored, which is what
       // links this to officials_member_bioguide_id and fec_candidate_id.
@@ -458,7 +474,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "law", "lobbying_contribution_items", null,
           null, "s.honoree_name",
           HONOREE_LAST, HONOREE_FIRST, HONOREE_MIDDLE,
-          HONOREE_PERSON_FILTER, null, "lobbying_honoree_name"),
+          HONOREE_PERSON_FILTER, null, "lobbying_honoree_name", ID_NAME),
       // The justice who wrote the opinion: 9 distinct names in the DQ load, matched against
       // officials.federal_judges by the person track. chief_justice and opinion_assigner name
       // the same justices, so they are not registered separately.
@@ -466,7 +482,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           "law", "scotus_reports_cases", null,
           null, "s.opinion_writer",
           JUSTICE_LAST, JUSTICE_FIRST, JUSTICE_MIDDLE,
-          JUSTICE_FILTER, null, "scotus_opinion_writer_name"));
+          JUSTICE_FILTER, null, "scotus_opinion_writer_name", ID_NAME));
 
   /**
    * Builds entity bridges and canonical entities as a standalone job (not as a lifecycle hook).
@@ -581,18 +597,34 @@ public class EntityBridgeListener implements TableLifecycleListener {
 
     long canonicalPersonRowCount = 0;
     try {
-      canonicalPersonRowCount = writeTableBridges("canonical_person_entity",
-          pivotPerson(conn, personBridgeRows, materializedPersonIdx), writeBase);
+      List<Map<String, Object>> published =
+          publishedPersonLinks(conn, base, materializedPersonIdx, runId);
+      personBridgeRows = withPublishedLinks(personBridgeRows, published);
+      PersonGroups groups = groupPersons(conn, published, materializedPersonIdx);
+      try {
+        canonicalPersonRowCount = writeTableBridges("canonical_person_entity",
+            new PersonRowIterator(groups), writeBase);
+      } catch (Exception e) {
+        LOGGER.error("EntityBridgeListener: write failed for ref.canonical_person_entity", e);
+        failedTables.add("canonical_person_entity");
+      }
+      try {
+        writeTableBridges("person_entity_ids", new PersonIdIterator(groups), writeBase);
+      } catch (Exception e) {
+        LOGGER.error("EntityBridgeListener: write failed for ref.person_entity_ids", e);
+        failedTables.add("person_entity_ids");
+      }
+      try {
+        writeTableBridgesSync("entity_person_bridge", personBridgeRows, writeBase);
+      } catch (Exception e) {
+        LOGGER.error("EntityBridgeListener: write failed for ref.entity_person_bridge", e);
+        failedTables.add("entity_person_bridge");
+      }
     } catch (Exception e) {
-      LOGGER.error("EntityBridgeListener: write failed for ref.canonical_person_entity", e);
-      failedTables.add("canonical_person_entity");
-    }
-
-    try {
-      writeTableBridgesSync("entity_person_bridge", personBridgeRows, writeBase);
-    } catch (Exception e) {
-      LOGGER.error("EntityBridgeListener: write failed for ref.entity_person_bridge", e);
-      failedTables.add("entity_person_bridge");
+      // Without the evidence every link would vanish, so keep the tables of the last good run.
+      LOGGER.error("EntityBridgeListener: person links could not be built", e);
+      failedTables.addAll(
+          Arrays.asList("canonical_person_entity", "person_entity_ids", "entity_person_bridge"));
     }
 
     LOGGER.info("EntityBridgeListener: complete — entity_org_bridge={}, entity_person_bridge={}, "
@@ -930,7 +962,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         "WITH exact AS ("
         + "  SELECT a.source_key AS a_key, a.name_raw AS a_name, "
         + "         b.source_key AS b_key, b.name_raw AS b_name, "
-        + "         'exact_normalized' AS match_method, 'high' AS match_confidence, "
+        + "         'exact_normalized' AS match_method, 'low' AS match_confidence, "
         + "         1.0 AS match_score "
         + "  FROM " + ta + " a JOIN " + tb + " b "
         + "    ON a.last_name = b.last_name AND a.first_name = b.first_name"
@@ -967,82 +999,192 @@ public class EntityBridgeListener implements TableLifecycleListener {
     return rows;
   }
 
-  /**
-   * Pivots {@code entity_person_bridge} pairwise matches plus every unmatched person mention into
-   * {@code canonical_person_entity} rows via connected components (union-find) over the match
-   * graph — done in Java rather than SQL because DuckDB has no built-in graph-closure primitive.
-   * Builds {@code groups} eagerly (connectivity inherently needs every mention seen first), but
-   * streams the row-building step via {@link PivotPersonIterator} instead of also materializing
-   * a full {@code List<Map<String,Object>>} of the output alongside it -- confirmed live, holding
-   * both simultaneously was enough to exhaust this worker's remaining ~1.5GB free heap once the
-   * person-type registry grew to 7 sources.
-   */
-  private CloseableRowIterator pivotPerson(Connection conn,
-      List<Map<String, Object>> personBridgeRows, List<Integer> materializedPersonIdx)
-      throws SQLException {
-    UnionFind uf = new UnionFind();
-    Map<String, String> bestConfidence = new HashMap<String, String>();
-    Map<String, String> mentionCanonicalColumn = new HashMap<String, String>();
-    Map<String, String> mentionNameRaw = new LinkedHashMap<String, String>();
-    Map<String, String> mentionSourceKey = new HashMap<String, String>();
-
-    for (int idx : materializedPersonIdx) {
-      PersonSource src = PERSON_SOURCES.get(idx);
-      List<Map<String, Object>> mentions = queryRows(conn,
-          "SELECT source_key, name_raw FROM person_stage_" + idx);
-      for (Map<String, Object> m : mentions) {
-        String key = (String) m.get("source_key");
-        String node = nodeId(src.schema, src.sourceTableLabel(), key);
-        uf.find(node);
-        mentionCanonicalColumn.put(node, src.canonicalColumn);
-        mentionNameRaw.put(node, (String) m.get("name_raw"));
-        mentionSourceKey.put(node, key);
-      }
+  /** Links with evidence beyond the name, as {@code entity_person_bridge} rows. */
+  private List<Map<String, Object>> publishedPersonLinks(Connection conn, String base,
+      List<Integer> materializedPersonIdx, String runId) throws SQLException, IOException {
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    int member = personSourceIndex(MEMBER_COLUMN);
+    if (!materializedPersonIdx.contains(member)) {
+      return rows;
     }
-
-    for (Map<String, Object> row : personBridgeRows) {
-      String nodeA = nodeId((String) row.get("source_a_schema"), (String) row.get("source_a_table"),
-          (String) row.get("source_a_key"));
-      String nodeB = nodeId((String) row.get("source_b_schema"), (String) row.get("source_b_table"),
-          (String) row.get("source_b_key"));
-      uf.union(nodeA, nodeB);
-      String confidence = (String) row.get("match_confidence");
-      updateBest(bestConfidence, nodeA, confidence);
-      updateBest(bestConfidence, nodeB, confidence);
+    int candidate = personSourceIndex(FEC_CANDIDATE_COLUMN);
+    if (materializedPersonIdx.contains(candidate)) {
+      rows.addAll(
+          linkRows(
+              PublishedPersonLinks.fecCandidates(conn, "person_stage_" + member,
+                  "person_stage_" + candidate, evidence(conn, base, "ref", "wikidata_external_ids")),
+              candidate, PublishedPersonLinks.CROSSWALK, runId));
     }
-
-    Map<String, List<String>> groups = new LinkedHashMap<String, List<String>>();
-    for (String node : mentionNameRaw.keySet()) {
-      String root = uf.find(node);
-      List<String> members = groups.get(root);
-      if (members == null) {
-        members = new ArrayList<String>();
-        groups.put(root, members);
-      }
-      members.add(node);
+    int lobbyist = personSourceIndex(LOBBYIST_COLUMN);
+    if (materializedPersonIdx.contains(lobbyist)) {
+      rows.addAll(
+          linkRows(
+              PublishedPersonLinks.lobbyists(conn, "person_stage_" + member,
+                  "person_stage_" + lobbyist, evidence(conn, base, "officials", "members"),
+                  evidence(conn, base, "law", "lobbying_activity_lobbyists")),
+              lobbyist, PublishedPersonLinks.DECLARED_SEAT, runId));
     }
-
-    return new PivotPersonIterator(groups.values().iterator(), mentionNameRaw,
-        mentionCanonicalColumn, mentionSourceKey, bestConfidence);
+    return rows;
   }
 
-  /** Streams {@link #pivotPerson}'s row-building step — see its javadoc for why. */
-  private static final class PivotPersonIterator implements CloseableRowIterator {
-    private final Iterator<List<String>> groupIter;
-    private final Map<String, String> mentionNameRaw;
-    private final Map<String, String> mentionCanonicalColumn;
-    private final Map<String, String> mentionSourceKey;
-    private final Map<String, String> bestConfidence;
+  /** The table holding link evidence; fails when it is absent rather than linking without it. */
+  private static String evidence(Connection conn, String base, String schema, String table)
+      throws SQLException, IOException {
+    String loc = loc(base, schema, table);
+    if (!sourceIsMaterialized(conn, loc)) {
+      throw new IOException("Person links need " + schema + "." + table
+          + ", which is not materialized at " + loc);
+    }
+    return "iceberg_scan('" + esc(loc) + "', allow_moved_paths=true)";
+  }
+
+  private static int personSourceIndex(String canonicalColumn) {
+    for (int i = 0; i < PERSON_SOURCES.size(); i++) {
+      if (PERSON_SOURCES.get(i).canonicalColumn.equals(canonicalColumn)) {
+        return i;
+      }
+    }
+    throw new IllegalStateException("No person source writes " + canonicalColumn);
+  }
+
+  /** Bridge rows for links between a member and source {@code other}, in registry order. */
+  static List<Map<String, Object>> linkRows(List<PublishedPersonLinks.Link> links, int other,
+      String method, String runId) {
+    int member = personSourceIndex(MEMBER_COLUMN);
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    for (PublishedPersonLinks.Link link : links) {
+      Map<String, Object> row = new LinkedHashMap<String, Object>();
+      boolean memberFirst = member < other;
+      putSide(row, "a", memberFirst ? member : other, memberFirst, link);
+      putSide(row, "b", memberFirst ? other : member, !memberFirst, link);
+      row.put("match_method", method);
+      row.put("match_confidence", "high");
+      row.put("match_score", 1.0d);
+      row.put("match_run_id", runId);
+      rows.add(row);
+    }
+    return rows;
+  }
+
+  private static void putSide(Map<String, Object> row, String side, int source, boolean member,
+      PublishedPersonLinks.Link link) {
+    PersonSource src = PERSON_SOURCES.get(source);
+    row.put("source_" + side + "_schema", src.schema);
+    row.put("source_" + side + "_table", src.sourceTableLabel());
+    row.put("source_" + side + "_key", member ? link.bioguideId : link.sourceKey);
+    row.put("source_" + side + "_name_raw", member ? link.memberName : link.sourceName);
+  }
+
+  /** Name matches plus published links; a published link replaces the name match of its pair. */
+  static List<Map<String, Object>> withPublishedLinks(List<Map<String, Object>> nameMatches,
+      List<Map<String, Object>> published) {
+    Set<String> pairs = new HashSet<String>();
+    for (Map<String, Object> row : published) {
+      pairs.add(sideNode(row, "a") + "|" + sideNode(row, "b"));
+    }
+    List<Map<String, Object>> out =
+        new ArrayList<Map<String, Object>>(nameMatches.size() + published.size());
+    for (Map<String, Object> row : nameMatches) {
+      if (!pairs.contains(sideNode(row, "a") + "|" + sideNode(row, "b"))) {
+        out.add(row);
+      }
+    }
+    out.addAll(published);
+    return out;
+  }
+
+  private static String sideNode(Map<String, Object> row, String side) {
+    return nodeId((String) row.get("source_" + side + "_schema"),
+        (String) row.get("source_" + side + "_table"),
+        (String) row.get("source_" + side + "_key"));
+  }
+
+  private static String nodeId(String schema, String table, String key) {
+    return schema + "." + table + ":" + key;
+  }
+
+  /** One ID of one person source. */
+  private static final class PersonMention {
+    final PersonSource source;
+    final String key;
+    final String nameRaw;
+    /** How the ID was tied to the member heading its group; null for the head itself. */
+    final String linkMethod;
+
+    PersonMention(PersonSource source, String key, String nameRaw, String linkMethod) {
+      this.source = source;
+      this.key = key;
+      this.nameRaw = nameRaw;
+      this.linkMethod = linkMethod;
+    }
+  }
+
+  /** Every staged ID in exactly one group, keyed by the node heading the group. */
+  static final class PersonGroups {
+    private final Map<String, List<PersonMention>> groups =
+        new LinkedHashMap<String, List<PersonMention>>();
+  }
+
+  /**
+   * Groups the staged person IDs. A member of Congress heads a group of the IDs published as
+   * theirs; every other ID is a group of its own. Name matches never group.
+   */
+  static PersonGroups groupPersons(Connection conn, List<Map<String, Object>> published,
+      List<Integer> materializedPersonIdx) throws SQLException {
+    PersonSource member = PERSON_SOURCES.get(personSourceIndex(MEMBER_COLUMN));
+    String memberPrefix = nodeId(member.schema, member.sourceTableLabel(), "");
+    Map<String, String> headOf = new HashMap<String, String>();
+    Map<String, String> methodOf = new HashMap<String, String>();
+    for (Map<String, Object> row : published) {
+      String a = sideNode(row, "a");
+      String b = sideNode(row, "b");
+      boolean memberFirst = a.startsWith(memberPrefix);
+      String node = memberFirst ? b : a;
+      headOf.put(node, memberFirst ? a : b);
+      methodOf.put(node, (String) row.get("match_method"));
+    }
+
+    // The head comes first in its group, so members are read first.
+    List<Integer> order = new ArrayList<Integer>(materializedPersonIdx);
+    Integer memberIdx = personSourceIndex(MEMBER_COLUMN);
+    if (order.remove(memberIdx)) {
+      order.add(0, memberIdx);
+    }
+    PersonGroups out = new PersonGroups();
+    for (int idx : order) {
+      PersonSource src = PERSON_SOURCES.get(idx);
+      try (Statement stmt = conn.createStatement();
+           ResultSet rs = stmt.executeQuery("SELECT source_key, name_raw FROM person_stage_" + idx
+               + " ORDER BY source_key")) {
+        while (rs.next()) {
+          String key = rs.getString(1);
+          String node = nodeId(src.schema, src.sourceTableLabel(), key);
+          String head = headOf.get(node);
+          PersonMention mention =
+              new PersonMention(src, key, rs.getString(2), methodOf.get(node));
+          if (head == null) {
+            out.groups.put(node, Collections.singletonList(mention));
+          } else {
+            List<PersonMention> group = out.groups.get(head);
+            if (group.size() == 1) {
+              group = new ArrayList<PersonMention>(group);
+              out.groups.put(head, group);
+            }
+            group.add(mention);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** {@code canonical_person_entity}: one row per group. */
+  static final class PersonRowIterator implements CloseableRowIterator {
+    private final Iterator<Map.Entry<String, List<PersonMention>>> groups;
     private long count;
 
-    PivotPersonIterator(Iterator<List<String>> groupIter, Map<String, String> mentionNameRaw,
-        Map<String, String> mentionCanonicalColumn, Map<String, String> mentionSourceKey,
-        Map<String, String> bestConfidence) {
-      this.groupIter = groupIter;
-      this.mentionNameRaw = mentionNameRaw;
-      this.mentionCanonicalColumn = mentionCanonicalColumn;
-      this.mentionSourceKey = mentionSourceKey;
-      this.bestConfidence = bestConfidence;
+    PersonRowIterator(PersonGroups groups) {
+      this.groups = groups.groups.entrySet().iterator();
     }
 
     @Override public long count() {
@@ -1050,88 +1192,79 @@ public class EntityBridgeListener implements TableLifecycleListener {
     }
 
     @Override public boolean hasNext() {
-      return groupIter.hasNext();
+      return groups.hasNext();
     }
 
     @Override public Map<String, Object> next() {
-      List<String> members = groupIter.next();
-      Collections.sort(members);
-      String representative = members.get(0);
+      Map.Entry<String, List<PersonMention>> group = groups.next();
       Map<String, Object> row = new LinkedHashMap<String, Object>();
-      row.put("canonical_entity_id", sha256Hex(representative));
-      row.put("canonical_name", mentionNameRaw.get(representative));
+      row.put("canonical_entity_id", sha256Hex(group.getKey()));
+      row.put("canonical_name", group.getValue().get(0).nameRaw);
       for (PersonSource src : PERSON_SOURCES) {
         row.put(src.canonicalColumn, null);
         row.put(src.canonicalColumn + "_confidence", null);
       }
-      for (String node : members) {
-        String col = mentionCanonicalColumn.get(node);
-        row.put(col, mentionSourceKey.get(node));
-        row.put(col + "_confidence", bestConfidence.get(node));
+      String confidence = group.getValue().size() > 1 ? "high" : null;
+      for (PersonMention mention : group.getValue()) {
+        // A column holds one ID: the first in key order. person_entity_ids has them all.
+        if (row.get(mention.source.canonicalColumn) == null) {
+          row.put(mention.source.canonicalColumn, mention.key);
+          row.put(mention.source.canonicalColumn + "_confidence", confidence);
+        }
       }
       count++;
       return row;
     }
 
     @Override public void close() {
-      // No JDBC resources held directly; nothing to release.
+      // Nothing to release.
     }
   }
 
-  private static void updateBest(Map<String, String> map, String node, String confidence) {
-    if ("high".equals(map.get(node))) {
-      return;
-    }
-    if (confidence != null) {
-      map.put(node, confidence);
-    }
-  }
+  /** {@code person_entity_ids}: one row per staged ID. */
+  static final class PersonIdIterator implements CloseableRowIterator {
+    private final Iterator<Map.Entry<String, List<PersonMention>>> groups;
+    private Iterator<PersonMention> mentions = Collections.<PersonMention>emptyIterator();
+    private String entityId;
+    private String entityName;
+    private long count;
 
-  private static String nodeId(String schema, String table, String key) {
-    return schema + "." + table + ":" + key;
-  }
-
-  /** Simple path-compressing union-find over string node ids. */
-  /** Union by size (below) alongside find()'s path compression: without it, union() always
-   *  attached the first root under the second regardless of subtree size, so a big enough or
-   *  unluckily-ordered set of unions could build an arbitrarily deep chain -- find()'s
-   *  recursion then walks (and this worker's -Xss512k makes) that a real risk before the very
-   *  first compression on that path. Union by size bounds tree depth to O(log n) unconditionally,
-   *  which is what actually guarantees find()'s amortized near-O(1) behavior; path compression
-   *  alone only pays that cost off over repeated calls on the same path, not the first one. */
-  private static final class UnionFind {
-    private final Map<String, String> parent = new HashMap<String, String>();
-    private final Map<String, Integer> size = new HashMap<String, Integer>();
-
-    String find(String x) {
-      String p = parent.get(x);
-      if (p == null) {
-        parent.put(x, x);
-        size.put(x, 1);
-        return x;
-      }
-      if (!p.equals(x)) {
-        p = find(p);
-        parent.put(x, p);
-      }
-      return p;
+    PersonIdIterator(PersonGroups groups) {
+      this.groups = groups.groups.entrySet().iterator();
     }
 
-    void union(String a, String b) {
-      String ra = find(a);
-      String rb = find(b);
-      if (ra.equals(rb)) {
-        return;
+    @Override public long count() {
+      return count;
+    }
+
+    @Override public boolean hasNext() {
+      return mentions.hasNext() || groups.hasNext();
+    }
+
+    @Override public Map<String, Object> next() {
+      if (!mentions.hasNext()) {
+        Map.Entry<String, List<PersonMention>> group = groups.next();
+        entityId = sha256Hex(group.getKey());
+        entityName = group.getValue().get(0).nameRaw;
+        mentions = group.getValue().iterator();
       }
-      int sizeA = size.get(ra);
-      int sizeB = size.get(rb);
-      if (sizeA < sizeB) {
-        parent.put(ra, rb);
-        size.put(rb, sizeA + sizeB);
-      } else {
-        parent.put(rb, ra);
-        size.put(ra, sizeA + sizeB);
-      }
+      PersonMention mention = mentions.next();
+      Map<String, Object> row = new LinkedHashMap<String, Object>();
+      row.put("canonical_entity_id", entityId);
+      row.put("canonical_name", entityName);
+      row.put("source_schema", mention.source.schema);
+      row.put("source_table", mention.source.sourceTableLabel());
+      row.put("source_column", mention.source.canonicalColumn);
+      row.put("source_key", mention.key);
+      row.put("source_name_raw", mention.nameRaw);
+      row.put("id_type", mention.source.idType);
+      row.put("link_method", mention.linkMethod);
+      count++;
+      return row;
+    }
+
+    @Override public void close() {
+      // Nothing to release.
     }
   }
 
@@ -1564,7 +1697,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
    * <p>Deliberately reads the table's own YAML block rather than going through
    * {@link SchemaConfig#fromMap}: that method returns only the schema's <em>ETL pipelines</em>,
    * and it drops any table that declares neither a {@code source} nor enabled {@code hooks}.
-   * All four tables written here are source-less, and the two bridge tables have their hooks
+   * All the tables written here are source-less, and the two bridge tables have their hooks
    * disabled because this sweep — not the per-table lifecycle — is what populates them. So they
    * are absent from {@code getTables()} by design, and looking for them there can only fail.
    */
@@ -1753,7 +1886,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
   /** Common contract for {@code writeTableStreaming}'s two row sources — a raw ResultSet
    *  stream and a Java-side reduce over one (see {@link ResultSetIterator}, {@link
    *  PivotOrgIterator}). No checked exceptions on close(): neither implementation throws one. */
-  private interface CloseableRowIterator extends Iterator<Map<String, Object>>, AutoCloseable {
+  interface CloseableRowIterator extends Iterator<Map<String, Object>>, AutoCloseable {
     long count();
 
     @Override void close();
@@ -2067,10 +2200,12 @@ public class EntityBridgeListener implements TableLifecycleListener {
     final String extraWhere;
     final String orderByExpr;
     final String canonicalColumn;
+    final String idType;
 
     PersonSource(String schema, String physicalTable, String sourceTableLabel, String keyExpr,
         String nameRawExpr, String lastNameExpr, String firstNameExpr, String middleNameExpr,
-        String extraWhere, String orderByExpr, String canonicalColumn) {
+        String extraWhere, String orderByExpr, String canonicalColumn, String idType) {
+      this.idType = idType;
       this.schema = schema;
       this.physicalTable = physicalTable;
       this.sourceTableLabel = sourceTableLabel;

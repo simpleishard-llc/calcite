@@ -381,6 +381,14 @@ grain, which stays row-per-source-mention exactly like the tall table.
 
 ### Wide: `ref.canonical_person_entity`
 
+> **Changed 2026-12-27.** Name matches no longer join people, and connected components over the
+> bridge are gone. Until links are scored by name rarity, only two kinds of evidence join person
+> IDs, both tied directly to a member of Congress: FEC candidate IDs that Wikidata lists for the
+> member, and lobbyist IDs whose filings declare the seat that member held
+> (`PublishedPersonLinks`, `DeclaredSeat`). Every other cross-source match stays in
+> `entity_person_bridge` as `low`. The table is one row per person; `ref.person_entity_ids` lists
+> every source ID with the person it belongs to. The text below describes the earlier design.
+
 Same shape, for individuals, but built differently from the org side because the person
 tall table's grain is different: `entity_person_bridge` stores **matched pairs only** (two
 source keys per row, no `canonical_entity_id` column at all), not a census of every
