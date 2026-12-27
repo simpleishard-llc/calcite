@@ -10969,7 +10969,10 @@ partitionedTables:
     comment: >
       WHO Global Health Observatory indicators: value per country x indicator x
       dimension x year. Tall — the international analog of the U.S. openFDA/clinical
-      tables. country_code is ISO alpha-3 (FK to ref.countries); WHO REGION /
+      tables. Includes national legal blood-alcohol-concentration (BAC) driving limits
+      (indicator_code SA_0000001520 for 2016/2019/2023, RS_207 for 2017; dimension = driver
+      group such as young/novice drivers; the limit is text in value_display, e.g. '0.05%',
+      'zero tolerance', value_numeric is null). country_code is ISO alpha-3 (FK to ref.countries); WHO REGION /
       income-group rows are flagged is_aggregate. Fan out one GHO OData indicator
       per request; year is emitted per row and the partition is replaced wholesale
       on re-run (overwritePartitions).
