@@ -233,7 +233,6 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       root = MAPPER.readTree(in);
     }
     JsonNode actuals = root.path("actuals");
-    JsonNode rates = root.path("rates");
     JsonNode pops = root.path("populations");
 
     Long maleOfficers = getYearLong(actuals.path("Male Officers"), year);
@@ -241,8 +240,6 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     Long maleCivilians = getYearLong(actuals.path("Male Civilians"), year);
     Long femaleCivilians = getYearLong(actuals.path("Female Civilians"), year);
     Long participated = getYearLong(pops.path("Participated Population"), year);
-    Double officersPer1000 =
-        getYearDouble(rates.path("Law Enforcement Employees per 1,000 People"), year);
 
     // Skip agencies with no counts at all — the CDE API returns a fully-null envelope for ORIs
     // that never reported PE data in the queried year, and storing that row adds nothing.
@@ -262,8 +259,17 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     row.put("male_civilians", maleCivilians);
     row.put("female_civilians", femaleCivilians);
     row.put("participated_population", participated);
-    row.put("officers_per_1000", officersPer1000);
+    row.put("officers_per_1000", swornPer1000(maleOfficers, femaleOfficers, participated));
     return row;
+  }
+
+  /** Sworn officers per 1,000 people covered; the source rate also counts civilians. */
+  private static Double swornPer1000(Long male, Long female, Long population) {
+    if ((male == null && female == null) || population == null || population <= 0) {
+      return null;
+    }
+    long sworn = (male == null ? 0L : male) + (female == null ? 0L : female);
+    return sworn * 1000.0 / population;
   }
 
   /**
@@ -341,11 +347,6 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
   private static Long getYearLong(JsonNode measureNode, String year) {
     JsonNode v = measureNode.get(year);
     return (v == null || v.isNull()) ? null : v.asLong();
-  }
-
-  private static Double getYearDouble(JsonNode measureNode, String year) {
-    JsonNode v = measureNode.get(year);
-    return (v == null || v.isNull()) ? null : v.asDouble();
   }
 
   private static String text(JsonNode node, String field) {
