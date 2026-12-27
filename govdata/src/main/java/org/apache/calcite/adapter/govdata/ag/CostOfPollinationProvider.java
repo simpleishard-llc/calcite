@@ -78,6 +78,9 @@ public class CostOfPollinationProvider implements CachingDataProvider {
 
   private static final String LISTING_URL = "https://esmis.nal.usda.gov/publication/cost-pollination";
 
+  /** Releases the archive lists per page. */
+  private static final int PAGE_SIZE = 10;
+
   private static final Pattern ROW_DATE = Pattern.compile(
       "views-field-release-date\"><time datetime=\"([0-9]{4}-[0-9]{2}-[0-9]{2})T");
   private static final Pattern ZIP_LINK = Pattern.compile("href=\"(/[^\"]+\\.zip)\"");
@@ -129,16 +132,24 @@ public class CostOfPollinationProvider implements CachingDataProvider {
     }
   }
 
-  /** Releases that have a ZIP, newest first. Page 0 is requested without a page parameter. */
+  /**
+   * Releases that have a ZIP, newest first. Page 0 is requested without a page parameter. A page
+   * past the last one is not empty: the archive serves a one-row "latest release" table there, so
+   * paging stops at the first page shorter than a full page.
+   */
   private static List<Release> releases(String listingUrl) throws IOException {
     List<Release> all = new ArrayList<Release>();
     for (int page = 0;; page++) {
       String url = page == 0 ? listingUrl : listingUrl + "?page=" + page;
-      List<Release> onPage = parseListing(read(url));
+      String html = read(url);
+      List<Release> onPage = parseListing(html);
       if (onPage == null) {
         break;
       }
       all.addAll(onPage);
+      if (rowCount(html) < PAGE_SIZE) {
+        break;
+      }
     }
     if (all.isEmpty()) {
       throw new IOException("Cost of Pollination: no releases listed at " + listingUrl);
@@ -146,8 +157,13 @@ public class CostOfPollinationProvider implements CachingDataProvider {
     return all;
   }
 
-  /** Releases of one listing page that have a ZIP; null when the page has no release rows. */
-  static List<Release> parseListing(String html) throws IOException {
+  /** Release rows in the first table of a listing page. */
+  static int rowCount(String html) throws IOException {
+    String[] rows = firstTableRows(html);
+    return rows == null ? 0 : rows.length - 1;
+  }
+
+  private static String[] firstTableRows(String html) throws IOException {
     int start = html.indexOf("<tbody");
     if (start < 0) {
       return null;
@@ -157,7 +173,13 @@ public class CostOfPollinationProvider implements CachingDataProvider {
       throw new IOException("Cost of Pollination: unterminated release table");
     }
     String[] rows = html.substring(start, end).split("<tr");
-    if (rows.length < 2) {
+    return rows.length < 2 ? null : rows;
+  }
+
+  /** Releases of one listing page that have a ZIP; null when the page has no release rows. */
+  static List<Release> parseListing(String html) throws IOException {
+    String[] rows = firstTableRows(html);
+    if (rows == null) {
       return null;
     }
     List<Release> releases = new ArrayList<Release>();

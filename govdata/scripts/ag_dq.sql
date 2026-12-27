@@ -1268,11 +1268,11 @@ SELECT 'ag', 'cost_of_pollination', 'T7_six_regions_per_year',
 FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
   GROUP BY year HAVING COUNT(DISTINCT region) <> 6));
 INSERT INTO dq_results
-SELECT 'ag', 'cost_of_pollination', 'T7_value_matches_acres_price',
-  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Crop rows with acres x price per acre differing from total value by more than 5 percent (value rounded to 1000s, acres and price rounded)'
-FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(paid_pollinated_acres * price_per_acre / 1000 - total_value_1000_usd) > 0.05 * total_value_1000_usd + 5) AS bad
+SELECT 'ag', 'cost_of_pollination', 'T7_value_matches_colonies_price',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Crop rows with colonies used x price per colony differing from total value by more than 5 percent (inputs are rounded)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(colonies_used * price_per_colony / 1000 - total_value_1000_usd) > 0.05 * total_value_1000_usd + 5) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
-  WHERE crop NOT IN ('Total', 'All other', 'Other Crops') AND crop NOT LIKE 'Misc.%' AND crop NOT LIKE 'Other %' AND price_per_acre IS NOT NULL AND total_value_1000_usd IS NOT NULL AND colonies_used IS NOT NULL);
+  WHERE crop NOT IN ('Total', 'All other', 'Other Crops') AND crop NOT LIKE 'Misc.%' AND crop NOT LIKE 'Other %' AND price_per_colony IS NOT NULL AND total_value_1000_usd IS NOT NULL AND colonies_used IS NOT NULL);
 INSERT INTO dq_results
 SELECT 'ag', 'cost_of_pollination', 'T8_total_is_sum_of_crops',
   CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Region-years where the Total row differs from the sum of the crop rows by more than 1 percent'

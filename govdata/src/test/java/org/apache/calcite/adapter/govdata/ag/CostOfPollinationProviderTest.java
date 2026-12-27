@@ -90,6 +90,7 @@ public class CostOfPollinationProviderTest {
     assertEquals(1, releases.size());
     assertEquals("https://esmis.nal.usda.gov/sites/default/release-files/1/a.zip",
         releases.get(0).zipUrl);
+    assertEquals(2, CostOfPollinationProvider.rowCount(html));
     assertNull(CostOfPollinationProvider.parseListing("<html></html>"));
   }
 }
