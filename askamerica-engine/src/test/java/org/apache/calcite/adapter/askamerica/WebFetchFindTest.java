@@ -124,4 +124,32 @@ class WebFetchFindTest {
         JsonNode r = find("html", html, "13,051");
         assertEquals(1, r.path("find").get(0).path("total_matches").asInt());
     }
+
+    /** The statewide total of a long sheet is on its last rows, past any display limit. */
+    @Test void findsARowPastTheDisplayLimitAndOnALateSheet() throws Exception {
+        byte[] bytes;
+        try (org.apache.poi.xssf.usermodel.XSSFWorkbook wb =
+                 new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            org.apache.poi.ss.usermodel.Sheet big = wb.createSheet("Attendance");
+            for (int r = 0; r < 6000; r++) {
+                big.createRow(r).createCell(0).setCellValue("School " + r);
+            }
+            org.apache.poi.ss.usermodel.Row last = big.createRow(6000);
+            last.createCell(0).setCellValue("Statewide");
+            last.createCell(2).setCellValue("524230");
+            for (int s = 2; s <= 25; s++) {
+                wb.createSheet("Extra " + s).createRow(0).createCell(0).setCellValue("x" + s);
+            }
+            wb.write(out);
+            bytes = out.toByteArray();
+        }
+        JsonNode r = find("xlsx", bytes, "\"Statewide\",\"\",\"524230\"", "x25");
+        assertEquals(25, r.path("total_pages").asInt());
+        JsonNode total = r.path("find").get(0);
+        assertEquals(1, total.path("total_matches").asInt());
+        assertEquals(1, total.path("matches").get(0).path("page").asInt());
+        assertEquals(1, r.path("find").get(1).path("total_matches").asInt());
+        assertEquals(25, r.path("find").get(1).path("matches").get(0).path("page").asInt());
+    }
 }

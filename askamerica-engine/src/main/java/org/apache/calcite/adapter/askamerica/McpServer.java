@@ -3764,7 +3764,8 @@ public class McpServer {
             + "workbook can have far more sheets than max_sheets covers, and the one you need "
             + "is not necessarily among the first few."));
         webFetchProps.set(
-            "max_rows_per_sheet", prop("integer", "Excel only: max rows per sheet (default 500)."));
+            "max_rows_per_sheet", prop("integer", "Excel only: max rows per sheet "
+            + "(default 500, limit 5000). find searches every row of every sheet."));
         webFetchProps.set(
             "max_chars", prop("integer",
             "HTML/text/Word only: max characters returned per call (default 20000)."));
@@ -8684,7 +8685,7 @@ public class McpServer {
         centralMissing.retainAll(missing);
         if (centralMissing.isEmpty() && 2 * missing.size() <= figures.size()) {
             java.util.Set<String> urlHeadline = headlineWords(articleUrl);
-            if (!isAmpCopyOf(articleUrl, copyUrl) && urlHeadline.size() >= MIN_HEADLINE_WORDS
+            if (!isOwnCopyOf(articleUrl, copyUrl) && urlHeadline.size() >= MIN_HEADLINE_WORDS
                     && !carriesHeadline(urlHeadline, text)) {
                 return "validation refused: `article_copy_url` " + copyUrl + " does not carry the "
                     + "article headline's words (" + urlHeadline + ") together in one passage, so it "
@@ -8882,6 +8883,25 @@ public class McpServer {
         return withoutAmpMarker(articleUrl).equals(withoutAmpMarker(copyUrl));
     }
 
+    private static final java.util.regex.Pattern ARCHIVE_SNAPSHOT = java.util.regex.Pattern
+        .compile("(?i)^https?://web\\.archive\\.org/web/\\d+[a-z_]*/(.+)$");
+
+    /**
+     * Whether {@code copyUrl} is the article's own page served by someone else: its AMP rendering
+     * or a Wayback Machine snapshot, whose address contains the article's address. The URL
+     * identifies the story, so such a copy needs no headline match.
+     */
+    static boolean isOwnCopyOf(String articleUrl, String copyUrl) {
+        java.util.regex.Matcher m = ARCHIVE_SNAPSHOT.matcher(copyUrl.trim());
+        return isAmpCopyOf(articleUrl, m.matches() ? m.group(1) : copyUrl);
+    }
+
+    /** Address that redirects to the newest Wayback Machine snapshot of a page. */
+    static String archiveUrl(String url) {
+        return "https://web.archive.org/web/" + java.time.Year.now(java.time.ZoneOffset.UTC)
+            + "/" + url;
+    }
+
     private static String withoutAmpMarker(String url) {
         String u = normalizeUrlForMatch(url);
         int q = u.indexOf('?');
@@ -8924,7 +8944,7 @@ public class McpServer {
     private static String enforceFigurelessCopy(JsonNode claims, String articleUrl,
             String copyUrl, String copyText) {
         java.util.Set<String> headline = headlineWords(articleUrl);
-        boolean ampCopy = isAmpCopyOf(articleUrl, copyUrl);
+        boolean ampCopy = isOwnCopyOf(articleUrl, copyUrl);
         if (!ampCopy && headline.size() < 3) {
             return "validation refused: the article " + articleUrl + " did not load and its claims "
                 + "carry no figure, and the URL gives no headline to check `article_copy_url` "
@@ -9307,6 +9327,10 @@ public class McpServer {
                 + "verbatim, in `article_client_text`. A web_search result snippet is not text "
                 + "your fetch tool read.");
         }
+        sb.append("\nBefore taking claims from excerpts or another outlet's story, web_fetch the "
+            + "archived copy, ").append(archiveUrl(articleUrl)).append(", with a `max_chars` "
+            + "large enough for the whole story. When it loads it is the article itself: read all "
+            + "of it and name it in `article_copy_url`.");
         sb.append("\nWhatever text the claims come from, the check continues past the article: "
             + "web_fetch the sources the story itself relies on (the agency releases it cites, "
             + "the outlet's own data or methodology page) and grade each claim from them. A "
@@ -16595,18 +16619,17 @@ public class McpServer {
                     sheetOut.put("row_count", totalRows);
                     int rowsToRead = Math.min(totalRows, maxRowsPerSheet);
                     sheetOut.put("truncated", totalRows > rowsToRead);
+                    if (totalRows > rowsToRead) {
+                        sheetOut.put("truncated_note", "Rows " + (rowsToRead + 1) + " to "
+                            + totalRows + " are not shown. Totals are often on the last rows: "
+                            + "MUST use find, which searches every row, before saying a row is "
+                            + "not in this sheet.");
+                    }
                     ArrayNode rowsOut = MAPPER.createArrayNode();
                     for (int r = 0; r < rowsToRead; r++) {
                         org.apache.poi.ss.usermodel.Row row = sheet.getRow(r);
-                        ArrayNode rowOut = MAPPER.createArrayNode();
-                        if (row != null) {
-                            int lastCol = row.getLastCellNum(); // exclusive, -1 if empty
-                            for (int col = 0; col < lastCol; col++) {
-                                org.apache.poi.ss.usermodel.Cell cell = row.getCell(col);
-                                rowOut.add(cell == null ? "" : formatter.formatCellValue(cell));
-                            }
-                        }
-                        rowsOut.add(rowOut);
+                        rowsOut.add(row == null ? MAPPER.createArrayNode()
+                            : rowCells(row, formatter));
                     }
                     sheetOut.set("rows", rowsOut);
                     sheetsOut.add(sheetOut);
@@ -17246,7 +17269,7 @@ public class McpServer {
                 .path("text").asText(""));
             break;
         case "xlsx":
-            pages.add(parseXlsxBytes(urlStr, bytes, 20, 5000, null));
+            pages.addAll(workbookPages(bytes));
             break;
         case "pptx":
             pages.add(parsePptxBytes(urlStr, bytes, 300, null));
@@ -17258,6 +17281,43 @@ public class McpServer {
             throw new IllegalArgumentException("content type '" + kind + "' has no text");
         }
         return pages;
+    }
+
+    /**
+     * Every sheet and every row of a workbook as searchable text, one page per sheet: the sheet's
+     * name, then one line per row in the same quoted-cell form {@link #parseXlsxBytes} returns.
+     * No row or sheet limit applies, because a search that stops early reports a figure as
+     * missing when it sits on a later row.
+     */
+    static java.util.List<String> workbookPages(byte[] bytes) throws java.io.IOException {
+        java.util.List<String> pages = new java.util.ArrayList<>();
+        try (org.apache.poi.ss.usermodel.Workbook wb =
+                 org.apache.poi.ss.usermodel.WorkbookFactory.create(
+                     new ByteArrayInputStream(bytes))) {
+            org.apache.poi.ss.usermodel.DataFormatter formatter =
+                new org.apache.poi.ss.usermodel.DataFormatter();
+            for (int s = 0; s < wb.getNumberOfSheets(); s++) {
+                org.apache.poi.ss.usermodel.Sheet sheet = wb.getSheetAt(s);
+                StringBuilder sb = new StringBuilder("Sheet: ").append(sheet.getSheetName());
+                for (org.apache.poi.ss.usermodel.Row row : sheet) {
+                    sb.append('\n').append(rowCells(row, formatter));
+                }
+                pages.add(sb.toString());
+            }
+        }
+        return pages;
+    }
+
+    /** One worksheet row as an array of formatted cell texts; a missing cell is "". */
+    private static ArrayNode rowCells(org.apache.poi.ss.usermodel.Row row,
+            org.apache.poi.ss.usermodel.DataFormatter formatter) {
+        ArrayNode out = MAPPER.createArrayNode();
+        int lastCol = row.getLastCellNum(); // exclusive, -1 if empty
+        for (int col = 0; col < lastCol; col++) {
+            org.apache.poi.ss.usermodel.Cell cell = row.getCell(col);
+            out.add(cell == null ? "" : formatter.formatCellValue(cell));
+        }
+        return out;
     }
 
     private static String findInDocument(String kind, String urlStr, byte[] bytes,

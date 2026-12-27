@@ -1112,4 +1112,18 @@ class ExternalCheckGateTest {
         assertFalse(McpServer.isAmpCopyOf("https://www.site.com/news",
             "https://www.site.com/news/some-story-here/amp"));
     }
+
+    @Test void archivedSnapshotOfTheArticleIsItsOwnCopy() {
+        String article = "https://www.site.com/news/some-story-here/";
+        assertTrue(McpServer.isOwnCopyOf(article, McpServer.archiveUrl(article)));
+        assertTrue(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/20261227051652/" + article));
+        assertTrue(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/20261227051652id_/" + article));
+        assertTrue(McpServer.isOwnCopyOf(article, article + "amp/"));
+        assertFalse(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/2026/https://www.site.com/news/another-story"));
+        assertFalse(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/2026/https://other.example/news/some-story-here/"));
+    }
 }
