@@ -551,6 +551,15 @@ dimension_values:
     type: list
     values: ['0230000', '0240000', '0224400', '0223000', '0224200']
 
+  # Cost of Pollination reference years: the report is annual (December) and lists the year
+  # just ended; 2015 is the first year published.
+  cospol_year_range: &cospol_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2015}"
+    minYear: 2015
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -5348,6 +5357,122 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # NASS Cost of Pollination: fixed-width text reports at USDA's library archive (ESMIS), one
+  # each December (2016, 2017, 2022 to 2026; 2018 to 2021 were suspended). Not in QuickStats.
+  # The report list is read from the publication page (older files sit under hash paths).
+  - name: nass_cost_of_pollination
+    freshness:
+      type: last_modified
+      scope: "${GOVDATA_START_YEAR:2015}"   # one probe URL for all years: a token per year floor
+    pattern: "type=nass_cost_of_pollination/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      What U.S. growers paid to have crops pollinated by rented honey bee colonies, from
+      NASS's Cost of Pollination report: for each of six regions (6 and 7 together), crop
+      group and crop, the paid pollinated acres, price per acre, colonies used, price per
+      colony and total value of pollination (thousand dollars), plus an All other row and a
+      regional Total. Reference years 2015, 2016, 2017 and 2022 to 2026 only; NASS suspended
+      the report for 2018 to 2021. Each report carries two reference years and the later
+      report may revise the earlier, so filter release_date (or take the latest) when a year
+      appears twice, and never sum across row_type. Almonds in regions 6 and 7 (California)
+      dominate the total. Example: region '6 & 7', crop 'Almond', year 2026 is 193 dollars
+      per colony. Honey production and colony counts are in nass_honey_bees.
+
+    dimensions:
+      type:
+        - nass_cost_of_pollination
+      year: *cospol_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Reference year the values describe (partition column); a report holds two reference years"
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "Date the report was released, yyyy-MM-dd; the vintage. The same year appears in two consecutive reports and the later one may revise the earlier"
+      - name: region
+        type: string
+        source: region
+        nullable: false
+        comment: "NASS pollination region: 1, 2, 3, 4, 5 or 6 & 7 (reported together)"
+      - name: region_states
+        type: string
+        source: region_states
+        nullable: false
+        comment: "States in the region, as listed in that report"
+      - name: crop_group
+        type: string
+        source: crop_group
+        nullable: true
+        comment: "Tree nuts, Tree fruit, Other fruit, Melons, Berries, Vegetables, Other crops; NULL on all_other and total rows"
+      - name: crop
+        type: string
+        source: crop
+        nullable: false
+        comment: "Crop as published (Almond, Apple, Blueberry, ...); All other or Total on those row types"
+      - name: row_type
+        type: string
+        source: row_type
+        nullable: false
+        comment: "crop, all_other (crops not listed above) or total (regional total). Never sum across row types"
+      - name: paid_pollinated_acres
+        type: long
+        source: paid_pollinated_acres
+        nullable: false
+        comment: "Acres the operation paid to have pollinated"
+      - name: price_per_acre
+        type: double
+        source: price_per_acre
+        nullable: false
+        comment: "Dollars per paid pollinated acre"
+      - name: colonies_used
+        type: long
+        source: colonies_used
+        nullable: false
+        comment: "Honey bee colonies used"
+      - name: price_per_colony
+        type: double
+        source: price_per_colony
+        nullable: false
+        comment: "Dollars per colony; on total rows, total value divided by colonies used"
+      - name: total_value_thousand_usd
+        type: long
+        source: total_value_thousand_usd
+        nullable: false
+        comment: "Total value of pollination, thousands of dollars"
+
+    source:
+      type: http
+      url: "https://esmis.nal.usda.gov/publication/cost-pollination"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each report is read through this cache keyed on its own URL; the listing page is not.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.CostOfPollinationProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cost_of_pollination/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns every report's rows for the year: replace the partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -5762,6 +5887,9 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
         comment: Derived 5-digit county FIPS to geo.counties
+
+  nass_cost_of_pollination:
+    primaryKey: [type, year, release_date, region, crop]
 
 # ============================================================================
 # VIEWS
