@@ -1759,7 +1759,7 @@ SELECT 'ag', 'nass_cost_of_pollination', 'T1_existence',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true));
 INSERT INTO dq_results
 SELECT 'ag', 'nass_cost_of_pollination', 'T2_row_count',
-  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Row count (6 reports x 12 tables x ~15 rows)'
+  CASE WHEN n >= 150 THEN 'pass' ELSE 'fail' END, n, 150, 'Row count (DQ window 2024-2026 = 210; a full load is ~780)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true));
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true) LIMIT 3;
 INSERT INTO dq_results
