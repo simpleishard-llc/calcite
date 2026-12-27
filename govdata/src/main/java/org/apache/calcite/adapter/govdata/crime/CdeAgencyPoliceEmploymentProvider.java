@@ -74,7 +74,7 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       "https://api.usa.gov/crime/fbi/cde/agency/byStateAbbr/";
   private static final int MAX_ATTEMPTS = 8;
   private static final long INITIAL_BACKOFF_MS = 2000;
-  private static final long MAX_BACKOFF_MS = 60000;
+  private static final long MAX_BACKOFF_MS = 120000;
   private static final String PE_AGENCY_ENDPOINT =
       "https://cde.ucr.cjis.gov/LATEST/pe/agency/";
 
