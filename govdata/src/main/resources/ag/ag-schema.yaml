@@ -400,6 +400,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:current}"
     periodLeadMonths: 7
 
+  # Cost of Pollination data year. NASS published 2015-2017, suspended the report, and resumed
+  # with 2022; the provider returns no rows for 2018-2021. The current year's estimates arrive
+  # in a December release, so the current year is requested and returns no rows until then.
+  pollination_year_range: &pollination_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2015}"
+    minYear: 2015
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # WASDE report year: the current year's reports are published monthly (no dataLag).
   # XML releases start in July 2010.
   wasde_year_range: &wasde_year_range
@@ -3989,6 +3999,128 @@ partitionedTables:
         stagingMode: local
       iceberg:
         # Each fetch returns the whole report year: replace the partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # COST_OF_POLLINATION — NASS annual report, regional paid pollination by crop
+  # ---------------------------------------------------------------------------
+  # Not in NASS QuickStats (the only pollination items there are honey-contracting income).
+  # The archive publishes each release as a ZIP of CSV tables; CostOfPollinationProvider reads the
+  # release listing, so a new December release is picked up without a URL change.
+  - name: cost_of_pollination
+    # The prior year is re-estimated in the next release.
+    lookbackPeriods: 2
+    freshness:
+      type: last_modified
+      scope: "${GOVDATA_START_YEAR:2015}"   # one probe URL for all years: a token per year floor
+    pattern: "type=cost_of_pollination/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Cost of Pollination: what operations paid to have honey bee colonies pollinate
+      crops, by estimation region, crop and data year. Paid pollinated acres, price per acre,
+      colonies used, price per colony and total value of pollination (thousands of dollars), for
+      tree fruit (apple, cherry, pear, peach), almonds and other tree nuts, melons (watermelon,
+      cantaloupe), berries (blueberry, cranberry, raspberry), vegetables (cucumber, pumpkin,
+      squash), sunflower and other crops, with a Total row per region. Regions are the 2012
+      Census of Agriculture regions (6 and 7 combined; region_states lists each region's
+      states). Covers data years 2015-2017 and 2022 onward: NASS suspended the report after
+      2017 and resumed it with 2022, so 2018-2021 have no rows. Estimates are regional, not
+      state: Washington is in region 5 with Alaska, Idaho and Oregon, California in region
+      6 & 7 with Arizona and Hawaii. Filter crop = 'Total' for the all-crop regional value;
+      do not sum crops and Total together. The crops broken out changed between releases
+      (2015-2017 break out citrus, avocado and alfalfa; recent years fold them into All other
+      or Other Crops), so compare years on crop = 'Total' or on crops present in both.
+      Honey bee colony inventory and honey production are in nass_livestock_inventory.
+
+    dimensions:
+      type:
+        - cost_of_pollination
+      year: *pollination_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Data year the estimates describe (partition column)"
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "Date of the NASS release that supplied the row, yyyy-MM-dd. A later release can re-estimate a year, so the latest release holding the year is the one kept"
+      - name: region
+        type: string
+        source: region
+        nullable: false
+        comment: "NASS estimation region: 1, 2, 3, 4, 5 or 6 & 7 (2012 Census of Agriculture regions, 6 and 7 combined)"
+      - name: region_states
+        type: string
+        source: region_states
+        nullable: false
+        comment: "States in the region as listed in the report"
+      - name: crop_group
+        type: string
+        source: crop_group
+        nullable: true
+        comment: "Crop group the report lists the crop under (Tree fruit, Melons, Berries, Vegetables, Tree nuts, Other Crops); NULL for rows the report lists outside a group (Total, All other, Alfalfa)"
+      - name: crop
+        type: string
+        source: crop
+        nullable: false
+        comment: "Crop as labelled in the report (footnote markers removed); Total is the regional total across crops. Rows labelled All other or Misc. crops cover crops the report does not break out, and the set of crops broken out changes between releases"
+      - name: paid_pollinated_acres
+        type: double
+        source: paid_pollinated_acres
+        nullable: true
+        comment: "Acres the operation paid money to have pollinated by honey bees; acres pollinated free or on a nonmonetary basis are excluded"
+      - name: price_per_acre
+        type: double
+        source: price_per_acre
+        nullable: true
+        comment: "Average price paid to pollinate one acre (dollars)"
+      - name: colonies_used
+        type: double
+        source: colonies_used
+        nullable: true
+        comment: "Honey bee colonies used for the paid pollination"
+      - name: price_per_colony
+        type: double
+        source: price_per_colony
+        nullable: true
+        comment: "Average price per colony (dollars); on the Total row, total value divided by colonies used"
+      - name: total_value_1000_usd
+        type: double
+        source: total_value_1000_usd
+        nullable: true
+        comment: "Total value of pollination, thousands of dollars"
+
+    source:
+      type: http
+      url: "https://esmis.nal.usda.gov/publication/cost-pollination"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each release ZIP is read through this cache keyed on its own URL. The listing page is not
+      # cached, so a new release is seen on the next run.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.CostOfPollinationProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=cost_of_pollination/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns the whole data year: replace the partition.
         <<: *nass_iceberg
         overwritePartitions: true
 

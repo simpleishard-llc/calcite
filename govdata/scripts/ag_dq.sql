@@ -1223,3 +1223,60 @@ SELECT 'ag', 'wasde_livestock_projections', 'T7_ranges_are_old_prices',
 FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE report_table <> 'quarterly_prices' OR report_month > '2019-05'
     OR value_high IS NULL OR value NOT BETWEEN value_low AND value_high) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true) WHERE value_low IS NOT NULL);
+
+-- ------------------------------------------------------------
+-- TABLE: cost_of_pollination (partition cols: type, year = data year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T2_row_count',
+  CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END, n, 400, 'Expected >=400 rows (8 data years x 6 regions x >=8 crops)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
+  WHERE year IS NULL OR release_date IS NULL OR region IS NULL OR region_states IS NULL OR crop IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, region, crop_group, crop) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, region, crop_group, crop FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
+  GROUP BY year, region, crop_group, crop HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T7_no_suspended_years',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows for 2018-2021, when NASS published no report'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true) WHERE year BETWEEN 2018 AND 2021);
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T7_six_regions_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years without all six regions'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT region) <> 6));
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T7_value_matches_acres_price',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Crop rows with acres x price per acre differing from total value by more than 5 percent (value rounded to 1000s, acres and price rounded)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(paid_pollinated_acres * price_per_acre / 1000 - total_value_1000_usd) > 0.05 * total_value_1000_usd + 5) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true)
+  WHERE crop NOT IN ('Total', 'All other', 'Other Crops') AND crop NOT LIKE 'Misc.%' AND crop NOT LIKE 'Other %' AND price_per_acre IS NOT NULL AND total_value_1000_usd IS NOT NULL AND colonies_used IS NOT NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'cost_of_pollination', 'T8_total_is_sum_of_crops',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Region-years where the Total row differs from the sum of the crop rows by more than 1 percent'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(t - c) > 0.01 * t + 2) AS bad FROM (
+  SELECT year, region, MAX(total_value_1000_usd) FILTER (WHERE crop = 'Total') AS t,
+    SUM(total_value_1000_usd) FILTER (WHERE crop <> 'Total') AS c
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true) GROUP BY year, region) WHERE t IS NOT NULL);
