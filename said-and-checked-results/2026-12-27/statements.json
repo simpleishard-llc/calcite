@@ -2449,10 +2449,43 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. intelligence and official assessments find no security threat from Cuba. False if a published official record rules the statement out on any ordinary reading. Cannot be determined if official documents assert a threat that others dispute, or describe limited threats such as espionage. Look at the annual threat assessment and any executive order on Cuba.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Executive Orders 14380 and 14404 find that Cuba's government is an \"unusual and extraordinary threat\" to U.S. national security, a determination by the administration that lawmakers dispute. The 2026 Annual Threat Assessment mentions Cuba only for migration risk and Russian ties, and the Southern Command chief described intelligence collection there, discussed in the context of China, as \"not very robust, but still there.\"",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.title, d.doc_type, d.signing_date FROM fedregister.fr_documents d WHERE d.\"year\" = 2026 AND d.doc_type = 'PRESDOC' AND d.title ILIKE '%Cuba%' ORDER BY d.signing_date, d.document_number"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, body_text FROM fedregister.fr_document_text WHERE document_number IN ('2026-02250','2026-03272','2026-09173') AND \"year\" = 2026 ORDER BY document_number"
+    },
+    {
+     "label": "Guardian, 2026-12-26",
+     "url": "https://www.theguardian.com/us-news/2026/dec/26/cuba-trump-attack-us-lawmakers"
+    },
+    {
+     "label": "EO 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "EO 14404",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "Senate Armed Services hearing transcript, 2026-03-19",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/03-19-2026_full_transcript.pdf"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [
     {
