@@ -373,6 +373,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # NASS honey and bee-colony series start in 1987 (get_param_values year for commodity_desc=HONEY,
+  # confirmed live 2026-12-27). One request per year; the 2010 default start keeps scheduled runs
+  # to the recent window and minYear lets an explicit GOVDATA_START_YEAR backfill reach 1987.
+  nass_honey_year_range: &nass_honey_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1987
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
   rma_year_range: &rma_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -1637,6 +1647,87 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=nass_livestock_slaughter/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_HONEY_BEES — honey production, price, bee colonies and colony losses (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # commodity_desc=HONEY, no statisticcat filter: one request per year with no geography fan-out.
+  # The largest year (2022, a Census year) is 19,780 rows and 2025 is 1,319, well under the
+  # 50,000-row cap (get_counts, confirmed live 2026-12-27). Carries NATIONAL and STATE rows.
+  - name: nass_honey_bees
+    # NASS revises the prior marketing year's estimates in the following Honey report, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_honey_bees/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS QuickStats honey and honey bee statistics, annual: honey production (LB, $ and
+      LB / COLONY), producing colonies (INVENTORY, in COLONIES, with FIRST OF JAN/APR/JUL/OCT
+      quarterly snapshots on the Honey Bee Colonies survey), honey stocks, price received ($ / LB,
+      by color class and wholesale/retail), colonies added, replaced, sold and lost (deadout,
+      colony collapse disorder, percent affected by Varroa mites, pesticides, pests, disease),
+      and HONEY, CONTRACTING HIVES FOR POLLINATION gross income ($), the pollination-services
+      revenue of beekeepers. Source is the NASS Honey and Honey Bee Colonies reports, 1987
+      onward. Geography is agg_level_desc NATIONAL (state_alpha 'US') or STATE, plus COUNTY and
+      'PUERTO RICO & OUTLYING AREAS' rows in Census of Agriculture years (2012, 2017, 2022; source_desc
+      'CENSUS'); some small states are withheld. Tall
+      layout: choose one short_desc (it names the measure and unit) and one reference_period_desc
+      before aggregating. Annual series use 'MARKETING YEAR'; the colony inventory series carries
+      both a MARKETING YEAR figure and quarterly FIRST OF ... point-in-time rows, so summing across
+      reference_period_desc double-counts the same colonies. Operations with 5+ colonies and
+      operations with 25+ colonies are separate domaincat_desc categories where published.
+      Pollination fees per acre and per colony by crop are not in QuickStats; they come from the
+      Cost of Pollination report. Joins to geo.state_ref via state_fips_code.
+
+    dimensions:
+      type:
+        - nass_honey_bees
+      year: *nass_honey_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        commodity_desc: "HONEY"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_honey_bees/year=*/"
       partition:
         columns: [type, year]
         valueSource:
@@ -4231,6 +4322,28 @@ constraints:
     # Geography x data item (short_desc carries species, class, inspection basis and measure)
     # x frequency x reference period x week. location_desc separates multi-state regions that
     # share a state_alpha (verified live 2026-12-20: 0 duplicate keys for 1975, 1995, 2025).
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - agg_level_desc
+      - state_alpha
+      - location_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
+      - week_ending
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref
+
+  nass_honey_bees:
+    # Geography x data item (short_desc carries measure and unit) x domain category x frequency x
+    # reference period x week.
     primaryKey:
       - type
       - year

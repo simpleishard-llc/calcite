@@ -451,6 +451,61 @@ FROM (SELECT COUNT(*) AS n FROM (
   HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: nass_honey_bees (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (one year is 1,300-19,800)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true) LIMIT 3;
+-- cv_pct is expected-empty (the Honey and Honey Bee Colonies surveys publish no CV);
+-- week_ending is expected-empty (no WEEKLY honey series). asd_*/county_* are empty outside the
+-- Census of Agriculture years, where honey is also published at county grain.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'week_ending')));
+INSERT INTO dq_results
+-- sector_desc/group_desc/commodity_desc are constant by design: the table is scoped to NASS
+-- commodity HONEY (ANIMALS & PRODUCTS / SPECIALTY). source_desc is SURVEY and
+-- prodn_practice_desc/util_practice_desc are the ALL ... PRACTICES defaults for every series.
+SELECT 'ag', 'nass_honey_bees', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'prodn_practice_desc', 'util_practice_desc', 'domain_desc', 'cv_pct', 'week_ending')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS Honey report, US 2024 honey production, marketing year: 134,393,000 lb.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T7_known_value',
+  CASE WHEN v = 134393000 THEN 'pass' ELSE 'fail' END, v, 134393000, 'US 2024 honey production (LB), marketing year'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true)
+  WHERE year = 2024 AND agg_level_desc = 'NATIONAL' AND reference_period_desc = 'MARKETING YEAR'
+    AND short_desc = 'HONEY - PRODUCTION, MEASURED IN LB');
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_honey_bees', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_honey_bees', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, location_desc, short_desc, domaincat_desc,
+           freq_desc, reference_period_desc, week_ending
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: nass_land_values (partition cols: type, year; PK id col: short_desc)
 -- ------------------------------------------------------------
 INSERT INTO dq_results
