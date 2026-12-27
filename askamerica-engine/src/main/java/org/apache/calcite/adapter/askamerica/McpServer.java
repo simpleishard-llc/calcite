@@ -3774,6 +3774,15 @@ public class McpServer {
             + "`table_of_contents` in a prior response on this URL (each heading's "
             + "char_offset) or its `total_chars` before picking one."));
         webFetchProps.set(
+            "zip_file", prop("string",
+            "Zip archives only: the exact name of the file inside to read, from `zip_files` in "
+            + "a prior response on this URL. Not needed when the archive holds one file."));
+        webFetchProps.set(
+            "rows_containing", prop("array",
+            "Text/CSV only: returns the header line plus every line that contains ALL of these "
+            + "strings (case-sensitive). Use it for a data file too long to read whole, for "
+            + "example [\"United States\", \"2026Q3\"]."));
+        webFetchProps.set(
             "max_slides", prop("integer",
             "PowerPoint only: max slides to extract when slide_numbers is not given "
             + "(default 60)."));
@@ -3818,12 +3827,13 @@ public class McpServer {
             + "**MANDATORY**: use this tool for every URL. NEVER use WebFetch or Fetch, except "
             + "to retry a URL this tool reports as refused, as its message directs. Detects "
             + "the content type from the actual fetched bytes and returns it fully parsed: a "
-            + "PDF's text, an .xlsx workbook as JSON sheets/rows, a .docx's text, a .pptx's "
+            + "PDF's text, an .xlsx or .xls workbook as JSON sheets/rows, a .docx's text, a .pptx's "
             + "slide text, or an HTML page converted to Markdown — full content in every case, "
             + "never a summary. Gzip-compressed files (a raw .gz resource, not just a "
             + "compressed transfer) are decompressed automatically before detection, so a "
             + "NOAA/Census-style `file.csv.gz` returns as plain text/CSV, not an \"unrecognized "
-            + "binary content type\" error. Supports POST via the optional `method`/`body` "
+            + "binary content type\" error. A .zip archive is opened too: one file inside is "
+            + "returned directly, several are listed for zip_file to pick from. Supports POST via the optional `method`/`body` "
             + "params for the rare API that requires one. One tool for any URL; you never need "
             + "to guess the file type first.\n\n"
             + "**A document too large for one call's limits is ALWAYS returned WITH its "
@@ -9986,7 +9996,8 @@ public class McpServer {
             w.put("type", RECIPE_STEP_NOT_RUN);
             w.put("severity", "high");
             w.put("note", note + " If the recipe applies to this question, run the step and "
-                + "publish again; otherwise say in your answer that it was not run and why. "
+                + "publish again, or say in your answer that it was not run and why. If the "
+                + "recipe does not apply, ignore this note and do not mention it to the reader. "
                 + "Check the recipe's other REQUIRED steps against your answer too.");
         }
         return envelope;
@@ -16372,8 +16383,161 @@ public class McpServer {
     }
 
     /**
-     * Converts .xlsx bytes (already fetched by {@link #webFetch}) to a JSON sheet/row/column
-     * structure using Apache POI, already a govdata dependency for the same purpose during
+     * The files in a zip archive, name to uncompressed size, in archive order. Sizes are
+     * counted while reading, since an entry's header may omit them. Counting stops at {@link
+     * #DOC_FETCH_MAX_BYTES} per file, so a small archive cannot expand without limit.
+     */
+    static java.util.LinkedHashMap<String, Long> zipFiles(byte[] zip)
+            throws java.io.IOException {
+        java.util.LinkedHashMap<String, Long> files = new java.util.LinkedHashMap<>();
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip))) {
+            byte[] chunk = new byte[8192];
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                long size = 0;
+                int n;
+                while (size <= DOC_FETCH_MAX_BYTES && (n = zis.read(chunk)) != -1) {
+                    size += n;
+                }
+                files.put(entry.getName(), size);
+                if (size > DOC_FETCH_MAX_BYTES) {
+                    // Moving to the next entry would inflate the rest of this one.
+                    break;
+                }
+            }
+        }
+        return files;
+    }
+
+    /** One file's bytes from a zip archive, capped at {@link #DOC_FETCH_MAX_BYTES}. */
+    static byte[] readZipFile(byte[] zip, String name) throws java.io.IOException {
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip));
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] chunk = new byte[8192];
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (!entry.getName().equals(name)) {
+                    continue;
+                }
+                int n;
+                while ((n = zis.read(chunk)) != -1) {
+                    out.write(chunk, 0, n);
+                    if (out.size() > DOC_FETCH_MAX_BYTES) {
+                        throw new java.io.IOException("the file exceeds the "
+                            + (DOC_FETCH_MAX_BYTES / (1024 * 1024)) + "MB cap; pass rows_containing to "
+                            + "read only the lines you need");
+                    }
+                }
+                return out.toByteArray();
+            }
+        }
+        throw new java.io.IOException("the archive has no file named " + name);
+    }
+
+    /** The answer for a zip with several files and none chosen: what is in it, and how to read one. */
+    static ObjectNode zipListing(String urlStr, java.util.Map<String, Long> files,
+            String requested) {
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("source_url", urlStr);
+        if (requested != null) {
+            out.put("error", "This zip archive has no file named \"" + requested + "\".");
+        }
+        ArrayNode list = out.putArray("zip_files");
+        for (java.util.Map.Entry<String, Long> f : files.entrySet()) {
+            ObjectNode e = list.addObject();
+            e.put("name", f.getKey());
+            if (f.getValue() > DOC_FETCH_MAX_BYTES) {
+                e.put("too_large", true);
+            } else {
+                e.put("bytes", f.getValue());
+            }
+        }
+        out.put("note", "This is a zip archive. To read a file, call web_fetch again on this "
+            + "same URL with zip_file set to its exact name (served from cache). Files after "
+            + "one marked too_large are not listed.");
+        return out;
+    }
+
+    /** Limit on what {@link #rowsContaining} reads: it streams, so this bounds time, not memory. */
+    private static final long ROWS_SCAN_MAX_CHARS = 1024L * 1024 * 1024;
+
+    /**
+     * {@link #rowsContaining} over one file of a zip archive, read as a stream, so a data file
+     * that expands past {@link #DOC_FETCH_MAX_BYTES} can still be searched.
+     */
+    static ObjectNode zipRowsContaining(String urlStr, byte[] zip, String name,
+            java.util.List<String> terms, int maxChars) throws java.io.IOException {
+        try (java.util.zip.ZipInputStream zis =
+                 new java.util.zip.ZipInputStream(new ByteArrayInputStream(zip))) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.getName().equals(name)) {
+                    return rowsContaining(urlStr, new java.io.InputStreamReader(zis,
+                        java.nio.charset.StandardCharsets.UTF_8), terms, maxChars);
+                }
+            }
+        }
+        throw new java.io.IOException("the archive has no file named " + name);
+    }
+
+    /**
+     * web_fetch {@code rows_containing}: the first line of a text or CSV file plus every line
+     * that contains all the given strings, up to {@code maxChars}. A data file is far longer
+     * than one call returns, and its rows of interest are rarely together.
+     */
+    static ObjectNode rowsContaining(String urlStr, java.io.Reader text,
+            java.util.List<String> terms, int maxChars) throws java.io.IOException {
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("source_url", urlStr);
+        java.io.BufferedReader in = new java.io.BufferedReader(text);
+        String line = in.readLine();
+        StringBuilder sb = new StringBuilder(line == null ? "" : line);
+        int total = line == null ? 0 : 1;
+        long scanned = 0;
+        int matched = 0;
+        int returned = 0;
+        while ((line = in.readLine()) != null) {
+            total++;
+            scanned += line.length() + 1;
+            if (scanned > ROWS_SCAN_MAX_CHARS) {
+                throw new java.io.IOException("the file is longer than the "
+                    + ROWS_SCAN_MAX_CHARS + " characters rows_containing can scan");
+            }
+            boolean all = true;
+            for (String t : terms) {
+                if (!line.contains(t)) {
+                    all = false;
+                    break;
+                }
+            }
+            if (!all) {
+                continue;
+            }
+            matched++;
+            if (returned == matched - 1 && sb.length() + line.length() < maxChars) {
+                sb.append('\n').append(line);
+                returned++;
+            }
+        }
+        out.put("total_lines", total);
+        out.put("matching_lines", matched);
+        out.put("returned_lines", returned);
+        out.put("text", sb.toString());
+        if (returned < matched) {
+            out.put("warning", "Only the first " + returned + " of " + matched
+                + " matching lines fit. Add a string that narrows the rows, or raise max_chars.");
+        }
+        return out;
+    }
+
+    /**
+     * Converts .xlsx or .xls bytes (already fetched by {@link #webFetch}) to a JSON
+     * sheet/row/column structure using Apache POI, already a govdata dependency for the same purpose during
      * ETL. Always returns {@code sheets_available} (every sheet's name and row/column count,
      * regardless of {@code maxSheets}) so a workbook with dozens of sheets doesn't silently
      * extract whichever ones happen to come first — the caller can see the full list and name
@@ -16465,9 +16629,7 @@ public class McpServer {
         // fallback-guard: allow -- error text is the answer, see comment above
         } catch (Exception e) {
             log.println("[askamerica-mcp] web_fetch xlsx parse error: " + e.getMessage());
-            return "Could not parse " + urlStr + " as an .xlsx workbook: " + e.getMessage()
-                + ". If this is a .xls (old binary format) or .csv file, this tool cannot "
-                + "help with it — read .csv directly as text via WebFetch.";
+            return "Could not parse " + urlStr + " as an Excel workbook: " + e.getMessage();
         }
     }
 
@@ -16776,6 +16938,172 @@ public class McpServer {
     }
 
     /**
+     * Absolute URLs of the documents a page shows in an embedded viewer (iframe, embed or
+     * object). The viewer elements themselves are dropped before the page is converted, and an
+     * agency order page often holds nothing else, so without this the document's address is lost.
+     * A viewer that takes the document as a query parameter (pdf.js {@code viewer.html?file=...})
+     * yields the document's own address, not the viewer's.
+     */
+    static java.util.List<String> embeddedDocuments(org.jsoup.nodes.Document doc) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (org.jsoup.nodes.Element el
+                : doc.select("iframe[src], iframe[data-src], embed[src], object[data]")) {
+            for (String attr : new String[] {"src", "data-src", "data"}) {
+                String abs = el.absUrl(attr);
+                if (abs.isEmpty()) {
+                    continue;
+                }
+                String noFragment = abs.replaceFirst("#.*$", "");
+                int q = noFragment.indexOf('?');
+                if (DOCUMENT_PATH.matcher(q < 0 ? noFragment : noFragment.substring(0, q)).find()) {
+                    found.add(noFragment);
+                    continue;
+                }
+                if (q < 0) {
+                    continue;
+                }
+                for (String param : noFragment.substring(q + 1).split("&")) {
+                    String raw = param.substring(param.indexOf('=') + 1);
+                    // A bare % is not an escape; keep it literal so decoding cannot fail.
+                    String value = java.net.URLDecoder.decode(
+                        raw.replaceAll("%(?![0-9a-fA-F]{2})", "%25"),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                    String target = org.jsoup.internal.StringUtil.resolve(abs, value);
+                    if (DOCUMENT_PATH.matcher(target.replaceFirst("[?#].*$", "")).find()) {
+                        found.add(target);
+                    }
+                }
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    /** A Flourish chart address in any of the forms a page embeds it. */
+    private static final java.util.regex.Pattern FLOURISH_ID =
+        java.util.regex.Pattern.compile("(?:^|/)visualisation/(\\d+)");
+    /** A Datawrapper chart address: chart id, then the published version. */
+    private static final java.util.regex.Pattern DATAWRAPPER_ID = java.util.regex.Pattern.compile(
+        "datawrapper\\.dwcdn\\.net/(\\w{5})/(\\d+)");
+
+    /**
+     * Addresses that return the plotted data of the interactive charts a page embeds. The chart
+     * is drawn by script, so the converted page holds only the sentences that point at it.
+     */
+    static java.util.List<String> embeddedCharts(org.jsoup.nodes.Document doc) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        for (org.jsoup.nodes.Element el : doc.select(".flourish-embed[data-src], iframe[src], "
+            + "iframe[data-src], script[src*=dwcdn], script[data-src*=dwcdn]")) {
+            for (String attr : new String[] {"src", "data-src"}) {
+                String src = el.attr(attr);
+                java.util.regex.Matcher dw = DATAWRAPPER_ID.matcher(src);
+                if (dw.find()) {
+                    found.add("https://datawrapper.dwcdn.net/" + dw.group(1) + "/" + dw.group(2)
+                        + "/dataset.csv");
+                }
+                java.util.regex.Matcher fl = FLOURISH_ID.matcher(src);
+                if ((el.hasClass("flourish-embed") || src.contains("flourish.studio")
+                    || src.contains("flo.uri.sh")) && fl.find()) {
+                    found.add("https://flo.uri.sh/visualisation/" + fl.group(1) + "/embed");
+                }
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    /** The JSON value a Flourish page assigns to {@code name}, or null when it assigns none. */
+    private static JsonNode flourishValue(String script, String name) throws java.io.IOException {
+        java.util.regex.Matcher m =
+            java.util.regex.Pattern.compile("\\b" + name + "\\s*=\\s*(?=[\\[{])").matcher(script);
+        if (!m.find()) {
+            return null;
+        }
+        // Dates are written as `new Date(<epoch ms>)`, which JSON has no form for.
+        java.util.regex.Matcher date = java.util.regex.Pattern
+            .compile("new Date\\((-?\\d+)\\)").matcher(script.substring(m.end()));
+        StringBuffer json = new StringBuffer();
+        while (date.find()) {
+            String day = java.time.Instant.ofEpochMilli(Long.parseLong(date.group(1)))
+                .toString().replace("T00:00:00Z", "");
+            date.appendReplacement(json, "\"" + day + "\"");
+        }
+        date.appendTail(json);
+        // Reads one value and stops, so the script that follows it is never parsed.
+        try (com.fasterxml.jackson.core.JsonParser parser =
+                 MAPPER.getFactory().createParser(json.toString())) {
+            return MAPPER.readTree(parser);
+        }
+    }
+
+    /** One table cell: a pipe or line break inside it would break the row. */
+    private static String chartCell(JsonNode v) {
+        return v.asText().replaceAll("\\s+", " ").replace("|", "\\|");
+    }
+
+    /**
+     * The title, source line and plotted rows of a Flourish chart page as Markdown, or null when
+     * the page is not one.
+     */
+    static String flourishChartMarkdown(org.jsoup.nodes.Document doc) throws java.io.IOException {
+        for (org.jsoup.nodes.Element el : doc.select("script")) {
+            String script = el.data();
+            if (!script.contains("_Flourish_data_column_names")) {
+                continue;
+            }
+            JsonNode data = flourishValue(script, "_Flourish_data");
+            JsonNode names = flourishValue(script, "_Flourish_data_column_names");
+            JsonNode settings = flourishValue(script, "_Flourish_settings");
+            if (data == null || names == null) {
+                return null;
+            }
+            StringBuilder md = new StringBuilder();
+            if (settings != null) {
+                for (String key : new String[] {"layout.title", "layout.subtitle",
+                    "layout.source_name", "layout.footer_note"}) {
+                    if (settings.hasNonNull(key) && !settings.get(key).asText().isEmpty()) {
+                        md.append(key.substring("layout.".length())).append(": ")
+                            .append(chartCell(settings.get(key))).append("\n\n");
+                    }
+                }
+            }
+            java.util.Iterator<java.util.Map.Entry<String, JsonNode>> sets = data.fields();
+            while (sets.hasNext()) {
+                java.util.Map.Entry<String, JsonNode> set = sets.next();
+                JsonNode cols = names.path(set.getKey());
+                if (!set.getValue().isArray() || set.getValue().size() == 0) {
+                    continue;
+                }
+                md.append("## ").append(set.getKey()).append(" (").append(set.getValue().size())
+                    .append(" rows)\n\n");
+                StringBuilder head = new StringBuilder("|");
+                StringBuilder rule = new StringBuilder("|");
+                java.util.List<String> keys = new java.util.ArrayList<>();
+                cols.fieldNames().forEachRemaining(keys::add);
+                for (String key : keys) {
+                    JsonNode label = cols.get(key);
+                    for (JsonNode one : label.isArray() ? label : MAPPER.createArrayNode().add(label)) {
+                        head.append(' ').append(chartCell(one)).append(" |");
+                        rule.append(" --- |");
+                    }
+                }
+                md.append(head).append('\n').append(rule).append('\n');
+                for (JsonNode row : set.getValue()) {
+                    md.append('|');
+                    for (String key : keys) {
+                        JsonNode v = row.path(key);
+                        for (JsonNode one : v.isArray() ? v : MAPPER.createArrayNode().add(v)) {
+                            md.append(' ').append(chartCell(one)).append(" |");
+                        }
+                    }
+                    md.append('\n');
+                }
+                md.append('\n');
+            }
+            return md.toString().trim();
+        }
+        return null;
+    }
+
+    /**
      * Converts fetched HTML bytes to Markdown directly, with no intermediate summarization
      * step, using jsoup (already a govdata dependency for the same purpose during ETL
      * scraping).
@@ -16785,6 +17113,9 @@ public class McpServer {
             org.jsoup.nodes.Document doc =
                 org.jsoup.Jsoup.parse(new ByteArrayInputStream(bytes), null, urlStr);
             DOCUMENT_LINKS.put(normalizeUrlForMatch(urlStr), documentLinks(doc));
+            java.util.List<String> embedded = embeddedDocuments(doc);
+            java.util.List<String> charts = embeddedCharts(doc);
+            String chartData = flourishChartMarkdown(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
             java.util.List<String> referenced = referencedLinks(doc, urlStr);
@@ -16795,7 +17126,11 @@ public class McpServer {
             }
             org.jsoup.nodes.Element body = doc.body();
             StringBuilder md = new StringBuilder();
-            htmlNodeToMarkdown(body, md);
+            if (chartData != null) {
+                md.append(chartData);
+            } else {
+                htmlNodeToMarkdown(body, md);
+            }
             String markdown = md.toString().replaceAll("\\n{3,}", "\n\n").trim();
             boolean truncated = markdown.length() > maxChars;
             ObjectNode out = MAPPER.createObjectNode();
@@ -16813,6 +17148,25 @@ public class McpServer {
             }
             out.put("markdown", markdown);
             out.put("truncated", truncated);
+            if (!embedded.isEmpty()) {
+                ArrayNode docs = out.putArray("embedded_documents");
+                for (String d : embedded) {
+                    docs.add(d);
+                }
+                out.put("embedded_documents_note", "This page shows these files in an embedded "
+                    + "viewer, so their text is NOT in the markdown above. MUST web_fetch each "
+                    + "one before grading a claim about what the document says.");
+            }
+            if (!charts.isEmpty()) {
+                ArrayNode list = out.putArray("embedded_charts");
+                for (String c : charts) {
+                    list.add(c);
+                }
+                out.put("embedded_charts_note", "This page draws these charts by script, so their "
+                    + "titles and values are NOT in the markdown above. Each address returns the "
+                    + "plotted rows. MUST web_fetch the chart a sentence points at (\"the chart "
+                    + "below\") before grading that sentence.");
+            }
             if (!referenced.isEmpty()) {
                 ArrayNode refs = out.putArray("referenced_links");
                 for (String r : referenced) {
@@ -17167,7 +17521,52 @@ public class McpServer {
         String kind = sniffContentKind(bytes, contentType);
         log.println("[askamerica-mcp] web_fetch url=" + urlStr + " content-type="
             + contentType + " detected=" + kind);
+        java.util.List<String> rowTerms = new java.util.ArrayList<>();
+        for (JsonNode t : args.path("rows_containing")) {
+            rowTerms.add(t.asText());
+        }
+        if ("zip".equals(kind)) {
+            String zipFile = args.path("zip_file").asText("").trim();
+            try {
+                java.util.LinkedHashMap<String, Long> files = zipFiles(bytes);
+                if (zipFile.isEmpty() && files.size() == 1) {
+                    zipFile = files.keySet().iterator().next();
+                }
+                if (!files.containsKey(zipFile)) {
+                    return zipListing(urlStr, files, zipFile.isEmpty() ? null : zipFile)
+                        .toString();
+                }
+                if (files.get(zipFile) > DOC_FETCH_MAX_BYTES && !rowTerms.isEmpty()) {
+                    return zipRowsContaining(urlStr, bytes, zipFile, rowTerms, maxChars)
+                        .toString();
+                }
+                bytes = readZipFile(bytes, zipFile);
+            // out below carries an explicit "error" field, not the unread bytes.
+            // fallback-guard: allow -- explicit error field, see comment above
+            } catch (java.io.IOException ze) {
+                ObjectNode out = MAPPER.createObjectNode();
+                out.put("source_url", urlStr);
+                out.put("error", "Fetched a zip archive (" + bytes.length + " bytes) but could "
+                    + "not read " + (zipFile.isEmpty() ? "it" : zipFile) + ": "
+                    + ze.getMessage());
+                return out.toString();
+            }
+            // The archive's own Content-Type says nothing about the file inside it.
+            kind = sniffContentKind(bytes, null);
+            log.println("[askamerica-mcp] web_fetch zip_file=" + zipFile + " detected=" + kind);
+            // The cross-source index holds one text per URL; keep the file read last.
+            FETCHED_TEXT.remove(normalizeUrlForMatch(urlStr));
+        }
         recordFetchedText(urlStr, kind, bytes);
+        if ("text".equals(kind) && !rowTerms.isEmpty()) {
+            try {
+                return rowsContaining(urlStr, new java.io.InputStreamReader(
+                    new ByteArrayInputStream(bytes), java.nio.charset.StandardCharsets.UTF_8),
+                    rowTerms, maxChars).toString();
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
         if (args.path("find").isArray() && args.path("find").size() > 0) {
             java.util.List<String> terms = new java.util.ArrayList<>();
             for (JsonNode t : args.path("find")) {
@@ -17223,13 +17622,15 @@ public class McpServer {
     }
 
     /**
-     * Identifies fetched bytes as "pdf", "xlsx", "docx", "pptx", "html", "text", or "unknown".
+     * Identifies fetched bytes as "pdf", "xlsx", "docx", "pptx", "zip" (an archive that
+     * is not an Office file), "html", "text", or "unknown".
      * Magic-number sniffing of the actual bytes is authoritative for pdf/xlsx/docx — PDF and
      * the Office Open XML zip container (shared by .xlsx/.docx/.pptx) both have unambiguous
      * magic numbers; telling xlsx apart from docx requires looking at which top-level entry
      * the zip actually contains ({@code xl/} vs {@code word/}). The HTTP {@code Content-Type}
      * header is used only as a secondary signal once magic bytes are inconclusive — a server
-     * can mislabel the header, but it can't fake a PDF's or zip's magic number.
+     * can mislabel the header, but it can't fake a PDF's or zip's magic number. An Excel
+     * 97-2003 .xls file is reported as "xlsx": the same POI call reads both formats.
      */
     /**
      * Strips multipart/form-data framing from a PDF a server returns wrapped in a single
@@ -17266,6 +17667,34 @@ public class McpServer {
         return java.util.Arrays.copyOfRange(bytes, start, end);
     }
 
+    /** The OLE2 container's magic number, shared by .xls, .doc, .ppt and .msi files. */
+    private static boolean isOle2(byte[] bytes) {
+        return bytes.length >= 8
+            && (bytes[0] & 0xFF) == 0xD0 && (bytes[1] & 0xFF) == 0xCF
+            && (bytes[2] & 0xFF) == 0x11 && (bytes[3] & 0xFF) == 0xE0
+            && (bytes[4] & 0xFF) == 0xA1 && (bytes[5] & 0xFF) == 0xB1
+            && (bytes[6] & 0xFF) == 0x1A && (bytes[7] & 0xFF) == 0xE1;
+    }
+
+    /**
+     * True when an OLE2 container holds an Excel 97-2003 workbook: its root has a
+     * {@code Workbook} stream ({@code Book} in Excel 5/95, which POI does not read).
+     */
+    private static boolean isLegacyExcel(byte[] bytes) {
+        try (org.apache.poi.poifs.filesystem.POIFSFileSystem fs =
+                 new org.apache.poi.poifs.filesystem.POIFSFileSystem(
+                     new ByteArrayInputStream(bytes))) {
+            return fs.getRoot().hasEntryCaseInsensitive("Workbook");
+        // A container POI cannot open is not a readable workbook; the caller reports the bytes
+        // as unrecognized and names the served Content-Type.
+        // fallback-guard: allow -- false means "not a readable workbook", see comment above
+        } catch (java.io.IOException | RuntimeException e) {
+            log.println("[askamerica-mcp] web_fetch OLE2 container unreadable: "
+                + e.getMessage());
+            return false;
+        }
+    }
+
     static String sniffContentKind(byte[] bytes, String contentType) {
         if (bytes.length >= 5
                 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F'
@@ -17277,6 +17706,7 @@ public class McpServer {
             try (java.util.zip.ZipInputStream zis =
                      new java.util.zip.ZipInputStream(new ByteArrayInputStream(bytes))) {
                 java.util.zip.ZipEntry entry;
+                boolean hasFile = false;
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = entry.getName();
                     if (name.startsWith("xl/")) {
@@ -17288,11 +17718,20 @@ public class McpServer {
                     if (name.startsWith("ppt/")) {
                         return "pptx";
                     }
+                    if (!entry.isDirectory()) {
+                        hasFile = true;
+                    }
+                }
+                if (hasFile) {
+                    return "zip";
                 }
             } catch (Exception ignored) {
                 // Fall through — a zip we can't enumerate is still not html/text/pdf.
             }
             return "unknown";
+        }
+        if (isOle2(bytes)) {
+            return isLegacyExcel(bytes) ? "xlsx" : "unknown";
         }
         String head = new String(bytes, 0, Math.min(bytes.length, 512),
             java.nio.charset.StandardCharsets.UTF_8).trim().toLowerCase(java.util.Locale.ROOT);
