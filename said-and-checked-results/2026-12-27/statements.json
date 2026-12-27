@@ -627,10 +627,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if federal law requires a person hired for a job in the United States to complete Form I-9 and present documents proving identity and work authorization. False if no such documents are required. Cannot be determined if the requirement turns on a disputed reading.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Federal law (8 U.S.C. 1324a) bars hiring without verification, and 8 CFR 274a.2 requires the person hired to complete Form I-9 and present documents proving identity and work authorization. The exceptions are narrow, such as independent contractors, sporadic domestic work in a private home, and certain employees hired before November 7, 1986.",
+   "evidence": [
+    {
+     "label": "law.usc_subsections (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_subsections-table",
+     "askamerica": true,
+     "sql": "SELECT unit_seq, unit_path, citation, unit_text FROM law.usc_subsections WHERE title_number = '8' AND section_number = '1324a' AND section_seq = 1 AND unit_seq <= 14 ORDER BY unit_seq"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/japanese-wallet-theft-voting-rights-gun-bans-justice-jacksons-year-supreme-court-showdowns"
+    },
+    {
+     "label": "8 CFR 274a.2 (2025 annual edition)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title8-vol1/pdf/CFR-2025-title8-vol1-sec274a-2.pdf"
+    },
+    {
+     "label": "8 CFR 274a.1 (2025 annual edition)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title8-vol1/pdf/CFR-2025-title8-vol1-sec274a-1.pdf"
+    },
+    {
+     "label": "8 CFR 274a.7 (2025 annual edition)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title8-vol1/pdf/CFR-2025-title8-vol1-sec274a-7.pdf"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
