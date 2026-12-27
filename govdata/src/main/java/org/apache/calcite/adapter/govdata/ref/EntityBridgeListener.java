@@ -67,8 +67,8 @@ import java.util.Set;
  * <p>The matching pipeline is generic — every org-type source runs the same
  * EIN-exact / name-exact / blocked-fuzzy pipeline; every person-type pair runs the same
  * exact-last-name-block / fuzzy-first-name pipeline, whose results are possible matches only. The
- * links that join person IDs into one person come from {@link PublishedPersonLinks}. Adding a 9th source is a new
- * {@link OrgSource}/{@link PersonSource} registry entry, not new match logic.
+ * links that join person IDs into one person come from {@link PublishedPersonLinks}. Adding a
+ * source is a new {@link OrgSource}/{@link PersonSource} registry entry, not new match logic.
  */
 public class EntityBridgeListener implements TableLifecycleListener {
 
@@ -1002,29 +1002,33 @@ public class EntityBridgeListener implements TableLifecycleListener {
   /** Links with evidence beyond the name, as {@code entity_person_bridge} rows. */
   private List<Map<String, Object>> publishedPersonLinks(Connection conn, String base,
       List<Integer> materializedPersonIdx, String runId) throws SQLException, IOException {
+    int member = stagedIndex(MEMBER_COLUMN, materializedPersonIdx);
+    int candidate = stagedIndex(FEC_CANDIDATE_COLUMN, materializedPersonIdx);
+    int lobbyist = stagedIndex(LOBBYIST_COLUMN, materializedPersonIdx);
+    String memberStage = "person_stage_" + member;
+    List<PublishedPersonLinks.Link> fec =
+        PublishedPersonLinks.fecCandidates(conn, memberStage, "person_stage_" + candidate,
+            evidence(conn, base, "ref", "wikidata_external_ids"));
+    List<PublishedPersonLinks.Link> declared =
+        PublishedPersonLinks.lobbyists(conn, memberStage, "person_stage_" + lobbyist,
+            evidence(conn, base, "officials", "members"),
+            evidence(conn, base, "law", "lobbying_activity_lobbyists"));
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    int member = personSourceIndex(MEMBER_COLUMN);
-    if (!materializedPersonIdx.contains(member)) {
-      return rows;
-    }
-    int candidate = personSourceIndex(FEC_CANDIDATE_COLUMN);
-    if (materializedPersonIdx.contains(candidate)) {
-      rows.addAll(
-          linkRows(
-              PublishedPersonLinks.fecCandidates(conn, "person_stage_" + member,
-                  "person_stage_" + candidate, evidence(conn, base, "ref", "wikidata_external_ids")),
-              candidate, PublishedPersonLinks.CROSSWALK, runId));
-    }
-    int lobbyist = personSourceIndex(LOBBYIST_COLUMN);
-    if (materializedPersonIdx.contains(lobbyist)) {
-      rows.addAll(
-          linkRows(
-              PublishedPersonLinks.lobbyists(conn, "person_stage_" + member,
-                  "person_stage_" + lobbyist, evidence(conn, base, "officials", "members"),
-                  evidence(conn, base, "law", "lobbying_activity_lobbyists")),
-              lobbyist, PublishedPersonLinks.DECLARED_SEAT, runId));
-    }
+    rows.addAll(linkRows(fec, candidate, PublishedPersonLinks.CROSSWALK, runId));
+    rows.addAll(linkRows(declared, lobbyist, PublishedPersonLinks.DECLARED_SEAT, runId));
     return rows;
+  }
+
+  /** Index of a source the links depend on; fails when it was not staged. */
+  static int stagedIndex(String canonicalColumn, List<Integer> materializedPersonIdx)
+      throws IOException {
+    int index = personSourceIndex(canonicalColumn);
+    if (!materializedPersonIdx.contains(index)) {
+      PersonSource src = PERSON_SOURCES.get(index);
+      throw new IOException("Person links need " + src.schema + "." + src.physicalTable
+          + ", which is not materialized");
+    }
+    return index;
   }
 
   /** The table holding link evidence; fails when it is absent rather than linking without it. */

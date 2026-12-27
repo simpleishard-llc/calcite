@@ -21,6 +21,7 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -311,6 +312,55 @@ class PublishedPersonLinksTest {
     }
     assertTrue(nameMatchKept);
     assertFalse(pairs.isEmpty());
+  }
+
+  /** Every pair on the published list whose surnames are written differently. */
+  @Test void theSurnameCheckKeepsNamesWrittenAnotherWay() {
+    String[][] same = {
+        {"Barrag\u00e1n, Nanette Diaz", "BARRAGAN, NANETTE"},
+        {"Blunt Rochester, Lisa", "ROCHESTER, LISA BLUNT"},
+        {"Bright, Bobby", "BRIGHT SR, BOBBY NEAL"},
+        {"Cortez Masto, Catherine", "MASTO, CATHERINE CORTEZ"},
+        {"C\u00e1rdenas, Tony", "CARDENAS, TONY"},
+        {"Garc\u00eda, Jes\u00fas G. \"Chuy\"", "GARCIA, JESUS"},
+        {"Gonz\u00e1lez-Col\u00f3n, Jenniffer", "GONZALEZ COLON, JENNIFFER"},
+        {"Hern\u00e1ndez, Pablo Jose", "HERNANDEZ RIVERA, PABLO JOSE"},
+        {"Herrera Beutler, Jaime", "HERRERA, JAIME"},
+        {"Jackson Lee, Sheila", "LEE, SHEILA JACKSON"},
+        {"Johnson, Sam", "SAM, JOHNSON MR."},
+        {"LaLota, Nick", "NICK, LALOTA"},
+        {"Luj\u00e1n, Ben Ray", "LUJAN, BEN R MR."},
+        {"Luna, Anna Paulina", "PAULINA LUNA, ANNA"},
+        {"McMorris Rodgers, Cathy", "RODGERS, CATHY MCMORRIS"},
+        {"Negrete McLeod, Gloria", "MCLEOD, GLORIA NEGRETE"},
+        {"Perez, Marie Gluesenkamp", "GLUESENKAMP PEREZ, MARIE"},
+        {"Radewagen, Aumua Amata Coleman", "AUMUA, AMATA"},
+        {"Santos, George", "DEVOLDER-SANTOS, GEORGE ANTHONY"},
+        {"S\u00e1nchez, Linda T.", "SANCHEZ, LINDA"},
+        {"Vel\u00e1zquez, Nydia M.", "VELAZQUEZ, NYDIA M."},
+        {"Walorski, Jackie", "WALORSKI SWIHART, JACKIE"},
+        {"Watson Coleman, Bonnie", "COLEMAN, BONNIE WATSON"},
+    };
+    for (String[] pair : same) {
+      assertTrue(sharesSurname(pair[0], pair[1]), pair[0] + " / " + pair[1]);
+    }
+    assertFalse(sharesSurname("McCarthy, Kevin", "AMATO, BRUNO"));
+    assertFalse(sharesSurname("Bright, Bobby, Jr.", "SMITH JR, JOHN"));
+  }
+
+  private static boolean sharesSurname(String a, String b) {
+    return PublishedPersonLinks.sharesSurname(a, a.substring(0, a.indexOf(',')), b,
+        b.substring(0, b.indexOf(',')));
+  }
+
+  @Test void aMissingSourceStopsTheLinksInsteadOfDroppingThem() throws Exception {
+    int member = index("officials_member_bioguide_id");
+    assertEquals(member,
+        EntityBridgeListener.stagedIndex("officials_member_bioguide_id", Arrays.asList(member)));
+    java.io.IOException e =
+        assertThrows(java.io.IOException.class,
+            () -> EntityBridgeListener.stagedIndex("lobbying_lobbyist_id", Arrays.asList(member)));
+    assertTrue(e.getMessage().contains("law.lobbyists"), e.getMessage());
   }
 
   @Test void theResultDoesNotDependOnRowOrder() throws Exception {
