@@ -1198,7 +1198,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Statement about the Justice Department's handling of remaining Jeffrey Epstein files under a new disclosure law.",
+   "context": "Dec. 24, 2026 statement about the Justice Department's handling of remaining Jeffrey Epstein files under a new disclosure law.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1209,8 +1209,8 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "opinion_or_prediction",
@@ -1236,7 +1236,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Dec. 24 statement about whether the Justice Department will release its remaining Jeffrey Epstein files under a new disclosure law.",
+   "context": "Dec. 24, 2026 statement about the Justice Department's response to a request for Jeffrey Epstein files under a new disclosure law.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1247,17 +1247,34 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "factual",
    "premise": null,
    "test": "True if a Justice Department letter, filing or statement in December 2026 says it will not publish the remaining Epstein files. False if the department's own statement says it will publish them. Cannot be determined if the department's words do not state either, or only secondary accounts can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The department's Dec. 24 letter says collected material it deems non-responsive \"will not be publicly produced\", and asserts privilege over other material. It also says the department has complied with the law and that non-responsive pages are not responsive pages withheld, so it neither says it will not publish \"the remaining Epstein files\" nor promises to publish more.",
+   "evidence": [
+    {
+     "label": "DOJ letter (Woodward to Garcia, Dec. 24)",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    },
+    {
+     "label": "Garcia statement, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
+    },
+    {
+     "label": "Enrolled H.R. 185",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1268,7 +1285,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Statement in the week of Dec. 26 about House Oversight members and lawmakers of both parties who viewed Epstein files at the Justice Department.",
+   "context": "Dec. 24, 2026 statement about House Oversight Committee members and lawmakers of both parties who viewed Epstein files at the Justice Department.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1279,17 +1296,44 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "factual",
    "premise": null,
    "test": "True if records show Oversight Committee members and lawmakers of both parties visited the Justice Department reading room and reported heavily redacted Epstein documents there. False if records show no such visits or that the files there were not redacted. Cannot be determined if the visits are confirmed but the amount of redaction is disputed or unquantified.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Oversight members of both parties visited and reported redactions: Rep. Khanna (D) said on the House floor that he and Rep. Massie (R) found \"70 to 80 percent of the files are still redacted\", and Rep. Mace (R) reported documents \"missing or still redacted\" and a memo \"heavily redacted\". These accounts date from February 2026 and the percentage is one member's estimate, not an audited count; the department says 59 House members and two senators have viewed the files.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT cm.committee_id, cm.member_name, cm.bioguide_id, cm.party, cm.title FROM officials.committee_membership cm WHERE cm.committee_id = 'HSGO' AND (cm.member_name LIKE '%Khanna%' OR cm.member_name LIKE '%Mace%' OR cm.member_name LIKE '%Boebert%' OR cm.member_name LIKE '%Subramanyam%' OR cm.member_name LIKE '%Garcia%' OR cm.member_name LIKE '%Massie%') ORDER BY cm.member_name"
+    },
+    {
+     "label": "Congressional Record H2105, Feb. 10",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-02-10/html/CREC-2026-02-10-pt1-PgH2105.htm"
+    },
+    {
+     "label": "Mace release, Feb. 11",
+     "url": "https://mace.house.gov/media/press-releases/rep-nancy-mace-stands-epstein-survivors-returns-doj-second-visit-review"
+    },
+    {
+     "label": "Mace release, Feb. 16",
+     "url": "https://mace.house.gov/media/press-releases/rep-nancy-mace-demands-unredacted-epstein-co-conspirator-memorandum-southern"
+    },
+    {
+     "label": "DOJ letter, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    },
+    {
+     "label": "CNN, Feb. 9",
+     "url": "https://www.cnn.com/2026/02/09/politics/unredacted-epstein-files-doj-congress"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1300,7 +1344,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Letter to the Justice Department in the week of Dec. 26 about Jeffrey Epstein's relationship with President Trump.",
+   "context": "Dec. 24, 2026 statement about Jeffrey Epstein's relationship with President Trump.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1311,17 +1355,26 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "factual",
    "premise": null,
    "test": "True if a document, recording or testimony shows Jeffrey Epstein calling Donald Trump his best friend. False if the recorded words rule that out. Cannot be determined if the record shows similar but different words, or only secondary accounts.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The closest wording found is Epstein saying on a 2017 tape, \"I was Donald's closest friend for 10 years\", as reported by the Daily Beast in an article filed in a House hearing record. No document, recording or testimony with the words \"best friend\" was found.",
+   "evidence": [
+    {
+     "label": "Daily Beast article in House Judiciary hearing record",
+     "url": "https://docs.house.gov/meetings/JU/JU08/20250227/117951/HHRG-119-JU08-20250227-SD006-U6.pdf"
+    },
+    {
+     "label": "Garcia statement, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1332,7 +1385,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Letter to the Justice Department in the week of Dec. 26 about unreleased Jeffrey Epstein investigative files.",
+   "context": "Dec. 24, 2026 statement about unreleased Jeffrey Epstein investigative files.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1343,19 +1396,59 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "factual",
    "premise": null,
    "test": "True if official records show the Justice Department is holding back Epstein files that the law requires it to release. False if records show everything required has been released. Cannot be determined if the department and Congress dispute what the law requires.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The department's own Jan. 30 letter says about 200,000 pages were redacted or withheld for privilege and that foreign-language pages were not produced, and a federal judge on Sept. 16 rejected its reasons for not reviewing that foreign-language material and for withholding certain handwritten FBI notes. The rulings are preliminary and appealed (the notes were ordered submitted for private court review, not released, and several redaction challenges were resolved for the department), and the department says it has complied, so what the law requires is still disputed, including under the Dec. 17 amendment that bars common-law privilege as a ground for withholding.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress IN (119) AND lower(title) LIKE '%epstein%' AND (law_number IS NOT NULL) ORDER BY latest_action_date"
+    },
+    {
+     "label": "DOJ letter, Jan. 30",
+     "url": "https://www.justice.gov/opa/media/1426091/dl"
+    },
+    {
+     "label": "DOJ letter, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    },
+    {
+     "label": "Phang v. Blanche opinion, June 25",
+     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_26-cv-01417/pdf/USCOURTS-dcd-1_26-cv-01417-0.pdf"
+    },
+    {
+     "label": "Phang v. Blanche order, Sept. 16",
+     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_26-cv-01417/pdf/USCOURTS-dcd-1_26-cv-01417-2.pdf"
+    },
+    {
+     "label": "Public Law 119-38",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ38/html/PLAW-119publ38.htm"
+    },
+    {
+     "label": "Enrolled H.R. 185",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr185enr/html/BILLS-119hr185enr.htm"
+    },
+    {
+     "label": "CBS News on the June order and DOJ's denial of conceding",
+     "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-27",
    "counter_statements": [],
-   "counter_documents": [],
+   "counter_documents": [
+    {
+     "label": "Justice Department letter to Rep. Garcia, Dec. 24, 2026: the department \"has complied with this law\"",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    }
+   ],
    "self_contradictions": [],
    "also_said": []
   },
@@ -1364,7 +1457,7 @@
    "speaker": "Robert Garcia",
    "office": "U.S. Representative from California",
    "party": "D",
-   "context": "Letter about what the incoming Democratic House majority will do on the Epstein matter.",
+   "context": "Dec. 24, 2026 statement about what the incoming Democratic House majority will do on the Epstein files.",
    "topic": "Epstein files release",
    "broad_topic": "Crime and Policing",
    "speaker_state": "CA",
@@ -1375,8 +1468,8 @@
     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance",
     "note": ""
    },
    "kind": "promise",
