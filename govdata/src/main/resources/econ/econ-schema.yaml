@@ -4390,6 +4390,9 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2004}"
         minYear: 2004
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        # The monthly file carries the current year's months, so this table takes none of the
+        # schema's dataLagYears; the declared window is minYear through the current year.
+        dataLag: 0
 
     columns:
       - name: series_code
