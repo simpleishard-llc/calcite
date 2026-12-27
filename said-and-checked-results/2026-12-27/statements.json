@@ -716,10 +716,33 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the common-law doctrine and the U.S. Supreme Court's own decisions, including Wong Kim Ark and Trump v. Barbara, recognize both a permanent allegiance by birth and a temporary, local allegiance owed by a visitor on foreign soil. False if those sources reject local allegiance for visitors. Cannot be determined if the authorities are divided on that point.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "United States v. Wong Kim Ark says a resident alien's allegiance is \"local and temporary\", lasting only while he remains in the territory. The majority in Trump v. Barbara (footnote 2) contrasts a visiting mother's \"local and temporary\" allegiance with her natural-born child's \"lasting allegiance\"; the justices disagreed about what that means for citizenship.",
+   "evidence": [
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT case_name, decision_date, listing_docket, holding_summary, disposition, pdf_url, page_count, LENGTH(opinion_text) AS len FROM law.scotus_slip_opinions WHERE \"year\" = 2025 AND listing_docket = '25-365'"
+    },
+    {
+     "label": "Oral argument transcript, p. 135",
+     "url": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2025/25-365_m648.pdf"
+    },
+    {
+     "label": "Trump v. Barbara slip opinion, PDF pp. 11-12 and 33",
+     "url": "https://www.supremecourt.gov/opinions/25pdf/609us2r66_o7kq.pdf"
+    },
+    {
+     "label": "United States v. Wong Kim Ark, PDF pp. 37 and 45",
+     "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep169/usrep169649/usrep169649.pdf"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/japanese-wallet-theft-voting-rights-gun-bans-justice-jacksons-year-supreme-court-showdowns"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -748,10 +771,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records of the rifle's development show the AR-15 sold to civilians shares its design origin with the military M-16 and was not derived from a handgun. False if they show a handgun origin or no link to the military rifle. Cannot be determined if the order in which the military and civilian versions were developed is disputed in a way that decides the point.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The AR-15 was developed for the Army from ArmaLite's AR-10 rifle, not from a handgun, and the military version became the M16. The select-fire original was itself called the AR-15; the name M16 came later.",
+   "evidence": [
+    {
+     "label": "NPS Springfield Armory, Post WWII Rifle Development",
+     "url": "https://www.nps.gov/spar/learn/historyculture/post-wwii-rifle.htm"
+    },
+    {
+     "label": "NRA National Firearms Museum, Colt AR-15 Automatic Rifle",
+     "url": "https://www.nramuseum.org/guns/the-galleries/wwii,-korea,-vietnam-and-beyond-1940-to-present/case-42-guns-of-vietnam-and-desert-storm/colt-ar-15-automatic-rifle.aspx"
+    },
+    {
+     "label": "Oral argument transcript",
+     "url": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-238_jiek.pdf"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -780,10 +816,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the United States was not a party in the AR-15 ban cases argued in December 2026 (Khaya v. Cook County and Grant v. Higgins) and took part voluntarily as a friend of the court. False if the United States was a party or was required or invited by the Court to take part. Cannot be determined if the docket or transcript does not show its role.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The transcript and both dockets show the United States appeared as a friend of the court, not as a party. It filed its brief on Sept. 4, 2026 and asked for argument time, which was granted on Nov. 9; neither docket shows an invitation from the Court.",
+   "evidence": [
+    {
+     "label": "Docket 25-238",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-238.html"
+    },
+    {
+     "label": "Docket 25-566",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-566.html"
+    },
+    {
+     "label": "Oral argument transcript",
+     "url": "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-238_jiek.pdf"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -812,10 +861,27 @@
    "kind": "factual",
    "premise": null,
    "test": "True if briefs filed in the December 2026 AR-15 ban cases say that such rifles in civilian hands pose a grave threat to police. False if no brief says so. The size of the risk itself should be described with police-death data by weapon type if available. Cannot be determined if the briefs cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Briefs filed in the cases say this: the police chiefs and mayors' brief says suspects with assault weapons \"pose a significant risk to law enforcement\", and the National League of Cities brief says \"extreme risk to law enforcement\". On the size of the risk, FBI reports show handguns were the firearm type most used to kill officers in 2021-2025.",
+   "evidence": [
+    {
+     "label": "Major Cities Chiefs et al. amicus brief",
+     "url": "https://www.supremecourt.gov/DocketPDF/25/25-238/430936/20261028125618354_25-238-25-566%20MCCA-PERF-USCM%20Amici%20Brief.pdf"
+    },
+    {
+     "label": "National League of Cities et al. amicus brief",
+     "url": "https://www.supremecourt.gov/DocketPDF/25/25-238/431063/20261028164121332_25-238%20and%2025-566%20Amicus%20Brief.pdf"
+    },
+    {
+     "label": "FBI Officers Killed and Assaulted 2025",
+     "url": "https://cde.ucr.cjis.gov/LATEST/resources/reports/Officers%20Killed%20and%20Assaulted%20in%20the%20Line%20of%20Duty,%202025.pdf"
+    },
+    {
+     "label": "FBI 2024 Special Report",
+     "url": "https://cde.ucr.cjis.gov/LATEST/resources/reports/Officers%20Killed%20and%20Assaulted%20in%20the%20Line%20of%20Duty,%202024%20Special%20Report.pdf"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1010,10 +1076,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show the rifle was first built as a select-fire rifle (able to fire automatically) for the military, and that the version sold to civilians left out automatic fire. False if the semiautomatic civilian version came first. Cannot be determined if the records conflict on which came first.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The rifle was developed in 1957-58 to Army command specifications, and the 1958 version was a select-fire rifle that the Army tested. The semiautomatic-only civilian version arrived in the 1960s, as the petitioners' own brief (p. 25 of the PDF) states.",
+   "evidence": [
+    {
+     "label": "NRA National Firearms Museum, Colt AR-15 Automatic Rifle",
+     "url": "https://www.nramuseum.org/guns/the-galleries/wwii,-korea,-vietnam-and-beyond-1940-to-present/case-42-guns-of-vietnam-and-desert-storm/colt-ar-15-automatic-rifle.aspx"
+    },
+    {
+     "label": "NPS Springfield Armory, Post WWII Rifle Development",
+     "url": "https://www.nps.gov/spar/learn/historyculture/post-wwii-rifle.htm"
+    },
+    {
+     "label": "Brief of petitioners",
+     "url": "https://www.supremecourt.gov/DocketPDF/25/25-238/422409/20260828162156469_25-238%2025-566%20Brief%20of%20the%20Petitioners.pdf"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -1042,10 +1121,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Japan's Penal Code makes theft a crime and applies to anyone, including foreigners, who commits a crime in Japan. False if foreign visitors are exempt from it. Cannot be determined if the law's text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article 1 of Japan's Penal Code applies it to every person who commits a crime within Japan, and Article 235 makes theft punishable by up to 10 years' imprisonment or a fine of up to 500,000 yen (Japanese text, translated for this check). The criminal-procedure rules on arrest were not read.",
+   "evidence": [
+    {
+     "label": "Japan Penal Code (Act No. 45 of 1907), e-Gov law data, Japanese text",
+     "url": "https://laws.e-gov.go.jp/api/1/lawdata/140AC0000000045"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
