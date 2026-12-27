@@ -5507,3 +5507,48 @@ INSERT INTO dq_results
 SELECT 'health', 'medicaid_sdp_preprints', 'T7_stated_has_amount', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
   'amount_basis = stated iff stated_amount_usd is not null'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_sdp_preprints', allow_moved_paths := true) WHERE (amount_basis = 'stated') <> (stated_amount_usd IS NOT NULL));
+
+
+-- ============================================================================
+-- TABLE: hospital_obstetric_status_county (simpleishard-llc/govdata-ops#2471)
+-- One row per county and year, 2010-2024. Excluded from T4/T5: type.
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T1_existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T2_row_count', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years not holding 3000-3300 counties'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) GROUP BY year HAVING COUNT(*) NOT BETWEEN 3000 AND 3300));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T4_all_null_cols', CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T5_all_same_value', CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T6_pk_nulls', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL in a key or flag column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) WHERE county_fips IS NULL OR state_fips IS NULL OR county_name IS NULL OR state_name IS NULL OR year IS NULL OR has_obstetric_services IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T6_pk_dupes', CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (county_fips, year) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT county_fips, year, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) GROUP BY county_fips, year HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T7_ranges', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Rows with a year outside 2010-2024, a FIPS not 5 digits or a state_fips not matching the county prefix'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) WHERE year NOT BETWEEN 2010 AND 2024 OR length(county_fips) <> 5 OR state_fips <> substr(county_fips, 1, 2));
+
+INSERT INTO dq_results
+SELECT 'health', 'hospital_obstetric_status_county', 'T7_share_with_ob', CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Years where the share of counties with obstetric services is outside 30-60 percent'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, AVG(CASE WHEN has_obstetric_services THEN 1.0 ELSE 0.0 END) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_obstetric_status_county', allow_moved_paths := true) GROUP BY year HAVING AVG(CASE WHEN has_obstetric_services THEN 1.0 ELSE 0.0 END) NOT BETWEEN 0.30 AND 0.60));

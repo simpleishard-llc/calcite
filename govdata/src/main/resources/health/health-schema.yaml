@@ -13053,6 +13053,99 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  - name: hospital_obstetric_status_county
+    # RHRC republishes the workbook (new file path per release) roughly yearly; the hash of the
+    # file detects a new release.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=hospital_obstetric_status_county/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Whether any hospital in a county provided obstetric (labor and delivery) services, for every
+      U.S. county and every year 2010-2024, from the University of Minnesota Rural Health Research
+      Center (RHRC) "County-Level Hospital-Based Obstetric Care Status" data resource (May 2026
+      release; built from the AHA Annual Survey, the CMS Provider of Services file and reviews of
+      hospital websites and news reports). This is the table behind "which counties lost their
+      last labor and delivery unit", rural maternity-care closure and obstetric desert claims.
+      One row per county_fips, year. has_obstetric_services is true when at least one hospital in
+      the county had an obstetric unit designated, prepared and staffed to attend childbirth in a
+      short-term acute care hospital or obstetrics and gynecology specialty hospital; false means
+      no hospital in the county had one OR the county has no hospital at all, so the flag cannot
+      by itself separate a closure from a county that never had a hospital. A county losing its
+      last unit shows true in an earlier year and false later. Counts hospitals as a yes/no per
+      county, not units, births or beds. county_fips joins geo.rural_urban_continuum and the
+      other county tables; state_fips joins geo.state_ref. Coverage is the file's 3,144 county
+      equivalents, each with a value for every year. Source: rhrc.umn.edu/publication/2010-2024-county-level-hospital-based-obstetric-care-status/
+      (contact RMC@umn.edu); cite Interrante, Sheffield, O'Hanlon and Kozhimannil, University of
+      Minnesota Rural Health Research Center, May 2026. The workbook URL contains the upload
+      month, so a later release moves it; update the url when RHRC publishes the next one.
+    dimensions:
+      type:
+        - hospital_obstetric_status_county
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS (state + county); PK with year. Joins geo.rural_urban_continuum"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS, the first two digits of county_fips (FK to geo.state_ref)"
+      - name: county_name
+        type: string
+        nullable: false
+        comment: "County name as RHRC prints it, e.g. 'Autauga County'"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State name in upper case as RHRC prints it, e.g. 'ALABAMA'"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the status describes, 2010-2024; PK with county_fips"
+      - name: has_obstetric_services
+        type: boolean
+        nullable: false
+        comment: "True when at least one hospital in the county had obstetric services that year; false when none did or the county has no hospital"
+
+    source:
+      type: http
+      url: "https://rhrc.umn.edu/wp-content/uploads/2026/05/county_OBstat_2010_2024.xlsx"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0"
+      response:
+        format: TEXT   # RhrcObstetricStatusTransformer re-downloads the XLSX and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.RhrcObstetricStatusTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hospital_obstetric_status_county/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: hospital_obstetric_status_county
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
   - name: medicaid_sdp_preprints
     dataset_type: snapshot
     freshness:
