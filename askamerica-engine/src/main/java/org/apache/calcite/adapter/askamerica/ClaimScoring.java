@@ -80,7 +80,10 @@ final class ClaimScoring {
      *  graded on the cause: "snow falls because planes drop it" is not half right. */
     static final Pattern CAUSAL_WORDING = Pattern.compile(
         "\\b(because|due to|caused by|as a result of|thanks to|owing to|driven by|led to|"
-        + "leads to|resulted in|results in|is why|responsible for|blamed? (?:on|for))\\b",
+        + "leads to|resulted in|results in|is why|blamed? (?:on|for)|"
+        + "responsible for(?! (?:\\$|about |roughly |over |nearly |some |an? )?\\d[\\d,.]*+"
+        + "(?! ?%| ?percent| ?per cent| of )| (?:managing|running|overseeing|supervising|administering|handling|staffing|"
+        + "maintaining|operating)\\b))\\b",
         Pattern.CASE_INSENSITIVE);
 
     /** The report argument stating whether the piece's framing misleads:
