@@ -4,7 +4,7 @@
  "lede": [
   "Members of Congress from both parties responded to signs of possible U.S. military action against Cuba, after President Trump told reporters on Christmas Eve that the U.S. has Cuba \"in a very weakened state\". Statements by Sen. Jerry Moran, Rep. Jim Himes, Rep. Pramila Jayapal and Rep. Robert Garcia that Cuba is no threat, or no imminent or immediate one, are unsettled: two 2026 executive orders call Cuba an \"unusual and extraordinary threat\" but do not say it is imminent. Sen. Bill Cassidy's statement that there has been \"zero effort\" to make the security case is rated contradicted, because one of those orders makes that argument. Whether military action without Congress would be unconstitutional is unsettled; no court ruling was found that decides it.",
   "Trump's statements that Cuba is very weakened and that Venezuela no longer supports it are supported; his statement that the U.S. has \"taken over Venezuela\" is unsettled. His Dec. 6 post saying violent crime and murders in Washington, D.C., are at the lowest levels ever recorded is rated contradicted: FBI data show fewer murders in the same months of 2012, and more violent crime in 2026 than in 2025.",
-  "Garcia, who will chair the House Oversight Committee in January, also spoke about unreleased Jeffrey Epstein files. His statement that lawmakers of both parties found heavy redactions in the Justice Department reading room is supported; three others on the files are unsettled.",
+  "Garcia, who will chair the House Oversight Committee in January, also spoke about unreleased Jeffrey Epstein files. His statement that lawmakers of both parties found heavy redactions in the Justice Department reading room is supported; four others on the files are unsettled.",
   "Year-end stories quoted earlier statements. Those checked from Justices Ketanji Brown Jackson and Neil Gorsuch at oral arguments, and from Attorney General Todd Blanche on the indictment of Raul Castro, are supported. Vice President JD Vance's statement that some in the Republican establishment call him a communist is unsettled."
  ],
  "stories": [
@@ -1470,10 +1470,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Oversight Committee Democrats used every investigative tool open to them on the Epstein files, such as letters, subpoena motions, votes and the Justice Department reading room. False if records show an available tool was left unused. Cannot be determined if the claim turns on what counts as a tool or how fully each had to be used.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Committee Democrats used letters, a subpoena motion and vote, a court-enforcement resolution, a field hearing and the reading room, though the Justice Department says Garcia himself visited the room only twice, the latest ten months ago. No record defines what \"every tool\" covers or how fully each had to be used.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, sponsor_full_name, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type IN ('hres','hr') AND (LOWER(title) LIKE '%epstein%' OR LOWER(title) LIKE '%contempt%' OR LOWER(title) LIKE '%bondi%') ORDER BY introduced_date"
+    },
+    {
+     "label": "Guardian, Dec. 26 story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
+    },
+    {
+     "label": "Garcia letter, Dec. 17",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/2026-12-17garcialettertodojblanchereeftaiiveto.pdf"
+    },
+    {
+     "label": "Justice Department reply, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    },
+    {
+     "label": "Garcia statement, Dec. 24",
+     "url": "https://oversightdemocrats.house.gov/news/press-releases/garcia-statement-doj-efta-ii-compliance"
+    },
+    {
+     "label": "Pressley release, April 29",
+     "url": "https://pressley.house.gov/2026/04/29/watch-pressley-joins-oversight-dems-filing-contempt-charges-against-bondi-demands-accountability-for-epstein-survivors/"
+    },
+    {
+     "label": "Bondi court-enforcement resolution text",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/garcca_054_xml.pdf"
+    },
+    {
+     "label": "Oversight Democrats Palm Beach hearing release (first 6,000 characters)",
+     "url": "https://oversightdemocrats.house.gov/news/press-releases/ranking-member-robert-garcia-oversight-democrats-florida-democrats-hold-hearing-on-epstein-investigation-in-palm-beach-florida"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [
     {
