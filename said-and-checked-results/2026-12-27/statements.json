@@ -2101,10 +2101,61 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public U.S. intelligence assessments and official statements contain no indication that Cuba poses an imminent threat to the United States. False if an official record identifies an imminent threat from Cuba. Cannot be determined if official documents call Cuba a threat without saying it is imminent, or conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Executive Orders 14380 and 14404 call Cuba an \"unusual and extraordinary threat\", and 14380 says its actions \"directly threaten\" U.S. safety and national security, but neither says the threat is imminent. No official document found identifies an imminent threat, and the 2026 Annual Threat Assessment does not use the word.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, signing_date, doc_type, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND doc_type = 'PRESDOC' AND title ILIKE '%cuba%' ORDER BY publication_date"
+    },
+    {
+     "label": "Guardian report",
+     "url": "https://www.theguardian.com/us-news/2026/dec/26/cuba-trump-attack-us-lawmakers"
+    },
+    {
+     "label": "EO 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "EO 14404",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "Feb. 13 continuation notice",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-18/html/2026-03272.htm"
+    },
+    {
+     "label": "Senate Armed Services transcript, March 19",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/03-19-2026_full_transcript.pdf"
+    },
+    {
+     "label": "Al Jazeera on Hegseth, June 10",
+     "url": "https://www.aljazeera.com/news/2026/6/10/us-military-chief-hegseth-warns-cuba-against-acquiring-military-arms"
+    },
+    {
+     "label": "Foreign Policy, Dec. 23",
+     "url": "https://foreignpolicy.com/2026/12/23/trump-cuba-drones-military-action-guantanamo-bay-congress/"
+    },
+    {
+     "label": "Al Jazeera, Dec. 26",
+     "url": "https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba"
+    },
+    {
+     "label": "ABC News, Dec. 26",
+     "url": "https://abcnews.com/International/us-warship-spotted-headed-cuba/story?id=139182986"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/lawmakers-warn-trump-cuba-military-operation/"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
