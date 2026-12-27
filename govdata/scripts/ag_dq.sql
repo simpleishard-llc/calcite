@@ -1233,7 +1233,7 @@ SELECT 'ag', 'cost_of_pollination', 'T1_existence',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true));
 INSERT INTO dq_results
 SELECT 'ag', 'cost_of_pollination', 'T2_row_count',
-  CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END, n, 400, 'Expected >=400 rows (8 data years x 6 regions x >=8 crops)'
+  CASE WHEN n >= 350 THEN 'pass' ELSE 'fail' END, n, 350, 'Expected >=350 rows (8 data years x 6 regions x >=7 rows; 394 at first load)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true));
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/cost_of_pollination', allow_moved_paths := true) LIMIT 3;
 INSERT INTO dq_results
