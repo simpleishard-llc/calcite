@@ -850,13 +850,24 @@ FROM (
     AND column_name NOT IN ('type', 'year', 'section')
 ) t;
 
--- T6: pk_nulls (state_abbr, year NOT NULL)
+-- T6: pk_nulls (year, section, category, label NOT NULL) and one row per key
 INSERT INTO dq_results
 SELECT 'crime', 'cde_leoka', 'T6_pk_nulls',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 0, 'state_abbr IS NULL OR year IS NULL'
+  COUNT(*), 0, 'year, section, category or label IS NULL'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_leoka', allow_moved_paths := true)
-WHERE state_abbr IS NULL OR year IS NULL;
+WHERE year IS NULL OR section IS NULL OR category IS NULL OR label IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'cde_leoka', 'T6_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'more than one row per (year, section, category, label)'
+FROM (
+  SELECT year, section, category, label
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_leoka', allow_moved_paths := true)
+  GROUP BY year, section, category, label
+  HAVING COUNT(*) > 1
+) d;
 
 -- T7: count non-negative
 INSERT INTO dq_results
