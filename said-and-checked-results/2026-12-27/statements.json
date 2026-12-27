@@ -948,10 +948,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official findings (ICAO, the Inter-American Commission on Human Rights, U.S. court rulings or the indictment) show the four men killed on Feb. 24, 1996 were unarmed civilians on a Brothers to the Rescue flight to look for people fleeing Cuba. False if those findings show they were armed or not civilians. Cannot be determined if official findings conflict on the purpose of the flight.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Congress (22 U.S.C. 6046), the Alejandre court and the Inter-American Commission on Human Rights describe unarmed civilian planes on a mission to search for Cuban rafters on Feb. 24, 1996. The indictment also alleges the group planned February flights to support pro-democracy demonstrations and had dropped leaflets in January, but gives no other purpose for the Feb. 24 flight itself.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading FROM law.usc_sections WHERE title_number = '22' AND section_text LIKE '%Brothers to the Rescue%'"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/cuba-regime-shaky-losing-footing-un-ambassador-mike-waltz-says"
+    },
+    {
+     "label": "Alejandre v. Republic of Cuba, opening of final judgment",
+     "url": "https://www.leagle.com/decision/19972235996fsupp123912097"
+    },
+    {
+     "label": "IACHR Report 86/99 (mirror)",
+     "url": "https://hrlibrary.umn.edu/cases/86-99.html"
+    },
+    {
+     "label": "DOJ release, May 20, 2026",
+     "url": "https://www.justice.gov/opa/pr/united-states-unseals-superseding-indictment-charging-raul-castro-and-five-castro-regime-co"
+    },
+    {
+     "label": "Superseding indictment (NPR copy)",
+     "url": "https://npr.brightspotcdn.com/60/17/68edc9684d6daf76dd22ac6237b9/us-vs-raul-castro-indictment.pdf"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -980,10 +1007,41 @@
    "kind": "factual",
    "premise": null,
    "test": "True if official findings show that on Feb. 24, 1996 Cuban military aircraft shot down two civilian planes over international waters, killing Costa, Alejandre, de la Pena and Morales, all of them Americans, and the indictment rests on that event. False if the records place the shootdown in Cuban airspace or name other victims. Cannot be determined if the location or nationality is unresolved. Report any part, such as one victim's citizenship, that differs.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Cuban military jets shot down two unarmed civilian Brothers to the Rescue planes over international waters on Feb. 24, 1996, killing Costa, Alejandre, de la Peña and Morales, and the indictment rests on that event. The part that differs is citizenship: the indictment and the 11th Circuit count three U.S. citizens, with Morales a non-citizen (a legal resident, counted by the indictment as a U.S. national), while a congressional finding calls all four citizens.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, section_text FROM law.usc_sections WHERE title_number = '22' AND section_number = '6046'"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/cuba-regime-shaky-losing-footing-un-ambassador-mike-waltz-says"
+    },
+    {
+     "label": "Superseding indictment (NPR copy)",
+     "url": "https://npr.brightspotcdn.com/60/17/68edc9684d6daf76dd22ac6237b9/us-vs-raul-castro-indictment.pdf"
+    },
+    {
+     "label": "DOJ release",
+     "url": "https://www.justice.gov/opa/pr/united-states-unseals-superseding-indictment-charging-raul-castro-and-five-castro-regime-co"
+    },
+    {
+     "label": "IACHR Report 86/99 (mirror)",
+     "url": "https://hrlibrary.umn.edu/cases/86-99.html"
+    },
+    {
+     "label": "11th Circuit, Alejandre garnishment appeal",
+     "url": "https://media.ca11.uscourts.gov/opinions/pub/files/199910225.OPN.pdf"
+    },
+    {
+     "label": "U.S. v. Campa, 529 F.3d 980",
+     "url": "https://donohueintellaw.ll.georgetown.edu/sites/default/files/assets/U.S.%20v.%20Campa%2C%20529%20F.3d%20980.pdf"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
