@@ -1224,13 +1224,7 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "also_said": [
-    {
-     "quote": "used every tool at our disposal to uncover the truth about Jeffrey Epstein’s crimes",
-     "outlet": "The Guardian",
-     "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
-    }
-   ]
+   "also_said": []
   },
   {
    "id": 28,
@@ -1447,6 +1441,43 @@
    "counter_documents": [
     {
      "label": "Justice Department letter to Rep. Garcia, Dec. 24, 2026: the department \"has complied with this law\"",
+     "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
+    }
+   ],
+   "self_contradictions": [],
+   "also_said": []
+  },
+  {
+   "id": 73,
+   "speaker": "Robert Garcia",
+   "office": "U.S. Representative from California",
+   "party": "D",
+   "context": "Dec. 17, 2026 letter to Attorney General Todd Blanche about the efforts of House Oversight Committee Democrats on the Epstein files.",
+   "topic": "Epstein files release",
+   "broad_topic": "Crime and Policing",
+   "speaker_state": "CA",
+   "about_states": [],
+   "quote": "used every tool at our disposal to uncover the truth about Jeffrey Epstein’s crimes",
+   "reported_by": {
+    "outlet": "The Guardian",
+    "url": "https://www.theguardian.com/us-news/2026/dec/26/democrats-doj-epstein-documents"
+   },
+   "source": {
+    "status": "verbatim",
+    "url": "https://oversightdemocrats.house.gov/imo/media/doc/2026-12-17garcialettertodojblanchereeftaiiveto.pdf",
+    "note": ""
+   },
+   "kind": "factual",
+   "premise": null,
+   "test": "True if records show Oversight Committee Democrats used every investigative tool open to them on the Epstein files, such as letters, subpoena motions, votes and the Justice Department reading room. False if records show an available tool was left unused. Cannot be determined if the claim turns on what counts as a tool or how fully each had to be used.",
+   "result": "not_checked",
+   "finding": null,
+   "evidence": [],
+   "check_run": null,
+   "counter_statements": [],
+   "counter_documents": [
+    {
+     "label": "Justice Department letter to Rep. Garcia, Dec. 24, 2026: \"You came to view the documents twice, and your latest visit was ten months ago\"",
      "url": "https://oversightdemocrats.house.gov/imo/media/doc/20261224asgwoodwardresponse.pdf"
     }
    ],
@@ -1920,13 +1951,19 @@
    "premise": null,
    "test": "True if records show Cuba's economy and energy supply are severely weakened after U.S. measures. False if records show no such decline. Cannot be determined if no current figures can be read.",
    "result": "supported",
-   "finding": "The UN's economic commission for Latin America estimates Cuba's GDP will fall 11.5% in 2026, with fuel arrivals covering under 3% of demand, after Venezuela's supply stopped and a Jan. 29 U.S. order threatened tariffs on countries supplying Cuba with oil. The economy was already shrinking, by 3.8% in 2025.",
+   "finding": "The UN's economic commission for Latin America estimates Cuba's GDP will fall 11.5% in 2026, with fuel arrivals covering under 3% of demand, after Venezuela's supply stopped and a Jan. 29 U.S. order threatened tariffs on countries supplying Cuba with oil. The economy was already shrinking, by 3.8% in 2025, and U.S. mineral-fuel exports to Cuba rose from $0.09 million in January to $74.9 million in August, a partial offset.",
    "evidence": [
     {
      "label": "fedregister.fr_document_text (queried Dec. 27, 2026)",
      "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
      "askamerica": true,
      "sql": "SELECT document_number, body_text FROM fedregister.fr_document_text WHERE document_number IN ('2026-00831','2026-02250')"
+    },
+    {
+     "label": "econ.trade_exports (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_exports-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", \"month\", SUM(value_usd) AS usd FROM econ.trade_exports WHERE country_name = 'CUBA' AND geo_level = 'country' AND hs2 = '27' AND \"year\" >= 2025 GROUP BY \"year\", \"month\" ORDER BY \"year\", \"month\""
     },
     {
      "label": "CBS News report with the quote",
@@ -3011,7 +3048,7 @@
    "premise": null,
    "test": "True if official records show U.S. service members were killed in the operations in the Caribbean, Venezuela or Iran, and that spending on them reached at least two billion dollars. False if there were no American deaths or spending was below that. Cannot be determined if no official figure for either can be found.",
    "result": "supported",
-   "finding": "In an April 1, 2026 address, President Trump said 13 Americans had died in the Iran operation; the Lead Inspector General's table shows 18 U.S. deaths as of Aug. 26. The Pentagon estimated that operation's cost at $46.6 billion as of Sept. 30. These deaths and costs are from the Iran operation; none were established for Venezuela or the Caribbean.",
+   "finding": "In an April 1, 2026 address, President Trump said 13 Americans had died in the Iran operation; the Lead Inspector General's table shows 18 U.S. deaths as of Aug. 26, with those after July 6 classed as \"Overseas Operations\" rather than the named Iran operation. The Pentagon estimated the Iran operation's cost at $46.6 billion as of Sept. 30; an earlier $33.4 billion estimate included $7.4 billion already obligated. No deaths or costs were established for Venezuela or the Caribbean.",
    "evidence": [
     {
      "label": "fedregister.presidential_documents (queried Dec. 27, 2026)",
@@ -3262,7 +3299,7 @@
    "premise": null,
    "test": "True if a completed investigation or court ruling clears Omar of the alleged immigration offenses. False if a court record or official finding establishes wrongdoing. Cannot be determined if the investigation is still open with no charge or finding.",
    "result": "unsettled",
-   "finding": "The investigation is open: at a Nov. 17 hearing Justice Department counsel described it as at a \"pre-charging\" stage, and Fox News reported on Dec. 26 that the grand jury inquiry continues. No completed investigation, court ruling or official finding was found that either clears her or establishes an offense.",
+   "finding": "The investigation is open: at a Nov. 17 hearing Justice Department counsel described it as at a \"pre-charging\" stage, and Fox News reported on Dec. 26 that the grand jury inquiry continues. Fox News, citing an unnamed source, reported that an earlier inquiry begun in 2016 was shut down in 2021; accounts of the reason differ. No court ruling or official finding was found that either clears her or establishes an offense.",
    "evidence": [
     {
      "label": "Fox News, Dec. 26 story",
