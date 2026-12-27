@@ -30,7 +30,7 @@ import java.util.Map;
  * <p>The CDE /pe/{state} endpoint returns nested data keyed by year with
  * rates and actual counts for officers and civilians.
  *
- * <p>Output: One row per year with officers_per_1000, male/female officer
+ * <p>Output: One row per year with officers_per_1000 (sworn officers only), male/female officer
  * and civilian counts, and participated_population.
  */
 public class CdePoliceEmploymentTransformer implements ResponseTransformer {
@@ -134,18 +134,6 @@ public class CdePoliceEmploymentTransformer implements ResponseTransformer {
 
   /** Handles section-based response: rates/actuals/populations keyed by label → year → value. */
   private void extractSectionedFields(ObjectNode row, JsonNode root, String year) {
-    JsonNode rates = root.get("rates");
-    if (rates != null && rates.isObject() && year != null) {
-      JsonNode rateEntry = rates.get("Law Enforcement Employees per 1,000 People");
-      if (rateEntry != null && rateEntry.isObject() && rateEntry.has(year)) {
-        row.put("officers_per_1000", rateEntry.get(year).doubleValue());
-      } else {
-        row.putNull("officers_per_1000");
-      }
-    } else {
-      row.putNull("officers_per_1000");
-    }
-
     JsonNode actuals = root.get("actuals");
     extractLongFromSection(row, "male_officers", actuals, "Male Officers", year);
     extractLongFromSection(row, "female_officers", actuals, "Female Officers", year);
@@ -155,6 +143,25 @@ public class CdePoliceEmploymentTransformer implements ResponseTransformer {
     JsonNode populations = root.get("populations");
     extractLongFromSection(row, "participated_population", populations,
         "Participated Population", year);
+    putSwornPer1000(row);
+  }
+
+  /**
+   * Sworn officers per 1,000 people covered. The source's own rate counts civilian employees
+   * too, so the column is derived from the sworn counts and the covered population.
+   */
+  static void putSwornPer1000(ObjectNode row) {
+    JsonNode male = row.get("male_officers");
+    JsonNode female = row.get("female_officers");
+    JsonNode pop = row.get("participated_population");
+    boolean haveOfficers = (male != null && male.isNumber()) || (female != null && female.isNumber());
+    if (!haveOfficers || pop == null || !pop.isNumber() || pop.longValue() <= 0) {
+      row.putNull("officers_per_1000");
+      return;
+    }
+    long sworn = (male != null && male.isNumber() ? male.longValue() : 0L)
+        + (female != null && female.isNumber() ? female.longValue() : 0L);
+    row.put("officers_per_1000", sworn * 1000.0 / pop.longValue());
   }
 
   private static void extractLongFromSection(ObjectNode row, String targetKey,
@@ -171,8 +178,6 @@ public class CdePoliceEmploymentTransformer implements ResponseTransformer {
 
   /** Handles flat key-value source (original flat API format). */
   private void extractFlatFields(ObjectNode row, JsonNode source) {
-    putDoubleOrNull(row, "officers_per_1000", source,
-        "pe_ct_per_1000", "officers_per_1000", "rate");
     putLongOrNull(row, "male_officers", source,
         "male_officer_ct", "male_officers", "male_total_officers");
     putLongOrNull(row, "female_officers", source,
@@ -183,26 +188,7 @@ public class CdePoliceEmploymentTransformer implements ResponseTransformer {
         "female_civilian_ct", "female_civilians", "female_total_civilians");
     putLongOrNull(row, "participated_population", source,
         "pe_ct_pop", "participated_population", "population");
-  }
-
-  private static void putDoubleOrNull(ObjectNode row, String key,
-      JsonNode source, String... sourceKeys) {
-    for (String sk : sourceKeys) {
-      JsonNode value = source.get(sk);
-      if (value != null && !value.isNull()) {
-        if (value.isNumber()) {
-          row.put(key, value.doubleValue());
-          return;
-        }
-        try {
-          row.put(key, Double.parseDouble(value.asText()));
-          return;
-        } catch (NumberFormatException e) {
-          // continue
-        }
-      }
-    }
-    row.putNull(key);
+    putSwornPer1000(row);
   }
 
   private static void putLongOrNull(ObjectNode row, String key,
