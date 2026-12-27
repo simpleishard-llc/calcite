@@ -2594,10 +2594,45 @@
    "kind": "factual",
    "premise": null,
    "test": "True if public U.S. intelligence assessments and official statements contain no finding that Cuba poses an imminent threat to the United States. False if an official record identifies an imminent threat. Cannot be determined if official documents call Cuba a threat without addressing imminence, or conflict.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Executive Orders 14380 and 14404 call Cuba an \"unusual and extraordinary threat\" without saying whether it is imminent. The 2026 intelligence threat assessment mentions Cuba only on migration and Russian ties, and no official document was found saying Cuba poses an imminent threat.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, signing_date, \"year\", \"month\" FROM fedregister.fr_documents WHERE \"year\" = 2026 AND doc_type = 'PRESDOC' AND title ILIKE '%Cuba%' ORDER BY signing_date"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/lawmakers-warn-trump-cuba-military-operation/"
+    },
+    {
+     "label": "EO 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "EO 14404",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "NY Post on the President's Politico interview",
+     "url": "https://nypost.com/2026/12/23/us-news/trump-says-no-immediate-situation-requires-military-action-in-cuba/"
+    },
+    {
+     "label": "TIME",
+     "url": "https://time.com/article/2026/12/26/cuba-warns-against-u-s-invasion-as-trump-weighs-military-action/"
+    },
+    {
+     "label": "Foreign Policy",
+     "url": "https://foreignpolicy.com/2026/12/23/trump-cuba-drones-military-action-guantanamo-bay-congress/"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -2626,10 +2661,53 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution's text and controlling court rulings bar any military action in Cuba without approval by Congress. False if controlling rulings allow it. Cannot be determined if the question is legally disputed between the branches and no court has settled it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No court ruling was found that settles the question. The Constitution gives Congress the power to declare war and the War Powers Resolution limits unilateral use of force, while a 2011 Justice Department opinion on Libya holds that limited operations need no prior approval, though a \"war\" may.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, b.bill_type, b.bill_number, b.title, b.latest_action_date, b.latest_action_text FROM law.bills b WHERE b.congress = 119 AND b.title ILIKE '%Cuba%' AND (b.title ILIKE '%hostilit%' OR b.title ILIKE '%Armed Forces%' OR b.title ILIKE '%military%' OR b.title ILIKE '%war%') ORDER BY b.latest_action_date DESC"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_recorded_votes v WHERE v.congress = 119 AND v.bill_type = 'sjres' AND v.bill_number = 124"
+    },
+    {
+     "label": "Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Prize Cases, 67 U.S. 635",
+     "url": "https://www.govinfo.gov/content/pkg/USREPORTS-67/pdf/USREPORTS-67-635.pdf"
+    },
+    {
+     "label": "OLC Libya opinion (executive branch position)",
+     "url": "https://www.justice.gov/olc/file/2011-04-01-libya-deployment/download"
+    },
+    {
+     "label": "Lawfare on courts and war powers",
+     "url": "https://www.lawfaremedia.org/article/law-and-the-iran-war--after-the-first-60-days"
+    },
+    {
+     "label": "Senate roll call 108 on S.J.Res. 124, a 51-47 procedural vote on expedited consideration",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00108.htm"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/lawmakers-warn-trump-cuba-military-operation/"
+    }
+   ],
+   "check_run": "q214/askamerica/2026-12-27",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
