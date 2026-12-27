@@ -375,6 +375,40 @@ public class DuckDBFullCoverageTest {
   }
 
   /**
+   * A predicate that spans both join inputs (an OR of a LIKE on each side) is folded into the
+   * join condition. The join must still run as one DuckDB statement, not in Enumerable, where
+   * both inputs, including any large text column, are pulled into the JVM.
+   */
+  @Test public void testJoinWithCrossInputLikePredicatePushesDown() throws Exception {
+    createCsvFile("departments.csv",
+        "dept_id,dept_name\n10,Engineering\n20,Sales\n30,Marketing\n");
+    createCsvFile("employees.csv",
+        "emp_id,emp_name,dept_id\n1,Alice,10\n2,Bob,20\n3,Charlie,10\n4,Diana,30\n");
+    final String sql = "SELECT e.emp_name FROM files.employees e"
+        + " JOIN files.departments d ON e.dept_id = d.dept_id"
+        + " WHERE e.emp_name LIKE 'Bo%' OR d.dept_name LIKE 'Market%' ORDER BY e.emp_name";
+
+    try (Connection conn = createDuckDBConnection()) {
+      try (Statement stmt = conn.createStatement();
+           ResultSet rs = stmt.executeQuery("EXPLAIN PLAN FOR " + sql)) {
+        assertTrue(rs.next());
+        final String plan = rs.getString(1);
+        assertTrue(plan.contains("JdbcJoin"), plan);
+        assertFalse(plan.contains("EnumerableHashJoin"), plan);
+        assertFalse(plan.contains("EnumerableNestedLoopJoin"), plan);
+      }
+      try (Statement stmt = conn.createStatement();
+           ResultSet rs = stmt.executeQuery(sql)) {
+        assertTrue(rs.next());
+        assertEquals("Bob", rs.getString("emp_name"));
+        assertTrue(rs.next());
+        assertEquals("Diana", rs.getString("emp_name"));
+        assertFalse(rs.next());
+      }
+    }
+  }
+
+  /**
    * Tests DuckDB schema with ORDER BY and LIMIT.
    */
   @SuppressWarnings("deprecation")
