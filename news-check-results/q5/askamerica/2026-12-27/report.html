@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Faribault Daily News article's claims about Minnesota's business applications, state records and national totals are accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t3-s1:checked ~ table tbody.s0{display:none}
+#s3-t3-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"]{color:var(--link)}
+#s3-t3-s1:checked ~ table label[for="s3-t3-s1"] .srtcue{opacity:1}
+#s3-t3-s1:checked ~ .srtreset{display:inline-block}
+#s3-t3-s2:checked ~ table tbody.s0{display:none}
+#s3-t3-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"]{color:var(--link)}
+#s3-t3-s2:checked ~ table label[for="s3-t3-s2"] .srtcue{opacity:1}
+#s3-t3-s2:checked ~ .srtreset{display:inline-block}
+#s3-t3-s3:checked ~ table tbody.s0{display:none}
+#s3-t3-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"]{color:var(--link)}
+#s3-t3-s3:checked ~ table label[for="s3-t3-s3"] .srtcue{opacity:1}
+#s3-t3-s3:checked ~ .srtreset{display:inline-block}
+#s3-t3-s4:checked ~ table tbody.s0{display:none}
+#s3-t3-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"]{color:var(--link)}
+#s3-t3-s4:checked ~ table label[for="s3-t3-s4"] .srtcue{opacity:1}
+#s3-t3-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+#s4-t1-s1:checked ~ table tbody.s0{display:none}
+#s4-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"]{color:var(--link)}
+#s4-t1-s1:checked ~ table label[for="s4-t1-s1"] .srtcue{opacity:1}
+#s4-t1-s1:checked ~ .srtreset{display:inline-block}
+#s4-t1-s2:checked ~ table tbody.s0{display:none}
+#s4-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"]{color:var(--link)}
+#s4-t1-s2:checked ~ table label[for="s4-t1-s2"] .srtcue{opacity:1}
+#s4-t1-s2:checked ~ .srtreset{display:inline-block}
+#s4-t1-s3:checked ~ table tbody.s0{display:none}
+#s4-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"]{color:var(--link)}
+#s4-t1-s3:checked ~ table label[for="s4-t1-s3"] .srtcue{opacity:1}
+#s4-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s4:checked ~ table tbody.s0{display:none}
+#s5-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"]{color:var(--link)}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"] .srtcue{opacity:1}
+#s5-t1-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Faribault Daily News article's claims about Minnesota's business applications, state records and national totals are accurate, with misleading framing.</h1>
+<p class="subtitle">Census Business Formation Statistics, monthly, not seasonally adjusted unless stated; January to November; November 2026 release (Dec. 11, 2026)</p>
+<p class="under-review"><span>Article under review</span><a href="https://southernminn.com/faribault_daily_news/news/state/minnesota-sets-record-for-new-business-applications-in-2026/article_bb034d74-c259-4b76-b7e3-a15c08741050.html">https://southernminn.com/faribault_daily_news/news/state/minnesota-sets-record-for-new-business-applications-in-2026/article_bb034d74-c259-4b76-b7e3-a15c08741050.html</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 570" width="880" height="570" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="570" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Minnesota: record total, fewer filings with planned wages</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Census Business Formation Statistics, January-November, not seasonally adjusted</text>
+  <g id="p1-stat">
+  <rect class="panel-edge" x="20" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="36" y="118" fill="#6b7280">All applications, Jan-Nov 2026</text>
+  <text class="stat-value" x="36" y="148" fill="#1f2328">73,504</text>
+  <text class="stat-delta" x="36" y="168" fill="#059669">+7.3% vs 2025</text>
+  </g>
+  <g id="p2-stat">
+  <rect class="panel-edge" x="448" y="82" width="412" height="108" fill="none" stroke="#e5e7eb" rx="6"/>
+  <text class="stat-label" x="464" y="118" fill="#6b7280">Applications with planned wages</text>
+  <text class="stat-value" x="464" y="148" fill="#1f2328">5,388</text>
+  <text class="stat-delta" x="464" y="168" fill="#dc2626">-25.2% vs 2025</text>
+  </g>
+  <rect class="panel-edge" x="20" y="206" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="206" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">All applications</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="84" y1="245.84" x2="390" y2="245.84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="76" y="249.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="84" y1="222.11" x2="390" y2="222.11" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="76" y="226.11" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10,000</text>
+      <line class="grid" x1="84" y1="198.38" x2="390" y2="198.38" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="76" y="202.38" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20,000</text>
+      <line class="grid" x1="84" y1="174.65" x2="390" y2="174.65" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="76" y="178.65" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30,000</text>
+      <line class="grid" x1="84" y1="150.92" x2="390" y2="150.92" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="76" y="154.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40,000</text>
+      <line class="grid" x1="84" y1="127.19" x2="390" y2="127.19" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="76" y="131.19" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50,000</text>
+      <line class="grid" x1="84" y1="103.46" x2="390" y2="103.46" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="76" y="107.46" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60,000</text>
+      <line class="grid" x1="84" y1="79.73" x2="390" y2="79.73" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-7" class="tick" x="76" y="83.73" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">70,000</text>
+      <line class="grid" x1="84" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-8" class="tick" x="76" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80,000</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="84" y1="56" x2="84" y2="245.84" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="84" y1="245.84" x2="390" y2="245.84" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="150.92" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 150.92)">Applications</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-2005" class="tick" x="90.95" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 90.95 259.84)">2005</text>
+      <text id="p3-xtick-2006" class="tick" x="104.86" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 104.86 259.84)">2006</text>
+      <text id="p3-xtick-2007" class="tick" x="118.77" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 118.77 259.84)">2007</text>
+      <text id="p3-xtick-2008" class="tick" x="132.68" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 132.68 259.84)">2008</text>
+      <text id="p3-xtick-2009" class="tick" x="146.59" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 146.59 259.84)">2009</text>
+      <text id="p3-xtick-2010" class="tick" x="160.50" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 160.50 259.84)">2010</text>
+      <text id="p3-xtick-2011" class="tick" x="174.41" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 174.41 259.84)">2011</text>
+      <text id="p3-xtick-2012" class="tick" x="188.32" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 188.32 259.84)">2012</text>
+      <text id="p3-xtick-2013" class="tick" x="202.23" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 202.23 259.84)">2013</text>
+      <text id="p3-xtick-2014" class="tick" x="216.14" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 216.14 259.84)">2014</text>
+      <text id="p3-xtick-2015" class="tick" x="230.05" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 230.05 259.84)">2015</text>
+      <text id="p3-xtick-2016" class="tick" x="243.95" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 243.95 259.84)">2016</text>
+      <text id="p3-xtick-2017" class="tick" x="257.86" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 257.86 259.84)">2017</text>
+      <text id="p3-xtick-2018" class="tick" x="271.77" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 271.77 259.84)">2018</text>
+      <text id="p3-xtick-2019" class="tick" x="285.68" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 285.68 259.84)">2019</text>
+      <text id="p3-xtick-2020" class="tick" x="299.59" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 299.59 259.84)">2020</text>
+      <text id="p3-xtick-2021" class="tick" x="313.50" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 313.50 259.84)">2021</text>
+      <text id="p3-xtick-2022" class="tick" x="327.41" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 327.41 259.84)">2022</text>
+      <text id="p3-xtick-2023" class="tick" x="341.32" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 341.32 259.84)">2023</text>
+      <text id="p3-xtick-2024" class="tick" x="355.23" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 355.23 259.84)">2024</text>
+      <text id="p3-xtick-2025" class="tick" x="369.14" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 369.14 259.84)">2025</text>
+      <text id="p3-xtick-2026" class="tick" x="383.05" y="259.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 383.05 259.84)">2026</text>
+    </g>
+    <g id="p3-series-all" class="series">
+      <path id="p3-line-all" class="line" d="M 90.95 158.62 L 104.86 158.32 L 118.77 157.40 L 132.68 160.34 L 146.59 148.26 L 160.50 158.82 L 174.41 162.09 L 188.32 159.88 L 202.23 159.84 L 216.14 159.23 L 230.05 158.97 L 243.95 156.93 L 257.86 148.94 L 271.77 140.38 L 285.68 143.91 L 299.59 129.42 L 313.50 103.41 L 327.41 109.15 L 341.32 93.46 L 355.23 95.14 L 369.14 83.33 L 383.05 71.42" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2005 — All: 36,755</title>
+        <circle id="p3-mark-all-2005" class="point" cx="90.95" cy="158.62" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="90.95" cy="158.62" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — All: 36,881</title>
+        <circle id="p3-mark-all-2006" class="point" cx="104.86" cy="158.32" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="104.86" cy="158.32" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — All: 37,269</title>
+        <circle id="p3-mark-all-2007" class="point" cx="118.77" cy="157.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="118.77" cy="157.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — All: 36,029</title>
+        <circle id="p3-mark-all-2008" class="point" cx="132.68" cy="160.34" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="132.68" cy="160.34" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — All: 41,121</title>
+        <circle id="p3-mark-all-2009" class="point" cx="146.59" cy="148.26" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="146.59" cy="148.26" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — All: 36,669</title>
+        <circle id="p3-mark-all-2010" class="point" cx="160.50" cy="158.82" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="160.50" cy="158.82" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — All: 35,291</title>
+        <circle id="p3-mark-all-2011" class="point" cx="174.41" cy="162.09" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="174.41" cy="162.09" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — All: 36,224</title>
+        <circle id="p3-mark-all-2012" class="point" cx="188.32" cy="159.88" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="188.32" cy="159.88" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — All: 36,241</title>
+        <circle id="p3-mark-all-2013" class="point" cx="202.23" cy="159.84" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="202.23" cy="159.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — All: 36,500</title>
+        <circle id="p3-mark-all-2014" class="point" cx="216.14" cy="159.23" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="216.14" cy="159.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — All: 36,606</title>
+        <circle id="p3-mark-all-2015" class="point" cx="230.05" cy="158.97" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="230.05" cy="158.97" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — All: 37,468</title>
+        <circle id="p3-mark-all-2016" class="point" cx="243.95" cy="156.93" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="243.95" cy="156.93" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — All: 40,836</title>
+        <circle id="p3-mark-all-2017" class="point" cx="257.86" cy="148.94" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="257.86" cy="148.94" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — All: 44,441</title>
+        <circle id="p3-mark-all-2018" class="point" cx="271.77" cy="140.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="271.77" cy="140.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — All: 42,954</title>
+        <circle id="p3-mark-all-2019" class="point" cx="285.68" cy="143.91" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="285.68" cy="143.91" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — All: 49,061</title>
+        <circle id="p3-mark-all-2020" class="point" cx="299.59" cy="129.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="299.59" cy="129.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — All: 60,022</title>
+        <circle id="p3-mark-all-2021" class="point" cx="313.50" cy="103.41" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="313.50" cy="103.41" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — All: 57,604</title>
+        <circle id="p3-mark-all-2022" class="point" cx="327.41" cy="109.15" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="327.41" cy="109.15" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — All: 64,212</title>
+        <circle id="p3-mark-all-2023" class="point" cx="341.32" cy="93.46" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="341.32" cy="93.46" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — All: 63,506</title>
+        <circle id="p3-mark-all-2024" class="point" cx="355.23" cy="95.14" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="355.23" cy="95.14" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — All: 68,484</title>
+        <circle id="p3-mark-all-2025" class="point" cx="369.14" cy="83.33" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="369.14" cy="83.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — All: 73,504</title>
+        <circle id="p3-mark-all-2026" class="point" cx="383.05" cy="71.42" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="383.05" cy="71.42" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="206" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="206" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">High-propensity and planned-wage</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="84" y1="221.84" x2="390" y2="221.84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="76" y="225.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="84" y1="188.67" x2="390" y2="188.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="76" y="192.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5,000</text>
+      <line class="grid" x1="84" y1="155.50" x2="390" y2="155.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="76" y="159.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10,000</text>
+      <line class="grid" x1="84" y1="122.34" x2="390" y2="122.34" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="76" y="126.34" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">15,000</text>
+      <line class="grid" x1="84" y1="89.17" x2="390" y2="89.17" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="76" y="93.17" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20,000</text>
+      <line class="grid" x1="84" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="76" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">25,000</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="84" y1="56" x2="84" y2="221.84" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="84" y1="221.84" x2="390" y2="221.84" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p4-y-axis-title" class="axis-title" x="14" y="138.92" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 138.92)">Applications</text>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-2005" class="tick" x="90.95" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 90.95 235.84)">2005</text>
+      <text id="p4-xtick-2006" class="tick" x="104.86" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 104.86 235.84)">2006</text>
+      <text id="p4-xtick-2007" class="tick" x="118.77" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 118.77 235.84)">2007</text>
+      <text id="p4-xtick-2008" class="tick" x="132.68" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 132.68 235.84)">2008</text>
+      <text id="p4-xtick-2009" class="tick" x="146.59" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 146.59 235.84)">2009</text>
+      <text id="p4-xtick-2010" class="tick" x="160.50" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 160.50 235.84)">2010</text>
+      <text id="p4-xtick-2011" class="tick" x="174.41" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 174.41 235.84)">2011</text>
+      <text id="p4-xtick-2012" class="tick" x="188.32" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 188.32 235.84)">2012</text>
+      <text id="p4-xtick-2013" class="tick" x="202.23" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 202.23 235.84)">2013</text>
+      <text id="p4-xtick-2014" class="tick" x="216.14" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 216.14 235.84)">2014</text>
+      <text id="p4-xtick-2015" class="tick" x="230.05" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 230.05 235.84)">2015</text>
+      <text id="p4-xtick-2016" class="tick" x="243.95" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 243.95 235.84)">2016</text>
+      <text id="p4-xtick-2017" class="tick" x="257.86" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 257.86 235.84)">2017</text>
+      <text id="p4-xtick-2018" class="tick" x="271.77" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 271.77 235.84)">2018</text>
+      <text id="p4-xtick-2019" class="tick" x="285.68" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 285.68 235.84)">2019</text>
+      <text id="p4-xtick-2020" class="tick" x="299.59" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 299.59 235.84)">2020</text>
+      <text id="p4-xtick-2021" class="tick" x="313.50" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 313.50 235.84)">2021</text>
+      <text id="p4-xtick-2022" class="tick" x="327.41" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 327.41 235.84)">2022</text>
+      <text id="p4-xtick-2023" class="tick" x="341.32" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 341.32 235.84)">2023</text>
+      <text id="p4-xtick-2024" class="tick" x="355.23" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 355.23 235.84)">2024</text>
+      <text id="p4-xtick-2025" class="tick" x="369.14" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 369.14 235.84)">2025</text>
+      <text id="p4-xtick-2026" class="tick" x="383.05" y="235.84" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 383.05 235.84)">2026</text>
+    </g>
+    <g id="p4-series-high-propensity" class="series">
+      <path id="p4-line-high-propensity" class="line" d="M 90.95 79.36 L 104.86 78.37 L 118.77 82.85 L 132.68 105.40 L 146.59 102.11 L 160.50 118.38 L 174.41 121.24 L 188.32 122.80 L 202.23 123.90 L 216.14 124.52 L 230.05 126.40 L 243.95 124.18 L 257.86 121.33 L 271.77 118.22 L 285.68 118.87 L 299.59 107.46 L 313.50 83.77 L 327.41 92.30 L 341.32 81.53 L 355.23 84.80 L 369.14 85.00 L 383.05 96.74" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2005 — High-propensity: 21,478</title>
+        <circle id="p4-mark-high-propensity-2005" class="point" cx="90.95" cy="79.36" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="90.95" cy="79.36" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — High-propensity: 21,628</title>
+        <circle id="p4-mark-high-propensity-2006" class="point" cx="104.86" cy="78.37" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="104.86" cy="78.37" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — High-propensity: 20,952</title>
+        <circle id="p4-mark-high-propensity-2007" class="point" cx="118.77" cy="82.85" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="118.77" cy="82.85" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — High-propensity: 17,553</title>
+        <circle id="p4-mark-high-propensity-2008" class="point" cx="132.68" cy="105.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="132.68" cy="105.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — High-propensity: 18,049</title>
+        <circle id="p4-mark-high-propensity-2009" class="point" cx="146.59" cy="102.11" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="146.59" cy="102.11" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — High-propensity: 15,597</title>
+        <circle id="p4-mark-high-propensity-2010" class="point" cx="160.50" cy="118.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="160.50" cy="118.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — High-propensity: 15,165</title>
+        <circle id="p4-mark-high-propensity-2011" class="point" cx="174.41" cy="121.24" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="174.41" cy="121.24" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — High-propensity: 14,930</title>
+        <circle id="p4-mark-high-propensity-2012" class="point" cx="188.32" cy="122.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="188.32" cy="122.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — High-propensity: 14,764</title>
+        <circle id="p4-mark-high-propensity-2013" class="point" cx="202.23" cy="123.90" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="202.23" cy="123.90" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — High-propensity: 14,671</title>
+        <circle id="p4-mark-high-propensity-2014" class="point" cx="216.14" cy="124.52" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="216.14" cy="124.52" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — High-propensity: 14,388</title>
+        <circle id="p4-mark-high-propensity-2015" class="point" cx="230.05" cy="126.40" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="230.05" cy="126.40" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — High-propensity: 14,722</title>
+        <circle id="p4-mark-high-propensity-2016" class="point" cx="243.95" cy="124.18" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="243.95" cy="124.18" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — High-propensity: 15,152</title>
+        <circle id="p4-mark-high-propensity-2017" class="point" cx="257.86" cy="121.33" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="257.86" cy="121.33" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — High-propensity: 15,620</title>
+        <circle id="p4-mark-high-propensity-2018" class="point" cx="271.77" cy="118.22" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="271.77" cy="118.22" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — High-propensity: 15,523</title>
+        <circle id="p4-mark-high-propensity-2019" class="point" cx="285.68" cy="118.87" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="285.68" cy="118.87" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — High-propensity: 17,242</title>
+        <circle id="p4-mark-high-propensity-2020" class="point" cx="299.59" cy="107.46" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="299.59" cy="107.46" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — High-propensity: 20,813</title>
+        <circle id="p4-mark-high-propensity-2021" class="point" cx="313.50" cy="83.77" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="313.50" cy="83.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — High-propensity: 19,528</title>
+        <circle id="p4-mark-high-propensity-2022" class="point" cx="327.41" cy="92.30" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="327.41" cy="92.30" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — High-propensity: 21,151</title>
+        <circle id="p4-mark-high-propensity-2023" class="point" cx="341.32" cy="81.53" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="341.32" cy="81.53" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — High-propensity: 20,658</title>
+        <circle id="p4-mark-high-propensity-2024" class="point" cx="355.23" cy="84.80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="355.23" cy="84.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — High-propensity: 20,628</title>
+        <circle id="p4-mark-high-propensity-2025" class="point" cx="369.14" cy="85.00" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="369.14" cy="85.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — High-propensity: 18,858</title>
+        <circle id="p4-mark-high-propensity-2026" class="point" cx="383.05" cy="96.74" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="383.05" cy="96.74" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p4-series-with-planned-wages" class="series">
+      <path id="p4-line-with-planned-wages" class="line" d="M 90.95 139.95 L 104.86 136.28 L 118.77 141.75 L 132.68 165.20 L 146.59 163.80 L 160.50 173.28 L 174.41 175.68 L 188.32 176.79 L 202.23 178.76 L 216.14 179.35 L 230.05 180.64 L 243.95 178.97 L 257.86 179.23 L 271.77 178.35 L 285.68 179.84 L 299.59 175.70 L 313.50 167.10 L 327.41 170.70 L 341.32 169.64 L 355.23 170.60 L 369.14 174.04 L 383.05 186.10" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>2005 — With planned wages: 12,345</title>
+        <circle id="p4-mark-with-planned-wages-2005" class="point" cx="90.95" cy="139.95" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="90.95" cy="139.95" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2006 — With planned wages: 12,898</title>
+        <circle id="p4-mark-with-planned-wages-2006" class="point" cx="104.86" cy="136.28" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="104.86" cy="136.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2007 — With planned wages: 12,073</title>
+        <circle id="p4-mark-with-planned-wages-2007" class="point" cx="118.77" cy="141.75" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="118.77" cy="141.75" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2008 — With planned wages: 8,539</title>
+        <circle id="p4-mark-with-planned-wages-2008" class="point" cx="132.68" cy="165.20" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="132.68" cy="165.20" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2009 — With planned wages: 8,749</title>
+        <circle id="p4-mark-with-planned-wages-2009" class="point" cx="146.59" cy="163.80" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="146.59" cy="163.80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2010 — With planned wages: 7,320</title>
+        <circle id="p4-mark-with-planned-wages-2010" class="point" cx="160.50" cy="173.28" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="160.50" cy="173.28" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — With planned wages: 6,959</title>
+        <circle id="p4-mark-with-planned-wages-2011" class="point" cx="174.41" cy="175.68" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="174.41" cy="175.68" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — With planned wages: 6,791</title>
+        <circle id="p4-mark-with-planned-wages-2012" class="point" cx="188.32" cy="176.79" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="188.32" cy="176.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — With planned wages: 6,494</title>
+        <circle id="p4-mark-with-planned-wages-2013" class="point" cx="202.23" cy="178.76" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="202.23" cy="178.76" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — With planned wages: 6,406</title>
+        <circle id="p4-mark-with-planned-wages-2014" class="point" cx="216.14" cy="179.35" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="216.14" cy="179.35" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — With planned wages: 6,211</title>
+        <circle id="p4-mark-with-planned-wages-2015" class="point" cx="230.05" cy="180.64" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="230.05" cy="180.64" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — With planned wages: 6,462</title>
+        <circle id="p4-mark-with-planned-wages-2016" class="point" cx="243.95" cy="178.97" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="243.95" cy="178.97" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — With planned wages: 6,423</title>
+        <circle id="p4-mark-with-planned-wages-2017" class="point" cx="257.86" cy="179.23" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="257.86" cy="179.23" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — With planned wages: 6,556</title>
+        <circle id="p4-mark-with-planned-wages-2018" class="point" cx="271.77" cy="178.35" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="271.77" cy="178.35" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — With planned wages: 6,332</title>
+        <circle id="p4-mark-with-planned-wages-2019" class="point" cx="285.68" cy="179.84" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="285.68" cy="179.84" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — With planned wages: 6,955</title>
+        <circle id="p4-mark-with-planned-wages-2020" class="point" cx="299.59" cy="175.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="299.59" cy="175.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — With planned wages: 8,252</title>
+        <circle id="p4-mark-with-planned-wages-2021" class="point" cx="313.50" cy="167.10" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="313.50" cy="167.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — With planned wages: 7,709</title>
+        <circle id="p4-mark-with-planned-wages-2022" class="point" cx="327.41" cy="170.70" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="327.41" cy="170.70" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — With planned wages: 7,869</title>
+        <circle id="p4-mark-with-planned-wages-2023" class="point" cx="341.32" cy="169.64" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="341.32" cy="169.64" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — With planned wages: 7,724</title>
+        <circle id="p4-mark-with-planned-wages-2024" class="point" cx="355.23" cy="170.60" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="355.23" cy="170.60" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — With planned wages: 7,206</title>
+        <circle id="p4-mark-with-planned-wages-2025" class="point" cx="369.14" cy="174.04" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="369.14" cy="174.04" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2026 — With planned wages: 5,388</title>
+        <circle id="p4-mark-with-planned-wages-2026" class="point" cx="383.05" cy="186.10" r="3" fill="#ea580c"/>
+        <circle class="hit" cx="383.05" cy="186.10" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p4-legend">
+      <rect id="p4-legend-swatch-high-propensity" x="85" y="278" width="11" height="11" fill="#2563eb"/>
+      <text id="p4-legend-label-high-propensity" class="legend-label" x="101" y="287" fill="#1f2328" font-size="11" style="font-size:11px">High-propensity</text>
+      <rect id="p4-legend-swatch-with-planned-wages" x="206" y="278" width="11" height="11" fill="#ea580c"/>
+      <text id="p4-legend-label-with-planned-wages" class="legend-label" x="222" y="287" fill="#1f2328" font-size="11" style="font-size:11px">With planned wages</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="529" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="544" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:63301/a/3d52e4cdd308206232ccac15f01962a6.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>One Pinocchio.</strong> Every count, percentage and ranking in the article matches Census Bureau data. Minnesota had <strong>73,504</strong> business applications from January through November 2026, a record for those months and 71.1% above 2019.</p><p>What is missing matters: the filings Census treats as likely to become employers did not set a record. Minnesota applications with planned wages were the <strong>lowest in the series since 2005</strong> (5,388), and the quote that "each one is a Minnesotan deciding to take the leap" goes further than the data.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The counts are right, but the piece leaves out that Minnesota's filings most tied to hiring fell while the total rose. January-November applications with planned wages dropped from 7,206 in 2025 to 5,388 in 2026, the lowest for those months in the series back to 2005, and high-propensity applications fell 8.6% (20,628 to 18,858). Projected employer businesses were about flat (3,923 to 3,968). It also does not say that Stan Ventures, the only source for the analysis and the quotes, is a search-marketing and link-building agency.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>1</td><td>Minnesota set a record for new business applications in 2026.</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr>
+</tbody></table>
+<h3>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 75/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — very biased</strong></p><p>8 claims graded, 0 not gradable, 4 fell short. In this article only. <strong>Citejacking:</strong> #6, #14, #17 lean on cited evidence that does not carry them.</p></div>
+<p><strong>4</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>8</strong> assertions checked</p>
+<input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s0" checked><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s1"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s2"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s3"><input type="radio" name="s3-t3" class="srtbox" id="s3-t3-s4"><table><thead><tr><th><label class="srth" for="s3-t3-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t3-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t3-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>3</td><td>“Minnesotans filed more than 73,500 applications to start a business through November, a record</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>That’s steady growth, not a one-off spike.</td><td><strong>mostly true</strong></td><td>#4, #5 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</td><td><strong>mostly true</strong></td><td>#3, #4 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-partially-false"><td>16</td><td>“But each one is a Minnesotan deciding to take the leap,</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>and more people are doing that now than at any point in at least two decades.”</td><td><strong>mostly true</strong></td><td>#3 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>4</td><td>and up 71% since 2019</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>5</td><td>Minnesota has set a new high in three of the last four years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>15</td><td>“Not every application becomes a company with employees, and many start as one-person operations,”</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>17</td><td>and more people are doing that now than at any point in at least two decades.”</td><td><strong>mostly true</strong></td><td>#3 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-partially-false"><td>16</td><td>“But each one is a Minnesotan deciding to take the leap,</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-true"><td>15</td><td>“Not every application becomes a company with employees, and many start as one-person operations,”</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</td><td><strong>mostly true</strong></td><td>#3, #4 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>That’s steady growth, not a one-off spike.</td><td><strong>mostly true</strong></td><td>#4, #5 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>5</td><td>Minnesota has set a new high in three of the last four years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>4</td><td>and up 71% since 2019</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>3</td><td>“Minnesotans filed more than 73,500 applications to start a business through November, a record</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>17</td><td>and more people are doing that now than at any point in at least two decades.”</td><td><strong>mostly true</strong></td><td>#3 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>4</td><td>and up 71% since 2019</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>5</td><td>Minnesota has set a new high in three of the last four years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>6</td><td>That’s steady growth, not a one-off spike.</td><td><strong>mostly true</strong></td><td>#4, #5 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</td><td><strong>mostly true</strong></td><td>#3, #4 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-partially-false"><td>16</td><td>“But each one is a Minnesotan deciding to take the leap,</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-true"><td>3</td><td>“Minnesotans filed more than 73,500 applications to start a business through November, a record</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>15</td><td>“Not every application becomes a company with employees, and many start as one-person operations,”</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>6</td><td>That’s steady growth, not a one-off spike.</td><td><strong>mostly true</strong></td><td>#4, #5 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</td><td><strong>mostly true</strong></td><td>#3, #4 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>and more people are doing that now than at any point in at least two decades.”</td><td><strong>mostly true</strong></td><td>#3 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-partially-false"><td>16</td><td>“But each one is a Minnesotan deciding to take the leap,</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-true"><td>4</td><td>and up 71% since 2019</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>5</td><td>Minnesota has set a new high in three of the last four years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>15</td><td>“Not every application becomes a company with employees, and many start as one-person operations,”</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></td></tr><tr class="verdict-true"><td>3</td><td>“Minnesotans filed more than 73,500 applications to start a business through November, a record</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>6</td><td>That’s steady growth, not a one-off spike.</td><td><strong>mostly true</strong></td><td>#4, #5 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</td><td><strong>mostly true</strong></td><td>#3, #4 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>and more people are doing that now than at any point in at least two decades.”</td><td><strong>mostly true</strong></td><td>#3 — overreach<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>3</td><td>“Minnesotans filed more than 73,500 applications to start a business through November, a record</td><td><strong>true</strong> &middot; central claim</td><td>#2 — supported<br>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-partially-false"><td>16</td><td>“But each one is a Minnesotan deciding to take the leap,</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a>; <a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></td></tr><tr class="verdict-true"><td>4</td><td>and up 71% since 2019</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>5</td><td>Minnesota has set a new high in three of the last four years.</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></td></tr><tr class="verdict-true"><td>15</td><td>“Not every application becomes a company with employees, and many start as one-person operations,”</td><td><strong>true</strong></td><td>Checked against: <code>econ.business_formation_statistics</code>; <a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></td></tr></tbody></table><label class="srtreset" for="s3-t3-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>8</strong> true &middot; <strong>8</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>2</td><td>According to an analysis by Stan Ventures of U.S. Census Bureau business application data, the state saw a record number of new business filings.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Across the nation, 41 states set records for new business applications, according to the report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The data, released in December and covering January through November 2026, shows the highest number of applications since 2005.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The nine states that did not were Alabama, Delaware, Georgia, Hawaii, Illinois, Louisiana, Maryland, Mississippi and Washington.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>Alaska saw the fastest growth in new business applications at 35.4%, followed by Kentucky, Oklahoma, Mississippi and Utah.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>Only three states saw declines compared with 2025: Delaware (2.1%), Hawaii (8.6%) and Washington (17.8%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>According to the report, the nation recorded 5,763,799 business applications, a record for that period and a 9.5% increase from 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Florida led the nation with 674,772 applications, followed by California with 577,691, and Texas with 531,838.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>13</td><td>Florida led the nation with 674,772 applications, followed by California with 577,691, and Texas with 531,838.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>According to the report, the nation recorded 5,763,799 business applications, a record for that period and a 9.5% increase from 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>Only three states saw declines compared with 2025: Delaware (2.1%), Hawaii (8.6%) and Washington (17.8%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>Alaska saw the fastest growth in new business applications at 35.4%, followed by Kentucky, Oklahoma, Mississippi and Utah.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The nine states that did not were Alabama, Delaware, Georgia, Hawaii, Illinois, Louisiana, Maryland, Mississippi and Washington.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The data, released in December and covering January through November 2026, shows the highest number of applications since 2005.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Across the nation, 41 states set records for new business applications, according to the report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>According to an analysis by Stan Ventures of U.S. Census Bureau business application data, the state saw a record number of new business filings.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>2</td><td>According to an analysis by Stan Ventures of U.S. Census Bureau business application data, the state saw a record number of new business filings.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>According to the report, the nation recorded 5,763,799 business applications, a record for that period and a 9.5% increase from 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Across the nation, 41 states set records for new business applications, according to the report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>Alaska saw the fastest growth in new business applications at 35.4%, followed by Kentucky, Oklahoma, Mississippi and Utah.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Florida led the nation with 674,772 applications, followed by California with 577,691, and Texas with 531,838.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>Only three states saw declines compared with 2025: Delaware (2.1%), Hawaii (8.6%) and Washington (17.8%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The data, released in December and covering January through November 2026, shows the highest number of applications since 2005.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The nine states that did not were Alabama, Delaware, Georgia, Hawaii, Illinois, Louisiana, Maryland, Mississippi and Washington.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-true"><td>2</td><td>According to an analysis by Stan Ventures of U.S. Census Bureau business application data, the state saw a record number of new business filings.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>7</td><td>Across the nation, 41 states set records for new business applications, according to the report.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>8</td><td>The data, released in December and covering January through November 2026, shows the highest number of applications since 2005.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>9</td><td>The nine states that did not were Alabama, Delaware, Georgia, Hawaii, Illinois, Louisiana, Maryland, Mississippi and Washington.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>10</td><td>Alaska saw the fastest growth in new business applications at 35.4%, followed by Kentucky, Oklahoma, Mississippi and Utah.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>11</td><td>Only three states saw declines compared with 2025: Delaware (2.1%), Hawaii (8.6%) and Washington (17.8%).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>According to the report, the nation recorded 5,763,799 business applications, a record for that period and a 9.5% increase from 2025.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>13</td><td>Florida led the nation with 674,772 applications, followed by California with 577,691, and Texas with 531,838.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; Minnesota set a record for new business applications in 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>record</dd>
+<dt>Warehouse says</dt><dd>73,504 Jan-Nov 2026 vs prior high 68,484 (2025); full-year 2025 was 74,145 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>Stan Ventures' workbook and Census data show Minnesota's January-November 2026 total of 73,504 as the highest for those months since 2005.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>A record through November. The full year is not complete; December needs only 642 applications to pass the full-year 2025 total.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT geo_code,&quot;year&quot;,SUM(&quot;value&quot;) FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND &quot;month&quot;&lt;=11 AND geo_code='MN' GROUP BY geo_code,&quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; According to an analysis by Stan Ventures of U.S. Census Bureau business application data, the state saw a record number of new business filings.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>record</dd>
+<dt>Warehouse says</dt><dd>73,504 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd>Workbook: MN 73,504, record Yes<ul class="claim-sources"><li><a href="https://docs.google.com/spreadsheets/d/1RXeDPi7ogKfcwZfqqwrw0d_gR8lsXRyO30xAgIqxl8s/export?format=xlsx">Stan Ventures data workbook</a></li></ul></dd>
+<dt>Why</dt><dd>The workbook and Census agree.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; “Minnesotans filed more than 73,500 applications to start a business through November, a record</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Article says</dt><dd>more than 73,500</dd>
+<dt>Warehouse says</dt><dd>73,504 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#2</dd>
+<dt>What that evidence found</dt><dd>73,504 applications, the January-November high since 2005.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>The monthly values sum to 73,504.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT SUM(&quot;value&quot;) FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND geo_code='MN' AND &quot;year&quot;=2026 AND &quot;month&quot;&lt;=11</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; and up 71% since 2019</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Article says</dt><dd>71%</dd>
+<dt>Warehouse says</dt><dd>71.1% (42,954 to 73,504, Jan-Nov) <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>Same months in both years.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; Minnesota has set a new high in three of the last four years.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Article says</dt><dd>3 of 4</dd>
+<dt>Warehouse says</dt><dd>Jan-Nov highs in 2023 (64,212), 2025 (68,484), 2026 (73,504); not 2024 (63,506) <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>Also holds on full-year totals for 2023 and 2025; 2026 is through November.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#6 &middot; <strong>mostly true</strong> &mdash; That’s steady growth, not a one-off spike.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>Jan-Nov 2021-2026: 60,022; 57,604; 64,212; 63,506; 68,484; 73,504 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Rests on</dt><dd>#4, #5</dd>
+<dt>What that evidence found</dt><dd>Totals are 71% above 2019 with three highs in four years, but January-November totals fell in 2022 and 2024.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Growth was not steady year to year: totals fell in 2022 (60,022 to 57,604) and 2024 (64,212 to 63,506), and filings with planned wages fell.</dd>
+<dt>Why</dt><dd>The rise is sustained, not one spike, but it had two down years.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Across the nation, 41 states set records for new business applications, according to the report.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>41</dd>
+<dt>Warehouse says</dt><dd>41 of 50 states at a Jan-Nov high since 2005 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>Recomputed for every state.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; The data, released in December and covering January through November 2026, shows the highest number of applications since 2005.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>highest since 2005</dd>
+<dt>Warehouse says</dt><dd>US 5,763,799 is the highest Jan-Nov total from 2005 to 2026 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release, Dec. 11, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>2005 is the first full year in the series, so this means the highest in the comparable record.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The nine states that did not were Alabama, Delaware, Georgia, Hawaii, Illinois, Louisiana, Maryland, Mississippi and Washington.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>9 named states</dd>
+<dt>Warehouse says</dt><dd>The same nine <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>DC also missed a record but is not a state.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Alaska saw the fastest growth in new business applications at 35.4%, followed by Kentucky, Oklahoma, Mississippi and Utah.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>35.4%</dd>
+<dt>Warehouse says</dt><dd>AK 35.4%, KY 27.0%, OK 26.6%, MS 24.8%, UT 23.8% <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>Ranked across all 50 states.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Only three states saw declines compared with 2025: Delaware (2.1%), Hawaii (8.6%) and Washington (17.8%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>2.1%, 8.6%, 17.8%</dd>
+<dt>Warehouse says</dt><dd>DE -2.10%, HI -8.64%, WA -17.83% <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>No other state declined.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; According to the report, the nation recorded 5,763,799 business applications, a record for that period and a 9.5% increase from 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>5,763,799; 9.5%</dd>
+<dt>Warehouse says</dt><dd>5,763,799; 9.54% <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://docs.google.com/spreadsheets/d/1RXeDPi7ogKfcwZfqqwrw0d_gR8lsXRyO30xAgIqxl8s/export?format=xlsx">Stan Ventures data workbook</a></li></ul></dd>
+<dt>Why</dt><dd>Exact match.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Florida led the nation with 674,772 applications, followed by California with 577,691, and Texas with 531,838.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>674,772; 577,691; 531,838</dd>
+<dt>Warehouse says</dt><dd>674,772; 577,691; 531,838 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Why</dt><dd>Exact match and order.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; While not every application means a new business opening in Minnesota, Kumaar Rajarathinam explained that it does reflect growing interest in entrepreneurship.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>All +7.3%; high-propensity -8.6%; planned wages -25.2% <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3, #4</dd>
+<dt>What that evidence found</dt><dd>All applications rose, but high-propensity and planned-wage applications fell.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The growth in interest shows only in the broad total; filings with planned wages fell 25% from 2025.</dd>
+<dt>Why</dt><dd>More applications is evidence of more activity, though not of more prospective employers.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; “Not every application becomes a company with employees, and many start as one-person operations,”</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>3,968 projected employers within 4 quarters from 73,504 applications (5.4%) <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release</a></li></ul></dd>
+<dt>Why</dt><dd>Census projects that about 1 in 19 become employers within a year, so the statement holds and is, if anything, understated.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#16 &middot; <strong>partially false</strong> &mdash; “But each one is a Minnesotan deciding to take the leap,</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Form SS-4 line 10 lists reasons other than starting a new business<ul class="claim-sources"><li><a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a></li><li><a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>An application is an EIN request. Form SS-4 reasons for applying include a changed type of organization, a purchased going business, hiring employees and banking purposes, so not each one is a person newly starting out.</dd>
+<dt>Why</dt><dd>Census counts EIN applications, excluding some categories such as trusts and estates; it does not limit them to new ventures.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; and more people are doing that now than at any point in at least two decades.”</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Pradeep Kumaar Rajarathinam — what they assert, as the piece reports it</dd>
+<dt>Warehouse says</dt><dd>73,504, highest Jan-Nov since 2005 <code>econ.business_formation_statistics</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3</dd>
+<dt>What that evidence found</dt><dd>73,504 applications, the most for January-November since 2005.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The data count applications, not people; one person can file more than one.</dd>
+<dt>Why</dt><dd>The application record holds; the headcount reading is an inference.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Article figures beside Census figures</h2>
+<input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s0" checked><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s1"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s2"><input type="radio" name="s4-t1" class="srtbox" id="s4-t1-s3"><table><tr><th><label class="srth" for="s4-t1-s1">Item<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s4-t1-s2">Article<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s4-t1-s3">Census data<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Minnesota, Jan-Nov 2026</td><td>more than 73,500</td><td>73,504</td></tr><tr><td>Minnesota vs 2019</td><td>up 71%</td><td>+71.1% (42,954 to 73,504)</td></tr><tr><td>US total</td><td>5,763,799, +9.5%</td><td>5,763,799, +9.54% (5,261,651)</td></tr><tr><td>Florida / California / Texas</td><td>674,772 / 577,691 / 531,838</td><td>674,772 / 577,691 / 531,838</td></tr><tr><td>States at a record</td><td>41</td><td>41 of 50</td></tr><tr><td>Alaska growth</td><td>35.4%</td><td>+35.4% (9,702 to 13,141)</td></tr><tr><td>Next fastest</td><td>KY, OK, MS, UT</td><td>KY +27.0%, OK +26.6%, MS +24.8%, UT +23.8%</td></tr><tr><td>Declines</td><td>DE 2.1%, HI 8.6%, WA 17.8%</td><td>DE -2.10%, HI -8.64%, WA -17.83%; no other state fell</td></tr></tbody><tbody class="srt s1"><tr><td>Alaska growth</td><td>35.4%</td><td>+35.4% (9,702 to 13,141)</td></tr><tr><td>Declines</td><td>DE 2.1%, HI 8.6%, WA 17.8%</td><td>DE -2.10%, HI -8.64%, WA -17.83%; no other state fell</td></tr><tr><td>Florida / California / Texas</td><td>674,772 / 577,691 / 531,838</td><td>674,772 / 577,691 / 531,838</td></tr><tr><td>Minnesota vs 2019</td><td>up 71%</td><td>+71.1% (42,954 to 73,504)</td></tr><tr><td>Minnesota, Jan-Nov 2026</td><td>more than 73,500</td><td>73,504</td></tr><tr><td>Next fastest</td><td>KY, OK, MS, UT</td><td>KY +27.0%, OK +26.6%, MS +24.8%, UT +23.8%</td></tr><tr><td>States at a record</td><td>41</td><td>41 of 50</td></tr><tr><td>US total</td><td>5,763,799, +9.5%</td><td>5,763,799, +9.54% (5,261,651)</td></tr></tbody><tbody class="srt s2"><tr><td>Florida / California / Texas</td><td>674,772 / 577,691 / 531,838</td><td>674,772 / 577,691 / 531,838</td></tr><tr><td>US total</td><td>5,763,799, +9.5%</td><td>5,763,799, +9.54% (5,261,651)</td></tr><tr><td>Minnesota, Jan-Nov 2026</td><td>more than 73,500</td><td>73,504</td></tr><tr><td>Minnesota vs 2019</td><td>up 71%</td><td>+71.1% (42,954 to 73,504)</td></tr><tr><td>States at a record</td><td>41</td><td>41 of 50</td></tr><tr><td>Alaska growth</td><td>35.4%</td><td>+35.4% (9,702 to 13,141)</td></tr><tr><td>Next fastest</td><td>KY, OK, MS, UT</td><td>KY +27.0%, OK +26.6%, MS +24.8%, UT +23.8%</td></tr><tr><td>Declines</td><td>DE 2.1%, HI 8.6%, WA 17.8%</td><td>DE -2.10%, HI -8.64%, WA -17.83%; no other state fell</td></tr></tbody><tbody class="srt s3"><tr><td>Florida / California / Texas</td><td>674,772 / 577,691 / 531,838</td><td>674,772 / 577,691 / 531,838</td></tr><tr><td>US total</td><td>5,763,799, +9.5%</td><td>5,763,799, +9.54% (5,261,651)</td></tr><tr><td>Minnesota, Jan-Nov 2026</td><td>more than 73,500</td><td>73,504</td></tr><tr><td>States at a record</td><td>41</td><td>41 of 50</td></tr><tr><td>Minnesota vs 2019</td><td>up 71%</td><td>+71.1% (42,954 to 73,504)</td></tr><tr><td>Alaska growth</td><td>35.4%</td><td>+35.4% (9,702 to 13,141)</td></tr><tr><td>Next fastest</td><td>KY, OK, MS, UT</td><td>KY +27.0%, OK +26.6%, MS +24.8%, UT +23.8%</td></tr><tr><td>Declines</td><td>DE 2.1%, HI 8.6%, WA 17.8%</td><td>DE -2.10%, HI -8.64%, WA -17.83%; no other state fell</td></tr></tbody></table><label class="srtreset" for="s4-t1-s0">reset order</label><p>Mississippi appears both among the nine states without a record and among the fastest growers. That is not a contradiction: its 60,518 is up about 25% on 2025 but below its 2021 total of 62,784.</p>
+</section>
+<section>
+<h2>What the headline total leaves out</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s4"><table><tr><th><label class="srth" for="s5-t1-s1">Minnesota, Jan-Nov<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">2005<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s3">2025<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s5-t1-s4">2026<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>All applications</td><td>36,755</td><td>68,484</td><td>73,504</td></tr><tr><td>High-propensity</td><td>21,478</td><td>20,628</td><td>18,858</td></tr><tr><td>With planned wages</td><td>12,345</td><td>7,206</td><td>5,388</td></tr><tr><td>From corporations</td><td>12,121</td><td>4,203</td><td>3,279</td></tr><tr><td>Projected employers within 4 quarters</td><td>5,218</td><td>3,923</td><td>3,968</td></tr></tbody><tbody class="srt s1"><tr><td>All applications</td><td>36,755</td><td>68,484</td><td>73,504</td></tr><tr><td>From corporations</td><td>12,121</td><td>4,203</td><td>3,279</td></tr><tr><td>High-propensity</td><td>21,478</td><td>20,628</td><td>18,858</td></tr><tr><td>Projected employers within 4 quarters</td><td>5,218</td><td>3,923</td><td>3,968</td></tr><tr><td>With planned wages</td><td>12,345</td><td>7,206</td><td>5,388</td></tr></tbody><tbody class="srt s2"><tr><td>All applications</td><td>36,755</td><td>68,484</td><td>73,504</td></tr><tr><td>High-propensity</td><td>21,478</td><td>20,628</td><td>18,858</td></tr><tr><td>With planned wages</td><td>12,345</td><td>7,206</td><td>5,388</td></tr><tr><td>From corporations</td><td>12,121</td><td>4,203</td><td>3,279</td></tr><tr><td>Projected employers within 4 quarters</td><td>5,218</td><td>3,923</td><td>3,968</td></tr></tbody><tbody class="srt s3"><tr><td>All applications</td><td>36,755</td><td>68,484</td><td>73,504</td></tr><tr><td>High-propensity</td><td>21,478</td><td>20,628</td><td>18,858</td></tr><tr><td>With planned wages</td><td>12,345</td><td>7,206</td><td>5,388</td></tr><tr><td>From corporations</td><td>12,121</td><td>4,203</td><td>3,279</td></tr><tr><td>Projected employers within 4 quarters</td><td>5,218</td><td>3,923</td><td>3,968</td></tr></tbody><tbody class="srt s4"><tr><td>All applications</td><td>36,755</td><td>68,484</td><td>73,504</td></tr><tr><td>High-propensity</td><td>21,478</td><td>20,628</td><td>18,858</td></tr><tr><td>With planned wages</td><td>12,345</td><td>7,206</td><td>5,388</td></tr><tr><td>Projected employers within 4 quarters</td><td>5,218</td><td>3,923</td><td>3,968</td></tr><tr><td>From corporations</td><td>12,121</td><td>4,203</td><td>3,279</td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>All of the 2026 increase is in applications outside the high-propensity group. Projected formations, the counterweight, edged up 1% but remain below 2021 (4,081) and 2023 (4,039); nationally they rose 13%. Minnesota's 7.3% growth in all applications ranked 39th of the 50 states, below the national 9.5%. The data do not say why planned-wage filings fell.</p>
+</section>
+<section>
+<h2>Timing and shape of the record</h2>
+<p>The record is for January through November. Full-year 2025 was 74,145, so the full year 2026 needs 642 December applications to pass it. Census months are built from whole weeks: January-November 2026 covers 47 weeks against 48 in 2025, so the comparison does not flatter 2026.</p><p>January-November totals fell in 2022 and 2024, so the climb since 2019 is not unbroken. Seasonally adjusted, Minnesota ran about 6,200 to 6,600 a month from January to July 2026, jumped to about 8,300 in August and September, and returned to about 6,100 to 6,200 in October and November. Single-month year-over-year changes are distorted by the four- and five-week months and are not used here.</p>
+</section>
+<section>
+<h2>Method and limits</h2>
+<ul><li>State totals are summed from the monthly Business Formation Statistics series in AskAmerica's <code>econ.business_formation_statistics</code> table, and the Minnesota rows were checked against the Census CSV.</li><li>Records are checked from 2005 because the series begins in July 2004.</li><li>Applications are Employer Identification Number requests, not businesses or people.</li><li>Stan Ventures' own site refused our fetch (HTTP 403). Its data workbook was read through the link printed in a Lane Report story, and it matches the Census figures. The workbook has a tab of county counts for "national pitches" and asks readers to "reply to the pitch email".</li><li>The photo credit (Tim Mossholder, Pexels) matches the Pexels page.</li><li>Quotes are graded on their content; whether they were spoken as printed was not tested.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 22 rows — 728 ms</summary><pre><code>SELECT * FROM econ.business_formation_statistics WHERE geo_code='MN' AND series_code='BA_BA' AND &quot;year&quot;=2026 ORDER BY seasonally_adjusted, period FETCH FIRST 30 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>define_dataset — 0 ms</summary><pre><code>SELECT geo_code, geo_level, &quot;year&quot; AS yr, SUM(&quot;value&quot;) AS apps, COUNT(*) AS months FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND &quot;month&quot;&lt;=11 AND &quot;year&quot;&gt;=2005 GROUP BY geo_code, geo_level, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 66 rows — 9944 ms</summary><pre><code>SELECT geo_code, &quot;year&quot;, SUM(&quot;value&quot;) AS apps, COUNT(*) AS months FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND &quot;month&quot;&lt;=11 AND &quot;year&quot;&gt;=2005 AND geo_code IN ('MN','US','MI') GROUP BY geo_code, &quot;year&quot; ORDER BY geo_code, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 57 rows — 637 ms</summary><pre><code>SELECT geo_code, geo_level, SUM(CASE WHEN &quot;year&quot;=2026 THEN apps END) AS y2026, SUM(CASE WHEN &quot;year&quot;=2025 THEN apps END) AS y2025, SUM(CASE WHEN &quot;year&quot;=2019 THEN apps END) AS y2019, MAX(CASE WHEN &quot;year&quot;&lt;2026 THEN apps END) AS prior_max FROM (SELECT geo_code, geo_level, &quot;year&quot;, SUM(&quot;value&quot;) AS apps FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND &quot;month&quot;&lt;=11 AND &quot;year&quot;&gt;=2005 GROUP BY geo_code, geo_level, &quot;year&quot;) t GROUP BY geo_code, geo_level ORDER BY geo_code</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 479 ms</summary><pre><code>SELECT geo_code, &quot;year&quot;, SUM(&quot;value&quot;) AS apps, COUNT(*) AS months, SUM(CASE WHEN &quot;month&quot;&gt;=10 THEN &quot;value&quot; END) AS oct_nov FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND geo_code IN ('MN','US') AND &quot;year&quot;&gt;=2019 GROUP BY geo_code, &quot;year&quot; ORDER BY geo_code, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 36 rows — 501 ms</summary><pre><code>SELECT geo_code, seasonally_adjusted, &quot;year&quot;, &quot;month&quot;, &quot;value&quot; FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND geo_code IN ('MN','US') AND &quot;year&quot; IN (2025,2026) AND &quot;month&quot;&gt;=8 ORDER BY geo_code, seasonally_adjusted, &quot;year&quot;, &quot;month&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 107 rows — 602 ms</summary><pre><code>SELECT series_code, &quot;year&quot;, SUM(&quot;value&quot;) AS total, COUNT(*) AS months FROM econ.business_formation_statistics WHERE naics_sector='TOTAL' AND seasonally_adjusted=false AND geo_code='MN' AND &quot;month&quot;&lt;=11 AND series_code IN ('BA_HBA','BA_WBA','BA_CBA','BF_PBF4Q','BF_BF4Q') AND &quot;year&quot;&gt;=2005 GROUP BY series_code, &quot;year&quot; ORDER BY series_code, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 21 rows — 780 ms</summary><pre><code>SELECT geo_code, series_code, &quot;year&quot;, SUM(&quot;value&quot;) AS total FROM econ.business_formation_statistics WHERE naics_sector='TOTAL' AND seasonally_adjusted=false AND geo_code='US' AND &quot;month&quot;&lt;=11 AND series_code IN ('BA_HBA','BA_WBA','BF_PBF4Q') AND &quot;year&quot; IN (2005,2019,2021,2023,2024,2025,2026) GROUP BY geo_code, series_code, &quot;year&quot; ORDER BY series_code, &quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica econ.business_formation_statistics (state Jan-Nov totals) <span class="note">— Census BFS, November 2026 data</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT geo_code, geo_level, SUM(CASE WHEN &quot;year&quot;=2026 THEN apps END) AS y2026, SUM(CASE WHEN &quot;year&quot;=2025 THEN apps END) AS y2025, SUM(CASE WHEN &quot;year&quot;=2019 THEN apps END) AS y2019, MAX(CASE WHEN &quot;year&quot;&lt;2026 THEN apps END) AS prior_max FROM (SELECT geo_code, geo_level, &quot;year&quot;, SUM(&quot;value&quot;) AS apps FROM econ.business_formation_statistics WHERE series_code='BA_BA' AND naics_sector='TOTAL' AND seasonally_adjusted=false AND &quot;month&quot;&lt;=11 AND &quot;year&quot;&gt;=2005 GROUP BY geo_code, geo_level, &quot;year&quot;) t GROUP BY geo_code, geo_level ORDER BY geo_code</code></pre></details></li>
+<li>AskAmerica econ.business_formation_statistics (Minnesota quality series)<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series_code, &quot;year&quot;, SUM(&quot;value&quot;) AS total FROM econ.business_formation_statistics WHERE naics_sector='TOTAL' AND seasonally_adjusted=false AND geo_code='MN' AND &quot;month&quot;&lt;=11 AND series_code IN ('BA_HBA','BA_WBA','BA_CBA','BF_PBF4Q') AND &quot;year&quot;&gt;=2005 GROUP BY series_code, &quot;year&quot; ORDER BY series_code, &quot;year&quot;</code></pre></details></li>
+<li><a href="https://www.census.gov/econ/bfs/csv/bfs_monthly.csv">Census BFS monthly CSV</a></li>
+<li><a href="https://www.census.gov/econ/bfs/csv/month_date_table.csv">Census BFS week-to-month table</a></li>
+<li><a href="https://www.census.gov/econ/bfs/pdf/bfs_current.pdf">Census BFS press release, Dec. 11, 2026</a></li>
+<li><a href="https://www.census.gov/econ/bfs/technicaldocumentation/methodology.html">Census BFS methodology</a></li>
+<li><a href="https://www.irs.gov/pub/irs-pdf/fss4.pdf">IRS Form SS-4</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1RXeDPi7ogKfcwZfqqwrw0d_gR8lsXRyO30xAgIqxl8s/export?format=xlsx">Stan Ventures data workbook</a></li>
+<li><a href="https://lanereport.com/191037/2026/12/kentucky-record-new-business-applications-2026/">Lane Report story linking the workbook</a></li>
+<li><a href="https://www.eznewswire.com/newsroom/stan-ventures-15-years-ai-seo-link-building">Stan Ventures company release</a> <span class="note">— describes the firm as a white-label SEO and link-building partner</span></li>
+<li><a href="https://www.thecentersquare.com/issues/economy/article_cd2cfd24-9753-404e-95b5-a29dc30d1746.html">The Center Square companion story (Michigan)</a></li>
+<li><a href="https://www.pexels.com/photo/shallow-focus-photo-of-white-open-sigange-3345876/">Pexels photo page</a> <span class="note">— read with a second fetch tool</span></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-27</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

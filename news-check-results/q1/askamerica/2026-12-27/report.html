@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fortune article's claims about adjustable-rate mortgage demand, 2027 payment resets and homeowner equity are mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t4-s1:checked ~ table tbody.s0{display:none}
+#s3-t4-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"]{color:var(--link)}
+#s3-t4-s1:checked ~ table label[for="s3-t4-s1"] .srtcue{opacity:1}
+#s3-t4-s1:checked ~ .srtreset{display:inline-block}
+#s3-t4-s2:checked ~ table tbody.s0{display:none}
+#s3-t4-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"]{color:var(--link)}
+#s3-t4-s2:checked ~ table label[for="s3-t4-s2"] .srtcue{opacity:1}
+#s3-t4-s2:checked ~ .srtreset{display:inline-block}
+#s3-t4-s3:checked ~ table tbody.s0{display:none}
+#s3-t4-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"]{color:var(--link)}
+#s3-t4-s3:checked ~ table label[for="s3-t4-s3"] .srtcue{opacity:1}
+#s3-t4-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Fortune article's claims about adjustable-rate mortgage demand, 2027 payment resets and homeowner equity are mostly accurate, with misleading framing.</h1>
+<p class="subtitle">Article dated Dec. 26, 2026, checked Dec. 27, 2026</p>
+<p class="under-review"><span>Article under review</span><a href="https://fortune.com/2026/12/26/adjustable-rate-mortgages-comeback-arm-payment-reset/">https://fortune.com/2026/12/26/adjustable-rate-mortgages-comeback-arm-payment-reset/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">ARM reset figures check out; context is missing</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">ICE Mortgage Monitor Oct/Nov 2026; MBA weekly survey; BLS via AskAmerica econ tables</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Median monthly increase at first reset</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="133" y1="56" x2="133" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="133" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$0</text>
+      <line class="grid" x1="167.67" y1="56" x2="167.67" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="167.67" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$200</text>
+      <line class="grid" x1="202.33" y1="56" x2="202.33" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="202.33" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$400</text>
+      <line class="grid" x1="237" y1="56" x2="237" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="237" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$600</text>
+      <line class="grid" x1="271.67" y1="56" x2="271.67" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="271.67" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$800</text>
+      <line class="grid" x1="306.33" y1="56" x2="306.33" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="306.33" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$1,000</text>
+      <line class="grid" x1="341" y1="56" x2="341" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="341" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">$1,200</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="133" y1="56" x2="133" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="133" y1="220" x2="341" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-7-yr-arms-from-2020" class="tick" x="125" y="87.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">7-yr ARMs from 2020</text>
+      <text id="p1-xtick-all-2027-resets" class="tick" x="125" y="142" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">All 2027 resets</text>
+      <text id="p1-xtick-5-yr-arms-from-2022" class="tick" x="125" y="196.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5-yr ARMs from 2022</text>
+    </g>
+    <g id="p1-series-per-month" class="series">
+      <g class="hover">
+        <title>7-yr ARMs from 2020 — $ per month: $1,066</title>
+        <rect id="p1-mark-per-month-7-yr-arms-from-2020" class="bar" x="133" y="65.84" width="184.77" height="33.99" fill="#2563eb"/>
+        <rect class="hit" x="133" y="65.84" width="208" height="33.99" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-per-month-7-yr-arms-from-2020" class="value-label" x="321.77" y="87.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">$1,066</text>
+      <g class="hover">
+        <title>All 2027 resets — $ per month: $645</title>
+        <rect id="p1-mark-per-month-all-2027-resets" class="bar" x="133" y="120.51" width="111.80" height="33.99" fill="#2563eb"/>
+        <rect class="hit" x="133" y="120.51" width="208" height="33.99" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-per-month-all-2027-resets" class="value-label" x="248.80" y="142" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">$645</text>
+      <g class="hover">
+        <title>5-yr ARMs from 2022 — $ per month: $430</title>
+        <rect id="p1-mark-per-month-5-yr-arms-from-2022" class="bar" x="133" y="175.17" width="74.53" height="33.99" fill="#2563eb"/>
+        <rect class="hit" x="133" y="175.17" width="208" height="33.99" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-per-month-5-yr-arms-from-2022" class="value-label" x="211.53" y="196.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">$430</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="369" fill="#6b7280">The article omits the $645 overall median.</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">ARM share of applications (%)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="220" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="192.67" x2="390" y2="192.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="196.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="42" y1="165.33" x2="390" y2="165.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="169.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="42" y1="138" x2="390" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="142" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="42" y1="110.67" x2="390" y2="110.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="114.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="42" y1="83.33" x2="390" y2="83.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="87.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">12</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-oct-9" class="tick" x="85.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Oct 9</text>
+      <text id="p2-xtick-dec-4" class="tick" x="172.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 4</text>
+      <text id="p2-xtick-dec-11" class="tick" x="259.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 11</text>
+      <text id="p2-xtick-dec-18" class="tick" x="346.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 18</text>
+    </g>
+    <g id="p2-series-arm-share" class="series">
+      <path id="p2-line-arm-share" class="line" d="M 85.50 76.50 L 172.50 58.73 L 259.50 71.03 L 346.50 80.60" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Oct 9 — ARM share: 10.5</title>
+        <circle id="p2-mark-arm-share-oct-9" class="point" cx="85.50" cy="76.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="85.50" cy="76.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 4 — ARM share: 11.8</title>
+        <circle id="p2-mark-arm-share-dec-4" class="point" cx="172.50" cy="58.73" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="172.50" cy="58.73" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 11 — ARM share: 10.9</title>
+        <circle id="p2-mark-arm-share-dec-11" class="point" cx="259.50" cy="71.03" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="259.50" cy="71.03" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 18 — ARM share: 10.2</title>
+        <circle id="p2-mark-arm-share-dec-18" class="point" cx="346.50" cy="80.60" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="346.50" cy="80.60" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="369" fill="#6b7280">Selected 2026 weeks. Dec 18 is not in the article.</text>
+  <rect class="panel-edge" x="20" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Homeowner equity, Q3 2026 ($ trillion)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="42" y1="220" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="34" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="179" x2="390" y2="179" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="34" y="183" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+      <line class="grid" x1="42" y1="138" x2="390" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="34" y="142" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="42" y1="97" x2="390" y2="97" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="34" y="101" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-mortgage-holders-ice" class="tick" x="129" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Mortgage holders (ICE)</text>
+      <text id="p3-xtick-all-owners-fed-z-1" class="tick" x="303" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">All owners (Fed Z.1)</text>
+    </g>
+    <g id="p3-series-trillion" class="series">
+      <g class="hover">
+        <title>Mortgage holders (ICE) — $ trillion: 17.5</title>
+        <rect id="p3-mark-trillion-mortgage-holders-ice" class="bar" x="73.32" y="148.25" width="110.36" height="71.75" fill="#2563eb"/>
+        <rect class="hit" x="73.32" y="56" width="110.36" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-trillion-mortgage-holders-ice" class="value-label" x="128.50" y="144.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">17.5</text>
+      <g class="hover">
+        <title>All owners (Fed Z.1) — $ trillion: 35.7</title>
+        <rect id="p3-mark-trillion-all-owners-fed-z-1" class="bar" x="247.32" y="73.63" width="110.36" height="146.37" fill="#2563eb"/>
+        <rect class="hit" x="247.32" y="56" width="110.36" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-trillion-all-owners-fed-z-1" class="value-label" x="302.50" y="69.63" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">35.7</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">The article calls $17.5T the total.</text>
+  <rect class="panel-edge" x="448" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Real earnings change to Nov 2026 (%)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="58" y1="206" x2="390" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="50" y="210" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-0.80</text>
+      <line class="grid" x1="58" y1="187.25" x2="390" y2="187.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="50" y="191.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-0.60</text>
+      <line class="grid" x1="58" y1="168.50" x2="390" y2="168.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="50" y="172.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-0.40</text>
+      <line class="grid" x1="58" y1="149.75" x2="390" y2="149.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="50" y="153.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">-0.20</text>
+      <line class="grid" x1="58" y1="131" x2="390" y2="131" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="50" y="135" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.00</text>
+      <line class="grid" x1="58" y1="112.25" x2="390" y2="112.25" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="50" y="116.25" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.20</text>
+      <line class="grid" x1="58" y1="93.50" x2="390" y2="93.50" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="50" y="97.50" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.40</text>
+      <line class="grid" x1="58" y1="74.75" x2="390" y2="74.75" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-7" class="tick" x="50" y="78.75" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.60</text>
+      <line class="grid" x1="58" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-8" class="tick" x="50" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.80</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="58" y1="56" x2="58" y2="206" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="58" y1="206" x2="390" y2="206" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-hourly-1-year" class="tick" x="99.50" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Hourly, 1 year</text>
+      <text id="p4-xtick-weekly-1-year" class="tick" x="182.50" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Weekly, 1 year</text>
+      <text id="p4-xtick-hourly-2-years" class="tick" x="265.50" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Hourly, 2</text>
+      <text id="p4-xtick-hourly-2-years-2" class="tick" x="265.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">years</text>
+      <text id="p4-xtick-weekly-2-years" class="tick" x="348.50" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Weekly, 2</text>
+      <text id="p4-xtick-weekly-2-years-2" class="tick" x="348.50" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">years</text>
+    </g>
+    <g id="p4-series-change" class="series">
+      <g class="hover">
+        <title>Hourly, 1 year — % change: -0.73</title>
+        <rect id="p4-mark-change-hourly-1-year" class="bar" x="72.94" y="131" width="52.12" height="68.44" fill="#2563eb"/>
+        <rect class="hit" x="72.94" y="56" width="52.12" height="150" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-change-hourly-1-year" class="value-label" x="99" y="213.44" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">-0.73</text>
+      <g class="hover">
+        <title>Weekly, 1 year — % change: -0.44</title>
+        <rect id="p4-mark-change-weekly-1-year" class="bar" x="155.94" y="131" width="52.12" height="41.25" fill="#2563eb"/>
+        <rect class="hit" x="155.94" y="56" width="52.12" height="150" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-change-weekly-1-year" class="value-label" x="182" y="186.25" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">-0.44</text>
+      <g class="hover">
+        <title>Hourly, 2 years — % change: 0.46</title>
+        <rect id="p4-mark-change-hourly-2-years" class="bar" x="238.94" y="87.88" width="52.12" height="43.13" fill="#2563eb"/>
+        <rect class="hit" x="238.94" y="56" width="52.12" height="150" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-change-hourly-2-years" class="value-label" x="265" y="83.88" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0.46</text>
+      <g class="hover">
+        <title>Weekly, 2 years — % change: 0.76</title>
+        <rect id="p4-mark-change-weekly-2-years" class="bar" x="321.94" y="59.75" width="52.12" height="71.25" fill="#2563eb"/>
+        <rect class="hit" x="321.94" y="56" width="52.12" height="150" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p4-value-change-weekly-2-years" class="value-label" x="348" y="55.75" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">0.76</text>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="691" fill="#6b7280">econ.wage_growth deflated by CPIAUCSL.</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:64820/a/a3d23933568ffb19b623483905551065.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: One Pinocchio (of four).</strong> The article's headline numbers hold up. About 74,000 seven-year ARMs from 2020 face a projected median increase of $1,066 a month (36%) at their first reset, and the ARM share of applications did reach 11.8% in early December. No figure was found to be invented.</p><p>The problems are shading and omission: the typical 2027 reset is $645, not $1,066; the ARM share had already fallen to 10.2% by the time of publication; a 2007 statement about prime borrowers is stripped of its time limit; and $17.5 trillion is equity held by mortgage holders, not by all homeowners.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The reset and demand figures are right, but context that changes how they read is missing. The $1,066 is the highest-increase cohort; ICE's median across all 2027 first resets is $645 (24%), and ICE calls 2027 relatively low-impact. MBA's Dec. 23 release, three days before publication, showed the ARM share down to 10.2%, its lowest since September. A March 2007 statement that prime borrowers had seen almost no recent rise in delinquencies is printed without its time limit; prime ARM delinquencies climbed afterward. $17.5 trillion is mortgage holders' equity, not all homeowners' (the Fed puts that at $35.7 trillion).</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 95/100 — honest</strong> &middot; <strong>Bias +17/100 — no consistent lean</strong></p><p>33 claims graded, 1 not gradable, 4 fell short. In this article only. <strong>Citejacking:</strong> #33 leans on cited evidence that does not carry it.</p></div>
+<p><strong>29</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>2</strong> partially false &middot; <strong>1</strong> not checkable here &middot; <strong>34</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>25</td><td>Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #3, #4 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a>; <a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a>; <a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a>; <a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></td></tr><tr class="verdict-partially-false"><td>33</td><td>Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</td><td><strong>partially false</strong></td><td>#14 — overreach<br>Checked against: <a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a>; <a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a>; <a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></td></tr><tr class="verdict-mostly-true"><td>32</td><td>Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>1</td><td>ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a>; <a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></td></tr><tr class="verdict-true"><td>2</td><td>That was the highest share since September 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>3</td><td>The share eased to 10.9% the following week.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></td></tr><tr class="verdict-true"><td>4</td><td>About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>5</td><td>The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>6</td><td>Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>7</td><td>The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>8</td><td>Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>9</td><td>In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr><tr class="verdict-true"><td>10</td><td>When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></td></tr><tr class="verdict-true"><td>11</td><td>ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></td></tr><tr class="verdict-true"><td>15</td><td>The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>16</td><td>but they account for just 5.6% of all active mortgages</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>17</td><td>Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></td></tr><tr class="verdict-true"><td>19</td><td>about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>20</td><td>the highest third-quarter share since 2018</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>21</td><td>Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>22</td><td>Real average weekly earnings dropped 0.4%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>Home sales have slumped to their slowest pace since 2010</td><td><strong>true</strong></td><td>Checked against: <code>econ.housing_indicators</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>27</td><td>but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>28</td><td>The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>29</td><td>Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>30</td><td>The uptick in ARM demand predates December.</td><td><strong>true</strong></td><td>#9 — supported<br>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></td></tr><tr class="verdict-true"><td>31</td><td>Today's demand for adjustable-rate mortgages isn't unprecedented.</td><td><strong>true</strong></td><td>#10, #11 — supported<br>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></td></tr><tr class="verdict-true"><td>34</td><td>That makes the coming resets a household problem more than a systemic one.</td><td><strong>true</strong></td><td>#15, #16 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></td></tr><tr class="verdict-true"><td>35</td><td>These adjustments are coming at a time when home equity is under pressure in some areas of the country.</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></td></tr><tr class="verdict-true"><td>36</td><td>but the gains aren't evenly shared.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></td></tr><tr class="verdict-true"><td>37</td><td>That is still well below levels seen during the financial crisis</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></td></tr><tr class="verdict-true"><td>38</td><td>With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</td><td><strong>true</strong></td><td>#21, #22 — supported<br>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></td></tr><tr class="verdict-not-checkable-here"><td>39</td><td>The outlook for 2027 offers ARM borrowers little help.</td><td><strong>not checkable here</strong></td><td>#23 — supported<br>Checked against: <a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-not-checkable-here"><td>39</td><td>The outlook for 2027 offers ARM borrowers little help.</td><td><strong>not checkable here</strong></td><td>#23 — supported<br>Checked against: <a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></td></tr><tr class="verdict-true"><td>38</td><td>With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</td><td><strong>true</strong></td><td>#21, #22 — supported<br>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></td></tr><tr class="verdict-true"><td>37</td><td>That is still well below levels seen during the financial crisis</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></td></tr><tr class="verdict-true"><td>36</td><td>but the gains aren't evenly shared.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></td></tr><tr class="verdict-true"><td>35</td><td>These adjustments are coming at a time when home equity is under pressure in some areas of the country.</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></td></tr><tr class="verdict-true"><td>34</td><td>That makes the coming resets a household problem more than a systemic one.</td><td><strong>true</strong></td><td>#15, #16 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></td></tr><tr class="verdict-partially-false"><td>33</td><td>Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</td><td><strong>partially false</strong></td><td>#14 — overreach<br>Checked against: <a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a>; <a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a>; <a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></td></tr><tr class="verdict-mostly-true"><td>32</td><td>Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>31</td><td>Today's demand for adjustable-rate mortgages isn't unprecedented.</td><td><strong>true</strong></td><td>#10, #11 — supported<br>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></td></tr><tr class="verdict-true"><td>30</td><td>The uptick in ARM demand predates December.</td><td><strong>true</strong></td><td>#9 — supported<br>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></td></tr><tr class="verdict-true"><td>29</td><td>Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>28</td><td>The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>27</td><td>but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>26</td><td>Home sales have slumped to their slowest pace since 2010</td><td><strong>true</strong></td><td>Checked against: <code>econ.housing_indicators</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #3, #4 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a>; <a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></td></tr><tr class="verdict-true"><td>22</td><td>Real average weekly earnings dropped 0.4%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>21</td><td>Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>20</td><td>the highest third-quarter share since 2018</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>19</td><td>about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a>; <a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a>; <a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></td></tr><tr class="verdict-true"><td>17</td><td>Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></td></tr><tr class="verdict-true"><td>16</td><td>but they account for just 5.6% of all active mortgages</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>15</td><td>The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>11</td><td>ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></td></tr><tr class="verdict-true"><td>10</td><td>When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></td></tr><tr class="verdict-true"><td>9</td><td>In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr><tr class="verdict-true"><td>8</td><td>Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>7</td><td>The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>6</td><td>Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>5</td><td>The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>4</td><td>About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>3</td><td>The share eased to 10.9% the following week.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></td></tr><tr class="verdict-true"><td>2</td><td>That was the highest share since September 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>1</td><td>ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a>; <a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>19</td><td>about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>4</td><td>About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #3, #4 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a>; <a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></td></tr><tr class="verdict-true"><td>6</td><td>Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>1</td><td>ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a>; <a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></td></tr><tr class="verdict-true"><td>11</td><td>ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></td></tr><tr class="verdict-true"><td>17</td><td>Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></td></tr><tr class="verdict-true"><td>27</td><td>but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>36</td><td>but the gains aren't evenly shared.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></td></tr><tr class="verdict-true"><td>16</td><td>but they account for just 5.6% of all active mortgages</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>26</td><td>Home sales have slumped to their slowest pace since 2010</td><td><strong>true</strong></td><td>Checked against: <code>econ.housing_indicators</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>9</td><td>In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr><tr class="verdict-true"><td>8</td><td>Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a>; <a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a>; <a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></td></tr><tr class="verdict-true"><td>29</td><td>Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>21</td><td>Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>22</td><td>Real average weekly earnings dropped 0.4%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-partially-false"><td>33</td><td>Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</td><td><strong>partially false</strong></td><td>#14 — overreach<br>Checked against: <a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a>; <a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a>; <a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></td></tr><tr class="verdict-true"><td>37</td><td>That is still well below levels seen during the financial crisis</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></td></tr><tr class="verdict-true"><td>34</td><td>That makes the coming resets a household problem more than a systemic one.</td><td><strong>true</strong></td><td>#15, #16 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></td></tr><tr class="verdict-true"><td>2</td><td>That was the highest share since September 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>7</td><td>The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>20</td><td>the highest third-quarter share since 2018</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>28</td><td>The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>5</td><td>The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>15</td><td>The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-not-checkable-here"><td>39</td><td>The outlook for 2027 offers ARM borrowers little help.</td><td><strong>not checkable here</strong></td><td>#23 — supported<br>Checked against: <a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></td></tr><tr class="verdict-true"><td>3</td><td>The share eased to 10.9% the following week.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></td></tr><tr class="verdict-true"><td>30</td><td>The uptick in ARM demand predates December.</td><td><strong>true</strong></td><td>#9 — supported<br>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></td></tr><tr class="verdict-true"><td>35</td><td>These adjustments are coming at a time when home equity is under pressure in some areas of the country.</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></td></tr><tr class="verdict-true"><td>31</td><td>Today's demand for adjustable-rate mortgages isn't unprecedented.</td><td><strong>true</strong></td><td>#10, #11 — supported<br>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></td></tr><tr class="verdict-mostly-true"><td>32</td><td>Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>10</td><td>When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></td></tr><tr class="verdict-true"><td>38</td><td>With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</td><td><strong>true</strong></td><td>#21, #22 — supported<br>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>32</td><td>Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #3, #4 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a>; <a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></td></tr><tr class="verdict-not-checkable-here"><td>39</td><td>The outlook for 2027 offers ARM borrowers little help.</td><td><strong>not checkable here</strong></td><td>#23 — supported<br>Checked against: <a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a>; <a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a>; <a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></td></tr><tr class="verdict-partially-false"><td>33</td><td>Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</td><td><strong>partially false</strong></td><td>#14 — overreach<br>Checked against: <a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a>; <a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a>; <a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></td></tr><tr class="verdict-true"><td>1</td><td>ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a>; <a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></td></tr><tr class="verdict-true"><td>2</td><td>That was the highest share since September 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>3</td><td>The share eased to 10.9% the following week.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></td></tr><tr class="verdict-true"><td>4</td><td>About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>5</td><td>The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>6</td><td>Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>7</td><td>The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>8</td><td>Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>9</td><td>In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr><tr class="verdict-true"><td>10</td><td>When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></td></tr><tr class="verdict-true"><td>11</td><td>ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></td></tr><tr class="verdict-true"><td>15</td><td>The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>16</td><td>but they account for just 5.6% of all active mortgages</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>17</td><td>Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></td></tr><tr class="verdict-true"><td>19</td><td>about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>20</td><td>the highest third-quarter share since 2018</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>21</td><td>Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>22</td><td>Real average weekly earnings dropped 0.4%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>Home sales have slumped to their slowest pace since 2010</td><td><strong>true</strong></td><td>Checked against: <code>econ.housing_indicators</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>27</td><td>but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>28</td><td>The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>29</td><td>Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>30</td><td>The uptick in ARM demand predates December.</td><td><strong>true</strong></td><td>#9 — supported<br>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></td></tr><tr class="verdict-true"><td>31</td><td>Today's demand for adjustable-rate mortgages isn't unprecedented.</td><td><strong>true</strong></td><td>#10, #11 — supported<br>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></td></tr><tr class="verdict-true"><td>34</td><td>That makes the coming resets a household problem more than a systemic one.</td><td><strong>true</strong></td><td>#15, #16 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></td></tr><tr class="verdict-true"><td>35</td><td>These adjustments are coming at a time when home equity is under pressure in some areas of the country.</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></td></tr><tr class="verdict-true"><td>36</td><td>but the gains aren't evenly shared.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></td></tr><tr class="verdict-true"><td>37</td><td>That is still well below levels seen during the financial crisis</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></td></tr><tr class="verdict-true"><td>38</td><td>With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</td><td><strong>true</strong></td><td>#21, #22 — supported<br>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>29</td><td>Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-mostly-true"><td>25</td><td>Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #3, #4 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a>; <a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></td></tr><tr class="verdict-true"><td>31</td><td>Today's demand for adjustable-rate mortgages isn't unprecedented.</td><td><strong>true</strong></td><td>#10, #11 — supported<br>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></td></tr><tr class="verdict-partially-false"><td>33</td><td>Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</td><td><strong>partially false</strong></td><td>#14 — overreach<br>Checked against: <a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a>; <a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a>; <a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></td></tr><tr class="verdict-true"><td>34</td><td>That makes the coming resets a household problem more than a systemic one.</td><td><strong>true</strong></td><td>#15, #16 — supported<br>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></td></tr><tr class="verdict-true"><td>38</td><td>With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</td><td><strong>true</strong></td><td>#21, #22 — supported<br>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></td></tr><tr class="verdict-not-checkable-here"><td>39</td><td>The outlook for 2027 offers ARM borrowers little help.</td><td><strong>not checkable here</strong></td><td>#23 — supported<br>Checked against: <a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></td></tr><tr class="verdict-true"><td>27</td><td>but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</td><td><strong>true</strong></td><td>#5 — supported<br>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>28</td><td>The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</td><td><strong>true</strong></td><td>#7 — supported<br>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>30</td><td>The uptick in ARM demand predates December.</td><td><strong>true</strong></td><td>#9 — supported<br>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></td></tr><tr class="verdict-true"><td>26</td><td>Home sales have slumped to their slowest pace since 2010</td><td><strong>true</strong></td><td>Checked against: <code>econ.housing_indicators</code>; <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>21</td><td>Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-true"><td>22</td><td>Real average weekly earnings dropped 0.4%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.wage_growth, econ.fred_indicators</code>; <a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></td></tr><tr class="verdict-mostly-true"><td>32</td><td>Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>2</td><td>That was the highest share since September 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>6</td><td>Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>7</td><td>The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></td></tr><tr class="verdict-true"><td>8</td><td>Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></td></tr><tr class="verdict-true"><td>17</td><td>Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></td></tr><tr class="verdict-true"><td>1</td><td>ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a>; <a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></td></tr><tr class="verdict-true"><td>3</td><td>The share eased to 10.9% the following week.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></td></tr><tr class="verdict-true"><td>19</td><td>about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>20</td><td>the highest third-quarter share since 2018</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></td></tr><tr class="verdict-true"><td>35</td><td>These adjustments are coming at a time when home equity is under pressure in some areas of the country.</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></td></tr><tr class="verdict-true"><td>15</td><td>The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>16</td><td>but they account for just 5.6% of all active mortgages</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></td></tr><tr class="verdict-true"><td>4</td><td>About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</td><td><strong>true</strong></td><td>Checked against: <a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a>; <a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></td></tr><tr class="verdict-true"><td>36</td><td>but the gains aren't evenly shared.</td><td><strong>true</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></td></tr><tr class="verdict-partially-false"><td>18</td><td>Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</td><td><strong>partially false</strong></td><td>Checked against: <a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a>; <a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a>; <a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></td></tr><tr class="verdict-true"><td>9</td><td>In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr><tr class="verdict-true"><td>5</td><td>The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></td></tr><tr class="verdict-true"><td>37</td><td>That is still well below levels seen during the financial crisis</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></td></tr><tr class="verdict-true"><td>10</td><td>When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></td></tr><tr class="verdict-true"><td>11</td><td>ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Joel Kan (MBA) — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>24</td><td>Borrowers &quot;continue to rely more on ARM loans to help lower their monthly payments,&quot;</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a>; <a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>3</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s0" checked><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s1"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s2"><input type="radio" name="s3-t4" class="srtbox" id="s3-t4-s3"><table><thead><tr><th><label class="srth" for="s3-t4-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t4-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t4-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>12</td><td>Research from the Federal Reserve Bank of San Francisco found that rapid price gains nudged borrowers in the hottest markets toward ARMs over fixed-rate loans.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>One possible reason is that those buyers expected to refinance before long.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>14</td><td>In 2006, mortgage rates hit four-year highs, home sales declined, and price appreciation slowed, according to 2007 congressional testimony from the Federal Reserve.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>Redfin expects the 30-year fixed rate to average 7.1% next year while national home prices stay flat.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>23</td><td>Redfin expects the 30-year fixed rate to average 7.1% next year while national home prices stay flat.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>14</td><td>In 2006, mortgage rates hit four-year highs, home sales declined, and price appreciation slowed, according to 2007 congressional testimony from the Federal Reserve.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>One possible reason is that those buyers expected to refinance before long.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Research from the Federal Reserve Bank of San Francisco found that rapid price gains nudged borrowers in the hottest markets toward ARMs over fixed-rate loans.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>14</td><td>In 2006, mortgage rates hit four-year highs, home sales declined, and price appreciation slowed, according to 2007 congressional testimony from the Federal Reserve.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>13</td><td>One possible reason is that those buyers expected to refinance before long.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>23</td><td>Redfin expects the 30-year fixed rate to average 7.1% next year while national home prices stay flat.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Research from the Federal Reserve Bank of San Francisco found that rapid price gains nudged borrowers in the hottest markets toward ARMs over fixed-rate loans.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>13</td><td>One possible reason is that those buyers expected to refinance before long.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>12</td><td>Research from the Federal Reserve Bank of San Francisco found that rapid price gains nudged borrowers in the hottest markets toward ARMs over fixed-rate loans.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>14</td><td>In 2006, mortgage rates hit four-year highs, home sales declined, and price appreciation slowed, according to 2007 congressional testimony from the Federal Reserve.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>23</td><td>Redfin expects the 30-year fixed rate to average 7.1% next year while national home prices stay flat.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t4-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; ARMs accounted for 11.8% of mortgage applications, including purchases and refinances, in the week ending Dec. 4, according to the Mortgage Bankers Association (MBA).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>11.8%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire on MBA's Dec. 9 release</a></li><li><a href="https://wrenews.com/mba-december-9-2026-mortgage-applications-rates/">WRE News</a></li></ul></dd>
+<dt>Why</dt><dd>MBA's own page returned 403; copies of the release give 11.8%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; That was the highest share since September 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>highest since September 2025<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></li></ul></dd>
+<dt>Why</dt><dd>Kan's statement in the release says so. A September 2025 weekly reading of 12.9% turned up in a search, consistent with this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; The share eased to 10.9% the following week.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>10.9%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire, week to Dec. 11</a></li></ul></dd>
+<dt>Why</dt><dd>Correct, but it was no longer the latest reading; see framing.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; About 74,000 seven-year ARMs originated in 2020 are approaching their first rate adjustment in 2027, with a projected median monthly payment increase of $1,066 (36%).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>74,000; $1,066; 36%<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></li><li><a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></li></ul></dd>
+<dt>Why</dt><dd>Matches ICE. It is an estimate, and ICE identifies this as the largest median increase of any cohort.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; The median existing-home price was $409,400 in November, down just 0.1% from a year earlier, according to the National Association of Realtors.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$409,400; -0.1%<ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></li></ul></dd>
+<dt>Why</dt><dd>Matches NAR.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Applications to buy a home were down 16% from a year earlier in the week ending Dec. 11, according to the MBA.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>-16%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the unadjusted purchase index. The following week was -18%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; The average 5/1 ARM rate was 6.15%, compared with 7.32% for a 30-year fixed-rate mortgage, in the week ending Dec. 11, according to the MBA.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>6.15% and 7.32%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. The next week the 5/1 rate rose to 6.39%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Joel Kan, the group's deputy chief economist, noted in its Dec. 9 report that higher mortgage rates have hurt affordability and prevented some buyers from qualifying for a mortgage.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Kan statement in release<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></li></ul></dd>
+<dt>Why</dt><dd>Kan: higher rates 'have impacted affordability and even prevented some buyers from qualifying for a mortgage.'</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; In October, the MBA reported that the ARM share of applications had reached 10.5%, the highest since October 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>10.5%, highest since October 2025<ul class="claim-sources"><li><a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></li><li><a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Oct. 14 release as reported.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; When mortgage rates climbed in 2022, the ARM share of applications rose from 3.1% in January to 12.8% in October, according to data compiled by the Urban Institute.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>3.1% to 12.8%<ul class="claim-sources"><li><a href="https://www.urban.org/sites/default/files/2024-07/Housing%20Finance-At%20A%20Glance%20Monthly%20Chartbook-July%202024.pdf">Urban Institute chartbook, July 2024</a></li></ul></dd>
+<dt>Why</dt><dd>Page 10 states both figures.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; ARMs were far more popular during the housing boom of the mid-2000s, accounting for as much as 36.6% of mortgage applications in 2005.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>36.6%<ul class="claim-sources"><li><a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook, Oct. 2022</a></li></ul></dd>
+<dt>Why</dt><dd>Page 9 gives a 2005 peak of 36.6%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Research from the Federal Reserve Bank of San Francisco found that rapid price gains nudged borrowers in the hottest markets toward ARMs over fixed-rate loans.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>main finding of EL 2012-33<ul class="claim-sources"><li><a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2012/11/housing-boom-mortgage-choices/">FRBSF Economic Letter 2012-33</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the letter's main finding for 2000-07.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; One possible reason is that those buyers expected to refinance before long.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>offered for muted price-fundamental effects<ul class="claim-sources"><li><a href="https://www.frbsf.org/research-and-insights/publications/economic-letter/2012/11/housing-boom-mortgage-choices/">FRBSF Economic Letter 2012-33</a></li></ul></dd>
+<dt>Why</dt><dd>The letter offers this to explain why loan-pricing fundamentals mattered less in hot markets, not directly why price gains pushed buyers to ARMs.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; In 2006, mortgage rates hit four-year highs, home sales declined, and price appreciation slowed, according to 2007 congressional testimony from the Federal Reserve.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>as stated in testimony<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Braunstein testimony, March 27, 2007</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the testimony.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; The number of active first-lien ARMs has reached a five-and-a-half-year high of 3.1 million</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>3.1 million<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches ICE.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; but they account for just 5.6% of all active mortgages</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>5.6%<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/resources/data-reports/october-2026-mortgage-monitor">ICE Oct. 2026 release page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches ICE.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; Besides the 74,000 seven-year loans from 2020, about 65,000 five-year ARMs originated in 2022 are nearing their first adjustment, with a projected median monthly increase of $430, or 22%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>65,000; $430; 22%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire on ICE data</a></li></ul></dd>
+<dt>Why</dt><dd>Matches HousingWire's account of ICE data; not located in ICE's own text.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#18 &middot; <strong>partially false</strong> &mdash; Nationally, homeowners' total equity reached a third-quarter record of $17.5 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$17.5 trillion, homeowners' total</dd>
+<dt>Independent evidence</dt><dd>All homeowners $35.7T (Fed Z.1, Q3 2026)<ul class="claim-sources"><li><a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></li><li><a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a></li><li><a href="https://eyeonhousing.org/2026/12/growth-of-household-real-estate-assets-stalls-in-q3/">NAHB on Z.1</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>$17.5 trillion is equity held by mortgage holders only; all homeowners' equity was $35.7 trillion.</dd>
+<dt>Why</dt><dd>Calling mortgage holders' equity the homeowners' total understates the total by about half.</dd>
+<dt>Evidence found and set aside because</dt><dd>The ICE passage containing $17.5 reads 'Mortgage holders collectively held $17.5 trillion'. It confirms the number and the third-quarter record only for mortgage holders, not for homeowners' total, which is what the article says.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; about 2% of mortgage borrowers, or 1.1 million homeowners, were underwater in the third quarter of 2026</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2% (1.1M)<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></li></ul></dd>
+<dt>Why</dt><dd>Matches. Mostly recent FHA and VA loans.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; the highest third-quarter share since 2018</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>largest Q3 share dating back to 2018<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.20</a></li></ul></dd>
+<dt>Why</dt><dd>ICE: 'the largest Q3 share dating back to 2018'.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; Real average hourly earnings fell 0.7% between November 2025 and November 2026, according to preliminary Bureau of Labor Statistics data.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>-0.7%</dd>
+<dt>Warehouse says</dt><dd>-0.73% <code>econ.wage_growth, econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></li></ul></dd>
+<dt>Why</dt><dd>BLS release and warehouse agree.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT w.&quot;date&quot;, w.series, w.&quot;value&quot; AS earnings, c.&quot;value&quot; AS cpi, w.&quot;value&quot;/c.&quot;value&quot; AS real_index FROM econ.wage_growth w JOIN econ.fred_indicators c ON c.&quot;date&quot; = w.&quot;date&quot; AND c.series = 'CPIAUCSL' WHERE w.series IN ('CES0500000003','CES0500000011') AND w.&quot;date&quot; IN (DATE '2024-11-01', DATE '2025-11-01', DATE '2026-11-01') ORDER BY w.series, w.&quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Real average weekly earnings dropped 0.4%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>-0.4%</dd>
+<dt>Warehouse says</dt><dd>-0.44% <code>econ.wage_growth, econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></li></ul></dd>
+<dt>Why</dt><dd>BLS release and warehouse agree.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT w.&quot;date&quot;, w.series, w.&quot;value&quot;/c.&quot;value&quot; AS real_index FROM econ.wage_growth w JOIN econ.fred_indicators c ON c.&quot;date&quot; = w.&quot;date&quot; AND c.series = 'CPIAUCSL' WHERE w.series = 'CES0500000011' AND w.&quot;date&quot; IN (DATE '2025-11-01', DATE '2026-11-01') ORDER BY w.&quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; Redfin expects the 30-year fixed rate to average 7.1% next year while national home prices stay flat.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>7.1%; unchanged prices<ul class="claim-sources"><li><a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release, Dec. 3, 2026</a></li></ul></dd>
+<dt>Why</dt><dd>A forecast, relayed accurately.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Borrowers &quot;continue to rely more on ARM loans to help lower their monthly payments,&quot;</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Joel Kan (MBA) — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>quote in Oct. 14 release; ARM share 10.5%<ul class="claim-sources"><li><a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></li><li><a href="https://www.scotsmanguide.com/news/elevated-rates-keep-mortgage-demand-on-one-way-descent/">Scotsman Guide</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Quote confirmed; at the time (week to Oct. 9) the ARM share was at a one-year high.</dd>
+<dt>Warehouse searched for</dt><dd>adjustable-rate mortgage ARM share applications payment reset</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#25 &middot; <strong>mostly true</strong> &mdash; Adjustable-rate mortgages return. Some owners could see payments jump by $1,066 a month in 2027</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$645 median for all 2027 resets; ARM share 10.2%<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor, p.16</a></li><li><a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1, #3, #4</dd>
+<dt>What that evidence found</dt><dd>ICE: the 2020 seven-year cohort has a projected median increase of $1,066; all 2027 first resets $645. MBA: ARM share 11.8%, then 10.9%, then 10.2%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>$1,066 is the median of the hardest-hit cohort, not of 2027 resets ($645); the ARM share had fallen to 10.2% before publication.</dd>
+<dt>Why</dt><dd>'Some owners could' is accurate and ARM use is elevated; the omissions are the typical figure and the latest reading.</dd>
+<dt>Warehouse searched for</dt><dd>adjustable-rate mortgage ARM share applications payment reset</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; Home sales have slumped to their slowest pace since 2010</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3.49 million annual rate, November 2026 (warehouse history too short to test since 2010) <code>econ.housing_indicators</code></dd>
+<dt>Independent evidence</dt><dd>lowest since July 2010 (NAR)<ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></li></ul></dd>
+<dt>Why</dt><dd>NAR: lowest since July 2010, on a monthly annualized rate.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, existing_sales FROM econ.housing_indicators WHERE existing_sales IS NOT NULL AND &quot;date&quot; &gt;= DATE '2010-01-01' ORDER BY existing_sales ASC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; but buyers have seen little relief on price. (Caption: home prices stay above $400,000.)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>$409,400<ul class="claim-sources"><li><a href="https://www.nar.realtor/newsroom/existing-home-sales-decreased-6-2-percent-in-november">NAR November release</a></li></ul></dd>
+<dt>Rests on</dt><dd>#5</dd>
+<dt>What that evidence found</dt><dd>NAR: $409,400, down 0.1% from a year earlier.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>National median existing-home price.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; The loans typically carry a lower fixed introductory rate than 30-year fixed-rate mortgages for the first several years, then adjust.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>6.15% vs 7.32%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-slip-2/">HousingWire</a></li></ul></dd>
+<dt>Rests on</dt><dd>#7</dd>
+<dt>What that evidence found</dt><dd>MBA: 5/1 ARM 6.15% against 30-year fixed 7.32%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Consistent with MBA rates.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; Rather than wait, some borrowers have turned to adjustable-rate mortgages (ARMs)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>11.8%<ul class="claim-sources"><li><a href="https://www.housingwire.com/articles/mortgage-applications-fall-08-rates/">HousingWire</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>ARM share 11.8% of applications.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>MBA reports ARM use.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; The uptick in ARM demand predates December.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>10.5% in October<ul class="claim-sources"><li><a href="https://www.mortgagenewsdaily.com/news/10162026-mortgage-applications-mba">Mortgage News Daily</a></li></ul></dd>
+<dt>Rests on</dt><dd>#9</dd>
+<dt>What that evidence found</dt><dd>10.5% in early October.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; Today's demand for adjustable-rate mortgages isn't unprecedented.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>12.8% and 36.6%<ul class="claim-sources"><li><a href="https://www.urban.org/sites/default/files/2022-10/Housing%20Finance%20Chartbook%20October%202022.pdf">Urban Institute chartbook</a></li></ul></dd>
+<dt>Rests on</dt><dd>#10, #11</dd>
+<dt>What that evidence found</dt><dd>12.8% in 2022; 36.6% in 2005.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Both earlier peaks exceed today's share.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#32 &middot; <strong>mostly true</strong> &mdash; Underwriting standards for adjustable-rate mortgages are stronger today than they were leading up to the 2008 financial crisis.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>FDIC 2023: industry studies indicate stronger underwriting<ul class="claim-sources"><li><a href="https://www.fdic.gov/sites/default/files/2024-03/2023-risk-review-full.pdf">FDIC 2023 Risk Review, p.49</a></li><li><a href="https://www.housingwire.com/articles/arm-resets-2027-limited-risk/">HousingWire</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The linked FDIC report is from 2023 and relays 'industry studies'; it is not a current FDIC finding.</dd>
+<dt>Why</dt><dd>Direction supported: post-crisis rules typically require qualifying at the fully indexed rate.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#33 &middot; <strong>partially false</strong> &mdash; Subprime borrowers with ARMs experienced the largest increase in delinquencies and foreclosures. Prime borrowers experienced almost no increase.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Prime ARM delinquency 4.74% (Q4 2008) to 7.84% (Q4 2009)<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Fed testimony</a></li><li><a href="https://www.fdic.gov/bank-examinations/chart-1-seriously-delinquent-subprime-adjustable-rate-mortgages-soar-record-high">FDIC chart</a></li><li><a href="https://www.stlouisfed.org/publications/regional-economist/july-2009/primemortgage-problems-escalate">St. Louis Fed, July 2009</a></li><li><a href="https://www.mortgagenewsdaily.com/news/02192010-mba-delinquency-survey-shows-signs-of-stabilization-progress-depends-on-labor-market">Mortgage News Daily on MBA Q4 2009</a></li></ul></dd>
+<dt>Rests on</dt><dd>#14</dd>
+<dt>What that evidence found</dt><dd>The March 2007 testimony described the recent increase only.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The testimony's 'recent' limit is dropped. Prime delinquencies, including prime ARMs, climbed sharply from 2007 to 2009.</dd>
+<dt>Why</dt><dd>True as of March 2007; false as an account of what happened in the downturn.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#34 &middot; <strong>true</strong> &mdash; That makes the coming resets a household problem more than a systemic one.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>5.6% of active mortgages<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Oct. 2026 Mortgage Monitor</a></li></ul></dd>
+<dt>Rests on</dt><dd>#15, #16</dd>
+<dt>What that evidence found</dt><dd>ICE: ARMs are 5.6% of mortgages; 2027 resets a relatively low-impact event.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>ICE says the same.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#35 &middot; <strong>true</strong> &mdash; These adjustments are coming at a time when home equity is under pressure in some areas of the country.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>negative equity up to 11.2% in Cape Coral<ul class="claim-sources"><li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Nov. 2026 Mortgage Monitor, p.21</a></li></ul></dd>
+<dt>Why</dt><dd>Negative equity is concentrated in parts of the South and West.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#36 &middot; <strong>true</strong> &mdash; but the gains aren't evenly shared.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>California 49% of equity millionaires<ul class="claim-sources"><li><a href="https://finviz.com/news/419187/ice-mortgage-monitor-24-million-mortgage-holders-are-equity-millionaires-as-q3-home-equity-hits-record-high">ICE release</a></li></ul></dd>
+<dt>Why</dt><dd>ICE shows heavy geographic concentration.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#37 &middot; <strong>true</strong> &mdash; That is still well below levels seen during the financial crisis</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>23% of mortgaged homes underwater, Q3 2009<ul class="claim-sources"><li><a href="https://www.npr.org/sections/thetwo-way/2009/11/one_in_four_us_homes_underwate.html">NPR on First American CoreLogic, 2009</a></li></ul></dd>
+<dt>Why</dt><dd>23% in 2009 against about 2% now (different data providers, but the gap is very large).</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#38 &middot; <strong>true</strong> &mdash; With home prices still high and wages failing to keep pace with inflation, borrowers taking on adjustable-rate debt may be exposing themselves to future economic shocks. At the same time, household purchasing power has weakened.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>-0.73% hourly over one year; +0.46% over two years <code>econ.wage_growth, econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings</a></li></ul></dd>
+<dt>Rests on</dt><dd>#21, #22</dd>
+<dt>What that evidence found</dt><dd>BLS: real hourly -0.7%, weekly -0.4% over the year.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True on a one-year basis; over two years real earnings are slightly up.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT w.&quot;date&quot;, w.series, w.&quot;value&quot;/c.&quot;value&quot; AS real_index FROM econ.wage_growth w JOIN econ.fred_indicators c ON c.&quot;date&quot; = w.&quot;date&quot; AND c.series = 'CPIAUCSL' WHERE w.series = 'CES0500000003' AND w.&quot;date&quot; IN (DATE '2024-11-01', DATE '2025-11-01', DATE '2026-11-01') ORDER BY w.&quot;date&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#39 &middot; <strong>not checkable here</strong> &mdash; The outlook for 2027 offers ARM borrowers little help.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://finviz.com/news/429638/redfins-2027-predictions-no-rate-relief-but-flat-home-prices-and-leverage-for-buyers">Redfin release</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: A judgement about the future that no evidence can test today.</dd>
+<dt>Rests on</dt><dd>#23</dd>
+<dt>What that evidence found</dt><dd>Redfin forecasts 7.1% rates and flat prices.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>A judgement about the future that no evidence can test today.</dd>
+<dt>Warehouse searched for</dt><dd>adjustable-rate mortgage ARM share applications payment reset</dd>
+<dt>Web searches run</dt><dd>Redfin 2027 housing market predictions 30-year mortgage rate 7.1% home prices flat</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>What is materially misleading</h2>
+<ul><li><strong>Prime borrowers.</strong> The Fed testimony of March 27, 2007 said prime borrowers had seen almost no <em>recent</em> increase. The article prints it as what the last boom revealed. Prime ARM delinquency was stable near 2% until 2007 and then climbed (FDIC chart); MBA's Q4 2009 survey, as reported by Mortgage News Daily, put prime ARMs at 7.84%, up from 4.74% a year earlier, in a passage on 90-day delinquency.</li><li><strong>$1,066.</strong> Accurate for its cohort, which ICE and HousingWire identify as the one with the largest increase. ICE's median for all 186,000 first resets in 2027 is $645, or 24%, which the article does not give.</li><li><strong>Stale demand data.</strong> The article stops at 10.9% (week to Dec. 11). The Dec. 23 release reported 10.2%, with MBA's economist saying fewer borrowers opted for ARMs. The 5/1 ARM rate also rose to 6.39% from the 6.15% the article quotes.</li><li><strong>Equity.</strong> ICE's $17.5 trillion covers mortgage holders. The Fed's all-owner figure for Q3 2026 is $35.7 trillion.</li><li><strong>Underwater borrowers.</strong> The 1.1 million figure is right, but ICE says 88% of those loans date from 2022 or later, 75% are FHA or VA, and only 0.5% of conventional holders are underwater. It says little about 2020 ARM borrowers.</li></ul>
+</section>
+<section>
+<h2>What the warehouse could and could not check</h2>
+<p>AskAmerica reproduces the real-earnings figures: hourly -0.73% and weekly -0.44% from November 2025 to November 2026. Over two years both are up (hourly +0.46%, weekly +0.76%), so the decline is a one-year result. October 2025 CPI is missing from the series; whether that affected the November 2025 base was not tested. The warehouse also holds November existing-home sales of 3.49 million, but not enough history to test 'slowest since 2010', which rests on NAR's release.</p><p>It holds no MBA ARM share, ICE reset, equity or delinquency series, so those claims were checked against outside sources. MBA's own release pages returned HTTP 403 to both fetch tools; its figures come from MBA Newslink, HousingWire, WRE News, Scotsman Guide, Mortgage News Daily and GSM copies of the releases. The exact $1,066 is on ICE's release page; the ICE slide deck says 'a little over $1,000'. The 65,000 / $430 / 22% figures were read only in HousingWire's account of ICE data.</p><p><strong>Rows excluded from two exploratory queries.</strong> The first excluded weekly MORTGAGE30US rows dated before September 2026 (predicate series &lt;&gt; 'MORTGAGE30US' OR date &gt;= 2026-09-01); only the recent weeks were wanted for context. The second excluded DRSFRMACBS delinquency rows outside 2006-2010 and 2025 onward (predicate series &lt;&gt; 'DRSFRMACBS'); it returned no rows because that series is not loaded. No figure in this report is computed from either series, so the headline results (-0.73% and -0.44% real earnings, 3.49 million sales) are the same with or without those rows.</p>
+</section>
+<section>
+<h2>Not graded</h2>
+<p>The opening sentence about buyers' 'longstanding strategy' of waiting, and the conditional advice lines (declining values 'could' make refinancing harder; households 'may be less able' to absorb payments; borrowers 'may get neither') are not testable statements of fact today.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>8 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 57 rows — 3023 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('CPIAUCSL','CES0500000003','CES0500000011','EXHOSLUSM495S','HOSMEDUSM052N','MORTGAGE30US','MORTGAGE5US') AND &quot;date&quot; &gt;= '2024-10-01' AND (series &lt;&gt; 'MORTGAGE30US' OR &quot;date&quot; &gt;= '2026-09-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 938 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('CPIAUCSL','CES0500000003','CES0500000011','AHETPI') AND &quot;date&quot; IN (DATE '2024-11-01', DATE '2025-11-01', DATE '2026-11-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1874 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('OEHRENWBSHNO','DRSFRMACBS','HOEREPHRE') AND &quot;date&quot; &gt;= '2006-01-01' AND (series &lt;&gt; 'DRSFRMACBS' OR &quot;date&quot; &lt;= '2010-10-01' OR &quot;date&quot; &gt;= '2025-01-01') AND (series = 'DRSFRMACBS' OR &quot;date&quot; &gt;= '2024-01-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 50 rows — 1935 ms</summary><pre><code>SELECT * FROM econ.wage_growth WHERE series IN ('CES0500000003','CES0500000011') AND &quot;date&quot; &gt;= '2024-11-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1771 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'DRSFRMACBS' AND &quot;date&quot; IN (DATE '2007-01-01', DATE '2008-01-01', DATE '2009-01-01', DATE '2010-01-01', DATE '2026-07-01') ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 2158 ms</summary><pre><code>SELECT series, MIN(&quot;date&quot;) AS mn, MAX(&quot;date&quot;) AS mx, COUNT(*) AS n FROM econ.fred_indicators WHERE series IN ('OEHRENWBSHNO','DRSFRMACBS','HOEREPHRE','OEHRENWBSHNO') GROUP BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 4587 ms</summary><pre><code>SELECT &quot;date&quot;, existing_sales FROM econ.housing_indicators WHERE existing_sales IS NOT NULL AND &quot;date&quot; &gt;= DATE '2010-01-01' ORDER BY existing_sales ASC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 2484 ms</summary><pre><code>SELECT w.&quot;date&quot;, w.series, w.&quot;value&quot; AS earnings, c.&quot;value&quot; AS cpi, w.&quot;value&quot;/c.&quot;value&quot; AS real_index FROM econ.wage_growth w JOIN econ.fred_indicators c ON c.&quot;date&quot; = w.&quot;date&quot; AND c.series = 'CPIAUCSL' WHERE w.series IN ('CES0500000003','CES0500000011') AND w.&quot;date&quot; IN (DATE '2024-11-01', DATE '2025-11-01', DATE '2026-11-01') ORDER BY w.series, w.&quot;date&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Oct._2026.pdf">ICE Mortgage Monitor, Oct. 2026</a></li>
+<li><a href="https://mortgagetech.ice.com/publicdocs/mortgage/ICE_Mortgage_Monitor_Nov_2026.pdf">ICE Mortgage Monitor, Nov. 2026</a></li>
+<li><a href="https://newslink.mba.org/mba-newslinks/2026/december/mortgage-applications-decrease-in-latest-mba-weekly-survey/">MBA Newslink, Dec. 23, 2026</a></li>
+<li><a href="https://www.federalreserve.gov/newsevents/testimony/braunstein20070327a.htm">Federal Reserve testimony, March 2007</a></li>
+<li><a href="https://www.federalreserve.gov/releases/z1/20261210/z1.pdf">Federal Reserve Z.1, Dec. 10, 2026</a></li>
+<li><a href="https://www.bls.gov/news.release/realer.htm">BLS Real Earnings, Nov. 2026</a></li>
+<li><a href="https://askamerica.ai/catalog">AskAmerica econ.wage_growth and econ.fred_indicators</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT w.&quot;date&quot;, w.series, w.&quot;value&quot; AS earnings, c.&quot;value&quot; AS cpi, w.&quot;value&quot;/c.&quot;value&quot; AS real_index FROM econ.wage_growth w JOIN econ.fred_indicators c ON c.&quot;date&quot; = w.&quot;date&quot; AND c.series = 'CPIAUCSL' WHERE w.series IN ('CES0500000003','CES0500000011') AND w.&quot;date&quot; IN (DATE '2024-11-01', DATE '2025-11-01', DATE '2026-11-01') ORDER BY w.series, w.&quot;date&quot;</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
