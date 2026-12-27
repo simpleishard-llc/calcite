@@ -2248,12 +2248,48 @@
    "kind": "factual",
    "premise": null,
    "test": "True if no administration official or document has argued that Cuba is a significant national security risk. False if an executive order, official statement or testimony makes that argument. Cannot be determined if such statements exist but it is open whether they amount to making the case.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "Executive Order 14380 (Jan. 29, 2026) argues that Cuba threatens U.S. national security, citing a Russian intelligence facility, Chinese defense cooperation and ties to Hezbollah and Hamas; Executive Order 14404 (May 1) restates it. What remains open is whether the statement means only a case for a military attack: no such case put to Congress was found, though the search was not exhaustive.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 27, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.title, d.signing_date, t.body_text FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON t.document_number = d.document_number WHERE d.\"year\" IN (2026) AND d.document_number IN ('2026-02250','2026-09173') ORDER BY d.document_number"
+    },
+    {
+     "label": "Guardian story",
+     "url": "https://www.theguardian.com/us-news/2026/dec/26/cuba-trump-attack-us-lawmakers"
+    },
+    {
+     "label": "EO 14380 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "EO 14404 (White House)",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/05/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states-national-security-and-foreign-policy/"
+    },
+    {
+     "label": "CiberCuba, Rubio November 9 remarks",
+     "url": "https://en.cibercuba.com/noticias/2026-11-10-u1-e135253-s27061-nid345348-eso-tiene-cambiar-rubio-advierte-consecuencias"
+    },
+    {
+     "label": "Miami Herald, Rubio sanctions statement",
+     "url": "https://www.miamiherald.com/news/nation-world/world/americas/cuba/article317947362.html"
+    },
+    {
+     "label": "Foreign Policy, Trump December 22 remarks",
+     "url": "https://foreignpolicy.com/2026/12/23/trump-cuba-drones-military-action-guantanamo-bay-congress/"
+    }
+   ],
+   "check_run": "q211/askamerica/2026-12-27",
    "counter_statements": [],
-   "counter_documents": [],
+   "counter_documents": [
+    {
+     "label": "Executive Order 14380, Jan. 29, 2026: Cuba's actions are \"an unusual and extraordinary threat\"",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    }
+   ],
    "self_contradictions": [],
    "also_said": [
     {
@@ -2393,7 +2429,12 @@
    "evidence": [],
    "check_run": null,
    "counter_statements": [],
-   "counter_documents": [],
+   "counter_documents": [
+    {
+     "label": "Executive Order 14380, Jan. 29, 2026: Cuba's actions are \"an unusual and extraordinary threat\"",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    }
+   ],
    "self_contradictions": [],
    "also_said": []
   },
