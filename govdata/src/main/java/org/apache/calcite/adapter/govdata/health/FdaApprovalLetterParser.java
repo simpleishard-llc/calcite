@@ -74,6 +74,19 @@ final class FdaApprovalLetterParser {
   private static final Pattern COMPLETE_RESPONSE = Pattern.compile(
       "complete\\s+response\\s+to\\s+(?:our|the)\\b", Pattern.CASE_INSENSITIVE);
 
+  /** "complete response to our March 29, 2022, action letter": the date of the letter answered. */
+  private static final Pattern ACTION_LETTER = Pattern.compile(
+      "complete\\s+response\\s+to\\s+(?:our|the)\\s+" + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})"
+      + ",?\\s+action\\s+letter", Pattern.CASE_INSENSITIVE);
+
+  /**
+   * "receipt of your amendment dated September 27, 2023, which constituted a complete response":
+   * the date of the resubmission, which such letters give as a "dated" date and not a receipt.
+   */
+  private static final Pattern RESUBMISSION_DATED = Pattern.compile(
+      "dated\\s+" + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4}),?\\s+which\\s+constituted"
+      + "\\s+a\\s+complete\\s+response", Pattern.CASE_INSENSITIVE);
+
   private static final Pattern COMPLETED =
       Pattern.compile("We have completed", Pattern.CASE_INSENSITIVE);
 
@@ -123,7 +136,22 @@ final class FdaApprovalLetterParser {
     if (dates.isEmpty()) {
       return null;
     }
-    return new Receipts(dates, COMPLETE_RESPONSE.matcher(body.substring(0, limit)).find());
+    String opening = body.substring(0, limit);
+    boolean completeResponse = COMPLETE_RESPONSE.matcher(opening).find();
+    if (completeResponse && dates.size() == 1) {
+      // A receipt that precedes the action letter being answered is the original submission, and
+      // the resubmission follows it as a "dated" date.
+      Matcher action = ACTION_LETTER.matcher(opening);
+      if (action.find()
+          && dates.get(0).isBefore(toDate(action.group(1), action.group(2), action.group(3)))) {
+        completeResponse = false;
+        Matcher resubmitted = RESUBMISSION_DATED.matcher(opening);
+        if (resubmitted.find()) {
+          dates.add(toDate(resubmitted.group(1), resubmitted.group(2), resubmitted.group(3)));
+        }
+      }
+    }
+    return new Receipts(dates, completeResponse);
   }
 
   private static LocalDate toDate(String month, String day, String year) {

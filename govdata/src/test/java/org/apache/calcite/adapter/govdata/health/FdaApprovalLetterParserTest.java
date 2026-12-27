@@ -97,4 +97,27 @@ class FdaApprovalLetterParserTest {
         + " 2016. The resubmission constituted a complete response to our action letter. We have"
         + " completed our review.").originalReceiptMissing());
   }
+
+  @Test void originalReceiptBeforeTheActionLetterIsKeptWithTheResubmission() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "NDA APPROVAL Dear Dr. Sengupta: Please refer to your new drug application (NDA) dated"
+        + " March 28, 2021, received March 29, 2021, and your amendments, submitted under section"
+        + " 505(b) of the FDCA for Vafseo. We acknowledge receipt of your amendment dated"
+        + " September 27, 2023, which constituted a complete response to our March 29, 2022,"
+        + " action letter. This NDA provides for the use of Vafseo. We have completed our review.");
+    assertNotNull(r);
+    assertFalse(r.originalReceiptMissing());
+    assertEquals(LocalDate.of(2021, 3, 29), r.first());
+    assertEquals(LocalDate.of(2023, 9, 27), r.last());
+  }
+
+  @Test void originalReceiptWithoutAResubmissionDateStaysSingle() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "Please refer to your biologics license application (BLA) dated and received March 31,"
+        + " 2021. We acknowledge receipt of your resubmission, which constituted a complete"
+        + " response to our April 12, 2023, action letter. We have completed our review.");
+    assertNotNull(r);
+    assertFalse(r.originalReceiptMissing());
+    assertEquals(1, r.dates.size());
+  }
 }
