@@ -40,4 +40,11 @@ class CatalogCoverageTest {
 
     assertEquals(expectedLastYear, cov.get("last_year").asInt());
   }
+
+  @Test void businessFormationStatisticsWindowTakesNoSchemaLag() {
+    ObjectNode cov = Catalog.coverage("econ", "business_formation_statistics");
+    assertNotNull(cov, "expected a coverage node for econ.business_formation_statistics");
+    assertEquals(2004, cov.get("first_year").asInt());
+    assertEquals(Year.now(ZoneOffset.UTC).getValue(), cov.get("last_year").asInt());
+  }
 }
