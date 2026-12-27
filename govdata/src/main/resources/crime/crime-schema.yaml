@@ -2218,20 +2218,20 @@ partitionedTables:
       checkedAt: "2026-12-26T14:55:58Z"
     partitions: *standard_partitions
     comment: >
-      FBI CDE Law Enforcement Officers Killed and Assaulted (LEOKA) data.
-      Totals for officers killed (feloniously and accidentally) and assaulted
-      in the line of duty, by state and year. The CDE API returns a null chart
-      for every state for years before 2020; the schema's 2010 floor is shared
-      with every CDE table but this dataset has no years before 2020 to backfill.
+      FBI CDE Law Enforcement Officers Killed and Assaulted (LEOKA) national
+      year-to-date chart data: one row per year, chart category (weapons,
+      body_armor_worn, officer_activity, ...) and label. The CDE leoka/ytd
+      endpoint ignores its stateAbbr parameter and always returns the national
+      chart, so this table has no state breakdown. The API returns a null chart
+      for years before 2020; the schema's 2010 floor is shared with every CDE
+      table but this dataset has no years before 2020 to backfill.
 
     dimensions:
       type:
         - leoka
       year: *crime_year_range
-      state_abbr: *all_state_abbrs
 
     columns:
-      - <<: *state_abbr_column
       - <<: *year_column
       - <<: *section_column
         comment: Data section (killed, assaulted, activity, weapon, assignment)
@@ -2246,7 +2246,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/leoka/ytd?stateAbbr={state_abbr}&year={year}"
+      url: "https://cde.ucr.cjis.gov/LATEST/leoka/ytd?year={year}"
       method: GET
       response:
         format: json
@@ -4265,12 +4265,7 @@ constraints:
         targetColumns: [state_abbr]
 
   cde_leoka:
-    primaryKey: [state_abbr, year, section, category, label]
-    foreignKeys:
-      - columns: [state_abbr]
-        targetSchema: geo
-        targetTable: state_ref
-        targetColumns: [state_abbr]
+    primaryKey: [year, section, category, label]
 
   cde_supplemental:
     primaryKey: [state_abbr, year, property_type]

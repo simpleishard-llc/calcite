@@ -31,7 +31,7 @@ import java.util.Map;
  * "weapons": { "Handgun": 36, ... }, ... } } } }]}. Each chart category maps
  * to label/count pairs.
  *
- * <p>Output: flat rows with state_abbr, year, section="chart_data", category
+ * <p>Output: flat rows with year, section="chart_data", category
  * (chart key), label, count.
  */
 public class CdeLeokaTransformer implements ResponseTransformer {
@@ -56,7 +56,6 @@ public class CdeLeokaTransformer implements ResponseTransformer {
         return "[]";
       }
 
-      String stateAbbr = context.getDimensionValues().get("state_abbr");
       String yearDim = context.getDimensionValues().get("year");
       int year = 0;
       if (yearDim != null) {
@@ -83,7 +82,6 @@ public class CdeLeokaTransformer implements ResponseTransformer {
             continue;
           }
           ObjectNode row = MAPPER.createObjectNode();
-          row.put("state_abbr", stateAbbr != null ? stateAbbr : "");
           if (year > 0) {
             row.put("year", year);
           }
@@ -95,8 +93,8 @@ public class CdeLeokaTransformer implements ResponseTransformer {
         }
       }
 
-      LOGGER.debug("CDE LEOKA: Transformed {} records for state={}, year={}",
-          result.size(), stateAbbr, year);
+      LOGGER.debug("CDE LEOKA: Transformed {} records for year={}",
+          result.size(), year);
       return result.toString();
 
     } catch (Exception e) {

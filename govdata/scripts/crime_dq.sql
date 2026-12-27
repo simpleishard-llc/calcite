@@ -850,13 +850,13 @@ FROM (
     AND column_name NOT IN ('type', 'year', 'section')
 ) t;
 
--- T6: pk_nulls (state_abbr, year NOT NULL)
+-- T6: pk_nulls (year NOT NULL)
 INSERT INTO dq_results
 SELECT 'crime', 'cde_leoka', 'T6_pk_nulls',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 0, 'state_abbr IS NULL OR year IS NULL'
+  COUNT(*), 0, 'year IS NULL'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_leoka', allow_moved_paths := true)
-WHERE state_abbr IS NULL OR year IS NULL;
+WHERE year IS NULL;
 
 -- T7: count non-negative
 INSERT INTO dq_results
