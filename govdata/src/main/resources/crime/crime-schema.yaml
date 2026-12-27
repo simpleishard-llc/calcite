@@ -810,7 +810,7 @@ partitionedTables:
     comment: >
       FBI CDE police employment data by state and year, 1985 onward (the CDE pe API rejects
       from-years below 1985, so 1985 is the source's own floor; the lee_1960 bulk file is not
-      published under any CDE signed-URL key). Includes officers per 1,000
+      published under any CDE signed-URL key). Includes sworn officers per 1,000
       population, male/female officer and civilian counts, and population coverage.
 
     dimensions:
@@ -825,7 +825,7 @@ partitionedTables:
       - name: officers_per_1000
         type: double
         nullable: true
-        comment: Officers per 1,000 people
+        comment: Sworn officers (male + female, civilians excluded) per 1,000 people covered
       - name: male_officers
         type: long
         nullable: true
@@ -993,7 +993,7 @@ partitionedTables:
       - name: officers_per_1000
         type: double
         nullable: true
-        comment: Law enforcement employees per 1,000 people covered (rate = (officers+civilians)/participated_population*1000)
+        comment: Sworn officers (male + female, civilians excluded) per 1,000 people covered
 
     source:
       # The URL below is nominal — the DataProvider issues its own chained HTTP calls (see the
