@@ -146,15 +146,13 @@ class CrimeDataLiveTest {
   }
 
   @Test void testCdeLeoka() throws Exception {
-    String url = "https://cde.ucr.cjis.gov/LATEST/leoka/ytd?stateAbbr="
-        + TEST_STATE + "&year=" + TEST_YEAR;
+    String url = "https://cde.ucr.cjis.gov/LATEST/leoka/ytd?year=" + TEST_YEAR;
 
     Map<String, String> dims = new HashMap<>();
-    dims.put("state_abbr", TEST_STATE);
     dims.put("year", TEST_YEAR);
 
-    verifyEndpoint("cde_leoka", url, new CdeHateCrimeTransformer(), dims,
-        new String[]{"state_abbr", "year"});
+    verifyEndpoint("cde_leoka", url, new CdeLeokaTransformer(), dims,
+        new String[]{"year", "category", "label", "count"});
   }
 
   @Test void testCdeArrests() throws Exception {
