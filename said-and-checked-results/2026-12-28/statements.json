@@ -2359,10 +2359,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the State Department's list of state sponsors of terrorism includes Cuba in December 2026. False if Cuba is not on the list. Cannot be determined if the current list cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The State Department's list, as captured on Dec. 25, 2026, shows Cuba (designated Jan. 12, 2021), North Korea and Iran. No Federal Register title from 2021 through Dec. 28, 2026 matched a rescission for Cuba, and the Jan. 20, 2025 executive order revoked the Jan. 14, 2025 rescission certification.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, publication_date, agency_names FROM fedregister.fr_documents WHERE \"year\" >= 2021 AND (LOWER(title) LIKE '%sponsor of terrorism%' OR LOWER(title) LIKE '%sponsors of terrorism%' OR (LOWER(title) LIKE '%cuba%' AND (LOWER(title) LIKE '%terroris%' OR LOWER(title) LIKE '%rescission%'))) ORDER BY publication_date DESC, document_number"
+    },
+    {
+     "label": "State Department list, Wayback capture of Dec. 25, 2026",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/state-sponsors-of-terrorism/"
+    },
+    {
+     "label": "2021 designation notice",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2021-01-22/html/2021-01416.htm"
+    },
+    {
+     "label": "White House rescissions order",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/01/initial-rescissions-of-harmful-executive-orders-and-actions/"
+    },
+    {
+     "label": "CRS IN12650, Feb. 3, 2026",
+     "url": "https://www.congress.gov/crs_external_products/IN/PDF/IN12650/IN12650.1.pdf"
+    },
+    {
+     "label": "Al Jazeera, Aug. 26, 2026",
+     "url": "https://www.aljazeera.com/amp/news/2026/8/26/syria-removed-which-countries-are-still-on-the-us-terror-list-and-why"
+    },
+    {
+     "label": "Commerce country groups",
+     "url": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15?part=740"
+    },
+    {
+     "label": "Dec. 10, 2026 Syria rule",
+     "url": "https://www.federalregister.gov/documents/full_text/text/2026/12/10/2026-25027.txt"
+    },
+    {
+     "label": "Guardian, Dec. 27",
+     "url": "https://www.theguardian.com/world/2026/dec/27/caribbean-countries-mediate-talks-cuba-us"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3461,10 +3500,23 @@
    "kind": "premised_prediction",
    "premise": "Cuba's current system of government has been in place for 68 years.",
    "test": "True if records show Cuba's revolutionary government took power on or about Jan. 1, 1959, about 68 years before the statement. False if the date differs in a way that does not fit 68 years. Cannot be determined if the starting point is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A State Department memorandum of Jan. 7, 1959 records that Batista fled on Jan. 1, 1959, that Castro announced a provisional president on Jan. 2, and that the new government was constituted by Jan. 6. Jan. 1, 1959 to Dec. 28, 2026 is four days short of 68 years, which fits \"68 years\".",
+   "evidence": [
+    {
+     "label": "Foreign Relations of the United States, 1958-1960, document 217",
+     "url": "https://history.state.gov/historicaldocuments/frus1958-60v06/d217"
+    },
+    {
+     "label": "Office of the Historian, Cuba",
+     "url": "https://history.state.gov/countries/cuba"
+    },
+    {
+     "label": "History.com, Jan. 1, 1959",
+     "url": "https://www.history.com/this-day-in-history/January-1/batista-forced-out-by-castro-led-revolution"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3527,10 +3579,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records confirm the president ordered the strike, that it hit a Cuban drone program, and that the program threatened U.S. national security. False if evidence rules out any of these. Cannot be determined if the strike is confirmed but the program or the threat rests only on the administration's statements. Say which parts are confirmed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Confirmed: the president ordered the strike (his own statement says \"At my direction\"), and Cuba's president says a Cuban military facility in Havana was attacked. Not independently confirmed: that the site housed a drone program and that the program threatened U.S. national security; these rest on administration statements, NBC could not verify the released images, and Cuba's president denies acquiring or developing offensive weapons to attack U.S. territory.",
+   "evidence": [
+    {
+     "label": "President's statement",
+     "url": "https://truthsocial.com/@realDonaldTrump/posts/117862674195337436"
+    },
+    {
+     "label": "NBC live blog, updated 7:41 a.m. EST",
+     "url": "https://nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "NBC story",
+     "url": "https://www.nbcnews.com/world/latin-america/us-launches-military-strike-cuba-rcna616710"
+    },
+    {
+     "label": "CNN live blog, updated 7:43 a.m. EST",
+     "url": "https://www.cnn.com/2026/12/28/politics/live-news/us-cuba-trump-strike-intl-hnk"
+    },
+    {
+     "label": "ABC live blog",
+     "url": "https://abcnews.com/International/live-updates/cuba-strike-live-updates-trump-us-targeted-cuban/?id=139205514"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trumps-cuba-strike-draws-battle-lines-between-anti-regime-lawmakers-growing-number-democrats"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-28",
    "counter_statements": [
     6
    ],
@@ -3561,10 +3638,23 @@
    "kind": "premised_prediction",
    "premise": "Cuba's current system of government has been in place for 68 years.",
    "test": "True if records show Cuba's revolutionary government took power on or about Jan. 1, 1959, about 68 years before the statement. False if the date differs in a way that does not fit 68 years. Cannot be determined if the starting point is disputed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "A State Department memorandum of Jan. 7, 1959 records that Batista fled on Jan. 1, 1959, that Castro announced a provisional president on Jan. 2, and that the new government was constituted by Jan. 6. Jan. 1, 1959 to Dec. 28, 2026 is four days short of 68 years, which fits \"68 years\".",
+   "evidence": [
+    {
+     "label": "Foreign Relations of the United States, 1958-1960, document 217",
+     "url": "https://history.state.gov/historicaldocuments/frus1958-60v06/d217"
+    },
+    {
+     "label": "Office of the Historian, Cuba",
+     "url": "https://history.state.gov/countries/cuba"
+    },
+    {
+     "label": "History.com, Jan. 1, 1959",
+     "url": "https://www.history.com/this-day-in-history/January-1/batista-forced-out-by-castro-led-revolution"
+    }
+   ],
+   "check_run": "q215/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
