@@ -3162,10 +3162,55 @@
    "kind": "factual",
    "premise": null,
    "test": "True if export control law and Commerce Department rules leave the decision to block such a sale outside the commerce secretary's duties. False if law or rules give the secretary or the department's Bureau of Industry and Security the power to block it. Cannot be determined if the power exists in general but its use for this buyer turns on facts or a reading of the rules. The claim to test is Lutnick's, not whether he made it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The law and the rules point to different places: 50 U.S.C. 4813(a) says the Secretary of Commerce \"shall\" keep the list of threatening foreign persons and restrict exports to them, while the Nov. 25, 2026 Entity List rule that added Megaspeed International Pte. Ltd. says an End-User Review Committee, chaired by Commerce with State, Defense, Energy and sometimes Treasury, \"makes all decisions\" on additions by majority vote. Whether blocking this buyer was the secretary's job turns on how those two are read together.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM econ.export_control_restricted_parties WHERE LOWER(\"name\") LIKE '%megaspeed%' OR LOWER(\"name\") LIKE '%mega speed%' OR LOWER(\"name\") LIKE '%speedmatrix%'"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('4813','4814') ORDER BY section_number"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, agency_names, title, rin FROM fedregister.fr_documents WHERE document_number IN ('2026-23999') OR (\"year\" = 2026 AND publication_date IN ('2026-11-25','2026-12-18') AND agency_names LIKE '%Indust%')"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, summary FROM fedregister.fr_document_text WHERE \"year\" = 2026 AND document_number IN ('2026-23529','2026-00789')"
+    },
+    {
+     "label": "PBS article",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him"
+    },
+    {
+     "label": "PBS hearing takeaways",
+     "url": "https://www.pbs.org/newshour/politics/4-key-takeaways-from-howard-lutnicks-testimony-about-nvidia-ai-and-china"
+    },
+    {
+     "label": "Hearing transcript",
+     "url": "https://www.techpolicy.press/transcript-of-commerce-secretary-howard-lutnicks-testimony-to-the-senate-banking-committee/"
+    },
+    {
+     "label": "Entity List rule, 91 FR 76148",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-25/html/2026-23999.htm"
+    },
+    {
+     "label": "15 CFR 744.11 (2025 edition)",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title15-vol2/xml/CFR-2025-title15-vol2-sec744-11.xml"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -3194,10 +3239,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a Commerce Department document, regulatory agenda or testimony shows work under way on a rule to improve chip tracking. False if the record shows no such rule was being prepared. Cannot be determined if the only evidence is Lutnick's own statement.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The secretary testified on Dec. 17, 2026 that \"we are working on a rule\" for chip software that reports location and shuts the chip down in China, but no Commerce document, agenda entry or other official's testimony found here shows that work. The White House regulatory review list shows one pending BIS rule, on foreign access to U.S. data centers (RIN 0694-AK63), with no title about chip tracking, and a rule still being drafted need not appear there.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.doc_type, d.title, d.agency_names, d.rin FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON t.document_number = d.document_number AND t.\"year\" = d.\"year\" AND t.\"month\" = d.\"month\" WHERE d.\"year\" IN (2025,2026) AND t.\"year\" IN (2025,2026) AND LOWER(d.agency_names) LIKE '%industry and security%' AND (LOWER(t.body_text) LIKE '%location verification%' OR LOWER(t.body_text) LIKE '%chip tracking%' OR LOWER(t.body_text) LIKE '%chip security%' OR LOWER(t.body_text) LIKE '%geolocation%' OR LOWER(t.body_text) LIKE '%location tracking%' OR LOWER(t.body_text) LIKE '%track the location%') ORDER BY d.publication_date"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT LENGTH(body_text) AS len, POSITION('track' IN LOWER(body_text)) AS p_track, POSITION('on-chip' IN LOWER(body_text)) AS p_onchip, POSITION('hardware-enabled' IN LOWER(body_text)) AS p_hw, POSITION('verify the location' IN LOWER(body_text)) AS p_verify, POSITION('location' IN LOWER(body_text)) AS p_location, POSITION('future rule' IN LOWER(body_text)) AS p_future, POSITION('additional measures' IN LOWER(body_text)) AS p_addl, POSITION('security mechanism' IN LOWER(body_text)) AS p_mech FROM fedregister.fr_document_text WHERE \"year\" = 2026 AND document_number = '2026-23529'"
+    },
+    {
+     "label": "Hearing transcript",
+     "url": "https://www.techpolicy.press/transcript-of-commerce-secretary-howard-lutnicks-testimony-to-the-senate-banking-committee/"
+    },
+    {
+     "label": "Rules under EO 12866 review",
+     "url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=EO_RULES_UNDER_REVIEW.xml"
+    },
+    {
+     "label": "Reviews completed year to date",
+     "url": "https://www.reginfo.gov/public/do/XMLViewFileAction?f=EO_RULE_COMPLETED_YTD.xml"
+    },
+    {
+     "label": "House China committee chair letter, Dec. 13 (urges location verification)",
+     "url": "https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/letter-to-secretary-lutnick-on-follow-ups-to-november-rule.pdf"
+    },
+    {
+     "label": "S.6088 enrolled (would require proposed rules within 270 days of enactment)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm"
+    },
+    {
+     "label": "TNW report of the testimony",
+     "url": "https://thenextweb.com/news/lutnick-chip-location-verification-rule-china-huang-investigation"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
