@@ -560,6 +560,15 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # NASS Cattle on Feed placements/marketings: national series reach back to 1970 (confirmed live
+  # 2026-12-28, 102 rows for 1970); one request per year, so a full backfill is ~57 calls.
+  nass_cof_year_range: &nass_cof_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1970
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -5473,6 +5482,89 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # NASS_CATTLE_ON_FEED_FLOWS — monthly placements, marketings and other disappearance
+  # ---------------------------------------------------------------------------
+  # The monthly Cattle on Feed report items that nass_livestock_inventory (INVENTORY only)
+  # does not carry: statisticcat_desc PLACEMENTS (total and by weight group), SALES FOR
+  # SLAUGHTER (marketings) and DISAPPEARANCE, OTHER. One request per year, repeating
+  # statisticcat_desc; verified live 2026-12-28: 2025 = 983 rows (660 + 167 + 156), national
+  # and state, domain CAPACITY: (1,000 OR MORE HEAD) lots; Nov 2025 national placements
+  # 1,594,000 head and marketings 1,520,000 head.
+  - name: nass_cattle_on_feed_flows
+    # NASS revises the prior year's monthly figures, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_cattle_on_feed_flows/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Cattle on Feed monthly flows into and out of feedlots with 1,000 or more head
+      capacity (domaincat_desc 'CAPACITY: (1,000 OR MORE HEAD)'; state rows cover the states the
+      report publishes): placements of cattle and calves onto feed, in total and by placement
+      weight group (LT 600, 600-699, 700-799, 800-899, 900-999, GE 800, GE 900, GE 1000 LBS),
+      marketings (statisticcat_desc 'SALES FOR SLAUGHTER', the report's marketings line) and
+      other disappearance (death loss and movements). Unit is HEAD per month: reference_period_desc
+      JAN to DEC, freq_desc MONTHLY, so each row is one month, not a cumulative figure. The weight
+      group is in short_desc and class_desc, e.g. 'CATTLE, ON FEED - PLACEMENTS, MEASURED IN HEAD'
+      is the all-weights total and the weight-group series sum to it; filter to one short_desc
+      before aggregating. Agg level NATIONAL or STATE (state_alpha, state_fips_code), 1970 onward
+      at national grain (national series with weight groups from 1996). The on-feed inventory
+      itself is in nass_livestock_inventory (same item layout, CATTLE, ON FEED - INVENTORY): on-feed
+      inventory + placements - marketings - other disappearance gives the next month's inventory.
+      Joins to geo.state_ref via state_fips_code.
+
+    dimensions:
+      type:
+        - nass_cattle_on_feed_flows
+      year: *nass_cof_year_range
+
+    columns: *nass_columns
+
+    source:
+      type: http
+      # statisticcat_desc repeats (NASS ORs repeated values); the parameters map holds one value
+      # per name, so the repeated filter lives in the URL query string.
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?statisticcat_desc=PLACEMENTS&statisticcat_desc=SALES%20FOR%20SLAUGHTER&statisticcat_desc=DISAPPEARANCE%2C%20OTHER"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        commodity_desc: "CATTLE"
+        source_desc: "SURVEY"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cattle_on_feed_flows/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -5890,6 +5982,26 @@ constraints:
 
   nass_cost_of_pollination:
     primaryKey: [type, year, release_date, region, crop]
+
+  nass_cattle_on_feed_flows:
+    # Geography x data item (short_desc carries the weight group and measure) x domain
+    # category x month x year; same key as nass_livestock_inventory.
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - agg_level_desc
+      - state_fips_code
+      - county_code
+      - short_desc
+      - domaincat_desc
+      - reference_period_desc
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref
 
 # ============================================================================
 # VIEWS

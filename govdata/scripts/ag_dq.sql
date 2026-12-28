@@ -1812,3 +1812,62 @@ SELECT 'ag', 'nass_cost_of_pollination', 'T8_almond_6_7_2026',
   CASE WHEN v = 193.0 THEN 'pass' ELSE 'fail' END, v, 193, 'December 2026 report, regions 6 & 7 almond price per colony, 2026 (dollars)'
 FROM (SELECT MAX(price_per_colony) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true)
   WHERE release_date = '2026-12-11' AND year = 2026 AND region = '6 & 7' AND crop = 'Almond');
+
+-- ------------------------------------------------------------
+-- TABLE: nass_cattle_on_feed_flows (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 rows (one year is ~980)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true) LIMIT 3;
+-- cv_pct is not published for these items; asd_*/county_* are expected-empty because the
+-- series are national and state only.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct')));
+-- sector_desc/group_desc/commodity_desc/source_desc/domain_desc/domaincat_desc/freq_desc/unit_desc
+-- are constant by design: SURVEY cattle on feed, lots of 1,000 or more head, monthly, in HEAD;
+-- value_flag is never set on these items (all published values are exact).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'domain_desc', 'domaincat_desc', 'freq_desc', 'unit_desc', 'prodn_practice_desc', 'util_practice_desc', 'cv_pct', 'value_flag')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: USDA Cattle on Feed, November 2025 national placements 1,594,000 head (all weights,
+-- lots of 1,000 or more head) and marketings 1,520,000 head.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T7_known_value',
+  CASE WHEN v = 1594000 THEN 'pass' ELSE 'fail' END, v, 1594000, 'US Nov 2025 placements, head'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  WHERE year = 2025 AND agg_level_desc = 'NATIONAL' AND reference_period_desc = 'NOV'
+    AND short_desc = 'CATTLE, ON FEED - PLACEMENTS, MEASURED IN HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T7_known_value_marketings',
+  CASE WHEN v = 1520000 THEN 'pass' ELSE 'fail' END, v, 1520000, 'US Nov 2025 marketings, head'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  WHERE year = 2025 AND agg_level_desc = 'NATIONAL' AND reference_period_desc = 'NOV'
+    AND short_desc = 'CATTLE, ON FEED - SALES FOR SLAUGHTER, MEASURED IN HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, short_desc, domaincat_desc, reference_period_desc
+  HAVING COUNT(*) > 1));
