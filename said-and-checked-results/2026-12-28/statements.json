@@ -4575,10 +4575,65 @@
    "kind": "factual",
    "premise": null,
    "test": "True if congressional records and official statements show the administration sought no authorization for use of military force or declaration of war for Cuba before the Dec. 28, 2026 strikes. False if a request or an authorization is on record. Cannot be determined if the record cannot be read for late December.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "No request for or enactment of an AUMF or war declaration for Cuba appears in bill data through Dec. 24, 2026, or in searches of the Congressional Record issues of Dec. 17, 18, 19, 21 and 24; the Cuba war-powers measures found would remove forces or block funds rather than authorize force. Reports on Dec. 28 describe advance notification of congressional leaders (the \"Gang of Eight\"), which is not a request for authorization.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (title ILIKE '%Cuba%') ORDER BY introduced_date DESC FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "law.bill_summaries (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_summaries-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, b.introduced_date, b.latest_action_text FROM law.bill_summaries s JOIN law.bills b ON b.congress = s.congress AND b.bill_type = s.bill_type AND b.bill_number = s.bill_number WHERE s.congress = 119 AND b.bill_type IN ('hjres','sjres','hr','s') AND s.summary_text ILIKE '%Cuba%' AND s.summary_text ILIKE '%military force%' GROUP BY b.bill_type, b.bill_number, b.title, b.introduced_date, b.latest_action_text FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, category, title, package_id FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND date_issued >= '2026-05-01' AND (body_text ILIKE '%Cuba%') AND (category ILIKE '%Congress%' OR body_text ILIKE '%use of military force%' OR body_text ILIKE '%War Powers%' OR body_text ILIKE '%declaration of war%') ORDER BY date_issued DESC FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story carrying the statement",
+     "url": "https://www.foxnews.com/politics/trumps-cuba-strike-draws-battle-lines-between-anti-regime-lawmakers-growing-number-democrats"
+    },
+    {
+     "label": "ABC News via ABC7, Gang of Eight notified",
+     "url": "https://abc7.com/story/us-has-launched-precision-strike-cuba-pres-trump-announces-truth-social/20201286/"
+    },
+    {
+     "label": "TokenPost, White House official on prior briefing",
+     "url": "https://www.tokenpost.com/news/regulation/82949"
+    },
+    {
+     "label": "ABC News, Dec. 23, senators warning against action without authorization",
+     "url": "https://abcnews.com/Politics/republican-senator-congress-authorize-military-action-cuba-amid/story?id=139148685"
+    },
+    {
+     "label": "Congressional Record Dec. 17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/pdf/CREC-2026-12-17.pdf"
+    },
+    {
+     "label": "Congressional Record Dec. 18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18.pdf"
+    },
+    {
+     "label": "Congressional Record Dec. 19",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/pdf/CREC-2026-12-19.pdf"
+    },
+    {
+     "label": "Congressional Record Dec. 21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf"
+    },
+    {
+     "label": "Congressional Record Dec. 24",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
