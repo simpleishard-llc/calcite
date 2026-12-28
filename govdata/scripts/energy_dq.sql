@@ -1645,6 +1645,184 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_refinery_inputs_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'expected >= 1000 weekly refinery input rows (about 20 series x 52 weeks x the 2022+ DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (type/year/month are partition columns)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: percent utilization is a percentage between 0 and 110
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'utilization outside 0-110 percent'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND (value < 0 OR value > 110)
+    AND units = '%'
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_petroleum_movements_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 2000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2000, 'expected >= 2000 weekly import/export rows (about 40 series x 52 weeks x the 2022+ DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (units are always MBBL/D)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: exports and imports are never negative (net imports may be)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'value < 0 for EEX or IM0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND value < 0
+    AND process_code IN ('EEX', 'IM0')
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_petroleum_product_supplied_monthly
 -- ============================================================
 

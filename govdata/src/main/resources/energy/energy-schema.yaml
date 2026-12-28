@@ -4593,6 +4593,247 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # EIA REFINERY INPUTS AND UTILIZATION - weekly (EIA API v2 petroleum/pnp/wiup)
+  # ---------------------------------------------------------------------------
+  - name: eia_refinery_inputs_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_refinery_inputs_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly U.S. refinery inputs and utilization from the Weekly Petroleum Status Report (EIA API v2
+      petroleum/pnp/wiup). One row per series + report week (week ending Friday): percent utilization of
+      refinery operable capacity, crude oil net input, gross inputs and blender net inputs, nationally
+      and by PADD (1-5). Utilization is a percentage (units = %); the input series are thousand barrels
+      per day. Use it for "record refinery runs" checks and crack-spread context (join with
+      eia_retail_gasoline_prices on report_date). The monthly counterpart with state and refinery
+      detail is eia_refinery_utilization.
+
+    dimensions:
+      type:
+        - eia_refinery_inputs_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS' national, 'R10'..'R50' for PADDs 1-5)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code (EPC0 crude oil, EPD0 distillate fuel oil, EPM0F motor gasoline, EPJK jet fuel,
+          EPLLPZ propane and propylene, EPPR residual fuel oil, EPP0 total petroleum products, EP00 crude
+          oil and products, EPXXX2 total gross inputs).
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Finished Motor Gasoline')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code (e.g. YIY refinery net input, YUP percent utilization)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description (e.g. 'Refinery Net Input')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WPULEUS3 U.S. percent utilization of refinery operable capacity,
+          WCRRIUS2 U.S. refiner net input of crude oil). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: MBBL/D thousand barrels per day, or % for percent utilization.
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value in the unit named in the units column
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/wiup/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaRefineryInputsWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_refinery_inputs_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_refinery_inputs_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EIA PETROLEUM IMPORTS AND EXPORTS - weekly (EIA API v2 petroleum/move/wkly)
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_movements_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_petroleum_movements_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly U.S. petroleum imports, exports and net imports from the Weekly Petroleum Status Report
+      (EIA API v2 petroleum/move/wkly). One row per series + report week (week ending Friday): crude oil,
+      distillate, motor gasoline, jet fuel, propane, residual fuel oil, other oils, fuel ethanol and
+      total petroleum products, as exports, imports and net imports, nationally (imports also by PADD).
+      Values are thousand barrels per day. Use it for questions such as weekly distillate exports,
+      net crude imports, or the export share of refinery output. Filter on series_id or on product_code
+      plus process_code (EEX exports, IM0 imports, IMN net imports); PADD and national rows coexist
+      and must not be summed.
+
+    dimensions:
+      type:
+        - eia_petroleum_movements_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS-Z00' national, 'R10-Z00'..'R50-Z00' for PADD imports)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code (EPC0 crude oil, EPD0 distillate fuel oil, EPM0F motor gasoline, EPJK jet fuel,
+          EPLLPZ propane and propylene, EPPR residual fuel oil, EPP0 total petroleum products, EP00 crude
+          oil and products, EPOOXE fuel ethanol, EPPO4 other oils).
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Crude Oil')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code (e.g. EEX exports, IM0 imports, IMN net imports)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description (e.g. 'Exports')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WDIEXUS2 U.S. exports of total distillate,
+          WCRNTUS2 U.S. net imports of crude oil). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: always MBBL/D (thousand barrels per day).
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value in the unit named in the units column
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/move/wkly/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaPetroleumMovementsWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_petroleum_movements_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_movements_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # EIA PRODUCT SUPPLIED (CONSUMPTION) - monthly (EIA API v2 petroleum/cons/psup)
   # ---------------------------------------------------------------------------
   - name: eia_petroleum_product_supplied_monthly
@@ -5728,6 +5969,12 @@ constraints:
     primaryKey: [eia_area_code, product_code, process_code, report_date]
 
   eia_petroleum_product_supplied_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_refinery_inputs_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_petroleum_movements_weekly:
     primaryKey: [series_id, report_date]
 
   eia_petroleum_product_supplied_monthly:
