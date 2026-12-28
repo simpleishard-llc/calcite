@@ -11410,6 +11410,92 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS EARNINGS BY SEX - Median earnings by sex, state and county (B20002)
+  # ---------------------------------------------------------------------------
+  - name: acs_earnings_by_sex
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Median earnings in the past 12 months by sex for the population 16 years and over with
+      earnings, from the ACS 5-Year survey table B20002, at state and county levels. Reports the
+      total, male and female median earnings (dollars) with margins of error. Use it for the
+      county gender earnings gap; acs_earnings_by_education is state-level only and splits by
+      educational attainment instead.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range
+      geography: *all_geographies
+
+    columns:
+      - *name_column
+      - *state_column
+      - *county_column
+      - *county_fips_column
+      - name: median_earnings_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B20002_001E" AS BIGINT)'
+        comment: Median earnings, total population 16+ with earnings
+      - name: median_earnings_total_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B20002_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B20002_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_earnings_total (Census variable B20002_001M; negative sentinels normalized to null)
+      - name: median_earnings_male
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B20002_002E" AS BIGINT)'
+        comment: Median earnings, male
+      - name: median_earnings_male_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B20002_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B20002_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_earnings_male (Census variable B20002_002M; negative sentinels normalized to null)
+      - name: median_earnings_female
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B20002_003E" AS BIGINT)'
+        comment: Median earnings, female
+      - name: median_earnings_female_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B20002_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B20002_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_earnings_female (Census variable B20002_003M; negative sentinels normalized to null)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B20002_001E,B20002_001M,B20002_002E,B20002_002M,B20002_003E,B20002_003M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_earnings_by_sex
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS NATIVITY BY EDUCATION - Place of birth by educational attainment (B06009)
   # ---------------------------------------------------------------------------
   - name: acs_nativity_by_education
@@ -14582,6 +14668,9 @@ constraints:
   # LODES Workplace
   lodes_workplace:
     primaryKey: [year, state, w_geocode]
+
+  acs_earnings_by_sex:
+    primaryKey: [year, geography, state, county]
 
   acs_earnings_by_education:
     primaryKey: [year, state]
