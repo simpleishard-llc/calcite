@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wolf Street article's claims about personal income, the saving rate and inflation are somewhat biased and mostly accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s5-t1-s1:checked ~ table tbody.s0{display:none}
+#s5-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"]{color:var(--link)}
+#s5-t1-s1:checked ~ table label[for="s5-t1-s1"] .srtcue{opacity:1}
+#s5-t1-s1:checked ~ .srtreset{display:inline-block}
+#s5-t1-s2:checked ~ table tbody.s0{display:none}
+#s5-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"]{color:var(--link)}
+#s5-t1-s2:checked ~ table label[for="s5-t1-s2"] .srtcue{opacity:1}
+#s5-t1-s2:checked ~ .srtreset{display:inline-block}
+#s5-t1-s3:checked ~ table tbody.s0{display:none}
+#s5-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"]{color:var(--link)}
+#s5-t1-s3:checked ~ table label[for="s5-t1-s3"] .srtcue{opacity:1}
+#s5-t1-s3:checked ~ .srtreset{display:inline-block}
+#s5-t1-s4:checked ~ table tbody.s0{display:none}
+#s5-t1-s4:checked ~ table tbody.s4{display:table-row-group}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"]{color:var(--link)}
+#s5-t1-s4:checked ~ table label[for="s5-t1-s4"] .srtcue{opacity:1}
+#s5-t1-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Wolf Street article's claims about personal income, the saving rate and inflation are somewhat biased and mostly accurate, with misleading framing.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://wolfstreet.com/2026/12/23/americans-incomes-from-wages-salaries-small-businesses-farms-rentals-dividends-interest-and-government/">https://wolfstreet.com/2026/12/23/americans-incomes-from-wages-salaries-small-businesses-farms-rentals-dividends-interest-and-government/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="446" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Incomes beat inflation, but unevenly, and saving fell</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">BEA, November 2026 vs November 2025; deflated by the PCE price index</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Real growth by income source, y/y</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="161" y1="56" x2="161" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="161" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-2.0%</text>
+      <line class="grid" x1="188.57" y1="56" x2="188.57" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="188.57" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">-1.0%</text>
+      <line class="grid" x1="216.14" y1="56" x2="216.14" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="216.14" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.0%</text>
+      <line class="grid" x1="243.71" y1="56" x2="243.71" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="243.71" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1.0%</text>
+      <line class="grid" x1="271.29" y1="56" x2="271.29" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="271.29" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2.0%</text>
+      <line class="grid" x1="298.86" y1="56" x2="298.86" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="298.86" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">3.0%</text>
+      <line class="grid" x1="326.43" y1="56" x2="326.43" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="326.43" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">4.0%</text>
+      <line class="grid" x1="354" y1="56" x2="354" y2="244" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-7" class="tick" x="354" y="260" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">5.0%</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="216.14" y1="56" x2="216.14" y2="244" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="161" y1="244" x2="354" y2="244" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-value-axis-title" class="axis-title" x="257.50" y="288" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Percent</text>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-proprietors" class="tick" x="110" y="70.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Proprietors</text>
+      <text id="p1-xtick-rental" class="tick" x="110" y="91.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Rental</text>
+      <text id="p1-xtick-employer-contrib" class="tick" x="110" y="112.22" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Employer contrib.</text>
+      <text id="p1-xtick-interest" class="tick" x="110" y="133.11" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Interest</text>
+      <text id="p1-xtick-social-benefits" class="tick" x="110" y="154" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Social benefits</text>
+      <text id="p1-xtick-total-income" class="tick" x="110" y="174.89" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Total income</text>
+      <text id="p1-xtick-private-wages" class="tick" x="110" y="195.78" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Private wages</text>
+      <text id="p1-xtick-dividends" class="tick" x="110" y="216.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Dividends</text>
+      <text id="p1-xtick-government-wages" class="tick" x="110" y="237.56" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">Government wages</text>
+    </g>
+    <g id="p1-series-real-change" class="series">
+      <g class="hover">
+        <title>Proprietors — Real % change: 4.9%</title>
+        <rect id="p1-mark-real-change-proprietors" class="bar" x="216.14" y="59.76" width="134.27" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="57.94" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-proprietors" class="value-label" x="354.42" y="70.44" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">4.9%</text>
+      <g class="hover">
+        <title>Rental — Real % change: 2.7%</title>
+        <rect id="p1-mark-real-change-rental" class="bar" x="216.14" y="80.65" width="75.55" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="78.83" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-rental" class="value-label" x="295.69" y="91.33" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">2.7%</text>
+      <g class="hover">
+        <title>Employer contrib. — Real % change: 2.0%</title>
+        <rect id="p1-mark-real-change-employer-contrib" class="bar" x="216.14" y="101.54" width="54.32" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="99.72" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-employer-contrib" class="value-label" x="274.46" y="112.22" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">2.0%</text>
+      <g class="hover">
+        <title>Interest — Real % change: 1.5%</title>
+        <rect id="p1-mark-real-change-interest" class="bar" x="216.14" y="122.43" width="40.53" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="120.61" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-interest" class="value-label" x="260.67" y="133.11" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">1.5%</text>
+      <g class="hover">
+        <title>Social benefits — Real % change: 1.4%</title>
+        <rect id="p1-mark-real-change-social-benefits" class="bar" x="216.14" y="143.32" width="38.60" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="141.50" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-social-benefits" class="value-label" x="258.74" y="154.00" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">1.4%</text>
+      <g class="hover">
+        <title>Total income — Real % change: 1.0%</title>
+        <rect id="p1-mark-real-change-total-income" class="bar" x="216.14" y="164.20" width="28.12" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="162.39" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-total-income" class="value-label" x="248.27" y="174.89" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">1.0%</text>
+      <g class="hover">
+        <title>Private wages — Real % change: 0.4%</title>
+        <rect id="p1-mark-real-change-private-wages" class="bar" x="216.14" y="185.09" width="11.30" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="183.28" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-private-wages" class="value-label" x="231.45" y="195.78" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">0.4%</text>
+      <g class="hover">
+        <title>Dividends — Real % change: 0.0%</title>
+        <rect id="p1-mark-real-change-dividends" class="bar" x="215.04" y="205.98" width="1.10" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="204.17" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-dividends" class="value-label" x="211.04" y="216.67" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">0.0%</text>
+      <g class="hover">
+        <title>Government wages — Real % change: -1.3%</title>
+        <rect id="p1-mark-real-change-government-wages" class="bar" x="181.40" y="226.87" width="34.74" height="12.37" fill="#2563eb"/>
+        <rect class="hit" x="161" y="225.06" width="193" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-real-change-government-wages" class="value-label" x="177.40" y="237.56" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">-1.3%</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="312" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="312" viewBox="0 0 412 312" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="312" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Personal saving rate, monthly</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="70" y1="237.92" x2="390" y2="237.92" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="62" y="241.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.0%</text>
+      <line class="grid" x1="70" y1="211.93" x2="390" y2="211.93" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="62" y="215.93" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1.0%</text>
+      <line class="grid" x1="70" y1="185.94" x2="390" y2="185.94" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="62" y="189.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2.0%</text>
+      <line class="grid" x1="70" y1="159.95" x2="390" y2="159.95" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="62" y="163.95" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3.0%</text>
+      <line class="grid" x1="70" y1="133.97" x2="390" y2="133.97" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="62" y="137.97" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4.0%</text>
+      <line class="grid" x1="70" y1="107.98" x2="390" y2="107.98" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="62" y="111.98" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5.0%</text>
+      <line class="grid" x1="70" y1="81.99" x2="390" y2="81.99" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="62" y="85.99" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6.0%</text>
+      <line class="grid" x1="70" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-7" class="tick" x="62" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">7.0%</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="70" y1="56" x2="70" y2="237.92" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="70" y1="237.92" x2="390" y2="237.92" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="146.96" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 146.96)">Percent of DPI</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-nov-24" class="tick" x="76.40" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 76.40 251.92)">Nov 24</text>
+      <text id="p2-xtick-dec-24" class="tick" x="89.20" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 89.20 251.92)">Dec 24</text>
+      <text id="p2-xtick-jan-25" class="tick" x="102" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 102 251.92)">Jan 25</text>
+      <text id="p2-xtick-feb-25" class="tick" x="114.80" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 114.80 251.92)">Feb 25</text>
+      <text id="p2-xtick-mar-25" class="tick" x="127.60" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 127.60 251.92)">Mar 25</text>
+      <text id="p2-xtick-apr-25" class="tick" x="140.40" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 140.40 251.92)">Apr 25</text>
+      <text id="p2-xtick-may-25" class="tick" x="153.20" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 153.20 251.92)">May 25</text>
+      <text id="p2-xtick-jun-25" class="tick" x="166" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 166 251.92)">Jun 25</text>
+      <text id="p2-xtick-jul-25" class="tick" x="178.80" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 178.80 251.92)">Jul 25</text>
+      <text id="p2-xtick-aug-25" class="tick" x="191.60" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 191.60 251.92)">Aug 25</text>
+      <text id="p2-xtick-sep-25" class="tick" x="204.40" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 204.40 251.92)">Sep 25</text>
+      <text id="p2-xtick-oct-25" class="tick" x="217.20" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 217.20 251.92)">Oct 25</text>
+      <text id="p2-xtick-nov-25" class="tick" x="230" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 230 251.92)">Nov 25</text>
+      <text id="p2-xtick-dec-25" class="tick" x="242.80" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 242.80 251.92)">Dec 25</text>
+      <text id="p2-xtick-jan-26" class="tick" x="255.60" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 255.60 251.92)">Jan 26</text>
+      <text id="p2-xtick-feb-26" class="tick" x="268.40" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 268.40 251.92)">Feb 26</text>
+      <text id="p2-xtick-mar-26" class="tick" x="281.20" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 281.20 251.92)">Mar 26</text>
+      <text id="p2-xtick-apr-26" class="tick" x="294" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 294 251.92)">Apr 26</text>
+      <text id="p2-xtick-may-26" class="tick" x="306.80" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 306.80 251.92)">May 26</text>
+      <text id="p2-xtick-jun-26" class="tick" x="319.60" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 319.60 251.92)">Jun 26</text>
+      <text id="p2-xtick-jul-26" class="tick" x="332.40" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 332.40 251.92)">Jul 26</text>
+      <text id="p2-xtick-aug-26" class="tick" x="345.20" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 345.20 251.92)">Aug 26</text>
+      <text id="p2-xtick-sep-26" class="tick" x="358" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 358 251.92)">Sep 26</text>
+      <text id="p2-xtick-oct-26" class="tick" x="370.80" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 370.80 251.92)">Oct 26</text>
+      <text id="p2-xtick-nov-26" class="tick" x="383.60" y="251.92" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end" transform="rotate(-45 383.60 251.92)">Nov 26</text>
+    </g>
+    <g id="p2-series-saving-rate" class="series">
+      <path id="p2-line-saving-rate" class="line" d="M 76.40 89.79 L 89.20 105.38 L 102 89.79 L 114.80 89.79 L 127.60 89.79 L 140.40 76.79 L 153.20 89.79 L 166 94.98 L 178.80 100.18 L 191.60 102.78 L 204.40 105.38 L 217.20 110.58 L 230 110.58 L 242.80 107.98 L 255.60 92.38 L 268.40 100.18 L 281.20 105.38 L 294 123.57 L 306.80 126.17 L 319.60 128.77 L 332.40 120.97 L 345.20 133.97 L 358 141.76 L 370.80 126.17 L 383.60 128.77" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Nov 24 — Saving rate: 5.7%</title>
+        <circle id="p2-mark-saving-rate-nov-24" class="point" cx="76.40" cy="89.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="76.40" cy="89.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 24 — Saving rate: 5.1%</title>
+        <circle id="p2-mark-saving-rate-dec-24" class="point" cx="89.20" cy="105.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="89.20" cy="105.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 25 — Saving rate: 5.7%</title>
+        <circle id="p2-mark-saving-rate-jan-25" class="point" cx="102" cy="89.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="102" cy="89.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb 25 — Saving rate: 5.7%</title>
+        <circle id="p2-mark-saving-rate-feb-25" class="point" cx="114.80" cy="89.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="114.80" cy="89.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 25 — Saving rate: 5.7%</title>
+        <circle id="p2-mark-saving-rate-mar-25" class="point" cx="127.60" cy="89.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="127.60" cy="89.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr 25 — Saving rate: 6.2%</title>
+        <circle id="p2-mark-saving-rate-apr-25" class="point" cx="140.40" cy="76.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="140.40" cy="76.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 25 — Saving rate: 5.7%</title>
+        <circle id="p2-mark-saving-rate-may-25" class="point" cx="153.20" cy="89.79" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="153.20" cy="89.79" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 25 — Saving rate: 5.5%</title>
+        <circle id="p2-mark-saving-rate-jun-25" class="point" cx="166" cy="94.98" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="166" cy="94.98" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul 25 — Saving rate: 5.3%</title>
+        <circle id="p2-mark-saving-rate-jul-25" class="point" cx="178.80" cy="100.18" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="178.80" cy="100.18" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 25 — Saving rate: 5.2%</title>
+        <circle id="p2-mark-saving-rate-aug-25" class="point" cx="191.60" cy="102.78" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="191.60" cy="102.78" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 25 — Saving rate: 5.1%</title>
+        <circle id="p2-mark-saving-rate-sep-25" class="point" cx="204.40" cy="105.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="204.40" cy="105.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 25 — Saving rate: 4.9%</title>
+        <circle id="p2-mark-saving-rate-oct-25" class="point" cx="217.20" cy="110.58" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="217.20" cy="110.58" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 25 — Saving rate: 4.9%</title>
+        <circle id="p2-mark-saving-rate-nov-25" class="point" cx="230" cy="110.58" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="230" cy="110.58" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 25 — Saving rate: 5.0%</title>
+        <circle id="p2-mark-saving-rate-dec-25" class="point" cx="242.80" cy="107.98" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="242.80" cy="107.98" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jan 26 — Saving rate: 5.6%</title>
+        <circle id="p2-mark-saving-rate-jan-26" class="point" cx="255.60" cy="92.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="255.60" cy="92.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Feb 26 — Saving rate: 5.3%</title>
+        <circle id="p2-mark-saving-rate-feb-26" class="point" cx="268.40" cy="100.18" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="268.40" cy="100.18" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Mar 26 — Saving rate: 5.1%</title>
+        <circle id="p2-mark-saving-rate-mar-26" class="point" cx="281.20" cy="105.38" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="281.20" cy="105.38" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Apr 26 — Saving rate: 4.4%</title>
+        <circle id="p2-mark-saving-rate-apr-26" class="point" cx="294" cy="123.57" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="294" cy="123.57" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>May 26 — Saving rate: 4.3%</title>
+        <circle id="p2-mark-saving-rate-may-26" class="point" cx="306.80" cy="126.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="306.80" cy="126.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 26 — Saving rate: 4.2%</title>
+        <circle id="p2-mark-saving-rate-jun-26" class="point" cx="319.60" cy="128.77" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="319.60" cy="128.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jul 26 — Saving rate: 4.5%</title>
+        <circle id="p2-mark-saving-rate-jul-26" class="point" cx="332.40" cy="120.97" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="332.40" cy="120.97" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 26 — Saving rate: 4.0%</title>
+        <circle id="p2-mark-saving-rate-aug-26" class="point" cx="345.20" cy="133.97" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="345.20" cy="133.97" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 26 — Saving rate: 3.7%</title>
+        <circle id="p2-mark-saving-rate-sep-26" class="point" cx="358" cy="141.76" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="358" cy="141.76" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 26 — Saving rate: 4.3%</title>
+        <circle id="p2-mark-saving-rate-oct-26" class="point" cx="370.80" cy="126.17" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="370.80" cy="126.17" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Nov 26 — Saving rate: 4.2%</title>
+        <circle id="p2-mark-saving-rate-nov-26" class="point" cx="383.60" cy="128.77" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="383.60" cy="128.77" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p2-reference-lines">
+      <line id="p2-ref-2010-2019-average-0" class="reference" x1="70" y1="78.09" x2="390" y2="78.09" stroke="#4b5563" stroke-width="1.50" stroke-dasharray="3 3"/>
+      <text id="p2-ref-2010-2019-average-0-label" class="reference-label" x="386" y="74.09" fill="#4b5563" font-size="11" style="font-size:11px" font-weight="600" text-anchor="end">2010-2019 average</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <g id="brand">
+  <svg x="20" y="405" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="420" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:50185/a/1b212ce80cd4203a6c377d62f5840bee.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>The headline point holds: personal income excluding capital gains rose <strong>4.8%</strong> in the year to November 2026, or <strong>1.0% after inflation</strong>, and almost every component figure matches BEA's December 23 release. One dollar figure is wrong: rental income is about <strong>$1.22 trillion, not $2.14 trillion</strong>. The article's definition of disposable income also leaves out about $2.1 trillion of social insurance contributions.</p><p>The main omission: spending grew faster than after-tax income (outlays +6.3%, disposable income +5.5%), so saving fell about 9% and the saving rate slid from 4.9% to 4.2% (5.7% two years earlier). <strong>Rating: 1 Pinocchio</strong> (mostly true, with one clear error and a material omission).</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece argues consumers fund spending from rising incomes but does not say that spending grew faster than disposable income (+6.3% against +5.5%), that the saving rate fell from 4.9% to 4.2% in a year (5.7% two years earlier), or that total wages rose only about 0.2% after inflation.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 90/100 — honest</strong> &middot; <strong>Bias +36/100 — somewhat biased</strong></p><p>36 claims graded, 0 not gradable, 9 fell short. In this article only. <strong>Citejacking:</strong> #30 leans on cited evidence that does not carry it.</p></div>
+<p><strong>27</strong> true &middot; <strong>7</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> false &middot; <strong>36</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>28</td><td>incomes outgrew the second wave so far</td><td><strong>true</strong> &middot; central claim</td><td>#1, #2, #3 — supported<br>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-false"><td>17</td><td>to an annual rate of $2.14 trillion</td><td><strong>false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 12)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-partially-false"><td>27</td><td>Disposable income = income from all sources tallied above (except capital gains), minus taxes.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 25)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></td></tr><tr class="verdict-mostly-true"><td>30</td><td>They’ve been funding it with their rising incomes, and they save the rest of their incomes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#5, #24, #25 — overreach<br>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>accounting for 9.2% of total income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#20 — supported<br>Checked against: <code>health.medicare_geographic_variation</code>; <a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></td></tr><tr class="verdict-mostly-true"><td>36</td><td>We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-mostly-true"><td>38</td><td>I debunk the deplete-their-savings theory with data on actual savings</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></td></tr><tr class="verdict-true"><td>1</td><td>The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>5</td><td>In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>7</td><td>Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>8</td><td>Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>9</td><td>Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>10</td><td>Since January 2020, compensation of employees has risen by 41%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>11</td><td>Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>12</td><td>Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>14</td><td>Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>15</td><td>Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>16</td><td>Rental income (double purple line) rose by 6.6% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>18</td><td>Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>19</td><td>Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>20</td><td>Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>21</td><td>Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>22</td><td>Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>24</td><td>Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>25</td><td>Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>26</td><td>Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>31</td><td>here I debunk the borrow-it-on-their-credit-cards bogus-theory</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code>; <a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></td></tr><tr class="verdict-true"><td>32</td><td>There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></td></tr><tr class="verdict-true"><td>33</td><td>on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</td><td><strong>true</strong> &middot; causal claim</td><td>#19 — supported<br>Checked against: <code>econ.social_security_cola; health.ssa_oasdi_county</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></td></tr><tr class="verdict-true"><td>35</td><td>on very low unemployment. But it spikes massively during recessions.</td><td><strong>true</strong></td><td>#23 — supported<br>Checked against: <code>econ.fred_indicators (UNRATE)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></td></tr><tr class="verdict-true"><td>37</td><td>consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</td><td><strong>true</strong></td><td>#3, #5 — supported<br>Checked against: <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-mostly-true"><td>38</td><td>I debunk the deplete-their-savings theory with data on actual savings</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></td></tr><tr class="verdict-true"><td>37</td><td>consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</td><td><strong>true</strong></td><td>#3, #5 — supported<br>Checked against: <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>36</td><td>We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>35</td><td>on very low unemployment. But it spikes massively during recessions.</td><td><strong>true</strong></td><td>#23 — supported<br>Checked against: <code>econ.fred_indicators (UNRATE)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#20 — supported<br>Checked against: <code>health.medicare_geographic_variation</code>; <a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></td></tr><tr class="verdict-true"><td>33</td><td>on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</td><td><strong>true</strong> &middot; causal claim</td><td>#19 — supported<br>Checked against: <code>econ.social_security_cola; health.ssa_oasdi_county</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></td></tr><tr class="verdict-true"><td>32</td><td>There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></td></tr><tr class="verdict-true"><td>31</td><td>here I debunk the borrow-it-on-their-credit-cards bogus-theory</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code>; <a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></td></tr><tr class="verdict-mostly-true"><td>30</td><td>They’ve been funding it with their rising incomes, and they save the rest of their incomes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#5, #24, #25 — overreach<br>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>28</td><td>incomes outgrew the second wave so far</td><td><strong>true</strong> &middot; central claim</td><td>#1, #2, #3 — supported<br>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-partially-false"><td>27</td><td>Disposable income = income from all sources tallied above (except capital gains), minus taxes.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 25)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></td></tr><tr class="verdict-true"><td>26</td><td>Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>25</td><td>Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>24</td><td>Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>22</td><td>Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>21</td><td>Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>20</td><td>Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>19</td><td>Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>18</td><td>Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-false"><td>17</td><td>to an annual rate of $2.14 trillion</td><td><strong>false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 12)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>16</td><td>Rental income (double purple line) rose by 6.6% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>15</td><td>Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>14</td><td>Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>accounting for 9.2% of total income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>12</td><td>Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>11</td><td>Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>10</td><td>Since January 2020, compensation of employees has risen by 41%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>9</td><td>Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>8</td><td>Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>7</td><td>Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>5</td><td>In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>4</td><td>Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>2</td><td>Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>1</td><td>The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>13</td><td>accounting for 9.2% of total income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>7</td><td>Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>37</td><td>consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</td><td><strong>true</strong></td><td>#3, #5 — supported<br>Checked against: <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-partially-false"><td>27</td><td>Disposable income = income from all sources tallied above (except capital gains), minus taxes.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 25)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></td></tr><tr class="verdict-true"><td>24</td><td>Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>14</td><td>Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#20 — supported<br>Checked against: <code>health.medicare_geographic_variation</code>; <a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></td></tr><tr class="verdict-true"><td>9</td><td>Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>18</td><td>Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>31</td><td>here I debunk the borrow-it-on-their-credit-cards bogus-theory</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code>; <a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></td></tr><tr class="verdict-mostly-true"><td>38</td><td>I debunk the deplete-their-savings theory with data on actual savings</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></td></tr><tr class="verdict-true"><td>5</td><td>In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>11</td><td>Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>28</td><td>incomes outgrew the second wave so far</td><td><strong>true</strong> &middot; central claim</td><td>#1, #2, #3 — supported<br>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>12</td><td>Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>21</td><td>Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>20</td><td>Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>33</td><td>on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</td><td><strong>true</strong> &middot; causal claim</td><td>#19 — supported<br>Checked against: <code>econ.social_security_cola; health.ssa_oasdi_county</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></td></tr><tr class="verdict-true"><td>35</td><td>on very low unemployment. But it spikes massively during recessions.</td><td><strong>true</strong></td><td>#23 — supported<br>Checked against: <code>econ.fred_indicators (UNRATE)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></td></tr><tr class="verdict-true"><td>2</td><td>Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>25</td><td>Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>15</td><td>Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>16</td><td>Rental income (double purple line) rose by 6.6% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>10</td><td>Since January 2020, compensation of employees has risen by 41%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>19</td><td>Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>1</td><td>The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>32</td><td>There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></td></tr><tr class="verdict-mostly-true"><td>30</td><td>They’ve been funding it with their rising incomes, and they save the rest of their incomes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#5, #24, #25 — overreach<br>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-false"><td>17</td><td>to an annual rate of $2.14 trillion</td><td><strong>false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 12)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>22</td><td>Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>8</td><td>Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-mostly-true"><td>36</td><td>We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>4</td><td>Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>17</td><td>to an annual rate of $2.14 trillion</td><td><strong>false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 12)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>accounting for 9.2% of total income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-mostly-true"><td>38</td><td>I debunk the deplete-their-savings theory with data on actual savings</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></td></tr><tr class="verdict-mostly-true"><td>30</td><td>They’ve been funding it with their rising incomes, and they save the rest of their incomes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#5, #24, #25 — overreach<br>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#20 — supported<br>Checked against: <code>health.medicare_geographic_variation</code>; <a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></td></tr><tr class="verdict-mostly-true"><td>36</td><td>We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-partially-false"><td>27</td><td>Disposable income = income from all sources tallied above (except capital gains), minus taxes.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 25)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></td></tr><tr class="verdict-true"><td>1</td><td>The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>5</td><td>In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>7</td><td>Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>8</td><td>Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>9</td><td>Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>10</td><td>Since January 2020, compensation of employees has risen by 41%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>11</td><td>Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>12</td><td>Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>14</td><td>Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>15</td><td>Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>16</td><td>Rental income (double purple line) rose by 6.6% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>18</td><td>Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>19</td><td>Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>20</td><td>Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>21</td><td>Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>22</td><td>Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>24</td><td>Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>25</td><td>Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>26</td><td>Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>31</td><td>here I debunk the borrow-it-on-their-credit-cards bogus-theory</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code>; <a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></td></tr><tr class="verdict-true"><td>32</td><td>There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></td></tr><tr class="verdict-true"><td>35</td><td>on very low unemployment. But it spikes massively during recessions.</td><td><strong>true</strong></td><td>#23 — supported<br>Checked against: <code>econ.fred_indicators (UNRATE)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></td></tr><tr class="verdict-true"><td>37</td><td>consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</td><td><strong>true</strong></td><td>#3, #5 — supported<br>Checked against: <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>33</td><td>on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</td><td><strong>true</strong> &middot; causal claim</td><td>#19 — supported<br>Checked against: <code>econ.social_security_cola; health.ssa_oasdi_county</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></td></tr><tr class="verdict-true"><td>28</td><td>incomes outgrew the second wave so far</td><td><strong>true</strong> &middot; central claim</td><td>#1, #2, #3 — supported<br>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>28</td><td>incomes outgrew the second wave so far</td><td><strong>true</strong> &middot; central claim</td><td>#1, #2, #3 — supported<br>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>33</td><td>on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</td><td><strong>true</strong> &middot; causal claim</td><td>#19 — supported<br>Checked against: <code>econ.social_security_cola; health.ssa_oasdi_county</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></td></tr><tr class="verdict-mostly-true"><td>34</td><td>driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#20 — supported<br>Checked against: <code>health.medicare_geographic_variation</code>; <a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></td></tr><tr class="verdict-true"><td>35</td><td>on very low unemployment. But it spikes massively during recessions.</td><td><strong>true</strong></td><td>#23 — supported<br>Checked against: <code>econ.fred_indicators (UNRATE)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></td></tr><tr class="verdict-true"><td>37</td><td>consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</td><td><strong>true</strong></td><td>#3, #5 — supported<br>Checked against: <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>30</td><td>They’ve been funding it with their rising incomes, and they save the rest of their incomes.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#5, #24, #25 — overreach<br>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>26</td><td>Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>1</td><td>The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PCEPI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PI)</code>; <a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PI, PCEPI)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-true"><td>5</td><td>In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></td></tr><tr class="verdict-true"><td>32</td><td>There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></td></tr><tr class="verdict-mostly-true"><td>38</td><td>I debunk the deplete-their-savings theory with data on actual savings</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators (PSAVERT)</code>; <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></td></tr><tr class="verdict-true"><td>31</td><td>here I debunk the borrow-it-on-their-credit-cards bogus-theory</td><td><strong>true</strong></td><td>Checked against: <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code>; <a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></td></tr><tr class="verdict-false"><td>17</td><td>to an annual rate of $2.14 trillion</td><td><strong>false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 12)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-partially-false"><td>27</td><td>Disposable income = income from all sources tallied above (except capital gains), minus taxes.</td><td><strong>partially false</strong></td><td>Checked against: <code>econ.national_accounts (T20100 line 25)</code>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></td></tr><tr class="verdict-true"><td>16</td><td>Rental income (double purple line) rose by 6.6% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></td></tr><tr class="verdict-true"><td>8</td><td>Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>9</td><td>Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>11</td><td>Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>14</td><td>Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-true"><td>15</td><td>Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>accounting for 9.2% of total income</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-true"><td>12</td><td>Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr><tr class="verdict-mostly-true"><td>23</td><td>Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>18</td><td>Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>19</td><td>Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>20</td><td>Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>21</td><td>Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>22</td><td>Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>24</td><td>Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>25</td><td>Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></td></tr><tr class="verdict-true"><td>7</td><td>Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>10</td><td>Since January 2020, compensation of employees has risen by 41%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></td></tr><tr class="verdict-true"><td>4</td><td>Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</td><td><strong>true</strong></td><td>Checked against: <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></td></tr><tr class="verdict-mostly-true"><td>36</td><td>We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</td><td><strong>mostly true</strong> &middot; causal claim</td><td>Checked against: <a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a>; <a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>3</td><td>So adjusted for inflation, income from all sources except capital gains rose by 1.0% year-over-year, according to the Bureau of Economic Analysis today.</td><td><strong>true</strong></td></tr>
+<tr class="verdict-true"><td>6</td><td>In dollar terms, they saved at an annual rate of $1.04 trillion in November that they added to their savings, according to the Bureau of Economic Analysis today.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The second wave of inflation has been washing over the economy, rising by 3.8% year-over-year in November</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.8%</dd>
+<dt>Warehouse says</dt><dd>3.75% <code>econ.fred_indicators (PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>PCE price index 132.847 against 128.045; BEA's release states 3.8%.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='PCEPI' AND &quot;date&quot; IN ('2025-11-01','2026-11-01')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Personal incomes from all sources except capital gains – capital gains are where the billionaires make their billions and they’re excluded here – grew by 4.8% year-over-year.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>4.8%</dd>
+<dt>Warehouse says</dt><dd>4.81% <code>econ.fred_indicators (PI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Personal income $28,017.8B against $26,731.4B. The remark about billionaires is rhetoric and is not graded.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;,&quot;value&quot; FROM econ.fred_indicators WHERE series='PI' AND &quot;date&quot; IN ('2025-11-01','2026-11-01')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; So adjusted for inflation, income from all sources except capital gains rose by 1.0% year-over-year, according to the Bureau of Economic Analysis today.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>1.0%</dd>
+<dt>Warehouse says</dt><dd>1.02% <code>econ.fred_indicators (PI, PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Recomputed from BEA's nominal income and PCE price index.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Without government social benefit payments to consumers, inflation-adjusted income from all other sources rose by 0.9% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>0.9%</dd>
+<dt>Independent evidence</dt><dd>0.94%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></li></ul></dd>
+<dt>Why</dt><dd>Recomputed from BEA series; FRED W875RX1 (real income excluding transfer receipts) also gives +0.94%.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; In November, the savings rate was +4.2%, meaning that they spent 95.8% of their disposable after-tax income and saved the remaining 4.2%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>4.2%</dd>
+<dt>Warehouse says</dt><dd>4.2% <code>econ.fred_indicators (PSAVERT)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the release; outlays are 95.8% of disposable income.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; In dollar terms, they saved at an annual rate of $1.04 trillion in November that they added to their savings, according to the Bureau of Economic Analysis today.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$1.04T</dd>
+<dt>Independent evidence</dt><dd>$1.0378T<ul class="claim-sources"><li><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></li></ul></dd>
+<dt>Why</dt><dd>An annual rate, as stated; the article explains later that it is not the month's amount.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Compensation of employees (wages and salaries plus employer contributions to employee pension and insurance funds and to government social insurance) accounted for 59% of total income. Not adjusted for inflation, compensation of employees increased by 4.2% year-over-year, to an annual rate of $16.6 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>59%; 4.2%; $16.6T</dd>
+<dt>Independent evidence</dt><dd>59.4%; 4.25%; $16.64T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED W209RC1</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series W209RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; Wages and salaries alone (blue): Private industries: +4.2% YoY (to $11.7 trillion annual rate) Government: +2.4% YoY (to $2.0 trillion annual rate)</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+4.2% $11.7T; +2.4% $2.0T</dd>
+<dt>Independent evidence</dt><dd>+4.18% $11.72T; +2.44% $1.98T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A132RC1 and B202RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Employer contributions (purple double line): +5.8% YoY (to $2.9 trillion annual rate).</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+5.8% $2.9T</dd>
+<dt>Independent evidence</dt><dd>+5.79% $2.94T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A038RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; Since January 2020, compensation of employees has risen by 41%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>41%</dd>
+<dt>Independent evidence</dt><dd>40.99%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1&amp;cosd=2019-12-01">FRED W209RC1</a></li></ul></dd>
+<dt>Why</dt><dd>$11,800.2B to $16,636.9B, in current dollars.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; Income from assets, small businesses, farms, and rentals accounted for 29.4% of total income.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>29.4%</dd>
+<dt>Independent evidence</dt><dd>29.36%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></li></ul></dd>
+<dt>Why</dt><dd>Sum of interest, dividends, proprietors' and rental income over personal income.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; Interest income (blue line in the chart below) began to soar after the Fed started raising its policy rates in 2022. In November, it rose by 5.3% year-over-year, to an annual rate of $2.56 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+5.3% $2.56T</dd>
+<dt>Independent evidence</dt><dd>+5.28% $2.563T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></li></ul></dd>
+<dt>Why</dt><dd>Interest income was $1,466B in March 2022 and $2,255B by December 2023.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; accounting for 9.2% of total income</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>9.2%</dd>
+<dt>Independent evidence</dt><dd>9.15% (9.1% rounded)<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The share is 9.1%, not 9.2%.</dd>
+<dt>Why</dt><dd>Interest share of income: 2,562.6 / 28,017.8 = 9.146%, a rounding slip.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; Dividend income (red) rose by 3.7% year-over-year, to an annual rate of $2.24 trillion, accounting for 8.0% of total income.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+3.7% $2.24T 8.0%</dd>
+<dt>Independent evidence</dt><dd>+3.71% $2.238T 7.99%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series PDI.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Proprietor’s income from small businesses and farms (gold) rose by 8.8% year-over-year to an annual rate of $2.2 trillion, accounting for 7.9% of total income.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+8.8% $2.2T 7.9%</dd>
+<dt>Independent evidence</dt><dd>+8.80% $2.203T 7.86%<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PI,W209RC1,A132RC1,B202RC1,A038RC1,A576RC1,A041RC1,A048RC1,PII,PDI&amp;cosd=2019-12-01">FRED component series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A041RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Rental income (double purple line) rose by 6.6% year-over-year</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+6.6% (4.4% of income)</dd>
+<dt>Independent evidence</dt><dd>+6.59% (4.36%)<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A048RC1; the growth rate and the 4.4% share are correct.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#17 &middot; <strong>false</strong> &mdash; to an annual rate of $2.14 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$2.14T</dd>
+<dt>Warehouse says</dt><dd>$1.20T (2026Q3) <code>econ.national_accounts (T20100 line 12)</code></dd>
+<dt>Independent evidence</dt><dd>$1.222T (Nov 2026)<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A048RC1</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Rental income is about $1.22T, not $2.14T.</dd>
+<dt>Why</dt><dd>The article's own 4.4% share of $28.0T also implies about $1.23T.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT time_period, data_value FROM econ.national_accounts WHERE tablename='T20100' AND frequency='Q' AND line_number='12' AND time_period IN ('2025Q3','2026Q3')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; Government social benefits to persons rose by 5.2% year-over-year to an annual rate of $5.2 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+5.2% $5.2T</dd>
+<dt>Independent evidence</dt><dd>+5.20% $5.186T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A063RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; Social Security (red) rose by 5.9% year-over-year to an annual rate of $1.67 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+5.9% $1.67T</dd>
+<dt>Independent evidence</dt><dd>+5.91% $1.672T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series W823RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; Medicare (gold) rose by 10.8% year-over-year to an annual rate of $1.37 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+10.8% $1.37T</dd>
+<dt>Independent evidence</dt><dd>+10.77% $1.375T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series W824RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; Medicaid (blue) rose by 6.0% year-over-year to an annual rate of $1.13 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+6.0% $1.13T</dd>
+<dt>Independent evidence</dt><dd>+6.02% $1.133T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series W729RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Veterans’ benefits (dotted green) rose by 14.9% year-over-year to $310 billion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+14.9% $310B</dd>
+<dt>Independent evidence</dt><dd>+14.94% $313.9B<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series W826RC1; $310B is a two-figure rounding.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#23 &middot; <strong>mostly true</strong> &mdash; Unemployment insurance benefits (double purple) continued to plunge, -12.6% year-over-year, to $30 billion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>-12.6% $30B</dd>
+<dt>Independent evidence</dt><dd>-12.6% $32.6B<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The -12.6% is right, but benefits were not still plunging: flat the year before ($37.0B Nov 2024, $37.3B Nov 2025) and flat since September ($32.5B to $32.6B). $32.6B rounds to $33B, not $30B.</dd>
+<dt>Why</dt><dd>BEA series W825RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Disposable income rose by 5.5% year-over-year to an annual rate of $24.6 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+5.5% $24.6T</dd>
+<dt>Independent evidence</dt><dd>+5.50% $24.587T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series DSPI.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; Personal outlays rose by 6.3% year-over-year, to an annual rate of $23.55 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>+6.3% $23.55T</dd>
+<dt>Independent evidence</dt><dd>+6.25% $23.549T<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED transfer series</a></li></ul></dd>
+<dt>Why</dt><dd>BEA series A068RC1.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; Personal outlays = consumer spending plus interest payments to lenders and transfer payments to governments and to the rest of the world.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>BEA: PCE, personal interest payments and personal current transfer payments<ul class="claim-sources"><li><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></li></ul></dd>
+<dt>Why</dt><dd>Matches BEA's definition in the release.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#27 &middot; <strong>partially false</strong> &mdash; Disposable income = income from all sources tallied above (except capital gains), minus taxes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Contributions $2.10T (2026Q3) <code>econ.national_accounts (T20100 line 25)</code></dd>
+<dt>Independent evidence</dt><dd>$2.120T (Nov 2026)<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED A061RC1</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>BEA also subtracts contributions for government social insurance ($2.12T) and adds business transfer receipts; the sources tallied above sum to about $30.0T, not the $28.0T of personal income.</dd>
+<dt>Why</dt><dd>BEA's table shows personal income net of contributions before taxes are subtracted.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT time_period, line_description, data_value FROM econ.national_accounts WHERE tablename='T20100' AND frequency='Q' AND time_period='2026Q3' AND line_number IN ('1','25','26','27')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; incomes outgrew the second wave so far</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>+1.02%; low of +0.06% in April 2026 <code>econ.fred_indicators (PI, PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1, #2, #3</dd>
+<dt>What that evidence found</dt><dd>Real personal income rose 1.0% year over year in November and was positive year over year in every month of 2026.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>True, though the margin has narrowed from 2.1% a year earlier.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#29 &middot; <strong>mostly true</strong> &mdash; which was not the case during the first wave of inflation, when incomes got clocked in the face by raging price increases</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Real income negative y/y Jan and Mar-Nov 2022; positive May-Dec 2021 <code>econ.fred_indicators (PI, PCEPI)</code></dd>
+<dt>Independent evidence</dt><dd>Real income ex transfers: -1.1% at worst (June 2022)<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W875RX1">FRED W875RX1</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Not in 2021, when real income still rose. Excluding transfers it grew year over year through April 2022 and was flat or down only from May to November 2022, at worst -1.1%.</dd>
+<dt>Why</dt><dd>The large 2022 drops on the all-income measure partly reflect stimulus payments in the base months.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#30 &middot; <strong>mostly true</strong> &mdash; They’ve been funding it with their rising incomes, and they save the rest of their incomes.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Saving rate 4.9% to 4.2% <code>econ.fred_indicators (PSAVERT)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#5, #24, #25</dd>
+<dt>What that evidence found</dt><dd>Outlays rose 6.3% and disposable income 5.5%; the saving rate fell from 4.9% to 4.2%.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Most of the added spending was covered by added income, but about $104B came from saving less, which the piece does not say.</dd>
+<dt>Why</dt><dd>Consumers as a whole still save, so savings are not being run down.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; here I debunk the borrow-it-on-their-credit-cards bogus-theory</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Card balances +4.2% y/y (NY Fed 2026Q3); revolving credit +3.4% (Oct) <code>econ.household_debt_credit; econ.fred_indicators (REVOLSL)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/12/01/credit-card-delinquencies-balances-debt-to-income-payment-volume-credit-limits-in-q3-2026-americans-and-their-plastic/">Wolf Street credit card analysis</a></li></ul></dd>
+<dt>Why</dt><dd>Card balances grew more slowly than outlays (+6.3%), so card borrowing is not what drives the spending.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#32 &middot; <strong>true</strong> &mdash; There was never a month in the data going back to 1960, when consumers spent more than they earned. The savings rate was always positive</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Minimum 1.4% since 1967 <code>econ.fred_indicators (PSAVERT)</code></dd>
+<dt>Independent evidence</dt><dd>FRED from 1959 shows no negative month<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSAVERT">FRED PSAVERT</a></li></ul></dd>
+<dt>Why</dt><dd>True for monthly data since 1960 as currently revised. Annual data show negative saving in 1932 and 1933, before the stated window.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#33 &middot; <strong>true</strong> &mdash; on more retirees drawing benefits, and benefits being adjusted to inflation via COLAs</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>COLA 2.8%; retired workers +3.6% (Dec 2024 to Dec 2025) <code>econ.social_security_cola; health.ssa_oasdi_county</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W823RC1</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#19</dd>
+<dt>What that evidence found</dt><dd>Social Security benefits rose 5.9%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Both named drivers are present and of similar size.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#34 &middot; <strong>mostly true</strong> &mdash; driven by a mix of more people having turned 65 and entering the system, and on higher healthcare expenses</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Enrollment 69.5M (2023) to 71.0M (2024), +2.2% <code>health.medicare_geographic_variation</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://medicare.chir.georgetown.edu/beyond-insolvency-the-bigger-picture-of-medicares-2026-financial-outlook/">Medicare Trustees 2026 overview (Georgetown CHIR)</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#20</dd>
+<dt>What that evidence found</dt><dd>Medicare benefits rose 10.8%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>Enrollment grows about 2% a year, so most of the 10.8% rise is spending per enrollee; the sentence gives no split.</dd>
+<dt>Why</dt><dd>The warehouse enrollment series ends in 2024, so the recent rate is inferred from it.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#35 &middot; <strong>true</strong> &mdash; on very low unemployment. But it spikes massively during recessions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Unemployment rate 4.0% in November 2026 <code>econ.fred_indicators (UNRATE)</code></dd>
+<dt>Independent evidence</dt><dd>UI benefits reached $613.9B (annual rate) in January 2021<ul class="claim-sources"><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=A063RC1,W823RC1,W824RC1,W729RC1,W826RC1,W825RC1,PCTR,DSPI,A068RC1,PMSAVE&amp;cosd=2019-12-01">FRED W825RC1</a></li></ul></dd>
+<dt>Rests on</dt><dd>#23</dd>
+<dt>What that evidence found</dt><dd>Unemployment insurance benefits were $32.6B, down 12.6%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Both parts check out.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#36 &middot; <strong>mostly true</strong> &mdash; We can see these savings show up in many places, including in the ballooning balances of money market funds and CDs that contributed to the record interest income</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Household MMF balances -$41B in Q3; large CDs a record $2.62T; interest income $2.563T, the series high<ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></li><li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=PII">FRED PII</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>CD balances rose, but the author's own linked post says household and total money market fund balances fell in Q3 2026. Interest income is a record.</dd>
+<dt>Why</dt><dd>Balances have more than doubled since 2022 but money fund balances were not still rising in the latest quarter.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#37 &middot; <strong>true</strong> &mdash; consumers are out-earning inflation, and they are energetically spending, but less than they’re making, and they are saving the rest</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Real spending +2.5% y/y; saving rate 4.2% <code>econ.fred_indicators (PCE, PCEPI, PSAVERT)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li></ul></dd>
+<dt>Rests on</dt><dd>#3, #5</dd>
+<dt>What that evidence found</dt><dd>Real income +1.0%, saving rate 4.2%.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>All three parts hold.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#38 &middot; <strong>mostly true</strong> &mdash; I debunk the deplete-their-savings theory with data on actual savings</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Saving rate 4.2%, down from 4.9% <code>econ.fred_indicators (PSAVERT)</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://wolfstreet.com/2026/12/11/americans-piles-of-interest-earning-low-risk-investments-money-market-fund-and-cd-balances/">Wolf Street money market and CD balances</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Households in aggregate are still saving, but the saving flow is down about 9% from a year earlier and the linked post shows household money fund balances fell $41B in Q3.</dd>
+<dt>Why</dt><dd>A positive saving rate means savings are not being drawn down in aggregate.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$124,800</strong> &mdash; reader comment, not the article</li><li><strong>$124,000</strong> &mdash; reader comment</li><li><strong>$84,780</strong> &mdash; reader comment</li><li><strong>$105,000</strong> &mdash; reader comment</li><li><strong>$51,000</strong> &mdash; reader comment</li><li><strong>$33,000</strong> &mdash; reader comment</li><li><strong>$19,950</strong> &mdash; reader comment</li><li><strong>$15 million</strong> &mdash; reader comment</li><li><strong>$1 billion</strong> &mdash; reader comment</li><li><strong>$7.2 billion</strong> &mdash; reader comment</li><li><strong>$42,000</strong> &mdash; reader comment</li><li><strong>$84,000</strong> &mdash; reader comment</li><li><strong>$50k</strong> &mdash; reader comment</li><li><strong>$47k</strong> &mdash; reader comment</li><li><strong>47%</strong> &mdash; reader comment</li><li><strong>50%</strong> &mdash; reader comment</li><li><strong>10%</strong> &mdash; reader comment</li><li><strong>36%</strong> &mdash; reader comment</li></ul>
+</section>
+<section>
+<h2>Article against source, component by component</h2>
+<input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s0" checked><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s1"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s2"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s3"><input type="radio" name="s5-t1" class="srtbox" id="s5-t1-s4"><table><tr><th><label class="srth" for="s5-t1-s1">Item (Nov 2026 vs Nov 2025)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s2">Article<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s3">BEA (via FRED)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s5-t1-s4">Real change<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>Personal income</td><td>+4.8%</td><td>$28.02T, +4.8%</td><td>+1.0%</td></tr><tr><td>Compensation</td><td>59%; +4.2%; $16.6T</td><td>59.4%; +4.2%; $16.64T</td><td>+0.5%</td></tr><tr><td>Private wages</td><td>+4.2%; $11.7T</td><td>+4.2%; $11.72T</td><td>+0.4%</td></tr><tr><td>Government wages</td><td>+2.4%; $2.0T</td><td>+2.4%; $1.98T</td><td>-1.3%</td></tr><tr><td>Employer contributions</td><td>+5.8%; $2.9T</td><td>+5.8%; $2.94T</td><td>+2.0%</td></tr><tr><td>Interest</td><td>+5.3%; $2.56T; 9.2%</td><td>+5.3%; $2.563T; 9.1%</td><td>+1.5%</td></tr><tr><td>Dividends</td><td>+3.7%; $2.24T; 8.0%</td><td>+3.7%; $2.238T; 8.0%</td><td>0.0%</td></tr><tr><td>Proprietors</td><td>+8.8%; $2.2T; 7.9%</td><td>+8.8%; $2.203T; 7.9%</td><td>+4.9%</td></tr><tr><td><strong>Rental</strong></td><td>+6.6%; <strong>$2.14T</strong>; 4.4%</td><td>+6.6%; <strong>$1.222T</strong>; 4.4%</td><td>+2.7%</td></tr><tr><td>Social benefits</td><td>+5.2%; $5.2T</td><td>+5.2%; $5.19T</td><td>+1.4%</td></tr><tr><td>Social Security</td><td>+5.9%; $1.67T</td><td>+5.9%; $1.672T</td><td></td></tr><tr><td>Medicare</td><td>+10.8%; $1.37T</td><td>+10.8%; $1.375T</td><td></td></tr><tr><td>Medicaid</td><td>+6.0%; $1.13T</td><td>+6.0%; $1.133T</td><td></td></tr><tr><td>Veterans</td><td>+14.9%; $310B</td><td>+14.9%; $314B</td><td></td></tr><tr><td>Unemployment insurance</td><td>-12.6%; $30B</td><td>-12.6%; $32.6B</td><td></td></tr><tr><td>Disposable income</td><td>+5.5%; $24.6T</td><td>+5.5%; $24.59T</td><td>+1.7%</td></tr><tr><td>Outlays</td><td>+6.3%; $23.55T</td><td>+6.3%; $23.55T</td><td></td></tr></tbody><tbody class="srt s1"><tr><td>Compensation</td><td>59%; +4.2%; $16.6T</td><td>59.4%; +4.2%; $16.64T</td><td>+0.5%</td></tr><tr><td>Disposable income</td><td>+5.5%; $24.6T</td><td>+5.5%; $24.59T</td><td>+1.7%</td></tr><tr><td>Dividends</td><td>+3.7%; $2.24T; 8.0%</td><td>+3.7%; $2.238T; 8.0%</td><td>0.0%</td></tr><tr><td>Employer contributions</td><td>+5.8%; $2.9T</td><td>+5.8%; $2.94T</td><td>+2.0%</td></tr><tr><td>Government wages</td><td>+2.4%; $2.0T</td><td>+2.4%; $1.98T</td><td>-1.3%</td></tr><tr><td>Interest</td><td>+5.3%; $2.56T; 9.2%</td><td>+5.3%; $2.563T; 9.1%</td><td>+1.5%</td></tr><tr><td>Medicaid</td><td>+6.0%; $1.13T</td><td>+6.0%; $1.133T</td><td></td></tr><tr><td>Medicare</td><td>+10.8%; $1.37T</td><td>+10.8%; $1.375T</td><td></td></tr><tr><td>Outlays</td><td>+6.3%; $23.55T</td><td>+6.3%; $23.55T</td><td></td></tr><tr><td>Personal income</td><td>+4.8%</td><td>$28.02T, +4.8%</td><td>+1.0%</td></tr><tr><td>Private wages</td><td>+4.2%; $11.7T</td><td>+4.2%; $11.72T</td><td>+0.4%</td></tr><tr><td>Proprietors</td><td>+8.8%; $2.2T; 7.9%</td><td>+8.8%; $2.203T; 7.9%</td><td>+4.9%</td></tr><tr><td><strong>Rental</strong></td><td>+6.6%; <strong>$2.14T</strong>; 4.4%</td><td>+6.6%; <strong>$1.222T</strong>; 4.4%</td><td>+2.7%</td></tr><tr><td>Social benefits</td><td>+5.2%; $5.2T</td><td>+5.2%; $5.19T</td><td>+1.4%</td></tr><tr><td>Social Security</td><td>+5.9%; $1.67T</td><td>+5.9%; $1.672T</td><td></td></tr><tr><td>Unemployment insurance</td><td>-12.6%; $30B</td><td>-12.6%; $32.6B</td><td></td></tr><tr><td>Veterans</td><td>+14.9%; $310B</td><td>+14.9%; $314B</td><td></td></tr></tbody><tbody class="srt s2"><tr><td>Medicare</td><td>+10.8%; $1.37T</td><td>+10.8%; $1.375T</td><td></td></tr><tr><td>Veterans</td><td>+14.9%; $310B</td><td>+14.9%; $314B</td><td></td></tr><tr><td>Government wages</td><td>+2.4%; $2.0T</td><td>+2.4%; $1.98T</td><td>-1.3%</td></tr><tr><td>Dividends</td><td>+3.7%; $2.24T; 8.0%</td><td>+3.7%; $2.238T; 8.0%</td><td>0.0%</td></tr><tr><td>Private wages</td><td>+4.2%; $11.7T</td><td>+4.2%; $11.72T</td><td>+0.4%</td></tr><tr><td>Personal income</td><td>+4.8%</td><td>$28.02T, +4.8%</td><td>+1.0%</td></tr><tr><td>Social benefits</td><td>+5.2%; $5.2T</td><td>+5.2%; $5.19T</td><td>+1.4%</td></tr><tr><td>Interest</td><td>+5.3%; $2.56T; 9.2%</td><td>+5.3%; $2.563T; 9.1%</td><td>+1.5%</td></tr><tr><td>Disposable income</td><td>+5.5%; $24.6T</td><td>+5.5%; $24.59T</td><td>+1.7%</td></tr><tr><td>Employer contributions</td><td>+5.8%; $2.9T</td><td>+5.8%; $2.94T</td><td>+2.0%</td></tr><tr><td>Social Security</td><td>+5.9%; $1.67T</td><td>+5.9%; $1.672T</td><td></td></tr><tr><td>Medicaid</td><td>+6.0%; $1.13T</td><td>+6.0%; $1.133T</td><td></td></tr><tr><td>Outlays</td><td>+6.3%; $23.55T</td><td>+6.3%; $23.55T</td><td></td></tr><tr><td><strong>Rental</strong></td><td>+6.6%; <strong>$2.14T</strong>; 4.4%</td><td>+6.6%; <strong>$1.222T</strong>; 4.4%</td><td>+2.7%</td></tr><tr><td>Proprietors</td><td>+8.8%; $2.2T; 7.9%</td><td>+8.8%; $2.203T; 7.9%</td><td>+4.9%</td></tr><tr><td>Unemployment insurance</td><td>-12.6%; $30B</td><td>-12.6%; $32.6B</td><td></td></tr><tr><td>Compensation</td><td>59%; +4.2%; $16.6T</td><td>59.4%; +4.2%; $16.64T</td><td>+0.5%</td></tr></tbody><tbody class="srt s3"><tr><td>Personal income</td><td>+4.8%</td><td>$28.02T, +4.8%</td><td>+1.0%</td></tr><tr><td>Medicare</td><td>+10.8%; $1.37T</td><td>+10.8%; $1.375T</td><td></td></tr><tr><td>Veterans</td><td>+14.9%; $310B</td><td>+14.9%; $314B</td><td></td></tr><tr><td>Government wages</td><td>+2.4%; $2.0T</td><td>+2.4%; $1.98T</td><td>-1.3%</td></tr><tr><td>Dividends</td><td>+3.7%; $2.24T; 8.0%</td><td>+3.7%; $2.238T; 8.0%</td><td>0.0%</td></tr><tr><td>Private wages</td><td>+4.2%; $11.7T</td><td>+4.2%; $11.72T</td><td>+0.4%</td></tr><tr><td>Social benefits</td><td>+5.2%; $5.2T</td><td>+5.2%; $5.19T</td><td>+1.4%</td></tr><tr><td>Interest</td><td>+5.3%; $2.56T; 9.2%</td><td>+5.3%; $2.563T; 9.1%</td><td>+1.5%</td></tr><tr><td>Disposable income</td><td>+5.5%; $24.6T</td><td>+5.5%; $24.59T</td><td>+1.7%</td></tr><tr><td>Employer contributions</td><td>+5.8%; $2.9T</td><td>+5.8%; $2.94T</td><td>+2.0%</td></tr><tr><td>Social Security</td><td>+5.9%; $1.67T</td><td>+5.9%; $1.672T</td><td></td></tr><tr><td>Medicaid</td><td>+6.0%; $1.13T</td><td>+6.0%; $1.133T</td><td></td></tr><tr><td>Outlays</td><td>+6.3%; $23.55T</td><td>+6.3%; $23.55T</td><td></td></tr><tr><td><strong>Rental</strong></td><td>+6.6%; <strong>$2.14T</strong>; 4.4%</td><td>+6.6%; <strong>$1.222T</strong>; 4.4%</td><td>+2.7%</td></tr><tr><td>Proprietors</td><td>+8.8%; $2.2T; 7.9%</td><td>+8.8%; $2.203T; 7.9%</td><td>+4.9%</td></tr><tr><td>Unemployment insurance</td><td>-12.6%; $30B</td><td>-12.6%; $32.6B</td><td></td></tr><tr><td>Compensation</td><td>59%; +4.2%; $16.6T</td><td>59.4%; +4.2%; $16.64T</td><td>+0.5%</td></tr></tbody><tbody class="srt s4"><tr><td>Proprietors</td><td>+8.8%; $2.2T; 7.9%</td><td>+8.8%; $2.203T; 7.9%</td><td>+4.9%</td></tr><tr><td><strong>Rental</strong></td><td>+6.6%; <strong>$2.14T</strong>; 4.4%</td><td>+6.6%; <strong>$1.222T</strong>; 4.4%</td><td>+2.7%</td></tr><tr><td>Employer contributions</td><td>+5.8%; $2.9T</td><td>+5.8%; $2.94T</td><td>+2.0%</td></tr><tr><td>Disposable income</td><td>+5.5%; $24.6T</td><td>+5.5%; $24.59T</td><td>+1.7%</td></tr><tr><td>Interest</td><td>+5.3%; $2.56T; 9.2%</td><td>+5.3%; $2.563T; 9.1%</td><td>+1.5%</td></tr><tr><td>Social benefits</td><td>+5.2%; $5.2T</td><td>+5.2%; $5.19T</td><td>+1.4%</td></tr><tr><td>Personal income</td><td>+4.8%</td><td>$28.02T, +4.8%</td><td>+1.0%</td></tr><tr><td>Compensation</td><td>59%; +4.2%; $16.6T</td><td>59.4%; +4.2%; $16.64T</td><td>+0.5%</td></tr><tr><td>Private wages</td><td>+4.2%; $11.7T</td><td>+4.2%; $11.72T</td><td>+0.4%</td></tr><tr><td>Dividends</td><td>+3.7%; $2.24T; 8.0%</td><td>+3.7%; $2.238T; 8.0%</td><td>0.0%</td></tr><tr><td>Government wages</td><td>+2.4%; $2.0T</td><td>+2.4%; $1.98T</td><td>-1.3%</td></tr><tr><td>Social Security</td><td>+5.9%; $1.67T</td><td>+5.9%; $1.672T</td><td></td></tr><tr><td>Medicare</td><td>+10.8%; $1.37T</td><td>+10.8%; $1.375T</td><td></td></tr><tr><td>Medicaid</td><td>+6.0%; $1.13T</td><td>+6.0%; $1.133T</td><td></td></tr><tr><td>Veterans</td><td>+14.9%; $310B</td><td>+14.9%; $314B</td><td></td></tr><tr><td>Unemployment insurance</td><td>-12.6%; $30B</td><td>-12.6%; $32.6B</td><td></td></tr><tr><td>Outlays</td><td>+6.3%; $23.55T</td><td>+6.3%; $23.55T</td><td></td></tr></tbody></table><label class="srtreset" for="s5-t1-s0">reset order</label><p>Real changes are deflated by the PCE price index (+3.75%). The monthly component series are BEA series read through FRED. The warehouse holds the components only quarterly (econ.national_accounts, table T20100); as a cross-check, its 2026Q3 rental income is $1.20T against $1.14T a year earlier, compensation $16.45T against $15.78T, and the saving rate 4.1% against 5.2%.</p>
+</section>
+<section>
+<h2>What the article leaves out</h2>
+<ul><li><strong>Saving less paid for part of the spending.</strong> Outlays rose about $1,386 billion while disposable income rose $1,282 billion, and saving fell from $1.14T to $1.04T. The 4.2% rate compares with a 2010-2019 average of 6.15%.</li><li><strong>Real income growth has slowed.</strong> It was 1.0% in November 2026, 2.1% in November 2025 and 2.9% in November 2024. It was 0.06% in April 2026.</li><li><strong>Total wages barely beat inflation:</strong> about +0.2% real. Government wages fell and dividends were flat.</li><li><strong>Money market balances:</strong> the article's own linked December 11 post says household and total money fund balances fell in Q3 2026; CDs rose.</li></ul>
+</section>
+<section>
+<h2>Limits and sentences not graded</h2>
+<p>Not graded: descriptions of chart colours and lines; BEA's notes that Medicare and Medicaid are paid to providers and that veterans' benefits fall in both categories (no defining document was read); the donation and subscription text. Reader comments are not part of the article. These estimates are preliminary and BEA will revise them on January 28, 2027.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>11 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 5 rows — 4861 ms</summary><pre><code>SELECT series, MIN(&quot;date&quot;) AS mn, MAX(&quot;date&quot;) AS mx, COUNT(*) AS n FROM econ.fred_indicators WHERE series IN ('PI','PCE','PSAVERT','PCEPI','PCEPILFE','DSPI','DSPIC96','PMSAVE','W209RC1','A576RC1','A132RC1','PII','PDI','PROPINC','RENTIN','W825RC1','PCTR','A063RC1','W823RC1','W824RC1','W729RC1','A038RC1','B202RC1','RPI','DPCERD3Q086SBEA','B069RC1','W875RX1','A229RX0','W055RC1','UNEMPLOY') GROUP BY series ORDER BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 35 rows — 1957 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PI','PCE','PSAVERT','PCEPI','PCEPILFE') AND &quot;date&quot; IN ('2024-11-01','2025-01-01','2025-11-01','2025-12-01','2026-09-01','2026-10-01','2026-11-01') ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 3123 ms</summary><pre><code>SELECT MIN(&quot;value&quot;) AS min_rate, COUNT(*) AS months, SUM(CASE WHEN &quot;value&quot; &lt;= 0 THEN 1 ELSE 0 END) AS nonpositive, MIN(&quot;date&quot;) AS first_date FROM econ.fred_indicators WHERE series='PSAVERT'</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 1895 ms</summary><pre><code>SELECT &quot;year&quot;, line_number, line_description, data_value, frequency FROM econ.national_accounts WHERE tablename='T20100' AND frequency='A' AND &quot;year&quot; IN (1932,1933,1934) AND (line_description LIKE '%saving%' OR line_description LIKE '%Saving%') ORDER BY &quot;year&quot;, line_number</code></pre></details>
+<details class="sqltoggle"><summary>query — 71 rows — 47400 ms</summary><pre><code>WITH b AS (SELECT CAST(&quot;date&quot; AS VARCHAR) AS d, MAX(CASE WHEN series='PI' THEN &quot;value&quot; END) AS pi, MAX(CASE WHEN series='PCEPI' THEN &quot;value&quot; END) AS p, MAX(CASE WHEN series='PCE' THEN &quot;value&quot; END) AS pce, MAX(CASE WHEN series='PSAVERT' THEN &quot;value&quot; END) AS sr, MAX(CASE WHEN series='UNRATE' THEN &quot;value&quot; END) AS u FROM econ.fred_indicators WHERE series IN ('PI','PCEPI','PCE','PSAVERT','UNRATE') AND &quot;date&quot; &gt;= '2020-01-01' GROUP BY CAST(&quot;date&quot; AS VARCHAR)) SELECT a.d, ROUND((a.p/c.p-1)*100,2) AS pce_infl, ROUND((a.pi/c.pi-1)*100,2) AS nom_pi, ROUND(((a.pi/c.pi)/(a.p/c.p)-1)*100,2) AS real_pi_yoy, ROUND(((a.pce/c.pce)/(a.p/c.p)-1)*100,2) AS real_pce_yoy, a.sr, a.u FROM b a JOIN b c ON CAST(SUBSTRING(c.d,1,4) AS INTEGER)=CAST(SUBSTRING(a.d,1,4) AS INTEGER)-1 AND SUBSTRING(c.d,6,2)=SUBSTRING(a.d,6,2) WHERE a.d &gt;= '2021-01-01' ORDER BY a.d</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 1463 ms</summary><pre><code>SELECT ROUND(AVG(&quot;value&quot;),2) AS avg_rate, MIN(&quot;value&quot;) AS lo, MAX(&quot;value&quot;) AS hi, COUNT(*) AS n FROM econ.fred_indicators WHERE series='PSAVERT' AND &quot;date&quot;&gt;='2010-01-01' AND &quot;date&quot;&lt;='2019-12-01'</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 3210 ms</summary><pre><code>SELECT 'card_bal_nyfed' AS k, CAST(period AS VARCHAR) AS p, &quot;value&quot; AS v FROM econ.household_debt_credit WHERE metric='balance' AND loan_type='credit_card' AND period IN ('2025Q3','2026Q3') UNION ALL SELECT series, CAST(&quot;date&quot; AS VARCHAR), &quot;value&quot; FROM econ.fred_indicators WHERE series='REVOLSL' AND &quot;date&quot; IN ('2025-09-01','2025-10-01','2026-09-01','2026-10-01') ORDER BY k, p</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 1669 ms</summary><pre><code>SELECT * FROM econ.social_security_cola ORDER BY 1 DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 3367 ms</summary><pre><code>SELECT &quot;year&quot;, SUM(retired_workers_count) AS retired FROM health.ssa_oasdi_county WHERE county_fips IS NULL AND &quot;year&quot; IN (2024,2025) GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 86 rows — 1004 ms</summary><pre><code>SELECT time_period, line_number, line_description, data_value FROM econ.national_accounts WHERE tablename='T20100' AND frequency='Q' AND time_period IN ('2025Q3','2026Q3') AND &quot;year&quot; IN (2025,2026) ORDER BY time_period, CAST(line_number AS INTEGER)</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 2135 ms</summary><pre><code>SELECT &quot;data_year&quot;, beneficiaries_total FROM health.medicare_geographic_variation WHERE geo_level='National' AND age_level='All' AND &quot;data_year&quot; IN (2022,2023,2024) ORDER BY &quot;data_year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026">BEA Personal Income and Outlays, November 2026</a></li>
+<li><a href="https://www.bea.gov/sites/default/files/2026-12/pi1126.pdf">BEA release PDF</a></li>
+<li><a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=W209RC1,A061RC1,PII,A048RC1">FRED copies of BEA series</a></li>
+<li>AskAmerica econ.fred_indicators <span class="note">— PI, PCEPI, PCE, PSAVERT, UNRATE</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('PI','PCEPI','PCE','PSAVERT','UNRATE') AND &quot;date&quot;&gt;='2020-01-01'</code></pre></details></li>
+<li>AskAmerica econ.national_accounts T20100<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT time_period, line_number, line_description, data_value FROM econ.national_accounts WHERE tablename='T20100' AND frequency='Q' AND time_period IN ('2025Q3','2026Q3')</code></pre></details></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">November 2026 estimates are preliminary and will be revised.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-28</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
