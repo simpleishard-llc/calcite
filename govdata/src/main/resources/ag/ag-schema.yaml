@@ -46,6 +46,13 @@ comment: >
 
 column_templates:
 
+  # Snapshot tables with no year dimension: partitioned by the type column only.
+  static_partitions: &static_partitions
+    style: hive
+    columnDefinitions:
+      - name: type
+        type: VARCHAR
+
   # NASS QuickStats partition columns (both NASS tables partition by year only;
   # agg_level_desc and state_alpha are request fan-out dimensions, not partitions).
   nass_partitions: &nass_partitions
@@ -3464,6 +3471,88 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # ERS_FARM_RESOURCE_REGIONS — county to USDA ERS Farm Resource Region crosswalk
+  # ---------------------------------------------------------------------------
+  # Live-verified 2026-12-28: https://www.ers.usda.gov/sites/default/files/images/reglink.xls
+  # (linked from the ERS ARMS documentation page), 3,112 counties, nine regions, no
+  # duplicate FIPS. ERS publishes it as a fixed workbook ("Aggregating counties to ERS
+  # resource regions"); the 2017 revision added the last eight county rows. The provider
+  # fails on any change of shape rather than loading a partial file.
+  - name: ers_farm_resource_regions
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=ers_farm_resource_regions/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA ERS Farm Resource Regions: the nine regions ERS uses to group farms by shared
+      type of farming and resource base, as a county crosswalk. One row per county (3,112
+      counties of the 48 contiguous states and DC; Alaska and Hawaii are not assigned a
+      region) with region_code 1 to 9 and region_name: 1 Heartland, 2 Northern Crescent,
+      3 Northern Great Plains, 4 Prairie Gateway, 5 Eastern Uplands, 6 Southern Seaboard,
+      7 Fruitful Rim, 8 Basin and Range, 9 Mississippi Portal. Regions cut across state
+      lines, so use this table instead of groups of whole states to place a county (Texas
+      spans Prairie Gateway, Basin and Range, Fruitful Rim and Southern Seaboard; California
+      is mostly Fruitful Rim). Join county_fips to geo.counties.county_fips or to any ag
+      table that carries a 5-digit county FIPS to roll county data up to a farm region.
+      The workbook is a fixed ERS publication (last revised 2017), re-read as a snapshot;
+      the hash probe skips the write when it is unchanged.
+
+    dimensions:
+      type:
+        - ers_farm_resource_regions
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: '5-digit county FIPS (state + county), zero-padded; joins geo.counties.county_fips'
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: '2-digit state FIPS, the first two digits of county_fips'
+      - name: region_code
+        type: int
+        nullable: false
+        comment: 'ERS Farm Resource Region code, 1 to 9'
+      - name: region_name
+        type: string
+        nullable: false
+        comment: >-
+          ERS Farm Resource Region name for region_code: Heartland, Northern Crescent, Northern
+          Great Plains, Prairie Gateway, Eastern Uplands, Southern Seaboard, Fruitful Rim, Basin
+          and Range or Mississippi Portal
+
+    source:
+      type: http
+      # Placeholder URL: ErsFarmResourceRegionProvider reads the workbook through rawCache
+      # itself and returns the parsed rows; HttpSource's own fetch path is never used.
+      url: "https://www.ers.usda.gov/sites/default/files/images/reglink.xls"
+      method: GET
+      response:
+        format: json  # ignored: the provider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsFarmResourceRegionProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_farm_resource_regions/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # PESTICIDE_USE_BY_COUNTY — USGS NAWQA county-level agricultural pesticide use
   # ---------------------------------------------------------------------------
   # Live-verified 2026-08-02 against water.usgs.gov/nawqa/pnsp/usage/maps/county-level/:
@@ -4818,6 +4907,21 @@ constraints:
       - region
       - category
       - item
+
+  ers_farm_resource_regions:
+    primaryKey:
+      - county_fips
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: State FIPS to geo.state_ref
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+        comment: County FIPS to geo.counties
 
   pesticide_use_by_county:
     # One row per compound x county x year.

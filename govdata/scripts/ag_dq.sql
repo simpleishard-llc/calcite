@@ -1036,6 +1036,74 @@ FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/foo
     AND category_name = 'Farm share' AND unit = 'Cents per domestic food dollar');
 
 -- ------------------------------------------------------------
+-- TABLE: ers_farm_resource_regions (partition col: type; PK: county_fips)
+-- ERS reglink.xls (checked 2026-12-28): 3,112 counties, 9 regions, 48 states + DC (no AK/HI).
+-- Region counts: 1:544 2:424 3:179 4:394 5:422 6:505 7:281 8:198 9:165.
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T2_row_count',
+  CASE WHEN n = 3112 THEN 'pass' ELSE 'fail' END, n, 3112, 'Exactly the 3,112 counties in the published workbook'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name <> 'type'));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name <> 'type'));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL in a non-nullable column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true)
+  WHERE county_fips IS NULL OR state_fips IS NULL OR region_code IS NULL OR region_name IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate county_fips keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT county_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T7_code_shapes_domains',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with county_fips not 5 digits, state_fips not its first two digits, region_code outside 1-9, or a code/name pair outside the published key'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true)
+  WHERE NOT regexp_matches(county_fips, '^[0-9]{5}$') OR SUBSTR(county_fips, 1, 2) <> state_fips
+     OR region_code NOT BETWEEN 1 AND 9
+     OR (region_code, region_name) NOT IN ((1, 'Heartland'), (2, 'Northern Crescent'),
+        (3, 'Northern Great Plains'), (4, 'Prairie Gateway'), (5, 'Eastern Uplands'),
+        (6, 'Southern Seaboard'), (7, 'Fruitful Rim'), (8, 'Basin and Range'),
+        (9, 'Mississippi Portal')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T7_region_county_counts',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Regions whose county count differs from the published workbook (want/got): ' || COALESCE(lst, 'none')
+FROM (SELECT COUNT(*) AS n, STRING_AGG(region_code || ' ' || want || '/' || got, ', ') AS lst FROM (
+  SELECT e.region_code, e.want, COALESCE(a.got, 0) AS got
+  FROM (VALUES (1, 544), (2, 424), (3, 179), (4, 394), (5, 422), (6, 505), (7, 281), (8, 198), (9, 165)) AS e(region_code, want)
+  LEFT JOIN (SELECT region_code, COUNT(*) AS got FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true) GROUP BY 1) a USING (region_code)
+  WHERE COALESCE(a.got, 0) <> e.want));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_farm_resource_regions', 'T7_known_values',
+  CASE WHEN n = 8 THEN 'pass' ELSE 'fail' END, n, 8,
+  'Known counties: Story IA 19169=1, McLean IL 17019=1, Wyoming Sublette 56035=8, Los Angeles CA 06037=7, Harris TX 48201=7, Dallas TX 48113=4, New York NY 36061=2, Jefferson AL 01073=5'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_resource_regions', allow_moved_paths := true)
+  WHERE (county_fips, region_code) IN (('19169', 1), ('17019', 1), ('56035', 8), ('06037', 7),
+        ('48201', 7), ('48113', 4), ('36061', 2), ('01073', 5)));
+
+-- ------------------------------------------------------------
 -- TABLE: agricultural_exports (partition cols: type, year, month, chapter; PK: country_code, hs10, year, month)
 -- Monthly Census HS-10 exports filtered to USDA FAS agricultural codes.
 -- ------------------------------------------------------------
