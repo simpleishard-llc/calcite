@@ -100,7 +100,7 @@ public class DuckDBProjectRule extends ConverterRule {
         RelOptRule.convert(
             project.getInput(),
             project.getInput().getTraitSet().replace(out)),
-        project.getProjects(),
+        DuckDBIntegerDivision.rewrite(rel.getCluster().getRexBuilder(), project.getProjects()),
         project.getRowType());
   }
 }
