@@ -589,7 +589,9 @@ partitionedTables:
       contiguous: true
       rowCount: 5171062
       checkedAt: "2026-12-28T16:59:50Z"
-    lookbackPeriods: 1
+    # The newest month and the one before it: the last comments of a month are posted after the final
+    # run of that month. A published day costs about one request, not one per 250 comments.
+    lookbackPeriods: 2
     partitions:
       style: hive
       columnDefinitions:
@@ -607,7 +609,8 @@ partitionedTables:
       be tied to a Federal Register document_number; use regulations_document_posted_counts for a
       per-document count. Only comments an agency has posted appear; a title of "Comment from
       Anonymous" is the agency's own label. Partitioned by the month a comment was posted in
-      (Eastern time); the current month is re-read on each run. No year before 2025 is loaded.
+      (Eastern time); each run brings the newest two months up to date. No year before 2025 is
+      loaded.
 
     dimensions:
       year: *rg_year_range
@@ -706,7 +709,9 @@ partitionedTables:
       contiguous: true
       rowCount: 15299
       checkedAt: "2026-12-28T16:59:51Z"
-    lookbackPeriods: 1
+    # Two years of published months. A month is rewritten whole, but only documents whose docket had a
+    # comment since they were counted cost Regulations.gov requests (RegulationsPostedCountsProvider).
+    lookbackPeriods: 24
     partitions:
       style: hive
       columnDefinitions:
@@ -721,8 +726,10 @@ partitionedTables:
       or, rarely, smaller. Join on regulations_gov_document_id. Partitioned by the Federal
       Register publication month of the document that points to it; a document cited by documents
       of two months appears in both, with the same id. A Regulations.gov document that no longer
-      exists has no row. Counts keep rising while a comment period is open: the current month is
-      re-read on each run, earlier months are not.
+      exists has no row. Counts keep rising while a comment period is open: each run counts again
+      the documents of the last 24 months whose docket had a comment posted or modified since
+      posted_counted_at. A document in a docket without any comment in regulations_comment_headers
+      has a count of zero.
 
     dimensions:
       year: *rg_year_range
@@ -756,10 +763,13 @@ partitionedTables:
       - name: posted_counted_at
         type: string
         nullable: false
-        comment: When the count was read (ISO 8601, UTC)
+        comment: Time as of which the count is known (ISO 8601, UTC); an older time means the docket has had no comment since. The document type and comment dates were read when the count was last taken
 
     source:
       type: http
+      # Every month waits on the same request throttle, so months read side by side only delay
+      # each other's commit.
+      parallel: 1
       url: "https://api.regulations.gov/v4"
       method: GET
       headers:
