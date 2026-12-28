@@ -188,6 +188,12 @@ class CongressBillStatusProviderTest {
     assertEquals("119-80", bill.get("law_number"));
   }
 
+  @Test void lawListedOnABillThatDidNotBecomeLawIsDropped() throws Exception {
+    Map<String, Object> bill = rows("bills", "BILLSTATUS-119hr766.xml").get(0);
+    assertNull(bill.get("law_type"));
+    assertNull(bill.get("law_number"));
+  }
+
   @Test void textVersionWithNoFormatIsKeptWithNoUrl() throws Exception {
     List<Map<String, Object>> rows = rows("bill_text_versions", "BILLSTATUS-119hr4944.xml");
     assertEquals(1, rows.size());

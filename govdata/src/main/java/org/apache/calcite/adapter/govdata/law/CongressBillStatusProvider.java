@@ -469,6 +469,23 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
     return row;
   }
 
+  /**
+   * Whether the bill's own action history records its enactment. A bill's {@code laws} element
+   * can name a law that another bill became (H.R. 766 lists the law S. 766 became); the law
+   * belongs to the bill only when the bill itself has a {@code BecameLaw} action.
+   */
+  private static boolean enactedByOwnAction(Node bill) {
+    if (bill.get("law_number") == null) {
+      return true;
+    }
+    for (Node action : bill.children("action")) {
+      if ("BecameLaw".equals(action.get("action_type"))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static void copy(Map<String, Object> row, Node from, String... pairs) {
     for (int i = 0; i < pairs.length; i += 2) {
       row.put(pairs[i], from.get(pairs[i + 1]));
@@ -495,6 +512,10 @@ public class CongressBillStatusProvider implements StorageAwareDataProvider {
           "on_behalf_of_bioguide_id", "on_behalf_of_bioguide_id",
           "on_behalf_of_full_name", "on_behalf_of_full_name",
           "on_behalf_of_type", "on_behalf_of_type");
+      if (!enactedByOwnAction(bill)) {
+        row.put("law_type", null);
+        row.put("law_number", null);
+      }
       row.put("sponsor_is_by_request", parseYesNo(bill.get("sponsor_is_by_request")));
       row.put("action_count", Integer.valueOf(bill.children("action").size()));
       row.put("cosponsor_count", Integer.valueOf(bill.children("cosponsor").size()));
