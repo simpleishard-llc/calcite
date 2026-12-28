@@ -2685,6 +2685,85 @@ FROM (
 );
 
 -- ============================================================================
+-- dhs_refugee_arrivals_by_nationality (OHSS Yearbook Refugees Table 14; partitioned by type only, no year dimension)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'published series length'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- type is a single-value partition column by design
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR geo_level IS NULL OR geography IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR geo_level IS NULL OR geography IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, geo_level, geography) rows'
+FROM (
+  SELECT fiscal_year, geo_level, geography
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true)
+  GROUP BY fiscal_year, geo_level, geography HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 2 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2, 'FY2024 Somalia=4790 and FY2024 total=100060 (Table 14)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true)
+WHERE fiscal_year = 2024
+  AND ((geo_level = 'country' AND geography = 'Somalia' AND refugee_arrivals = 4790)
+    OR (geo_level = 'total' AND geography = 'Total' AND refugee_arrivals = 100060));
+
+-- cells are rounded to tens, so allow a small gap between the region rows and the total
+INSERT INTO dq_results
+SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T7_regions_sum_to_total',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, 'years where the region rows differ from the total row by more than 200'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true)
+  GROUP BY fiscal_year
+  HAVING ABS(SUM(CASE WHEN geo_level = 'region' THEN refugee_arrivals END)
+             - SUM(CASE WHEN geo_level = 'total' THEN refugee_arrivals END)) > 200
+);
+
+-- ============================================================================
 -- T8 worker coverage summary
 -- ============================================================================
 SELECT '=== WORKER COVERAGE (T8) ===' AS section;

@@ -3578,6 +3578,87 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # DHS REFUGEE ARRIVALS BY NATIONALITY - OHSS Yearbook, Refugees Table 14
+  # ---------------------------------------------------------------------------
+  - name: dhs_refugee_arrivals_by_nationality
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_lpr_by_country: every fetch resolves
+    # the refugees workbook from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_refugee_arrivals/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Refugees admitted to the United States (USRAP arrivals) by world region and country of
+      nationality, ten fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook
+      Refugees Table 14, built from Department of State refugee case data. Counts people by
+      refugee arrival date, so an administration's admissions for a country are the sum over the
+      fiscal years it was in office. geo_level is 'total', 'region' (Africa, Asia, Europe, North
+      America, Oceania, South America, Unknown) or 'country'; sum a single level only. Countries
+      with fewer than 10 arrivals a year are pooled in 'All other countries'. Cells are rounded
+      to the nearest ten and exclude Amerasians. Asylees are not here (separate OHSS workbook) and
+      neither are green cards (see dhs_lpr_by_country). One row per fiscal year + geography.
+
+    dimensions:
+      type:
+        - dhs_refugee_arrivals
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'region' or 'country'"
+      - name: geography
+        type: string
+        nullable: false
+        comment: "'Total', a world region, or a country of nationality as named by OHSS"
+      - name: refugee_arrivals
+        type: long
+        nullable: true
+        comment: "Refugees admitted to the United States in the fiscal year"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsRefugeeArrivalsByNationalityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_refugee_arrivals/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_refugee_arrivals_by_nationality
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # DHS LAWFUL PERMANENT RESIDENTS BY STATE - OHSS Yearbook, LPR Table 4
   # ---------------------------------------------------------------------------
   - name: dhs_lpr_by_state
