@@ -4815,10 +4815,31 @@
    },
    "premise": null,
    "test": "True if a record from her 2014 or later campaigns shows Ernst pledged to serve no more than two Senate terms. False if the record shows no such pledge or a different limit. Cannot be determined if no record of the pledge can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "At the April 24, 2014 Republican Senate primary debate, asked whether candidates would limit the number of terms they served if elected, Ernst answered \"Twelve years. I have also publicly stated that and I would like to see an amendment,\" and in the follow-up said \"two terms, two terms.\" The record shows a pledge of two six-year terms and no different limit was found.",
+   "evidence": [
+    {
+     "label": "Iowa Public Television transcript, April 24, 2014 debate (Wayback copy)",
+     "url": "https://web.archive.org/web/2014/http://www.iptv.org/iowapress/episode.cfm/4131"
+    },
+    {
+     "label": "CNN State of the Union transcript, December 27, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Radio Iowa, April 24, 2014",
+     "url": "https://www.radioiowa.com/2014/04/24/gop-candidates-for-us-senate-differ-on-term-limits/"
+    },
+    {
+     "label": "Iowa Starting Line, debate retrospective",
+     "url": "https://iowastartingline.com/news/politics/how-joni-ernst-debated-in-her-2014-campaign/"
+    },
+    {
+     "label": "KCCI, recollection of her 2014 campaign finance chair",
+     "url": "https://www.kcci.com/article/joni-ernst-closes-senate-chapter-allies-reflect-on-her-enduring-legacy/65974180"
+    }
+   ],
+   "check_run": "q228/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -4999,10 +5020,49 @@
    },
    "premise": "Tariffs were hurting farmers.",
    "test": "True if data or official analyses for 2025 and 2026 show tariffs, or other countries' retaliation, reduced farm exports, prices or income or raised farm costs. False if they show no such harm. Cannot be determined if the effect cannot be separated from other causes.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "USDA's Farmer Bridge Assistance final rule (February 2026) states that tariffs and delayed purchases by foreign governments affected U.S. producers' ability to export, reducing domestic prices of 2025 crops. Farm exports to China fell 66% and soybean exports to all destinations fell 34% from 2024 to 2025, though total farm exports fell 3% and USDA shows net farm income rising in 2025.",
+   "evidence": [
+    {
+     "label": "ag.agricultural_exports (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", geo_level, country_name, SUM(value_usd) AS v, MAX(\"month\") AS max_m FROM ag.agricultural_exports WHERE \"year\" >= 2022 AND ((geo_level='world') OR (geo_level='country' AND country_name IN ('CHINA','CANADA','MEXICO'))) GROUP BY \"year\", geo_level, country_name ORDER BY country_name, \"year\""
+    },
+    {
+     "label": "ag.ers_farm_income (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#ers_farm_income-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", category, subcategory, amount, unit_desc, publication_date FROM ag.ers_farm_income WHERE state='US' AND \"year\" BETWEEN 2024 AND 2026 AND (LOWER(variable_description_total) LIKE '%net farm income%' OR LOWER(variable_description_total) LIKE '%government%' OR LOWER(variable_description_total) LIKE '%fertilizer%' OR (LOWER(variable_description_total) LIKE '%soybean%' AND LOWER(variable_description_total) LIKE '%receipts%')) ORDER BY category, subcategory, \"year\" FETCH FIRST 150 ROWS ONLY"
+    },
+    {
+     "label": "ag.fas_export_sales (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#fas_export_sales-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", commodity_name, MAX(week_ending_date) AS last_week, SUM(weekly_exports) AS shipped FROM ag.fas_export_sales WHERE country_code='5700' AND LOWER(commodity_name) LIKE '%soybean%' AND \"year\" >= 2023 GROUP BY \"year\", commodity_name ORDER BY commodity_name, \"year\""
+    },
+    {
+     "label": "CNN State of the Union transcript (wording)",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "USDA/CCC Farmer Bridge Assistance final rule, Federal Register 2026-02-23",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-23/html/2026-03456.htm"
+    },
+    {
+     "label": "NDSU Agricultural Trade Monitor, May 2026",
+     "url": "https://cdn.brownfieldagnews.com/wp-content/uploads/2026/05/NDSU-Agricultural-Trade-Monitor-2026-05.pdf"
+    },
+    {
+     "label": "Kansas City Fed Economic Bulletin, May 20, 2026",
+     "url": "https://www.kansascityfed.org/documents/16309/EconomicBulletin26KauffmanKreitman0520.pdf"
+    },
+    {
+     "label": "USDA ERS Farm Sector Income Forecast, December 2, 2026",
+     "url": "https://www.ers.usda.gov/topics/farm-economy/farm-sector-income-finances/farm-sector-income-forecast"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -5033,10 +5093,41 @@
    },
    "premise": "Diesel cost more than $6 a gallon during the 2026 harvest season.",
    "test": "True if weekly or monthly price data show diesel above $6 a gallon in Iowa or the Midwest during the September to November 2026 harvest. False if the highest price in that region in those months was $6 or less. Cannot be determined if the data do not reach that period or cover only other regions. Farm (off-road) diesel is untaxed and cheaper; say which price is used.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "EIA's Midwest retail on-highway diesel price, taxes included, was above $6 a gallon every week from September 14 through November 9, 2026, peaking at $6.680 on September 21. Untaxed farm diesel in Iowa was lower in the USDA figures read, at $5.50 in September and $5.65 in the week ending October 30.",
+   "evidence": [
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT report_date, series_id, eia_area_code, area_name, geo_level, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE product_code = 'EPD2D' AND price_year = 2026 AND report_date >= '2026-08-01' AND eia_area_code IN ('R20','NUS','SMN','SOH','R10','R30','R40','R50') ORDER BY eia_area_code, report_date"
+    },
+    {
+     "label": "CNN State of the Union transcript, 2026-12-27",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "EIA weekly Midwest No. 2 diesel retail prices",
+     "url": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMD_EPD2D_PTE_R20_DPG&f=W"
+    },
+    {
+     "label": "USDA AMS Iowa Production Cost Report, week ending 2026-10-30",
+     "url": "https://mymarketnews.ams.usda.gov/filerepo/sites/default/files/2863/2026-10-26/1362079/ams_2863_00171.pdf"
+    },
+    {
+     "label": "Iowa State Extension, harvest machinery costs in 2026",
+     "url": "https://crops.extension.iastate.edu/post/addressing-higher-harvest-machinery-costs-2026"
+    },
+    {
+     "label": "Iowa State CARD policy brief 26-PB 55",
+     "url": "https://www.card.iastate.edu/files/publications/pdf/26PB55.pdf"
+    },
+    {
+     "label": "Western Iowa Today, 2026-10-28, AAA Iowa diesel average",
+     "url": "https://westerniowatoday.com/2026/10/28/iowa-gas-prices-rise-slightly-as-diesel-prices-fall/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -5168,10 +5259,35 @@
    },
    "premise": null,
    "test": "True if records show women in senior military posts were removed or passed over since January 2025 without a stated reason. False if reasons were publicly given in the cases on record. Cannot be determined if she names no one and the cases on record are mixed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Feb. 21, 2025 release replacing Adm. Franchetti gives no reason, and AP reports that the Pentagon offered none for striking three women from a Navy one-star promotion list; at an April 30, 2026 hearing, Hegseth said \"we never talk about\" why certain officers are asked to step down. Not every case fits: Vice Adm. Chatfield's removal was attributed to \"a loss of confidence in her ability to lead\", and the department's \"merit\" statements are general rather than case-specific.",
+   "evidence": [
+    {
+     "label": "CNN State of the Union transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Defense Department release of Feb. 21, 2025 (GlobalSecurity mirror)",
+     "url": "https://www.globalsecurity.org/military/library/news/2025/02/mil-250221-dod02.htm"
+    },
+    {
+     "label": "SASC transcript, April 30, 2026, pp. 30-32",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/04-30-2026_transcript-full.pdf"
+    },
+    {
+     "label": "AP story on the Navy list (Military.com)",
+     "url": "https://www.military.com/female-navy-officers-say-they-fear-a-career-cap-after-hegseth-cuts-women-from-promotions-list"
+    },
+    {
+     "label": "NPR on the Army promotion list",
+     "url": "https://www.npr.org/2026/03/27/nx-s1-5763863/hegseth-soldiers-promotions"
+    },
+    {
+     "label": "Pentagon statement on Chatfield (GlobalSecurity mirror)",
+     "url": "https://www.globalsecurity.org/military/library/news/2025/04/mil-250409-dod01.htm"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -5200,10 +5316,35 @@
    },
    "premise": null,
    "test": "True if letters, hearing records or direct reports show Ernst raised concerns about the treatment of women in the military with Hegseth. False if the record shows she did not. Cannot be determined if the only source is her own account.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Hearing transcripts confirm that Ernst raised women in combat and sexual assault with Hegseth as nominee (January 2025), and sexual assault with him as Secretary (June 2025, praising his response). No independent record was found that Ernst raised the sidelining of women with him; in April 2026 Ernst referred to many talks with him about general officer positions, naming two men and no women.",
+   "evidence": [
+    {
+     "label": "CNN State of the Union transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "SASC confirmation hearing transcript, Jan. 14, 2025, pp. 86-91",
+     "url": "https://www.armed-services.senate.gov/download/01-14-25_nom-transcript?download=1"
+    },
+    {
+     "label": "SASC transcript, June 18, 2025, pp. 55-57",
+     "url": "https://www.armed-services.senate.gov/download/6182025_-full-transcript"
+    },
+    {
+     "label": "SASC transcript, April 30, 2026, pp. 63-68",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/04-30-2026_transcript-full.pdf"
+    },
+    {
+     "label": "CBS2 Iowa on the Wall Street Journal interview",
+     "url": "https://cbs2iowa.com/news/local/iowa-sen-joni-ernst-warns-pete-hegseth-has-hollowed-out-pentagons-top-ranks"
+    },
+    {
+     "label": "Newsmax on the same interview (Yahoo)",
+     "url": "https://www.yahoo.com/news/politics/articles/ernst-takes-aim-hegseths-pentagon-190600209.html"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -5232,10 +5373,23 @@
    },
    "premise": null,
    "test": "True if Ernst has given this account on the public record before, and no official record says otherwise. False if an official record rules it out. Cannot be determined if no earlier public account can be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Ernst gave this account, covering both parts of the statement, on the Senate floor on November 20, 2019, as recorded in the Congressional Record. No official record says otherwise in the search made for this check, which covers the public record only.",
+   "evidence": [
+    {
+     "label": "CNN State of the Union transcript, Dec. 27, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Congressional Record, Senate, Nov. 20, 2019 (pages 10-11 of the PDF)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2019-11-20/pdf/CREC-2019-11-20-senate.pdf"
+    },
+    {
+     "label": "Ernst Senate press release, Nov. 20, 2019",
+     "url": "https://www.ernst.senate.gov/news/press-releases/ernst-i-speak-as-a-survivor-of-rape-and-as-a-survivor-of-domestic-violence"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -5264,10 +5418,37 @@
    },
    "premise": null,
    "test": "True if congressional records show Ernst and Sen. Kirsten Gillibrand worked together on military sexual assault legislation. False if the records show no joint work. Cannot be determined if the records cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "S. 1520 (117th Congress), the Military Justice Improvement and Increasing Prevention Act, was introduced April 29, 2021, with Gillibrand as sponsor and Ernst as an original cosponsor; its stated purpose includes increasing prevention of sexual assaults in the military. The two also jointly put forward military justice legislation on a JAG career litigation track in June 2017, which both tied to sexual assault cases.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT b.congress, b.bill_type, b.bill_number, b.introduced_date, b.title, b.sponsor_full_name, c.full_name AS cosponsor, c.is_original_cosponsor, c.sponsorship_date, c.withdrawn_date FROM law.bills b JOIN law.bill_cosponsors c ON c.congress=b.congress AND c.bill_type=b.bill_type AND c.bill_number=b.bill_number WHERE b.congress IN (114,115,116,117,118,119) AND b.bill_type='s' AND ((b.sponsor_full_name LIKE 'Sen. Gillibrand%' AND c.full_name LIKE 'Sen. Ernst%') OR (b.sponsor_full_name LIKE 'Sen. Ernst%' AND c.full_name LIKE 'Sen. Gillibrand%')) AND (LOWER(b.title) LIKE '%military%' OR LOWER(b.title) LIKE '%sexual%' OR LOWER(b.title) LIKE '%armed forces%' OR LOWER(b.title) LIKE '%uniform code%') ORDER BY b.congress, b.bill_number"
+    },
+    {
+     "label": "CNN State of the Union transcript, Dec. 27, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "S. 1520 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117s1520is/html/BILLS-117s1520is.htm"
+    },
+    {
+     "label": "S. 1520 bill status record",
+     "url": "https://www.govinfo.gov/content/pkg/BILLSTATUS-117s1520/xml/BILLSTATUS-117s1520.xml"
+    },
+    {
+     "label": "Ernst release, April 29, 2021",
+     "url": "https://www.ernst.senate.gov/news/press-releases/ernst-helps-lead-new-bipartisan-effort-to-prevent-military-sexual-assault-hold-perpetrators-accountable"
+    },
+    {
+     "label": "Gillibrand release, June 26, 2017",
+     "url": "https://www.gillibrand.senate.gov/news/press/release/gillibrand-ernst-offer-bipartisan-solution-to-improve-military-justice-system/"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
