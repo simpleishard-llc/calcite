@@ -8,6 +8,7 @@
 # each (one ETL table = one upstream NCSES series):
 #
 #   - nsf_national_rd              National Patterns of R&D (multi-year XLSX, Table 1)
+#   - nih_appropriations_by_institute  NIH Office of Budget appropriations history (PDF, headed browser)
 #   - nsf_federal_rd_obligations   Federal Funds for R&D (single-FY XLSX, Table 7)
 #   - nsf_federal_rd_by_state      Federal Funds for R&D by state or location x agency (single-FY XLSX, Table 60)
 #   - nsf_rd_by_field              Federal Funds for R&D by field, all-agency/all-performer (XLSX)
@@ -169,6 +170,87 @@ partitionedTables:
         tableName: nsf_national_rd
         # Single xlsx (all years, ~70 rows) → one [type] partition = one file. Disable the
         # anchor's year-batching (would replace-partition per year on the lone partition).
+        batchPartitionColumns: []
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # --- NIH APPROPRIATIONS BY INSTITUTE (history of congressional appropriations) ---
+  - name: nih_appropriations_by_institute
+    pattern: "type=nih_appropriations_by_institute/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: hash
+    comment: >
+      NIH congressional appropriations (budget authority) by institute or center for each
+      fiscal year 2000-2019, from the NIH Office of Budget "History of Congressional
+      Appropriations" tables. One row per fiscal_year x institute, in thousands of dollars
+      as published: the 27 institutes and centers (NCI, NHLBI, NIAID, NIMH ...), the Office
+      of the Director (OD), Buildings and Facilities (B&F) and the NIH total (institute =
+      TOTAL; do not sum it with the other rows). An institute that did not exist in a year
+      has no row for it (NCRR ends FY2011; NCATS starts FY2012; NCCAM became NCCIH in
+      FY2015 and both codes are kept as published). Covers the years before
+      fiscal.usaspending_account_balances begins (FY2017), so appropriation swings can be
+      lagged up to five years against research.nih_publications and research.nih_award_projects
+      (award dollars, not appropriations). Amounts are enacted appropriations and include
+      later allocations the PDF footnotes describe (PHS evaluation financing in NIGMS,
+      Cures Act funds). The FY2020-onward PDF is served only after a Cloudflare challenge
+      that a second request in the same session did not pass, so it is not read yet.
+      Source: https://officeofbudget.od.nih.gov/approp_hist.html (PDF links; the site answers
+      HTTP 403 to non-browser clients, so a headed browser session fetches them).
+
+    dimensions:
+      type:
+        - nih_appropriations_by_institute
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year of the appropriation (October through September)
+      - name: institute
+        type: string
+        nullable: false
+        comment: NIH institute or center code as printed by NIH (NCI, NIAID, OD, B&F ...); TOTAL is the NIH-wide total
+      - name: appropriation_thousands_usd
+        type: long
+        nullable: false
+        comment: Congressional appropriation for the institute and fiscal year, in thousands of dollars as published
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer downloads the PDFs through
+      # a headed browser session (officeofbudget.od.nih.gov answers a Cloudflare challenge to
+      # non-browser clients). Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://officeofbudget.od.nih.gov/approp_hist.html"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://officeofbudget.od.nih.gov/approp_hist.html"
+      response:
+        format: TEXT
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.research.NihAppropriationsByInstituteTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nih_appropriations_by_institute/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *iceberg_common
+        tableName: nih_appropriations_by_institute
+        # Two PDFs, ~500 rows, one [type] partition = one file; no year batching.
         batchPartitionColumns: []
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -1445,6 +1527,9 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  nih_appropriations_by_institute:
+    primaryKey: [fiscal_year, institute]
 
   nsf_national_rd:
     primaryKey: [year, performing_sector, funding_source, rd_type]
