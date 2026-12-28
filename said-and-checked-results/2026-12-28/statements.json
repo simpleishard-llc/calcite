@@ -4325,10 +4325,69 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court ruling or settled law makes the strike unconstitutional, records show no provoking act by Cuba, and the strike was publicly predicted. False if settled law allows it or records show a provoking attack by Cuba. Cannot be determined if the legal question is disputed or 'unprovoked' turns on whether the drone program counts. Say which parts are shown.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The strike was publicly anticipated and no page read reports a Cuban attack on the United States, but whether Cuba's alleged drone program counts as provocation is contested. Constitutionality is disputed: 50 U.S.C. 1541(c) lists only war declaration, statutory authorization or attack on the United States, while a 2018 Justice Department opinion holds that limited strikes can be lawful without them, and no court ruling on this strike was found.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544')"
+    },
+    {
+     "label": "law.bills (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, introduced_date, title, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (title ILIKE '%Cuba%') ORDER BY introduced_date"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, vote_chamber, roll_number, action_date, action_text FROM law.bill_recorded_votes WHERE congress = 119 AND bill_type = 'sjres' AND bill_number = 124"
+    },
+    {
+     "label": "Fox News article with the statement",
+     "url": "https://www.foxnews.com/politics/trumps-cuba-strike-draws-battle-lines-between-anti-regime-lawmakers-growing-number-democrats"
+    },
+    {
+     "label": "ABC News on the strike and officials' evidence",
+     "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+    },
+    {
+     "label": "Al Jazeera on the strike",
+     "url": "https://www.aljazeera.com/news/2026/12/28/trump-says-us-launched-strike-against-cuba"
+    },
+    {
+     "label": "Stars and Stripes on the strike",
+     "url": "https://www.stripes.com/theaters/americas/2026-12-28/trump-cuba-strike-23882694.html"
+    },
+    {
+     "label": "Al Jazeera, lawmakers' warnings, Dec. 26",
+     "url": "https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba"
+    },
+    {
+     "label": "Al Jazeera, possible scenarios, Dec. 26",
+     "url": "https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios"
+    },
+    {
+     "label": "MorungExpress (IANS), Dec. 27",
+     "url": "https://www.morungexpress.com/us-lawmakers-challenge-trumps-cuba-threats"
+    },
+    {
+     "label": "Jerusalem Post on drone reports",
+     "url": "https://jpost.com/middle-east/article-919568"
+    },
+    {
+     "label": "Justice Department OLC, 2018 Syria opinion headnote",
+     "url": "https://www.justice.gov/olc/opinion/april-2018-airstrikes-against-syrian-chemical-weapons-facilities"
+    },
+    {
+     "label": "National Archives, Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
