@@ -3427,10 +3427,49 @@
    "kind": "factual",
    "premise": null,
    "test": "True if vote counts, whip reports or senators' statements in 2026 show far fewer than the needed votes among Senate Republicans to end the legislative filibuster. False if they show enough or nearly enough. Cannot be determined if no count or statements can be found.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "With 53 Republican seats, ending the filibuster needed 50 Republican votes plus the Vice President, and at least five Republican senators publicly rejected doing so in 2026. Sen. Kevin Cramer estimated that another 25 or 30 also opposed it, though no formal whip count was found, and the \"only way\" part of the statement was not tested.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, session_number, vote_date, vote_question, vote_result, legis_num, COUNT(*) FILTER (WHERE party = 'R' AND vote_cast = 'Yea') AS r_yea, COUNT(*) FILTER (WHERE party = 'R' AND vote_cast = 'Nay') AS r_nay, COUNT(*) FILTER (WHERE party <> 'R' AND vote_cast = 'Yea') AS other_yea, COUNT(*) FILTER (WHERE party <> 'R' AND vote_cast = 'Nay') AS other_nay, COUNT(*) FILTER (WHERE party = 'R') AS r_total FROM law.member_roll_call_votes WHERE year = 2026 AND chamber = 'Senate' AND (legis_num IN ('S. 1383', 'S 1383', 'H.R. 22', 'H.R. 7296') OR vote_question ILIKE '%decision of the chair%' OR vote_question ILIKE '%appeal%' OR vote_question ILIKE '%ruling of the chair%') GROUP BY roll_number, session_number, vote_date, vote_question, vote_result, legis_num ORDER BY vote_date, roll_number"
+    },
+    {
+     "label": "The Hill, June 17, 2026, dating the quote to June 16",
+     "url": "https://thehill.com/homenews/senate/5927978-senate-thune-save-america-act/"
+    },
+    {
+     "label": "Roll Call, Aug. 3, 2026, Cramer, Murkowski and Curtis",
+     "url": "https://rollcall.com/2026/08/03/the-not-so-secret-filibuster-society/"
+    },
+    {
+     "label": "Sen. Curtis release",
+     "url": "https://www.curtis.senate.gov/newsroom/press-releases/i-wont-change-the-filibuster/"
+    },
+    {
+     "label": "Sen. Tillis statement",
+     "url": "https://www.tillis.senate.gov/2026/3/tillis-statement-on-the-save-america-act"
+    },
+    {
+     "label": "Fox News, Collins statement",
+     "url": "https://www.foxnews.com/politics/collins-boosts-republican-voter-id-effort-wont-scrap-filibuster.print"
+    },
+    {
+     "label": "WLBT, Cramer and Thune in March",
+     "url": "https://www.wlbt.com/2026/03/14/republican-senators-split-over-filibuster/"
+    },
+    {
+     "label": "NBC News, Cornyn reversal",
+     "url": "https://www.nbcnews.com/politics/elections/john-cornyn-save-america-act-filibuster-trump-texas-senate-rcna262927"
+    },
+    {
+     "label": "Daily Signal survey as reposted by Conservative Playbook",
+     "url": "https://conservativeplaybook.com/where-each-senate-republican-stands-on-the-save-act/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
