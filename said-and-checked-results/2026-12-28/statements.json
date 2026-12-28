@@ -3870,10 +3870,77 @@
    "kind": "factual",
    "premise": null,
    "test": "True if released evidence or official threat assessments show Cuba had a drone program and that it threatened U.S. national security. False if such evidence rules out either part. Cannot be determined if the program's existence or the threat rests only on the administration's statements, or the size of the threat is a judgment.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Cuban military use of drones has some support, and the administration released photos of drones it says were struck, but the reviewed March 2026 official assessments name no Cuban drone threat and do not rule one out. The threat to U.S. national security rests on administration statements and anonymous intelligence reporting, its size is a judgment, and Cuba denies having offensive weapons to attack U.S. territory.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, signing_date, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND title ILIKE '%Cuba%' AND (title ILIKE '%threat%' OR title ILIKE '%emergency%') ORDER BY publication_date"
+    },
+    {
+     "label": "Fox News report of the statement",
+     "url": "https://www.foxnews.com/politics/trumps-cuba-strike-draws-battle-lines-between-anti-regime-lawmakers-growing-number-democrats"
+    },
+    {
+     "label": "ABC News on the strike, statements and Cuban denial",
+     "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+    },
+    {
+     "label": "CNN live coverage",
+     "url": "https://www.cnn.com/2026/12/28/politics/live-news/us-cuba-trump-strike-intl-hnk"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://archive.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "SOUTHCOM 2026 Posture Statement",
+     "url": "https://www.southcom.mil/Portals/7/Documents/Posture%20Statements/2026_SOUTHCOM_Posture_Statement_FINAL.pdf"
+    },
+    {
+     "label": "Gen. Donovan written answers to Senate Armed Services",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/donovan_apq_responses.pdf"
+    },
+    {
+     "label": "January 2026 executive order on Cuba",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/01/addressing-threats-to-the-united-states-by-the-government-of-cuba/"
+    },
+    {
+     "label": "Executive Order 14404, May 2026",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-05-07/html/2026-09173.htm"
+    },
+    {
+     "label": "sUAS News on confirmed and unconfirmed Cuban drones",
+     "url": "https://suasnews.com/2026/12/cubas-drone-reality-confirmed-tactical-capabilities-vs-unverified-strategic-claims"
+    },
+    {
+     "label": "DroneXL on the released photos",
+     "url": "https://dronexl.co/2026/12/28/us-strikes-cuba-drone-program/"
+    },
+    {
+     "label": "DroneXL on pre-strike reporting",
+     "url": "https://dronexl.co/2026/12/23/us-cuba-strike-planning-drones-russia-iran-nyt/"
+    },
+    {
+     "label": "WLRN relay of the Axios May report",
+     "url": "https://www.wlrn.org/americas/2026-05-18/axios-reports-cuba-acquiring-hundreds-of-drones-weighing-attacks-on-u-s-cuba-says-it-has"
+    },
+    {
+     "label": "RFE/RL on what is publicly known",
+     "url": "https://www.rferl.org/a/us-attack--cuba-russia-iran-drones-havana/33929186.html"
+    },
+    {
+     "label": "New York Post on the released photos",
+     "url": "https://nypost.com/2026/12/28/us-news/pete-hegseth-shows-off-cubas-offensive-weapons-destroyed-in-us-military-strikes/"
+    },
+    {
+     "label": "New York Post on expert views of the threat",
+     "url": "https://nypost.com/2026/12/27/world-news/kamikaze-drones-in-cuba-could-reach-as-far-as-nyc-but-threat-level-is-low-experts/"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-28",
    "counter_statements": [
     6
    ],
