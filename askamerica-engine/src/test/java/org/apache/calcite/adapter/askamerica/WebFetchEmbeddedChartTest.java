@@ -72,4 +72,22 @@ class WebFetchEmbeddedChartTest {
         assertFalse(r.has("embedded_charts"));
         assertEquals("Plain text.", r.get("markdown").asText());
     }
+
+    @Test void scriptDrawnPageListsItsOwnScripts() throws Exception {
+        String scripts = "<script type=\"module\" src=\"/assets/index-a1.js\"></script>"
+            + "<script src=\"https://cdn.example.net/analytics.js\"></script>";
+        JsonNode r = fetch("https://map.example.org/index.html", "<html><head>" + scripts
+            + "</head><body>Loading indicator data</body></html>");
+        assertEquals("[\"https://map.example.org/assets/index-a1.js\"]",
+            r.get("page_scripts").toString());
+        assertTrue(r.get("page_scripts_note").asText().contains(".json"));
+
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 40; i++) {
+            text.append("A sentence of the story. ");
+        }
+        JsonNode story = fetch("https://map.example.org/story", "<html><head>" + scripts
+            + "</head><body><p>" + text + "</p></body></html>");
+        assertFalse(story.has("page_scripts"));
+    }
 }

@@ -7914,6 +7914,24 @@ public class McpServer {
         return String.join(" ALSO: ", problems);
     }
 
+    /** A reason that says the claim's own figure was never confirmed. */
+    private static final java.util.regex.Pattern FIGURE_UNCONFIRMED = java.util.regex.Pattern
+        .compile("(?i)\\b(?:figures?|numbers?|totals?|counts?|amounts?|percentages?|shares?)"
+            + "(?: itself| themselves)? (?:(?:is|are|was|were|remains?) (?:unconfirmed|unverified"
+            + "|not (?:confirmed|verified|reproduced))|(?:could not|cannot|can't|couldn't) be "
+            + "(?:confirmed|verified|reproduced))\\b");
+
+    /**
+     * A claim graded 'true' or 'mostly true' from outside sources, whose own reason says the
+     * figure was not confirmed. The evidence is then usually arithmetic on the article's number.
+     */
+    static boolean gradedTrueButUnconfirmed(JsonNode c) {
+        String verdict = c.path("verdict").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        return ("true".equals(verdict) || "mostly true".equals(verdict))
+            && !nonBlank(c, "sql") && !nonBlank(c, "warehouse_value")
+            && FIGURE_UNCONFIRMED.matcher(c.path("reason").asText("")).find();
+    }
+
     private static String enforceClaimShape(JsonNode claims) {
         java.util.List<String> problems = new java.util.ArrayList<>();
         for (JsonNode c : claims) {
@@ -7942,6 +7960,16 @@ public class McpServer {
                     + "piece asserts it as fact and no evidence was found, or 'not checkable "
                     + "here' when the measure exists but no table carries it, with a reason "
                     + "naming what was searched.");
+            }
+            if (gradedTrueButUnconfirmed(c)) {
+                problems.add("the assertion \"" + assertion
+                    + "\" is graded '" + verdict + "' while its reason says the figure was not "
+                    + "confirmed. Arithmetic on the article's own number does not test it. If you "
+                    + "read or charted another count of the same measure, add it up over the "
+                    + "article's period, put it in independent_value, say how it differs in "
+                    + "definition and whether it crosses the threshold the article states, and "
+                    + "grade on that. If you found no other count, grade it 'unsupported' and "
+                    + "name what was searched.");
             }
             if ((ClaimScoring.isOpinion(c) || ClaimScoring.isAttack(c)) && !nonBlank(c, "reason")) {
                 problems.add("the assertion \"" + assertion
@@ -17033,6 +17061,25 @@ public class McpServer {
         return new java.util.ArrayList<>(found);
     }
 
+    /** Below this many characters a page with its own scripts has not drawn its content yet. */
+    static final int SCRIPT_DRAWN_MAX_CHARS = 400;
+
+    /** Addresses of the scripts a page loads from its own host, which name its data files. */
+    static java.util.List<String> ownScripts(org.jsoup.nodes.Document doc, String urlStr) {
+        java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
+        String host = java.net.URI.create(urlStr).getHost();
+        for (org.jsoup.nodes.Element el : doc.select("script[src]")) {
+            java.util.regex.Matcher m = SCRIPT_HOST.matcher(el.absUrl("src"));
+            if (host != null && m.find() && host.equalsIgnoreCase(m.group(1))) {
+                found.add(el.absUrl("src"));
+            }
+        }
+        return new java.util.ArrayList<>(found);
+    }
+
+    private static final java.util.regex.Pattern SCRIPT_HOST =
+        java.util.regex.Pattern.compile("^https?://([^/:?#]+)");
+
     /** The JSON value a Flourish page assigns to {@code name}, or null when it assigns none. */
     private static JsonNode flourishValue(String script, String name) throws java.io.IOException {
         java.util.regex.Matcher m =
@@ -17138,6 +17185,7 @@ public class McpServer {
             DOCUMENT_LINKS.put(normalizeUrlForMatch(urlStr), documentLinks(doc));
             java.util.List<String> embedded = embeddedDocuments(doc);
             java.util.List<String> charts = embeddedCharts(doc);
+            java.util.List<String> scripts = ownScripts(doc, urlStr);
             String chartData = flourishChartMarkdown(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
@@ -17189,6 +17237,17 @@ public class McpServer {
                     + "titles and values are NOT in the markdown above. Each address returns the "
                     + "plotted rows. MUST web_fetch the chart a sentence points at (\"the chart "
                     + "below\") before grading that sentence.");
+            }
+            if (!scripts.isEmpty() && markdown.length() < SCRIPT_DRAWN_MAX_CHARS) {
+                ArrayNode list = out.putArray("page_scripts");
+                for (String src : scripts) {
+                    list.add(src);
+                }
+                out.put("page_scripts_note", "This page draws its content by script, so its "
+                    + "figures are NOT in the markdown above. MUST web_fetch each script with "
+                    + "find [\".json\", \".csv\"] to read the names of its data files, then "
+                    + "web_fetch the data file itself, before reporting that the page's figures "
+                    + "could not be read.");
             }
             if (!referenced.isEmpty()) {
                 ArrayNode refs = out.putArray("referenced_links");
