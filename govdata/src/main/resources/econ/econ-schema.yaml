@@ -372,6 +372,12 @@ dimension_values:
     - A   # Annual
     - Q   # Quarterly
 
+  # national_accounts only: adds M for the monthly-only NIPA Table 2.6 (T20600).
+  bea_frequencies_with_monthly: &bea_frequencies_with_monthly
+    - A   # Annual
+    - Q   # Quarterly
+    - M   # Monthly (T20600 only)
+
   # --- FRED Series ---
   # Curated FRED series — covers all SQL view dependencies. Shared by the fred_indicators
   # table (monthly cadence) and the fred_indicators_yearly_bulk bulk download (historical
@@ -11070,7 +11076,7 @@ partitionedTables:
         - name: tablename
           type: VARCHAR
     comment: >
-      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Other NIPA tables are not loaded.
+      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Monthly personal income and its disposition by component (T20600, NIPA Table 2.6, frequency M, 1959 onward, time_period like 2024M01: wages and salaries, proprietors' income, rental income, personal interest and dividend income, transfer receipts, personal current taxes, disposable personal income, outlays, saving) is loaded alongside the annual and quarterly tables. Other NIPA tables are not loaded.
     columns:
       # Source columns from NationalAccountsTransformer output (snake_case)
       - name: table_name
@@ -11138,8 +11144,8 @@ partitionedTables:
         expression: "cl_unit"
         comment: Units of measurement
       - name: frequency
-        expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
-        comment: Data frequency (A=Annual, Q=Quarterly)
+        expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN time_period LIKE '%M%' THEN 'M' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
+        comment: Data frequency (A=Annual, Q=Quarterly, M=Monthly)
 
     # API Configuration
     download:
@@ -11212,7 +11218,7 @@ partitionedTables:
     dimensions:
       type:
         - national_accounts
-      frequency: *bea_frequencies  # Use anchor: A, Q
+      frequency: *bea_frequencies_with_monthly  # A, Q, M
       year: *year_range_nipa
       tablename:
         # Section 1: Domestic Product and Income (Core GDP)
@@ -11222,6 +11228,7 @@ partitionedTables:
         - T10303   # Real Gross Domestic Product, Chained Dollars
         # Section 2: Personal Income and Outlays
         - T20100   # Personal Income and Its Disposition
+        - T20600   # Personal Income and Its Disposition, Monthly (monthly only)
         - T20305   # Personal Consumption Expenditures by Major Type of Product
         # Section 3: Government
         - T30100   # Government Current Receipts and Expenditures (combined federal+state+local)
@@ -11243,6 +11250,11 @@ partitionedTables:
     excludeCombinations:
       - frequency: Q
         tablename: [T61700D, T61900D, T62100D]
+      # T20600 is published monthly only; every other table has no monthly series.
+      - frequency: [A, Q]
+        tablename: [T20600]
+      - frequency: M
+        tablename: [T10101, T10105, T10301, T10303, T20100, T20305, T30100, T30200, T40100, T40205B, T11000, T11200, T11400, T11500, T61600D, T61700D, T61900D, T62100D, T71600]
       # BEA returns "not currently available" for T71600 (A and Q) as of 2026-10-30; re-add when BEA serves it.
       - tablename: [T71600]
 
