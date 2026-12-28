@@ -1705,17 +1705,18 @@ SELECT
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
 WHERE series_id IS NULL OR report_date IS NULL;
 
--- T7: expected_values: percent utilization is a percentage between 0 and 110
+-- T7: expected_values: percent utilization is non-negative and stays under 125 (PADD 4, the smallest
+-- district, is published above 100 percent in some weeks, e.g. 112.5 in the week ending 2025-07-18)
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_refinery_inputs_weekly', 'T7_expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
   bad, 0,
-  'utilization outside 0-110 percent'
+  'utilization outside 0-125 percent'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
-  WHERE value IS NOT NULL AND (value < 0 OR value > 110)
+  WHERE value IS NOT NULL AND (value < 0 OR value > 125)
     AND units = '%'
 ) t;
 
