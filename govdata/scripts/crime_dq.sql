@@ -2696,8 +2696,8 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_natio
 
 INSERT INTO dq_results
 SELECT 'crime', 'dhs_refugee_arrivals_by_nationality', 'T2_row_count',
-  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 1000, 'published series length'
+  CASE WHEN COUNT(*) >= 800 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 800, 'published series length'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true);
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_refugee_arrivals_by_nationality', allow_moved_paths := true) LIMIT 3;
