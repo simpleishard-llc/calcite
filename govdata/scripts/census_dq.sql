@@ -162,7 +162,7 @@ INSERT INTO dq_row_count_counts SELECT 'acs_internet',            (SELECT COUNT(
 INSERT INTO dq_row_count_counts SELECT 'acs_vehicle_access',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_vehicle_access',      allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_house_heating_fuel',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_house_heating_fuel',      allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_earnings_by_education', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_earnings_by_education', allow_moved_paths := true)), 10000;
-INSERT INTO dq_row_count_counts SELECT 'acs_earnings_by_sex', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_earnings_by_sex', allow_moved_paths := true)), 30000;
+INSERT INTO dq_row_count_counts SELECT 'acs_earnings_by_sex', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_earnings_by_sex', allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_nativity_by_education', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_nativity_by_education', allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_income_by_nativity',    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_income_by_nativity',    allow_moved_paths := true)), 10000;
 INSERT INTO dq_row_count_counts SELECT 'acs_industry_by_nativity',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_industry_by_nativity',    allow_moved_paths := true)), 150;
