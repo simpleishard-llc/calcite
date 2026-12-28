@@ -4236,10 +4236,67 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a court ruling or settled law holds that a president may not order strikes such as these without approval by Congress. False if settled law allows them. Cannot be determined if the Constitution and the War Powers Resolution are read differently by Congress and the executive branch and no ruling decides it.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "50 U.S.C. § 1541(c) limits presidential use of force to declared war, statutory authorization or an attack on the United States or its forces, but a 2018 Justice Department opinion holds that limited strikes may proceed without prior approval and that this provision does not limit presidential authority. No court ruling found decides the question; the attribution of the statement is confirmed by ABC News.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, citation, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", decision_date, listing_docket, case_name, holding_summary FROM law.scotus_slip_opinions WHERE opinion_text ILIKE '%War Powers Resolution%' ORDER BY decision_date"
+    },
+    {
+     "label": "law.bills (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (title ILIKE '%Cuba%') ORDER BY introduced_date DESC"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.bill_actions WHERE congress = 119 AND bill_type = 'sjres' AND bill_number = 124 ORDER BY action_seq"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trumps-cuba-strike-draws-battle-lines-between-anti-regime-lawmakers-growing-number-democrats"
+    },
+    {
+     "label": "ABC News strike report",
+     "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+    },
+    {
+     "label": "OLC opinion, April 2018 Syria airstrikes (PDF)",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/download"
+    },
+    {
+     "label": "OLC opinion summary page",
+     "url": "https://www.justice.gov/olc/opinion/april-2018-airstrikes-against-syrian-chemical-weapons-facilities"
+    },
+    {
+     "label": "Campbell v. Clinton, D.C. Circuit",
+     "url": "https://www.govinfo.gov/content/pkg/USCOURTS-caDC-99-05214/pdf/USCOURTS-caDC-99-05214-0.pdf"
+    },
+    {
+     "label": "H. Con. Res. 106 Cuba war powers text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hconres106ih/html/BILLS-119hconres106ih.htm"
+    },
+    {
+     "label": "Kaine release on Cuba war powers resolution",
+     "url": "https://www.kaine.senate.gov/press-releases/kaine-schiff-and-gallego-introduce-war-powers-resolution-for-cuba"
+    },
+    {
+     "label": "NIAC Action v. Trump plaintiff page",
+     "url": "https://niacouncil.org/niacvtrump/"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
