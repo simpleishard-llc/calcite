@@ -2,9 +2,9 @@
  "date": "2026-12-28",
  "selection_rule": "Every statement by an in-scope officeholder (current or former president or vice president, current Supreme Court justice, current governor, current cabinet secretary, current member of Congress) quoted in a story published on Dec. 27 or Dec. 28, 2026 in the politics feeds of NPR, PBS NewsHour, CBS News, Fox News, Roll Call, The Guardian and the Christian Science Monitor, as read at 6:09 a.m. ET on Dec. 28, less the stories earlier pages already used, and in the Dec. 27 transcripts of CBS Face the Nation, CBS 60 Minutes, NBC Meet the Press and CNN State of the Union. Some stories quoted statements made earlier; the context line gives the date where it is known. No White House or Congressional Record transcript on the source list fell in the story dates; those of the seven days to Dec. 28 were used to confirm quotes. PBS NewsHour carries Associated Press reporting. Six CBS video pages held only site navigation and were not used. Statements by people outside the offices in scope (including the CIA director, the U.N. ambassador, White House staff, a state attorney general, members-elect of Congress, foreign officials, former members of Congress, Donald Trump Jr. and commentators) were left out. Statements are worded as the outlet reported them; an opinion or promise a speaker repeated on one subject is shown once, with the other wordings listed beneath it.",
  "lede": [
-  "President Trump said early on Dec. 28 that the U.S. had launched military strikes on Cuba, aimed at what he called its \"offensive drone and missile program\". The day's stories quote him, Secretary of State Marco Rubio, Defense Secretary Pete Hegseth and members of Congress of both parties on the strikes, on whether Cuba was a threat and on whether Congress had to approve them. Some of the statements were made in the days before the strikes.",
-  "Trump also said he would let a bill tightening controls on chip exports become law without his signature, and announced a planned ban on money transfers from the U.S. to Somalia.",
-  "In interviews on CNN on Dec. 27, Sen. Joni Ernst, Sen. Amy Klobuchar and Gov. Gretchen Whitmer spoke about the November elections, tariffs, women in politics and their time in office. Checks are still under way; statements waiting for one are marked not yet checked."
+  "President Trump said early on Dec. 28 that the U.S. had launched military strikes on Cuba, aimed at what he called its \"offensive drone and missile program\". Statements by Trump, Secretary of State Marco Rubio, Defense Secretary Pete Hegseth, Rep. Carlos Gimenez and Rep. Maria Elvira Salazar about that program are unsettled: independent reports show some Cuban military work on drones, but the larger claims rest on the administration's own accounts and photos, and Cuba denies them. Whether the strikes needed approval by Congress is also unsettled, as no court ruling was found that decides it. Sen. Mike Lee's statement that no authorization or declaration of war was sought from Congress is supported.",
+  "Trump's statement that \"Biden and the Democrats\" brought in hundreds of thousands of Somali \"scammers\" is rated contradicted: Census surveys put all Somalia-born residents at about 100,000 or fewer in each year from 2021 to 2025. Rep. Jim Himes's statement that Trump \"made no case to the American people\" for the Iran war is rated contradicted by the video address Trump gave as it began. Statements by Trump and Commerce Secretary Howard Lutnick on chip exports are unsettled.",
+  "In interviews on CNN on Dec. 27, Sen. Joni Ernst, Sen. Amy Klobuchar and Gov. Gretchen Whitmer spoke about the November elections, tariffs, women in politics and their time in office. Klobuchar's statement that the TAKE IT DOWN Act is the only bill passed on artificial intelligence is rated contradicted, because an earlier law on AI training was enacted in 2022. Ernst's statements on her two-term pledge, on tariffs hurting farmers and on diesel above $6 a gallon during harvest are supported, as is Whitmer's count of 15 Democratic women governors, which holds for those serving in January rather than those elected in 2026."
  ],
  "stories": [
   {
@@ -6982,10 +6982,45 @@
    },
    "premise": null,
    "test": "True if official results show 15 Democratic women were elected governor in November 2026, or will be serving as governor after those elections. False if the count is different under both readings. Cannot be determined if results are incomplete. Give the count for women elected in 2026 and for all Democratic women governors in January 2027.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Among the 50 states, 13 Democratic women won governor's races in November 2026 (AZ, GA, KS, ME, MA, MI, MN, NM, NY, OH, OR, RI, TX), and with Virginia's and New Jersey's governors, elected in 2025, 15 will be serving in January 2027. The count of 15 therefore holds for those serving, not for those elected in 2026; counting the U.S. Virgin Islands governor-elect, the figures are 14 elected and 16 serving.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_name, candidate, party_major, won FROM officials.governor_election_results WHERE won = TRUE AND \"year\" >= 2022 ORDER BY \"year\", state_name"
+    },
+    {
+     "label": "CNN transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Wikipedia 2026 governor race table",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+    },
+    {
+     "label": "Wikipedia current governors (Spanberger, Sherrill)",
+     "url": "https://en.wikipedia.org/wiki/List_of_current_United_States_governors"
+    },
+    {
+     "label": "New Jersey governor's office",
+     "url": "https://www.nj.gov/governor/"
+    },
+    {
+     "label": "The Hill (15 Democrats serving)",
+     "url": "https://thehill.com/homenews/state-watch/6303001-whitmer-historic-female-governors/"
+    },
+    {
+     "label": "Ms. Magazine (Virgin Islands, Maine, New Mexico)",
+     "url": "https://msmagazine.com/2026/11/04/2026-midterms-record-women-governors-gender-parity/"
+    },
+    {
+     "label": "NBC News election-night report",
+     "url": "https://www.nbcnews.com/politics/2026-election/record-number-female-governors-elected-rcna607366"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7019,10 +7054,45 @@
    },
    "premise": null,
    "test": "True if records show the governors of Michigan, Maine, Kansas and New Mexico will each be succeeded by a woman after the 2026 elections. False if any one of them will be succeeded by a man. Cannot be determined if any result is unsettled.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The successors are Jocelyn Benson (Michigan), Hannah Pingree (Maine), Cindy Holscher (Kansas) and Deb Haaland (New Mexico), all women, succeeding the four governors first elected in 2018. Kansas's official totals show Holscher ahead 50.50% to 49.50%, and Michigan and New Mexico have certified their elections, though the certification releases read do not name the winners.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_name, candidate, party_major, won FROM officials.governor_election_results WHERE won = TRUE AND \"year\" = 2018 AND state_name IN ('Michigan','Maine','Kansas','New Mexico') ORDER BY state_name"
+    },
+    {
+     "label": "CNN transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Kansas Secretary of State official vote totals",
+     "url": "https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf"
+    },
+    {
+     "label": "Michigan certification release",
+     "url": "https://www.michigan.gov/sos/resources/news/2026/11/23/michigan-board-of-state-canvassers-certifies-record-breaking-2026-general-election"
+    },
+    {
+     "label": "New Mexico certification release",
+     "url": "https://www.sos.nm.gov/2026/11/24/state-canvassing-board-certifies-2026-general-election-results/"
+    },
+    {
+     "label": "Wikipedia 2026 governor race table",
+     "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+    },
+    {
+     "label": "NBC News (Pingree, Benson)",
+     "url": "https://www.nbcnews.com/politics/2026-election/record-number-female-governors-elected-rcna607366"
+    },
+    {
+     "label": "Ms. Magazine (Pingree, Haaland)",
+     "url": "https://msmagazine.com/2026/11/04/2026-midterms-record-women-governors-gender-parity/"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7098,10 +7168,61 @@
    },
    "premise": null,
    "test": "True if court records show Michigan, through Whitmer or the state's attorney general, sued the Trump administration, and that every other Democratic governor or their state did too. False if records show Michigan did not sue or a state with a Democratic governor joined no suit. Cannot be determined if suits were brought by attorneys general rather than governors, so the claim turns on who counts as suing.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Michigan sued the administration through Attorney General Nessel, including over both election executive orders (2025 and 2026), and all 23 other states with Democratic governors at the start of December 2026 were plaintiffs in at least one suit. Not every one sued over elections: Kansas and Kentucky appear in neither election-order suit and Hawaii only in the 2025 one. No suit was found for Alaska, whose Democratic governor took office in December 2026.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT state_name, \"year\", candidate, party FROM officials.governor_election_results WHERE won = TRUE AND \"year\" >= 2022 ORDER BY state_name, \"year\""
+    },
+    {
+     "label": "CNN transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "SNAP complaint, Oct. 28, 2025",
+     "url": "https://ag.ny.gov/sites/default/files/court-filings/commonwealth-of-massachusetts-v-united-states-department-of-agriculture-complaint-2025.pdf"
+    },
+    {
+     "label": "Election-order complaint, Apr. 3, 2026",
+     "url": "https://oag.ca.gov/system/files/attachments/press-docs/1.%202026.04.03%20-%20California%20v%20Trump%20-%20Complaint.pdf"
+    },
+    {
+     "label": "Michigan AG release, Apr. 3, 2026",
+     "url": "https://michigan.gov/ag/news/press-releases/2026/04/03/ag-nessel-sues-trump-administration-over-unlawful-executive-order-attempting-to-federalize-elections"
+    },
+    {
+     "label": "NY AG release, Apr. 3, 2025 (2025 election suit)",
+     "url": "https://ag.ny.gov/index%2Ephp/press-release/2025/attorney-general-james-sues-president-trump-unconstitutional-attempt-seize"
+    },
+    {
+     "label": "NY AG release, Apr. 3, 2026",
+     "url": "https://ag.ny.gov/press-release/2026/attorney-general-james-challenges-unconstitutional-executive-order-threatening"
+    },
+    {
+     "label": "Kansas governor on SNAP suit",
+     "url": "https://www.governor.ks.gov/Home/Components/News/News/814/55?fsiteid=1"
+    },
+    {
+     "label": "Kentucky education-funds complaint, July 2025",
+     "url": "https://governor.ky.gov/attachments/20250714_Complaint.pdf"
+    },
+    {
+     "label": "NGA governors roster with party",
+     "url": "https://www.nga.org/wp-content/uploads/2024/12/Governors-Roster.pdf"
+    },
+    {
+     "label": "NGA current governors",
+     "url": "https://www.nga.org/governors/"
+    },
+    {
+     "label": "Alaska Public Media on Alaska governor's party",
+     "url": "https://alaskapublic.org/news/politics/elections/2026-11-13/alaska-elects-democrat-jonathan-kreiss-tomkins-governor"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7206,10 +7327,29 @@
    },
    "premise": null,
    "test": "True if Trump, or another person with direct knowledge, confirms he asked Whitmer after the Michigan primary whether El-Sayed would win. False if either denies it. Cannot be determined if the only source is Whitmer's own account.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "No confirmation or denial from Trump, the White House or anyone else with direct knowledge was found, and the accounts located all trace to Whitmer. On Nov. 20 she also said Trump called after the August primary, but worded his question as whether Mike Rogers \"had a shot at winning Michigan\"; on Dec. 27 she worded it as whether El-Sayed would win.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, title, package_id, CASE WHEN body_text LIKE '%Whitmer%' THEN 1 ELSE 0 END AS whitmer, CASE WHEN body_text LIKE '%El-Sayed%' THEN 1 ELSE 0 END AS el_sayed FROM fedregister.presidential_documents WHERE date_issued >= '2026-08-04' AND (body_text LIKE '%Whitmer%' OR body_text LIKE '%El-Sayed%') ORDER BY date_issued, package_id"
+    },
+    {
+     "label": "CNN State of the Union transcript, Dec. 27",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Detroit News account of the Nov. 20 event (Yahoo copy)",
+     "url": "https://www.yahoo.com/news/politics/articles/whitmer-reveals-election-forecast-she-173910119.html"
+    },
+    {
+     "label": "Tampa Free Press account of the CNN interview (NewsBreak copy)",
+     "url": "https://www.newsbreak.com/tampa-free-press-tfp-521575/5093888524301-big-gretch-out-whitmer-reveals-what-she-told-trump-when-he-called-about-michigan-s-senate-race"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7240,10 +7380,37 @@
    },
    "premise": null,
    "test": "True if official results show Abdul El-Sayed won Michigan's 2026 U.S. Senate race, as she says she told Trump he would. False if he lost. Cannot be determined if the result is unsettled. Whether tariffs caused the result is not assessed.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "El-Sayed won: the Board of State Canvassers certified the Nov. 3 election on Nov. 23, the Detroit Free Press reports that this made his win official, and NBC News shows him ahead of Rogers 52.6% to 45.4%. This covers only the election outcome, not the conversation with Trump or whether tariffs decided the race.",
+   "evidence": [
+    {
+     "label": "officials.senate_election_results (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#senate_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT MAX(\"year\") AS max_year, SUM(CASE WHEN \"year\" = 2026 THEN 1 ELSE 0 END) AS rows_2026 FROM officials.senate_election_results"
+    },
+    {
+     "label": "Michigan Secretary of State certification release (does not name the Senate winner)",
+     "url": "https://www.michigan.gov/sos/resources/news/2026/11/23/michigan-board-of-state-canvassers-certifies-record-breaking-2026-general-election"
+    },
+    {
+     "label": "Detroit Free Press on certification (Yahoo copy)",
+     "url": "https://www.yahoo.com/news/politics/articles/state-canvassers-certify-michigan-election-162158487.html"
+    },
+    {
+     "label": "NBC News Michigan Senate results",
+     "url": "https://www.nbcnews.com/politics/2026-elections/michigan-senate-results"
+    },
+    {
+     "label": "WEMU on certification and the Nov. 25 recount deadline",
+     "url": "https://www.wemu.org/michigan-news/2026-11-24/michigans-general-election-results-certified"
+    },
+    {
+     "label": "CNN State of the Union transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7274,10 +7441,27 @@
    },
    "premise": null,
    "test": "True if a record of the conversation, or another person with direct knowledge, confirms Trump told Whitmer tariffs were good for everyone. False if he denies it. Cannot be determined if the only source is Whitmer's own account. Note any public statements by Trump saying the same thing.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The only source found for the exchange is Whitmer's own CNN account; searches found no record, second witness or denial. Trump has said publicly \"tariffs are good... Tariffs are great, actually\" (Feb. 13, 2025) and has called \"tariff\" his favorite word (Feb. 19, 2026), but no public \"good for everyone\" wording about tariffs was found, and these remarks do not show what was said on the call.",
+   "evidence": [
+    {
+     "label": "CNN State of the Union transcript, Dec. 27, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "Trump remarks, DCPD-202500259, p. 5",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202500259/pdf/DCPD-202500259.pdf"
+    },
+    {
+     "label": "Trump remarks in Rome, Georgia, Feb. 19, 2026",
+     "url": "https://www.presidency.ucsb.edu/documents/remarks-the-national-economy-rome-georgia"
+    },
+    {
+     "label": "Tampa Free Press (repeats the CNN account, not corroboration)",
+     "url": "https://www.tampafp.com/big-gretch-out-whitmer-reveals-what-she-told-trump-when-he-called-about-michigans-senate-race/"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7308,10 +7492,57 @@
    },
    "premise": null,
    "test": "True if trade, jobs or price data show tariffs, including those on Canada, have cost Michigan, and that it is among the most affected states. False if data show no harm to the state or that it is among the least affected. Cannot be determined if harm is shown but its rank among states, which she hedges with 'maybe', depends on the measure. Report Michigan's trade with Canada and its rank.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Harm is supported by estimates: the NTU Foundation puts the cost of tariffs imposed by presidential action, on all countries, at $27 billion for Michigan from January 2025 through the third quarter of 2026. Whether that is more than any other state depends on the measure: Michigan ranks 1st in tariff cost per household and 3rd in total cost, and for 2025 exports to Canada it ranks 2nd by value ($23.2 billion) and 7th as a share of its exports (38.5%).",
+   "evidence": [
+    {
+     "label": "econ.trade_by_state (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#trade_by_state-table",
+     "askamerica": true,
+     "sql": "SELECT state, \"year\", SUM(CASE WHEN country_code='1220' THEN value_usd ELSE 0 END) AS canada_usd, SUM(CASE WHEN country_code='ALL' THEN value_usd ELSE 0 END) AS world_usd, MAX(\"month\") AS max_month, COUNT(DISTINCT \"month\") AS months FROM econ.trade_by_state WHERE country_code IN ('1220','ALL') AND \"year\" >= 2023 AND state IN ('MI','US') GROUP BY state, \"year\" ORDER BY state, \"year\""
+    },
+    {
+     "label": "econ.state_industry (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#state_industry-table",
+     "askamerica": true,
+     "sql": "WITH m AS (SELECT substr(series,4,2) AS fips, \"year\", \"period\", \"value\" FROM econ.state_industry WHERE series LIKE 'SMS__000003000000001' AND ((\"year\"=2025 AND \"period\"='M01') OR (\"year\"=2024 AND \"period\"='M11') OR (\"year\"=2026 AND \"period\" IN ('M10','M11')))) SELECT fips, MAX(CASE WHEN \"year\"=2024 THEN \"value\" END) AS nov24, MAX(CASE WHEN \"year\"=2025 THEN \"value\" END) AS jan25, MAX(CASE WHEN \"year\"=2026 AND \"period\"='M10' THEN \"value\" END) AS oct26, MAX(CASE WHEN \"year\"=2026 AND \"period\"='M11' THEN \"value\" END) AS nov26 FROM m GROUP BY fips ORDER BY fips"
+    },
+    {
+     "label": "econ.regional_employment (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#regional_employment-table",
+     "askamerica": true,
+     "sql": "SELECT state_fips, \"year\", \"period\", \"value\" FROM econ.regional_employment WHERE series LIKE 'LASST%03' AND ((\"year\"=2025 AND \"period\"='M01') OR (\"year\"=2026 AND \"period\" IN ('M10','M11'))) AND state_fips IN ('26') ORDER BY \"year\", \"period\""
+    },
+    {
+     "label": "NTU Foundation state tariff rankings, data through Q3 2026",
+     "url": "https://tariffs.org/rankings/"
+    },
+    {
+     "label": "Tariff tracker methodology",
+     "url": "https://tariffs.org/methodology/"
+    },
+    {
+     "label": "Illinois and Midwest Economic Policy Institutes, Tariffs and the Midwest",
+     "url": "https://lep.illinois.edu/wp-content/uploads/2026/07/MEPI-PMCR-Tariffs-and-Midwest-FINAL.pdf"
+    },
+    {
+     "label": "USTR Michigan trade page",
+     "url": "https://ustr.gov/countries-regions/united-states-trade-data/michigan"
+    },
+    {
+     "label": "Michigan-Canada Trade 2015-2025",
+     "url": "https://ebtc.info/wp-content/uploads/2026/04/Michigan-–-Canada-Trade.pdf"
+    },
+    {
+     "label": "Michigan DOT freight trends",
+     "url": "https://www.michigan.gov/mdot/-/media/Project/Websites/MDOT/Programs/Planning/Michigan-Mobility/MM2050/Freight-Trends.pdf"
+    },
+    {
+     "label": "Detroit Regional Chamber",
+     "url": "https://www.detroitchamber.com/tariffs-have-weakened-cross-border-economic-activity/"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7422,10 +7653,47 @@
    },
    "premise": null,
    "test": "True if court records show appeals in the kidnapping plot cases were pending, and the attorney general or her office confirms the advice. False if no appeals were pending or the office denies it. Cannot be determined if appeals are confirmed but the advice rests only on Whitmer's account.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Appeals in the plot cases were pending at various times, including a Supreme Court petition denied January 12, 2026 and state appeals decided in June and July 2026, after which the attorney general announced further appeals. No statement from the attorney general or her office confirming the advice was found, so that part rests on Whitmer's account.",
+   "evidence": [
+    {
+     "label": "CNN transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "U.S. Supreme Court docket 25-5249",
+     "url": "https://www.supremecourt.gov/docket/docketfiles/html/public/25-5249.html"
+    },
+    {
+     "label": "Sixth Circuit opinion",
+     "url": "https://www.opn.ca6.uscourts.gov/opinions.pdf/25a0073p-06.pdf"
+    },
+    {
+     "label": "Michigan AG release, June 9, 2026",
+     "url": "https://www.michigan.gov/ag/news/press-releases/2026/06/09/ag-nessel-rebukes-coa-ruling-to-overturn-conviction-of-joseph-morrison"
+    },
+    {
+     "label": "Michigan AG release, July 20, 2026",
+     "url": "https://www.michigan.gov/ag/news/press-releases/2026/07/20/ag-nessel-vows-to-appeal-reversal-of-wolverine-watchmen-convictions"
+    },
+    {
+     "label": "Michigan Court of Appeals opinion, Musico and Bellar",
+     "url": "https://www.michigan.gov/ag/-/media/Project/Websites/AG/releases/2026/July/Musico---Bellar-Opinion---Reversal.pdf"
+    },
+    {
+     "label": "WVPE",
+     "url": "https://www.wvpe.org/michigan-public-radio-network-news/2026-07-20/nessel-vows-appeal-after-whitmer-kidnap-plot-convictions-thrown-out"
+    },
+    {
+     "label": "AOL",
+     "url": "https://www.aol.com/articles/whitmer-tells-cnn-why-she-193517000.html"
+    },
+    {
+     "label": "The Guardian",
+     "url": "https://www.theguardian.com/us-news/2026/dec/27/gretchen-whitmer-michigan-governor-kidnap-plot"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7496,10 +7764,39 @@
    },
    "premise": null,
    "test": "True if court records show about a dozen people were charged over the 2020 plot to kidnap Whitmer, that it included killing her, and no other state has had a similar case. False if records show far fewer people, no such plot, or a comparable case in another state. Cannot be determined if the number charged differs from the number convicted, or prosecutors did not allege a plan to murder. Give the numbers charged, convicted and acquitted.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Fourteen people were charged (6 federal, 8 state); 9 were convicted, 5 were acquitted, and 3 of the state convictions were vacated in 2026. The attorney general said trial evidence showed a plan to kidnap and murder the governor, but the charges in the releases read include no murder count. No case of comparable size in another state was found in a limited search, which does not establish that there is none.",
+   "evidence": [
+    {
+     "label": "Michigan AG release, December 7, 2023",
+     "url": "https://www.michigan.gov/ag/news/press-releases/2023/12/07/final-sentences-ordered-in-whitmer-kidnap-plot"
+    },
+    {
+     "label": "Michigan AG charging release, October 8, 2020",
+     "url": "https://www.michigan.gov/ag/news/press-releases/2020/10/08/ag-nessel-charges-7-under-michigans-anti-terrorism-act-as-part-of-massive"
+    },
+    {
+     "label": "Michigan AG release, June 9, 2026",
+     "url": "https://www.michigan.gov/ag/news/press-releases/2026/06/09/ag-nessel-rebukes-coa-ruling-to-overturn-conviction-of-joseph-morrison"
+    },
+    {
+     "label": "Michigan Court of Appeals opinion, Musico and Bellar",
+     "url": "https://www.michigan.gov/ag/-/media/Project/Websites/AG/releases/2026/July/Musico---Bellar-Opinion---Reversal.pdf"
+    },
+    {
+     "label": "Sixth Circuit opinion (pages 5 and 8)",
+     "url": "https://www.opn.ca6.uscourts.gov/opinions.pdf/25a0073p-06.pdf"
+    },
+    {
+     "label": "Spectrum News (five of 14 acquitted)",
+     "url": "https://spectrumlocalnews.com/mi/michigan/news/2026/12/27/i-want-to-understand-why---whitmer-wants-to-meet-with-men-convicted-in-kidnapping-plot"
+    },
+    {
+     "label": "Anchorage Daily News, March 11, 2011",
+     "url": "https://www.adn.com/alaska-news/article/militia-members-charged-241-plot-kill-judge-troopers/2011/03/11/"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
@@ -7674,10 +7971,23 @@
    },
    "premise": null,
    "test": "True if Trump, or another person with direct knowledge, confirms how rarely he asked Whitmer for political advice. False if a record shows he asked often. Cannot be determined if the only source is Whitmer's own account and 'often' has no fixed meaning.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The accounts found of how often Trump asked for advice come from Whitmer herself, including a post-primary call about the Michigan Senate race, and \"often\" has no fixed meaning. No statement from Trump or another person with direct knowledge was found, and no record showing he asked often.",
+   "evidence": [
+    {
+     "label": "CNN transcript",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01"
+    },
+    {
+     "label": "AP story, Dec. 10, 2026",
+     "url": "https://krmg.com/2026/12/10/gretchen-whitmer-shuts-the-door-on-presidential-bid-and-explains-how-she-started-working-with-trump-2/"
+    },
+    {
+     "label": "CBS Detroit on Whitmer's Free Press event",
+     "url": "https://www.cbsnews.com/detroit/news/gretchen-whitmer-talks-about-working-with-trump/"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": []
