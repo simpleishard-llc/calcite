@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The CBS Chicago article's claims about 2026 tornadoes, heat, smoke and snow are somewhat biased and accurate.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s2-t1-s1:checked ~ table tbody.s0{display:none}
+#s2-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"]{color:var(--link)}
+#s2-t1-s1:checked ~ table label[for="s2-t1-s1"] .srtcue{opacity:1}
+#s2-t1-s1:checked ~ .srtreset{display:inline-block}
+#s2-t1-s2:checked ~ table tbody.s0{display:none}
+#s2-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"]{color:var(--link)}
+#s2-t1-s2:checked ~ table label[for="s2-t1-s2"] .srtcue{opacity:1}
+#s2-t1-s2:checked ~ .srtreset{display:inline-block}
+#s2-t1-s3:checked ~ table tbody.s0{display:none}
+#s2-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"]{color:var(--link)}
+#s2-t1-s3:checked ~ table label[for="s2-t1-s3"] .srtcue{opacity:1}
+#s2-t1-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s1:checked ~ table tbody.s0{display:none}
+#s2-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"]{color:var(--link)}
+#s2-t2-s1:checked ~ table label[for="s2-t2-s1"] .srtcue{opacity:1}
+#s2-t2-s1:checked ~ .srtreset{display:inline-block}
+#s2-t2-s2:checked ~ table tbody.s0{display:none}
+#s2-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"]{color:var(--link)}
+#s2-t2-s2:checked ~ table label[for="s2-t2-s2"] .srtcue{opacity:1}
+#s2-t2-s2:checked ~ .srtreset{display:inline-block}
+#s2-t2-s3:checked ~ table tbody.s0{display:none}
+#s2-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"]{color:var(--link)}
+#s2-t2-s3:checked ~ table label[for="s2-t2-s3"] .srtcue{opacity:1}
+#s2-t2-s3:checked ~ .srtreset{display:inline-block}
+#s2-t2-s4:checked ~ table tbody.s0{display:none}
+#s2-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"]{color:var(--link)}
+#s2-t2-s4:checked ~ table label[for="s2-t2-s4"] .srtcue{opacity:1}
+#s2-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The CBS Chicago article's claims about 2026 tornadoes, heat, smoke and snow are somewhat biased and accurate.</h1>
+<p class="under-review"><span>Article under review</span><a href="https://www.cbsnews.com/chicago/news/most-extreme-weather-events-in-2026/">https://www.cbsnews.com/chicago/news/most-extreme-weather-events-in-2026/</a></p>
+</header>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">CBS Chicago 2026 weather review: station-record checks</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">AskAmerica weather.threadex_daily, Chicago Area thread; 2026 through Dec. 26</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Warmest years, mean temperature (F)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="49" y1="56" x2="49" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="49" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0.00</text>
+      <line class="grid" x1="99" y1="56" x2="99" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="99" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">10.00</text>
+      <line class="grid" x1="149" y1="56" x2="149" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="149" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20.00</text>
+      <line class="grid" x1="199" y1="56" x2="199" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="199" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">30.00</text>
+      <line class="grid" x1="249" y1="56" x2="249" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="249" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40.00</text>
+      <line class="grid" x1="299" y1="56" x2="299" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="299" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">50.00</text>
+      <line class="grid" x1="349" y1="56" x2="349" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="349" y="236" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60.00</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="49" y1="56" x2="49" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="49" y1="220" x2="349" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-2024" class="tick" x="41" y="68.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2024</text>
+      <text id="p1-xtick-2026" class="tick" x="41" y="84.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2026*</text>
+      <text id="p1-xtick-1921" class="tick" x="41" y="101" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1921</text>
+      <text id="p1-xtick-2012" class="tick" x="41" y="117.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2012</text>
+      <text id="p1-xtick-2023" class="tick" x="41" y="133.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2023</text>
+      <text id="p1-xtick-1931" class="tick" x="41" y="150.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1931</text>
+      <text id="p1-xtick-1998" class="tick" x="41" y="166.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1998</text>
+      <text id="p1-xtick-2021" class="tick" x="41" y="183" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2021</text>
+      <text id="p1-xtick-2020" class="tick" x="41" y="199.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2020</text>
+      <text id="p1-xtick-1953" class="tick" x="41" y="215.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1953</text>
+    </g>
+    <g id="p1-series-mean-f" class="series">
+      <g class="hover">
+        <title>2024 — Mean F: 54.98</title>
+        <rect id="p1-mark-mean-f-2024" class="bar" x="49" y="58.95" width="274.90" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="55.70" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2024" class="value-label" x="327.90" y="68.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">54.98</text>
+      <g class="hover">
+        <title>2026* — Mean F: 54.55</title>
+        <rect id="p1-mark-mean-f-2026" class="bar" x="49" y="75.35" width="272.75" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="72.10" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2026" class="value-label" x="325.75" y="84.60" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">54.55</text>
+      <g class="hover">
+        <title>1921 — Mean F: 54.55</title>
+        <rect id="p1-mark-mean-f-1921" class="bar" x="49" y="91.75" width="272.75" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="88.50" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-1921" class="value-label" x="325.75" y="101" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">54.55</text>
+      <g class="hover">
+        <title>2012 — Mean F: 54.52</title>
+        <rect id="p1-mark-mean-f-2012" class="bar" x="49" y="108.15" width="272.60" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="104.90" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2012" class="value-label" x="325.60" y="117.40" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">54.52</text>
+      <g class="hover">
+        <title>2023 — Mean F: 54.14</title>
+        <rect id="p1-mark-mean-f-2023" class="bar" x="49" y="124.55" width="270.70" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="121.30" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2023" class="value-label" x="323.70" y="133.80" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">54.14</text>
+      <g class="hover">
+        <title>1931 — Mean F: 53.98</title>
+        <rect id="p1-mark-mean-f-1931" class="bar" x="49" y="140.95" width="269.90" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="137.70" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-1931" class="value-label" x="322.90" y="150.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">53.98</text>
+      <g class="hover">
+        <title>1998 — Mean F: 53.52</title>
+        <rect id="p1-mark-mean-f-1998" class="bar" x="49" y="157.35" width="267.60" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="154.10" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-1998" class="value-label" x="320.60" y="166.60" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">53.52</text>
+      <g class="hover">
+        <title>2021 — Mean F: 53.52</title>
+        <rect id="p1-mark-mean-f-2021" class="bar" x="49" y="173.75" width="267.60" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="170.50" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2021" class="value-label" x="320.60" y="183.00" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">53.52</text>
+      <g class="hover">
+        <title>2020 — Mean F: 53.34</title>
+        <rect id="p1-mark-mean-f-2020" class="bar" x="49" y="190.15" width="266.70" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="186.90" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-2020" class="value-label" x="319.70" y="199.40" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">53.34</text>
+      <g class="hover">
+        <title>1953 — Mean F: 53.20</title>
+        <rect id="p1-mark-mean-f-1953" class="bar" x="49" y="206.55" width="266" height="9.50" fill="#2563eb"/>
+        <rect class="hit" x="49" y="203.30" width="300" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-mean-f-1953" class="value-label" x="319" y="215.80" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600">53.20</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="369" fill="#6b7280">*2026 through Dec. 26</text>
+  <rect class="panel-edge" x="448" y="82" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Warmest autumns, Sep-Nov mean (F)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="59" y1="220" x2="390" y2="220" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="51" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0.00</text>
+      <line class="grid" x1="59" y1="192.67" x2="390" y2="192.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="51" y="196.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10.00</text>
+      <line class="grid" x1="59" y1="165.33" x2="390" y2="165.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="51" y="169.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20.00</text>
+      <line class="grid" x1="59" y1="138" x2="390" y2="138" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="51" y="142" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">30.00</text>
+      <line class="grid" x1="59" y1="110.67" x2="390" y2="110.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="51" y="114.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40.00</text>
+      <line class="grid" x1="59" y1="83.33" x2="390" y2="83.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="51" y="87.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50.00</text>
+      <line class="grid" x1="59" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-6" class="tick" x="51" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60.00</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="59" y1="56" x2="59" y2="220" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="59" y1="220" x2="390" y2="220" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-1931" class="tick" x="100.38" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1931</text>
+      <text id="p2-xtick-2026" class="tick" x="183.13" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+      <text id="p2-xtick-1963" class="tick" x="265.88" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">1963</text>
+      <text id="p2-xtick-2024" class="tick" x="348.63" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+    </g>
+    <g id="p2-series-mean-f" class="series">
+      <g class="hover">
+        <title>1931 — Mean F: 59.95</title>
+        <rect id="p2-mark-mean-f-1931" class="bar" x="73.90" y="56.14" width="51.96" height="163.86" fill="#2563eb"/>
+        <rect class="hit" x="73.90" y="56" width="51.96" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-1931" class="value-label" x="99.88" y="52.14" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">59.95</text>
+      <g class="hover">
+        <title>2026 — Mean F: 59.38</title>
+        <rect id="p2-mark-mean-f-2026" class="bar" x="156.65" y="57.69" width="51.96" height="162.31" fill="#2563eb"/>
+        <rect class="hit" x="156.65" y="56" width="51.96" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2026" class="value-label" x="182.63" y="53.69" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">59.38</text>
+      <g class="hover">
+        <title>1963 — Mean F: 59.16</title>
+        <rect id="p2-mark-mean-f-1963" class="bar" x="239.40" y="58.30" width="51.96" height="161.70" fill="#2563eb"/>
+        <rect class="hit" x="239.40" y="56" width="51.96" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-1963" class="value-label" x="265.38" y="54.30" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">59.16</text>
+      <g class="hover">
+        <title>2024 — Mean F: 58.82</title>
+        <rect id="p2-mark-mean-f-2024" class="bar" x="322.15" y="59.23" width="51.96" height="160.77" fill="#2563eb"/>
+        <rect class="hit" x="322.15" y="56" width="51.96" height="164" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-mean-f-2024" class="value-label" x="348.13" y="55.23" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">58.82</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="369" fill="#6b7280">2026 ranks second, matching NWS</text>
+  <rect class="panel-edge" x="20" y="404" width="840" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="840" height="274" viewBox="0 0 840 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Illinois tornadoes, 2026 vs prior record</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="49" y1="196" x2="818" y2="196" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="41" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="49" y1="168" x2="818" y2="168" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="41" y="172" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">50</text>
+      <line class="grid" x1="49" y1="140" x2="818" y2="140" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="41" y="144" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+      <line class="grid" x1="49" y1="112" x2="818" y2="112" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="41" y="116" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">150</text>
+      <line class="grid" x1="49" y1="84" x2="818" y2="84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="41" y="88" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="49" y1="56" x2="818" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="41" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">250</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="49" y1="56" x2="49" y2="196" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="49" y1="196" x2="818" y2="196" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-nbc-chicago" class="tick" x="241.25" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">NBC Chicago</text>
+      <text id="p3-xtick-accuweather" class="tick" x="625.75" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">AccuWeather</text>
+    </g>
+    <g id="p3-series-2026-preliminary" class="series">
+      <g class="hover">
+        <title>NBC Chicago — 2026 (preliminary): 215</title>
+        <rect id="p3-mark-2026-preliminary-nbc-chicago" class="bar" x="118.21" y="75.60" width="122.04" height="120.40" fill="#2563eb"/>
+        <rect class="hit" x="118.21" y="56" width="122.04" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-preliminary-nbc-chicago" class="value-label" x="179.23" y="71.60" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">215</text>
+      <g class="hover">
+        <title>AccuWeather — 2026 (preliminary): 213</title>
+        <rect id="p3-mark-2026-preliminary-accuweather" class="bar" x="502.71" y="76.72" width="122.04" height="119.28" fill="#2563eb"/>
+        <rect class="hit" x="502.71" y="56" width="122.04" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-2026-preliminary-accuweather" class="value-label" x="563.73" y="72.72" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">213</text>
+    </g>
+    <g id="p3-series-prior-record" class="series">
+      <g class="hover">
+        <title>NBC Chicago — Prior record: 142</title>
+        <rect id="p3-mark-prior-record-nbc-chicago" class="bar" x="241.25" y="116.48" width="122.04" height="79.52" fill="#ea580c"/>
+        <rect class="hit" x="241.25" y="56" width="122.04" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-prior-record-nbc-chicago" class="value-label" x="302.27" y="112.48" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">142</text>
+      <g class="hover">
+        <title>AccuWeather — Prior record: 139</title>
+        <rect id="p3-mark-prior-record-accuweather" class="bar" x="625.75" y="118.16" width="122.04" height="77.84" fill="#ea580c"/>
+        <rect class="hit" x="625.75" y="56" width="122.04" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-prior-record-accuweather" class="value-label" x="686.77" y="114.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">139</text>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-2026-preliminary" x="313.50" y="240" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-2026-preliminary" class="legend-label" x="329.50" y="249" fill="#1f2328" font-size="11" style="font-size:11px">2026 (preliminary)</text>
+      <rect id="p3-legend-swatch-prior-record" x="445.50" y="240" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-prior-record" class="legend-label" x="461.50" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Prior record</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">Both sources give a margin above 50%</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:61304/a/1f2381706187e8a3ccd06994e19c5702.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p>Rating: <strong>0 Pinocchios</strong>. The piece's main figures hold up against National Weather Service, NCEI and station-record evidence. No claim was found to be false.</p><p>There are three minor wording or precision slips: the sentence on June 11 places Streator in Indiana (it is in Illinois); December 14 was the latest first flake on record but not the latest first measurable snow; and the National Weather Service says more than 80%, not nearly 80%, of tree canopy was lost in several wooded areas near Portage.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s0" checked><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s1"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s2"><input type="radio" name="s2-t1" class="srtbox" id="s2-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s2-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s2-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 97/100 — honest</strong> &middot; <strong>Bias +33/100 — somewhat biased</strong></p><p>29 claims graded, 0 not gradable, 3 fell short. In this article only.</p></div>
+<p><strong>26</strong> true &middot; <strong>3</strong> mostly true &middot; <strong>29</strong> assertions checked</p>
+<input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s0" checked><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s1"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s2"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s3"><input type="radio" name="s2-t2" class="srtbox" id="s2-t2-s4"><table><thead><tr><th><label class="srth" for="s2-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s2-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s2-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>13</td><td>Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a>; <a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a>; <a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></td></tr><tr class="verdict-true"><td>1</td><td>From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></td></tr><tr class="verdict-true"><td>2</td><td>January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a>; <a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></td></tr><tr class="verdict-true"><td>3</td><td>Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a>; <a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></td></tr><tr class="verdict-true"><td>7</td><td>Nearly a mile wide at its peak and on the ground for over an hour.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></td></tr><tr class="verdict-true"><td>8</td><td>The storms left three people dead and 19 more injured.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></td></tr><tr class="verdict-true"><td>9</td><td>The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a>; <a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></td></tr><tr class="verdict-true"><td>10</td><td>A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>12</td><td>While more than a dozen were injured, no fatalities were reported.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>14</td><td>On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></td></tr><tr class="verdict-true"><td>15</td><td>There were at least six heat-related deaths in early July in Cook County.</td><td><strong>true</strong></td><td>Checked against: <a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a>; <a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></td></tr><tr class="verdict-true"><td>16</td><td>After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></td></tr><tr class="verdict-true"><td>17</td><td>One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a>; <a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></td></tr><tr class="verdict-true"><td>18</td><td>The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</td><td><strong>true</strong></td><td>Checked against: <a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a>; <a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></td></tr><tr class="verdict-true"><td>20</td><td>This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>21</td><td>A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>22</td><td>The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>23</td><td>In August, a devastating derecho brought winds of up to 110 mph.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>25</td><td>In Gary, an unhoused woman was killed by flying debris in the storm.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>26</td><td>Less than 24 hours later, another round of destructive winds tore through some of those same communities.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></td></tr><tr class="verdict-true"><td>27</td><td>Chicago saw its hottest start to September on record, as highs soared to 96 degrees</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></td></tr><tr class="verdict-true"><td>28</td><td>the city's second-warmest autumn on record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></td></tr><tr class="verdict-true"><td>30</td><td>2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>30</td><td>2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code></td></tr><tr class="verdict-mostly-true"><td>29</td><td>The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></td></tr><tr class="verdict-true"><td>28</td><td>the city's second-warmest autumn on record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></td></tr><tr class="verdict-true"><td>27</td><td>Chicago saw its hottest start to September on record, as highs soared to 96 degrees</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></td></tr><tr class="verdict-true"><td>26</td><td>Less than 24 hours later, another round of destructive winds tore through some of those same communities.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></td></tr><tr class="verdict-true"><td>25</td><td>In Gary, an unhoused woman was killed by flying debris in the storm.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>23</td><td>In August, a devastating derecho brought winds of up to 110 mph.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>22</td><td>The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>21</td><td>A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>20</td><td>This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>18</td><td>The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</td><td><strong>true</strong></td><td>Checked against: <a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a>; <a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></td></tr><tr class="verdict-true"><td>17</td><td>One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a>; <a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></td></tr><tr class="verdict-true"><td>16</td><td>After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></td></tr><tr class="verdict-true"><td>15</td><td>There were at least six heat-related deaths in early July in Cook County.</td><td><strong>true</strong></td><td>Checked against: <a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a>; <a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></td></tr><tr class="verdict-true"><td>14</td><td>On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></td></tr><tr class="verdict-true"><td>13</td><td>Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a>; <a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></td></tr><tr class="verdict-true"><td>12</td><td>While more than a dozen were injured, no fatalities were reported.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a>; <a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></td></tr><tr class="verdict-true"><td>10</td><td>A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>9</td><td>The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a>; <a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></td></tr><tr class="verdict-true"><td>8</td><td>The storms left three people dead and 19 more injured.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></td></tr><tr class="verdict-true"><td>7</td><td>Nearly a mile wide at its peak and on the ground for over an hour.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></td></tr><tr class="verdict-true"><td>6</td><td>March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a>; <a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></td></tr><tr class="verdict-true"><td>3</td><td>Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>2</td><td>January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a>; <a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></td></tr><tr class="verdict-true"><td>1</td><td>From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>30</td><td>2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code></td></tr><tr class="verdict-true"><td>21</td><td>A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>10</td><td>A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>16</td><td>After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></td></tr><tr class="verdict-true"><td>27</td><td>Chicago saw its hottest start to September on record, as highs soared to 96 degrees</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></td></tr><tr class="verdict-true"><td>1</td><td>From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></td></tr><tr class="verdict-true"><td>13</td><td>Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a>; <a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></td></tr><tr class="verdict-true"><td>23</td><td>In August, a devastating derecho brought winds of up to 110 mph.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>25</td><td>In Gary, an unhoused woman was killed by flying debris in the storm.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>2</td><td>January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a>; <a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></td></tr><tr class="verdict-true"><td>26</td><td>Less than 24 hours later, another round of destructive winds tore through some of those same communities.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></td></tr><tr class="verdict-true"><td>6</td><td>March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a>; <a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>3</td><td>Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>7</td><td>Nearly a mile wide at its peak and on the ground for over an hour.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></td></tr><tr class="verdict-true"><td>14</td><td>On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></td></tr><tr class="verdict-true"><td>17</td><td>One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a>; <a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></td></tr><tr class="verdict-true"><td>28</td><td>the city's second-warmest autumn on record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>9</td><td>The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a>; <a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></td></tr><tr class="verdict-true"><td>18</td><td>The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</td><td><strong>true</strong></td><td>Checked against: <a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a>; <a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></td></tr><tr class="verdict-true"><td>8</td><td>The storms left three people dead and 19 more injured.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></td></tr><tr class="verdict-true"><td>22</td><td>The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>15</td><td>There were at least six heat-related deaths in early July in Cook County.</td><td><strong>true</strong></td><td>Checked against: <a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a>; <a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></td></tr><tr class="verdict-true"><td>20</td><td>This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a>; <a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></td></tr><tr class="verdict-true"><td>4</td><td>Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></td></tr><tr class="verdict-true"><td>12</td><td>While more than a dozen were injured, no fatalities were reported.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>11</td><td>Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a>; <a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></td></tr><tr class="verdict-true"><td>1</td><td>From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></td></tr><tr class="verdict-true"><td>2</td><td>January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a>; <a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></td></tr><tr class="verdict-true"><td>3</td><td>Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>4</td><td>Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>6</td><td>March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a>; <a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></td></tr><tr class="verdict-true"><td>7</td><td>Nearly a mile wide at its peak and on the ground for over an hour.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></td></tr><tr class="verdict-true"><td>8</td><td>The storms left three people dead and 19 more injured.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></td></tr><tr class="verdict-true"><td>9</td><td>The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a>; <a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></td></tr><tr class="verdict-true"><td>10</td><td>A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>12</td><td>While more than a dozen were injured, no fatalities were reported.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>14</td><td>On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></td></tr><tr class="verdict-true"><td>15</td><td>There were at least six heat-related deaths in early July in Cook County.</td><td><strong>true</strong></td><td>Checked against: <a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a>; <a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></td></tr><tr class="verdict-true"><td>16</td><td>After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></td></tr><tr class="verdict-true"><td>17</td><td>One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a>; <a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></td></tr><tr class="verdict-true"><td>18</td><td>The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</td><td><strong>true</strong></td><td>Checked against: <a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a>; <a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></td></tr><tr class="verdict-true"><td>20</td><td>This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>21</td><td>A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>22</td><td>The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>23</td><td>In August, a devastating derecho brought winds of up to 110 mph.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>25</td><td>In Gary, an unhoused woman was killed by flying debris in the storm.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>26</td><td>Less than 24 hours later, another round of destructive winds tore through some of those same communities.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></td></tr><tr class="verdict-true"><td>27</td><td>Chicago saw its hottest start to September on record, as highs soared to 96 degrees</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></td></tr><tr class="verdict-true"><td>28</td><td>the city's second-warmest autumn on record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></td></tr><tr class="verdict-true"><td>30</td><td>2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code></td></tr><tr class="verdict-true"><td>13</td><td>Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a>; <a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>3</td><td>Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>20</td><td>This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>21</td><td>A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>22</td><td>The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></td></tr><tr class="verdict-true"><td>17</td><td>One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</td><td><strong>true</strong></td><td>Checked against: <a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a>; <a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a>; <a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></td></tr><tr class="verdict-mostly-true"><td>24</td><td>Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>23</td><td>In August, a devastating derecho brought winds of up to 110 mph.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>25</td><td>In Gary, an unhoused woman was killed by flying debris in the storm.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></td></tr><tr class="verdict-true"><td>6</td><td>March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a>; <a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></td></tr><tr class="verdict-true"><td>1</td><td>From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></td></tr><tr class="verdict-true"><td>2</td><td>January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a>; <a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></td></tr><tr class="verdict-true"><td>28</td><td>the city's second-warmest autumn on record.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></td></tr><tr class="verdict-true"><td>26</td><td>Less than 24 hours later, another round of destructive winds tore through some of those same communities.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></td></tr><tr class="verdict-true"><td>12</td><td>While more than a dozen were injured, no fatalities were reported.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></td></tr><tr class="verdict-true"><td>13</td><td>Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a>; <a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></td></tr><tr class="verdict-mostly-true"><td>29</td><td>The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</td><td><strong>mostly true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></td></tr><tr class="verdict-true"><td>4</td><td>Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></td></tr><tr class="verdict-true"><td>7</td><td>Nearly a mile wide at its peak and on the ground for over an hour.</td><td><strong>true</strong></td><td>Checked against: <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></td></tr><tr class="verdict-true"><td>8</td><td>The storms left three people dead and 19 more injured.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></td></tr><tr class="verdict-true"><td>9</td><td>The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</td><td><strong>true</strong></td><td>Checked against: <code>disasters.storm_events</code>; <a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a>; <a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></td></tr><tr class="verdict-true"><td>14</td><td>On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></td></tr><tr class="verdict-true"><td>15</td><td>There were at least six heat-related deaths in early July in Cook County.</td><td><strong>true</strong></td><td>Checked against: <a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a>; <a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></td></tr><tr class="verdict-true"><td>16</td><td>After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></td></tr><tr class="verdict-true"><td>18</td><td>The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</td><td><strong>true</strong></td><td>Checked against: <a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a>; <a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></td></tr><tr class="verdict-true"><td>27</td><td>Chicago saw its hottest start to September on record, as highs soared to 96 degrees</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code>; <a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></td></tr><tr class="verdict-true"><td>30</td><td>2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</td><td><strong>true</strong></td><td>Checked against: <code>weather.threadex_daily</code></td></tr></tbody></table><label class="srtreset" for="s2-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows only show whether the piece's citations say what the piece says they do.</p>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>19</td><td>Preliminary research from Harvard and UC Merced estimates the smoke contributed to 770 premature deaths across North America.</td><td><strong>true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; From a record-breaking number of tornadoes to Illinois' largest hailstone ever recorded to a severe weather threat as we prepare to close out a record-setting 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Level 2 (slight) severe risk forecast for much of the Chicago area on Wednesday, Dec. 23<ul class="claim-sources"><li><a href="https://www.cbsnews.com/chicago/news/chicago-rare-severe-weather-thunderstorms-tornado-threat/">CBS Chicago, Dec. 21 severe weather forecast</a></li></ul></dd>
+<dt>Why</dt><dd>A late-December severe weather threat was forecast; the tornado and hail records are graded separately.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; January started not with snow, but with 60-degree temperatures that fueled rare flash flooding.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Jan 8 2026 high 60 F, 1.92 in precipitation <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>Rare January flash flooding Jan 8-9; record-tying high of 60<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/January2026">NWS Chicago, January 2026</a></li><li><a href="https://www.cbsnews.com/chicago/news/record-setting-january-rain-chicago-flooding/">CBS Chicago, January rain</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;year&quot;=2026 AND &quot;month&quot;=1</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; Nearly 3 inches of rain fell from Homer Glen to the South Side, flooding streets and stranding cars.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2.77 in near Lockport, 2.92 in Rockdale; flooding in Homer Glen and Chicago<ul class="claim-sources"><li><a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Readings near Lockport, next to Homer Glen, match; no South Side total that high was found.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; Two weeks later, an Extreme Cold Warning was issued as wind chills plummeted to negative 37 degrees.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>-37 F at Waukegan, Jan 23<ul class="claim-sources"><li><a href="https://weather.gov/lot/2026_01_23-24_Cold">NWS Chicago cold summary</a></li></ul></dd>
+<dt>Why</dt><dd>O'Hare was -36, Rockford -38.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; The next day, a lake-enhanced winter storm brought 10 and a half inches of snow near downtown Chicago.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>10.5 in in the Chicago Loop, Jan 24-25<ul class="claim-sources"><li><a href="https://www.weather.gov/media/lot/stormdata/pdf/Jan2026.pdf">NWS storm data, January 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; March 10th, an EF-3 tornado with 160-mile-per-hour winds devastated Aroma Park, IL, and Lake Village, Indiana.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>EF-3, 160 mph<ul class="claim-sources"><li><a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></li><li><a href="https://www.weather.gov/lot/2026_03_10_Severe_Weather">NWS Chicago, March 10</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; Nearly a mile wide at its peak and on the ground for over an hour.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>1,550 yd (0.88 mi); 1 hour 18 minutes<ul class="claim-sources"><li><a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list citing NWS survey data</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; The storms left three people dead and 19 more injured.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>EF-3 segments: 9 injuries and 1 death (Kankakee), 10 injuries and 2 deaths (Newton IN); Jasper County separately 3 injuries <code>disasters.storm_events</code></dd>
+<dt>Independent evidence</dt><dd>3 deaths, 19 injured<ul class="claim-sources"><li><a href="https://en.wikipedia.org/wiki/List_of_tornadoes_in_the_outbreak_of_March_10%E2%80%9312,_2026">Wikipedia tornado list</a></li></ul></dd>
+<dt>Why</dt><dd>19 matches the EF-3; counting all storms that day gives 22. An early CBS report said 11 injured.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND event_type='Tornado' AND begin_date=DATE '2026-03-10'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; The same storm dropped a hailstone 6.6 inches across —wider than your iPhone is long — And the largest hail ever measured in Illinois.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Kankakee hail magnitude 6.6 in <code>disasters.storm_events</code></dd>
+<dt>Independent evidence</dt><dd>6.603 in state record; iPhone 17 Pro Max 6.43 in<ul class="claim-sources"><li><a href="https://www.ncei.noaa.gov/monitoring-content/extremes/scec/reports/20260901-Illinois-Hailstone.pdf">NCEI State Climate Extremes report</a></li><li><a href="https://www.ncei.noaa.gov/access/monitoring/scec/records">NCEI state records page</a></li><li><a href="https://support.apple.com/en-us/125091">Apple tech specs</a></li></ul></dd>
+<dt>Why</dt><dd>NCEI committee certified the record.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND event_type='Hail' AND begin_date=DATE '2026-03-10' ORDER BY magnitude DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; A June 10 derecho with 85-mile-per-hour winds was followed the very next day by our second-largest tornado outbreak on record.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Gusts up to 80-85 mph; June 11 second-largest in the NWS Chicago area<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_06_10_Derecho">NWS June 10 derecho</a></li><li><a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></li></ul></dd>
+<dt>Why</dt><dd>Behind July 15, 2024.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#11 &middot; <strong>mostly true</strong> &mdash; Twenty-four tornadoes touched down, including EF-3s in Streator and Kouts, Indiana, and an EF-2 that reached Chicago's Garfield Ridge neighborhood.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>24 tornadoes; EF-3s at Kouts IN and Streator IL<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></li><li><a href="https://www.cbsnews.com/chicago/news/indiana-illinois-destructive-storm-clearnup-power-outages/">CBS Chicago cleanup story</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim as written places Streator in Indiana; the evidence places it in Illinois. The counts and ratings are correct.</dd>
+<dt>Why</dt><dd>Geographic wording error.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; While more than a dozen were injured, no fatalities were reported.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>June 11 injuries: 13 Illinois, 10 Indiana; 0 deaths <code>disasters.storm_events</code></dd>
+<dt>Independent evidence</dt><dd>Over a dozen injuries, no fatalities<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_06_11_SevereWeather">NWS June 11 outbreak</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT state_fips, SUM(injuries_direct) AS injuries, SUM(deaths_direct) AS deaths FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-06-11' AND state_fips IN ('17','18') GROUP BY state_fips</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; Illinois has seen 215 tornadoes in 2026 and counting, shattering the previous state record by more than 50%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Not directly comparable: 242 county segments through Aug 2026 versus 174 in all of 2024 <code>disasters.storm_events</code></dd>
+<dt>Independent evidence</dt><dd>215 vs 142 (+51%); 213 vs 139 (+53%)<ul class="claim-sources"><li><a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a></li><li><a href="https://www.accuweather.com/en/weather-news/illinois-had-twice-as-many-tornadoes-as-any-other-state-in-2026/1973872">AccuWeather tornado totals</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Preliminary count; final figures due 2027.</dd>
+<dt>Warehouse searched for</dt><dd>Illinois tornadoes storm events hail thunderstorm wind</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) FROM disasters.storm_events WHERE state_fips='17' AND event_type='Tornado' AND &quot;year&quot; BETWEEN 2016 AND 2026 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; On June 30, Extreme Heat Warnings were issued as feels-like temperatures rose to 110 degrees.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Heat indices 105-110 on June 30<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4 page with heat recap</a></li></ul></dd>
+<dt>Why</dt><dd>Warning began for Cook County June 29 and was extended to all areas June 30.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; There were at least six heat-related deaths in early July in Cook County.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>6 July heat deaths by July 20<ul class="claim-sources"><li><a href="https://chicago.suntimes.com/environment/2026/07/20/six-heat-related-deaths-in-cook-county-marks-july-as-the-deadliest-month-in-more-than-a-decade">Sun-Times, July 20</a></li><li><a href="https://chicago.suntimes.com/weather/2026/08/13/heat-death-july-heatwave">Sun-Times, Aug 13</a></li></ul></dd>
+<dt>Why</dt><dd>The county total later rose.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; After the heat wave broke, four separate rounds of severe storms occurred during the 4th of July weekend. Over 8 inches of rain fell in Aurora and Sugar Grove.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Sugar Grove 8.39 in, Aurora Airport 8.22 in<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_07_02-2026_07_04_ActiveWeather">NWS July 2-4</a></li></ul></dd>
+<dt>Why</dt><dd>Four rounds July 2-4.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; One of the biggest talkers this year happened two weeks later, with the choking smoke from Canadian wildfires.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Fires in western Ontario and northern Minnesota, mid-July<ul class="claim-sources"><li><a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a></li><li><a href="https://www.nbcchicago.com/news/local/chicago-air-quality-the-worst-in-the-world-due-to-wildfire-smoke-data-shows/3962532/">NBC Chicago, July 16</a></li></ul></dd>
+<dt>Why</dt><dd>Canadian fires were a source; northern Minnesota fires also contributed and are not mentioned.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; The smoke sent the air quality index off the charts, nearly doubling the fine particle pollution from the previous record set in 2023.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>AQI 511 vs 246; derived about 331 vs 171 micrograms per cubic meter (1.9 times)<ul class="claim-sources"><li><a href="https://skepticalscience.com/print.php?n=6576">Skeptical Science compilation</a></li><li><a href="https://www.cbsnews.com/chicago/news/chicago-air-quality-bad-canada-wildfires-2026/">CBS Chicago air quality</a></li></ul></dd>
+<dt>Why</dt><dd>The concentration figures are converted here from AQI and extrapolated above 500; no official 2026 daily concentration was found. CBS reported an AQI as high as 753.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#19 &middot; <strong>true</strong> &mdash; Preliminary research from Harvard and UC Merced estimates the smoke contributed to 770 premature deaths across North America.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>770 excess deaths, eastern North America, July 14-21<ul class="claim-sources"><li><a href="https://eartharxiv.org/repository/object/15486/download/27095/">EarthArXiv preprint</a></li></ul></dd>
+<dt>Why</dt><dd>UC Merced authors with a Harvard co-author; not peer reviewed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; This time, seven tornadoes touched down, from Wheaton to Lansing, including a rare &quot;looping&quot; tornado track over Hazel Crest.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>7 tornadoes; looping track<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; A 104 mph thunderstorm wind gust near Monee was one of the strongest gusts ever measured in Illinois.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>104 mph at Bult Field<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></li></ul></dd>
+<dt>Why</dt><dd>NWS states this.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; The winds caused a possible meteotsunami on Lake Michigan, with water levels fluctuating nearly 3 feet up and down.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Up to 2.7 ft<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_07_27_severe_flood">NWS July 27</a></li></ul></dd>
+<dt>Why</dt><dd>NWS calls it a possible meteotsunami.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; In August, a devastating derecho brought winds of up to 110 mph.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Estimated 100-110 mph; measured 99 mph in Gary<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></li></ul></dd>
+<dt>Why</dt><dd>The 110 mph figure is an estimate.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#24 &middot; <strong>mostly true</strong> &mdash; Near Portage, Indiana, nearly 80% of a tree canopy was destroyed, leaving some without power for over two weeks.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Greater than 80% canopy loss; over two weeks without power<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says nearly 80% of a tree canopy; NWS says multiple forested areas lost more than 80%.</dd>
+<dt>Why</dt><dd>The outage duration matches NWS.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; In Gary, an unhoused woman was killed by flying debris in the storm.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Unhoused woman struck by debris<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_08_11_Derecho">NWS Aug 11 derecho</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#26 &middot; <strong>true</strong> &mdash; Less than 24 hours later, another round of destructive winds tore through some of those same communities.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Aug 12 thunderstorm wind reports of 50-60 mph in Cook, Will, Lake IN, Newton and Jasper <code>disasters.storm_events</code></dd>
+<dt>Independent evidence</dt><dd>Second consecutive day of wind damage<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_08_12_SevereWeather">NWS Aug 12</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-08-12' AND event_type='Thunderstorm Wind' AND state_fips IN ('17','18') AND cz_name IN ('COOK','WILL','LAKE','NEWTON','JASPER')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; Chicago saw its hottest start to September on record, as highs soared to 96 degrees</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>Sept 1-4 mean 85.4 F, record; peak high 96 <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>85.4 F, hottest four-day start<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/2026_09_01-04_Heat">NWS Sept 1-4 heat</a></li></ul></dd>
+<dt>Why</dt><dd>Holds for the first four days; over Sept 1-7 it ranks third.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f, MAX(tmax_f) AS max_f FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;=9 AND &quot;day&quot;&lt;=4 GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; the city's second-warmest autumn on record.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>59.38 F, second to 1931 (59.95) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>2nd warmest fall, 59.4 F<ul class="claim-sources"><li><a href="https://www.weather.gov/lot/NovemberFall2026">NWS fall 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Confirmed.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot; IN (9,10,11) GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#29 &middot; <strong>mostly true</strong> &mdash; The Chicago area saw its latest-ever snowfall, which didn't occur until December 14.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2026 first measurable Dec 14; later seasons include 2021 (Dec 28), 2012 (Dec 20), 1965 (Dec 16) <code>weather.threadex_daily</code></dd>
+<dt>Independent evidence</dt><dd>Previous latest first trace Dec. 5, 1999<ul class="claim-sources"><li><a href="https://www.cbsnews.com/chicago/news/snow-expected-monday-nary-a-flake-this-season/">CBS Chicago, first snow</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says latest-ever snowfall; December 14 is the latest first snow of any amount, but not the latest first measurable snow: Dec. 28 (2021), Dec. 20 (2012) and Dec. 16 (1965) were later.</dd>
+<dt>Why</dt><dd>True for the first flake only. The 1900 and 1996 rows the query returns were not relied on: late-1900 snow readings are missing from the thread.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>WITH f AS (SELECT CASE WHEN &quot;month&quot;&lt;=6 THEN &quot;year&quot;-1 ELSE &quot;year&quot; END AS season, MIN(CASE WHEN &quot;month&quot;&gt;=9 THEN &quot;month&quot;*100+&quot;day&quot; ELSE 1300+&quot;day&quot; END) AS first_meas_md FROM weather.threadex_daily WHERE station_id='ORDthr' AND snow_in&gt;=0.1 AND (&quot;month&quot;&gt;=9 OR &quot;month&quot;=1) GROUP BY CASE WHEN &quot;month&quot;&lt;=6 THEN &quot;year&quot;-1 ELSE &quot;year&quot; END) SELECT season, first_meas_md FROM f ORDER BY first_meas_md DESC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; 2026 will likely rank among Chicago's Top 10 warmest years on record. That would mean five of the 10 warmest years in Chicago history have come since 2020.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2024, 2026 (to date), 2023, 2021 and 2020 are in the top 10 <code>weather.threadex_daily</code></dd>
+<dt>Why</dt><dd>Arithmetic holds with 2026 in the top 10.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f, COUNT(*) AS days FROM weather.threadex_daily WHERE station_id='ORDthr' GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+</details>
+
+</section>
+<section>
+<h2>Things a reader should know even where the facts check out</h2>
+<ul><li><strong>215 tornadoes is preliminary.</strong> NBC Chicago reports 215 against a 2024 record of 142; AccuWeather reported 213 confirmed against 139 and said final numbers will not be available until 2027. Both give more than 50% over the record.</li><li><strong>The smoke comparison rests on the air quality index.</strong> A secondary compilation of EPA monitor data gives a Chicago 24-hour PM2.5 AQI of 511 on July 16, 2026 against a previous record of 246 (June 28, 2023). Converted here on the EPA breakpoint scale (extrapolated above 500) that is roughly 331 against 171 micrograms per cubic meter, about 1.9 times. No official 2026 daily concentration was found.</li><li><strong>The smoke did not come from Canada alone.</strong> The research preprint traces it to fires in western Ontario and northern Minnesota.</li><li><strong>770 deaths is from a preprint that has not been peer reviewed.</strong> It covers eastern North America, July 14 to 21. Its counterfactual without human-caused climate change gives 276.</li><li><strong>The nearly 3 inches of January rain</strong> was recorded near Lockport (2.77) and at Rockdale (2.92); no South Side total that high was found, and O'Hare had 1.92.</li><li><strong>Minus 37 was a suburban reading</strong> (Waukegan). O'Hare's minimum wind chill was minus 36 and Rockford's minus 38.</li><li><strong>19 injured on March 10</strong> is the EF-3 tornado alone; with a separate Jasper County tornado the day's local injuries were 22.</li><li><strong>"Our second-largest tornado outbreak"</strong> refers to the NWS Chicago forecast area, not the state.</li></ul>
+</section>
+<section>
+<h2>How it was checked</h2>
+<p>AskAmerica warehouse data were used first: the ThreadEx Chicago station thread (temperatures and snow, 1871 to December 26, 2026) and NOAA Storm Events (loaded through August 2026). Where no table could answer (full-year tornado totals, heat deaths, wind gusts, water levels, 2026 PM2.5), primary sources and news reports were used. Storm Events counts county segments, not tornadoes, so it was not used to confirm the 215 total. The thread has gaps in early snow records (no snow readings for late 1900), so its oldest late-first-snow entries were not used. The article body contains no direct quotes.</p><p>Year-to-date 2026 temperature (54.55 F through December 26) ranks second among full years in the thread and fourth against the same span of other years; a top-10 finish is secure.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>28 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 1 rows — 3193 ms</summary><pre><code>SELECT station_id, station_name, pcpn_first_date, snow_first_date, snow_last_date FROM weather.threadex_stations WHERE station_name ILIKE '%chicago%'</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 4194 ms</summary><pre><code>SELECT MAX(&quot;date&quot;) AS maxd, COUNT(*) n FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;year&quot;=2026</code></pre></details>
+<details class="sqltoggle"><summary>query — 1 rows — 13239 ms</summary><pre><code>SELECT * FROM weather.threadex_daily WHERE station_id='ORDthr' FETCH FIRST 1 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 23 rows — 2854 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) AS rows_, SUM(CASE WHEN event_type='Tornado' THEN 1 ELSE 0 END) tornado_segments, MAX(begin_date) max_date FROM disasters.storm_events WHERE state_fips='17' GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 84 rows — 541 ms</summary><pre><code>SELECT begin_date, event_type, state_fips, cz_name, magnitude, magnitude_type, deaths_direct, deaths_indirect, injuries_direct, event_id, episode_id FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND state_fips IN ('17','18') AND cz_name IN ('COOK','DUPAGE','WILL','KANE','LAKE','KENDALL','KANKAKEE','IROQUOIS','GRUNDY','LIVINGSTON','LA SALLE','PORTER','NEWTON','JASPER','MCHENRY','DEKALB') AND (begin_date IN (DATE '2026-03-10', DATE '2026-03-11') OR (event_type IN ('Thunderstorm Wind') AND magnitude&gt;=75) OR (event_type='Hail' AND magnitude&gt;=3)) ORDER BY begin_date, event_id</code></pre></details>
+<details class="sqltoggle"><summary>query — 7 rows — 555 ms</summary><pre><code>SELECT begin_date, state_fips, COUNT(*) segs, COUNT(DISTINCT episode_id) eps, SUM(injuries_direct) inj, SUM(deaths_direct) d FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND event_type='Tornado' AND state_fips IN ('17','18') AND begin_date IN (DATE '2026-03-10',DATE '2026-06-10',DATE '2026-06-11',DATE '2026-07-27') GROUP BY begin_date, state_fips ORDER BY begin_date, state_fips</code></pre></details>
+<details class="sqltoggle"><summary>query — 104 rows — 498 ms</summary><pre><code>SELECT &quot;date&quot;, tmax_f, tmin_f, pcpn_in, snow_in, snow_trace, snwd_in FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;year&quot;=2026 AND (&quot;month&quot;=1 OR (&quot;month&quot;=9 AND &quot;day&quot;&lt;=10) OR (&quot;month&quot;=12) OR &quot;month&quot;=11 AND &quot;day&quot;&gt;=1 OR (&quot;month&quot;=6 AND &quot;day&quot;&gt;=29) OR (&quot;month&quot;=7 AND &quot;day&quot;&lt;=5)) ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 308 rows — 2179 ms</summary><pre><code>WITH a AS (SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) t, COUNT(tmax_f) n FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;&lt;12 AND &quot;year&quot;&lt;=2026 GROUP BY &quot;year&quot;), y AS (SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) t, COUNT(tmax_f) n FROM weather.threadex_daily WHERE station_id='ORDthr' GROUP BY &quot;year&quot;), ytd AS (SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) t, COUNT(tmax_f) n FROM weather.threadex_daily WHERE station_id='ORDthr' AND (&quot;month&quot;&lt;12 OR &quot;day&quot;&lt;=26) GROUP BY &quot;year&quot;) SELECT 'full' k, &quot;year&quot;, t, n FROM y WHERE n&gt;=350 UNION ALL SELECT 'ytd1226', &quot;year&quot;, t, n FROM ytd WHERE n&gt;=340 ORDER BY k, t DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 2005 ms</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) t, COUNT(tmax_f) n FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot; IN (9,10,11) GROUP BY &quot;year&quot; HAVING COUNT(tmax_f)&gt;=85 ORDER BY t DESC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 4555 ms</summary><pre><code>SELECT w, &quot;year&quot;, t FROM (SELECT w, &quot;year&quot;, t, ROW_NUMBER() OVER (PARTITION BY w ORDER BY t DESC) rk FROM (SELECT 4 w, &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) t FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;=9 AND &quot;day&quot;&lt;=4 GROUP BY &quot;year&quot; UNION ALL SELECT 7, &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;=9 AND &quot;day&quot;&lt;=7 GROUP BY &quot;year&quot; UNION ALL SELECT 15, &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;=9 AND &quot;day&quot;&lt;=15 GROUP BY &quot;year&quot;) a) b WHERE rk&lt;=4 ORDER BY w, t DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 2022 ms</summary><pre><code>SELECT season, MIN(CASE WHEN snow_trace OR snow_in&gt;0 THEN d END) first_any, MIN(CASE WHEN snow_in&gt;=0.1 THEN d END) first_meas FROM (SELECT CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END season, snow_trace, snow_in, CASE WHEN &quot;month&quot;&gt;=7 THEN CAST(&quot;month&quot; AS INTEGER)*100+&quot;day&quot; ELSE 1300+&quot;day&quot; END d FROM weather.threadex_daily WHERE station_id='ORDthr' AND (&quot;month&quot;&gt;=9 OR &quot;month&quot;=1)) x GROUP BY season ORDER BY first_meas DESC NULLS LAST FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 2268 ms</summary><pre><code>SELECT season, first_any FROM (SELECT season, MIN(CASE WHEN snow_trace OR snow_in&gt;0 THEN d END) first_any FROM (SELECT CASE WHEN &quot;month&quot;&gt;=7 THEN &quot;year&quot; ELSE &quot;year&quot;-1 END season, snow_trace, snow_in, CASE WHEN &quot;month&quot;&gt;=7 THEN CAST(&quot;month&quot; AS INTEGER)*100+&quot;day&quot; ELSE 1300+&quot;day&quot; END d FROM weather.threadex_daily WHERE station_id='ORDthr' AND (&quot;month&quot;&gt;=9 OR &quot;month&quot;=1)) x GROUP BY season) z ORDER BY first_any DESC NULLS LAST FETCH FIRST 6 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 3565 ms</summary><pre><code>SELECT &quot;date&quot;, parameter_name, MAX(arithmetic_mean) m, MAX(aqi) a FROM environment.air_quality_daily WHERE state_fips='17' AND county_fips='17031' AND &quot;year&quot;=2023 AND parameter_name ILIKE 'PM2.5%Local%' AND &quot;date&quot;&gt;=DATE '2023-06-01' AND &quot;date&quot;&lt;=DATE '2023-07-31' GROUP BY &quot;date&quot;, parameter_name ORDER BY m DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 9 rows — 1418 ms</summary><pre><code>SELECT begin_date, state_fips, cz_name, magnitude, magnitude_type FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-08-12' AND state_fips IN ('17','18') AND event_type='Thunderstorm Wind' AND cz_name IN ('LAKE','PORTER','COOK','WILL','LA PORTE','NEWTON','JASPER') ORDER BY cz_name</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 14418 ms</summary><pre><code>SELECT &quot;date&quot;, AVG(smoke_coverage_pct) s, AVG(heavy_smoke_pct) h FROM weather.hms_smoke_daily WHERE county_fips='17031' AND &quot;date&quot;&gt;=DATE '2026-07-14' AND &quot;date&quot;&lt;=DATE '2026-07-19' GROUP BY &quot;date&quot; ORDER BY &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 1985 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) AS segments, COUNT(DISTINCT begin_date) AS days, MAX(begin_date) AS last_date FROM disasters.storm_events WHERE state_fips='17' AND event_type='Tornado' AND &quot;year&quot; BETWEEN 2016 AND 2026 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 1802 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) AS days, COUNT(snow_in) AS snow_nonnull, SUM(snow_in) AS snow_total FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;year&quot; IN (1900,1996) AND &quot;month&quot;&gt;=10 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 8 rows — 1343 ms</summary><pre><code>WITH f AS (SELECT CASE WHEN &quot;month&quot;&lt;=6 THEN &quot;year&quot;-1 ELSE &quot;year&quot; END AS season, MIN(CASE WHEN &quot;month&quot;&gt;=9 THEN &quot;month&quot;*100+&quot;day&quot; ELSE 1300+&quot;day&quot; END) AS first_meas_md FROM weather.threadex_daily WHERE station_id='ORDthr' AND snow_in&gt;=0.1 AND (&quot;month&quot;&gt;=9 OR &quot;month&quot;=1) GROUP BY CASE WHEN &quot;month&quot;&lt;=6 THEN &quot;year&quot;-1 ELSE &quot;year&quot; END) SELECT season, first_meas_md FROM f ORDER BY first_meas_md DESC FETCH FIRST 8 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 11 rows — 1491 ms</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) FROM disasters.storm_events WHERE state_fips='17' AND event_type='Tornado' AND &quot;year&quot; BETWEEN 2016 AND 2026 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 681 ms</summary><pre><code>SELECT state_fips, SUM(injuries_direct) AS injuries, SUM(deaths_direct) AS deaths FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-06-11' AND state_fips IN ('17','18') GROUP BY state_fips</code></pre></details>
+<details class="sqltoggle"><summary>query — 15 rows — 622 ms</summary><pre><code>SELECT event_type, cz_name, magnitude, injuries_direct, deaths_direct FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-03-10' AND state_fips IN ('17','18') AND event_type IN ('Tornado','Hail') ORDER BY event_type, injuries_direct DESC, magnitude DESC</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 1970 ms</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f, COUNT(*) AS days FROM weather.threadex_daily WHERE station_id='ORDthr' GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 12 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 2668 ms</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f, MAX(tmax_f) AS max_f FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot;=9 AND &quot;day&quot;&lt;=4 GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 2042 ms</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;month&quot; IN (9,10,11) GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 5 ROWS ONLY</code></pre></details>
+<details class="sqltoggle"><summary>query — 31 rows — 1565 ms</summary><pre><code>SELECT * FROM weather.threadex_daily WHERE station_id='ORDthr' AND &quot;year&quot;=2026 AND &quot;month&quot;=1</code></pre></details>
+<details class="sqltoggle"><summary>query — 9 rows — 1016 ms</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND begin_date=DATE '2026-08-12' AND event_type='Thunderstorm Wind' AND state_fips IN ('17','18') AND cz_name IN ('COOK','WILL','LAKE','NEWTON','JASPER')</code></pre></details>
+<details class="sqltoggle"><summary>query — 30 rows — 526 ms</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND event_type='Tornado' AND begin_date=DATE '2026-03-10'</code></pre></details>
+<details class="sqltoggle"><summary>query — 3 rows — 441 ms</summary><pre><code>SELECT * FROM disasters.storm_events WHERE &quot;year&quot;=2026 AND event_type='Hail' AND begin_date=DATE '2026-03-10' ORDER BY magnitude DESC FETCH FIRST 3 ROWS ONLY</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>AskAmerica weather.threadex_daily, Chicago Area thread <span class="note">— through 2026-12-26</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, AVG((tmax_f+tmin_f)/2.0) AS mean_f, COUNT(*) AS days FROM weather.threadex_daily WHERE station_id='ORDthr' GROUP BY &quot;year&quot; ORDER BY 2 DESC FETCH FIRST 12 ROWS ONLY</code></pre></details></li>
+<li>AskAmerica disasters.storm_events <span class="note">— 2026 loaded through August</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, COUNT(*) FROM disasters.storm_events WHERE state_fips='17' AND event_type='Tornado' AND &quot;year&quot; BETWEEN 2016 AND 2026 GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details></li>
+<li><a href="https://www.weather.gov/lot/events">NWS Chicago event pages</a></li>
+<li><a href="https://www.nbcchicago.com/news/local/by-the-numbers-illinois-record-setting-year-of-tornadoes/4026557/">NBC Chicago tornado record</a></li>
+<li><a href="https://eartharxiv.org/repository/view/15486/">EarthArXiv preprint (not peer reviewed)</a></li>
+</ol>
+</section>
+<footer>
+<p class="footnote">Tornado totals are preliminary. Station-record ranks use the ThreadEx Chicago thread, which may differ slightly from official NWS rankings.</p>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a><span class="byline">Prepared 2026-12-28</span></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
