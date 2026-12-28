@@ -1949,13 +1949,14 @@ partitionedTables:
     freshness:
       type: last_modified
     comment: >
-      Monthly CPI-U Food at Home (SAF11 + its 6 subcomponents: cereals/bakery, meats/poultry/
-      fish/eggs, dairy, fruits/vegetables, nonalcoholic beverages, other) and Food Away From Home
-      (SEFV), U.S. city average only (area 0000), not seasonally adjusted (base 1982-84=100).
-      NATIONAL ONLY — confirmed against BLS's cu.series catalog, which also publishes SAF11 (but
-      not its subcomponents or SEFV) for the 4 Census regions, several size classes, and ~23
-      individual metro areas; those live in BLS's region-grouped bulk files (cu.data.3-10, not
-      cu.data.11.USFoodBeverage) and are not loaded here. For all-items regional/metro CPI see
+      Monthly CPI-U food indexes, U.S. city average only (area 0000), not seasonally adjusted
+      (base 1982-84=100): the Food at home aggregates (SAF11 and SAF111-SAF116), the item-level
+      food indexes below them (e.g. Beef and veal SEFC with Uncooked ground beef SEFC01 and
+      Uncooked beef steaks SEFC03, Pork SEFD, Poultry SEFF, Chicken SEFF01, Eggs SEFH, Milk
+      SEFJ01), and Food away from home (SEFV and SEFV01-SEFV05). One row per (series, period),
+      so ALWAYS filter on series. NATIONAL ONLY — BLS also publishes SAF11 (not its item
+      detail) for the 4 Census regions, size classes and ~23 metro areas in region-grouped bulk
+      files (cu.data.3-10) that are not loaded here. For all-items regional/metro CPI see
       regional_cpi/metro_cpi.
 
     dimensions:
@@ -1969,13 +1970,19 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          BLS CPI series identifier. This table is long-format: one row per (series, period), so
-          ALWAYS filter on series. The 8 series loaded are: CUUR0000SAF11 (Food at home),
-          CUUR0000SAF111 (Cereals and bakery products), CUUR0000SAF112 (Meats, poultry, fish, and
-          eggs), CUUR0000SAF113 (Dairy and related products), CUUR0000SAF114 (Fruits and
-          vegetables), CUUR0000SAF115 (Nonalcoholic beverages), CUUR0000SAF116 (Other food at
-          home), CUUR0000SEFV (Food away from home). All are index levels, not rates — compute
-          inflation as a period-over-period change.
+          BLS CPI series identifier (CUUR0000 + item code). This table is long-format: one row
+          per (series, period), so ALWAYS filter on series. Item codes are from BLS cu.item:
+          SAF11 Food at home; SAF111 Cereals and bakery products; SAF112 Meats, poultry, fish,
+          and eggs; SAF1121 Meats, poultry, and fish; SAF11211 Meats; SAF113 Fruits and
+          vegetables; SAF114 Nonalcoholic beverages; SAF115 Other food at home; SAF116 Alcoholic
+          beverages; SEFC Beef and veal (SEFC01 uncooked ground beef, SEFC02 roasts, SEFC03
+          steaks, SEFC04 other); SEFD Pork (SEFD01 bacon/sausage, SEFD02 ham, SEFD03 pork chops,
+          SEFD04 other); SEFE Other meats; SEFF Poultry (SEFF01 chicken, SEFF02 other
+          poultry); SEFG Fish and seafood; SEFH Eggs; SEFA/SEFB cereals and bakery; SEFJ dairy;
+          SEFK-SEFM fruits and vegetables; SEFN-SEFP nonalcoholic beverages; SEFR-SEFT sugar,
+          fats, other foods; SEFV Food away from home. Alcoholic-at-home (SEFW) and away
+          (SEFX) items are not loaded. All are index levels, not rates — compute inflation as a
+          period-over-period change.
         source: series_id
       - name: year
         type: integer
@@ -2020,12 +2027,13 @@ partitionedTables:
         maxRetries: 3
       rawCache:
         enabled: true
-      # National U.S. city average (area 0000) only, NSA (CUUR), Food at home + 6 subcomponents +
-      # Food away from home. Excludes size-class (N000/S000) rows and deeper item sub-splits
-      # (e.g. SAF1121 Beef and veal) that the bulk file also carries.
+      # National U.S. city average (area 0000) only, NSA (CUUR): Food at home aggregates
+      # (SAF11x) and every item-level food index (SEFA-SEFT, SEFV and their numbered children,
+      # e.g. SEFC Beef and veal, SEFC01 ground beef, SEFD Pork, SEFF Poultry). Excludes
+      # size-class (N000/S000) rows and the alcoholic-beverage items (SEFW, SEFX).
       rowFilter:
         column: series_id
-        pattern: '^CUUR0000(SAF11[1-6]?|SEFV)$'
+        pattern: '^CUUR0000(SAF11[0-9]*|SEF[A-HJ-TV][0-9]*)$'
 
     # Materialization configuration
     materialize:
