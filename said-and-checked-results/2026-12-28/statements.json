@@ -3372,10 +3372,33 @@
    "kind": "premised_prediction",
    "premise": "The current form of the Senate filibuster does not require debate.",
    "test": "True if Senate rules and practice let a filibuster block a bill without senators holding the floor or debating. False if the rules require continuous debate to sustain one. Cannot be determined if the rules or practice cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Senate rules let a filibuster block a bill without anyone holding the floor, because ending debate takes 60 votes when no seat is vacant and CRS reports that a threatened filibuster is often enough to keep a measure off the floor. Talking filibusters remain possible but are not required; in the 119th Congress, 24 of 41 rejected cloture votes on motions to proceed had between 51 and 59 yeas, which shows the threshold operating but not whether debate occurred.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT vote_question, COUNT(*) AS rejected_rolls, SUM(CASE WHEN yeas > 50 AND yeas < 60 THEN 1 ELSE 0 END) AS majority_but_under_60, MIN(vote_date) AS first_date, MAX(vote_date) AS last_date FROM (SELECT vote_question, session_number, roll_number, MIN(vote_date) AS vote_date, SUM(CASE WHEN vote_cast = 'Yea' THEN 1 ELSE 0 END) AS yeas FROM law.member_roll_call_votes WHERE chamber = 'Senate' AND congress = 119 AND vote_question IN ('On Cloture on the Motion to Proceed', 'On the Cloture Motion') AND vote_result ILIKE '%Rejected' GROUP BY vote_question, session_number, roll_number) t GROUP BY vote_question ORDER BY vote_question"
+    },
+    {
+     "label": "Standing Rules of the Senate, 117th Congress (Rules XIX and XXII)",
+     "url": "https://www.rules.senate.gov/download/the-rules-of-the-senate-117th"
+    },
+    {
+     "label": "CRS RL30360, Filibusters and Cloture in the Senate",
+     "url": "https://www.everycrsreport.com/reports/RL30360.html"
+    },
+    {
+     "label": "Brennan Center, The Filibuster Explained",
+     "url": "https://www.brennancenter.org/our-work/research-reports/filibuster-explained"
+    },
+    {
+     "label": "Fox News story carrying the quote",
+     "url": "https://www.foxnews.com/politics/after-christmas-wish-list-democrats-weigh-most-consequential-senate-move"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
