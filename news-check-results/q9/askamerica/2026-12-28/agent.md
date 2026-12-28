@@ -64,3 +64,5 @@ Not graded: the photo caption and the background line that diesel is widely used
 - https://www.eia.gov/dnav/pet/pet_move_wkly_dc_NUS-Z00_mbblpd_w.htm
 - https://www.eia.gov/todayinenergy/detail.php?id=18651
 - https://en.wikipedia.org/wiki/2026_Strait_of_Hormuz_crisis
+
+**Correction, December 28, 2026:** We graded as true the statement that diesel stayed above $5 from July 16 to December 21, the longest stretch ever. The federal weekly series we cited does not support the end date: it shows $5.015 on December 14 and $4.786 on December 21. In that series the run is 22 weeks, July 20 to December 14, against 21 weeks in 2022. The statement may hold in GasBuddy's own data, which is not public, so it should read as not confirmed. The overall rating was not recalculated.

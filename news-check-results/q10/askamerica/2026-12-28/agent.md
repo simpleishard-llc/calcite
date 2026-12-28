@@ -47,3 +47,5 @@ AskAmerica covered the statewide earnings ratio, county education and county hom
 - Licensing data, San Juan: https://data.colorado.gov/resource/a9rr-k8mu.json?$where=upper(county)=%27SAN%20JUAN%27
 - Census Reporter B20002: https://api.censusreporter.org/1.0/data/show/latest?table_ids=B20002&geo_ids=05000US08107
 - Colorado Realtors El Paso: https://marketstatsreports.showingtime.com/CAR-Colorado_hqac0/sst/202512/El-Paso-County.pdf
+
+**Correction, December 28, 2026:** We criticized the article for giving a child care supply range of 0 to 104.2 when the foundation's press release gives 2.0 to 45. That criticism was wrong. The foundation's published map data, which we could not read at the time, lists Sedgwick County at 0 and San Juan County at 104.2, as the article reported. The press release is the source that differs. Please disregard that framing point, the chart comparing the two ranges, and our "partially false" grade on the Sedgwick figure. Other map figures marked as unconfirmed were not rechecked. The overall rating was not recalculated.

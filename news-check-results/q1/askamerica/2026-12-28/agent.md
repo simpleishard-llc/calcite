@@ -42,3 +42,5 @@ Article: https://rollcall.com/2026/12/28/here-are-five-house-freshmen-you-should
 - Several outlets refused automated fetches (including Axios, Politico, Press Herald, Detroit News); other copies or sources were used.
 
 Report file: /Volumes/main/Users/kennethstott/IdeaProjects/calcite/news-check-results/q1/askamerica/2026-12-28/report.html
+
+**Correction, December 28, 2026:** An earlier version counted two new delegates. There are three: the District of Columbia, the Virgin Islands and Guam, where unofficial results show Alicia Limtiaco defeating James Moylan. The chart footnote "With the 2 new delegates the 2027 class is 115" is therefore wrong. With 113 voting members the total would be 116, so our count does not exactly reproduce the article's 115. The finding that the class is the largest since 1949 is unchanged. We also graded the sentence dating Paul LePage's disputes to 2016 as true, although the child labor and religious school proposals date from 2011 to 2014; that sentence is misleading on timing. The overall rating was not recalculated.
