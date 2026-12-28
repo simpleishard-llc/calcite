@@ -64,7 +64,7 @@
   {
    "outlet": "CBS News",
    "url": "https://www.cbsnews.com/news/face-the-nation-full-transcript-12-27-2026/",
-   "headline": "Full transcript of \"Face the Nation with Margaret Brennan,\" Dec. 20, 2026",
+   "headline": "Full transcript of \"Face the Nation with Margaret Brennan,\" Dec. 27, 2026",
    "published": "2026-12-27T14:46-05:00"
   },
   {
@@ -148,7 +148,7 @@
   {
    "outlet": "CNN State of the Union",
    "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-27/segment/01",
-   "headline": "Return to Transcripts main page",
+   "headline": "State of the Union transcript, Dec. 27, 2026",
    "published": "2026-12-27"
   }
  ],
@@ -246,10 +246,47 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a statement by Trump, or by Russia or Ukraine, in December 2026 says the holiday ceasefire runs from Dec. 24 through Dec. 26. False if the announced dates were different. Cannot be determined if no announcement or direct account of its dates can be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Trump named December 24, 25 and 26 on December 14 and posted on December 23 that the ceasefire \"will continue through December 26th\"; a Russian official also announced it for \"December 24-26\". Russia's Defense Ministry terms, as reported by TASS, ended it at 12:01 a.m. Moscow time on December 26, so December 26 was not a full ceasefire day under those terms.",
+   "evidence": [
+    {
+     "label": "Fox News story under test (video caption)",
+     "url": "https://www.foxnews.com/politics/russian-soldier-defected-ukraine-reveals-putin-troops-keep-fighting-despite-heavy-casualties"
+    },
+    {
+     "label": "Fox News, Trump's Dec. 23 post",
+     "url": "https://www.foxnews.com/world/trump-says-russia-ukraine-christmas-ceasefire-in-effect-now-calls-step-forward-toward-peace"
+    },
+    {
+     "label": "Yahoo copy of the Fox story",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-says-russia-ukraine-christmas-010752956.html"
+    },
+    {
+     "label": "ABC News, Trump at G20",
+     "url": "https://abcnews.com/Politics/trump-host-global-leaders-including-xi-jinping-g20/story?id=138827178"
+    },
+    {
+     "label": "Al Jazeera, Dec. 14",
+     "url": "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine"
+    },
+    {
+     "label": "Al Jazeera, Dec. 24",
+     "url": "https://www.aljazeera.com/amp/news/2026/12/24/russia-ukraine-begin-christmas-ceasefire-after-a-day-of-deadly-strikes"
+    },
+    {
+     "label": "TASS, Defense Ministry terms",
+     "url": "https://tass.com/defense/2234743"
+    },
+    {
+     "label": "Meduza, Defense Ministry order",
+     "url": "https://meduza.io/en/news/2026/12/14/russia-s-defense-ministry-announces-three-ceasefires-for-christmas-new-year-and-orthodox-christmas-holidays"
+    },
+    {
+     "label": "Interfax-Ukraine, Kushner statement",
+     "url": "https://en.interfax.com.ua/news/general/1252071-amp.html"
+    }
+   ],
+   "check_run": "q201/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -316,10 +353,29 @@
    "kind": "premised_prediction",
    "premise": "The Russia-Ukraine war has gone on for almost five years.",
    "test": "True if official records date the start of the current full-scale war to February 2022, which makes it about four years and ten months old in December 2026. False if the records give a start date that does not fit 'almost five years'. Cannot be determined if the start date is disputed in a way that changes the length.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The G-7 leaders' statement of March 24, 2022 says Russia commenced military operations in Ukraine on 24 February 2022, and enrolled H.R. 7691 refers to \"the February 24, 2022, Russian invasion of Ukraine.\" That is about four years and ten months before late December 2026, which fits \"almost five years.\"",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, category, title, SUBSTRING(body_text, POSITION('February 2022' IN body_text) - 300, 600) AS excerpt FROM fedregister.presidential_documents WHERE \"year\" IN (2022, 2023, 2026) AND body_text LIKE '%Ukraine%' AND body_text LIKE '%February 2022%' ORDER BY date_issued DESC FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "G-7 Leaders' Statement, Daily Compilation of Presidential Documents DCPD-202200206",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202200206/html/DCPD-202200206.htm"
+    },
+    {
+     "label": "H.R. 7691 enrolled text (117th Congress)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-117hr7691enr/html/BILLS-117hr7691enr.htm"
+    },
+    {
+     "label": "Fox News article carrying the quote (context only, not evidence of the start date)",
+     "url": "https://www.foxnews.com/politics/russian-soldier-defected-ukraine-reveals-putin-troops-keep-fighting-despite-heavy-casualties"
+    }
+   ],
+   "check_run": "q202/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -415,10 +471,35 @@
    "kind": "factual",
    "premise": null,
    "test": "True if a recording, transcript or direct report shows Vice President Vance saying the Iran war had a significant effect on the November 2026 election. False if his recorded words say it had no real effect. Cannot be determined if his words are vague about the size of the effect or only secondary accounts can be read. Assess only what Vance said, not whether the war decided the election.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "In a Nov. 4, 2026 post on X, Vance wrote \"The reason we lost is the war\"; the post also lists cost of living and other reasons voters switched. The full text was read on a third-party mirror of X; CBS News and ABC News quote the same line.",
+   "evidence": [
+    {
+     "label": "Full text of Vance's post (mirror)",
+     "url": "https://api.fxtwitter.com/JDVance/status/2118004988433641835"
+    },
+    {
+     "label": "X embed record for the post",
+     "url": "https://publish.twitter.com/oembed?url=https://x.com/JDVance/status/2118004988433641835"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/jd-vance-2026-midterms-iran/"
+    },
+    {
+     "label": "ABC News",
+     "url": "https://abcnews.com/amp/Politics/vance-blames-iran-war-republicans-midterms-defeat-trump/story?id=137849295"
+    },
+    {
+     "label": "PBS/AP",
+     "url": "https://www.pbs.org/newshour/politics/vance-blames-iran-war-for-gop-midterm-losses"
+    },
+    {
+     "label": "NPR interview",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -447,10 +528,15 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Article I of the U.S. Constitution gives Congress the power to declare war. False if the text gives that power to another branch. Cannot be determined if the text cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Article I, Section 8 of the Constitution gives Congress the power \"To declare War, grant Letters of Marque and Reprisal, and make Rules concerning Captures on Land and Water.\"",
+   "evidence": [
+    {
+     "label": "National Archives, Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -485,10 +571,25 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the War Powers Resolution, court rulings or executive and congressional practice accept that a president may respond to an attack on the United States without a declaration of war. False if those sources require a declaration even then. Cannot be determined if the sources are divided on that point.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The War Powers Resolution (50 U.S.C. 1541(c)) lists a national emergency created by attack on the United States as a basis for using forces, separate from a declaration of war. The Prize Cases held that after an invasion the President is \"bound to resist force by force\" without waiting for special legislative authority; the 48-hour reporting duty in section 1543 still applies when there is no declaration.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1543','1547') ORDER BY section_number"
+    },
+    {
+     "label": "50 U.S.C. chapter 33 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33.htm"
+    },
+    {
+     "label": "Constitution Annotated, Prize Cases (Cornell LII)",
+     "url": "https://law.cornell.edu/constitution-conan/article-2/section-2/clause-1/prize-cases-and-commander-in-chief-clause"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -517,10 +618,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Trump gave no public explanation to the American people for going to war with Iran, before or as it began in February 2026. False if speeches, addresses, posts or a war powers report show he publicly argued for it. Cannot be determined if the record shows some explanation and the claim turns on what counts as making a case. State the dates of any such remarks.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "contradicted",
+   "finding": "In a video address on Feb. 28, 2026, as the war began, Trump gave reasons for it: Iran's nuclear and missile programs and its attacks on Americans. On March 2 he set out the rationale again in public remarks and in a War Powers letter to Congress. Before the strikes, on Feb. 24, he had described a threat from Iran but said he preferred diplomacy, so whether he made a sustained case in advance remains a matter of reading.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT SUBSTRING(body_text, POSITION('sinister' IN body_text) - 2000, 4000) AS iran_passage, POSITION('sinister' IN body_text) AS pos FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND package_id = 'DCPD-202600136'"
+    },
+    {
+     "label": "Transcript of the Feb. 28 address (MPR News, not an official copy)",
+     "url": "https://www.mprnews.org/story/2026/02/28/read-president-trumps-statement-on-iran-in-full"
+    },
+    {
+     "label": "War Powers letter dated March 2, House Document 119-139",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc139/pdf/CDOC-119hdoc139.pdf"
+    },
+    {
+     "label": "NPR interview",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    }
+   ],
+   "check_run": "q203/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -549,10 +669,19 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the record shows Congress had received no notification of planned military action against Cuba when Himes spoke (the interview aired Dec. 27, 2026). False if a notice, briefing or war powers report to Congress before then is on record. Cannot be determined if any notice would have been classified and no member or official has said either way.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "Himes sits on the group of congressional leaders told of such operations, and no notice, briefing or war powers report on action against Cuba before his interview was found. ABC News quotes Trump saying leaders were told \"just prior to the attack\" on Dec. 28, after the interview aired.",
+   "evidence": [
+    {
+     "label": "NPR interview transcript",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    },
+    {
+     "label": "ABC News on the strike",
+     "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -581,10 +710,29 @@
    "kind": "factual",
    "premise": null,
    "test": "True if the Constitution's text and settled rulings require affirmative approval by Congress before the president takes military action such as strikes on Cuba. False if settled law lets the president act without it. Cannot be determined if the text gives Congress the war power but the executive and Congress dispute which military actions need approval.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The Constitution gives Congress the power to declare war, and the transcript shows no clause requiring notice of military action; the 48-hour report is a statutory duty (50 U.S.C. 1543). Whether strikes need prior approval is disputed: a 2018 Justice Department Office of Legal Counsel opinion says limited operations short of \"war in the constitutional sense\" do not require it. That opinion is the executive branch's position rather than a court ruling, and the War Powers Resolution says it does not alter the constitutional authority of either branch.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1543','1547') ORDER BY section_number"
+    },
+    {
+     "label": "National Archives, Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "OLC opinion on the April 2018 Syria airstrikes",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/dl?inline"
+    },
+    {
+     "label": "50 U.S.C. chapter 33 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33.htm"
+    }
+   ],
+   "check_run": "q204/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -647,10 +795,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if Trump's recorded words, or an administration document, describe the planned Washington arch as a base for drones and as important to security. False if he has described it only in other terms. Cannot be determined if his words link the arch to security but not to drones, or the reverse, or cannot be read.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The government's digest of White House announcements records Trump's September 20 decision to convert the arch, \"for national security purposes,\" into a military complex \"to house, store, and have the rapid ability to use large numbers of drones, plus snipers\". A December 14 Justice Department appeals filing says the arch is needed for \"drone and countersniper fire\" and calls the matter a \"Military and National Security Emergency\"; \"base for drones\" is a paraphrase of this wording rather than a quotation.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, POSITION('September 20' IN body_text) AS p20, POSITION('sniper' IN body_text) AS psniper, POSITION('Military Complex' IN body_text) AS pmc, POSITION('military complex' IN body_text) AS pmc2, CASE WHEN POSITION('sniper' IN body_text) > 700 THEN SUBSTRING(body_text FROM POSITION('sniper' IN body_text) - 700 FOR 1100) END AS sniper_excerpt FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND \"month\" = 12 AND package_id = 'DCPD-2026DIGEST'"
+    },
+    {
+     "label": "NPR interview transcript, Dec. 27, 2026",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    },
+    {
+     "label": "NPR on the arch post, Sept. 20, 2026",
+     "url": "https://www.npr.org/2026/09/20/nx-s1-5975449/trump-washington-dc-arch-military-complex-snipers-drones"
+    },
+    {
+     "label": "Military.com quoting the post",
+     "url": "https://www.military.com/trump-plans-turn-washington-arch-into-military-complex-with-drones-snipers-ammunition"
+    },
+    {
+     "label": "Justice Department motion for stay, D.C. Cir. No. 26-5421 (copy hosted by WJLA)",
+     "url": "https://wjla.com/resources/pdf/dceac5a7-802f-428e-9fe9-db33d76a08f3-265421_Documents.pdf"
+    },
+    {
+     "label": "PBS/AP on the filing",
+     "url": "https://www.pbs.org/newshour/politics/trump-administration-cites-national-security-in-asking-an-appeals-court-to-allow-arch-construction-to-begin"
+    }
+   ],
+   "check_run": "q205/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -679,10 +854,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if data or official reports from late 2026 show Cuba's grid supplying power about 40% of the time or less, or meeting about 40% of demand. False if they show power supplied for clearly more than 40% of the time across the country. Cannot be determined if figures vary by area or measure something else, such as the share of demand unmet at peak.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Cuba's grid operator reported supply at about 43% to 52% of forecast evening-peak demand on Dec. 23, 25 and 26, and at 53% and 74% of demand at 6 a.m. on Dec. 23 and 26. These are shares of demand at particular moments, not of the time that power is on, so they do not decide the claim.",
+   "evidence": [
+    {
+     "label": "Cubadebate, UNE report Dec. 23",
+     "url": "http://www.cubadebate.cu/noticias/2026/12/23/une-estima-afectacion-de-1-627-mw-en-el-horario-pico-de-este-miercoles/"
+    },
+    {
+     "label": "Cubadebate, UNE report Dec. 26",
+     "url": "http://www.cubadebate.cu/noticias/2026/12/26/une-pronostica-1-260-mw-de-deficit-en-el-horario-pico-para-este-sabado/"
+    },
+    {
+     "label": "Antigua News, Dec. 25 figures and Dec. 24 cuts",
+     "url": "https://antigua.news/2026/12/26/cuba-christmas-blackouts-electricity-shortfall"
+    },
+    {
+     "label": "Cubadebate, Energy Ministry note on improved availability, Dec. 27",
+     "url": "http://www.cubadebate.cu/noticias/2026/12/27/ministerio-de-energia-y-minas-informa-sobre-comportamiento-del-servicio-electrico-en-el-pais/"
+    },
+    {
+     "label": "NPR transcript",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -711,10 +907,23 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.S. law shows sanctions were imposed on apartheid South Africa in the 1980s, while Himes was in college. False if no such sanctions existed in those years. Cannot be determined if the dates cannot be established.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "supported",
+   "finding": "The Comprehensive Anti-Apartheid Act, Public Law 99-440 of Oct. 2, 1986, banned new U.S. investment in South Africa and imports of krugerrands, iron, steel, coal and uranium, among other measures. Himes, born in 1966, attended Harvard and received his degree in 1988 (the year comes from Wikipedia), so the sanctions date from his college years.",
+   "evidence": [
+    {
+     "label": "Public Law 99-440, 100 Stat. 1086",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg1086.pdf"
+    },
+    {
+     "label": "House biography (birth year and Harvard, no degree date)",
+     "url": "https://himes.house.gov/about/about-jim/"
+    },
+    {
+     "label": "Wikipedia (1988 degree)",
+     "url": "https://en.wikipedia.org/wiki/Jim_Himes"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -743,10 +952,31 @@
    "kind": "factual",
    "premise": null,
    "test": "True if U.N., aid agency or official reports tie starvation or acute hunger, and power outages, in Cuba to U.S. sanctions and the oil blockade. False if such reports show neither condition, or rule out the measures as a cause. Cannot be determined if the reports show outages and food shortages but not starvation, or give several causes without separating them.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "The power-outage part is confirmed: FAO-WFP says fuel-import restrictions have triggered seven nationwide grid collapses since January, and the UN Resident Coordinator says U.S. sanctions restricted fuel and set off an energy emergency. No report read found starvation: the Coordinator estimated that about 900,000 food-aid recipients are in a situation equivalent to IPC phase 4 and said needs predate 2026 but grew sharply after the sanctions, while FAO-WFP says energy, economic and climate pressures \"may increase risks\" of acute food insecurity and cites limited data.",
+   "evidence": [
+    {
+     "label": "FAO-WFP Hunger Hotspots, December 2026 to May 2027, p. 29",
+     "url": "https://openknowledge.fao.org/server/api/core/bitstreams/1897db2e-cdbb-47c6-ac4b-5830f10c7070/content"
+    },
+    {
+     "label": "UN press briefing by the Resident Coordinator, Dec. 15",
+     "url": "https://transcripts.un.org/en/asset/k1g/k1g2yur0ry"
+    },
+    {
+     "label": "UN DCO story, Dec. 21",
+     "url": "https://un-dco.org/stories/inside-cubas-deepening-crisis-how-un-keeping-essential-services-alive"
+    },
+    {
+     "label": "ACAPS oil blockade report, April 2026",
+     "url": "https://www.acaps.org/fileadmin/Data_Product/Main_media/20260417_ACAPS_Cuba_-_Impact_of_the_oil_blockade_on_humanitarian_needs_.pdf"
+    },
+    {
+     "label": "UN experts' release, May 7 (copy; its \"energy starvation\" means fuel deprivation, not hunger)",
+     "url": "https://www.globalsecurity.org/wmd/library/news/cuba/cuba-260507-ohchr01.htm"
+    }
+   ],
+   "check_run": "q206/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
@@ -807,10 +1037,37 @@
    "kind": "factual",
    "premise": null,
    "test": "True if records show Maduro was captured while the rest of Venezuela's ruling party government, including his vice president and ministers, stayed in power. False if records show the governing party or leadership as a whole was replaced. Cannot be determined if the government has changed in part and the claim turns on what counts as a regime change.",
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null,
+   "result": "unsettled",
+   "finding": "Maduro was captured on Jan. 3, 2026 (his wife was taken too), and his vice president Delcy Rodríguez now governs as acting president, with PSUV figures Jorge Rodríguez heading the National Assembly and Diosdado Cabello still interior minister as of Dec. 24. A Nov. 30 Congressional Research Service report also says Rodríguez purged some Maduro loyalists, replaced the defense minister and named a foreign minister with opposition roots, so whether the regime was unchanged \"at all\" depends on what counts as regime change.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 28, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, title, package_id, SUBSTRING(body_text FROM POSITION('Delcy' IN body_text) - 600 FOR 1200) AS excerpt FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND package_id IN ('DCPD-202600643','DCPD-202600603','DCPD-202600608','DCPD-202600570') ORDER BY date_issued DESC"
+    },
+    {
+     "label": "NPR transcript, Dec. 27",
+     "url": "https://www.npr.org/2026/12/27/nx-s1-6092734/rep-jim-himes-discusses-the-possibility-of-a-u-s-invasion-of-cuba"
+    },
+    {
+     "label": "CRS R49186, Nov. 30 (PDF copy)",
+     "url": "https://www.everycrsreport.com/files/2026-11-30_R49186_70eef5e4827f40ce0edc8b54a89549cdd81bc521.pdf"
+    },
+    {
+     "label": "CRS report reprint, Eurasia Review",
+     "url": "https://www.eurasiareview.com/01122026-venezuelas-post-maduro-political-transition-and-u-s-policy-analysis/"
+    },
+    {
+     "label": "Al Jazeera, Dec. 15",
+     "url": "https://www.aljazeera.com/news/2026/12/15/delcy-rodriguez-announces-venezuelas-largest-presidential-pardon"
+    },
+    {
+     "label": "2001online, Cabello as interior minister, Dec. 24",
+     "url": "https://2001online.com/nacionales/diosdado-cabello-envia-mensaje-de-navidad-llama-a-hacer-planes-en-paz-para-la-venezuela-del-2027-20261224194300"
+    }
+   ],
+   "check_run": "q207/askamerica/2026-12-28",
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
