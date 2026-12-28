@@ -241,7 +241,8 @@ class RegulationsCommentHeadersIncrementalTest {
           + file + "' (FORMAT parquet, FIELD_IDS " + ids + "})");
     }
     table.newAppend()
-        .appendFile(DataFiles.builder(PartitionSpec.unpartitioned()).withPath(file.toString())
+        .appendFile(DataFiles.builder(PartitionSpec.unpartitioned())
+            .withPath(file.toString().replace('\\', '/'))
             .withFileSizeInBytes(Files.size(file)).withRecordCount(4).build())
         .commit();
 
