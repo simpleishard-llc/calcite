@@ -939,6 +939,104 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # Communications from the President to Congress, printed as House Documents (war powers
+  # letters, veto messages, budget and treaty transmittals, emergency notices). The Daily
+  # Compilation (presidential_documents) does not carry all of them: the March 2026 war powers
+  # letter is House Document 119-139 and has no DCPD package. One row per House Document whose
+  # cover reads "Communication from the President". Needs API_DATA_GOV (listing and summary) and
+  # reads the printed PDF from the keyless content host.
+  - name: presidential_messages_to_congress
+    pattern: "year=*/month=*/*.parquet"
+    partitions: *year_month_partitions
+    comment: >
+      Communications from the President to Congress, printed as House Documents (govinfo
+      collection CDOC, class HDOC): war powers resolution letters, veto messages, budget
+      transmittals, treaty transmittals, emergency notices and similar, one row per document,
+      partitioned by the year and month of date_issued (the date GPO printed it, a day or two
+      after the President's letter is dated; the cover text in body_text carries the date of
+      referral to committee). body_text is the printed document extracted from GPO's PDF with the
+      per-page typesetting lines removed; govinfo's HTML rendition is a stub for these. Only
+      House Documents whose cover reads 'Communication from the President of the United States'
+      are included; agency reports and other executive communications are not. Complements
+      presidential_documents (remarks, statements and Daily Compilation messages) and
+      fr_documents (executive orders, proclamations). Coverage starts at GOVDATA_START_YEAR
+      (default 2010).
+
+    dimensions:
+      year: *fr_year_range
+      month: *fr_months
+
+    columns:
+      - name: package_id
+        type: string
+        comment: govinfo package id (e.g., CDOC-119hdoc139); stable identifier of the document
+      - name: date_issued
+        type: string
+        nullable: false
+        comment: Date GPO issued the printed document (YYYY-MM-DD)
+      - name: title
+        type: string
+        nullable: false
+        comment: Document title as GPO prints it (e.g., 'LETTER INFORMING CONGRESS OF ACTION TAKEN CONSISTENT WITH THE WAR POWERS RESOLUTION')
+      - name: congress
+        type: integer
+        nullable: false
+        comment: Congress number (e.g., 119)
+      - name: session
+        type: integer
+        nullable: true
+        comment: Session of the Congress (1 or 2)
+      - name: document_number
+        type: string
+        nullable: false
+        comment: House Document number within the Congress (e.g., '139' for House Document 119-139)
+      - name: su_doc_class_number
+        type: string
+        nullable: true
+        comment: Superintendent of Documents classification number (e.g., 'Y 1.1/7:119-139')
+      - name: pages
+        type: integer
+        nullable: true
+        comment: Page count of the printed document
+      - name: details_link
+        type: string
+        nullable: true
+        comment: govinfo details page for the document
+      - name: body_text
+        type: string
+        nullable: false
+        comment: Full printed text of the document, extracted from the PDF; one line per printed line
+
+    source:
+      # Nominal URL: the DataProvider lists packages and fetches each document itself.
+      type: http
+      url: "https://api.govinfo.gov/published/{year}-{month:02d}-01"
+      method: GET
+      response:
+        format: json
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fedregister.PresidentialMessagesDataProvider"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year, month]
+      output:
+        pattern: "year={year}/month={month}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+        failOnPartitionShrink: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -959,6 +1057,8 @@ constraints:
         targetTable: fr_documents
         targetColumns: [document_number]
   presidential_documents:
+    primaryKey: [package_id]
+  presidential_messages_to_congress:
     primaryKey: [package_id]
   fr_significance:
     primaryKey: [document_number]

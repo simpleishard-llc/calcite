@@ -452,6 +452,63 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregis
       WHERE regexp_matches(title, '^(Remarks|Statement|Interview|The President.s News Conference)'));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: presidential_messages_to_congress
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true));
+
+-- T2: row_count (a few presidential communications per month; DQ scope is a few months)
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T2_row_count',
+  CASE WHEN n >= 3 THEN 'pass' ELSE 'fail' END,
+  n, 3, 'Row count in DQ scope'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true));
+
+-- T3: sample
+SELECT package_id, date_issued, congress, document_number, title, length(body_text) AS body_len
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true) LIMIT 5;
+
+-- T4: all-null columns
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T4_all_null_cols',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Columns that are NULL in every row'
+FROM (SELECT (COUNT(session) = 0)::INT + (COUNT(su_doc_class_number) = 0)::INT + (COUNT(pages) = 0)::INT + (COUNT(details_link) = 0)::INT AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true));
+
+-- T5: all-same-value (congress and session are constant inside a one-session DQ scope; year and month are partitions)
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T5_all_same_value',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Columns with one distinct value across all rows (congress, session excluded)'
+FROM (SELECT (COUNT(DISTINCT title) = 1)::INT + (COUNT(DISTINCT body_text) = 1)::INT + (COUNT(DISTINCT date_issued) = 1)::INT + (COUNT(DISTINCT document_number) = 1)::INT AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true));
+
+-- T6: primary key not null and unique
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T6_pk_unique',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'NULL or duplicated package_id'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true) WHERE package_id IS NULL) + (SELECT COUNT(*) - COUNT(DISTINCT package_id) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true)) AS bad);
+
+-- T7: package_id agrees with congress and document number; dates are well formed
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T7_id_and_date_format',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows whose package_id is not CDOC-<congress>hdoc<number> or whose date is malformed'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true) WHERE package_id <> 'CDOC-' || congress || 'hdoc' || document_number OR NOT regexp_matches(date_issued, '^\d{4}-\d{2}-\d{2}$'));
+
+-- T7: text is the printed document, not GPO's HTML stub, and every row is a presidential communication
+INSERT INTO dq_results
+SELECT 'fedregister', 'presidential_messages_to_congress', 'T7_body_text',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows with body_text under 100 characters, the HTML stub, or no presidential cover line'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fedregister/presidential_messages_to_congress', allow_moved_paths := true) WHERE length(body_text) < 100 OR body_text LIKE '%TEXT NOT AVAILABLE%' OR body_text NOT LIKE '%THE PRESIDENT OF THE UNITED STATES%');
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: fr_comment_counts
 -- ─────────────────────────────────────────────────────────────
 
