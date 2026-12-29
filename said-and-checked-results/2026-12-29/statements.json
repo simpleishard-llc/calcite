@@ -4948,10 +4948,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Warner and Himes say nothing they reviewed or heard shows an imminent threat, while House Intelligence Chair Crawford and Speaker Johnson (both as quoted by CBS) described the strikes as addressing an imminent threat. The intelligence is unpublished; Trump's \"no\" on finding a statement that Cuba would attack, and officials' reported concession of no imminent attack, support the statement but are not a settled official finding.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, title, category, package_id FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND (title ILIKE '%Cuba%' OR body_text ILIKE '%threat from Cuba%' OR body_text ILIKE '%Cuba%imminent%') ORDER BY date_issued DESC FETCH FIRST 15 ROWS ONLY"
+    },
+    {
+     "label": "Kaine release, Dec. 28",
+     "url": "https://www.kaine.senate.gov/press-releases/kaine-statement-on-trumps-foolish-and-illegal-war-against-cuba"
+    },
+    {
+     "label": "Warner-Himes joint statement",
+     "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-himes-statement-after-briefing-on-u-s-military-strikes-against-cuba/"
+    },
+    {
+     "label": "CBS live updates (Johnson quote)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS congressional reaction (Crawford quote, Trump remarks)",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "NBC live blog (Trump, DNI Clayton, classified session Jan. 5)",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "WTOP/AP live updates",
+     "url": "https://wtop.com/national/2026/12/the-latest-trump-justifies-strikes-on-cuba-claiming-its-drones-could-reach-the-us-in-minutes/"
+    },
+    {
+     "label": "HNGN (officials' concession, per lawmakers)",
+     "url": "https://www.hngn.com/articles/274269/20261229/officials-tell-congress-cuba-wasnt-planning-imminent-attack.htm"
+    },
+    {
+     "label": "Gulf News/ANI relaying CNN (anonymous sources on intelligence)",
+     "url": "https://gulfnews.com/world/americas/us-intelligence-finds-no-serious-threat-from-cubas-rudimentary-drones-lawmakers-question-justification-for-strikes-1.500798900"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment (predates the strikes; its two Cuba mentions concern instability and migration, and Russian ties)",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    }
+   ],
+   "check_run": "q229/askamerica/2026-12-29"
   },
   {
    "id": 90,
@@ -5050,10 +5093,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A majority of November voters (63% in the NBC exit poll, about 6 in 10 in the Fox News Voter Poll) called the military action against Iran the wrong decision, and about 7 in 10 told the AP Voter Poll the war was a crucial or major factor in their vote. These figures do not show that the election was an \"overwhelming\" rejection of the administration's wars and their economic and security effects: \"overwhelmingly\" is a loose quantifier, the economy ranked as the top issue, and I found no November measure of the security effect.",
+   "evidence": [
+    {
+     "label": "officials.house_race_results (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#house_race_results-view",
+     "askamerica": true,
+     "sql": "SELECT MAX(\"year\") AS max_year FROM officials.house_race_results"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "Kaine statement, Dec. 28",
+     "url": "https://www.kaine.senate.gov/press-releases/kaine-statement-on-trumps-foolish-and-illegal-war-against-cuba"
+    },
+    {
+     "label": "NBC News Exit Poll",
+     "url": "https://www.nbcnews.com/politics/2026-election/exit-poll-trump-midterms-voters-economy-disapproval-rcna607045"
+    },
+    {
+     "label": "NBC exit poll methods",
+     "url": "https://www.nbcnews.com/politics/2026-election/nbc-news-exit-poll-how-works-results-election-night-rcna606180"
+    },
+    {
+     "label": "CBS News exit poll results",
+     "url": "https://www.cbsnews.com/news/cbs-news-exit-polls-midterm-elections-2026/"
+    },
+    {
+     "label": "CBS News exit poll analysis",
+     "url": "https://www.cbsnews.com/news/cbs-news-exit-polls-2026-midterms-democrats/"
+    },
+    {
+     "label": "Fox News Voter Poll",
+     "url": "https://www.foxnews.com/politics/voter-poll-2026-midterm-elections-usher-blue-wave-democrats-win-control-congress"
+    },
+    {
+     "label": "AP story on WTOP",
+     "url": "https://wtop.com/us-politics/2026/12/a-weakened-trump-tests-limits-of-republican-loyalty-in-launching-cuban-conflict/"
+    },
+    {
+     "label": "Fox News pre-election poll, September (47% said less safe, 32% safer)",
+     "url": "https://www.foxnews.com/politics/fox-news-poll-71-think-trump-administration-lacks-plan-end-iran-war"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-29"
   },
   {
    "id": 93,
