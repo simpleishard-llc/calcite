@@ -1334,9 +1334,13 @@ partitionedTables:
       fiscal_year is the *funding* fiscal year of the (year, agency_ic) slice being walked, i.e.
       when the underlying grant was active. The paper's own year is pub_year, looked up from NIH
       iCite (/api/pubs?pmids=, field year); it is null for a pmid iCite does not index. A paper
-      appears against every fiscal_year its funding project spanned, and RePORTER credits a
-      renewed project's whole publication history to each of its appl_ids — so counting links by
-      fiscal_year measures accumulated portfolio output, not output produced that year. For a
+      appears against every fiscal_year its funding project spanned, so counting links by
+      fiscal_year measures accumulated portfolio output, not output produced that year.
+      **Link share is not comparable across fiscal years**: RePORTER attaches a renewed project's
+      accumulated publication history mostly to its current-year appl_id, so about 15-22% of
+      FY2010-FY2025 awards have a linked paper while about half of FY2026 awards do (the newest
+      appl_ids carry the whole history). That is how the source credits links, not a loading
+      difference between years; do not read the FY2026 share as a rise in output. For a
       publication-output series count DISTINCT pmid grouped by pub_year (and by agency_ic via
       nih_award_projects.appl_id when institute attribution is needed).
 
