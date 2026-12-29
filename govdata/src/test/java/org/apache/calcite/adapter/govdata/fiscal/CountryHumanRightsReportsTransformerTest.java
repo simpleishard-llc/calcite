@@ -68,11 +68,16 @@ class CountryHumanRightsReportsTransformerTest {
   }
 
   @Test void slugsOfOneYearOnly() {
-    String idx = "<a href=\"https://www.state.gov/reports/2023-country-reports-on-human-rights-"
-        + "practices/cuba/\"></a><a href=\"https://www.state.gov/reports/2022-country-reports-on-"
-        + "human-rights-practices/chad/\"></a><a href=\"https://www.state.gov/reports/2023-country"
-        + "-reports-on-human-rights-practices/cuba/\"></a>";
-    assertEquals(Arrays.asList("cuba"),
+    String base = "https://www.state.gov/reports/";
+    String idx = "<a href=\"" + base + "2023-country-reports-on-human-rights-practices/cote-divoire/"
+        + "\"></a><option value=\"" + base + "2023-country-reports-on-human-rights-practices/cuba/"
+        + "\"><option value=\"" + base + "2022-country-reports-on-human-rights-practices/chad/"
+        + "\"><option value=\"" + base + "2023-country-reports-on-human-rights-practices/"
+        + "cote-divoire__trashed/\"><option value=\"" + base
+        + "2023-country-reports-on-human-rights-practices/cuba/\">";
+    assertEquals(Arrays.asList("cuba", "cote-divoire__trashed"),
         CountryHumanRightsReportsTransformer.countrySlugs(idx, 2023));
+    assertThrows(IllegalStateException.class,
+        () -> CountryHumanRightsReportsTransformer.countrySlugs("<html></html>", 2023));
   }
 }

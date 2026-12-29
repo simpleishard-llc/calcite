@@ -42,8 +42,8 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
   static final String TABLE = "country_human_rights_reports";
   static final String ORIGIN = "https://www.state.gov";
   private static final Pattern COUNTRY_LINK =
-      Pattern.compile("href=\"https://www\\.state\\.gov/reports/(\\d{4})-country-reports-on-human-"
-          + "rights-practices/([a-z0-9-]+)/?\"");
+      Pattern.compile("<option value=\"https://www\\.state\\.gov/reports/(\\d{4})-country-reports-on-human-"
+          + "rights-practices/([a-z0-9_-]+)/?\"");
 
   @Override public String transform(String response, RequestContext context) {
     throw new UnsupportedOperationException(
@@ -78,7 +78,12 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
     return out.iterator();
   }
 
-  /** The country slugs linked from the year's index page, in page order. */
+  /**
+   * The country page slugs in the year's index page country selector, in page order. The selector
+   * lists the live pages: the table of links above it carries stale slugs (for example
+   * cote-divoire, which answers 404 while the live page is cote-divoire__trashed) and lacks some
+   * countries (Eritrea and Kosovo in 2024).
+   */
   static List<String> countrySlugs(String indexHtml, int year) {
     Set<String> slugs = new java.util.LinkedHashSet<String>();
     Matcher m = COUNTRY_LINK.matcher(indexHtml);
@@ -86,6 +91,9 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
       if (Integer.parseInt(m.group(1)) == year) {
         slugs.add(m.group(2));
       }
+    }
+    if (slugs.isEmpty()) {
+      throw new IllegalStateException(TABLE + ": " + year + " index has no country selector");
     }
     return new ArrayList<String>(slugs);
   }
@@ -159,7 +167,7 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
     int next = order + 1;
     Map<String, Object> r = new LinkedHashMap<String, Object>();
     r.put("year", Integer.valueOf(year));
-    r.put("country_slug", slug);
+    r.put("country_slug", slug.replace("__trashed", ""));
     r.put("country", country);
     r.put("subsection_order", Integer.valueOf(next));
     r.put("section", section);
