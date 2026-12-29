@@ -4031,6 +4031,186 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # FBI NICS - firearm background checks, national by month and by state and type
+  # ---------------------------------------------------------------------------
+  - name: nics_firearm_checks_monthly
+    timeColumn: year
+    # Snapshot table: the PDF holds the complete history, so every fetch returns every year. The
+    # hash freshness gate skips the Iceberg write when the PDF is unchanged; overwritePartitions
+    # replaces the single partition when the FBI adds the next month. The transformer downloads
+    # the PDF itself (the response text of a binary PDF is not used).
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_monthly/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      National count of firearm background checks run through the FBI National Instant Criminal
+      Background Check System (NICS), by month from November 1998 (the month the system started)
+      to the latest published month, from the FBI CJIS "NICS Firearm Background Checks:
+      Month/Year" PDF (public domain). One row per month. This is the all-transaction total, the
+      headline number the FBI and the press quote: it counts checks, not firearms sold, and it
+      includes permit checks, permit rechecks, pawn redemptions, returned-firearm checks and
+      other non-sale transactions. Adjusted series that approximate sales (the NSSF-Adjusted
+      NICS series is the best known) start from the by-type counts in
+      nics_firearm_checks_by_state_type and remove or reweight the non-sale types; this table does
+      not compute one. The by-state-and-type table is a separate FBI publication whose yearly
+      totals differ slightly from the sum of this table (2020: 39,326,079 against 39,695,315), so
+      do not mix the two in one ratio. The FBI revises recent months. The newest year is partial.
+
+    dimensions:
+      type:
+        - nics_monthly
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the checks
+      - name: month
+        type: integer
+        nullable: false
+        comment: Calendar month, 1 to 12. The first row is November 1998.
+      - name: checks
+        type: long
+        nullable: false
+        comment: Number of firearm background checks initiated through NICS in the month, all transaction types
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_month_year.pdf"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_monthly/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_firearm_checks_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: nics_firearm_checks_by_state_type
+    timeColumn: year
+    # Snapshot table: the PDF holds the complete history, so every fetch returns every year. The
+    # hash freshness gate skips the Iceberg write when the PDF is unchanged; overwritePartitions
+    # replaces the single partition when the FBI adds the next month. The transformer downloads
+    # the PDF itself (the response text of a binary PDF is not used).
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_by_state/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      FBI NICS firearm background checks by calendar year, state or territory, transaction type
+      and firearm type, 1998 to the latest published month, from the FBI CJIS "NICS Firearm
+      Background Checks: Year by State and Type" PDF (public domain). One row per year,
+      jurisdiction (50 states, the District of Columbia, Guam, the Northern Mariana Islands,
+      Puerto Rico and the U.S. Virgin Islands), transaction_type and firearm_type: 24 count cells
+      a jurisdiction-year. The purpose columns are what lets a sales-style adjusted series be
+      derived: transaction_type is permit, permit_recheck, standard (the FBI's unlabelled
+      handgun / long gun / other / multiple columns, the point-of-sale checks), admin,
+      pre_pawn, redemption, returned_disposition, rentals, private_sale or
+      return_to_seller_private_sale. The NSSF-Adjusted NICS series is built from these types (it
+      keeps the sale-related checks and drops pawn, redemption, returned-firearm, rental and
+      administrative ones and permit rechecks, and counts a multiple-firearm check as more than
+      one); this table gives the inputs and does not compute it, so check NSSF's current
+      method before reproducing the figure. Counts are background checks, not firearms sold.
+      firearm_type is handgun, long_gun, other, multiple or none (the permit and admin types
+      carry no firearm type). checks is NULL where the FBI prints a blank cell (many cells in
+      the early years) and 0 where it prints 0. The year is the FBI's calendar year of the
+      table; the newest year is partial. Monthly counts are only national, in
+      nics_firearm_checks_monthly, whose yearly totals differ slightly from the sum here
+      (2020: 39,695,315 national against 39,326,079 by state), so do not mix the two in one
+      ratio. Counts are by the state that ran the check. Permit-system states show most of their
+      checks as permit or permit_recheck rather than standard (Illinois 2026: 2.0 million
+      permit_recheck against 0.4 million standard).
+
+    dimensions:
+      type:
+        - nics_by_state
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the checks. The newest year is partial.
+      - name: state
+        type: string
+        nullable: false
+        comment: State or territory name as the FBI lists it (50 states, District of Columbia, Guam, Mariana Islands, Puerto Rico, Virgin Islands)
+      - name: transaction_type
+        type: string
+        nullable: false
+        comment: permit, permit_recheck, standard, admin, pre_pawn, redemption, returned_disposition, rentals, private_sale or return_to_seller_private_sale
+      - name: firearm_type
+        type: string
+        nullable: false
+        comment: handgun, long_gun, other, multiple (one check covering more than one firearm type) or none (permit, permit_recheck and admin carry no firearm type)
+      - name: checks
+        type: long
+        nullable: true
+        comment: Number of background checks. NULL where the FBI leaves the cell blank, 0 where it prints 0.
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_year_by_state_type.pdf"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsByStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_by_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_firearm_checks_by_state_type
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # U.S. SENTENCING COMMISSION - federal sentencing counts from the Individual Offender Datafile
   # ---------------------------------------------------------------------------
   - name: ussc_sentencing_counts

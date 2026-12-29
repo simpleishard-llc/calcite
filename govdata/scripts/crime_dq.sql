@@ -2165,3 +2165,178 @@ SELECT 'crime', 'atf_trace_state', 'T7_alabama_source_georgia_2025',
   COUNT(*), 1, 'Alabama 2025 source state Georgia = 446 traces (ATF Alabama 2025 page)'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/atf_trace_state', allow_moved_paths := true)
 WHERE year = 2025 AND recovery_state = 'Alabama' AND section = 'source_state' AND category = 'Georgia' AND traces = 446;
+
+-- ============================================================================
+-- nics_firearm_checks_monthly (FBI NICS PDF; partitioned by type only)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 330 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 330, 'Nov 1998 to Nov 2026 is 337 months; at least 330'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year, month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true)
+WHERE year IS NULL OR month IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, month) rows'
+FROM (
+  SELECT year, month
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true)
+  GROUP BY year, month HAVING COUNT(*) > 1
+);
+
+-- T7: spot-check against the published FBI Month/Year table (December 2019: 2,936,894;
+-- January 2020: 2,702,702; November 1998 is the first month: 21,196)
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 3 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 3, 'Nov 1998=21196, Dec 2019=2936894, Jan 2020=2702702'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true)
+WHERE (year = 1998 AND month = 11 AND checks = 21196)
+   OR (year = 2019 AND month = 12 AND checks = 2936894)
+   OR (year = 2020 AND month = 1 AND checks = 2702702);
+
+-- T7: nothing before the program started on 30 November 1998 and no gaps after it
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_monthly', 'T7_contiguous_months',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'months missing between Nov 1998 and the newest month, or rows before it'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true) WHERE year * 12 + month < 1998 * 12 + 11
+  UNION ALL
+  SELECT 1
+  FROM generate_series(
+    (SELECT MIN(year * 12 + month) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true)),
+    (SELECT MAX(year * 12 + month) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true))) g(n)
+  WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_monthly', allow_moved_paths := true) x WHERE x.year * 12 + x.month = g.n)
+);
+
+-- ============================================================================
+-- nics_firearm_checks_by_state_type (FBI NICS PDF; partitioned by type only)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 37000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 37000, '1998-2026 is 29 years x 55 jurisdictions x 24 cells = 38,280; at least 37,000'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year, state, transaction_type, firearm_type IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+WHERE year IS NULL OR state IS NULL OR transaction_type IS NULL OR firearm_type IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, state, transaction_type, firearm_type) rows'
+FROM (
+  SELECT year, state, transaction_type, firearm_type
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  GROUP BY year, state, transaction_type, firearm_type HAVING COUNT(*) > 1
+);
+
+-- T7: spot-check against the published FBI Year by State and Type table (Alabama 2024,
+-- a closed year: 146,669 permit checks, 210,340 standard handgun checks, 26,520 handgun
+-- redemptions; the jurisdiction total is 596,388)
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 4 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 4, 'Alabama 2024 permit=146669 standard handgun=210340 redemption handgun=26520; total 596388'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  WHERE year = 2024 AND state = 'Alabama' AND transaction_type = 'permit' AND checks = 146669
+  UNION ALL
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  WHERE year = 2024 AND state = 'Alabama' AND transaction_type = 'standard'
+    AND firearm_type = 'handgun' AND checks = 210340
+  UNION ALL
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  WHERE year = 2024 AND state = 'Alabama' AND transaction_type = 'redemption'
+    AND firearm_type = 'handgun' AND checks = 26520
+  UNION ALL
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  WHERE year = 2024 AND state = 'Alabama' GROUP BY year HAVING SUM(checks) = 596388
+);
+
+-- T7: every year has all 55 jurisdictions and 24 cells each
+INSERT INTO dq_results
+SELECT 'crime', 'nics_firearm_checks_by_state_type', 'T7_complete_years',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'years without 55 jurisdictions x 24 cells'
+FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_firearm_checks_by_state_type', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT state) <> 55 OR COUNT(*) <> 55 * 24
+);
