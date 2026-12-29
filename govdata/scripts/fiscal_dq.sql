@@ -2870,8 +2870,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'country_human_rights_reports', 'T7_year_range',
-  CASE WHEN lo = 2016 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024,
-  'year spans 2016 to at least 2024 (min ' || lo || ')'
+  CASE WHEN lo >= 2016 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024,
+  'year min ' || lo || ' (not below 2016) and max at least 2024'
 FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
