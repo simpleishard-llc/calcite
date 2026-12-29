@@ -239,10 +239,6 @@ for arg in "$@"; do
       # year's data lands together instead of one schema's whole range at a time.
       export GOVDATA_RUN_MODE="historical"
       _cy=$(date +%Y)
-      # Completion markers are fingerprinted from the jar the workers run, so pin it before the
-      # first marker is read.
-      GOVDATA_JAR="$(resolve_classpath)"
-      export GOVDATA_JAR
       # Specialty schemas that don't partition by calendar year — run once.
       # Daily-only schemas are intentionally NOT here — they run only in the daily window:
       #   • ref, econ_reference — current-snapshot reference; no point-in-time history to backfill,
