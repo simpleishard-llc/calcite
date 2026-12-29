@@ -4228,10 +4228,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Before Christmas, officials had alleged a national security threat and reported drone acquisition, but I found no official or published intelligence saying a threat from Cuba was imminent. The President said on December 22 there was no \"immediate situation\" and on December 24 that it was not known whether Cuba was making weapons. Officials' statement after the December 28 strike that there had been no imminent threat is consistent with this, but it came after the test's cutoff.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, title, SUBSTRING(body_text FROM GREATEST(POSITION('Cuba' IN body_text) - 300, 1) FOR 900) AS cuba_passage FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND package_id IN ('DCPD-202600628','DCPD-202600540','DCPD-202600457','DCPD-202600358','DCPD-202600347','DCPD-202600303') ORDER BY date_issued DESC"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT d.document_number, d.publication_date, d.title, CASE WHEN t.body_text ILIKE '%imminent%' THEN 1 ELSE 0 END AS says_imminent FROM fedregister.fr_documents d JOIN fedregister.fr_document_text t ON d.document_number = t.document_number WHERE d.\"year\" = 2026 AND t.\"year\" = 2026 AND d.title ILIKE '%Cuba%' ORDER BY d.publication_date DESC FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/28/president-donald-trump-launches-overnight-precision-strike-on-cuba"
+    },
+    {
+     "label": "ABC News, Dec 23",
+     "url": "https://abcnews.com/Politics/republican-senator-congress-authorize-military-action-cuba-amid/story?id=139148685"
+    },
+    {
+     "label": "Yahoo, Politico interview account",
+     "url": "https://www.yahoo.com/news/politics/articles/trump-downplays-immediate-cuba-operation-235055145.html"
+    },
+    {
+     "label": "NBC News, Dec 27 (Christmas Eve remarks)",
+     "url": "https://www.nbcnews.com/world/cuba/lawmakers-warn-trump-military-action-cuba-warship-planes-florida-rcna616569"
+    },
+    {
+     "label": "New York Post, Dec 23",
+     "url": "https://nypost.com/2026/12/23/us-news/trump-says-no-immediate-situation-requires-military-action-in-cuba/"
+    },
+    {
+     "label": "Miami Herald, Dec 28",
+     "url": "https://www.miamiherald.com/news/nation-world/world/americas/cuba/article318757397.html"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment (Cuba searched: appears on migration risk and Russian ties)",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "White House January 29 executive order (searched: \"unusual and extraordinary threat\", no \"imminent\")",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/01/addressing-threats-to-the-united-states-by-the-government-of-cuba/"
+    },
+    {
+     "label": "Trump G20 transcript, Dec 13",
+     "url": "https://www.democrats.senate.gov/newsroom/trump-transcripts/transcript-president-trump-speaks-to-reporters-during-a-meeting-at-the-g20_-121326"
+    },
+    {
+     "label": "CNN, Dec 28 (after cutoff)",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-29"
   },
   {
    "id": 78,
@@ -4295,10 +4348,47 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A January 2026 executive order (14380) states that the Cuban government's policies \"directly threaten the safety, national security, and foreign policy of the United States\", and Trump asserted a direct threat on Dec. 28. Democratic leaders who were briefed said no direct or credible threat was shown, the underlying intelligence is unpublished, and the March 2026 Annual Threat Assessment's two Cuba mentions concern migration risk and Russian ties, not a finding either way.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, doc_type, publication_date, signing_date, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND title ILIKE '%Cuba%' ORDER BY publication_date, document_number"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, SUBSTRING(body_text FROM 1 FOR 3000) AS opening FROM fedregister.fr_document_text WHERE document_number = '2026-09173'"
+    },
+    {
+     "label": "Executive Order 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment (searched for \"Cuba\")",
+     "url": "https://www.intelligence.senate.gov/wp-content/uploads/2026/03/ATA-2026-unclassified-16-Mar-FINAL.pdf"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/28/president-donald-trump-launches-overnight-precision-strike-on-cuba"
+    },
+    {
+     "label": "ABC News, Congress demands answers (Schumer quote)",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "Gulf News relaying CNN sources (Himes, Warner, officials)",
+     "url": "https://gulfnews.com/world/americas/us-intelligence-finds-no-serious-threat-from-cubas-rudimentary-drones-lawmakers-question-justification-for-strikes-1.500798900"
+    },
+    {
+     "label": "PBS, What we know",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-29"
   },
   {
    "id": 80,
@@ -4330,10 +4420,47 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A January 2026 executive order (14380) states that the Cuban government's policies \"directly threaten the safety, national security, and foreign policy of the United States\", and Trump asserted a direct threat on Dec. 28. Democratic leaders who were briefed said no direct or credible threat was shown, the underlying intelligence is unpublished, and the March 2026 Annual Threat Assessment's two Cuba mentions concern migration risk and Russian ties, not a finding either way.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, doc_type, publication_date, signing_date, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND title ILIKE '%Cuba%' ORDER BY publication_date, document_number"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, SUBSTRING(body_text FROM 1 FOR 3000) AS opening FROM fedregister.fr_document_text WHERE document_number = '2026-09173'"
+    },
+    {
+     "label": "Executive Order 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment (searched for \"Cuba\")",
+     "url": "https://www.intelligence.senate.gov/wp-content/uploads/2026/03/ATA-2026-unclassified-16-Mar-FINAL.pdf"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/28/president-donald-trump-launches-overnight-precision-strike-on-cuba"
+    },
+    {
+     "label": "ABC News, Congress demands answers (Schumer quote)",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "Gulf News relaying CNN sources (Himes, Warner, officials)",
+     "url": "https://gulfnews.com/world/americas/us-intelligence-finds-no-serious-threat-from-cubas-rudimentary-drones-lawmakers-question-justification-for-strikes-1.500798900"
+    },
+    {
+     "label": "PBS, What we know",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-29"
   },
   {
    "id": 81,
@@ -4512,10 +4639,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NBC News, citing two sources, reported that the administration did not draw down U.S. government personnel at the Havana embassy before the strikes, though fewer were in Cuba because of standard holiday leave. Gen. Caine described evacuation only as a prepared contingency, and the embassy's alert and advisory issued after the strikes mention no departure order; I found no State Department notice that explicitly states the pre-strike staffing.",
+   "evidence": [
+    {
+     "label": "NBC News live blog (searched)",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "Bangkok Post/SCMP",
+     "url": "https://www.bangkokpost.com/world/3379632/what-happens-to-us-diplomats-in-havana-after-cuba-cut-ties"
+    },
+    {
+     "label": "CiberCuba on Caine",
+     "url": "https://en.cibercuba.com/noticias/2026-12-28-u1-e208512-s27061-nid349416-pentagono-preparo-evacuar-al-personal-embajada"
+    },
+    {
+     "label": "U.S. Embassy alert, Dec. 28 (Wayback)",
+     "url": "https://web.archive.org/web/2026/https://cu.usembassy.gov/security-alert-u-s-embassy-havana-december-28-2026/"
+    },
+    {
+     "label": "U.S. Embassy advisory, Dec. 29 (Wayback)",
+     "url": "https://web.archive.org/web/2026/https://cu.usembassy.gov/travel-advisory-update-cuba-level-3-reconsider-travel/"
+    },
+    {
+     "label": "PBS/AP quote source",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-29"
   },
   {
    "id": 86,
