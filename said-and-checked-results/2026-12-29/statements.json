@@ -6615,10 +6615,57 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Constitution gives Congress the power to declare war. The Prize Cases let the President repel an invasion without waiting for Congress, and a 2018 Justice Department opinion (the executive branch's own position, not a ruling) claims he may order limited strikes without it, while the Constitution Annotated says the Supreme Court has not squarely addressed the issue. 50 U.S.C. 1541(c), which states Congress's position, also recognizes presidential power in an emergency created by an attack on the United States or its forces.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, section_text, source_credit FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1547') ORDER BY section_number, section_seq"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", case_name FROM law.scotus_slip_opinions WHERE opinion_text LIKE '%War Powers Resolution%' OR opinion_text LIKE '%declare War%' ORDER BY \"year\", case_name"
+    },
+    {
+     "label": "law.scotus_reports_cases (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_reports_cases-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", case_title FROM law.scotus_reports_cases WHERE LOWER(opinion_text) LIKE '%war powers resolution%' OR LOWER(opinion_text) LIKE '%declare war%' ORDER BY \"year\", case_title"
+    },
+    {
+     "label": "PBS NewsHour story",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    },
+    {
+     "label": "Constitution transcript (National Archives)",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Prize Cases, 67 U.S. 635 (Cornell LII)",
+     "url": "https://www.law.cornell.edu/supremecourt/text/67/635"
+    },
+    {
+     "label": "OLC opinion on the April 2018 Syria strikes, summary page",
+     "url": "https://www.justice.gov/olc/opinion/april-2018-airstrikes-against-syrian-chemical-weapons-facilities"
+    },
+    {
+     "label": "OLC opinion, full PDF (searched passages)",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/dl?inline"
+    },
+    {
+     "label": "Constitution Annotated, Use of Troops Overseas and Congressional Authorization (first 20,000 characters)",
+     "url": "https://www.law.cornell.edu/constitution-conan/article-2/section-2/clause-1/use-of-troops-overseas-and-congressional-authorization"
+    },
+    {
+     "label": "Constitution Annotated, Presidential Power and Commander in Chief Clause",
+     "url": "https://www.law.cornell.edu/constitution-conan/article-2/section-2/clause-1/presidential-power-and-commander-in-chief-clause"
+    }
+   ],
+   "check_run": "q242/askamerica/2026-12-29"
   },
   {
    "id": 120,
@@ -6684,10 +6731,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Articles I and II contain no clause specifically giving the President authority to order limited defensive strikes; the authority is inferred from the Commander in Chief and executive-power clauses and practice, and its reach is disputed. The strike was limited so far, though the President called it \"Phase 1\", and whether it was purely defensive is disputed.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, citation, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1543') ORDER BY section_number"
+    },
+    {
+     "label": "National Archives Constitution transcription",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "DOJ OLC April 2018 Syria opinion (PDF, excerpts)",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/dl?inline"
+    },
+    {
+     "label": "DOJ OLC opinion summary page",
+     "url": "https://www.justice.gov/olc/opinion/april-2018-airstrikes-against-syrian-chemical-weapons-facilities"
+    },
+    {
+     "label": "The Prize Cases, Cornell LII (excerpts)",
+     "url": "https://www.law.cornell.edu/supremecourt/text/67/635"
+    },
+    {
+     "label": "PBS/AP story with the statement",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    },
+    {
+     "label": "PBS, what we know about the strike",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    },
+    {
+     "label": "NBC News live blog (excerpts)",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "CBS News live blog (excerpts)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "HNGN on the congressional briefing",
+     "url": "https://www.hngn.com/articles/274269/20261229/officials-tell-congress-cuba-wasnt-planning-imminent-attack.htm"
+    }
+   ],
+   "check_run": "q243/askamerica/2026-12-29"
   },
   {
    "id": 122,
