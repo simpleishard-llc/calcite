@@ -940,7 +940,7 @@ public class McpServer {
             + "sql and reason), `source_url` (the article's URL), a `title` that MUST be the "
             + "headline's subject only (\"The <publication> article's claims about <a>, <b> "
             + "and <c>\", no verdict — the engine completes it from the scores, e.g. \"... are "
-            + "very biased and mostly false.\" or \"... are balanced and accurate.\", and you "
+            + "very biased and mostly false.\" or \"... are accurate.\", and you "
             + "MUST open your answer with that completed headline, unchanged), the `dashboard`, and a summary that "
             + "leads with the honesty and bias result for the author and each speaker and the "
             + "assertion that matters most — a failed causal claim before any accurate figure. The user asked whether the piece can be trusted; "
@@ -2910,7 +2910,7 @@ public class McpServer {
             + "no verdict: \"The <publication> article's claims about <a>, <b> and <c>\", "
             + "naming the publication and the two or three topics its claims are about. The "
             + "engine completes it from the scores (\"... are very biased and mostly false.\", "
-            + "\"... are balanced and accurate.\") and returns the full headline."));
+            + "\"... are accurate.\") and returns the full headline."));
         pubProps.set("subtitle", prop("string",
             "Source, vintage and units the whole report shares."));
         ObjectNode sectionsProp = MAPPER.createObjectNode();

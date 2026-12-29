@@ -409,8 +409,9 @@ final class ClaimScoring {
 
     /**
      * The headline's verdict on a block's claims — "are very biased and mostly false", "are
-     * balanced and accurate" — from that block's scores. Bias is left out when the errors are
-     * too few to show a lean. Accuracy is judged on the claims checked against evidence; an
+     * accurate" — from that block's scores. Bias is left out when the claims are mostly
+     * accurate or better, or the errors are too few to show a lean: the bias score measures
+     * which way the errors lean, not how many or how serious they are. Accuracy is judged on the claims checked against evidence; an
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
      */
     static String verdictClause(JsonNode score, JsonNode framing) {
@@ -425,11 +426,8 @@ final class ClaimScoring {
             : checked >= 75 ? "mostly accurate"
             : checked >= 50 ? "partly false"
             : checked >= 25 ? "mostly false" : "false";
-        int errors = score.path("errors").asInt();
         String clause;
-        if (errors == 0) {
-            clause = framed ? "are " + accuracy : "are balanced and " + accuracy;
-        } else if (errors < MIN_FOR_LABEL) {
+        if (checked >= 75 || score.path("errors").asInt() < MIN_FOR_LABEL) {
             clause = "are " + accuracy;
         } else {
             int bias = score.path("bias_score").asInt();
