@@ -7146,10 +7146,71 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In 1964 foreign ministers of the Organization of American States found Cuba had directed and sponsored subversion against Venezuela, and U.S. records cite its support for guerrilla groups; Cuba signed a military cooperation agreement with Russia in 2025 and cooperation pacts with Iran in 2023, and Amnesty International reports continuing repression. The evidence on terrorism is mostly historical: a January 2025 U.S. certification said Cuba had given no such support in the previous six months, while a January 2026 executive order says it does.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, status, release_point, section_text FROM law.usc_sections WHERE title_number='22' AND section_number IN ('6021','6001','7202') ORDER BY section_number"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title FROM fedregister.fr_documents WHERE (title LIKE '%Cuba%') AND (title LIKE '%Terror%' OR title LIKE '%terror%' OR title LIKE '%National Emergency%' OR title LIKE '%Emergency%' OR title LIKE '%Restricted%' OR title LIKE '%Threats%') ORDER BY publication_date DESC FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "FRUS note on 1964 OAS finding",
+     "url": "https://history.state.gov/historicaldocuments/frus1964-68v32/d279"
+    },
+    {
+     "label": "State Department 2023 terrorism report, Cuba (ecoi.net mirror)",
+     "url": "https://www.ecoi.net/de/dokument/2118960.html"
+    },
+    {
+     "label": "2021 state sponsor of terrorism designation",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2021-01-22/html/2021-01416.htm"
+    },
+    {
+     "label": "January 2025 rescission certification",
+     "url": "https://www.govinfo.gov/content/pkg/CDOC-119hdoc8/html/CDOC-119hdoc8.htm"
+    },
+    {
+     "label": "Executive Order 14380",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "TASS on ratification of Russia-Cuba military agreement",
+     "url": "https://tass.com/politics/2026511"
+    },
+    {
+     "label": "IRNA on 2023 Havana pacts (GlobalSecurity repost)",
+     "url": "https://www.globalsecurity.org/wmd/library/news/iran/2023/iran-230616-irna01.htm"
+    },
+    {
+     "label": "Agencia IP on 2023 Tehran agreements",
+     "url": "https://www.ip.gov.py/ip/2023/12/04/presidente-cubano-visita-iran-para-reforzar-relacion-y-hacer-frente-a-sanciones-de-eeuu/"
+    },
+    {
+     "label": "Tehran Times on Iran-Cuba ties",
+     "url": "https://www.tehrantimes.com/news/529377/"
+    },
+    {
+     "label": "CiberCuba on December 2026 foreign ministers' call",
+     "url": "https://www.cibercuba.com/noticias/2026-12-27-u1-e209363-s27061-nid349253-cancilleres-cuba-iran-intercambian-mensajes"
+    },
+    {
+     "label": "Amnesty International, Cuba 2025 (ecoi.net copy)",
+     "url": "https://www.ecoi.net/en/document/2139269.html"
+    }
+   ],
+   "check_run": "q247/askamerica/2026-12-29"
   },
   {
    "id": 130,
@@ -7212,10 +7273,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The written report under §1543(a) is due within 48 hours, and the strikes began at 2 a.m. ET on Dec. 28, so it was not yet due when the statement was posted that morning. Secretary Rubio had reached more than a dozen members, including the Gang of Eight, before the morning strikes according to CBS (some texts and calls came at about 1:53 to 2:05 a.m.) while Schumer said he was not consulted, and whether that satisfies §1542's \"in every possible instance shall consult\" is a legal reading; the Gang of Eight briefing came later that afternoon.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, source_credit, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number, section_seq"
+    },
+    {
+     "label": "CBS live updates (statement, contacts, Schumer, Johnson)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS strike report (2 a.m. start)",
+     "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+    },
+    {
+     "label": "CBS congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "50 U.S.C. 1542",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33-sec1542.htm"
+    },
+    {
+     "label": "50 U.S.C. 1543",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33-sec1543.htm"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-29"
   },
   {
    "id": 132,
@@ -8233,10 +8321,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The law starts its 60-day clock when a report \"is submitted or is required to be submitted\", whichever is earlier, so missing briefings or notices do not stop the clock, which was the reason given in the full statement. But the law describes the 60 days as a deadline for ending the use of force, and says nothing in it grants the president new authority, so whether an \"authorization window\" exists at all is a legal reading.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, section_seq, heading, status, source_credit, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number, section_seq"
+    },
+    {
+     "label": "CBS live updates (full quote)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "50 U.S.C. 1543",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33-sec1543.htm"
+    },
+    {
+     "label": "50 U.S.C. 1544",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33-sec1544.htm"
+    },
+    {
+     "label": "50 U.S.C. 1547",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title50/html/USCODE-2023-title50-chap33-sec1547.htm"
+    }
+   ],
+   "check_run": "q248/askamerica/2026-12-29"
   },
   {
    "id": 158,
