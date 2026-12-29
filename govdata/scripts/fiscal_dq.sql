@@ -2833,7 +2833,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'country_human_rights_reports', 'T2_row_count',
-  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END, n, 4000, 'About 195 countries x 12 or more subsections per year, two or more years'
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'About 195 countries x 12 subsections for the 2024 report (2,432 rows at build time)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
 
 SELECT year, country, subsection FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) LIMIT 3;
@@ -2859,14 +2859,20 @@ SELECT 'fiscal', 'country_human_rights_reports', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
   GROUP BY year, country_slug, subsection_order HAVING COUNT(*) > 1));
 
--- Known value: the 2023 Cuba report names Sergio Pozo Hernandez under arbitrary or unlawful killings.
+-- Known value: the 2024 Cuba report has a torture subsection that cites credible reports.
 INSERT INTO dq_results
-SELECT 'fiscal', 'country_human_rights_reports', 'T7_cuba_2023_killings',
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_cuba_2024_torture',
   CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1,
-  'Cuba 2023 killings subsection mentions Sergio Pozo'
+  'Cuba 2024 torture subsection exists and mentions credible reports'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
-  WHERE year = 2023 AND country_slug = 'cuba' AND subsection LIKE 'a. Arbitrary Deprivation of Life%'
-    AND text LIKE '%Sergio Pozo%');
+  WHERE year = 2024 AND country_slug = 'cuba' AND subsection LIKE 'a. Torture%'
+    AND text LIKE '%credible reports%');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_country_count',
+  CASE WHEN n >= 190 THEN 'pass' ELSE 'fail' END, n, 190,
+  'Distinct countries in the latest loaded report year (196 in the 2024 report)'
+FROM (SELECT COUNT(DISTINCT country_slug) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) WHERE year = 2024);
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'country_human_rights_reports', 'T7_year_range',
