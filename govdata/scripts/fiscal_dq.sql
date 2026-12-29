@@ -2833,7 +2833,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
 
 INSERT INTO dq_results
 SELECT 'fiscal', 'country_human_rights_reports', 'T2_row_count',
-  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'About 190 countries x 40 subsections per year'
+  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END, n, 4000, 'About 195 countries x 12 or more subsections per year, two or more years'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
 
 SELECT year, country, subsection FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) LIMIT 3;

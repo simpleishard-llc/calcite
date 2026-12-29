@@ -10009,8 +10009,8 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       U.S. State Department Country Reports on Human Rights Practices, 2016 to the latest
-      published report year, as text: one row per report year, country and subsection (about 40
-      subsections per country, roughly 200 countries and territories per year). Use it for what the
+      published report year, as text: one row per report year, country and subsection (a dozen to
+      about forty subsections per country, roughly 195 countries and territories per year). Use it for what the
       U.S. government reports about a country's extrajudicial killings, disappearances, torture and
       cruel or degrading treatment, prison and detention conditions, arbitrary arrest, political
       prisoners, transnational repression, freedom of expression, religion and movement,
@@ -10039,7 +10039,7 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2016}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2016
-        dataLag: 1
+        dataLag: 0
 
     columns:
       - name: year
