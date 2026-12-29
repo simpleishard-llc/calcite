@@ -1,5 +1,7 @@
 # Marketplace article's claims about 2026 EV sales, federal policy and EV market share are mostly accurate, with misleading framing.
 
+**Correction, December 29, 2026:** The report lists the 34.9 mpg fuel economy figure for model year 2031 under "Warehouse says". It came from the text of NHTSA's September 30, 2026 rule on govinfo.gov. The warehouse supplied only the rule's title, date and number. The figure, the grade and the rating are unchanged.
+
 **Rating: 1 Pinocchio.** Checked 2026-12-29. Article: https://www.marketplace.org/story/2026/12/24/ev-sales-in-the-us-fell-in-2026-without-federal-tax-credits
 
 ## Summary

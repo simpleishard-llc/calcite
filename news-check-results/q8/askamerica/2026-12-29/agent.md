@@ -1,5 +1,7 @@
 # The Primary article's claims about federal student-loan default, delinquency and the new Democratic Congress are mostly accurate, with misleading framing; 2 claims could not be confirmed.
 
+**Correction, December 29, 2026:** We graded the closing line, that repayment changes and servicing errors pushed millions into default, as unsupported, but left out the Education Department's own explanation. Federal Student Aid says many accounts reached 360 days late for the first time last fall, after the long payment pause ended. The grade and the rating are unchanged.
+
 **Rating: 2 Pinocchios.**
 
 Article: https://theprimary.com/government/2026-12-27/democrats-target-student-loan-default (published 27 Dec 2026). Checked 29 Dec 2026. The article loaded, so no substitute copy was needed.
