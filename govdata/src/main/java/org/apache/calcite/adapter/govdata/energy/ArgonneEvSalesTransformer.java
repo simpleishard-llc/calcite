@@ -45,7 +45,7 @@ public class ArgonneEvSalesTransformer implements StreamingResponseTransformer {
   private static final String SITE = "https://www.anl.gov";
 
   private static final Pattern PDF_LINK = Pattern.compile(
-      "href=\"(/sites/www/files/[^\"]*Total(?:%20|\\+| )Sales[^\"]*\\.pdf)\"",
+      "href=\"\\s*(/sites/www/files/[^\"\\s]*Total(?:%20|\\+| )Sales[^\"\\s]*\\.pdf)\\s*\"",
       Pattern.CASE_INSENSITIVE);
 
   private static final Pattern ROW = Pattern.compile(

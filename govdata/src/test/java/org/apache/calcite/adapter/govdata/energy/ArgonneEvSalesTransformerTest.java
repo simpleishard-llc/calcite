@@ -71,6 +71,10 @@ class ArgonneEvSalesTransformerTest {
         + "<a href=\"/sites/www/files/css/a.css\">";
     assertEquals("https://www.anl.gov/sites/www/files/2026-12/Total%20Sales%20for%20Website_November%202026.pdf",
         ArgonneEvSalesTransformer.pdfLink(html));
+    String wrapped = "<a class=\"reference-teaser__link\" href=\"\n            "
+        + "/sites/www/files/2026-12/Total%20Sales%20for%20Website_November%202026.pdf\n      \">Download PDF</a>";
+    assertEquals("https://www.anl.gov/sites/www/files/2026-12/Total%20Sales%20for%20Website_November%202026.pdf",
+        ArgonneEvSalesTransformer.pdfLink(wrapped));
     assertThrows(IllegalStateException.class, () -> ArgonneEvSalesTransformer.pdfLink("<html></html>"));
   }
 }
