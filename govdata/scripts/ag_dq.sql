@@ -1920,3 +1920,55 @@ FROM (SELECT COUNT(*) AS n FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true)
   GROUP BY year, source_desc, short_desc, domaincat_desc, freq_desc, reference_period_desc
   HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_cold_storage (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (one year is ~1,344)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true) LIMIT 3;
+-- cv_pct and value_flag are not published for Cold Storage; asd_*/county_*/state_* and week_ending
+-- are expected-empty at national grain.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'cv_pct', 'value_flag', 'week_ending', 'location_desc')));
+-- statisticcat_desc, freq_desc, agg_level_desc, source_desc, unit_desc and the practice/domain
+-- columns are constant by design (STOCKS, POINT IN TIME, NATIONAL, SURVEY, LB).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'cv_pct', 'value_flag', 'week_ending', 'location_desc', 'statisticcat_desc', 'freq_desc', 'agg_level_desc', 'source_desc', 'unit_desc', 'prodn_practice_desc', 'util_practice_desc', 'domain_desc', 'domaincat_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc or reference_period_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true) WHERE short_desc IS NULL OR reference_period_desc IS NULL);
+-- T7: NASS Cold Storage, total frozen pork, end of December 2025 (386,982,000 lb), read live from
+-- the Quick Stats API on 2026-12-29.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T7_known_value',
+  CASE WHEN v = 386982000 THEN 'pass' ELSE 'fail' END, v, 386982000, 'US frozen pork stocks, end of Dec 2025, lb'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true)
+  WHERE year = 2025 AND reference_period_desc = 'END OF DEC'
+    AND short_desc = 'PORK, COLD STORAGE, FROZEN - STOCKS, MEASURED IN LB');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true)
+  GROUP BY year, source_desc, short_desc, domaincat_desc, freq_desc, reference_period_desc
+  HAVING COUNT(*) > 1));

@@ -584,6 +584,17 @@ dimension_values:
     type: list
     values: ["INVENTORY", "PIG CROP", "FARROWED", "LITTER RATE"]
 
+  # NASS Cold Storage is a national monthly survey. Confirmed live 2026-12-29: one request per year
+  # (statisticcat_desc=STOCKS, short_desc LIKE 'COLD STORAGE', NATIONAL) returns ~1,344 rows for
+  # 2025, far below the 50,000-row cap; PORK has records back to 1950 and 2026 is already
+  # published, so the current year is requested (dataLag 0).
+  nass_cold_storage_year_range: &nass_cold_storage_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1950
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -5664,6 +5675,88 @@ partitionedTables:
         stagingMode: local
       iceberg: *nass_iceberg
 
+  # ---------------------------------------------------------------------------
+  # NASS_COLD_STORAGE — monthly national cold storage stocks (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # statisticcat_desc=STOCKS and short_desc containing COLD STORAGE, agg_level_desc=NATIONAL, one
+  # request per year (~1,344 rows in 2025). State-level cold storage records exist only for
+  # capacity and facility counts, so STOCKS is national only. commodity_desc COLD STORAGE CAPACITY
+  # is excluded by the STOCKS filter.
+  - name: nass_cold_storage
+    # NASS revises recent months in later reports, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_cold_storage/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS monthly Cold Storage report (QuickStats, statisticcat_desc STOCKS, agg_level_desc
+      NATIONAL, source SURVEY): stocks in refrigerated warehouses at the end of each month
+      (reference_period_desc 'END OF JAN' to 'END OF DEC', freq_desc 'POINT IN TIME'), by
+      commodity_desc and cut. Covers pork (total frozen, bellies, butts, hams, loins, ribs,
+      picnics, trimmings, variety meats), beef, veal, lamb and mutton, chickens, turkeys, ducks,
+      eggs, butter, cheese, and frozen fruit and vegetables (about 42 commodities, 1,344 rows for
+      2025). short_desc names the item, e.g. 'PORK, BELLIES, COLD STORAGE, FROZEN - STOCKS,
+      MEASURED IN LB'; unit_desc is LB for every 2025 row. Some series nest inside others (the
+      PORK total includes the cuts, HAMS includes the bone-in and boneless rows), so filter
+      short_desc to one series before summing. Frozen pork stocks were 386,982,000 lb at the end
+      of December 2025. year is the calendar year of the reference period; load_time is the NASS
+      publish time and changes when a later report revises a figure. Not in this table:
+      warehouse capacity and facility counts (commodity COLD STORAGE CAPACITY) and live-animal
+      inventories such as the quarterly Hogs and Pigs report.
+
+    dimensions:
+      type:
+        - nass_cold_storage
+      year: *nass_cold_storage_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        source_desc: "SURVEY"
+        agg_level_desc: "NATIONAL"
+        statisticcat_desc: "STOCKS"
+        short_desc__LIKE: "COLD STORAGE"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cold_storage/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -6117,6 +6210,18 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
         comment: NASS state FIPS to geo.state_ref (null on national rows)
+
+  nass_cold_storage:
+    # National grain only: source x data item (short_desc carries commodity, cut and unit) x
+    # reference month x year (verified live 2026-12-29: 0 duplicate keys in 2025, 1,344 rows).
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
 
 # ============================================================================
 # VIEWS
