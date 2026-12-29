@@ -6406,10 +6406,47 @@
      "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Cuba aligned with the Soviet Union from about 1960 until the Soviet breakup around 1991, a relationship CRS describes as client-state, and CRS reported in January 2025 that it had strengthened ties with Russia and sought closer ties with China. The alignment weakened in the 1990s, and the Iran ties rest here only on an official's assertion, which the finding does not need.",
+   "evidence": [
+    {
+     "label": "CBS News story with the quote",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CRS RL30386, Cuba-U.S. chronology 1959-1999",
+     "url": "https://www.everycrsreport.com/reports/RL30386.html"
+    },
+    {
+     "label": "CRS 95-248, Cuba sanctions through 1996",
+     "url": "https://archive.org/download/95-248-crs/95-248.pdf"
+    },
+    {
+     "label": "22 U.S.C. 6021 findings",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap69A.htm"
+    },
+    {
+     "label": "State Historian, Cuba",
+     "url": "https://history.state.gov/countries/cuba"
+    },
+    {
+     "label": "State Historian, Cuban Missile Crisis",
+     "url": "https://history.state.gov/milestones/1961-1968/cuban-missile-crisis"
+    },
+    {
+     "label": "CRS IF10045, Cuba policy overview",
+     "url": "https://www.everycrsreport.com/reports/IF10045.html"
+    },
+    {
+     "label": "CRS IN12499, 2025 Cuba policy",
+     "url": "https://www.everycrsreport.com/reports/IN12499.html"
+    },
+    {
+     "label": "CRS R49526, 2026 Cuba policy (term search)",
+     "url": "https://www.everycrsreport.com/files/2026-12-02_R49526_d84007d1202046932737f3bd98838a1fd99b1887.html"
+    }
+   ],
+   "check_run": "q240/askamerica/2026-12-29"
   },
   {
    "id": 117,
@@ -6491,10 +6528,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The core of the first part is settled: the Prize Cases let the President resist an invasion without waiting for Congress. The War Powers Resolution sets a 60-day limit on unauthorized hostilities, but the executive branch disputes the limits on its power, including any rule that less imminent threats require approval, and I found no ruling that decides this.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, section_seq, heading, status, section_text, source_credit FROM law.usc_sections WHERE title_number = '50' AND chapter_number = '33' ORDER BY section_number"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", case_name, us_citation, holding_summary FROM law.scotus_slip_opinions WHERE opinion_text ILIKE '%War Powers Resolution%' OR opinion_text ILIKE '%Prize Cases%' ORDER BY \"year\""
+    },
+    {
+     "label": "PBS NewsHour/AP story with the statement",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    },
+    {
+     "label": "Prize Cases, 67 U.S. 635",
+     "url": "https://www.law.cornell.edu/supremecourt/text/67/635"
+    },
+    {
+     "label": "50 U.S.C. 1541",
+     "url": "https://www.law.cornell.edu/uscode/text/50/1541"
+    },
+    {
+     "label": "50 U.S.C. 1544",
+     "url": "https://www.law.cornell.edu/uscode/text/50/1544"
+    },
+    {
+     "label": "OLC 2011 Libya opinion, pp. 6-10",
+     "url": "https://www.justice.gov/sites/default/files/olc/opinions/2011/04/31/authority-military-use-in-libya.pdf"
+    },
+    {
+     "label": "Statement of Administration Policy on S.J. Res. 124, April 28, 2026",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/05/SAP-SJR124.pdf"
+    },
+    {
+     "label": "PBS/AP on the May 1, 2026 Iran letter and the President's remarks",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-deadline-for-congress-to-approve-iran-war-doesnt-apply-claiming-hostilities-have-terminated"
+    },
+    {
+     "label": "Senate Democrats' June 7, 2026 letter",
+     "url": "https://www.lujan.senate.gov/wp-content/uploads/2026/06/WPR-legal-analysis.pdf"
+    },
+    {
+     "label": "Campbell v. Clinton, D.C. Cir. 2000, opening part (members of Congress lacked standing, merits not reached)",
+     "url": "https://law.resource.org/pub/us/case/reporter/F3/203/203.F3d.19.99-5214.html"
+    },
+    {
+     "label": "The Intercept on the NIAC Action suit",
+     "url": "https://theintercept.com/2026/09/24/congress-trump-iran-war-lawsuit-constitution/"
+    }
+   ],
+   "check_run": "q241/askamerica/2026-12-29"
   },
   {
    "id": 119,
