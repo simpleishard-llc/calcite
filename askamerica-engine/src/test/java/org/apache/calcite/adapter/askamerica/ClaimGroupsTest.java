@@ -843,7 +843,9 @@ class ClaimGroupsTest {
     assertEquals(0, pinocchios(claims));
   }
 
-  @Test void enoughAuthorClaimsAreRatedWithoutTheFidelityClaims() {
+  /** The author's claims set the score, but daily eval news q3 (2026-12-29) rated a piece 0
+   *  while grading its reversed export forecast false, because the figure was relayed. */
+  @Test void aSourceRelayedWronglyRulesOutZeroButDoesNotChangeTheScore() {
     ObjectNode central = author("Deaths fell to 16,750", "true", null);
     central.put("central", true);
     ArrayNode claims = claims(central,
@@ -851,7 +853,28 @@ class ClaimGroupsTest {
         author("Q1 deaths fell 5 percent", "true", null),
         claim("NHTSA says the rate is lowest since 2014", "fidelity", "false"));
     assertEquals("author_claims", ClaimScoring.headlineBlock(claims));
+    assertEquals(100, ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR)
+        .path("accuracy_score").asInt());
+    assertEquals(1, pinocchios(claims));
+    assertEquals("are balanced and mostly accurate", headlineClause(claims));
+  }
+
+  @Test void sourcesRelayedAccuratelyOrUnconfirmedStillAllowZeroPinocchios() {
+    ArrayNode claims = allTrueAuthorClaims();
+    claims.add(claim("CBO puts the cost at $2 billion", "fidelity", "true"));
+    claims.add(claim("NHTSA says deaths fell 2.5 percent", "fidelity", "mostly true"));
+    claims.add(claim("A survey found 40 percent agreed", "fidelity", "unsupported"));
     assertEquals(0, pinocchios(claims));
+    assertEquals("are balanced and accurate", headlineClause(claims));
+  }
+
+  @Test void aSourceRelayedWronglyNeverImprovesTheRating() {
+    ObjectNode central = author("Wages were suppressed", "mostly false", "toward_thesis");
+    central.put("central", true);
+    assertEquals(3, pinocchios(claims(central,
+        author("Rents rose 9 percent", "mostly false", "toward_thesis"),
+        author("Rents rose in 40 cities", "mostly false", "toward_thesis"),
+        claim("CBO puts the cost at $2 billion", "fidelity", "false"))));
   }
 
   @Test void aMostlyTrueClaimAloneStillAllowsZeroPinocchios() {

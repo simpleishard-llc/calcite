@@ -965,7 +965,8 @@ public class McpServer {
             + "other source the piece cites as evidence. Its verdict grades whether the source "
             + "was represented accurately: figure, unit, period, population AND the source's "
             + "own finding. Fidelity claims are an audit; they are never scored and earn no "
-            + "credit. A fidelity claim MUST be graded against the cited source itself, "
+            + "credit, but one graded 'partially false' or worse rules out 0 Pinocchios. "
+            + "A fidelity claim MUST be graded against the cited source itself, "
             + "fetched from its own publisher. When the address you try for it fails, you "
             + "MUST search for the source by its title and publisher and fetch the address "
             + "the search returns; an address you composed yourself that returns 404 is not "
@@ -10902,8 +10903,9 @@ public class McpServer {
                 groups.append(scoreBanner(ClaimScoring.score(claims, b)));
             } else if (ClaimScoring.GROUP_FIDELITY.equals(b)) {
                 groups.append("<p class=\"note\">Not scored. Relaying a source accurately earns "
-                    + "no credit; these rows only show whether the piece's citations say what "
-                    + "the piece says they do.</p>\n");
+                    + "no credit; these rows show whether the piece's citations say what "
+                    + "the piece says they do. A piece that relays a source wrongly is not "
+                    + "rated fully accurate.</p>\n");
             }
             groups.append(tiles)
                 .append("<table><thead><tr><th>#</th><th>Assertion (verbatim)</th>"
