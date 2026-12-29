@@ -2850,10 +2850,65 @@
      "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Constitution divides war powers, and Congress's War Powers Resolution and the executive's legal view disagree on when a President may use force without approval. The Constitution Annotated reports that the Supreme Court has not squarely decided the question, and I found no ruling on the Cuba strikes.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text, release_point FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544') ORDER BY section_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND LOWER(title) LIKE '%cuba%' AND (LOWER(title) LIKE '%force%' OR LOWER(title) LIKE '%hostilit%' OR LOWER(title) LIKE '%military%' OR LOWER(title) LIKE '%war power%') ORDER BY introduced_date"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", case_name, decision_date, listing_docket, holding_summary FROM law.scotus_slip_opinions WHERE opinion_text LIKE '%War Powers Resolution%' OR opinion_text LIKE '%Prize Cases%' ORDER BY decision_date DESC"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS News on congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "National Archives Constitution transcript",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "Constitution Annotated, GovInfo 2022 (PDF pp. 466, 684-685)",
+     "url": "https://www.govinfo.gov/content/pkg/GPO-CONAN-2022/pdf/GPO-CONAN-2022.pdf"
+    },
+    {
+     "label": "Cornell LII, Use of Troops Overseas",
+     "url": "https://law.cornell.edu/constitution-conan/article-2/section-2/clause-1/use-of-troops-overseas-and-congressional-authorization"
+    },
+    {
+     "label": "OLC 2018 Syria opinion",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/dl?inline"
+    },
+    {
+     "label": "Public Law 87-733",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    },
+    {
+     "label": "National Constitution Center",
+     "url": "https://constitutioncenter.org/blog/united-states-military-action-in-cuba-raises-familiar-constitutional-questions"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-29"
   },
   {
    "id": 54,
@@ -2882,10 +2937,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. records show that from 1959 Cuba trained, armed and funded guerrilla movements across Latin America and trained Angola's MPLA in Africa; on recruitment, Cuban embassy intelligence officers screened trainees whom local leftist groups selected. Direct evidence I read covers 1959–1981, with a marked drop recorded in 1971 and 1974 before a later renewal; a Congressional Research Service report says Castro declared support for insurgents abroad a thing of the past in 1992, so this does not show current activity.",
+   "evidence": [
+    {
+     "label": "FRUS 1971 CIA joint assessment on Cuban subversion (read first 20,000 characters)",
+     "url": "https://history.state.gov/historicaldocuments/frus1969-76ve10/d242"
+    },
+    {
+     "label": "FRUS 1974 interagency memorandum",
+     "url": "https://history.state.gov/historicaldocuments/frus1969-76ve11p1/d289"
+    },
+    {
+     "label": "CIA 1963 memorandum, Cuban Training of Latin American Subversives (OCR, parts read)",
+     "url": "https://nsarchive.gwu.edu/media/33261/ocr"
+    },
+    {
+     "label": "State Department Special Report 90, 1981 (copy hosted by latinamericanstudies.org, searched by term)",
+     "url": "https://latinamericanstudies.org/guerrilla/report-90.htm"
+    },
+    {
+     "label": "FRUS 1975 report on Cuban involvement in Angola (searched by term)",
+     "url": "https://history.state.gov/historicaldocuments/frus1969-76v28/d132"
+    },
+    {
+     "label": "CRS RS21049, 2005 (searched by term)",
+     "url": "https://www.everycrsreport.com/files/20050329_RS21049_e3113ad1b252c8b1060e5ed1faf28beec21e80aa.html"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-29"
   },
   {
    "id": 55,
@@ -2914,10 +2994,57 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Executive Order 14404, carried into 31 CFR part 516, allows any foreign person who provides goods or services to a blocked person to be designated and blocked, and all five entities named on June 4 are on the Treasury list under that order. U.S. persons are instead prohibited from providing such services, designation is discretionary, and activity authorized or exempt under the older Cuban Assets Control Regulations is carved out.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, doc_type, title, publication_date, agency_names FROM fedregister.fr_documents WHERE \"year\" = 2026 AND (title ILIKE '%Cuba%') ORDER BY publication_date DESC FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, SUBSTRING(body_text FROM POSITION('Sec. 2.' IN body_text) FOR 1900) AS sec2 FROM fedregister.fr_document_text WHERE \"year\" = 2026 AND document_number = '2026-09173'"
+    },
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT source_list, name, entity_type, programs, start_date, federal_register_notice FROM econ.export_control_restricted_parties WHERE name ILIKE '%FRIENDSHIP WITH THE PEOPLES%' OR name ILIKE '%AMISTUR%' OR name ILIKE '%MINERA%VICTORIA%' OR name ILIKE '%DEFENSE OF THE REVOLUTION%' OR name ILIKE '%REVOLUTIONARY ARMED FORCES%' OR alt_names ILIKE '%AMISTUR%' OR alt_names ILIKE '%ICAP%' AND programs ILIKE '%CUBA%' OR alt_names ILIKE '%MINFAR%' ORDER BY name"
+    },
+    {
+     "label": "Executive Order 14404 text",
+     "url": "https://ofac.treasury.gov/system/files/2026-05/eo14404.pdf"
+    },
+    {
+     "label": "OFAC FAQ 1251",
+     "url": "https://ofac.treasury.gov/faqs/1251"
+    },
+    {
+     "label": "OFAC FAQ 1253, General License 1",
+     "url": "https://ofac.treasury.gov/faqs/1253"
+    },
+    {
+     "label": "OFAC FAQ 1258, names MINFAR",
+     "url": "https://ofac.treasury.gov/faqs/1258"
+    },
+    {
+     "label": "Small Wars Journal reproduction of the State June 4 fact sheet",
+     "url": "https://smallwarsjournal.com/2026/06/04/sanctions-on-cuban-actors-responsible-for-subversive-anti-american-activities/"
+    },
+    {
+     "label": "Fox News June 4 report with the quote",
+     "url": "https://www.foxnews.com/politics/rubio-sanctions-cuban-groups-ties-us-nonprofit-network-funded-communist-donor-neville-roy-singham"
+    },
+    {
+     "label": "Fox News December 28 story",
+     "url": "https://www.foxnews.com/politics/us-strikes-havana-dsa-singham-funded-network-activate-hands-off-cuba-protest"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-29"
   },
   {
    "id": 56,
