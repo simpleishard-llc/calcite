@@ -363,7 +363,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3409282
-      checkedAt: "2026-12-28T16:54:44Z"
+      checkedAt: "2026-12-29T17:55:56Z"
     # DQ sample cap (GOVDATA_DQ mode): ~120k rows/year (state × source × sector × 12 months),
     # fetched per-year (backfill_period: annual) via ~24 paginated EIA API pages. Cap each
     # year's sample so DQ stops paginating early; prod loads everything.
@@ -536,7 +536,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 7440
-      checkedAt: "2026-12-28T16:54:46Z"
+      checkedAt: "2026-12-29T17:56:02Z"
     partitions: *standard_partitions
     comment: >
       EIA API v2 retail electricity sales data, fetched at annual frequency (price_month is
@@ -643,7 +643,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 75144
-      checkedAt: "2026-12-28T16:54:51Z"
+      checkedAt: "2026-12-29T17:56:08Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA API v2 retail electricity sales and prices, monthly (electricity/retail-sales,
@@ -757,7 +757,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 43333
-      checkedAt: "2026-12-28T16:54:54Z"
+      checkedAt: "2026-12-29T17:56:11Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 861 annual electric utility survey. Covers all electric utilities, retail
@@ -941,7 +941,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 165452
-      checkedAt: "2026-12-28T16:54:56Z"
+      checkedAt: "2026-12-29T17:56:13Z"
     partitions: *standard_partitions
     comment: >
       EIA-861 utility-to-county service-territory crosswalk. One row per utility +
@@ -1037,7 +1037,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 13155
-      checkedAt: "2026-12-28T16:54:58Z"
+      checkedAt: "2026-12-29T17:56:15Z"
     partitions: *standard_partitions
     comment: >
       Power-outage frequency and duration by electric utility: EIA-861 reliability indices
@@ -1201,7 +1201,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 380212
-      checkedAt: "2026-12-28T16:55:01Z"
+      checkedAt: "2026-12-29T17:56:17Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 860 annual electric generator inventory. One row per generator (plant +
@@ -1443,7 +1443,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 2027450
-      checkedAt: "2026-12-28T16:55:03Z"
+      checkedAt: "2026-12-29T17:56:20Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 923 plant-level monthly net generation and fuel consumption, from the "Page 1
@@ -2163,7 +2163,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 345484
-      checkedAt: "2026-12-28T16:55:06Z"
+      checkedAt: "2026-12-29T17:56:23Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 860M generator inventory, one annual snapshot per snapshot_year.
@@ -2324,7 +2324,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 110
-      checkedAt: "2026-12-28T16:55:08Z"
+      checkedAt: "2026-12-29T17:56:24Z"
     partitions: *standard_partitions
     comment: >
       PJM Base Residual Auction (BRA) capacity clearing prices by LDA (Locational
@@ -2432,7 +2432,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 212497
-      checkedAt: "2026-12-28T16:55:12Z"
+      checkedAt: "2026-12-29T17:56:28Z"
     partitions: *standard_partitions
     comment: >
       ERCOT (Texas) wholesale electricity prices in $/MWh: daily average, minimum and maximum
@@ -2546,7 +2546,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 20892
-      checkedAt: "2026-12-28T16:55:15Z"
+      checkedAt: "2026-12-29T17:56:30Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA API v2 petroleum crude oil production by state and month. Source is the single
@@ -2672,7 +2672,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 104667
-      checkedAt: "2026-12-28T16:55:17Z"
+      checkedAt: "2026-12-29T17:56:36Z"
     comment: >
       EIA API v2 natural gas production by state and month. Source is the separate endpoint
       natural-gas/prod/sum. Units are in different scale than crude oil (typically MCF or MMCF,
@@ -3106,7 +3106,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 153197
-      checkedAt: "2026-12-28T16:55:19Z"
+      checkedAt: "2026-12-29T17:56:39Z"
     partitions: *standard_partitions
     comment: >
       EIA API v2 weekly petroleum product stocks. Covers crude oil and refined products
@@ -3230,7 +3230,7 @@ partitionedTables:
       distinctYears: 37
       contiguous: true
       rowCount: 438137
-      checkedAt: "2026-12-28T16:55:21Z"
+      checkedAt: "2026-12-29T17:56:43Z"
     partitions: *standard_partitions
     comment: >
       EIA weekly retail gasoline and diesel prices (Gasoline and Diesel Fuel Update, EIA API v2
@@ -3348,7 +3348,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 46946
-      checkedAt: "2026-12-28T16:55:25Z"
+      checkedAt: "2026-12-29T17:56:45Z"
     partitions: *standard_partitions
     comment: >
       EIA daily petroleum spot prices (EIA API v2 petroleum/pri/spt), one row per series and
@@ -3466,7 +3466,7 @@ partitionedTables:
       distinctYears: 37
       contiguous: true
       rowCount: 73791
-      checkedAt: "2026-12-28T16:55:27Z"
+      checkedAt: "2026-12-29T17:56:47Z"
     comment: >
       EIA weekly heating oil and propane prices (Heating Oil and Propane Update, EIA API v2
       petroleum/pri/wfr), dollars per gallon, published weekly October through March, from
@@ -3981,7 +3981,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 216940
-      checkedAt: "2026-12-28T16:55:30Z"
+      checkedAt: "2026-12-29T17:56:50Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 814 monthly crude oil import survey. The transformer iterates all 12
@@ -4112,7 +4112,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 323007
-      checkedAt: "2026-12-28T16:55:37Z"
+      checkedAt: "2026-12-29T17:56:57Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly refinery and blender net production of petroleum products in tall format,
@@ -4234,7 +4234,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 14389
-      checkedAt: "2026-12-28T16:55:44Z"
+      checkedAt: "2026-12-29T17:57:05Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly U.S. refinery utilization and crude oil distillation capacity from the
@@ -4356,7 +4356,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 12148
-      checkedAt: "2026-12-28T16:55:51Z"
+      checkedAt: "2026-12-29T17:57:14Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly downstream processing of fresh feed input at U.S. refineries from the
@@ -4476,7 +4476,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 6202
-      checkedAt: "2026-12-28T16:55:54Z"
+      checkedAt: "2026-12-29T17:57:17Z"
     partitions: *standard_partitions
     comment: >
       EIA weekly U.S. petroleum product supplied, the standard weekly proxy for consumption
@@ -4608,7 +4608,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 135408
-      checkedAt: "2026-12-28T16:56:02Z"
+      checkedAt: "2026-12-29T17:57:28Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly U.S. petroleum product supplied (consumption) from the Petroleum Supply
@@ -4958,7 +4958,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 42501
-      checkedAt: "2026-12-28T16:56:04Z"
+      checkedAt: "2026-12-29T17:57:32Z"
     partitions: *standard_partitions
     comment: >
       MSHA MinesProdYearly coal mine production data (pipe-delimited CSV ZIP). The
@@ -5424,7 +5424,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 15678
-      checkedAt: "2026-12-28T16:56:10Z"
+      checkedAt: "2026-12-29T17:57:50Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA Monthly Energy Review Tables 11.1-11.6: U.S. energy-related carbon dioxide emissions
