@@ -42,7 +42,7 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
   static final String TABLE = "country_human_rights_reports";
   static final String ORIGIN = "https://www.state.gov";
   private static final Pattern COUNTRY_LINK =
-      Pattern.compile("<option value=\"https://www\\.state\\.gov/reports/(\\d{4})-country-reports-on-human-"
+      Pattern.compile("[\\s<]value=\"https://www\\.state\\.gov/reports/(\\d{4})-country-reports-on-human-"
           + "rights-practices/([a-z0-9_-]+)/?\"");
 
   @Override public String transform(String response, RequestContext context) {
