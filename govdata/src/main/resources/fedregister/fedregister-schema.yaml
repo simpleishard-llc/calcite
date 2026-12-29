@@ -816,6 +816,9 @@ partitionedTables:
       contiguous: true
       rowCount: 15839
       checkedAt: "2026-12-28T17:00:03Z"
+    # GPO posts each document weeks after the event, under the event's own date, so a month that
+    # was built earlier gains rows later. Reopen the current month and the three before it.
+    lookbackPeriods: 4
     partitions: *year_month_partitions
     comment: >
       Official text of presidential remarks, addresses, news conferences, interviews, statements,
@@ -828,11 +831,15 @@ partitionedTables:
       names lists the people named. category is GPO's document class (e.g. Addresses and Remarks,
       Statements by the President, Interviews With the News Media, Messages to Congress,
       Presidential Documents / Executive Orders), subcategory the specific event. The text is
-      published roughly one week after the event, so the newest days are not present. Besides
+      published about two months after the event (the Oct. 14-26 2026 documents were posted on
+      2026-12-02 and 2026-12-23), so the newest two months hold few or no remarks. Besides
       speeches and statements the compilation carries GPO's periodic index documents (Checklist of
       White House Press Releases, Digest of Other White House Announcements, Nominations Submitted
       to the Senate, Acts Approved by the President), whose package_id is DCPD-<year><NAME> rather
-      than a nine-digit number. Coverage
+      than a nine-digit number and whose date_issued is the date GPO compiled the index, so it
+      runs ahead of the newest remarks: use the numbered package_ids, not MAX(date_issued), to see
+      how current the speeches are. Package numbers are not contiguous; GPO leaves gaps (18 numbers
+      in 2026 were never issued). Coverage
       starts at GOVDATA_START_YEAR (default 2010).
 
     dimensions:
