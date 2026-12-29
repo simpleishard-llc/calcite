@@ -8108,10 +8108,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Executive Orders 14380 and 14404 formally declare the Cuban government's policies a threat to U.S. national security. The intelligence community's 2026 threat report raises only migration risk and Russian interest in closer ties, and does not say whether Cuba's government is a threat.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, doc_type, title, signing_date FROM fedregister.fr_documents WHERE \"year\" >= 2025 AND doc_type = 'PRESDOC' AND title ILIKE '%Cuba%' ORDER BY publication_date DESC, document_number"
+    },
+    {
+     "label": "CBS News live updates (statement as reported)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "ODNI 2026 Annual Threat Assessment",
+     "url": "https://archive.dni.gov/files/ODNI/documents/assessments/ATA-2026-Unclassified-Report.pdf"
+    },
+    {
+     "label": "Executive Order 14380, Federal Register",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-02-03/html/2026-02250.htm"
+    },
+    {
+     "label": "Executive Order 14404, Federal Register",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-05-07/html/2026-09173.htm"
+    },
+    {
+     "label": "DIA Director statement to House Armed Services, April 2026",
+     "url": "https://www.congress.gov/119/meeting/house/119162/witnesses/HHRG-119-AS26-Wstate-AdamsJ-20260416.pdf"
+    },
+    {
+     "label": "State Department statement of August 6, 2026 (GlobalSecurity.org mirror)",
+     "url": "https://www.globalsecurity.org/wmd/library/news/cuba/cuba-260806-state01.htm"
+    },
+    {
+     "label": "SOUTHCOM 2026 posture statement (no match for \"Cuba\")",
+     "url": "https://www.southcom.mil/Portals/7/Documents/Posture%20Statements/2026_SOUTHCOM_Posture_Statement_FINAL.pdf"
+    },
+    {
+     "label": "Senate Armed Services hearing transcript, March 19, 2026",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/03-19-2026_full_transcript.pdf"
+    },
+    {
+     "label": "Gulf News/ANI account of CNN reporting (secondary)",
+     "url": "https://gulfnews.com/world/americas/us-intelligence-finds-no-serious-threat-from-cubas-rudimentary-drones-lawmakers-question-justification-for-strikes-1.500798900"
+    }
+   ],
+   "check_run": "q255/askamerica/2026-12-29"
   },
   {
    "id": 147,
