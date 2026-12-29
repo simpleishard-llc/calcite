@@ -3530,10 +3530,43 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Before the strikes, a July 2026 State Department report said, as quoted by the Jerusalem Post, that \"intelligence reports suggest that Cuba has acquired attack drones from Iran\"; this was a public assertion about Cuban weapons without the underlying evidence, so the result turns on what counts as evidence. On the other side, two sources told NBC that intelligence briefings to Congress in recent months had not indicated growing concern about the drone program, and Drop Site quotes Trump saying on Dec. 22 that \"nobody's sure\" whether Cuba has weapons.",
+   "evidence": [
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/28/president-donald-trump-launches-overnight-precision-strike-on-cuba"
+    },
+    {
+     "label": "Jerusalem Post, quoting the July State Department report",
+     "url": "https://www.jpost.com/middle-east/article-919568"
+    },
+    {
+     "label": "Defense One",
+     "url": "https://www.defenseone.com/threats/2026/12/us-intelligence-flagged-cubas-drone-program-havana-strike-dni-says/418000/"
+    },
+    {
+     "label": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/28/did-cubas-missiles-drones-really-pose-a-threat-to-the-us"
+    },
+    {
+     "label": "NBC News live blog",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "Drop Site",
+     "url": "https://www.dropsitenews.com/p/trump-rubio-cuba-strikes-havana-drones"
+    },
+    {
+     "label": "White House Jan. 29 fact sheet (no mention of drones)",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/01/fact-sheet-president-donald-j-trump-addresses-threats-to-the-united-states-by-the-government-of-cuba/"
+    },
+    {
+     "label": "April 28 Statement of Administration Policy (no mention of drones)",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/05/SAP-SJR124.pdf"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-29"
   },
   {
    "id": 66,
@@ -3562,10 +3595,83 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "On consultation, the State Department says Rubio reached out to the Gang of Eight and others before the strikes and Speaker Johnson says he was informed shortly before they began, while Schumer denies being consulted and other Democrats report texts or missed calls around 2 a.m. (the strike was at 1:57 a.m.), so it turns on whether such notice counts, and no page I read shows anyone's input being sought. On public explanation, I found no case made to the public for these strikes beforehand; the nearest remarks were conditional ones by the president on Dec. 22 (\"If they have weapons of any kind, we'd probably do something\") and Dec. 24 (\"We don't know if they are making weapons or anything, but we'll figure it out\").",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT section_number, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1542','1543') ORDER BY section_number"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, category, title, details_link FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND date_issued >= '2026-11-01' AND (body_text ILIKE '%Cuba%') ORDER BY date_issued DESC, title LIMIT 30"
+    },
+    {
+     "label": "fedregister.fr_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, publication_date, signing_date, title FROM fedregister.fr_documents WHERE \"year\" = 2026 AND doc_type = 'PRESDOC' AND title ILIKE '%Cuba%' ORDER BY publication_date"
+    },
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT SUBSTRING(body_text FROM 1 FOR 3500) AS body_start FROM fedregister.fr_document_text WHERE document_number = '2026-02250'"
+    },
+    {
+     "label": "Roll Call (statement)",
+     "url": "https://rollcall.com/2026/12/28/president-donald-trump-launches-overnight-precision-strike-on-cuba"
+    },
+    {
+     "label": "CNN via KESQ (State Department account, notification timing)",
+     "url": "https://kesq.com/news/national-politics/cnn-us-politics/2026/12/28/democrats-vow-to-rein-in-trumps-military-might-abroad-after-cuba-strikes/"
+    },
+    {
+     "label": "Guardian (Warner, Himes, staff calls)",
+     "url": "https://www.theguardian.com/world/2026/dec/28/cuba-military-strike-us-congress-reaction"
+    },
+    {
+     "label": "AP via ABC (Coons text, Johnson and Thune)",
+     "url": "https://abcnews.com/US/wireStory/democrats-vow-quickly-restrain-trump-cuba-power-congress-139218879"
+    },
+    {
+     "label": "Yahoo/Daily Beast (Johnson quote, Schumer denial)",
+     "url": "https://www.yahoo.com/news/politics/articles/gang-eight-member-spills-missing-041609516.html"
+    },
+    {
+     "label": "CNBC (strike timing, \"We told Congress\")",
+     "url": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html"
+    },
+    {
+     "label": "AP via US News (Sen. Moran not briefed)",
+     "url": "https://www.usnews.com/news/us/articles/2026-12-28/the-latest-trump-justifies-strikes-on-cuba-claiming-its-drones-could-reach-the-us-in-minutes"
+    },
+    {
+     "label": "Anadolu via anews (Dec. 22 remarks)",
+     "url": "https://www.anews.com.tr/world/2026/12/23/trump-says-no-immediate-us-military-action-planned-against-cuba"
+    },
+    {
+     "label": "IBTimes (Dec. 22 remarks)",
+     "url": "https://www.ibtimes.co.uk/trump-cuba-military-strike-planning-tensions-1840518"
+    },
+    {
+     "label": "AFP via Gulf News (Dec. 24 remarks)",
+     "url": "https://gulfnews.com/world/americas/trump-to-decide-on-possible-cuba-military-action-within-weeks-1.500795589"
+    },
+    {
+     "label": "Miami Herald (Dec. 12 remarks)",
+     "url": "https://www.miamiherald.com/news/nation-world/world/americas/cuba/article318533295.html"
+    },
+    {
+     "label": "White House fact sheet (post-strike rationale)",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-29"
   },
   {
    "id": 67,
@@ -3594,10 +3700,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "On \"imminent\", other participants back the statement: Warner and Himes said nothing they heard in the briefing suggested an imminent threat, and HNGN reports Himes saying Rubio told the group an imminent threat \"is not the standard required\". On \"direct\", it is not settled: HNGN reports officials argued that the drones justified a pre-emptive strike, the call has no transcript I found, and I found no Republican participant's account of it.",
+   "evidence": [
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS News live updates, with the Warner-Himes joint statement",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "HNGN",
+     "url": "https://www.hngn.com/articles/274269/20261229/officials-tell-congress-cuba-wasnt-planning-imminent-attack.htm"
+    },
+    {
+     "label": "NBC News live blog",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "Politico via NewsBreak, on who was on the call",
+     "url": "https://www.newsbreak.com/politico-560779/5095699711837-rubio-briefs-gang-of-8"
+    },
+    {
+     "label": "White House Dec. 28 fact sheet (public claim of a \"direct threat\", not an account of the call)",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-29"
   },
   {
    "id": 68,
@@ -3626,10 +3757,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "I found no second participant's account saying whether officials explained why Congress was not consulted in advance. CNN's unnamed source says officials \"failed to assuage concerns\" on that point, which fits either no explanation or a rejected one, and the Warner and Himes accounts address imminent threat and legal justification instead.",
+   "evidence": [
+    {
+     "label": "NPR (statement)",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "CNN via KESQ (unnamed source on the call)",
+     "url": "https://kesq.com/news/national-politics/cnn-us-politics/2026/12/28/democrats-vow-to-rein-in-trumps-military-might-abroad-after-cuba-strikes/"
+    },
+    {
+     "label": "New Republic (Himes and Warner accounts)",
+     "url": "https://newrepublic.com/post/219400/members-congress-democrats-infuriated-rubio-cuba-briefing"
+    },
+    {
+     "label": "AP via US News (Warner and Himes joint statement)",
+     "url": "https://www.usnews.com/news/us/articles/2026-12-28/the-latest-trump-justifies-strikes-on-cuba-claiming-its-drones-could-reach-the-us-in-minutes"
+    },
+    {
+     "label": "Coons statement (does not address the point)",
+     "url": "https://www.coons.senate.gov/news/press-releases/senator-coons-statement-on-u-s-airstrikes-against-cuba/"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-29"
   },
   {
    "id": 69,
