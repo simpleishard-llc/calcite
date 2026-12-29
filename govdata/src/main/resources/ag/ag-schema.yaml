@@ -3992,6 +3992,189 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # AMS_HOG_PRICES — USDA AMS national daily direct hog prices (LM_HG201)
+  # ---------------------------------------------------------------------------
+  # Market News data mart report 2511, section Barrows/Gilts. Live-verified 2026-12-29: the
+  # service is keyless, reaches back to 2001-01-02, answers HTTP 200 with the JSON string
+  # "No Results Found. " for an empty window, and rejects a window over 180 days, so each
+  # year is fetched as two half-year windows (a day 31 in a short month is also rejected,
+  # hence the fixed window ends). The ISO date form (2020-01-01:2020-06-30) is accepted.
+  - name: ams_hog_prices
+    # Re-fetch the current half-year and the previous year: AMS republishes corrected days.
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=ams_hog_prices/year=*/half=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: half
+          type: VARCHAR
+    comment: >
+      USDA AMS Livestock Mandatory Reporting national daily direct prior-day slaughtered
+      swine report (LM_HG201, Market News report 2511): per slaughter day and purchase type,
+      barrows and gilts slaughtered (head_count), weighted average base price and net price
+      in USD per hundredweight of carcass, lowest and highest net price, and live and
+      carcass weight, backfat, loin depth, loin eye area and lean percent. Daily from
+      2001-01-02. Purchase types: negotiated, other market formula, swine or pork market
+      formula, other purchase arrangement and negotiated formula are producer-sold
+      components; 'Prod. Sold (All Purchase Types)' is their total, with 'Pack. Sold (All
+      Purchase Types)' and 'Packer Owned' beside it. Filter to one purchase_type before
+      averaging; summing every row double counts. Net price usually runs above base price
+      (premiums over discounts). Both report_date and slaughter_date are kept, because a
+      monthly mean by slaughter date and a head-weighted mean by report date differ by
+      dollars per hundredweight; weight by head_count for a period average. Negotiated
+      hogs are a small share of head: compare 'Prod. Sold Negotiated' with the producer-sold
+      total for the negotiated-to-contract gap. Prices are carcass-weight basis, not live.
+
+    dimensions:
+      type:
+        - ams_hog_prices
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2001
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+      # Window start (MM-DD) and end for the half-year the 180-day cap forces; the end is
+      # tied to its start so only 01-01..06-30 and 07-01..12-31 are requested.
+      half:
+        type: list
+        values: ["01-01", "07-01"]
+      half_end:
+        type: list
+        values: ["06-30", "12-31"]
+        validFor:
+          dimension: half
+          values:
+            "01-01": ["06-30"]
+            "07-01": ["12-31"]
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Calendar year of the report date (partition column)"
+      - name: report_date
+        type: date
+        source: report_date
+        nullable: false
+        comment: "Date AMS published the report (the morning after the slaughter date)"
+      - name: slaughter_date
+        type: date
+        source: slaughter_date
+        nullable: false
+        comment: "Slaughter date the report covers, the prior business day (for_date_begin); after a holiday or weekend it can be several days before report_date"
+      - name: purchase_type
+        type: string
+        source: purchase_type
+        nullable: false
+        comment: "Purchase type: Prod. Sold Negotiated, Prod. Sold Other Market Formula, Prod. Sold Swine or Pork Market Formula, Prod. Sold Other Purchase Arrangement, Prod. Sold Negotiated Formula (producer-sold components), Prod. Sold (All Purchase Types) (their total), Pack. Sold (All Purchase Types), Packer Owned. The producer-sold components sum to the producer-sold total; do not sum all rows"
+      - name: head_count
+        type: double
+        source: head_count
+        nullable: true
+        comment: "Barrows and gilts slaughtered under this purchase type that day, head"
+      - name: base_price
+        type: double
+        source: base_price
+        nullable: true
+        comment: "Weighted average base carcass price, USD per hundredweight, before premiums and discounts"
+      - name: avg_net_price
+        type: double
+        source: avg_net_price
+        nullable: true
+        comment: "Weighted average net carcass price, USD per hundredweight, after premiums and discounts; usually above base_price"
+      - name: lowest_net_price
+        type: double
+        source: lowest_net_price
+        nullable: true
+        comment: "Lowest net carcass price in the purchase type, USD per hundredweight"
+      - name: highest_net_price
+        type: double
+        source: highest_net_price
+        nullable: true
+        comment: "Highest net carcass price in the purchase type, USD per hundredweight"
+      - name: avg_live_weight
+        type: double
+        source: avg_live_weight
+        nullable: true
+        comment: "Average live weight, pounds"
+      - name: avg_carcass_weight
+        type: double
+        source: avg_carcass_weight
+        nullable: true
+        comment: "Average carcass weight, pounds"
+      - name: avg_sort_loss
+        type: double
+        source: avg_sort_loss
+        nullable: true
+        comment: "Average sort loss, USD per hundredweight (negative is a discount)"
+      - name: avg_backfat
+        type: double
+        source: avg_backfat
+        nullable: true
+        comment: "Average backfat, inches"
+      - name: avg_loin_depth
+        type: double
+        source: avg_loin_depth
+        nullable: true
+        comment: "Average loin depth, inches"
+      - name: loineye_area
+        type: double
+        source: loineye_area
+        nullable: true
+        comment: "Average loin eye area, square inches"
+      - name: avg_lean_percent
+        type: double
+        source: avg_lean_percent
+        nullable: true
+        comment: "Average lean percent"
+
+    source:
+      type: http
+      url: "https://mpr.datamart.ams.usda.gov/services/v1.1/reports/2511"
+      method: GET
+      parameters:
+        q: "report_date={effective_year}-{half}:{effective_year}-{half_end}"
+        allSections: "true"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1
+        retryOn: [429, 500, 503]
+        maxRetries: 5
+        retryBackoffMs: 5000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.AmsHogPricesTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ams_hog_prices/year=*/half=*/"
+      partition:
+        columns: [type, year, half]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns the whole half-year window: replace that partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4003,6 +4186,9 @@ partitionedTables:
 # declared as constraints.
 
 constraints:
+
+  ams_hog_prices:
+    primaryKey: [report_date, purchase_type]
 
   # FAOSTAT international production (int'l feed). Tall grain: one row per domain x
   # country x item x element x year. country_code is UN M49 -> ref.countries.iso_numeric.
