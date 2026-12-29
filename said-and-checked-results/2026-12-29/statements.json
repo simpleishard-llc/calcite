@@ -7513,10 +7513,61 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "On imminence, the President said no statement was found that Cuba would attack, but no intelligence finding has been published and the House Intelligence chair called the threat imminent. On regime change, the President's statement gives destroying drones and missiles as the strike's purpose but also says the Cuban dictatorship \"should not be allowed to stand,\" so its aim can be read more than one way.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT date_issued, category, title FROM fedregister.presidential_documents WHERE \"year\" = 2026 AND date_issued >= '2026-12-01' AND body_text LIKE '%Cuba%' ORDER BY date_issued DESC, title FETCH FIRST 20 ROWS ONLY"
+    },
+    {
+     "label": "CBS News congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "President's statement (White House pool copy)",
+     "url": "https://bnonews.com/whpool/dIcy0thj"
+    },
+    {
+     "label": "White House fact sheet",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/"
+    },
+    {
+     "label": "Press conference transcript (Rev)",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes"
+    },
+    {
+     "label": "Wall Street Journal, republished by To Vima",
+     "url": "https://www.tovima.com/wsj/trumps-rationale-that-cuba-posed-drone-threat-to-u-s-draws-scrutiny"
+    },
+    {
+     "label": "CNN reporting via ANI (The Tribune)",
+     "url": "https://www.tribuneindia.com/news/cuba-drone-strikes/us-intelligence-finds-no-serious-threat-from-cubas-rudimentary-drones-lawmakers-question-justification-for-strikes"
+    },
+    {
+     "label": "Defense One",
+     "url": "https://www.defenseone.com/threats/2026/12/us-intelligence-flagged-cubas-drone-program-havana-strike-dni-says/418000/"
+    },
+    {
+     "label": "HNGN",
+     "url": "https://www.hngn.com/articles/274269/20261229/officials-tell-congress-cuba-wasnt-planning-imminent-attack.htm"
+    },
+    {
+     "label": "NBC News live blog (searched passages)",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "Semafor",
+     "url": "https://www.semafor.com/article/12/28/2026/us-strikes-cuba"
+    },
+    {
+     "label": "HuffPost via Yahoo",
+     "url": "https://sg.news.yahoo.com/trump-rubio-goal-cuba-strikes-160141993.html"
+    }
+   ],
+   "check_run": "q250/askamerica/2026-12-29"
   },
   {
    "id": 137,
