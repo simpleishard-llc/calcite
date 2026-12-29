@@ -8,7 +8,7 @@
 --         interconnection_queue, eia_capacity_changes, eia_fossil_fuel_production,
 --         eia_state_energy_consumption, eia_natural_gas_storage,
 --         eia_petroleum_stocks, eia_petroleum_exports, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
---         eia_coal_mines, ev_charging_stations, eia_drilling_activity,
+--         eia_coal_mines, ev_charging_stations, ev_sales_monthly, eia_drilling_activity,
 --         pjm_capacity_auction_prices, ercot_wholesale_prices, nuclear_reactors
 -- Storage: Iceberg (iceberg_scan)
 --
@@ -4407,3 +4407,95 @@ SELECT
   SUM(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passes
 FROM dq_results
 GROUP BY schema;
+
+-- ============================================================
+-- ev_sales_monthly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true);
+
+-- T2: row_count — one row per month from 2010-12; 192 months through November 2026
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 190 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 190, 'expected >= 190 months from 2010-12'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true) ORDER BY report_year DESC, report_month DESC LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'report_year or report_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+WHERE report_year IS NULL OR report_month IS NULL;
+
+-- T7: expected_values — months 1-12, powertrain sales within total, PEV = BEV + PHEV,
+-- and shares within 0-100
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'month outside 1-12, negative sales, bev+phev+hev above total, pev != bev+phev, or share outside 0-100'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+  WHERE report_month NOT BETWEEN 1 AND 12
+     OR bev_sales < 0 OR phev_sales < 0 OR hev_sales < 0 OR total_ldv_sales <= 0
+     OR bev_sales + phev_sales + hev_sales > total_ldv_sales
+     OR pev_sales <> bev_sales + phev_sales
+     OR pev_share_pct NOT BETWEEN 0 AND 100
+) t;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (report_year, report_month)'
+FROM (
+  SELECT report_year, report_month
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+  GROUP BY report_year, report_month HAVING COUNT(*) > 1
+) t;

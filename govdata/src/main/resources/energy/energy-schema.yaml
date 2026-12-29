@@ -6282,6 +6282,135 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EV SALES - Argonne National Laboratory monthly light-duty electric drive sales
+  # ---------------------------------------------------------------------------
+  - name: ev_sales_monthly
+    timeColumn: report_year  # observation time; this table has no column named 'year'
+    # Argonne republishes the whole monthly history in one PDF each month and may revise
+    # recent months, so one cumulative fetch with a content-hash freshness check.
+    freshness:
+      type: hash
+    pattern: "type=ev_sales_monthly/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      US new light-duty vehicle sales by powertrain, monthly from December 2010: battery electric
+      (BEV), plug-in hybrid (PHEV, including extended-range), their sum (PEV), conventional hybrid
+      (HEV) and total light-duty sales, with each powertrain's share of total sales computed from
+      the counts. Source is Argonne National Laboratory's Light Duty Electric Drive Vehicles
+      Monthly Sales Updates (compiled from Wards/Motor Intelligence and manufacturer reports,
+      reported by DOE and BTS); the latest month trails the calendar by about one month. Use it
+      for "how many EVs/hybrids were sold" and "what share of new vehicles are electric" claims,
+      e.g. PEVs were 7.57 percent of November 2026 sales (BEV 74,422, PHEV 16,243, HEV 192,757
+      of 1,198,349 vehicles). One row per month; whole history re-read each run. Not here:
+      sales by make or model (Argonne stopped publishing them in November 2019), hydrogen fuel
+      cell vehicles, state-level sales (registrations by state are in transport) and used
+      vehicles. anl.gov refuses non-browser clients, so the page and PDF are read through a
+      headed browser session. Source:
+      https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates.
+
+    dimensions:
+      type:
+        - ev_sales_monthly
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: >
+          Calendar year of the sales month; PK with report_month.
+      - name: report_month
+        type: integer
+        nullable: true
+        comment: >
+          Calendar month 1-12; PK with report_year. Monthly series runs December 2010 to the latest month Argonne has published.
+      - name: period
+        type: string
+        nullable: true
+        comment: >
+          Sales month as YYYY-MM (2026-11 = November 2026).
+      - name: bev_sales
+        type: long
+        nullable: true
+        comment: >
+          Battery electric vehicles (BEV) sold that month, US light-duty, units.
+      - name: phev_sales
+        type: long
+        nullable: true
+        comment: >
+          Plug-in hybrid electric vehicles sold that month (Argonne's PHEV count includes extended-range EVs), units.
+      - name: pev_sales
+        type: long
+        nullable: true
+        comment: >
+          Plug-in electric vehicles = bev_sales + phev_sales, units (Argonne's PEV column).
+      - name: hev_sales
+        type: long
+        nullable: true
+        comment: >
+          Conventional (non-plug-in) hybrid electric vehicles sold that month, units. Plug-ins are not counted here.
+      - name: total_ldv_sales
+        type: long
+        nullable: true
+        comment: >
+          Total new US light-duty vehicle sales that month, all powertrains (gasoline, diesel, hybrid, plug-in, other), units. Argonne's own summary text labels the same number ICE vehicles; the figure is the all-powertrain total (PEV share = pev_sales / this).
+      - name: bev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          bev_sales as a percent of total_ldv_sales, 4 decimals. Computed here from the published counts.
+      - name: phev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          phev_sales as a percent of total_ldv_sales, 4 decimals. Computed here.
+      - name: pev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          pev_sales as a percent of total_ldv_sales, 4 decimals (Argonne states November 2026 as 7.57%). Computed here.
+      - name: hev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          hev_sales as a percent of total_ldv_sales, 4 decimals. Computed here.
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the page and the
+      # monthly PDF through a headed browser session (anl.gov answers HTTP 403 to non-browser
+      # clients). Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY); when the browser
+      # cannot start the table fails, naming the cause.
+      url: "https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.ArgonneEvSalesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ev_sales_monthly/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ev_sales_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EIA DRILLING ACTIVITY - EIA STEO (Short-Term Energy Outlook) Table 10a,
   # the successor to the standalone Drilling Productivity Report (folded in
   # June 2024) — rig counts, wells drilled/completed, and DUC inventory by
@@ -6899,6 +7028,9 @@ constraints:
         targetSchema: geo
         targetTable: counties
         targetColumns: [county_fips]
+
+  ev_sales_monthly:
+    primaryKey: [report_year, report_month]
 
   ev_charging_stations:
     primaryKey: [id]

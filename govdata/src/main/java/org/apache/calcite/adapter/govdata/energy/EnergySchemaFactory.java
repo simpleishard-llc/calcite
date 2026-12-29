@@ -73,6 +73,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "ev_charging_stations"
   ));
 
+  private static final Set<String> ANL_TABLES = new HashSet<>(Arrays.asList(
+      "ev_sales_monthly"
+  ));
+
   private static final Set<String> PJM_TABLES = new HashSet<>(Arrays.asList(
       "pjm_capacity_auction_prices"
   ));
@@ -125,6 +129,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
     for (final String tableName : NREL_TABLES) {
       builder.isEnabled(tableName,
           ctx -> apiDataGovPresent && isTableEnabled(tableName, "nrel", enabledSources));
+    }
+
+    for (final String tableName : ANL_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "anl", enabledSources));
     }
 
     for (final String tableName : PJM_TABLES) {
