@@ -5908,10 +5908,53 @@
      "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The President publicly posted photos he said showed Cuban drones and weapons with a stated rationale, and senior officials later briefed the Gang of Eight, so it is not the case that nothing was shown. Whether that material justifies a strike is disputed: the President said there was no statement that Cuba would attack but cited a \"very strong indication\", Sen. Warner said after the briefing that \"there was really no justification given\", and a classified briefing was still to come.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, category, title FROM fedregister.presidential_documents WHERE date_issued >= '2026-12-01' AND (LOWER(body_text) LIKE '%cuba%') ORDER BY date_issued DESC, package_id FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "PBS/AP story with the statement",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    },
+    {
+     "label": "Trump's Truth Social statement, text only",
+     "url": "https://truthsocial.com/@realDonaldTrump/posts/117862674195337436"
+    },
+    {
+     "label": "CNBC on the press conference and photos",
+     "url": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html"
+    },
+    {
+     "label": "CBS live updates, Gang of Eight briefing and reactions",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS strike report with posted photos",
+     "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+    },
+    {
+     "label": "PBS explainer, photos and expert assessments",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    },
+    {
+     "label": "DroneXL on the released photos",
+     "url": "https://dronexl.co/2026/12/28/us-strikes-cuba-drone-program/"
+    },
+    {
+     "label": "The Aviationist on the official briefing details",
+     "url": "https://theaviationist.com/2026/12/28/additional-details-emerge-about-u-s-strike-against-cuba/"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-29"
   },
   {
    "id": 107,
@@ -6096,10 +6139,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Bombs hit at 1:57 a.m. ET (ordered at 1:25), and a State Department spokesperson said Rubio reached out before the strike to more than a dozen lawmakers, including the Gang of Eight, to which Johnson belongs, but some members were unavailable. No page I read has Rubio or a direct report saying when Johnson himself was reached, so that pre-strike outreach went to his group is reported, while his being told shortly before the strikes rests on his own statement.",
+   "evidence": [
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "DefenseScoop, Gen. Caine timeline",
+     "url": "https://defensescoop.com/2026/12/28/us-attack-cuba-alleged-drone-facility-gen-dan-caine"
+    },
+    {
+     "label": "Law Commentary timeline",
+     "url": "https://www.lawcommentary.com/articles/trump-cuba-strike-congress-notification-timeline"
+    },
+    {
+     "label": "AP via ABC News",
+     "url": "https://abcnews.com/US/wireStory/democrats-vow-quickly-restrain-trump-cuba-power-congress-139218879"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-29"
   },
   {
    "id": 112,
@@ -6128,10 +6192,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "AP, CBS, PBS and SRN all attribute the briefing request to Johnson, and I found no administration confirmation or denial and no scheduled all-member briefing. That he publicly said he made the request is confirmed, but the request itself is not independently confirmed; the Gang of Eight call is a different briefing.",
+   "evidence": [
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "AP via ABC News",
+     "url": "https://abcnews.com/US/wireStory/democrats-vow-quickly-restrain-trump-cuba-power-congress-139218879"
+    },
+    {
+     "label": "SRN News",
+     "url": "https://srnnews.com/johnson-thune-want-congressional-briefings-on-cuba-strikes/"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-29"
   },
   {
    "id": 113,
