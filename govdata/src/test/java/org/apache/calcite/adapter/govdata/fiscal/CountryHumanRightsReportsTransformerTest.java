@@ -62,6 +62,15 @@ class CountryHumanRightsReportsTransformerTest {
     assertTrue(corruption, "section without subsections keeps its body");
   }
 
+  @Test void countryNameDropsReportTitlePrefix() {
+    String html = "<article class=\"state_report\"><h1>2024 Country Reports on Human Rights "
+        + "Practices: Afghanistan</h1><h2 class=\"report__section-title\">EXECUTIVE SUMMARY</h2>"
+        + "<p>Text.</p></article>";
+    assertEquals("Afghanistan",
+        CountryHumanRightsReportsTransformer.parseCountry(html, 2024, "afghanistan")
+            .get(0).get("country"));
+  }
+
   @Test void pageWithoutArticleFails() {
     assertThrows(IllegalStateException.class,
         () -> CountryHumanRightsReportsTransformer.parseCountry("<html></html>", 2023, "x"));

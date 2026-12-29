@@ -2869,6 +2869,12 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
     AND text LIKE '%credible reports%');
 
 INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_country_name_clean',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'country holds the country name, not the report page title'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) WHERE country LIKE '%Country Reports%' OR country = '');
+
+INSERT INTO dq_results
 SELECT 'fiscal', 'country_human_rights_reports', 'T7_country_count',
   CASE WHEN n >= 190 THEN 'pass' ELSE 'fail' END, n, 190,
   'Distinct countries in the latest loaded report year (196 in the 2024 report)'

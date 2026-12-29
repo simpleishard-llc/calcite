@@ -107,6 +107,11 @@ public class CountryHumanRightsReportsTransformer implements StreamingResponseTr
     }
     Element title = article.selectFirst("h1");
     String country = title == null ? "" : title.text().trim();
+    // Later reports title the page "2024 Country Reports on Human Rights Practices: Afghanistan".
+    int colon = country.lastIndexOf(": ");
+    if (colon >= 0 && country.contains("Country Reports on Human Rights Practices")) {
+      country = country.substring(colon + 2).trim();
+    }
     if (country.isEmpty()) {
       throw new IllegalStateException(TABLE + ": " + year + " " + slug + " has no country title");
     }
