@@ -5469,10 +5469,51 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Human Rights Watch documented repression and denied freedoms of expression, association and assembly in 1999, 2009 and 2025, and Amnesty reports continued repression in 2025. World Bank data show real GDP down about 35% over 1990-93 and 10.9% in 2020, and the food production index fell from 99 in 2015 to 48 in 2024; growth was positive from 1994 to 2018, and these records do not settle how much of the hardship is due to the government rather than the U.S. embargo or the Soviet collapse.",
+   "evidence": [
+    {
+     "label": "econ.world_indicators (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT \"indicator\", \"date\", \"value\" FROM econ.world_indicators WHERE countryiso3code='CUB' AND \"indicator\" IN ('NY.GDP.MKTP.KD.ZG','NY.GNP.PCAP.CD','NY.GDP.PCAP.CD','AG.PRD.FOOD.XD','SP.POP.TOTL','NE.IMP.GNFS.ZS') AND \"date\" >= 2000 ORDER BY \"indicator\",\"date\""
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('6021','7202') "
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "HRW 1999 report summary",
+     "url": "https://www.hrw.org/reports/1999/cuba/Cuba996-01.htm"
+    },
+    {
+     "label": "HRW 2009 \"New Castro, Same Cuba\"",
+     "url": "https://www.hrw.org/report/2009/11/19/new-castro-same-cuba/political-prisoners-post-fidel-era"
+    },
+    {
+     "label": "HRW World Report 2026 Cuba",
+     "url": "https://www.hrw.org/world-report/2026/country-chapters/cuba"
+    },
+    {
+     "label": "Amnesty International Cuba 2025",
+     "url": "https://www.amnesty.org/en/location/americas/central-america-and-the-caribbean/cuba/report-cuba/"
+    },
+    {
+     "label": "22 U.S.C. chapter 69A findings (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap69A.htm"
+    },
+    {
+     "label": "World Bank API, Cuba GDP growth 1971-2024",
+     "url": "https://api.worldbank.org/v2/country/CUB/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=100&date=1971:2024"
+    }
+   ],
+   "check_run": "q232/askamerica/2026-12-29"
   },
   {
    "id": 99,
@@ -5539,10 +5580,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "An unnamed Senate staffer told the Guardian that Warner had a missed call from Rubio \"just after 2am\", but I found no record, second account or Rubio statement giving 2:05 or a 1:53 text, and none giving different times. Warner's own words on CNN were \"There was also a text, I think at 1:53,\" a hedge the CBS summary leaves out.",
+   "evidence": [
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "Yahoo, Warner's CNN quote",
+     "url": "https://www.yahoo.com/news/politics/articles/gang-eight-member-spills-missing-041609516.html"
+    },
+    {
+     "label": "Guardian",
+     "url": "https://www.theguardian.com/world/2026/dec/28/cuba-military-strike-us-congress-reaction"
+    },
+    {
+     "label": "Washington Sun",
+     "url": "https://www.washingtonsun.com/congress/democrats-rubio-cuba-briefing"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-29"
   },
   {
    "id": 101,
@@ -7592,10 +7650,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Democratic accounts of the call (Warner, Himes, Schumer) say no imminent threat was shown, but Himes and Warner also describe a rationale that was offered (drones 90 miles off the coast, \"evolving\" drone technology), so the dispute is whether it was adequate. I found no transcript and no Republican or administration account of what was said on the call.",
+   "evidence": [
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS News congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "Washington Sun",
+     "url": "https://www.washingtonsun.com/congress/democrats-rubio-cuba-briefing"
+    },
+    {
+     "label": "The New Republic, Himes quote",
+     "url": "https://newrepublic.com/post/219400/members-congress-democrats-infuriated-rubio-cuba-briefing"
+    },
+    {
+     "label": "NBC News live blog",
+     "url": "https://www.nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "The Independent via Newswav",
+     "url": "https://newswav.com/article/trump-team-gave-no-evidence-of-cuba-s-imminent-threat-in-call-with-leaders-A2612_mDprnX"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-29"
   },
   {
    "id": 157,
