@@ -2824,6 +2824,57 @@ SELECT 'fiscal', 'foreign_assistance_by_country', 'T7_fiscal_year_range',
 FROM (SELECT MIN(fiscal_year) AS lo, MAX(fiscal_year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/foreign_assistance_by_country', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: country_human_rights_reports (State Dept human rights reports; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'About 190 countries x 40 subsections per year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+SELECT year, country, subsection FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null year/country_slug/subsection_order'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  WHERE year IS NULL OR country_slug IS NULL OR subsection_order IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, country_slug, subsection_order) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  GROUP BY year, country_slug, subsection_order HAVING COUNT(*) > 1));
+
+-- Known value: the 2023 Cuba report names Sergio Pozo Hernandez under arbitrary or unlawful killings.
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_cuba_2023_killings',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Cuba 2023 killings subsection mentions Sergio Pozo'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  WHERE year = 2023 AND country_slug = 'cuba' AND subsection LIKE 'a. Arbitrary Deprivation of Life%'
+    AND text LIKE '%Sergio Pozo%');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_year_range',
+  CASE WHEN lo = 2016 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024,
+  'year spans 2016 to at least 2024 (min ' || lo || ')'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_funding_gaps (CRS report table; partition col: type)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results

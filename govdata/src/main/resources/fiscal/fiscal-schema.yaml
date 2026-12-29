@@ -10003,6 +10003,115 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: country_human_rights_reports
+    timeColumn: year
+    pattern: "type=country_human_rights_reports/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      U.S. State Department Country Reports on Human Rights Practices, 2016 to the latest
+      published report year, as text: one row per report year, country and subsection (about 40
+      subsections per country, roughly 200 countries and territories per year). Use it for what the
+      U.S. government reports about a country's extrajudicial killings, disappearances, torture and
+      cruel or degrading treatment, prison and detention conditions, arbitrary arrest, political
+      prisoners, transnational repression, freedom of expression, religion and movement,
+      corruption, trafficking, discrimination and worker rights, for example Cuba's 2023 report on
+      torture and prison conditions. section is the report's numbered section heading (Respect for
+      the Integrity of the Person, Respect for Civil Liberties, Worker Rights, and so on), and
+      subsection is the lettered or named heading under it, such as "c. Torture and Other Cruel,
+      Inhuman, or Degrading Treatment or Punishment, and Other Related Abuses"; the Executive
+      Summary and the sections without subsections (Corruption in Government) carry their own
+      heading as the subsection. text is the report prose, paragraphs separated by blank lines.
+      The 2016-2019 reports use an older numbering and some subsection headings differ from the
+      2020 and later reports, so match on words rather than on the letter prefix. This is the
+      Department of State's own account and a narrative, not counts or incident records; it does
+      not cover terrorism safe havens, which are in the separate Country Reports on Terrorism, or
+      foreign military and intelligence facilities, which the U.S. government does not publish
+      as data. Year is the report year (events of that calendar year, published the following
+      spring or summer). Source: https://www.state.gov/reports-bureau-of-democracy-human-rights-
+      and-labor/country-reports-on-human-rights-practices/ (public domain). state.gov answers HTTP
+      403 to non-browser clients, so the pages are read through a headed browser session.
+
+    dimensions:
+      type:
+        - country_human_rights_reports
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2016}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2016
+        dataLag: 1
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Report year (the calendar year the report covers); PK.
+      - name: country_slug
+        type: string
+        nullable: false
+        comment: state.gov URL slug of the country page such as cuba or north-macedonia; PK.
+      - name: country
+        type: string
+        nullable: false
+        comment: Country or territory name as titled on the report page
+      - name: subsection_order
+        type: integer
+        nullable: false
+        comment: Position of the subsection within the country's report (1 is the Executive Summary); PK.
+      - name: section
+        type: string
+        nullable: false
+        comment: Section heading such as Respect for the Integrity of the Person or EXECUTIVE SUMMARY
+      - name: subsection
+        type: string
+        nullable: false
+        comment: Subsection heading such as "c. Torture and Other Cruel, Inhuman, or Degrading Treatment or Punishment, and Other Related Abuses"; equals section when the section has no subsections
+      - name: text
+        type: string
+        nullable: false
+        comment: Report text of the subsection, paragraphs separated by blank lines
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the pages through a
+      # headed browser session (state.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.state.gov/reports-bureau-of-democracy-human-rights-and-labor/country-reports-on-human-rights-practices/"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.state.gov/"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.CountryHumanRightsReportsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=country_human_rights_reports/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: country_human_rights_reports
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
   - name: federal_funding_gaps
     dataset_type: snapshot
     freshness:
@@ -11084,6 +11193,9 @@ constraints:
 
   foreign_assistance_by_country:
     primaryKey: [fiscal_year, funding_agency_id, funding_account_id, country_code, transaction_type_id]
+
+  country_human_rights_reports:
+    primaryKey: [year, country_slug, subsection_order]
 
   usaspending_assistance:
     primaryKey: [year, assistance_transaction_unique_key]
