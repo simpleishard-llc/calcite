@@ -1223,3 +1223,64 @@ SELECT 'ag', 'wasde_livestock_projections', 'T7_ranges_are_old_prices',
 FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE report_table <> 'quarterly_prices' OR report_month > '2019-05'
     OR value_high IS NULL OR value NOT BETWEEN value_low AND value_high) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/wasde_livestock_projections', allow_moved_paths := true) WHERE value_low IS NOT NULL);
+
+-- ------------------------------------------------------------
+-- TABLE: ams_hog_prices (partition cols: type, year, half; PK: report_date, purchase_type)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows (about 2,000 per year: 8 purchase types x ~250 report days)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'half')));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'half')));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true)
+  WHERE report_date IS NULL OR slaughter_date IS NULL OR purchase_type IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (report_date, purchase_type) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT report_date, purchase_type FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true)
+  GROUP BY report_date, purchase_type HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T7_price_ranges',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Producer-sold total rows with base or net price outside 5-250 USD/cwt, or net below the lowest net or above the highest net'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE base_price NOT BETWEEN 5 AND 250 OR avg_net_price NOT BETWEEN 5 AND 250
+    OR avg_net_price < lowest_net_price OR avg_net_price > highest_net_price) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true) WHERE purchase_type = 'Prod. Sold (All Purchase Types)' AND head_count > 0);
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T7_components_sum_to_total',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Report dates where the five producer-sold components differ from the producer-sold total by more than 1 percent of head'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(comp - tot) > 0.01 * tot) AS bad FROM (
+  SELECT report_date,
+    SUM(head_count) FILTER (WHERE purchase_type IN ('Prod. Sold Negotiated', 'Prod. Sold Other Market Formula',
+      'Prod. Sold Swine or Pork Market Formula', 'Prod. Sold Other Purchase Arrangement', 'Prod. Sold Negotiated Formula')) AS comp,
+    SUM(head_count) FILTER (WHERE purchase_type = 'Prod. Sold (All Purchase Types)') AS tot
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true) GROUP BY report_date HAVING tot > 0));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T7_eight_purchase_types',
+  CASE WHEN n = 8 THEN 'pass' ELSE 'fail' END, n, 8, 'Distinct purchase types'
+FROM (SELECT COUNT(DISTINCT purchase_type) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ams_hog_prices', 'T8_2026_12_29_producer_sold_negotiated',
+  CASE WHEN h = 5711 AND b = 34.09 AND nt = 34.42 THEN 'pass' ELSE 'fail' END, h, 5711, 'LM_HG201 2026-12-29: negotiated head 5,711, base 34.09, net 34.42 USD/cwt (loaded only when the run window reaches 2026-12-29)'
+FROM (SELECT MAX(head_count) AS h, MAX(base_price) AS b, MAX(avg_net_price) AS nt FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true)
+  WHERE report_date = DATE '2026-12-29' AND purchase_type = 'Prod. Sold Negotiated');
