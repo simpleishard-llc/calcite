@@ -1112,4 +1112,47 @@ class ExternalCheckGateTest {
         assertFalse(McpServer.isAmpCopyOf("https://www.site.com/news",
             "https://www.site.com/news/some-story-here/amp"));
     }
+
+    @Test void archivedSnapshotOfTheArticleIsItsOwnCopy() {
+        String article = "https://www.site.com/news/some-story-here/";
+        assertTrue(McpServer.isOwnCopyOf(article, McpServer.archiveUrl(article)));
+        assertTrue(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/20261227051652/" + article));
+        assertTrue(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/20261227051652id_/" + article));
+        assertTrue(McpServer.isOwnCopyOf(article, article + "amp/"));
+        assertFalse(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/2026/https://www.site.com/news/another-story"));
+        assertFalse(McpServer.isOwnCopyOf(article,
+            "https://web.archive.org/web/2026/https://other.example/news/some-story-here/"));
+    }
+
+    private static boolean unconfirmed(String verdict, String reason, String extra)
+        throws Exception {
+        return McpServer.gradedTrueButUnconfirmed(
+            MAPPER.readTree("{\"assertion\":\"The state saw 600,000 units complete\","
+            + "\"verdict\":\"" + verdict + "\",\"reason\":\"" + reason + "\"" + extra + "}"));
+    }
+
+    @Test void figureItsOwnReasonCallsUnconfirmedCannotBeGradedTrue() throws Exception {
+        String reason = "The dashboard could not be read, so the figure itself is unconfirmed.";
+        assertTrue(unconfirmed("mostly true", reason, ""));
+        assertTrue(unconfirmed("true", "The total could not be verified.", ""));
+        assertFalse(unconfirmed("unsupported", reason, ""));
+        assertFalse(unconfirmed("mostly true", reason, ",\"warehouse_value\":\"612,000\""));
+        assertFalse(unconfirmed("mostly true",
+            "The agency table shows the same figure; the filing date was not confirmed.", ""));
+    }
+
+    @Test void theClaimGateRefusesAnUnconfirmedFigureGradedTrue() throws Exception {
+        Method m = McpServer.class.getDeclaredMethod("enforceClaimShape", JsonNode.class);
+        m.setAccessible(true);
+        String refusal = (String) m.invoke(null,
+            MAPPER.readTree("[{\"assertion\":\"The state saw 600,000 units complete\","
+            + "\"verdict\":\"mostly true\",\"independent_value\":\"600,000 / 3 million = 20%\","
+            + "\"sources\":[{\"url\":\"https://example.gov/dashboard\"}],"
+            + "\"reason\":\"The figure itself is unconfirmed.\"}]"));
+        assertNotNull(refusal);
+        assertTrue(refusal.contains("crosses the threshold"), refusal);
+    }
 }

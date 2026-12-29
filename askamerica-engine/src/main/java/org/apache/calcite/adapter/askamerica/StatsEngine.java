@@ -1067,11 +1067,15 @@ final class StatsEngine {
 
     /**
      * Two-way (entity + time) fixed-effects panel regression via the within (demeaning)
-     * estimator: subtract each variable's entity mean and time mean, add back the grand mean,
-     * then run OLS on the demeaned data. This is the Frisch-Waugh-Lovell equivalent of
-     * including an entity dummy and a time dummy for every entity/period — same coefficients
-     * as the full dummy-variable regression, without actually building N_entities + N_periods
-     * dummy columns.
+     * estimator: project the entity and time effects out of each variable (see
+     * {@link #twoWayDemean}), then run OLS on what is left. This is the Frisch-Waugh-Lovell
+     * equivalent of including an entity dummy and a time dummy for every entity/period — same
+     * coefficients as the full dummy-variable regression, without actually building
+     * N_entities + N_periods dummy columns.
+     *
+     * <p>Subtracting both means once and adding back the grand mean gives that projection
+     * only when every entity is observed in every period. On an unbalanced panel it leaves
+     * part of the effects in the data and the coefficients are wrong.
      *
      * <p>Point estimates from demeaned OLS are correct as-is. Standard errors are NOT simply
      * Commons Math's own reported SEs for that demeaned regression — it has no way to know
@@ -1119,27 +1123,22 @@ final class StatsEngine {
             throw new IllegalArgumentException("y/x, entity, and time arrays must be the same length");
         }
 
-        double grandMeanY = mean(y);
-        Map<String, Double> entityMeanY = groupMeans(entityIds, y);
-        Map<String, Double> timeMeanY = groupMeans(timeIds, y);
-        double[] yTilde = new double[n];
-        for (int i = 0; i < n; i++) {
-            yTilde[i] = y[i] - entityMeanY.get(entityIds[i]) - timeMeanY.get(timeIds[i])
-                + grandMeanY;
-        }
-
+        double[] yTilde = twoWayDemean(y, entityIds, timeIds, "the outcome");
         double[][] xTilde = new double[n][k];
         for (int j = 0; j < k; j++) {
             double[] col = new double[n];
             for (int i = 0; i < n; i++) {
                 col[i] = x[i][j];
             }
-            double grandMeanX = mean(col);
-            Map<String, Double> entityMeanX = groupMeans(entityIds, col);
-            Map<String, Double> timeMeanX = groupMeans(timeIds, col);
+            double[] colTilde = twoWayDemean(col, entityIds, timeIds, xNames[j]);
+            if (sumOfSquares(colTilde) <= ABSORBED_SHARE * centredSumOfSquares(col)) {
+                throw new IllegalArgumentException("'" + xNames[j] + "' does not vary beyond "
+                    + "the entity and time effects, so its coefficient cannot be estimated. "
+                    + "Drop it, or use a predictor that changes differently across entities "
+                    + "over time.");
+            }
             for (int i = 0; i < n; i++) {
-                xTilde[i][j] = col[i] - entityMeanX.get(entityIds[i]) - timeMeanX.get(timeIds[i])
-                    + grandMeanX;
+                xTilde[i][j] = colTilde[i];
             }
         }
 
@@ -1342,18 +1341,100 @@ final class StatsEngine {
         }
     }
 
-    private static Map<String, Double> groupMeans(String[] groupIds, double[] values) {
-        Map<String, Double> sum = new LinkedHashMap<>();
-        Map<String, Integer> count = new LinkedHashMap<>();
-        for (int i = 0; i < groupIds.length; i++) {
-            sum.merge(groupIds[i], values[i], (a, b) -> a + b);
-            count.merge(groupIds[i], 1, (a, b) -> a + b);
+    /** Share of a predictor's variation below which the fixed effects have absorbed it. */
+    private static final double ABSORBED_SHARE = 1e-14;
+
+    /** Largest remaining adjustment, relative to the variable's spread, that counts as done. */
+    private static final double DEMEAN_TOLERANCE = 1e-11;
+
+    private static final int DEMEAN_MAX_PASSES = 20_000;
+
+    /**
+     * Residual of {@code values} after removing entity and time effects, by subtracting entity
+     * means and time means in turn until neither moves the result. A balanced panel is exact
+     * after one pass; an unbalanced one needs more, because removing the time means there
+     * shifts the entity means again.
+     *
+     * @throws IllegalArgumentException if the passes do not converge, which means the entities
+     *     and periods barely overlap and the effects cannot be separated reliably
+     */
+    static double[] twoWayDemean(double[] values, String[] entityIds, String[] timeIds,
+            String name) {
+        int n = values.length;
+        double grandMean = mean(values);
+        double[] out = new double[n];
+        double spread = 0;
+        for (int i = 0; i < n; i++) {
+            out[i] = values[i] - grandMean;
+            spread = Math.max(spread, Math.abs(out[i]));
         }
-        Map<String, Double> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Double> e : sum.entrySet()) {
-            out.put(e.getKey(), e.getValue() / count.get(e.getKey()));
+        int[] entity = groupIndex(entityIds);
+        int[] time = groupIndex(timeIds);
+        for (int pass = 0; pass < DEMEAN_MAX_PASSES; pass++) {
+            double moved = Math.max(subtractGroupMeans(out, entity),
+                subtractGroupMeans(out, time));
+            if (moved <= DEMEAN_TOLERANCE * spread) {
+                return out;
+            }
+        }
+        throw new IllegalArgumentException("could not separate the entity and time effects in "
+            + name + " after " + DEMEAN_MAX_PASSES + " passes: too few entities are observed "
+            + "in the same periods. Restrict the panel to entities and periods that overlap.");
+    }
+
+    /** Subtracts each group's mean in place; returns the largest absolute mean removed. */
+    private static double subtractGroupMeans(double[] values, int[] group) {
+        int groups = 0;
+        for (int g : group) {
+            groups = Math.max(groups, g + 1);
+        }
+        double[] sum = new double[groups];
+        int[] count = new int[groups];
+        for (int i = 0; i < values.length; i++) {
+            sum[group[i]] += values[i];
+            count[group[i]]++;
+        }
+        double largest = 0;
+        for (int g = 0; g < groups; g++) {
+            sum[g] /= count[g];
+            largest = Math.max(largest, Math.abs(sum[g]));
+        }
+        for (int i = 0; i < values.length; i++) {
+            values[i] -= sum[group[i]];
+        }
+        return largest;
+    }
+
+    /** Numbers the distinct ids 0, 1, 2, ... in order of first appearance. */
+    private static int[] groupIndex(String[] ids) {
+        Map<String, Integer> seen = new LinkedHashMap<>();
+        int[] out = new int[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            Integer index = seen.get(ids[i]);
+            if (index == null) {
+                index = seen.size();
+                seen.put(ids[i], index);
+            }
+            out[i] = index;
         }
         return out;
+    }
+
+    private static double sumOfSquares(double[] values) {
+        double total = 0;
+        for (double v : values) {
+            total += v * v;
+        }
+        return total;
+    }
+
+    private static double centredSumOfSquares(double[] values) {
+        double m = mean(values);
+        double total = 0;
+        for (double v : values) {
+            total += (v - m) * (v - m);
+        }
+        return total;
     }
 
     // ─── Heteroskedasticity- / cluster-robust standard errors ──────────────────

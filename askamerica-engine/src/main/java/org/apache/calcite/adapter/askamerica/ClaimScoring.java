@@ -707,6 +707,36 @@ final class ClaimScoring {
         + "|\\bbut (the evidence|it|the data|nhtsa|the source)",
         java.util.regex.Pattern.CASE_INSENSITIVE);
 
+    /** "The claim says X; the evidence says Y", the wording the refusal itself asks for. */
+    private static final java.util.regex.Pattern CLAIM_THEN_EVIDENCE =
+        java.util.regex.Pattern.compile(
+            "\\b(?:claim|article|piece|story|headline|sentence) (?:says|states|gives|puts)\\b"
+            + "([^;]*);(.*)",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.DOTALL);
+
+    private static final java.util.regex.Pattern FIGURE =
+        java.util.regex.Pattern.compile("\\d[\\d,]*(?:\\.\\d+)?");
+
+    /** Whether the text sets the claim beside evidence that carries a figure the claim lacks. */
+    private static boolean statesAnotherFigure(String inaccuracy) {
+        java.util.regex.Matcher m = CLAIM_THEN_EVIDENCE.matcher(inaccuracy);
+        if (!m.find()) {
+            return false;
+        }
+        java.util.Set<String> claimed = new java.util.HashSet<>();
+        java.util.regex.Matcher f = FIGURE.matcher(m.group(1));
+        while (f.find()) {
+            claimed.add(f.group().replace(",", ""));
+        }
+        f = FIGURE.matcher(m.group(2));
+        while (f.find()) {
+            if (!claimed.contains(f.group().replace(",", ""))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** An outright statement that nothing in the claim is wrong. */
     private static final java.util.regex.Pattern NO_ERROR = java.util.regex.Pattern.compile(
         "not (an? )?(error|mistake)|no (error|discrepancy|difference)|not wrong|matches",
@@ -730,12 +760,14 @@ final class ClaimScoring {
             return "claim " + n + " is graded '" + verdict(c) + "' with no `inaccuracy`: it "
                 + "MUST state what in the claim differs from the evidence. " + fix;
         }
-        boolean noError = NO_ERROR.matcher(inaccuracy).find();
+        // "The claim says 12; the table shows 9. The date matches." still names a difference.
+        boolean otherFigure = statesAnotherFigure(inaccuracy);
+        boolean noError = NO_ERROR.matcher(inaccuracy).find() && !otherFigure;
         // A cause no evidence establishes is graded false or mostly false, and saying so is its
         // inaccuracy; a cause graded mostly right on that ground is a hedge like any other.
         boolean causalFalse = isCausal(c) && credit < 0.5;
         boolean hedgeOnly = !causalFalse && HEDGE.matcher(inaccuracy).find()
-            && !DIFFERENCE.matcher(inaccuracy).find();
+            && !DIFFERENCE.matcher(inaccuracy).find() && !otherFigure;
         if (noError || hedgeOnly) {
             return "claim " + n + " is graded '" + verdict(c) + "' and its `inaccuracy` (\""
                 + inaccuracy + "\") names no difference between the claim and the evidence. "

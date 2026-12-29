@@ -48,15 +48,14 @@ final class QuestionGuidance {
      *  and the refused-fetch tool result all carry this text. */
     static final String REFUSED_SOURCE_RULE =
         "When web_fetch is refused a source (HTTP 401, 403, 429, 451 or 511), first fetch the "
-        + "publisher's AMP copy (URL plus /amp/). Another outlet's report is not the article: "
-        + "take claims from its own wording (AMP copy or your own fetch "
-        + "tool) and mark any read only elsewhere. Next, try another primary source (publisher "
-        + "mirror or data file, govinfo.gov for congress.gov text, agency report PDF, dataset "
-        + "API). With none, you MUST retry that URL with your own fetch tool before grading it "
-        + "'unsupported': grade from its verbatim sentences carrying the figures, and say in "
-        + "the claim's reason that your own tool read it. Summaries and secondary write-ups do "
-        + "not count. For the article itself, put headline and sentences in "
-        + "`article_client_text`.";
+        + "publisher's AMP copy (URL + /amp/), then web.archive.org/web/<year>/<URL>. Another "
+        + "outlet's report is not the article: take claims from those copies or your own fetch "
+        + "tool, and mark any read only elsewhere. Next, try another primary source (mirror or "
+        + "data file, govinfo.gov for congress.gov text, agency PDF, dataset API). With none, "
+        + "you MUST retry that URL with your own fetch tool before grading it 'unsupported': "
+        + "grade from its verbatim sentences carrying the figures, and say in its reason that "
+        + "your own tool read it. Summaries and secondary write-ups do not count. For the "
+        + "article itself, put headline and sentences in `article_client_text`.";
 
     private QuestionGuidance() {
     }

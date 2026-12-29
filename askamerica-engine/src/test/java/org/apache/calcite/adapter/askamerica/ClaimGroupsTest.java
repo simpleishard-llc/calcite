@@ -986,4 +986,23 @@ class ClaimGroupsTest {
     noCentral.remove("central_claim");
     assertNotNull(ClaimScoring.framingProblem(noCentral, 3));
   }
+
+  /** Measured 2026-12-28: 108 of 625 past refusals set the claim beside a different figure in the
+   *  wording the refusal asks for, and were refused for a hedge word elsewhere in the text. */
+  @Test void aStatedDifferentFigureIsAnInaccuracyWhateverElseTheTextSays() {
+    String[] differences = {
+        "The claim says nearly 3 inches fell on the South Side; the weather service puts the "
+            + "highest readings, 2.92 and 2.77, in the suburbs. Flooding there is confirmed.",
+        "The article says spending rose 40%; the filings show 25%. The end date matches."};
+    for (String text : differences) {
+      ObjectNode c = author("Rain fell", "mostly true", "neutral");
+      c.put("inaccuracy", text);
+      assertNull(ClaimScoring.inaccuracyProblem(c, 1), text);
+    }
+    ObjectNode same = author("Rain fell", "mostly true", "neutral");
+    same.put("inaccuracy", "The claim says 1,200 homes; the preliminary estimate is 1200.");
+    assertNotNull(ClaimScoring.inaccuracyProblem(same, 1));
+    same.put("inaccuracy", "The claim says 1,200 homes; the table matches.");
+    assertNotNull(ClaimScoring.inaccuracyProblem(same, 1));
+  }
 }
