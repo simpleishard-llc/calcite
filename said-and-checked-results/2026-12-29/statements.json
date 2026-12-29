@@ -7766,10 +7766,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Members of both parties did warn before the strikes about acting without congressional approval, though Republicans Moran and Cassidy made exceptions for a demonstrated or imminent threat. No settled law decides the authority question: the War Powers Resolution's policy text limits unilateral use of force, the Justice Department reads presidential authority more broadly, and no court ruling on it was found.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, sponsor_party, introduced_date, latest_action_date, latest_action_text, cosponsor_count FROM law.bills WHERE congress = 119 AND title ILIKE '%Cuba%' ORDER BY introduced_date, bill_type, bill_number"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS News, lawmakers' warnings before the strikes",
+     "url": "https://www.cbsnews.com/news/lawmakers-warn-trump-cuba-military-operation/"
+    },
+    {
+     "label": "ABC News, Moran warning",
+     "url": "https://abcnews.com/Politics/republican-senator-congress-authorize-military-action-cuba-amid/story?id=139148685"
+    },
+    {
+     "label": "CBS News, congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "Sen. Murray statement",
+     "url": "https://www.murray.senate.gov/senator-murray-condemns-trumps-unauthorized-strikes-on-cuba-vows-to-strongly-oppose-war-with-cuba/"
+    },
+    {
+     "label": "Sen. Kaine release, April 28",
+     "url": "https://www.kaine.senate.gov/press-releases/kaine-schiff-and-gallego-announce-vote-on-cuba-war-powers-resolution-today"
+    },
+    {
+     "label": "Senate roll call 108 (point of order on S.J.Res. 124)",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00108.htm"
+    },
+    {
+     "label": "FactCheck.org on authorization",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Justice Department OLC opinion on Libya, 2011",
+     "url": "https://www.justice.gov/sites/default/files/olc/opinions/2011/04/31/authority-military-use-in-libya_0.pdf"
+    },
+    {
+     "label": "CRS R42699, search excerpts only",
+     "url": "https://www.congress.gov/crs_external_products/R/PDF/R42699/R42699.14.pdf"
+    }
+   ],
+   "check_run": "q252/askamerica/2026-12-29"
   },
   {
    "id": 142,
