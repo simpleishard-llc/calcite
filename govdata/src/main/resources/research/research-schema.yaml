@@ -682,6 +682,111 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- OPENALEX FUNDER PUBLICATION COUNTS (JSON API, single request) ----------
+  - name: publications_by_funder
+    pattern: "type=publications_by_funder/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: hash
+    comment: >
+      Count of scholarly works acknowledging each research funder, by publication year, from
+      OpenAlex funder entities (api.openalex.org/funders, the 200 US funders with the most
+      works; free, no key at this request volume). One row per funder and pub_year with
+      works_count, oa_works_count (open-access works) and cited_by_count (citations received
+      in that year by the funder's works, across all their publication years, as OpenAlex
+      defines counts_by_year). Covers federal agencies beyond NIH and NSF (Energy, NASA,
+      Defense, Agriculture, Office of Naval Research and others), their sub-units, and also
+      US private and non-federal funders; nih_publications and nsf_publications are the
+      award-level NIH and NSF series. Match funders by funder_name or crossref_funder_id
+      (the Crossref Funder Registry DOI suffix, e.g. 100000002 is NIH, 100000001 is NSF).
+
+      Funders overlap and nest: NIH and each of its institutes are separate funders, as are
+      Energy and its Office of Science, and one paper acknowledging several funders is
+      counted under each. Never sum works_count across funders without removing the overlap;
+      OpenAlex gives no parent funder, so this table has no parent mapping. Coverage is not
+      constant over time: funder acknowledgements are extracted from the full text and
+      metadata of works, and extraction improved over the years, so part of any upward trend
+      is better tagging and not more papers. The latest pub_year, and the current calendar
+      year in particular, is still filling in and is understated. Counts are a snapshot of
+      OpenAlex on the refresh date and are restated on every refresh (full refresh).
+
+    dimensions:
+      type:
+        - publications_by_funder
+      # Cache buster: the raw cache is immutable per dimension combination, so the single
+      # request is repeated once a quarter. Deliberately a single value.
+      refresh_quarter: ["${GOVDATA_CURRENT_QUARTER_TOKEN}"]
+
+    columns:
+      - name: funder_id
+        type: string
+        nullable: false
+        comment: "OpenAlex funder id (e.g. F4320332161), without the https://openalex.org/ prefix"
+      - name: funder_name
+        type: string
+        nullable: false
+        comment: "Funder display name as OpenAlex gives it (e.g. National Institutes of Health)"
+      - name: ror_id
+        type: string
+        nullable: true
+        comment: "ROR identifier URL of the funder organisation, when OpenAlex has one"
+      - name: crossref_funder_id
+        type: string
+        nullable: true
+        comment: "Crossref Funder Registry id (DOI suffix after 10.13039/), when OpenAlex has one"
+      - name: homepage_url
+        type: string
+        nullable: true
+        comment: "Funder homepage as OpenAlex gives it"
+      - name: pub_year
+        type: integer
+        nullable: false
+        comment: "Publication year of the works counted. The current year is partial"
+      - name: works_count
+        type: bigint
+        nullable: true
+        comment: "Works published in pub_year that acknowledge this funder"
+      - name: oa_works_count
+        type: bigint
+        nullable: true
+        comment: "Subset of works_count that are open access"
+      - name: cited_by_count
+        type: bigint
+        nullable: true
+        comment: "Citations received in pub_year by works acknowledging this funder (OpenAlex counts_by_year definition)"
+
+    source:
+      type: http
+      url: "https://api.openalex.org/funders?filter=country_code:US&sort=works_count:desc&per-page=200&select=id,display_name,homepage_url,ids,counts_by_year"
+      method: GET
+      response:
+        format: TEXT
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.research.OpenAlexFunderWorksTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=publications_by_funder/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *iceberg_common
+        tableName: publications_by_funder
+        # One request, all years -> one [type] partition. Disable the anchor's year-batching.
+        batchPartitionColumns: []
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- NIH AWARD-LEVEL MICRODATA — RePORTER API (POST, DataProvider) ---------
   - name: nih_award_projects
     # Awards land throughout the fiscal year and RePORTER keeps adding to a year after it opens
@@ -1562,6 +1667,9 @@ constraints:
       - columns: [award_id]
         targetTable: nsf_award_projects
         targetColumns: [award_id]
+
+  publications_by_funder:
+    primaryKey: [type, funder_id, pub_year]
 
   nsf_herd_by_institution:
     primaryKey: [year, inst_id, rd_field, funding_source, federal_agency]
