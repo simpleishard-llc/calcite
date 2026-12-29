@@ -1884,9 +1884,9 @@ SELECT 'ag', 'nass_hogs_and_pigs', 'T2_row_count',
   CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 rows (one year is ~90)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true));
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true) LIMIT 3;
--- Expected-empty: county/asd/state columns (national grain only), cv_pct (not published for these
--- surveys), week_ending (no weekly rows). Constant by design: sector/group/commodity, source SURVEY,
--- agg_level NATIONAL, prodn_practice, domain, domaincat.
+-- Expected-empty: county/asd/state columns (national grain only), cv_pct and value_flag (no CV and
+-- no withheld values in the national hog series), week_ending (no weekly rows). Constant by design: sector/group/commodity, source SURVEY,
+-- agg_level NATIONAL, prodn_practice, util_practice (ALL UTILIZATION PRACTICES), domain, domaincat.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_hogs_and_pigs', 'T4_all_null_cols',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
@@ -1894,7 +1894,7 @@ SELECT 'ag', 'nass_hogs_and_pigs', 'T4_all_null_cols',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, null_percentage
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
-    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'week_ending', 'state_fips_code', 'state_ansi')));
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'value_flag', 'week_ending', 'state_fips_code', 'state_ansi')));
 INSERT INTO dq_results
 SELECT 'ag', 'nass_hogs_and_pigs', 'T5_all_same_value',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
@@ -1902,7 +1902,7 @@ SELECT 'ag', 'nass_hogs_and_pigs', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'agg_level_desc', 'prodn_practice_desc', 'domain_desc', 'domaincat_desc', 'cv_pct', 'week_ending', 'state_fips_code', 'state_ansi', 'state_alpha', 'state_name', 'location_desc')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'agg_level_desc', 'prodn_practice_desc', 'domain_desc', 'domaincat_desc', 'util_practice_desc', 'cv_pct', 'value_flag', 'week_ending', 'state_fips_code', 'state_ansi', 'state_alpha', 'state_name', 'location_desc')));
 INSERT INTO dq_results
 SELECT 'ag', 'nass_hogs_and_pigs', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
