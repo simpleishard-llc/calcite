@@ -151,7 +151,7 @@ class NaepTransformerTest {
 
   @Test void aldTransformNationalRow() throws Exception {
     NaepAchievementLevelsResponseTransformer t = new NaepAchievementLevelsResponseTransformer();
-    String json = t.transform(aldMixedResponse(), aldCtx("MRPCM", "4", "2019", "BA"));
+    String json = t.transform(aldMixedResponse(), aldCtx("MRPCM", "4", "2019", "BB"));
     JsonNode rows = MAPPER.readTree(json);
     assertEquals(2, rows.size());
 
@@ -175,7 +175,7 @@ class NaepTransformerTest {
   @Test void aldLevelCodes() throws Exception {
     NaepAchievementLevelsResponseTransformer t = new NaepAchievementLevelsResponseTransformer();
     for (String[] pair : new String[][]{
-        {"BA", "below_basic"}, {"BC", "basic"}, {"PR", "proficient"}, {"AD", "advanced"}}) {
+        {"BB", "below_basic"}, {"BA", "basic"}, {"PR", "proficient"}, {"AD", "advanced"}}) {
       String json = t.transform(aldMixedResponse(), aldCtx("MRPCM", "4", "2019", pair[0]));
       JsonNode rows = MAPPER.readTree(json);
       assertEquals(pair[1], rows.get(0).path("level").asText(),
