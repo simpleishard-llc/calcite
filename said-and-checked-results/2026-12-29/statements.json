@@ -5667,10 +5667,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Warner said DNI Clayton and CIA Director Ratcliffe had agreed to a classified Senate Intelligence Committee session the following week, but I found no confirmation from ODNI, the CIA or the committee, and no denial. NBC separately reports a Jan. 5 appearance from one unnamed person; Warner was then the incoming chairman, and neither of his two Dec. 28 press releases that I read mentions the commitment.",
+   "evidence": [
+    {
+     "label": "law.committee_meetings (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#committee_meetings-table",
+     "askamerica": true,
+     "sql": "SELECT m.congress, m.chamber, m.event_id, m.meeting_date, m.meeting_type, m.meeting_status, m.title FROM law.committee_meetings m JOIN law.committee_meeting_committees c ON c.congress=m.congress AND c.chamber=m.chamber AND c.event_id=m.event_id WHERE c.committee_id LIKE 'SLIN%' AND m.meeting_date >= '2026-12-01' ORDER BY m.meeting_date"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "NBC News",
+     "url": "https://nbcnews.com/world/latin-america/us-launches-military-strike-cuba-rcna616710"
+    },
+    {
+     "label": "TASS, quoting Warner's X post",
+     "url": "https://tass.com/world/2242543"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana"
+    },
+    {
+     "label": "CNN copy at KESQ",
+     "url": "https://kesq.com/news/national-politics/cnn-us-politics/2026/12/28/democrats-vow-to-rein-in-trumps-military-might-abroad-after-cuba-strikes/"
+    },
+    {
+     "label": "Anadolu",
+     "url": "https://aa.com.tr/en/americas/us-spy-chiefs-to-face-senate-panel-next-week-as-lawmakers-demand-answers-on-cuba/4173739"
+    },
+    {
+     "label": "Warner statement on Cuba strikes",
+     "url": "https://www.warner.senate.gov/newsroom/press-releases/incoming-senate-intel-chairman-warner-statement-on-cuba-strikes/"
+    },
+    {
+     "label": "Warner-Himes statement",
+     "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-himes-statement-after-briefing-on-u-s-military-strikes-against-cuba/"
+    },
+    {
+     "label": "Senate Intelligence Committee calendar, no events shown",
+     "url": "https://www.intelligence.senate.gov/hearings-meetings/"
+    }
+   ],
+   "check_run": "q234/askamerica/2026-12-29"
   },
   {
    "id": 103,
@@ -5734,10 +5777,69 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The War Powers Resolution's text limits unilateral presidential use of force, but the Justice Department's legal office has held that limited operations need no prior approval, and I found no court ruling deciding whether strikes like these are illegal. No authorization by Congress was found, and whether the notice some lawmakers received amounted to consultation is disputed.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, status, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number"
+    },
+    {
+     "label": "law.scotus_slip_opinions (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_slip_opinions-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", case_name, decision_date, listing_docket, holding_summary FROM law.scotus_slip_opinions WHERE LOWER(opinion_text) LIKE '%war powers resolution%' OR LOWER(opinion_text) LIKE '%declare war%' ORDER BY decision_date DESC"
+    },
+    {
+     "label": "law.bills (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND LOWER(title) LIKE '%cuba%' AND (LOWER(title) LIKE '%hostilities%' OR LOWER(title) LIKE '%armed forces%' OR LOWER(title) LIKE '%military%' OR LOWER(title) LIKE '%war %') ORDER BY introduced_date"
+    },
+    {
+     "label": "PBS NewsHour/AP, statement and briefing account",
+     "url": "https://www.pbs.org/newshour/politics/democrats-vow-to-restrain-trump-on-cuba-once-they-take-power-in-congress"
+    },
+    {
+     "label": "PBS, what we know about the strike",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Law Commentary, notification timeline",
+     "url": "https://www.lawcommentary.com/articles/trump-cuba-strike-congress-notification-timeline"
+    },
+    {
+     "label": "National Constitution Center",
+     "url": "https://constitutioncenter.org/blog/united-states-military-action-in-cuba-raises-familiar-constitutional-questions"
+    },
+    {
+     "label": "Al Jazeera, expert views",
+     "url": "https://www.aljazeera.com/news/2026/12/28/experts-say-us-strike-on-cuba-violates-domestic-and-international-law"
+    },
+    {
+     "label": "OLC Libya opinion 2011 (searched passages)",
+     "url": "https://www.justice.gov/sites/default/files/olc/opinions/2011/04/31/authority-military-use-in-libya_0.pdf"
+    },
+    {
+     "label": "Campbell v. Clinton, D.C. Circuit (searched passages)",
+     "url": "https://media.cadc.uscourts.gov/opinions/docs/2000/02/99-5214a.txt"
+    },
+    {
+     "label": "Public Law 87-733",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-29"
   },
   {
    "id": 105,
