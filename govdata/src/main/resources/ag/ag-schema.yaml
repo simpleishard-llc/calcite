@@ -569,6 +569,21 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # NASS Hogs and Pigs is national and survey-based: one request per (statistic category, year),
+  # four categories, so a full backfill from 1964 is ~240 calls. Confirmed live 2026-12-29: 1970
+  # answers for all four categories, 1960 answers INVENTORY only (annual), and 2026 carries the
+  # 1 December 2026 inventory published 2026-12-23. Years before a series starts return HTTP 400.
+  nass_hogs_year_range: &nass_hogs_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1960
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  nass_hogs_statistics: &nass_hogs_statistics
+    type: list
+    values: ["INVENTORY", "PIG CROP", "FARROWED", "LITTER RATE"]
+
 # ============================================================================
 # PARTITIONED TABLES
 # ============================================================================
@@ -5565,6 +5580,90 @@ partitionedTables:
         stagingMode: local
       iceberg: *nass_iceberg
 
+  # ---------------------------------------------------------------------------
+  # NASS_HOGS_AND_PIGS — national quarterly Hogs and Pigs report (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # commodity_desc=HOGS, agg_level_desc=NATIONAL, source_desc=SURVEY, one request per
+  # (statisticcat_desc, year). nass_livestock_inventory carries only county and state rows and
+  # only INVENTORY, so the national 1 December breeding herd, pig crop and litter rate are not there.
+  - name: nass_hogs_and_pigs
+    # NASS revises earlier quarters in each release (the December 2026 report raised the
+    # 1 September inventory), so keep the previous year open and gate on the response body.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_hogs_and_pigs/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS national quarterly Hogs and Pigs report (QuickStats, commodity HOGS, agg_level_desc
+      NATIONAL, source SURVEY): hog inventory on 1 March, 1 June, 1 September and 1 December
+      (statisticcat_desc INVENTORY, reference_period_desc 'FIRST OF MAR' / 'FIRST OF JUN' /
+      'FIRST OF SEP' / 'FIRST OF DEC', unit HEAD) by class — ALL CLASSES, BREEDING and MARKET with
+      weight groups (LT 50, 50 TO 119, 120 TO 179, GE 180 LBS); PIG CROP (pigs born per quarter);
+      FARROWED (sows farrowed, including the farrowing-intention forecast rows whose
+      reference_period_desc ends 'FORECAST'); and LITTER RATE (PIGS / LITTER, e.g. the record 12.01
+      for Sep-Nov 2026). The 1 December 2026 all-hogs inventory is 75,797,000 head. Quarterly
+      pig-crop, farrowed and litter rows carry reference_period_desc such as 'SEP THRU NOV' plus
+      monthly and 'MARKETING YEAR' rows; INVENTORY also carries annual dollar value and price
+      per head (unit_desc '$' and '$ / HEAD', reference_period_desc 'YEAR'), so filter unit_desc
+      before summing. year is the calendar year of the reference period; load_time is the NASS
+      publish time and changes when a later report revises the figure. National grain only;
+      state and county hog inventory is in nass_livestock_inventory.
+
+    dimensions:
+      type:
+        - nass_hogs_and_pigs
+      statisticcat_desc: *nass_hogs_statistics
+      year: *nass_hogs_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        commodity_desc: "HOGS"
+        agg_level_desc: "NATIONAL"
+        source_desc: "SURVEY"
+        statisticcat_desc: "{statisticcat_desc}"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; four requests per year, all through the host-wide budget.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a category with no records
+        # in a year (PIG CROP, FARROWED and LITTER RATE start after 1960).
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_hogs_and_pigs/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -6002,6 +6101,22 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
         comment: NASS state FIPS to geo.state_ref
+
+  nass_hogs_and_pigs:
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref (null on national rows)
 
 # ============================================================================
 # VIEWS

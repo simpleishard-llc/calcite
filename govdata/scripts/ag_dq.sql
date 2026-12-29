@@ -1871,3 +1871,52 @@ FROM (SELECT COUNT(*) AS n FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
   GROUP BY year, source_desc, agg_level_desc, state_alpha, short_desc, domaincat_desc, reference_period_desc
   HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_hogs_and_pigs (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 rows (one year is ~90)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true) LIMIT 3;
+-- Expected-empty: county/asd/state columns (national grain only), cv_pct (not published for these
+-- surveys), week_ending (no weekly rows). Constant by design: sector/group/commodity, source SURVEY,
+-- agg_level NATIONAL, prodn_practice, domain, domaincat.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'week_ending', 'state_fips_code', 'state_ansi')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'agg_level_desc', 'prodn_practice_desc', 'domain_desc', 'domaincat_desc', 'cv_pct', 'week_ending', 'state_fips_code', 'state_ansi', 'state_alpha', 'state_name', 'location_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS Hogs and Pigs, 1 December 2026 all-hogs inventory published 2026-12-23: 75,797,000 head.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T7_known_value',
+  CASE WHEN v = 75797000 THEN 'pass' ELSE 'fail' END, v, 75797000, 'US 1 Dec 2026 all-hogs inventory'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true)
+  WHERE year = 2026 AND reference_period_desc = 'FIRST OF DEC' AND short_desc = 'HOGS - INVENTORY' AND unit_desc = 'HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true)
+  GROUP BY year, source_desc, short_desc, domaincat_desc, freq_desc, reference_period_desc
+  HAVING COUNT(*) > 1));
