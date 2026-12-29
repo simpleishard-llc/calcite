@@ -49,7 +49,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_petroleum_product_supplied_monthly",
       "eia_drilling_activity",
       "eia_co2_emissions",
-      "eia_steo_co2_forecast"
+      "eia_steo_co2_forecast",
+      "eia_steo_forecast"
   ));
 
   private static final Set<String> EIA_BULK_TABLES = new HashSet<>(Arrays.asList(

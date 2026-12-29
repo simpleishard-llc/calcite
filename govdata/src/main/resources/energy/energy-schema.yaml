@@ -6226,6 +6226,107 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # EIA STEO - headline forecast series (production, LNG exports, prices, world/OPEC supply)
+  # ---------------------------------------------------------------------------
+  - name: eia_steo_forecast
+    timeColumn: report_year
+    # STEO is reissued monthly and restates both recent history and the 18-month projection;
+    # one cumulative request (20 series, ~8,500 rows, paged with a stable period+seriesId sort)
+    # with a hash freshness check re-writes the table only when the release changes.
+    freshness:
+      type: hash
+    pattern: "type=eia_steo_forecast/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      EIA Short-Term Energy Outlook headline series, monthly: history from 1990 plus the
+      projection through the end of next year. Twenty series, units vary by series (see units).
+      Crude and liquids: COPRPUS U.S. crude oil production, PAPR_US U.S. crude oil and liquid
+      fuels supply (million b/d). Natural gas (Bcf/d): NGEXPUS_LNG LNG gross exports, NGEXPUS
+      total gross exports, NGMPPUS marketed production, NGPRPUS dry production, NGTCPUS U.S.
+      consumption. Spot prices: NGHHUUS Henry Hub ($/MMBtu), WTIPUUS WTI and BREPUUS Brent
+      ($/bbl). Retail prices incl. taxes (cents/gal): MGRARUS regular gasoline, MGEIAUS all-grades
+      gasoline, DSRTUUS diesel. World and OPEC (million b/d): PAPR_WORLD total world petroleum
+      production, PATC_WORLD world liquid fuels consumption, COPR_WORLD world crude production,
+      PAPR_OPEC and COPR_OPEC OPEC liquids and crude, PAPR_OPECPLUS OPEC+, PAPR_NONOPEC non-OPEC.
+      OPEC's production share is PAPR_OPEC / PAPR_WORLD. The latest STEO release only: the API
+      exposes neither a release date nor a history/forecast flag, so earlier releases cannot be
+      recovered and the actual/projected boundary is not marked. Average the 12 months of a
+      report_year for an annual b/d or price figure, and compare to the prior report_year.
+
+    dimensions:
+      type:
+        - eia_steo_forecast
+
+    columns:
+      - name: series_id
+        type: string
+        nullable: false
+        comment: STEO series ID (e.g. COPRPUS, NGEXPUS_LNG, BREPUUS); PK component with period
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Series label, e.g. 'U.S. Crude Oil Production'
+      - name: units
+        type: string
+        nullable: true
+        comment: Unit of measure for value; varies by series (million barrels per day, billion cubic feet per day, dollars per barrel, dollars per million Btu, cents per gallon)
+      - name: period
+        type: string
+        nullable: false
+        comment: Month, YYYY-MM; PK component with series_id
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: Calendar year parsed from period
+      - name: report_month
+        type: integer
+        nullable: true
+        comment: Calendar month (1-12)
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value for the month, in the unit given by units
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/steo/data/?frequency=monthly&data[0]=value&facets[seriesId][]=COPRPUS&facets[seriesId][]=PAPR_US&facets[seriesId][]=NGEXPUS_LNG&facets[seriesId][]=NGEXPUS&facets[seriesId][]=NGMPPUS&facets[seriesId][]=NGPRPUS&facets[seriesId][]=NGTCPUS&facets[seriesId][]=NGHHUUS&facets[seriesId][]=WTIPUUS&facets[seriesId][]=BREPUUS&facets[seriesId][]=MGRARUS&facets[seriesId][]=MGEIAUS&facets[seriesId][]=DSRTUUS&facets[seriesId][]=PAPR_WORLD&facets[seriesId][]=PATC_WORLD&facets[seriesId][]=COPR_WORLD&facets[seriesId][]=PAPR_OPEC&facets[seriesId][]=COPR_OPEC&facets[seriesId][]=PAPR_OPECPLUS&facets[seriesId][]=PAPR_NONOPEC&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=seriesId&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaSteoForecastTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_steo_forecast/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_steo_forecast
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -6435,6 +6536,9 @@ constraints:
     primaryKey: [series_id, report_year, report_month]
 
   eia_steo_co2_forecast:
+    primaryKey: [series_id, period]
+
+  eia_steo_forecast:
     primaryKey: [series_id, period]
 
 # ============================================================================

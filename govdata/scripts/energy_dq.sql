@@ -3462,6 +3462,99 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_steo_forecast
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'expected >= 5000 rows (20 series, 1990 onward)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values (series set, month range, headline values inside plausible bounds)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'month out of range, series count != 20, COPRPUS outside 3-20 million b/d, NGEXPUS_LNG outside 0-30 Bcf/d, or BREPUUS outside 5-300 $/bbl'
+FROM (
+  SELECT (
+    SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+    WHERE report_month NOT BETWEEN 1 AND 12
+       OR (series_id = 'COPRPUS' AND value NOT BETWEEN 3 AND 20)
+       OR (series_id = 'NGEXPUS_LNG' AND value NOT BETWEEN 0 AND 30)
+       OR (series_id = 'BREPUUS' AND value NOT BETWEEN 5 AND 300)
+  ) + (
+    SELECT CASE WHEN COUNT(DISTINCT series_id) = 20 THEN 0 ELSE 1 END
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+  ) AS bad
+) t;
+
+-- T8: pk duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, period appears more than once'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- T8: Worker coverage — verify both historical and daily bands per table
 -- ============================================================
 
