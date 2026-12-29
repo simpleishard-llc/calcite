@@ -7854,10 +7854,83 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Whether the strikes were unconstitutional is disputed and I found no court ruling that decides it. No prior Cuban attack was reported and the strikes were widely anticipated, but the administration cites a Cuban weapons buildup as justification (which Cuba denies), and \"100%\" cannot be tested.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND LOWER(title) LIKE '%cuba%' AND (LOWER(title) LIKE '%hostilit%' OR LOWER(title) LIKE '%armed forces%' OR LOWER(title) LIKE '%military%' OR LOWER(title) LIKE '%war%' OR LOWER(title) LIKE '%force%') ORDER BY latest_action_date, bill_type, bill_number"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1542','1543','1544','1547') ORDER BY section_number"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, vote_chamber, roll_number, action_date, action_text, url FROM law.bill_recorded_votes WHERE congress = 119 AND bill_type='sjres' AND bill_number=124 ORDER BY action_date"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress = 119 AND bill_type='sjres' AND bill_number=124 ORDER BY action_seq"
+    },
+    {
+     "label": "CBS live updates (quote)",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS strike report",
+     "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+    },
+    {
+     "label": "CBS prior warnings from lawmakers",
+     "url": "https://www.cbsnews.com/news/lawmakers-warn-trump-cuba-military-operation/"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6093249/trump-cuba-us-strike"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Fox News legal views",
+     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+    },
+    {
+     "label": "DOJ OLC Libya opinion (searched passages)",
+     "url": "https://www.justice.gov/sites/default/files/olc/opinions/2011/04/31/authority-military-use-in-libya_0.pdf"
+    },
+    {
+     "label": "Constitution Annotated, war clauses (LII)",
+     "url": "https://www.law.cornell.edu/constitution-conan/article-1/section-8/clause-11%E2%80%9314"
+    },
+    {
+     "label": "CRS R42699 (searched passages)",
+     "url": "https://www.everycrsreport.com/reports/R42699.html"
+    },
+    {
+     "label": "Campbell v. Clinton (searched passages)",
+     "url": "https://law.resource.org/pub/us/case/reporter/F3/203/203.F3d.19.99-5214.html"
+    },
+    {
+     "label": "Pub. L. 87-733",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    }
+   ],
+   "check_run": "q253/askamerica/2026-12-29"
   },
   {
    "id": 143,
