@@ -444,6 +444,13 @@ class QuestionDiagnosticsTest {
     assertEquals(null, firstOfType(env, "broken_field"), env.toString());
   }
 
+  @Test void aComputedPercentVersusBaseIsSignedNotAProportion() {
+    ArrayNode arr = rows("[{\"pct_vs_2024\":-12.5},{\"pct_vs_2024\":140.0}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT 100*(a/b-1) AS pct_vs_2024 FROM x.y", arr, 500);
+    assertEquals(null, firstOfType(env, "broken_field"), env.toString());
+  }
+
   @Test void aMarketShareOutsideZeroToOneHundredIsStillFlagged() {
     ArrayNode arr = rows("[{\"market_share\":140.0}]");
     ObjectNode env = QuestionDiagnostics.forQuery(null,

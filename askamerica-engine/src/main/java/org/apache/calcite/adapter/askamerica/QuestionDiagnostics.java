@@ -1680,6 +1680,10 @@ final class QuestionDiagnostics {
     };
 
     private static boolean isSignedChange(String lowerName) {
+        // "pct_vs_2024" is a comparison against a base period: signed, unbounded above.
+        if (hasToken(lowerName, "vs") || hasToken(lowerName, "versus")) {
+            return true;
+        }
         for (String token : SIGNED_CHANGE_TOKENS) {
             if (lowerName.contains(token)) {
                 return true;
