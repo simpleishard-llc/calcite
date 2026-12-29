@@ -892,6 +892,35 @@ class ClaimGroupsTest {
         claim("CBO puts the cost at $2 billion", "fidelity", "false"))));
   }
 
+  /** The accuracy score is a mean, so many true claims dilute the wrong ones: four wrong claims
+   *  earn at least 2 however long the piece is, three do not. */
+  @Test void fourInaccurateClaimsEarnAtLeastTwoPinocchios() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 30; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    for (int i = 0; i < 3; i++) {
+      claims.add(author("Wrong figure " + i, "partially false", "neutral"));
+    }
+    assertEquals(1, pinocchios(claims));
+    claims.add(author("Wrong figure 3", "partially false", "neutral"));
+    assertEquals(2, pinocchios(claims));
+    assertEquals("are mostly accurate", headlineClause(claims));
+  }
+
+  @Test void sourcesRelayedWronglyCountTowardTheFourInaccurateClaims() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 30; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    claims.add(author("Wrong figure 0", "partially false", "neutral"));
+    claims.add(author("Wrong figure 1", "partially false", "neutral"));
+    claims.add(claim("CBO puts the cost at $2 billion", "fidelity", "false"));
+    assertEquals(1, pinocchios(claims));
+    claims.add(claim("NHTSA says deaths fell 2.5 percent", "fidelity", "partially false"));
+    assertEquals(2, pinocchios(claims));
+  }
+
   @Test void aMostlyTrueClaimAloneStillAllowsZeroPinocchios() {
     ObjectNode central = author("Deaths fell to 16,750", "true", null);
     central.put("central", true);

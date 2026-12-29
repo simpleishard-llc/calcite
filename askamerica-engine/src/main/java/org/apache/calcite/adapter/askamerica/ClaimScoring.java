@@ -99,6 +99,13 @@ final class ClaimScoring {
     /** The least a piece is rated when the misleading framing is of its central claim. */
     static final int FRAMING_CENTRAL_FLOOR = 2;
 
+    /** A piece with this many claims graded partially false or worse, sources it relayed wrongly
+     *  included, is rated at least {@link #MANY_INACCURATE_FLOOR}: the accuracy score is a mean,
+     *  so a long piece could otherwise dilute any number of wrong claims down to a 1. */
+    static final int MANY_INACCURATE = 4;
+    /** The least a piece with {@link #MANY_INACCURATE} inaccurate claims is rated. */
+    static final int MANY_INACCURATE_FLOOR = 2;
+
     private static final String SUBJECT_PREFIX = GROUP_SUBJECT + ":";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -443,7 +450,8 @@ final class ClaimScoring {
      * The Washington Post Fact Checker rating the headline's block earns, 0-4, from the same
      * accuracy score as the headline's verdict: accurate 0, mostly accurate 1, partly false 2,
      * mostly false 3, false 4. A block with any checked claim graded partially false or worse
-     * is never rated 0: 0 means no inaccuracy at all, a source relayed wrongly included. A
+     * is never rated 0: 0 means no inaccuracy at all, a source relayed wrongly included. One
+     * with {@link #MANY_INACCURATE} of them is never rated below {@link #MANY_INACCURATE_FLOOR}. A
      * {@code framing} finding that applies sets a floor under the rating. -1 when no single
      * party speaks for the piece or its checked claims are too few to rate.
      */
@@ -457,9 +465,11 @@ final class ClaimScoring {
             return -1;
         }
         int a = score.path("accuracy_score").asInt();
-        boolean inaccurate = hasInaccuracy(score);
+        int inaccuracies = inaccuracies(score);
+        boolean inaccurate = inaccuracies > 0;
         int fromClaims = a >= 90 && !inaccurate ? 0 : a >= 75 ? 1 : a >= 50 ? 2 : a >= 25 ? 3 : 4;
-        return Math.max(fromClaims, framingFloor(framing));
+        int countFloor = inaccuracies >= MANY_INACCURATE ? MANY_INACCURATE_FLOOR : 0;
+        return Math.max(Math.max(fromClaims, countFloor), framingFloor(framing));
     }
 
     /** The least rating the framing finding allows; 0 when it does not apply or is absent. */
@@ -635,8 +645,13 @@ final class ClaimScoring {
     /** Whether a claim behind the headline, or a source the piece relayed, was graded
      *  partially false or worse. */
     private static boolean hasInaccuracy(JsonNode score) {
-        return score.path("inaccurate").asInt() > 0
-            || score.path("relayed_inaccurate").asInt() > 0;
+        return inaccuracies(score) > 0;
+    }
+
+    /** How many claims behind the headline, and sources the piece relayed, were graded
+     *  partially false or worse. */
+    private static int inaccuracies(JsonNode score) {
+        return score.path("inaccurate").asInt() + score.path("relayed_inaccurate").asInt();
     }
 
     /**
