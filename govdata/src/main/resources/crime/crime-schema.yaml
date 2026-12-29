@@ -4182,6 +4182,202 @@ partitionedTables:
         batchPartitionColumns: [year]
         incrementalKeys: [year]
 
+  # ---------------------------------------------------------------------------
+  # FBI NICS FIREARM BACKGROUND CHECKS - monthly by state (snapshot, PDF)
+  # ---------------------------------------------------------------------------
+  - name: nics_checks_by_state_month
+    timeColumn: year
+    # Snapshot table: the PDF restates every month since November 1998 and the FBI revises it, so
+    # overwritePartitions replaces the single partition; the hash gate skips an unchanged file.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_checks_by_state_month/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Firearm background checks run through the FBI's National Instant Criminal Background Check
+      System (NICS), one row per year, month and state or territory (50 states, DC, Guam, Northern
+      Mariana Islands, Puerto Rico, U.S. Virgin Islands), November 1998 through the latest month the
+      FBI has published (the FBI file is updated about a month in arrears). 'checks' is the raw
+      count of checks initiated, which includes permit checks and rechecks that some states run in
+      place of a purchase check (Illinois, Kentucky and Minnesota rechecks dominate their counts),
+      so it is not a count of firearm sales and is higher than the 'adjusted' series that trade
+      groups such as NSSF publish (the FBI does not publish an adjusted figure). The state rows add up
+      to less than the FBI's separate national month file; the FBI does not say which checks the state file
+      leaves out. State rows are 95-97% of it in recent years (November 2026: 2,504,481
+      by state against 2,636,639 national; December 2025: 2,220,852 against 2,299,168) and 99.9% for
+      November 1998. Quote a national month from the national file, not from this table's sum, and
+      use this table for state comparisons.
+      For permit, handgun, long gun and other detail by state and year see nics_checks_by_state_type.
+      Source: https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_month_year_by_state.pdf
+      (public domain, no key). Every row is checked against the Grand Total the PDF prints for it.
+
+    dimensions:
+      type:
+        - nics_checks_by_state_month
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the month"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month, 1 to 12"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State or territory name"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "Two-letter postal abbreviation, including DC, GU, MP, PR and VI"
+      - name: checks
+        type: long
+        nullable: false
+        comment: "Firearm background checks initiated through NICS in the month, as the FBI publishes them (raw, includes permit checks and rechecks; not firearms sold)"
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_month_year_by_state.pdf"
+      method: GET
+      response:
+        format: TEXT   # NicsChecksByStateMonthTransformer re-downloads the PDF and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsChecksByStateMonthTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_checks_by_state_month/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_checks_by_state_month
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # FBI NICS FIREARM BACKGROUND CHECKS - annual by state and type (snapshot, PDF)
+  # ---------------------------------------------------------------------------
+  - name: nics_checks_by_state_type
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_checks_by_state_type/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Firearm background checks run through the FBI's National Instant Criminal Background Check
+      System (NICS) by transaction type and firearm kind, one row per year, state or territory,
+      transaction_type and firearm_type, 2016 onward; the latest year runs to period_end (November
+      30, 2026 at the last read), so it is not a full year. transaction_type: 'permit' and
+      'permit_recheck' (a state permit used in place of a purchase check; Illinois and Kentucky
+      rechecks are in the millions), 'standard' (an ordinary dealer purchase check,
+      split by firearm_type handgun, long_gun, other or 'multiple' for one check covering several
+      kinds), 'admin', 'pre_pawn', 'redemption', 'returned_disposition', 'rentals', 'private_sale'
+      and 'return_to_seller_private_sale' (the last six split by handgun, long_gun and other,
+      rentals by handgun and long_gun only). firearm_type is 'none' for permit, permit_recheck and
+      admin. Zero counts are kept. A check is not a sale, and the FBI does not publish the 'adjusted'
+      figure trade groups quote; it is not computed here. Summing every row of a state and year gives the state total the
+      FBI prints; the monthly total by state is in nics_checks_by_state_month. 1998-2015 tables are
+      in the PDF but not loaded: the FBI leaves unreported columns blank, so numbers cannot be
+      assigned to columns from the text.
+      Source: https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_year_by_state_type.pdf
+      (public domain, no key). Every state row is checked against its printed total and the state
+      rows of each year against the printed Totals row.
+
+    dimensions:
+      type:
+        - nics_checks_by_state_type
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the table"
+      - name: period_start
+        type: date
+        nullable: false
+        comment: "First day the table covers (January 1)"
+      - name: period_end
+        type: date
+        nullable: false
+        comment: "Last day the table covers; before December 31 for the newest, partial year"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State or territory name"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "Two-letter postal abbreviation, including DC, GU, MP, PR and VI"
+      - name: transaction_type
+        type: string
+        nullable: false
+        comment: "'permit', 'permit_recheck', 'standard', 'admin', 'pre_pawn', 'redemption', 'returned_disposition', 'rentals', 'private_sale' or 'return_to_seller_private_sale'"
+      - name: firearm_type
+        type: string
+        nullable: false
+        comment: "'handgun', 'long_gun', 'other' or 'multiple'; 'none' for permit, permit_recheck and admin"
+      - name: checks
+        type: long
+        nullable: false
+        comment: "Checks of this type in the year (raw count of checks initiated; not firearms sold)"
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_year_by_state_type.pdf"
+      method: GET
+      response:
+        format: TEXT   # NicsChecksByStateTypeTransformer re-downloads the PDF and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsChecksByStateTypeTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_checks_by_state_type/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_checks_by_state_type
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4284,6 +4480,12 @@ constraints:
 
   ice_detention_deaths:
     primaryKey: [death_date, detainee_name]
+
+  nics_checks_by_state_month:
+    primaryKey: [year, month, state_abbr]
+
+  nics_checks_by_state_type:
+    primaryKey: [year, state_abbr, transaction_type, firearm_type]
 
   ice_detention_facility_population:
     primaryKey: [fiscal_year, facility_name, state, address]
