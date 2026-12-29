@@ -4019,10 +4019,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Population is confirmed on Cuba's official count (9.43 million at end-2025), though the World Bank series gives 10.94 million for 2025. The drone count is not settled: a May intelligence report said more than 300, but later reporting calls the evidence for hundreds inconclusive or says officials believe Cuba has very few.",
+   "evidence": [
+    {
+     "label": "econ.world_indicators (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT countryiso3code, indicator, \"date\", \"value\" FROM econ.world_indicators WHERE countryiso3code = 'CUB' AND indicator LIKE 'SP.POP.TOTL%' ORDER BY \"date\" DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "CBS News article with the quote",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "ONEI official population at end-2025",
+     "url": "https://www.onei.gob.cu/noticias/onei-anuncia-poblacion-efectiva-de-cuba/"
+    },
+    {
+     "label": "WLRN on the Axios report of more than 300 drones",
+     "url": "https://www.wlrn.org/americas/2026-05-18/axios-reports-cuba-acquiring-hundreds-of-drones-weighing-attacks-on-u-s-cuba-says-it-has"
+    },
+    {
+     "label": "Wall Street Journal (on tovima), \"hundreds\" not conclusive",
+     "url": "https://www.tovima.com/wsj/trumps-rationale-that-cuba-posed-drone-threat-to-u-s-draws-scrutiny"
+    },
+    {
+     "label": "Business Insider (on Yahoo), officials believe very few drones",
+     "url": "https://www.yahoo.com/news/us/articles/us-strikes-cuba-targeted-crude-022752479.html"
+    },
+    {
+     "label": "ABC News (Australia) on the 300 figure and the released photos",
+     "url": "https://www.abc.net.au/news/2026-12-29/did-cubas-weapons-pose-threat-to-us-drone-missile-capabilities/107542212"
+    },
+    {
+     "label": "Al Jazeera on the claims and denials",
+     "url": "https://www.aljazeera.com/news/2026/12/28/did-cubas-missiles-drones-really-pose-a-threat-to-the-us"
+    },
+    {
+     "label": "Yahoo summary of the 300 estimate and its caveats",
+     "url": "https://www.yahoo.com/news/us/articles/u-intelligence-claims-cuba-holds-164153810.html"
+    },
+    {
+     "label": "Los Angeles Times (on Yahoo), experts on the drones shown",
+     "url": "https://www.yahoo.com/news/us/articles/drones-cited-cuba-attack-pose-225528703.html"
+    }
+   ],
+   "check_run": "q223/askamerica/2026-12-29"
   },
   {
    "id": 76,
@@ -4051,10 +4094,109 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "No request for an authorization for use of military force or a declaration of war against Cuba appears in the congressional bill data (through Dec. 24) or in the December Congressional Record issues searched (through Dec. 28). Contemporaneous reporting says the strikes were carried out without authorization having been sought.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT MAX(introduced_date) AS max_introduced, MAX(latest_action_date) AS max_action, COUNT(*) AS n FROM law.bills WHERE congress = 119"
+    },
+    {
+     "label": "law.bill_titles (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_titles-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_type, b.bill_number, b.title, MAX(b.title_type) AS title_type FROM law.bill_titles b WHERE b.congress = 119 AND (b.title ILIKE '% Cuba%' OR (b.title ILIKE '%authoriz%' AND b.title ILIKE '%military force%')) GROUP BY b.bill_type, b.bill_number, b.title ORDER BY b.bill_type, b.bill_number, b.title"
+    },
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 29, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT MAX(date_issued) AS max_date, COUNT(*) AS n FROM fedregister.presidential_documents WHERE date_issued >= '2026-10-01'"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "CBS News congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS News strikes story",
+     "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+    },
+    {
+     "label": "ABC News",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "CNBC",
+     "url": "https://cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html"
+    },
+    {
+     "label": "GPB/NPR",
+     "url": "https://www.gpb.org/news/2026/12/28/will-strikes-on-cuba-pressure-the-new-congress-reassert-its-power-over-war"
+    },
+    {
+     "label": "Record Dec. 7",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-07/pdf/CREC-2026-12-07.pdf"
+    },
+    {
+     "label": "Record Dec. 8",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08.pdf"
+    },
+    {
+     "label": "Record Dec. 9",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/pdf/CREC-2026-12-09.pdf"
+    },
+    {
+     "label": "Record Dec. 10",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10.pdf"
+    },
+    {
+     "label": "Record Dec. 11",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/pdf/CREC-2026-12-11.pdf"
+    },
+    {
+     "label": "Record Dec. 14",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/pdf/CREC-2026-12-14.pdf"
+    },
+    {
+     "label": "Record Dec. 15",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/pdf/CREC-2026-12-15.pdf"
+    },
+    {
+     "label": "Record Dec. 16",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16.pdf"
+    },
+    {
+     "label": "Record Dec. 17",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/pdf/CREC-2026-12-17.pdf"
+    },
+    {
+     "label": "Record Dec. 18",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18.pdf"
+    },
+    {
+     "label": "Record Dec. 19",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/pdf/CREC-2026-12-19.pdf"
+    },
+    {
+     "label": "Record Dec. 21",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf"
+    },
+    {
+     "label": "Record Dec. 24",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf"
+    },
+    {
+     "label": "Record Dec. 28",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-29"
   },
   {
    "id": 77,
