@@ -646,6 +646,78 @@ SELECT 'crime', 'cde_arrests', 'T8_worker_coverage',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests', allow_moved_paths := true);
 
 -- ============================================================================
+-- cde_arrests_by_offense (arrestee demographics per offense; partitioned by type/year)
+-- ============================================================================
+
+-- T1_existence
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T2_row_count
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 100000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 100000, '51 states x 48 offenses x ~60 demographic labels per year'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true) LIMIT 3;
+
+-- T4_all_null_cols
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5_all_same_value
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6_pk_nulls
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'NULL primary key, offense or count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true)
+WHERE state_abbr IS NULL OR year IS NULL OR offense_code IS NULL OR offense IS NULL
+   OR section IS NULL OR label IS NULL OR "count" IS NULL;
+
+-- T7_expected_values
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T7_expected_values',
+  CASE WHEN COUNT(DISTINCT offense_code) = 48 AND COUNT(DISTINCT section) = 4 AND COUNT(DISTINCT state_abbr) = 51 AND MIN("count") >= 0 AND SUM(CASE WHEN offense_code IN ('158', '300') THEN "count" ELSE 0 END) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT offense_code), 48, '48 offense codes, 4 sections, 51 states, non-negative, marijuana and vagrancy arrests present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true);
+
+-- T8_pk_duplicates
+INSERT INTO dq_results
+SELECT 'crime', 'cde_arrests_by_offense', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (state_abbr, year, offense_code, section, label)'
+FROM (
+  SELECT state_abbr, year, offense_code, section, label
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_arrests_by_offense', allow_moved_paths := true)
+  GROUP BY ALL HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================================
 -- cde_nibrs_offenses (FBI CDE NIBRS human trafficking; partitioned by type/year)
 -- ============================================================================
 
@@ -3189,3 +3261,318 @@ SELECT 'crime', 'nics_checks_by_state_type', 'T7_negative',
   COUNT(*), 0, 'negative checks'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nics_checks_by_state_type', allow_moved_paths := true)
 WHERE checks < 0;
+
+-- eoir_asylum_applications_by_year (EOIR Adjudication Statistics; partitioned by type only)
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 10 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 10, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true))
+  WHERE null_percentage = 100
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is the single-value partition column; one edition shares one data_generated date
+    AND column_name NOT IN ('type', 'data_generated')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true)
+WHERE fiscal_year IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year) rows'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true)
+  GROUP BY fiscal_year HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2019 total filed near 217,505 (EOIR restates each edition)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true)
+WHERE fiscal_year = 2019 AND total_filed BETWEEN 200000 AND 235000;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_applications_by_year', 'T7_total_is_sum',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'total_filed = affirmative + defensive'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_applications_by_year', allow_moved_paths := true)
+WHERE total_filed <> affirmative_filed + defensive_filed;
+
+-- eoir_asylum_decisions_by_year (EOIR Adjudication Statistics; partitioned by type only)
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 10 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 10, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true))
+  WHERE null_percentage = 100
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is the single-value partition column; one edition shares one data_generated date
+    AND column_name NOT IN ('type', 'data_generated')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true)
+WHERE fiscal_year IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year) rows'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true)
+  GROUP BY fiscal_year HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2019 grants near 18,865 and denials near 45,294'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true)
+WHERE fiscal_year = 2019 AND grants BETWEEN 18000 AND 20000 AND denials BETWEEN 43000 AND 48000;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_year', 'T7_total_is_sum',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'total_decisions = sum of outcomes'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_year', allow_moved_paths := true)
+WHERE total_decisions <> grants + denials + abandonment + not_adjudicated + withdrawn + admin_closure;
+
+-- eoir_asylum_decisions_by_nationality (EOIR Adjudication Statistics; partitioned by type only)
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true))
+  WHERE null_percentage = 100
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is the single-value partition column
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'fiscal_year IS NULL OR nationality IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true)
+WHERE fiscal_year IS NULL OR nationality IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (fiscal_year, nationality) rows'
+FROM (
+  SELECT fiscal_year, nationality
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true)
+  GROUP BY fiscal_year, nationality HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'FY2023 China grants=3481 denials=765 other=2127 total=6373'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true)
+WHERE fiscal_year = 2023 AND nationality = 'CHINA' AND grants = 3481 AND denials = 765 AND other_outcomes = 2127 AND total_decisions = 6373;
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T7_total_is_sum',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'published total matches the published parts where all are present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true)
+WHERE total_decisions <> grants + denials + other_outcomes + COALESCE(admin_closure, 0);
+
+INSERT INTO dq_results
+SELECT 'crime', 'eoir_asylum_decisions_by_nationality', 'T7_completed_years',
+  CASE WHEN COUNT(*) = 6 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 6, 'FY2018, 2019, 2021-2024 each with at least 150 nationalities'
+FROM (
+  SELECT fiscal_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/eoir_asylum_decisions_by_nationality', allow_moved_paths := true)
+  WHERE fiscal_year IN (2018, 2019, 2021, 2022, 2023, 2024)
+  GROUP BY fiscal_year HAVING COUNT(*) >= 150
+);
+-- ============================================================================
+-- nypd_subway_complaints
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 15000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 15000, 'expected >= 15000 rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true))
+  -- premises_type is the subway premises value or NULL by the table's source filter
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'premises_type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'complaint_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE complaint_id IS NULL OR report_date IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T6_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (complaint_id, latitude, longitude) rows'
+FROM (
+  SELECT complaint_id, latitude, longitude FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+  GROUP BY complaint_id, latitude, longitude HAVING COUNT(*) > 1
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_year_matches_report_date',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows whose year partition differs from report_date'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE CAST(year AS INTEGER) <> EXTRACT(YEAR FROM report_date);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_subway_scope',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'rows that are neither subway premises nor Transit Police with withheld premises'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE NOT (COALESCE(premises_type = 'TRANSIT - NYC SUBWAY', FALSE) OR (premises_type IS NULL AND COALESCE(jurisdiction_code = 1, FALSE)));
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_no_null_sentinel',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'literal (null) strings left in text columns'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE station_name = '(null)' OR offense_description = '(null)' OR premises_type = '(null)';
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_complete_year_volume',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'complete report years with fewer than 5000 records'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE CAST(year AS INTEGER) IN (SELECT CAST(year AS INTEGER) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true) WHERE CAST(year AS INTEGER) < EXTRACT(YEAR FROM CURRENT_DATE) GROUP BY 1 HAVING COUNT(*) < 5000);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T7_robbery_and_assault_present',
+  CASE WHEN COUNT(DISTINCT offense_key_code) = 3 THEN 'pass' ELSE 'fail' END,
+  COUNT(DISTINCT offense_key_code), 3, 'robbery (105), felony assault (106) and misdemeanor assault (344) present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true)
+WHERE offense_key_code IN (105, 106, 344);
+
+INSERT INTO dq_results
+SELECT 'crime', 'nypd_subway_complaints', 'T8_year_range',
+  CASE WHEN MIN(CAST(year AS INTEGER)) BETWEEN 2006 AND EXTRACT(YEAR FROM CURRENT_DATE) - 2 THEN 'pass' ELSE 'fail' END,
+  MIN(CAST(year AS INTEGER)), 2006, 'min year within 2006..current-2'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/nypd_subway_complaints', allow_moved_paths := true);
+

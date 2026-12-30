@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -134,7 +135,7 @@ class CdoDataTransformerTest {
     assertEquals("GHCND:USW00094846", station.get("station_id").asText());
     assertEquals("CHICAGO OHARE INTERNATIONAL AIRPORT, IL US",
         station.get("station_name").asText());
-    assertEquals("17", station.get("state_fips").asText());
+    assertFalse(station.has("state_fips"));
     assertEquals(41.9606, station.get("latitude").doubleValue(), 0.001);
     assertEquals(-87.9317, station.get("longitude").doubleValue(), 0.001);
     assertEquals(201.8, station.get("elevation").doubleValue(), 0.1);
