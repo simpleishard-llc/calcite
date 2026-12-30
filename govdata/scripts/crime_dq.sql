@@ -2210,15 +2210,15 @@ FROM (
   GROUP BY fiscal_year, geo_level, geography HAVING COUNT(*) > 1
 );
 
--- T7: spot-check against the published OHSS Table 42 (FY2014 Total: 404,700 removals,
--- 172,100 criminal, 232,600 non-criminal)
+-- T7: spot-check against the OHSS removals-by-known-criminal-status sheet (FY2015 Total: 323,860
+-- removals, 137,470 criminal, 186,390 non-criminal)
 INSERT INTO dq_results
 SELECT 'crime', 'dhs_removals_by_criminal_status', 'T7_expected_values',
   CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 1, 'FY2014 total removals=404700 criminal=172100 non_criminal=232600'
+  COUNT(*), 1, 'FY2015 total removals=323860 criminal=137470 non_criminal=186390'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/dhs_removals_by_criminal_status', allow_moved_paths := true)
-WHERE fiscal_year = 2014 AND geo_level = 'total' AND removals_total = 404700
-  AND removals_criminal = 172100 AND removals_non_criminal = 232600;
+WHERE fiscal_year = 2015 AND geo_level = 'total' AND removals_total = 323860
+  AND removals_criminal = 137470 AND removals_non_criminal = 186390;
 
 -- ============================================================================
 -- vera_county_jail_population (Vera Incarceration Trends county jail file; snapshot table partitioned by type only)

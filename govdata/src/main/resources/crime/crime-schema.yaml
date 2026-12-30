@@ -3015,7 +3015,7 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
-  # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics, Table 39
+  # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics
   # ---------------------------------------------------------------------------
   - name: dhs_repatriations_by_year
     timeColumn: fiscal_year  # observation time; this table has no column named 'year'
@@ -3034,8 +3034,8 @@ partitionedTables:
         - *partition_type
     comment: >
       DHS removals and returns (deportations) by fiscal year, FY1892 onward, from the DHS Office
-      of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics, Table 39
-      (enforcement workbook). Removals are movements out of the US under an order of removal;
+      of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics, the
+      enforcement workbook's repatriations sheet. Removals are movements out of the US under an order of removal;
       returns are movements out without one, split into enforcement returns and administrative
       returns (administrative returns exist from FY2009; enforcement returns from FY1927 and,
       before FY2009, include all returns); Title 42 expulsions are the COVID-19 public-health
@@ -3114,7 +3114,7 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
-  # DHS REMOVALS BY CRIMINAL STATUS - OHSS Yearbook of Immigration Statistics, Table 42
+  # DHS REMOVALS BY CRIMINAL STATUS - OHSS Yearbook of Immigration Statistics
   # ---------------------------------------------------------------------------
   - name: dhs_removals_by_criminal_status
     timeColumn: fiscal_year  # observation time; this table has no column named 'year'
@@ -3130,8 +3130,8 @@ partitionedTables:
     comment: >
       DHS removals (deportations) by known criminal status and region or country of nationality,
       from the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration
-      Statistics, Table 42 (enforcement workbook), FY2014 onward (the newest workbook published
-      covers FY2023). "Criminal" is the known-criminal-conviction flag recorded at removal;
+      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2015
+      onward (the newest workbook published covers FY2024). "Criminal" is the known-criminal-conviction flag recorded at removal;
       "non-criminal" are removals with no known conviction. Removals only - returns and Title 42
       expulsions are not in this table (see dhs_repatriations_by_year for the all-years totals).
       geo_level is 'total' (all nationalities, one row per year), 'region' (Africa, Asia, Europe,

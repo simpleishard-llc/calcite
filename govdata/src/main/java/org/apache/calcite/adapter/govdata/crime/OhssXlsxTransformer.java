@@ -35,6 +35,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -154,6 +155,27 @@ public abstract class OhssXlsxTransformer implements ResponseTransformer {
       throw new IllegalStateException("workbook has no sheet '" + name + "'");
     }
     return sheet;
+  }
+
+  /**
+   * The sheet whose title line starts with {@code titlePrefix} (compared case-insensitively). The
+   * Yearbook renumbers its tables between editions, so a sheet is found by what it says, never by
+   * its "Table N" tab name.
+   */
+  protected static Sheet sheetTitled(XSSFWorkbook workbook, String titlePrefix) {
+    String wanted = titlePrefix.toUpperCase(Locale.ROOT);
+    for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+      Sheet sheet = workbook.getSheetAt(i);
+      int last = Math.min(sheet.getLastRowNum(), 6);
+      for (int r = 0; r <= last; r++) {
+        Row row = sheet.getRow(r);
+        String title = row == null ? null : text(row.getCell(0));
+        if (title != null && title.toUpperCase(Locale.ROOT).startsWith(wanted)) {
+          return sheet;
+        }
+      }
+    }
+    throw new IllegalStateException("workbook has no sheet titled '" + titlePrefix + "'");
   }
 
   protected static Row row(Sheet sheet, int index) {
