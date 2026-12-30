@@ -238,7 +238,10 @@ ONCE_MODE_GROUPS=(
 # A requested table (GOVDATA_TABLES, set by force-reprocess.sh --tables) that this script assigns to a group
 # the current MODE does not run would otherwise be skipped silently and the pool would report success
 # (govdata-ops#2581: cms_open_payments sat in a ONCE group and a year-range reprocess did nothing).
-# Fail instead. Args: MODE label, then the group entries this MODE does NOT run.
+# Exit $SLOT_NOT_APPLICABLE_EXIT instead: run-pool.sh counts it as a skipped slot, not a failure, so a
+# force-reprocess.sh call (which starts a historical and a daily slot) is not failed by the slot that
+# cannot reach the table; its as_of check still fails the run when no slot loaded the table.
+# Args: MODE label, then the group entries this MODE does NOT run.
 require_requested_tables_reachable() {
   local mode="$1"; shift
   [ -n "${GOVDATA_TABLES:-}" ] || return 0
@@ -247,13 +250,13 @@ require_requested_tables_reachable() {
     for entry in "$@"; do
       case ",${entry#*|}," in
         *",${tbl},"*)
-          log_info "$WORKER_ID: ERROR — requested table $tbl belongs to group ${entry%%|*}, which mode '$mode' does not run"
+          log_info "$WORKER_ID: requested table $tbl belongs to group ${entry%%|*}, which mode '$mode' does not run"
           bad=1
           ;;
       esac
     done
   done
-  [ "$bad" -eq 0 ] || exit 2
+  [ "$bad" -eq 0 ] || exit "$SLOT_NOT_APPLICABLE_EXIT"
 }
 
 run_year_health_tables() {
