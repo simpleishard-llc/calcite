@@ -26,6 +26,7 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,9 +43,9 @@ import java.util.NoSuchElementException;
  * record then continues on the next line, and the break becomes a space) or a stray tab (the
  * surplus fields are rejoined into the narrative with a space; the same for a quoted
  * free-text field, whose quotes are dropped). A header that is not one of the
- * two known shapes (the narrative column is {@code Narrative} in older years and
- * {@code Narrative_1} later), a record that cannot be completed, an unparseable value, a missing
- * required value or a repeated case number fails the run.
+ * known shapes (the narrative column is {@code Narrative} in older years and
+ * {@code Narrative_1} later; the 1999 file spells three other columns out), a record that
+ * cannot be completed, an unparseable value, a missing required value or a repeated case number fails the run.
  */
 public class NeissInjuriesTransformer implements StreamingResponseTransformer {
 
@@ -54,6 +55,13 @@ public class NeissInjuriesTransformer implements StreamingResponseTransformer {
       "Treatment_Date", "Age", "Sex", "Race", "Other_Race", "Hispanic", "Body_Part", "Diagnosis",
       "Other_Diagnosis", "Body_Part_2", "Diagnosis_2", "Other_Diagnosis_2", "Disposition",
       "Location", "Fire_Involvement", "Product_1", "Product_2", "Product_3", "Alcohol", "Drug");
+  /** Spellings of three columns in the earliest files (1999), mapped to the later ones. */
+  private static final Map<String, String> HEADER_ALIASES = new HashMap<String, String>();
+  static {
+    HEADER_ALIASES.put("Hispanic Origin", "Hispanic");
+    HEADER_ALIASES.put("Alcohol involved", "Alcohol");
+    HEADER_ALIASES.put("Drug involved", "Drug");
+  }
   private static final List<String> HEADER_SUFFIX = Arrays.asList("Stratum", "PSU", "Weight");
   private static final int NARRATIVE = HEADER_PREFIX.size();
   private static final int FIELDS = NARRATIVE + 1 + HEADER_SUFFIX.size();
@@ -157,7 +165,9 @@ public class NeissInjuriesTransformer implements StreamingResponseTransformer {
     }
     List<String> h = new ArrayList<String>();
     for (String f : line.split("\t", -1)) {
-      h.add(f.trim().replace("\"", ""));
+      String name = f.trim().replace("\"", "");
+      String canonical = HEADER_ALIASES.get(name);
+      h.add(canonical != null ? canonical : name);
     }
     if (h.size() != FIELDS || !h.subList(0, NARRATIVE).equals(HEADER_PREFIX)
         || !h.subList(NARRATIVE + 1, FIELDS).equals(HEADER_SUFFIX)
