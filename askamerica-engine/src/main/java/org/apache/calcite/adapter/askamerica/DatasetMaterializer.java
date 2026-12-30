@@ -110,7 +110,7 @@ final class DatasetMaterializer {
         throw new IllegalArgumentException("Column " + rs.getMetaData().getColumnLabel(col)
             + " holds a non-finite number, which cannot be stored in a dataset.");
       }
-      return Double.toString(v);
+      return approximateLiteral(v);
     }
     case Types.DECIMAL: case Types.NUMERIC: {
       java.math.BigDecimal v = rs.getBigDecimal(col);
@@ -133,6 +133,18 @@ final class DatasetMaterializer {
       return v == null ? "NULL" : "'" + v.replace("'", "''") + "'";
     }
     }
+  }
+
+  /**
+   * Writes {@code v} as an approximate-numeric literal. {@link Double#toString} gives a plain
+   * decimal (e.g. {@code 1.5}) in the ordinary range and an exponent form ({@code 1.0E-9})
+   * outside it; Calcite types the first as DECIMAL and the second as DOUBLE, and a VALUES
+   * column holding both fails at execution with a ClassCastException. An explicit exponent on
+   * every literal keeps the whole column DOUBLE.
+   */
+  private static String approximateLiteral(double v) {
+    String text = Double.toString(v);
+    return text.indexOf('E') >= 0 ? text : text + "E0";
   }
 
   private static String castType(String dataset, String column, int jdbcType, int precision,
