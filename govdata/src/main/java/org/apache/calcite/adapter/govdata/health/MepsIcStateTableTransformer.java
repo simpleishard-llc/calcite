@@ -99,9 +99,6 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
     }
   }
 
-  private static final String WORKBOOK_URL =
-      "https://meps.ahrq.gov/data_stats/summ_tables/insr/excel/%d/%s%d.xlsx";
-
   /** Workbook rows per survey year, so the 16 table requests of a year fetch 52 files once. */
   private static final Map<Integer, Map<String, List<Map<String, Object>>>> WORKBOOK_YEARS =
       new HashMap<Integer, Map<String, List<Map<String, Object>>>>();
@@ -166,8 +163,9 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
     geographies.add(US);
     geographies.addAll(STATE_ABBR.keySet());
     for (String geo : geographies) {
-      String url = String.format(WORKBOOK_URL, year, MepsIcStateWorkbookReader.fileStem(geo),
-          year);
+      String url = String.format(
+          "https://meps.ahrq.gov/data_stats/summ_tables/insr/excel/%d/%s%d.xlsx",
+          year, MepsIcStateWorkbookReader.fileStem(geo), year);
       byte[] body = downloadBytes(url);
       for (Map<String, Object> row
           : MepsIcStateWorkbookReader.read(body, year, geo, numbers, url)) {
@@ -190,7 +188,7 @@ public class MepsIcStateTableTransformer implements StreamingResponseTransformer
 
   private static byte[] downloadBytes(String url) throws IOException {
     HttpRequest req = HttpRequest.newBuilder(URI.create(url))
-        .timeout(Duration.ofSeconds(120))
+        .timeout(Duration.ofMinutes(2))
         .GET()
         .build();
     try {
