@@ -848,8 +848,9 @@ partitionedTables:
       to the Senate, Acts Approved by the President), whose package_id is DCPD-<year><NAME> rather
       than a nine-digit number and whose date_issued is the date GPO compiled the index, so it
       runs ahead of the newest remarks: use the numbered package_ids, not MAX(date_issued), to see
-      how current the speeches are. Package numbers are not contiguous; GPO leaves gaps (18 numbers
-      in 2026 were never issued). Coverage
+      how current the speeches are. govinfo's published listing is not a complete index
+      of the collection, so the loader also probes package numbers near each month's listed
+      range and keeps those whose dateIssued falls in the month. Coverage
       starts at GOVDATA_START_YEAR (default 2010).
 
     dimensions:
