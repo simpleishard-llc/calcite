@@ -4446,10 +4446,55 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No declaration of war or enacted Cuba-specific force authorization was found in the 119th Congress. The 1962 Cuba resolution (P.L. 87-733), which some cite for the strikes, mentions \"the use of arms\" but lacks the express authorization statement 50 U.S.C. § 1547(a)(1) requires, and whether it covers these strikes is a disputed legal reading.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress IN (119,120) AND (LOWER(title) LIKE '%cuba%' OR (bill_type IN ('hjres','sjres') AND (LOWER(title) LIKE '%use of military force%' OR LOWER(title) LIKE '%use of force%' OR LOWER(title) LIKE '%declar%war%' OR LOWER(title) LIKE '%hostilities%'))) ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, release_point, section_text FROM law.usc_sections WHERE title_number='50' AND section_number IN ('1541','1547')"
+    },
+    {
+     "label": "NPR, Dec. 29",
+     "url": "https://www.npr.org/2026/12/29/nx-s1-6095061/un-security-council-emergency-meeting-trump-cuba-attack"
+    },
+    {
+     "label": "NPR, Dec. 28",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "P.L. 87-733, 76 Stat. 697",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    },
+    {
+     "label": "Lawfare on the 1962 resolution",
+     "url": "https://www.lawfaremedia.org/article/remembering-the-cuban-missile-crisis-executive-unilateralism-or-congressional-drive-toward-the-brink"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Senators' letter, Dec. 29",
+     "url": "https://www.hickenlooper.senate.gov/wp-content/uploads/2026/12/Hickenlooper-Cuba-Military-Action-Letter.pdf"
+    },
+    {
+     "label": "S.J. Res. 124 as introduced",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119sjres124is/html/BILLS-119sjres124is.htm"
+    }
+   ],
+   "check_run": "q225/askamerica/2026-12-30"
   },
   {
    "id": 86,
@@ -4478,10 +4523,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Officials reportedly told congressional leaders that Cuba was not planning an imminent attack, but no published official finding or agreed intelligence says whether there was an imminent threat. The underlying intelligence is unreleased, and the Speaker publicly described the target as an \"imminent threat\" while the Senate Intelligence Committee's top Democrat said he had seen no intelligence showing one.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_document_text (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_document_text-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, POSITION('imminent' IN LOWER(body_text)) AS imminent_pos, POSITION('unusual and extraordinary threat' IN LOWER(body_text)) AS threat_pos FROM fedregister.fr_document_text WHERE \"year\" = 2026 AND \"month\" = 2 AND document_number = '2026-02250'"
+    },
+    {
+     "label": "NPR Dec. 29",
+     "url": "https://www.npr.org/2026/12/29/nx-s1-6095061/un-security-council-emergency-meeting-trump-cuba-attack"
+    },
+    {
+     "label": "NPR Dec. 28 (Warner statement, classified session)",
+     "url": "https://www.npr.org/2026/12/28/nx-s1-6094055/will-strikes-on-cuba-pressure-the-new-congress-to-reassert-its-power-over-war"
+    },
+    {
+     "label": "ABC News live updates",
+     "url": "https://abcnews.com/International/live-updates/cuba-strike-live-updates-trump-us-targeted-cuban?id=139205514&entryId=139228903"
+    },
+    {
+     "label": "NBC News on Waltz",
+     "url": "https://www.nbcnews.com/politics/trump-administration/mike-waltz-declines-say-cuba-posed-imminent-threat-us-rcna616970"
+    },
+    {
+     "label": "Reason on Trump's remarks",
+     "url": "https://reason.com/2026/12/28/trump-admits-there-was-no-imminent-threat-before-cuban-strikes/"
+    },
+    {
+     "label": "KSLA, Johnson statement",
+     "url": "https://www.ksla.com/2026/12/28/speaker-mike-johnson-responds-strikes-cuba/"
+    }
+   ],
+   "check_run": "q226/askamerica/2026-12-30"
   },
   {
    "id": 87,
