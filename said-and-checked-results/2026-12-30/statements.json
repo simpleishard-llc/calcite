@@ -4046,10 +4046,61 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No authorization is confirmed: a search of bills in the current Congress and a letter from 18 Democratic senators show none for the strikes. Consultation is disputed: the State Department says Rubio reached out to more than a dozen members before the strikes and Speaker Johnson says he was told shortly before, while Democratic leaders say they were not consulted.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (LOWER(title) LIKE '%cuba%') ORDER BY introduced_date"
+    },
+    {
+     "label": "NPR",
+     "url": "https://www.npr.org/2026/12/29/nx-s1-6095061/un-security-council-emergency-meeting-trump-cuba-attack"
+    },
+    {
+     "label": "CBS live updates",
+     "url": "https://cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana"
+    },
+    {
+     "label": "CBS congressional reaction",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS strike timing",
+     "url": "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+    },
+    {
+     "label": "Senators' letter (Sen. Murray)",
+     "url": "https://www.murray.senate.gov/murray-hickenlooper-schumer-kaine-schiff-and-colleagues-demand-answers-from-trump-on-u-s-military-action-in-cuba/"
+    },
+    {
+     "label": "ABC strike story",
+     "url": "https://abcnews.com/International/us-launches-precision-strike-cuba-trump/story?id=139204908"
+    },
+    {
+     "label": "ABC congressional reaction",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "CNN",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "MS NOW",
+     "url": "https://www.ms.now/news/democrats-vow-action-cuba-strikes-private-conference-call"
+    },
+    {
+     "label": "Daily Beast",
+     "url": "https://www.thedailybeast.com/gang-of-eight-member-spills-on-missing-marco-rubios-call"
+    },
+    {
+     "label": "NBC News",
+     "url": "https://www.nbcnews.com/world/latin-america/us-launches-military-strike-cuba-rcna616710"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-30"
   },
   {
    "id": 78,
