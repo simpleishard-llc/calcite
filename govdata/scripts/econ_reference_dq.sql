@@ -807,6 +807,17 @@ SELECT 'econ_reference', 'fred_curated_series', 'T10_cps_earnings_series',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/fred_curated_series', allow_moved_paths := true)
   WHERE series IN ('LES1252881500Q', 'LES1252881600Q', 'LEU0252911200Q', 'LEU0252911500Q'));
 
+-- T9: expected_values: the Z.1 net worth series carry quarterly metadata in millions of dollars
+INSERT INTO dq_results
+SELECT 'econ_reference', 'fred_curated_series', 'T9_z1_net_worth_metadata',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  n, 2, 'TNWBSHNO and BOGZ1FL192090005Q present, frequency_short Q, units Millions of U.S. Dollars'
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ_reference/fred_curated_series', allow_moved_paths := true)
+  WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q')
+    AND frequency_short = 'Q' AND units = 'Millions of U.S. Dollars'
+);
+
 -- ─────────────────────────────────────────────────────────────
 -- SUMMARY
 -- ─────────────────────────────────────────────────────────────
