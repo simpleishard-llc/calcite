@@ -1085,12 +1085,16 @@ class PGPipelineTrackerCoverageTest {
     Map<String, Set<String>> result =
         tracker.bulkGetCompletedTablesByKeySuffix(keys, "staging", "__year=2024");
 
-    verify(mockConnection).prepareStatement(
-        "SELECT source_key, table_name FROM pipeline_tracker "
-            + "WHERE phase = ? AND state = 'complete' AND right(source_key, ?) = ?");
-    verify(ps).setString(1, "staging");
-    verify(ps).setInt(2, "__year=2024".length());
-    verify(ps).setString(3, "__year=2024");
+    org.mockito.ArgumentCaptor<String> sql = org.mockito.ArgumentCaptor.forClass(String.class);
+    verify(mockConnection).prepareStatement(sql.capture());
+    // Must probe the reversed-key index per table name, never filter with a bare right().
+    assertTrue(sql.getValue().contains("reverse(p.source_key) LIKE ?"), sql.getValue());
+    assertTrue(sql.getValue().contains("p.table_name = t.tn"), sql.getValue());
+    verify(ps, org.mockito.Mockito.times(3)).setString(org.mockito.ArgumentMatchers.anyInt(),
+        org.mockito.ArgumentMatchers.eq("staging"));
+    verify(ps).setString(4, "4202=raey__%");
+    verify(ps).setInt(5, "__year=2024".length());
+    verify(ps).setString(6, "__year=2024");
     verify(mockConnection, never()).createArrayOf(anyString(), org.mockito.ArgumentMatchers.any());
     assertEquals(1, result.size(), "only keys with completed tables are returned: " + result);
     assertEquals(2, result.get("k0__year=2024").size());

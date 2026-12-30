@@ -398,12 +398,28 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
       return bulkGetCompletedTables(sourceKeys, phase);
     }
     long start = System.currentTimeMillis();
-    String sql = "SELECT source_key, table_name FROM pipeline_tracker "
-        + "WHERE phase = ? AND state = 'complete' AND right(source_key, ?) = ?";
+    // A bare right(source_key, n) = ? filter cannot use any index, so at production size (34M
+    // rows, 5 GB heap) every year cost a full parallel sequential scan. Enumerate the phase's
+    // table names with a loose index scan, then probe the reversed-key suffix index once per
+    // table name: reverse(source_key) LIKE '<reversed suffix>%' is a range on that index. The
+    // right() predicate stays as the exact recheck because '_' in the LIKE pattern is a wildcard.
+    String sql = "WITH RECURSIVE t AS ("
+        + "SELECT min(table_name) AS tn FROM pipeline_tracker WHERE phase = ? "
+        + "UNION ALL "
+        + "SELECT (SELECT min(table_name) FROM pipeline_tracker "
+        + "WHERE phase = ? AND table_name > t.tn) FROM t WHERE t.tn IS NOT NULL) "
+        + "SELECT p.source_key, p.table_name FROM t JOIN LATERAL ("
+        + "SELECT source_key, table_name FROM pipeline_tracker p "
+        + "WHERE p.phase = ? AND p.table_name = t.tn AND p.state = 'complete' "
+        + "AND reverse(p.source_key) LIKE ? AND right(p.source_key, ?) = ?) p ON true "
+        + "WHERE t.tn IS NOT NULL";
     try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
       stmt.setString(1, phase);
-      stmt.setInt(2, keySuffix.length());
-      stmt.setString(3, keySuffix);
+      stmt.setString(2, phase);
+      stmt.setString(3, phase);
+      stmt.setString(4, reverseSuffix(keySuffix) + "%");
+      stmt.setInt(5, keySuffix.length());
+      stmt.setString(6, keySuffix);
       try (ResultSet rs = stmt.executeQuery()) {
         while (rs.next()) {
           String sourceKey = rs.getString(1);
