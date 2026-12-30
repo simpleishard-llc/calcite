@@ -1497,6 +1497,8 @@ public class HttpSourceConfig {
     private final String quarterField;
     /** When false, field values are compared without single-quote wrapping (numeric Socrata fields). */
     private final boolean quoteValues;
+    /** Columns identifying one record version for {@code computed_delta}; empty when unused. */
+    private final List<String> keyFields;
 
     public IncrementalConfig(String sinceDate, String sinceYear, String sinceQuarter,
         String filterParam, String dateField, String yearField, String quarterField) {
@@ -1515,6 +1517,15 @@ public class HttpSourceConfig {
         String untilDate, String untilYear,
         String filterParam, String dateField, String yearField, String quarterField,
         boolean quoteValues) {
+      this(sinceDate, sinceYear, sinceQuarter, untilDate, untilYear, filterParam, dateField,
+          yearField, quarterField, quoteValues, Collections.<String>emptyList());
+    }
+
+    private IncrementalConfig(String sinceDate, String sinceYear, String sinceQuarter,
+        String untilDate, String untilYear,
+        String filterParam, String dateField, String yearField, String quarterField,
+        boolean quoteValues, List<String> keyFields) {
+      this.keyFields = keyFields;
       this.sinceDate = sinceDate;
       this.sinceYear = sinceYear;
       this.sinceQuarter = sinceQuarter;
@@ -1537,6 +1548,7 @@ public class HttpSourceConfig {
     public String getYearField() { return yearField; }
     public String getQuarterField() { return quarterField; }
     public boolean isQuoteValues() { return quoteValues; }
+    public List<String> getKeyFields() { return keyFields; }
 
     private String q(String value) {
       return quoteValues ? "'" + value + "'" : value;
@@ -1592,6 +1604,21 @@ public class HttpSourceConfig {
       return null;
     }
 
+    private static List<String> parseKeyFields(Object value) {
+      if (value == null) {
+        return Collections.<String>emptyList();
+      }
+      if (!(value instanceof List) || ((List<?>) value).isEmpty()) {
+        throw new IllegalArgumentException(
+            "incremental.keyFields must be a non-empty list of column names, got: " + value);
+      }
+      List<String> fields = new ArrayList<String>();
+      for (Object field : (List<?>) value) {
+        fields.add(String.valueOf(field));
+      }
+      return Collections.unmodifiableList(fields);
+    }
+
     public static IncrementalConfig fromMap(Map<String, Object> map) {
       if (map == null) {
         return null;
@@ -1609,7 +1636,8 @@ public class HttpSourceConfig {
           (String) map.get("dateField"),
           (String) map.get("yearField"),
           (String) map.get("quarterField"),
-          quoteValues);
+          quoteValues,
+          parseKeyFields(map.get("keyFields")));
     }
   }
 
@@ -1624,9 +1652,10 @@ public class HttpSourceConfig {
     private final long retryBackoffMs;
     private final long readTimeoutMs;
     private final boolean hostWide;
+    private final long minIntervalFloorMs;
 
     private RateLimitConfig(double requestsPerSecond, int[] retryOn, int[] skipOn, int maxRetries,
-        long retryBackoffMs, long readTimeoutMs, boolean hostWide) {
+        long retryBackoffMs, long readTimeoutMs, boolean hostWide, long minIntervalFloorMs) {
       this.requestsPerSecond = requestsPerSecond;
       this.retryOn = retryOn;
       this.skipOn = skipOn;
@@ -1634,6 +1663,7 @@ public class HttpSourceConfig {
       this.retryBackoffMs = retryBackoffMs;
       this.readTimeoutMs = readTimeoutMs;
       this.hostWide = hostWide;
+      this.minIntervalFloorMs = minIntervalFloorMs;
     }
 
     /** Default wait for response headers, milliseconds. */
@@ -1641,7 +1671,7 @@ public class HttpSourceConfig {
 
     public static RateLimitConfig defaults() {
       return new RateLimitConfig(10, new int[]{429, 503}, new int[0], 3, 1000,
-          DEFAULT_READ_TIMEOUT_MS, false);
+          DEFAULT_READ_TIMEOUT_MS, false, 0);
     }
 
     /** Requests allowed per second; may be fractional. Zero or less means unlimited. */
@@ -1650,11 +1680,14 @@ public class HttpSourceConfig {
     }
 
     /**
-     * Minimum spacing between request starts in nanoseconds, rounded up so the declared rate is
-     * never exceeded; 0 when unlimited.
+     * Minimum spacing between request starts in nanoseconds: the wider of the spacing the declared
+     * rate implies (rounded up so the rate is never exceeded) and the configured
+     * {@code minIntervalMs}; 0 when neither applies.
      */
     public long getMinIntervalNanos() {
-      return requestsPerSecond > 0 ? (long) Math.ceil(1_000_000_000d / requestsPerSecond) : 0L;
+      long perSecond =
+          requestsPerSecond > 0 ? (long) Math.ceil(1_000_000_000d / requestsPerSecond) : 0L;
+      return Math.max(perSecond, minIntervalFloorMs * 1_000_000L);
     }
 
     /** {@link #getMinIntervalNanos()} in milliseconds, rounded up. */
@@ -1745,7 +1778,14 @@ public class HttpSourceConfig {
 
       boolean hostWide = Boolean.TRUE.equals(map.get("hostWide"));
 
-      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide);
+      long minInterval = 0;
+      Object minIntervalObj = map.get("minIntervalMs");
+      if (minIntervalObj instanceof Number) {
+        minInterval = ((Number) minIntervalObj).longValue();
+      }
+
+      return new RateLimitConfig(rps, retryOn, skipOn, maxRetries, backoff, readTimeout, hostWide,
+          minInterval);
     }
   }
 

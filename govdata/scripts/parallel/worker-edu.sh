@@ -145,7 +145,7 @@ run_ungrouped_edu_tables() {
     "crdc-el|district_el_enrollment" \
     "edfacts-ca|edfacts_chronic_absenteeism" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
-    "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency,fsa_repayment_plan_portfolio,fsa_nonpayment_rates" \
+    "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency,fsa_repayment_plan_portfolio,fsa_nonpayment_rates,fsa_title_iv_loan_volume" \
     "sevis|sevis_student_counts" \
     "college-going|state_college_going_rates,immediate_college_enrollment" \
     "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators")" || return 1
@@ -208,6 +208,7 @@ run_historical_cadence() {
   # but run_edu_model always takes them.
   run_edu_model "edu-initial-fsa" \
     '"fsa_pslf_discharge_summary","fsa_loan_portfolio_status","fsa_loan_delinquency","fsa_repayment_plan_portfolio","fsa_nonpayment_rates"' "$START" "$END"
+  run_edu_model "edu-initial-fsa-volume" '"fsa_title_iv_loan_volume"' "$START" "$END"
 
   # sevis_student_counts: snapshot of DHS's monthly SEVIS feed, no year dimension (same as fsa).
   run_edu_model "edu-initial-sevis" '"sevis_student_counts"' "$START" "$END"
@@ -310,6 +311,12 @@ run_annual_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "fsa_loan_portfolio_status"; then
     run_edu_model "edu-annual-fsa-loans" \
       '"fsa_loan_portfolio_status","fsa_loan_delinquency","fsa_repayment_plan_portfolio","fsa_nonpayment_rates"' "$START"
+  fi
+
+  # fsa_title_iv_loan_volume: quarterly workbooks; lookbackPeriods widens back over the quarters
+  # FSA restates, and freshness: last_modified skips the unchanged ones.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "fsa_title_iv_loan_volume"; then
+    run_edu_model "edu-annual-fsa-volume" '"fsa_title_iv_loan_volume"' "$START"
   fi
 
   # sevis_student_counts: DHS republishes the feed monthly; freshness: etag skips an unchanged

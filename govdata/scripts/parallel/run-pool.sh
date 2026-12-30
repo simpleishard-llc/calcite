@@ -1235,7 +1235,8 @@ while [ "${#active_pids[@]}" -gt 0 ] || [ "$queue_idx" -lt "$total" ]; do
           if hcy_sec_all_failed "$_hcy_schema" "$SCRIPT_DIR/runs/${id}/launch.log"; then
             log_info "$id: exited 0 but EVERY accession failed this run (sustained transient outage?) — NOT marking $_hcy_schema:$_hcy_token complete, will retry next historical run. See runs/${id}/launch.log."
           else
-            hcy_mark_complete "$_hcy_schema" "$_hcy_token"
+            hcy_mark_complete "$_hcy_schema" "$_hcy_token" \
+              || log_info "$id: no completion marker written for $_hcy_schema:$_hcy_token — it runs again in the next historical pool"
           fi
         fi
       elif [ "$exit_code" -eq "$SCHEMA_LOCK_EXIT" ]; then
