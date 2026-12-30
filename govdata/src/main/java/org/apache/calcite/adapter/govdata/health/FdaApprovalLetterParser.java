@@ -70,22 +70,22 @@ final class FdaApprovalLetterParser {
       + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})",
       Pattern.CASE_INSENSITIVE);
 
-  /** "The June 30, 2008 submission constituted a complete response to our November 21, 2005 action letter." */
+  /** The opening paragraph says the submission answered an earlier letter. */
   private static final Pattern COMPLETE_RESPONSE = Pattern.compile(
       "complete\\s+response\\s+to\\s+(?:our|the)\\b", Pattern.CASE_INSENSITIVE);
 
-  /** "complete response to our March 29, 2022, action letter": the date of the letter answered. */
-  private static final Pattern ACTION_LETTER = Pattern.compile(
-      "complete\\s+response\\s+to\\s+(?:our|the)\\s+" + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})"
-      + ",?\\s+action\\s+letter", Pattern.CASE_INSENSITIVE);
-
   /**
-   * "receipt of your amendment dated September 27, 2023, which constituted a complete response":
-   * the date of the resubmission, which such letters give as a "dated" date and not a receipt.
+   * The date of the earlier letter a complete response answered, in any of the wordings letters
+   * use: "to our March 29, 2022, action letter", "to our action letter of March 29, 2022", "to
+   * our March 29, 2022 approvable letter", "to the Agency's March 29, 2022, action letter".
    */
-  private static final Pattern RESUBMISSION_DATED = Pattern.compile(
-      "dated\\s+" + MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4}),?\\s+which\\s+constituted"
-      + "\\s+a\\s+complete\\s+response", Pattern.CASE_INSENSITIVE);
+  private static final Pattern ACTION_LETTER = Pattern.compile(
+      "complete\\s+response\\s+to\\s+(?:our|the)\\b[^.]{0,80}?\\b" + MONTH
+      + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})", Pattern.CASE_INSENSITIVE);
+
+  /** Any "Month D, YYYY" date. */
+  private static final Pattern FULL_DATE = Pattern.compile(
+      MONTH + "\\.?\\s+(\\d{1,2})\\s*,?\\s*(\\d{4})", Pattern.CASE_INSENSITIVE);
 
   private static final Pattern COMPLETED =
       Pattern.compile("We have completed", Pattern.CASE_INSENSITIVE);
@@ -130,8 +130,10 @@ final class FdaApprovalLetterParser {
     }
     List<LocalDate> dates = new ArrayList<LocalDate>();
     received = RECEIVED.matcher(body.substring(0, limit));
+    int receivedEnd = 0;
     while (received.find()) {
       dates.add(toDate(received.group(1), received.group(2), received.group(3)));
+      receivedEnd = received.end();
     }
     if (dates.isEmpty()) {
       return null;
@@ -145,9 +147,18 @@ final class FdaApprovalLetterParser {
       if (action.find()
           && dates.get(0).isBefore(toDate(action.group(1), action.group(2), action.group(3)))) {
         completeResponse = false;
-        Matcher resubmitted = RESUBMISSION_DATED.matcher(opening);
-        if (resubmitted.find()) {
-          dates.add(toDate(resubmitted.group(1), resubmitted.group(2), resubmitted.group(3)));
+        // The resubmission is the last date named between the original receipt and the sentence
+        // that says it constituted a complete response: "your amendment dated D, which
+        // constituted", "The D submission constituted", "your submission of D, which constituted".
+        Matcher answered = COMPLETE_RESPONSE.matcher(opening);
+        answered.find();
+        Matcher named = FULL_DATE.matcher(opening.substring(receivedEnd, answered.start()));
+        String[] resubmitted = null;
+        while (named.find()) {
+          resubmitted = new String[] {named.group(1), named.group(2), named.group(3)};
+        }
+        if (resubmitted != null) {
+          dates.add(toDate(resubmitted[0], resubmitted[1], resubmitted[2]));
         }
       }
     }

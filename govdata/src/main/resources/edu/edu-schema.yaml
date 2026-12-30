@@ -7271,6 +7271,161 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # COLORADO LICENSED CHILD CARE FACILITIES — CDEC via data.colorado.gov (a9rr-k8mu)
+  # ==========================================================================
+  - name: co_licensed_child_care
+    freshness:
+      type: etag
+    comment: >
+      Every non-24-hour licensed child care facility in Colorado, one row per provider, from the
+      Colorado Department of Early Childhood (CDEC) Licensed Child Care Facilities Report on
+      data.colorado.gov (dataset a9rr-k8mu, updated monthly, public domain PDDL). Carries the
+      county, licensed capacity in total and by age band (infant, toddler, preschool, school age,
+      home, resident camp), Colorado Shines quality rating, school district and CCCAP subsidy
+      participation. Colorado only, and a current-state snapshot (each run replaces it), not a
+      history. Sum total_licensed_capacity by county for licensed child care slots per county,
+      and divide by the 0-5 population from census.acs_age for slots per 100 young children.
+    columns:
+      - name: provider_id
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."provider_id" AS BIGINT)'
+      - name: provider_name
+        type: VARCHAR
+        nullable: true
+      - name: provider_service_type
+        type: VARCHAR
+        nullable: true
+      - name: street_address
+        type: VARCHAR
+        nullable: true
+      - name: city
+        type: VARCHAR
+        nullable: true
+      - name: state
+        type: VARCHAR
+        nullable: true
+      - name: zip
+        type: VARCHAR
+        nullable: true
+      - name: county
+        type: VARCHAR
+        nullable: true
+      - name: ecc
+        type: VARCHAR
+        nullable: true
+      - name: ccrr
+        type: VARCHAR
+        nullable: true
+      - name: school_district_operated_program
+        type: BOOLEAN
+        nullable: true
+        expression: 'TRY_CAST(src."school_district_operated_program" AS BOOLEAN)'
+      - name: school_district
+        type: VARCHAR
+        nullable: true
+      - name: quality_rating
+        type: VARCHAR
+        nullable: true
+      - name: award_date
+        type: VARCHAR
+        nullable: true
+      - name: expiration_date
+        type: VARCHAR
+        nullable: true
+      - name: total_licensed_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."total_licensed_capacity" AS BIGINT)'
+      - name: cccap_fa_status_d1
+        type: BOOLEAN
+        nullable: true
+        expression: 'TRY_CAST(src."cccap_fa_status_d1" AS BOOLEAN)'
+      - name: cccap_authorization_status
+        type: BOOLEAN
+        nullable: true
+        expression: 'TRY_CAST(src."cccap_authorization_status" AS BOOLEAN)'
+      - name: licensed_home_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_home_capacity" AS BIGINT)'
+      - name: licensed_infant_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_infant_capacity" AS BIGINT)'
+      - name: licensed_toddler_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_toddler_capacity" AS BIGINT)'
+      - name: licensed_preschool_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_preschool_capacity" AS BIGINT)'
+      - name: licensed_school_age_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_school_age_capacity" AS BIGINT)'
+      - name: licensed_preschool_and_school_age_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_preschool_and_school_age_capacity" AS BIGINT)'
+      - name: licensed_resident_camp_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_resident_camp_capacity" AS BIGINT)'
+      - name: licensed_nyo_capacity
+        type: BIGINT
+        nullable: true
+        expression: 'TRY_CAST(src."licensed_nyo_capacity" AS BIGINT)'
+      - name: governing_body
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator co_licensed_child_care"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://data.colorado.gov/resource/a9rr-k8mu.json"
+      method: GET
+      parameters:
+        "$order": ":id"
+        "$limit": "1000"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+    dimensions:
+      type:
+        - co_licensed_child_care
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # SCHOOL PULSE PANEL STAFFING — NCES SPP StaffVac.xlsx and Staffing.xlsx
   # ==========================================================================
   - name: spp_staffing_indicators
