@@ -1924,11 +1924,11 @@ partitionedTables:
       rawCache:
         enabled: true
         sharedKey: clinical_trials
-        # keyVars:[month] keys the cache only on the monthly cache-buster (not the per-table
+        # keyVars:[refresh_month] keys the cache only on the monthly cache-buster (not the per-table
         # `type`), so the 3 clinical_trials tables — which issue the identical filtered request —
-        # share one cached response per month. The two derived tables carry the same `month`
+        # share one cached response per month. The two derived tables carry the same `refresh_month`
         # dimension (below) so all three resolve to the same key.
-        keyVars: [month]
+        keyVars: [refresh_month]
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.health.ClinicalTrialsResponseTransformer"
@@ -1936,8 +1936,8 @@ partitionedTables:
     dimensions:
       type:
         - clinical_trials
-      # The month dimension busts rawCache so the full registry is re-fetched each month;
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      # The refresh_month dimension busts rawCache so the full registry is re-fetched each month;
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     materialize:
       enabled: true
@@ -2015,11 +2015,11 @@ partitionedTables:
       rawCache:
         enabled: true
         sharedKey: clinical_trials
-        # keyVars:[month] keys the cache only on the monthly cache-buster (not the per-table
+        # keyVars:[refresh_month] keys the cache only on the monthly cache-buster (not the per-table
         # `type`), so the 3 clinical_trials tables — which issue the identical filtered request —
-        # share one cached response per month. The two derived tables carry the same `month`
+        # share one cached response per month. The two derived tables carry the same `refresh_month`
         # dimension (below) so all three resolve to the same key.
-        keyVars: [month]
+        keyVars: [refresh_month]
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.health.ClinicalTrialConditionsResponseTransformer"
@@ -2029,7 +2029,7 @@ partitionedTables:
         - clinical_trial_conditions
       # Same monthly cache-buster as the parent so all 3 clinical_trials tables share one cached
       # response per month (see rawCache.keyVars).
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     materialize:
       enabled: true
@@ -2115,11 +2115,11 @@ partitionedTables:
       rawCache:
         enabled: true
         sharedKey: clinical_trials
-        # keyVars:[month] keys the cache only on the monthly cache-buster (not the per-table
+        # keyVars:[refresh_month] keys the cache only on the monthly cache-buster (not the per-table
         # `type`), so the 3 clinical_trials tables — which issue the identical filtered request —
-        # share one cached response per month. The two derived tables carry the same `month`
+        # share one cached response per month. The two derived tables carry the same `refresh_month`
         # dimension (below) so all three resolve to the same key.
-        keyVars: [month]
+        keyVars: [refresh_month]
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.health.ClinicalTrialInterventionsResponseTransformer"
@@ -2129,7 +2129,7 @@ partitionedTables:
         - clinical_trial_interventions
       # Same monthly cache-buster as the parent so all 3 clinical_trials tables share one cached
       # response per month (see rawCache.keyVars).
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     materialize:
       enabled: true
@@ -3414,7 +3414,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 50519854
-      checkedAt: "2026-12-28T17:10:58Z"
+      checkedAt: "2026-12-29T18:17:32Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4122,7 +4122,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 260
-      checkedAt: "2026-12-28T17:11:06Z"
+      checkedAt: "2026-12-29T18:17:45Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4845,7 +4845,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 5329355
-      checkedAt: "2026-12-28T17:11:09Z"
+      checkedAt: "2026-12-29T18:17:48Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9216,8 +9216,16 @@ partitionedTables:
         comment: "Covered recipient first name"
         type: VARCHAR
         nullable: true
+      - name: physician_middle_name
+        comment: "Covered recipient middle name as reported in the payment record; blank on many rows"
+        type: VARCHAR
+        nullable: true
       - name: physician_last_name
         comment: "Covered recipient last name"
+        type: VARCHAR
+        nullable: true
+      - name: physician_npi
+        comment: "Covered recipient National Provider Identifier (10 digits) as reported in the payment record; joins to cms_open_payments_provider_profiles.npi"
         type: VARCHAR
         nullable: true
       - name: physician_specialty
@@ -9338,6 +9346,256 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
         sortOrder: [physician_last_name, physician_first_name, physician_state]
+
+  - name: cms_open_payments_provider_profiles
+    # Same CMS release stamp (P06302026_06032026) as cms_open_payments; refresh the literal in
+    # the URL with it when CMS republishes. Last-Modified probe skips unchanged runs.
+    freshness:
+      type: last_modified
+    releaseWindow:
+      months: [1, 6, 7]   # CMS republishes the profile files in January and with the June/July release
+    comment: >
+      CMS Open Payments Covered Recipient Profile Supplement: one row per covered-recipient
+      profile (about 1.6 million), with NPI, name including middle and alternate names, business
+      city/state/ZIP, primary specialty, NUCC taxonomy codes and license states. Street address
+      lines are not carried; person matching needs only city, state and ZIP. The same doctor can
+      hold more than one profile: the profile without an NPI points at the one that has it through
+      associated_profile_id_1/2 (an associated ID can be missing from this file, and those links
+      are kept). NPI is unique across the file. Complements cms_open_payments_profile_id_mapping,
+      the separately published list of duplicate profile ID pairs. Joins to
+      cms_open_payments.physician_profile_id.
+    columns:
+      - name: profile_type
+        comment: "Covered recipient type (e.g. Covered Recipient Physician, Covered Recipient Non-Physician Practitioner)"
+        type: VARCHAR
+        nullable: true
+      - name: physician_profile_id
+        comment: "CMS-assigned profile ID, one row per profile; joins to cms_open_payments.physician_profile_id"
+        type: VARCHAR
+        nullable: false
+      - name: associated_profile_id_1
+        comment: "Profile ID CMS links to this one as the same person; may be absent from this file"
+        type: VARCHAR
+        nullable: true
+      - name: associated_profile_id_2
+        comment: "Second linked profile ID; may be absent from this file"
+        type: VARCHAR
+        nullable: true
+      - name: npi
+        comment: "National Provider Identifier; null on profiles that CMS links to another profile carrying the NPI"
+        type: VARCHAR
+        nullable: true
+      - name: first_name
+        comment: "Profile first name"
+        type: VARCHAR
+        nullable: true
+      - name: middle_name
+        comment: "Profile middle name"
+        type: VARCHAR
+        nullable: true
+      - name: last_name
+        comment: "Profile last name"
+        type: VARCHAR
+        nullable: true
+      - name: suffix
+        comment: "Profile name suffix"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_first_name
+        comment: "Alternate first name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_middle_name
+        comment: "Alternate middle name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_last_name
+        comment: "Alternate last name"
+        type: VARCHAR
+        nullable: true
+      - name: alternate_suffix
+        comment: "Alternate name suffix"
+        type: VARCHAR
+        nullable: true
+      - name: city
+        comment: "Profile business address city"
+        type: VARCHAR
+        nullable: true
+      - name: state
+        comment: "Profile business address state (2-letter USPS)"
+        type: VARCHAR
+        nullable: true
+      - name: zipcode
+        comment: "Profile business address ZIP (ZIP+4 where published)"
+        type: VARCHAR
+        nullable: true
+      - name: country
+        comment: "Profile business address country name"
+        type: VARCHAR
+        nullable: true
+      - name: province
+        comment: "Province for non-US addresses"
+        type: VARCHAR
+        nullable: true
+      - name: primary_specialty
+        comment: "Primary specialty as pipe-delimited taxonomy path (e.g. Allopathic & Osteopathic Physicians|Anesthesiology)"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_1
+        comment: "NUCC taxonomy code 1"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_2
+        comment: "NUCC taxonomy code 2"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_3
+        comment: "NUCC taxonomy code 3"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_4
+        comment: "NUCC taxonomy code 4"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_5
+        comment: "NUCC taxonomy code 5"
+        type: VARCHAR
+        nullable: true
+      - name: taxonomy_6
+        comment: "NUCC taxonomy code 6"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_1
+        comment: "State of medical license 1"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_2
+        comment: "State of medical license 2"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_3
+        comment: "State of medical license 3"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_4
+        comment: "State of medical license 4"
+        type: VARCHAR
+        nullable: true
+      - name: license_state_5
+        comment: "State of medical license 5"
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator cms_open_payments_provider_profiles"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://download.cms.gov/openpayments/PHPRFL_P06302026_06032026/OP_CVRD_RCPNT_PRFL_SPLMTL_P06302026_06032026.csv"
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+        pagination:
+          type: CSV_STREAM
+          pageSize: 5000
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CmsOpenPaymentsProviderProfileTransformer"
+
+    dimensions:
+      type:
+        - cms_open_payments_provider_profiles
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cms_open_payments_profile_id_mapping
+    # Same CMS release stamp (P06302026_06032026) as cms_open_payments; refresh the literal in
+    # the URL with it when CMS republishes. Last-Modified probe skips unchanged runs.
+    freshness:
+      type: last_modified
+    releaseWindow:
+      months: [1, 6, 7]   # CMS republishes the profile files in January and with the June/July release
+    comment: >
+      CMS Open Payments provider profile ID mapping table: pairs of profile IDs CMS has
+      identified as the same provider (about 3,000 rows). primary_profile_id is the surviving ID
+      and secondary_profile_id the duplicate. The pairs overlap only partly with the associated
+      profile IDs in cms_open_payments_provider_profiles (the two files are published on different
+      dates), so use both when collapsing a doctor's profiles to one person.
+    columns:
+      - name: primary_profile_id
+        comment: "Surviving CMS profile ID"
+        type: VARCHAR
+        nullable: true
+      - name: secondary_profile_id
+        comment: "Duplicate CMS profile ID mapped to the primary"
+        type: VARCHAR
+        nullable: true
+      - name: type
+        comment: "Constant record-type discriminator cms_open_payments_profile_id_mapping"
+        type: VARCHAR
+        nullable: false
+
+    source:
+      type: http
+      url: "https://download.cms.gov/openpayments/SMRY_RPTS_P06302026_06032026/PBLCTN_PRVDR_PRFL_MAPPING_P06302026_06032026.csv"
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+        pagination:
+          type: CSV_STREAM
+          pageSize: 5000
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.CmsOpenPaymentsProfileIdMappingTransformer"
+
+    dimensions:
+      type:
+        - cms_open_payments_profile_id_mapping
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
 
   - name: rxnorm_drugs
     # Freshness: rxnav has no version endpoint; hash the downloaded body (single
@@ -9900,7 +10158,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 57488
-      checkedAt: "2026-12-28T17:11:12Z"
+      checkedAt: "2026-12-29T18:17:52Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -10595,7 +10853,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 13445
-      checkedAt: "2026-12-28T17:11:15Z"
+      checkedAt: "2026-12-29T18:17:54Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -10749,7 +11007,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 7412
-      checkedAt: "2026-12-28T17:11:16Z"
+      checkedAt: "2026-12-29T18:17:57Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -10897,7 +11155,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 11421
-      checkedAt: "2026-12-28T17:11:18Z"
+      checkedAt: "2026-12-29T18:17:59Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11141,7 +11399,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 86528
-      checkedAt: "2026-12-28T17:11:24Z"
+      checkedAt: "2026-12-29T18:18:09Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11280,7 +11538,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 100
-      checkedAt: "2026-12-28T17:11:25Z"
+      checkedAt: "2026-12-29T18:18:11Z"
     comment: >
       CMS Rural Health Transformation Program (RHTP) awards by state and fiscal year: one row
       per state per year, the dollar amount CMS announced for that state. The program is the
@@ -11604,7 +11862,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 19480
-      checkedAt: "2026-12-28T17:11:26Z"
+      checkedAt: "2026-12-29T18:18:14Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -13053,6 +13311,99 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  - name: hospital_obstetric_status_county
+    # RHRC republishes the workbook (new file path per release) roughly yearly; the hash of the
+    # file detects a new release.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=hospital_obstetric_status_county/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Whether any hospital in a county provided obstetric (labor and delivery) services, for every
+      U.S. county and every year 2010-2024, from the University of Minnesota Rural Health Research
+      Center (RHRC) "County-Level Hospital-Based Obstetric Care Status" data resource (May 2026
+      release; built from the AHA Annual Survey, the CMS Provider of Services file and reviews of
+      hospital websites and news reports). This is the table behind "which counties lost their
+      last labor and delivery unit", rural maternity-care closure and obstetric desert claims.
+      One row per county_fips, year. has_obstetric_services is true when at least one hospital in
+      the county had an obstetric unit designated, prepared and staffed to attend childbirth in a
+      short-term acute care hospital or obstetrics and gynecology specialty hospital; false means
+      no hospital in the county had one OR the county has no hospital at all, so the flag cannot
+      by itself separate a closure from a county that never had a hospital. A county losing its
+      last unit shows true in an earlier year and false later. Counts hospitals as a yes/no per
+      county, not units, births or beds. county_fips joins geo.rural_urban_continuum and the
+      other county tables; state_fips joins geo.state_ref. Coverage is the file's 3,144 county
+      equivalents, each with a value for every year. Source: rhrc.umn.edu/publication/2010-2024-county-level-hospital-based-obstetric-care-status/
+      (contact RMC@umn.edu); cite Interrante, Sheffield, O'Hanlon and Kozhimannil, University of
+      Minnesota Rural Health Research Center, May 2026. The workbook URL contains the upload
+      month, so a later release moves it; update the url when RHRC publishes the next one.
+    dimensions:
+      type:
+        - hospital_obstetric_status_county
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS (state + county); PK with year. Joins geo.rural_urban_continuum"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS, the first two digits of county_fips (FK to geo.state_ref)"
+      - name: county_name
+        type: string
+        nullable: false
+        comment: "County name as RHRC prints it, e.g. 'Autauga County'"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State name in upper case as RHRC prints it, e.g. 'ALABAMA'"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the status describes, 2010-2024; PK with county_fips"
+      - name: has_obstetric_services
+        type: boolean
+        nullable: false
+        comment: "True when at least one hospital in the county had obstetric services that year; false when none did or the county has no hospital"
+
+    source:
+      type: http
+      url: "https://rhrc.umn.edu/wp-content/uploads/2026/05/county_OBstat_2010_2024.xlsx"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0"
+      response:
+        format: TEXT   # RhrcObstetricStatusTransformer re-downloads the XLSX and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.RhrcObstetricStatusTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hospital_obstetric_status_county/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: hospital_obstetric_status_county
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
   - name: medicaid_sdp_preprints
     dataset_type: snapshot
     freshness:
@@ -13857,6 +14208,12 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: Links physician practice state to geographic data
+
+  cms_open_payments_provider_profiles:
+    primaryKey: [physician_profile_id]
+
+  cms_open_payments_profile_id_mapping:
+    primaryKey: [primary_profile_id, secondary_profile_id]
 
   cms_pos_facilities:
     primaryKey: [provider_number]

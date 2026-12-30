@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inside Climate News article's claims about the Chesapeake Bay report card, cleanup progress and tribal participation are accurate, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+#s3-t5-s1:checked ~ table tbody.s0{display:none}
+#s3-t5-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t5-s1:checked ~ table label[for="s3-t5-s1"]{color:var(--link)}
+#s3-t5-s1:checked ~ table label[for="s3-t5-s1"] .srtcue{opacity:1}
+#s3-t5-s1:checked ~ .srtreset{display:inline-block}
+#s3-t5-s2:checked ~ table tbody.s0{display:none}
+#s3-t5-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t5-s2:checked ~ table label[for="s3-t5-s2"]{color:var(--link)}
+#s3-t5-s2:checked ~ table label[for="s3-t5-s2"] .srtcue{opacity:1}
+#s3-t5-s2:checked ~ .srtreset{display:inline-block}
+#s3-t5-s3:checked ~ table tbody.s0{display:none}
+#s3-t5-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t5-s3:checked ~ table label[for="s3-t5-s3"]{color:var(--link)}
+#s3-t5-s3:checked ~ table label[for="s3-t5-s3"] .srtcue{opacity:1}
+#s3-t5-s3:checked ~ .srtreset{display:inline-block}
+#s3-t5-s4:checked ~ table tbody.s0{display:none}
+#s3-t5-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t5-s4:checked ~ table label[for="s3-t5-s4"]{color:var(--link)}
+#s3-t5-s4:checked ~ table label[for="s3-t5-s4"] .srtcue{opacity:1}
+#s3-t5-s4:checked ~ .srtreset{display:inline-block}
+#s3-t11-s1:checked ~ table tbody.s0{display:none}
+#s3-t11-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t11-s1:checked ~ table label[for="s3-t11-s1"]{color:var(--link)}
+#s3-t11-s1:checked ~ table label[for="s3-t11-s1"] .srtcue{opacity:1}
+#s3-t11-s1:checked ~ .srtreset{display:inline-block}
+#s3-t11-s2:checked ~ table tbody.s0{display:none}
+#s3-t11-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t11-s2:checked ~ table label[for="s3-t11-s2"]{color:var(--link)}
+#s3-t11-s2:checked ~ table label[for="s3-t11-s2"] .srtcue{opacity:1}
+#s3-t11-s2:checked ~ .srtreset{display:inline-block}
+#s3-t11-s3:checked ~ table tbody.s0{display:none}
+#s3-t11-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t11-s3:checked ~ table label[for="s3-t11-s3"]{color:var(--link)}
+#s3-t11-s3:checked ~ table label[for="s3-t11-s3"] .srtcue{opacity:1}
+#s3-t11-s3:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Inside Climate News article's claims about the Chesapeake Bay report card, cleanup progress and tribal participation are accurate, with misleading framing.</h1>
+<p class="subtitle">Checked 2026-12-29. Article dated 2026-12-26, read from the Wayback capture of 2026-12-28 (the publisher refused the direct fetch).</p>
+<p class="under-review"><span>Article under review</span><a href="https://insideclimatenews.org/news/26122026/local-leaders-are-cheering-chesapeake-pollution-grades-scientists-say-its-not-so-simple/">https://insideclimatenews.org/news/26122026/local-leaders-are-cheering-chesapeake-pollution-grades-scientists-say-its-not-so-simple/</a></p>
+</header>
+<p class="correction"><strong>Correction, December 29, 2026:</strong> We tested &quot;relatively dry&quot; for 2025 with a full-year average of river flow only. That average hides a wet start to the summer. Maryland&#x27;s Department of Natural Resources reported river flows about 20% above average before summer 2025, the wettest May in its 131-year record, and more low-oxygen water than average that year (1.28 cubic miles against 0.94). So a dry year does not explain 2025&#x27;s summer oxygen conditions. The rating is unchanged.</p>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">Chesapeake claims checked against flow and load data</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:12px">USGS daily streamflow (warehouse), Chesapeake Bay Program 2025 model estimates, Maryland draft 2026 Integrated Report</text>
+  <rect class="panel-edge" x="20" y="82" width="840" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="840" height="274" viewBox="0 0 840 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="840" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="420" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">2025 was a relatively low-flow year on three rivers</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="62" y1="56" x2="62" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-0" class="tick" x="62" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">0</text>
+      <line class="grid" x1="188" y1="56" x2="188" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-1" class="tick" x="188" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">20,000</text>
+      <line class="grid" x1="314" y1="56" x2="314" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-2" class="tick" x="314" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">40,000</text>
+      <line class="grid" x1="440" y1="56" x2="440" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-3" class="tick" x="440" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">60,000</text>
+      <line class="grid" x1="566" y1="56" x2="566" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-4" class="tick" x="566" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">80,000</text>
+      <line class="grid" x1="692" y1="56" x2="692" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-5" class="tick" x="692" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">100,000</text>
+      <line class="grid" x1="818" y1="56" x2="818" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-value-tick-6" class="tick" x="818" y="222" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">120,000</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="62" y1="56" x2="62" y2="206" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="62" y1="206" x2="818" y2="206" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p1-value-axis-title" class="axis-title" x="440" y="250" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle">Mean flow (cfs)</text>
+    <text id="p1-category-axis-title" class="axis-title" x="14" y="131" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 131)">Calendar year</text>
+    <g id="p1-category-axis-labels">
+      <text id="p1-xtick-2010" class="tick" x="54" y="64.69" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2010</text>
+      <text id="p1-xtick-2011" class="tick" x="54" y="74.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2011</text>
+      <text id="p1-xtick-2012" class="tick" x="54" y="83.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2012</text>
+      <text id="p1-xtick-2013" class="tick" x="54" y="92.81" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2013</text>
+      <text id="p1-xtick-2014" class="tick" x="54" y="102.19" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2014</text>
+      <text id="p1-xtick-2015" class="tick" x="54" y="111.56" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2015</text>
+      <text id="p1-xtick-2016" class="tick" x="54" y="120.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2016</text>
+      <text id="p1-xtick-2017" class="tick" x="54" y="130.31" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2017</text>
+      <text id="p1-xtick-2018" class="tick" x="54" y="139.69" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2018</text>
+      <text id="p1-xtick-2019" class="tick" x="54" y="149.06" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2019</text>
+      <text id="p1-xtick-2020" class="tick" x="54" y="158.44" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2020</text>
+      <text id="p1-xtick-2021" class="tick" x="54" y="167.81" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2021</text>
+      <text id="p1-xtick-2022" class="tick" x="54" y="177.19" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2022</text>
+      <text id="p1-xtick-2023" class="tick" x="54" y="186.56" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2023</text>
+      <text id="p1-xtick-2024" class="tick" x="54" y="195.94" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2024</text>
+      <text id="p1-xtick-2025" class="tick" x="54" y="205.31" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2025</text>
+    </g>
+    <g id="p1-series-three-river-mean" class="series">
+      <g class="hover">
+        <title>2010 — Three-river mean: 53,979</title>
+        <rect id="p1-mark-three-river-mean-2010" class="bar" x="62" y="57.69" width="340.07" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="52.19" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2011 — Three-river mean: 96,231</title>
+        <rect id="p1-mark-three-river-mean-2011" class="bar" x="62" y="67.06" width="606.26" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="61.56" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2012 — Three-river mean: 46,031</title>
+        <rect id="p1-mark-three-river-mean-2012" class="bar" x="62" y="76.44" width="290.00" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="70.94" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2013 — Three-river mean: 53,464</title>
+        <rect id="p1-mark-three-river-mean-2013" class="bar" x="62" y="85.81" width="336.82" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="80.31" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2014 — Three-river mean: 55,191</title>
+        <rect id="p1-mark-three-river-mean-2014" class="bar" x="62" y="95.19" width="347.70" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="89.69" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2015 — Three-river mean: 47,516</title>
+        <rect id="p1-mark-three-river-mean-2015" class="bar" x="62" y="104.56" width="299.35" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="99.06" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2016 — Three-river mean: 44,977</title>
+        <rect id="p1-mark-three-river-mean-2016" class="bar" x="62" y="113.94" width="283.36" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="108.44" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2017 — Three-river mean: 54,105</title>
+        <rect id="p1-mark-three-river-mean-2017" class="bar" x="62" y="123.31" width="340.86" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="117.81" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2018 — Three-river mean: 109,786</title>
+        <rect id="p1-mark-three-river-mean-2018" class="bar" x="62" y="132.69" width="691.65" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="127.19" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2019 — Three-river mean: 73,258</title>
+        <rect id="p1-mark-three-river-mean-2019" class="bar" x="62" y="142.06" width="461.53" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="136.56" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2020 — Three-river mean: 57,466</title>
+        <rect id="p1-mark-three-river-mean-2020" class="bar" x="62" y="151.44" width="362.04" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="145.94" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2021 — Three-river mean: 61,510</title>
+        <rect id="p1-mark-three-river-mean-2021" class="bar" x="62" y="160.81" width="387.51" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="155.31" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2022 — Three-river mean: 53,259</title>
+        <rect id="p1-mark-three-river-mean-2022" class="bar" x="62" y="170.19" width="335.53" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="164.69" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2023 — Three-river mean: 47,549</title>
+        <rect id="p1-mark-three-river-mean-2023" class="bar" x="62" y="179.56" width="299.56" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="174.06" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2024 — Three-river mean: 61,547</title>
+        <rect id="p1-mark-three-river-mean-2024" class="bar" x="62" y="188.94" width="387.75" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="183.44" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>2025 — Three-river mean: 46,892</title>
+        <rect id="p1-mark-three-river-mean-2025" class="bar" x="62" y="198.31" width="295.42" height="5" fill="#2563eb"/>
+        <rect class="hit" x="62" y="192.81" width="756" height="16" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="369" fill="#6b7280">2025 is 23% below the 2010-2024 mean and 13% below the median. Susquehanna, Potomac and James gauges, not total Bay inflow.</text>
+  <rect class="panel-edge" x="20" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Share of 2025 reduction goal met</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="67" y1="196" x2="390" y2="196" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="59" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="67" y1="168" x2="390" y2="168" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="59" y="172" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="67" y1="140" x2="390" y2="140" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="59" y="144" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="67" y1="112" x2="390" y2="112" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="59" y="116" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="67" y1="84" x2="390" y2="84" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="59" y="88" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80</text>
+      <line class="grid" x1="67" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="59" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="67" y1="56" x2="67" y2="196" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="67" y1="196" x2="390" y2="196" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p2-y-axis-title" class="axis-title" x="14" y="126" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 126)">Percent of goal</text>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-nitrogen" class="tick" x="120.83" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nitrogen</text>
+      <text id="p2-xtick-phosphorus" class="tick" x="228.50" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Phosphorus</text>
+      <text id="p2-xtick-sediment" class="tick" x="336.17" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Sediment</text>
+    </g>
+    <g id="p2-series-maryland" class="series">
+      <g class="hover">
+        <title>Nitrogen — Maryland: 99</title>
+        <rect id="p2-mark-maryland-nitrogen" class="bar" x="86.38" y="57.40" width="33.45" height="138.60" fill="#2563eb"/>
+        <rect class="hit" x="86.38" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-maryland-nitrogen" class="value-label" x="103.11" y="53.40" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">99</text>
+      <g class="hover">
+        <title>Phosphorus — Maryland: 100</title>
+        <rect id="p2-mark-maryland-phosphorus" class="bar" x="194.05" y="56" width="33.45" height="140" fill="#2563eb"/>
+        <rect class="hit" x="194.05" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-maryland-phosphorus" class="value-label" x="210.77" y="52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">100</text>
+      <g class="hover">
+        <title>Sediment — Maryland: 100</title>
+        <rect id="p2-mark-maryland-sediment" class="bar" x="301.71" y="56" width="33.45" height="140" fill="#2563eb"/>
+        <rect class="hit" x="301.71" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-maryland-sediment" class="value-label" x="318.44" y="52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">100</text>
+    </g>
+    <g id="p2-series-all-bay-jurisdictions" class="series">
+      <g class="hover">
+        <title>Nitrogen — All Bay jurisdictions: 57</title>
+        <rect id="p2-mark-all-bay-jurisdictions-nitrogen" class="bar" x="120.83" y="116.20" width="33.45" height="79.80" fill="#ea580c"/>
+        <rect class="hit" x="120.83" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-all-bay-jurisdictions-nitrogen" class="value-label" x="137.56" y="112.20" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">57</text>
+      <g class="hover">
+        <title>Phosphorus — All Bay jurisdictions: 90</title>
+        <rect id="p2-mark-all-bay-jurisdictions-phosphorus" class="bar" x="228.50" y="70" width="33.45" height="126" fill="#ea580c"/>
+        <rect class="hit" x="228.50" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-all-bay-jurisdictions-phosphorus" class="value-label" x="245.23" y="66" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">90</text>
+      <g class="hover">
+        <title>Sediment — All Bay jurisdictions: 100</title>
+        <rect id="p2-mark-all-bay-jurisdictions-sediment" class="bar" x="336.17" y="56" width="33.45" height="140" fill="#ea580c"/>
+        <rect class="hit" x="336.17" y="56" width="33.45" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-all-bay-jurisdictions-sediment" class="value-label" x="352.89" y="52" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">100</text>
+    </g>
+    <g id="p2-legend">
+      <rect id="p2-legend-swatch-maryland" x="105" y="240" width="11" height="11" fill="#2563eb"/>
+      <text id="p2-legend-label-maryland" class="legend-label" x="121" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Maryland</text>
+      <rect id="p2-legend-swatch-all-bay-jurisdictions" x="186" y="240" width="11" height="11" fill="#ea580c"/>
+      <text id="p2-legend-label-all-bay-jurisdictions" class="legend-label" x="202" y="249" fill="#1f2328" font-size="11" style="font-size:11px">All Bay jurisdictions</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="24" y="691" fill="#6b7280">Model estimates, 2009-2025. The article reports Maryland's result</text>
+  <text class="caption" x="24" y="704" fill="#6b7280">only.</text>
+  <rect class="panel-edge" x="448" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Maryland stations improved</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="60" y1="196" x2="390" y2="196" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="52" y="200" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="60" y1="161" x2="390" y2="161" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="52" y="165" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">20</text>
+      <line class="grid" x1="60" y1="126" x2="390" y2="126" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="52" y="130" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">40</text>
+      <line class="grid" x1="60" y1="91" x2="390" y2="91" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="52" y="95" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">60</text>
+      <line class="grid" x1="60" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="52" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">80</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="60" y1="56" x2="60" y2="196" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="60" y1="196" x2="390" y2="196" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <text id="p3-y-axis-title" class="axis-title" x="14" y="126" fill="#1f2328" font-size="12" style="font-size:12px" text-anchor="middle" transform="rotate(-90 14 126)">Percent of 124 stations</text>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-nitrogen" class="tick" x="142.50" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Nitrogen</text>
+      <text id="p3-xtick-phosphorus" class="tick" x="307.50" y="214" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Phosphorus</text>
+    </g>
+    <g id="p3-series-article-1999-2025" class="series">
+      <g class="hover">
+        <title>Nitrogen — Article (1999-2025): 77.4</title>
+        <rect id="p3-mark-article-1999-2025-nitrogen" class="bar" x="89.70" y="60.55" width="51.80" height="135.45" fill="#2563eb"/>
+        <rect class="hit" x="89.70" y="56" width="51.80" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-article-1999-2025-nitrogen" class="value-label" x="115.60" y="56.55" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">77.4</text>
+      <g class="hover">
+        <title>Phosphorus — Article (1999-2025): 58.1</title>
+        <rect id="p3-mark-article-1999-2025-phosphorus" class="bar" x="254.70" y="94.32" width="51.80" height="101.68" fill="#2563eb"/>
+        <rect class="hit" x="254.70" y="56" width="51.80" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-article-1999-2025-phosphorus" class="value-label" x="280.60" y="90.32" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">58.1</text>
+    </g>
+    <g id="p3-series-draft-state-report-1999-2024" class="series">
+      <g class="hover">
+        <title>Nitrogen — Draft state report (1999-2024): 73.4</title>
+        <rect id="p3-mark-draft-state-report-1999-2024-nitrogen" class="bar" x="142.50" y="67.55" width="51.80" height="128.45" fill="#ea580c"/>
+        <rect class="hit" x="142.50" y="56" width="51.80" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-draft-state-report-1999-2024-nitrogen" class="value-label" x="168.40" y="63.55" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">73.4</text>
+      <g class="hover">
+        <title>Phosphorus — Draft state report (1999-2024): 57.2</title>
+        <rect id="p3-mark-draft-state-report-1999-2024-phosphorus" class="bar" x="307.50" y="95.90" width="51.80" height="100.10" fill="#ea580c"/>
+        <rect class="hit" x="307.50" y="56" width="51.80" height="140" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p3-value-draft-state-report-1999-2024-phosphorus" class="value-label" x="333.40" y="91.90" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">57.2</text>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-article-1999-2025" x="45" y="240" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-article-1999-2025" class="legend-label" x="61" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Article (1999-2025)</text>
+      <rect id="p3-legend-swatch-draft-state-report-1999-2024" x="185" y="240" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-draft-state-report-1999-2024" class="legend-label" x="201" y="249" fill="#1f2328" font-size="11" style="font-size:11px">Draft state report (1999-2024)</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="691" fill="#6b7280">Different end years; the 1999-2025 figures were not found outside the</text>
+  <text class="caption" x="452" y="704" fill="#6b7280">article.</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="http://127.0.0.1:59892/a/949137e28c1256884f728c176e9cfaff.svg" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: 1 Pinocchio.</strong> The core story holds. The Bay scored C+ (56%), its highest in the report card's record, and the card says 2025 was relatively dry. Flow on three main rivers in calendar 2025 was 23% below the 2010-2024 mean and 13% below the median.</p><p>The faults are in the detail. The piece says in general that cleanup successes remain elusive, but where it reports Maryland meeting nearly all its targets it does not say that the Bay-wide effort met only 57% of its nitrogen goal and 90% of its phosphorus goal. A sentence about advocates applauding sits after the tribal walkout but concerns the 2025 call for recommendations on tribal inclusion. The Maryland station percentages (77.4% and 58.1%) could not be found outside the article.</p><p>Streamflow was the only measure tested in the AskAmerica warehouse. Everything else was checked against outside sources.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The piece says in general that cleanup successes have remained elusive, but where it reports that Maryland met nearly all its pollution targets and that partner efforts produced the record grade, it does not say that the Bay-wide effort met only 57% of its 2025 nitrogen goal and 90% of its phosphorus goal.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 90/100 — honest</strong> &middot; <strong>Bias 0/100 — no consistent lean</strong></p><p>10 claims graded, 0 not gradable, 4 fell short. In this article only.</p></div>
+<p><strong>6</strong> true &middot; <strong>4</strong> mostly true &middot; <strong>10</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-mostly-true"><td>5</td><td>Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #4 — supported<br>Checked against: <code>environment.streamflow</code>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr><tr class="verdict-true"><td>6</td><td>Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></td></tr><tr class="verdict-true"><td>7</td><td>But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>8</td><td>There was also no mention of the tribal membership.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></td></tr><tr class="verdict-true"><td>10</td><td>But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>27</td><td>the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</td><td><strong>true</strong></td><td>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr><tr class="verdict-true"><td>29</td><td>Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>29</td><td>Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>27</td><td>the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</td><td><strong>true</strong></td><td>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></td></tr><tr class="verdict-true"><td>10</td><td>But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>8</td><td>There was also no mention of the tribal membership.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></td></tr><tr class="verdict-true"><td>7</td><td>But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>6</td><td>Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #4 — supported<br>Checked against: <code>environment.streamflow</code>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>9</td><td>At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>6</td><td>Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></td></tr><tr class="verdict-true"><td>10</td><td>But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>7</td><td>But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #4 — supported<br>Checked against: <code>environment.streamflow</code>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr><tr class="verdict-true"><td>29</td><td>Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>27</td><td>the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</td><td><strong>true</strong></td><td>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr><tr class="verdict-true"><td>8</td><td>There was also no mention of the tribal membership.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>9</td><td>At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr><tr class="verdict-mostly-true"><td>5</td><td>Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #4 — supported<br>Checked against: <code>environment.streamflow</code>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr><tr class="verdict-true"><td>6</td><td>Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></td></tr><tr class="verdict-true"><td>7</td><td>But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>8</td><td>There was also no mention of the tribal membership.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></td></tr><tr class="verdict-true"><td>10</td><td>But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>27</td><td>the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</td><td><strong>true</strong></td><td>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr><tr class="verdict-true"><td>29</td><td>Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-mostly-true"><td>5</td><td>Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</td><td><strong>mostly true</strong> &middot; central claim</td><td>#1, #4 — supported<br>Checked against: <code>environment.streamflow</code>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr><tr class="verdict-mostly-true"><td>9</td><td>At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>7</td><td>But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</td><td><strong>true</strong></td><td>Checked against: <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>10</td><td>But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-true"><td>29</td><td>Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></td></tr><tr class="verdict-mostly-true"><td>12</td><td>Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr><tr class="verdict-true"><td>6</td><td>Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></td></tr><tr class="verdict-true"><td>8</td><td>There was also no mention of the tribal membership.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></td></tr><tr class="verdict-true"><td>27</td><td>the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</td><td><strong>true</strong></td><td>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr><tr class="verdict-mostly-true"><td>11</td><td>Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Claims by Gov. Abigail Spanberger — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>13</td><td>The health of the Chesapeake Bay recently received its highest grade in four decades.</td><td><strong>true</strong> &middot; central claim</td><td>#1 — supported<br>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a>; <a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></td></tr>
+</tbody></table>
+<h3>Claims by Gov. Wes Moore's office — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 83/100 — mostly honest</strong> &middot; <strong>Bias +100/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 1 fell short. In this article only. <strong>Citejacking:</strong> #16 leans on cited evidence that does not carry it.</p></div>
+<p><strong>2</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>14</td><td>A separate statement from Maryland Gov. Wes Moore’s office reiterated that the state had met nearly all of its pollution-reduction targets under the 2014 Bay agreement.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://news.maryland.gov/dnr/2026/08/11/governor-moore-announces-maryland-achieves-nearly-all-of-2025-chesapeake-bay-restoration-goals-sets-sights-on-2040/">Maryland DNR, Aug. 11, 2026</a>; <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></td></tr>
+<tr class="verdict-mostly-true"><td>16</td><td>The collective pollution-control efforts by all partner jurisdictions, Moore said, resulted in the Bay’s highest-ever grade on the Chesapeake Bay Report Card from the University of Maryland Center for Environmental Science.</td><td><strong>mostly true</strong> &middot; causal claim</td><td>#15, #4 — overreach<br>Checked against: <a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a>; <a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></td></tr>
+<tr class="verdict-true"><td>15</td><td>the Bay’s highest-ever grade on the Chesapeake Bay Report Card from the University of Maryland Center for Environmental Science.</td><td><strong>true</strong></td><td>#1 — supported<br>Checked against: <a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></td></tr>
+</tbody></table>
+<h3>Claims by Donald Boesch — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — honest</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>3 claims graded, 1 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>3</strong> true &middot; <strong>1</strong> not checkable here &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s0" checked><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s1"><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s2"><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s3"><input type="radio" name="s3-t5" class="srtbox" id="s3-t5-s4"><table><thead><tr><th><label class="srth" for="s3-t5-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t5-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t5-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t5-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>17</td><td>He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a>; <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr><tr class="verdict-true"><td>18</td><td>There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a>; <a href="https://www.chesapeake.org/stac/">STAC home page</a></td></tr><tr class="verdict-true"><td>31</td><td>Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></td></tr><tr class="verdict-not-checkable-here"><td>19</td><td>The 2040 deadline is actually not that far away</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>31</td><td>Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></td></tr><tr class="verdict-not-checkable-here"><td>19</td><td>The 2040 deadline is actually not that far away</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>18</td><td>There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a>; <a href="https://www.chesapeake.org/stac/">STAC home page</a></td></tr><tr class="verdict-true"><td>17</td><td>He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a>; <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>17</td><td>He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a>; <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr><tr class="verdict-true"><td>31</td><td>Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></td></tr><tr class="verdict-not-checkable-here"><td>19</td><td>The 2040 deadline is actually not that far away</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>18</td><td>There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a>; <a href="https://www.chesapeake.org/stac/">STAC home page</a></td></tr></tbody><tbody class="srt s3"><tr class="verdict-not-checkable-here"><td>19</td><td>The 2040 deadline is actually not that far away</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>18</td><td>There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a>; <a href="https://www.chesapeake.org/stac/">STAC home page</a></td></tr><tr class="verdict-true"><td>31</td><td>Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></td></tr><tr class="verdict-true"><td>17</td><td>He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a>; <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr></tbody><tbody class="srt s4"><tr class="verdict-not-checkable-here"><td>19</td><td>The 2040 deadline is actually not that far away</td><td><strong>not checkable here</strong></td><td>Checked against: <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></td></tr><tr class="verdict-true"><td>17</td><td>He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a>; <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr><tr class="verdict-true"><td>31</td><td>Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></td></tr><tr class="verdict-true"><td>18</td><td>There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</td><td><strong>true</strong></td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a>; <a href="https://www.chesapeake.org/stac/">STAC home page</a></td></tr></tbody></table><label class="srtreset" for="s3-t5-s0">reset order</label>
+<h3>Claims by Heath Kelsey — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>20</td><td>That improvement, he said, reflects four decades of restoration efforts that have reduced nutrient and sediment pollution entering the Bay, even if algal growth continues.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>#1 — supported<br>Checked against: <a href="https://ian.umces.edu/publications/2026-chesapeake-bay-watershed-report-card/">UMCES publication page</a>; <a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></td></tr>
+<tr class="verdict-true"><td>30</td><td>Kelsey also suggested that there are other potential indicators of the system’s health that researchers do not currently measure, such as microplastics.</td><td><strong>true</strong></td><td>Checked against: <a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></td></tr>
+</tbody></table>
+<h3>Claims by Marjorie Friedrichs — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — honest</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>3 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>3</strong> true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>21</td><td>Relatively dry years result in less nitrogen and phosphorus flow from the watershed into the Bay, leading to improved water quality and smaller dead zones.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr>
+<tr class="verdict-true"><td>22</td><td>Our research suggests that warming has already offset roughly 6–34 percent of the improvements in low-oxygen conditions that would otherwise have resulted from nutrient reductions</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></td></tr>
+<tr class="verdict-true"><td>23</td><td>Warmer waters hold less oxygen, Friedrichs said, and higher temperatures can accelerate biological processes that consume it.</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></td></tr>
+</tbody></table>
+<h3>Claims by Maryland Department of Natural Resources — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias 0/100 — too few errors to characterize</strong></p><p>3 claims graded, 0 not gradable, 1 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>1</strong> unsupported &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>24</td><td>The Maryland Department of Natural Resources acknowledged that drought contributed to improved dissolved oxygen conditions this year but pointed to long-term monitoring data as evidence of the effectiveness of restoration efforts.</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://news.maryland.gov/dnr/2026/11/30/chesapeake-bay-hypoxia-volumes-ranked-sixth-best-in-42-years-of-monitoring/">Maryland DNR hypoxia release</a></td></tr>
+<tr class="verdict-unsupported"><td>26</td><td>Between 1999 and 2025, nitrogen concentrations improved at 77.4 percent of the 124 monitoring stations assessed, while phosphorus concentrations improved at 58.1 percent.</td><td><strong>unsupported</strong></td><td>Checked against: <a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report</a>; <a href="https://eyesonthebay.dnr.maryland.gov/eyesonthebay/status_trends_methods.cfm">DNR status and trends page</a></td></tr>
+<tr class="verdict-true"><td>25</td><td>Long-term trends show major reductions in nitrogen and phosphorus from management actions</td><td><strong>true</strong> &middot; causal claim</td><td>Checked against: <a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report, p. 46</a></td></tr>
+</tbody></table>
+<h3>Claims by Melissa Ann Ehrenreich — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>1 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>1</strong> true &middot; <strong>1</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>28</td><td>With funding from the Blue Convergence Fund, the ICC is also working to develop Indigenous indicators of ecological health and plans to convene scientists, tribal representatives and land managers to explore how to “effectively braid Indigenous knowledge with Western science,” she added.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <a href="https://blueconvergence.org/project/enhancing-indigenous-knowledge-to-advance-indigenous-land-tenure-and-biodiversity-in-virginia/">Blue Convergence Fund project page</a></td></tr>
+</tbody></table>
+<h3>Claims by Jay Apperson, Maryland Department of the Environment — what they assert, as the piece reports it</h3>
+<div class="claim-score"><p><strong>Honesty 100/100 — too few checkable claims to characterize</strong> &middot; <strong>Bias no errors to lean either way</strong></p><p>2 claims graded, 0 not gradable, 0 fell short. In this article only.</p></div>
+<p><strong>2</strong> true &middot; <strong>2</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th><th>Evidence Cited</th></tr></thead><tbody>
+<tr class="verdict-true"><td>32</td><td>It is not a one-to-one comparison for a variety of reasons, mainly environmental lag times, the influence of groundwater and contributions from upstream jurisdictions</td><td><strong>true</strong> &middot; causal claim &middot; central claim</td><td>Checked against: <a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 7, 44-46</a></td></tr>
+<tr class="verdict-true"><td>33</td><td>Jay Apperson, spokesman for the Maryland Department of the Environment also pointed to long-term monitoring data showing declining pollution concentrations</td><td><strong>true</strong></td><td>Checked against: <a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report</a></td></tr>
+</tbody></table>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows show whether the piece's citations say what the piece says they do. A piece that relays a source wrongly is not rated fully accurate.</p>
+<p><strong>3</strong> true &middot; <strong>1</strong> mostly true &middot; <strong>4</strong> assertions checked</p>
+<input type="radio" name="s3-t11" class="srtbox" id="s3-t11-s0" checked><input type="radio" name="s3-t11" class="srtbox" id="s3-t11-s1"><input type="radio" name="s3-t11" class="srtbox" id="s3-t11-s2"><input type="radio" name="s3-t11" class="srtbox" id="s3-t11-s3"><table><thead><tr><th><label class="srth" for="s3-t11-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t11-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t11-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>The Chesapeake Bay earned a C+ (56 percent) overall in the 2026 scorecard the center released in October, its highest score in four decades of monitoring.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Of the seven ecological indicators evaluated in the scorecard, dissolved oxygen scored an A (85 percent), while water clarity scored a D (25 percent).</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Despite improvements in their annual scores, water clarity and chlorophyll a, an indicator of algal abundance, continued to decline long-term.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>4</td><td>The assessment, based primarily on 2025 data, attributed the improvement to long-term restoration investments as well as relatively dry conditions that reduced pollution runoff into waterways.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>4</td><td>The assessment, based primarily on 2025 data, attributed the improvement to long-term restoration investments as well as relatively dry conditions that reduced pollution runoff into waterways.</td><td><strong>true</strong></td></tr><tr class="verdict-mostly-true"><td>3</td><td>Despite improvements in their annual scores, water clarity and chlorophyll a, an indicator of algal abundance, continued to decline long-term.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Of the seven ecological indicators evaluated in the scorecard, dissolved oxygen scored an A (85 percent), while water clarity scored a D (25 percent).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>The Chesapeake Bay earned a C+ (56 percent) overall in the 2026 scorecard the center released in October, its highest score in four decades of monitoring.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s2"><tr class="verdict-mostly-true"><td>3</td><td>Despite improvements in their annual scores, water clarity and chlorophyll a, an indicator of algal abundance, continued to decline long-term.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Of the seven ecological indicators evaluated in the scorecard, dissolved oxygen scored an A (85 percent), while water clarity scored a D (25 percent).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>The assessment, based primarily on 2025 data, attributed the improvement to long-term restoration investments as well as relatively dry conditions that reduced pollution runoff into waterways.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>1</td><td>The Chesapeake Bay earned a C+ (56 percent) overall in the 2026 scorecard the center released in October, its highest score in four decades of monitoring.</td><td><strong>true</strong></td></tr></tbody><tbody class="srt s3"><tr class="verdict-mostly-true"><td>3</td><td>Despite improvements in their annual scores, water clarity and chlorophyll a, an indicator of algal abundance, continued to decline long-term.</td><td><strong>mostly true</strong></td></tr><tr class="verdict-true"><td>1</td><td>The Chesapeake Bay earned a C+ (56 percent) overall in the 2026 scorecard the center released in October, its highest score in four decades of monitoring.</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>2</td><td>Of the seven ecological indicators evaluated in the scorecard, dissolved oxygen scored an A (85 percent), while water clarity scored a D (25 percent).</td><td><strong>true</strong></td></tr><tr class="verdict-true"><td>4</td><td>The assessment, based primarily on 2025 data, attributed the improvement to long-term restoration investments as well as relatively dry conditions that reduced pollution runoff into waterways.</td><td><strong>true</strong></td></tr></tbody></table><label class="srtreset" for="s3-t11-s0">reset order</label>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the net share of a party's error that favours their own case (+100 every error helps it, 0 no lean, negative errors cut against it). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; The Chesapeake Bay earned a C+ (56 percent) overall in the 2026 scorecard the center released in October, its highest score in four decades of monitoring.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>C+ (56%), highest in 40 years of tracking; published 2026-10-13<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li><li><a href="https://ian.umces.edu/publications/2026-chesapeake-bay-watershed-report-card/">UMCES publication page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the report card PDF and the publisher's page.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; Of the seven ecological indicators evaluated in the scorecard, dissolved oxygen scored an A (85 percent), while water clarity scored a D (25 percent).</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>Seven Bay indicators; dissolved oxygen 85% (A), water clarity 25% (D)<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the report card.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#3 &middot; <strong>mostly true</strong> &mdash; Despite improvements in their annual scores, water clarity and chlorophyll a, an indicator of algal abundance, continued to decline long-term.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Independent evidence</dt><dd>'Chlorophyll a and Water Clarity are still showing declining long-term trends'<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li><li><a href="https://www.cbf.org/news/chesapeake-bay-earns-high-marks-in-report-but-trouble-spots-persist/">Chesapeake Bay Foundation statement</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The claim can be read as saying algal abundance is declining; the evidence says the chlorophyll a score is declining, which means algae conditions are getting worse.</dd>
+<dt>Why</dt><dd>The report's scores are declining long term. The Chesapeake Bay Foundation describes harmful algal blooms measured by chlorophyll a as trending worse.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; The assessment, based primarily on 2025 data, attributed the improvement to long-term restoration investments as well as relatively dry conditions that reduced pollution runoff into waterways.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Warehouse says</dt><dd>Three-river mean flow 46,892 cfs in 2025; 2010-2024 mean about 61,000, median 54,105 <code>environment.streamflow</code></dd>
+<dt>Independent evidence</dt><dd>Bay indicators use 2025 data except aquatic grasses (2024); '2025 was a relatively dry year'<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the report card, and three-river flow was below both the mean and median in 2025.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(mean_cfs),0) AS three_river_mean_cfs FROM (SELECT site_no, &quot;year&quot;, AVG(discharge_cfs) AS mean_cfs FROM environment.streamflow WHERE site_no IN ('01578310','01646500','02037500') AND &quot;year&quot; BETWEEN 2010 AND 2025 GROUP BY site_no, &quot;year&quot;) t GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#5 &middot; <strong>mostly true</strong> &mdash; Local Leaders Are Cheering Chesapeake Pollution Grades. Scientists Say It’s Not So Simple</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>2025 three-river flow 23% below the 2010-2024 mean, 13% below the median <code>environment.streamflow</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></li><li><a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1, #4</dd>
+<dt>What that evidence found</dt><dd>The report card gives the Bay its highest grade and credits both restoration and a relatively dry year.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The headline says local leaders and pollution grades; the evidence shows governors celebrating an ecosystem health grade.</dd>
+<dt>Why</dt><dd>Governors did celebrate the grade, and weather is a documented factor.</dd>
+<dt>Warehouse searched for</dt><dd>Chesapeake streamflow USGS daily discharge Susquehanna Potomac</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(mean_cfs),0) AS three_river_mean_cfs FROM (SELECT site_no, &quot;year&quot;, AVG(discharge_cfs) AS mean_cfs FROM environment.streamflow WHERE site_no IN ('01578310','01646500','02037500') AND &quot;year&quot; BETWEEN 2010 AND 2025 GROUP BY site_no, &quot;year&quot;) t GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Besides electing a new chair and going over changes to the program’s governance structure, council members mostly highlighted progress made by the states and the region in attaining Bay cleanup goals.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Dec. 11, 2026 in Harrisburg: Spanberger elected chair; governance framework briefed<ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the council's release, including the date, place and election.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#7 &middot; <strong>true</strong> &mdash; But unlike last year, when the executive council adopted a revised agreement and issued directives on the partnership’s governance, this year’s huddle, held Dec. 11 in Harrisburg, Pennsylvania, did not produce any publicly disclosed policy decisions.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Another outlet reports the only formal action was electing the chair<ul class="claim-sources"><li><a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></li><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></li></ul></dd>
+<dt>Why</dt><dd>The 2025 release records the adoption; the 2026 release announces no directive.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#8 &middot; <strong>true</strong> &mdash; There was also no mention of the tribal membership.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>The council's release on the meeting does not mention tribes; another outlet notes their absence<ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></li><li><a href="https://focalnews.org/baltimore-md/local/chesapeake-bay-leaders-tout-record-health-score-but-offer-no-new-directives-for-2027">Baltimore Focal</a></li></ul></dd>
+<dt>Why</dt><dd>Consistent with the official release. The meeting recording was not reviewed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#9 &middot; <strong>mostly true</strong> &mdash; At the 2025 council meeting, members committed to bringing tribes into the Bay partnership and directed staff to develop a roadmap for including tribal nations in future agreements.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>'calling for recommendations to be developed over the next year ... on how best to include tribes'<ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says members committed to bringing tribes into the partnership; the 2025 release says they called for recommendations on how best to include tribes.</dd>
+<dt>Why</dt><dd>Matches the substance of the 2025 release.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; But the negotiations broke down in September after tribal representatives walked away, saying their demand for a full partner status remained unheeded.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Indigenous Conservation Council voted to withdraw; announced Sept. 21, 2026<ul class="claim-sources"><li><a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></li></ul></dd>
+<dt>Why</dt><dd>Matches Maryland Matters reporting republished by the Baltimore Sun.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#11 &middot; <strong>mostly true</strong> &mdash; Environmental advocates applauded the move as a significant first step toward formally inviting Indigenous participation in Bay governance.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2025 story: 'The move signifies the first step toward formally inviting Indigenous participation'; one Chesapeake Legal Alliance attorney quoted cheering<ul class="claim-sources"><li><a href="https://web.archive.org/web/2026/https://insideclimatenews.org/news/04122025/chesapeake-executive-council-bay-cleanup/">Inside Climate News, Dec. 2025 (archived)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says advocates applauded it as a significant first step; the outlet's 2025 story quotes one advocate cheering and uses 'first step' in the reporter's own voice. Its placement after the walkout also leaves unclear which 'move' is meant.</dd>
+<dt>Why</dt><dd>The 2025 action was welcomed, but the sentence is misplaced.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#12 &middot; <strong>mostly true</strong> &mdash; Virginia Gov. Abigail Spanberger’s recent election as chair of the Chesapeake Bay Program’s executive council has prompted fresh questions about whether the program’s governance, policies and progress indicators are adequate for attaining cleanup successes that have remained elusive for the past four decades.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>2025: nitrogen 57%, phosphorus 90%, sediment 100% of goal<ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The claim says cleanup successes have remained elusive; the evidence says the sediment goal was met and the health grade is at its highest, while nitrogen and phosphorus goals were missed.</dd>
+<dt>Why</dt><dd>The full cleanup goals have not been attained.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#13 &middot; <strong>true</strong> &mdash; The health of the Chesapeake Bay recently received its highest grade in four decades.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Gov. Abigail Spanberger — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Report card: highest score in 40 years of tracking<ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-elects-new-chair-reviews-chesapeake-bay-program-streamlining-effort">Chesapeake Executive Council release</a></li><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Highest score in 40 years of tracking.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Quoted words match the council release and the report card.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#14 &middot; <strong>true</strong> &mdash; A separate statement from Maryland Gov. Wes Moore’s office reiterated that the state had met nearly all of its pollution-reduction targets under the 2014 Bay agreement.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Gov. Wes Moore's office — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>99% nitrogen, 100% phosphorus, 100% sediment (model, 2009-2025)<ul class="claim-sources"><li><a href="https://news.maryland.gov/dnr/2026/08/11/governor-moore-announces-maryland-achieves-nearly-all-of-2025-chesapeake-bay-restoration-goals-sets-sights-on-2040/">Maryland DNR, Aug. 11, 2026</a></li><li><a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches the August and December state releases. These are modeled estimates.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; the Bay’s highest-ever grade on the Chesapeake Bay Report Card from the University of Maryland Center for Environmental Science.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Gov. Wes Moore's office — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>56% (C+), the highest in 40 years<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Highest score in 40 years of tracking.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Matches the report card.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#16 &middot; <strong>mostly true</strong> &mdash; The collective pollution-control efforts by all partner jurisdictions, Moore said, resulted in the Bay’s highest-ever grade on the Chesapeake Bay Report Card from the University of Maryland Center for Environmental Science.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Gov. Wes Moore's office — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Statement: efforts 'contributed to' the grade<ul class="claim-sources"><li><a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></li><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Rests on</dt><dd>#15, #4</dd>
+<dt>What that evidence found</dt><dd>The report card credits long-term restoration and a relatively dry year.</dd>
+<dt>Evidence support</dt><dd>overreach — the evidence is narrower than the claim</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The claim says partner efforts resulted in the grade; the state's statement says they contributed to it, and the report card also credits dry weather.</dd>
+<dt>Why</dt><dd>Restoration is one documented cause, not the only one.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#17 &middot; <strong>true</strong> &mdash; He said that while reduced rainfall and runoff have contributed to improved water quality, long-term reductions in nitrogen and phosphorus pollution have helped reduce the Bay’s summer dead zone and shorten its duration.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Donald Boesch — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Peer-reviewed modeling finds nutrient reductions decreased hypoxia, including its duration<ul class="claim-sources"><li><a href="https://coastalscience.noaa.gov/news/modeling-shows-nitrogen-reductions-have-decreased-hypoxia-in-chesapeake-bay/">NOAA NCCOS summary</a></li><li><a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Consistent with Frankel and others (2022), summarized by NOAA.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#18 &middot; <strong>true</strong> &mdash; There is scientific consensus that existing policies and programs, even with additional funding, are unlikely to generate the scale of reductions from these non-point sources required by the Bay TMDL, or pollution diet</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Donald Boesch — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>'additional effort and funding through existing programs alone is unlikely to produce the type and magnitude of changes needed to meet TMDL targets'<ul class="claim-sources"><li><a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR)</a></li><li><a href="https://www.chesapeake.org/stac/">STAC home page</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the 2023 finding of the Bay Program's Scientific and Technical Advisory Committee.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-not-checkable-here"><summary>#19 &middot; <strong>not checkable here</strong> &mdash; The 2040 deadline is actually not that far away</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Donald Boesch — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-executive-council-approves-revised-watershed-agreement-ushering-in-the-next-era-of-bay-restoration">2025 Executive Council release</a></li></ul></dd>
+<dt>Asserts</dt><dd>an opinion — not checkable: Whether a deadline is far away is a judgment no evidence can test. The 2040 date itself matches the 2025 council release.</dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>Whether a deadline is far away is a judgment no evidence can test. The 2040 date itself matches the 2025 council release.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; That improvement, he said, reflects four decades of restoration efforts that have reduced nutrient and sediment pollution entering the Bay, even if algal growth continues.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Heath Kelsey — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Model estimates 2009-2025: nitrogen down 15%, phosphorus down 21.4%, sediment down 6.8%<ul class="claim-sources"><li><a href="https://ian.umces.edu/publications/2026-chesapeake-bay-watershed-report-card/">UMCES publication page</a></li><li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 progress</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Rests on</dt><dd>#1</dd>
+<dt>What that evidence found</dt><dd>Long-term trends significantly improving; chlorophyll a trend declining.</dd>
+<dt>Evidence support</dt><dd>supported — the evidence's own finding carries the claim</dd>
+<dt>Why</dt><dd>Loads have fallen on the program's estimates and the long-term score trend is positive.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; Relatively dry years result in less nitrogen and phosphorus flow from the watershed into the Bay, leading to improved water quality and smaller dead zones.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Marjorie Friedrichs — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>VIMS: low winter and spring river flows brought fewer nutrients, limiting the 2026 dead zone<ul class="claim-sources"><li><a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Consistent with the VIMS 2026 dead zone report card.</dd>
+<dt>Warehouse searched for</dt><dd>Chesapeake streamflow USGS daily discharge Susquehanna Potomac</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Our research suggests that warming has already offset roughly 6–34 percent of the improvements in low-oxygen conditions that would otherwise have resulted from nutrient reductions</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Marjorie Friedrichs — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Warming 'offset roughly 6–34% of the improvement from nitrogen reductions' (1985-2019)<ul class="claim-sources"><li><a href="https://repository.library.noaa.gov/view/noaa/59018">Paper abstract</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Matches the paper's abstract.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#23 &middot; <strong>true</strong> &mdash; Warmer waters hold less oxygen, Friedrichs said, and higher temperatures can accelerate biological processes that consume it.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Marjorie Friedrichs — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>VIMS release states the same<ul class="claim-sources"><li><a href="https://www.vims.edu/newsandevents/topstories/2026/2026-chesapeake-bay-dead-zone-report-card.php">VIMS 2026 dead zone report card</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>Established water chemistry.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; The Maryland Department of Natural Resources acknowledged that drought contributed to improved dissolved oxygen conditions this year but pointed to long-term monitoring data as evidence of the effectiveness of restoration efforts.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Maryland Department of Natural Resources — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>2026 hypoxia 22% below average, attributed in part to drought<ul class="claim-sources"><li><a href="https://news.maryland.gov/dnr/2026/11/30/chesapeake-bay-hypoxia-volumes-ranked-sixth-best-in-42-years-of-monitoring/">Maryland DNR hypoxia release</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Matches the department's Nov. 30, 2026 release. 'This year' is 2026, not the report card's data year.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#25 &middot; <strong>true</strong> &mdash; Long-term trends show major reductions in nitrogen and phosphorus from management actions</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Maryland Department of Natural Resources — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>State draft report: 'Monitoring results confirm that most nutrient and sediment reductions occur in streams and rivers closest to where the management actions have been implemented'<ul class="claim-sources"><li><a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report, p. 46</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Why</dt><dd>The state's draft report links the monitored reductions to management actions. It also shows some stations getting worse.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-unsupported"><summary>#26 &middot; <strong>unsupported</strong> &mdash; Between 1999 and 2025, nitrogen concentrations improved at 77.4 percent of the 124 monitoring stations assessed, while phosphorus concentrations improved at 58.1 percent.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Maryland Department of Natural Resources — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>1999-2024: 73.4% (91 of 124) and 57.2% (71 of 124)<ul class="claim-sources"><li><a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report</a></li><li><a href="https://eyesonthebay.dnr.maryland.gov/eyesonthebay/status_trends_methods.cfm">DNR status and trends page</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Why</dt><dd>No published source for the 1999-2025 figures was found. The 1999-2024 draft report gives lower percentages, which covers a different period and so does not contradict them.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+<dt>Web searches run</dt><dd>Maryland DNR 2026 nitrogen concentrations improved 77.4% of 124 stations phosphorus 58.1% 1999-2025 trends; Maryland DNR water quality trends 1999-2025 nitrogen improved 96 of 124 stations phosphorus 72 of 124 eyes on the bay 2026</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; the exceptional water clarity DNR Secretary Josh Kurtz highlighted in recent public remarks</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Kurtz: 'water clarity was so good that in some places you could see up to 12 feet deep'<ul class="claim-sources"><li><a href="https://smnewsnet.com/archives/568104/governor-moore-highlights-marylands-progress-in-chesapeake-bay-restoration-goals-at-chesapeake-executive-council-meeting/">Governor's Dec. statement (republished)</a></li></ul></dd>
+<dt>Why</dt><dd>The Kurtz remarks appear in the state's December statement.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; With funding from the Blue Convergence Fund, the ICC is also working to develop Indigenous indicators of ecological health and plans to convene scientists, tribal representatives and land managers to explore how to “effectively braid Indigenous knowledge with Western science,” she added.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Melissa Ann Ehrenreich — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Project funded August 2026: Indigenous biodiversity indicators and convenings<ul class="claim-sources"><li><a href="https://blueconvergence.org/project/enhancing-indigenous-knowledge-to-advance-indigenous-land-tenure-and-biodiversity-in-virginia/">Blue Convergence Fund project page</a></li></ul></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>The funder's project page confirms the grant and the plan; the short quoted phrase itself is from the interview.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#29 &middot; <strong>true</strong> &mdash; Meanwhile, the tribes are working on their own conservation initiatives, including fisheries monitoring, wetland restoration and reforestation.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Tribes plan to continue rebuilding oyster and herring populations and restoring shorelines and wetlands<ul class="claim-sources"><li><a href="https://www.baltimoresun.com/2026/09/23/tribes-walk-from-bay-partnership-talks/">Baltimore Sun / Maryland Matters</a></li></ul></dd>
+<dt>Why</dt><dd>Fisheries and wetland work are reported elsewhere; reforestation was not independently confirmed.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#30 &middot; <strong>true</strong> &mdash; Kelsey also suggested that there are other potential indicators of the system’s health that researchers do not currently measure, such as microplastics.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Heath Kelsey — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>Microplastics are not among the report card's indicators<ul class="claim-sources"><li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li></ul></dd>
+<dt>Why</dt><dd>The report card's indicator list has no microplastics measure.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#31 &middot; <strong>true</strong> &mdash; Meeting those targets would require more targeted interventions, greater emphasis on measurable outcomes and addressing regional nutrient imbalances resulting from animal agriculture practices, Boesch said.</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Donald Boesch — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>STAC: improved targeting; nutrient mass imbalances, the largest tied to intensive livestock agriculture<ul class="claim-sources"><li><a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 8, 54-60</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the STAC evaluation's findings.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#32 &middot; <strong>true</strong> &mdash; It is not a one-to-one comparison for a variety of reasons, mainly environmental lag times, the influence of groundwater and contributions from upstream jurisdictions</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jay Apperson, Maryland Department of the Environment — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>STAC: long lag times and soil-groundwater transport delay the monitored response<ul class="claim-sources"><li><a href="https://www.chesapeake.org/stac/wp-content/uploads/2023/05/CESR-final.pdf">STAC evaluation (CESR), pp. 7, 44-46</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Consistent with the STAC evaluation.</dd>
+<dt>Warehouse searched for</dt><dd>water quality dissolved oxygen nitrogen phosphorus monitoring Chesapeake</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#33 &middot; <strong>true</strong> &mdash; Jay Apperson, spokesman for the Maryland Department of the Environment also pointed to long-term monitoring data showing declining pollution concentrations</summary>
+<dl>
+<dt>Graded for</dt><dd>Claims by Jay Apperson, Maryland Department of the Environment — what they assert, as the piece reports it</dd>
+<dt>Independent evidence</dt><dd>1999-2024: nitrogen concentrations improved at 73.4% and phosphorus at 57.2% of 124 stations<ul class="claim-sources"><li><a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report</a></li></ul></dd>
+<dt>Why</dt><dd>The state's draft report shows declines at most stations for nitrogen and more than half for phosphorus.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>$185,230</strong> &mdash; Donation banner, not part of the article</li><li><strong>$250,000</strong> &mdash; Donation banner</li><li><strong>$35</strong> &mdash; Donation button</li><li><strong>$50</strong> &mdash; Donation button</li><li><strong>$100</strong> &mdash; Donation button</li><li><strong>$40</strong> &mdash; Donation button</li><li><strong>$60</strong> &mdash; Donation button</li></ul>
+</section>
+<section>
+<h2>What to watch for</h2>
+<ul><li><strong>Two different years.</strong> The C+ rests mainly on 2025 data, and its dissolved oxygen score fell from the year before. The drought and better oxygen that the Maryland Department of Natural Resources describes are from summer 2026.</li><li><strong>A one-year jump.</strong> The report card gave the Bay 50% (C) in 2025 and 56% in 2026. The piece does not give the prior score, which would support its own caution about weather.</li><li><strong>Modeled, not measured.</strong> Maryland's 99% nitrogen, 100% phosphorus and 100% sediment figures are Chesapeake Bay Program model estimates for 2009-2025.</li><li><strong>Worsening stations.</strong> Maryland's draft 2026 Integrated Report (1999-2024) shows phosphorus worse at 8.1% of 124 stations and nitrogen worse at 2.4%.</li><li><strong>Headline wording.</strong> The leaders cheering are mostly governors, and the grade measures ecosystem health, not pollution alone.</li><li><strong>Chlorophyll wording.</strong> "Chlorophyll a ... continued to decline" means its score is getting worse. Algae are not declining.</li></ul>
+</section>
+<section>
+<h2>Test of the dry-year explanation</h2>
+<p>Summed calendar-year mean flow at USGS gauges 01578310 (Susquehanna), 01646500 (Potomac) and 02037500 (James) was 46,892 cubic feet per second in 2025. The 2010-2024 mean was about 61,000, pulled up by the very wet 2011 and 2018, and the median was 54,105. So 2025 was 23% below the mean, 13% below the median, and third lowest of the 16 years 2010-2025.</p><p>These are three gauges, not total Bay inflow. A web search summary reported a USGS figure of about 69,000 cubic feet per second for total inflow in water year 2025 (October 2024 to September 2025), at the low end of the normal range; no page showing that figure could be opened, so it is unconfirmed. USGS's current page gives 50,250 for water year 2026, below normal. The data support "relatively dry" for 2025, not drought. They do not measure how much of the six-point rise in the grade was weather.</p>
+</section>
+<section>
+<h2>Not graded</h2>
+<ul><li>Outlet's own correspondence: the Bay Program spokesperson declined to comment; the Department of Natural Resources did not quantify causes; the Maryland Department of the Environment did not supply agricultural monitoring data or say whether it monitors microplastics.</li><li>Interview opinions: Boesch on not getting excited about annual scores, on expanding restoration priorities and on future strategy; Friedrichs calling the grade encouraging and on future strategy; Ehrenreich's expectations and her report of Virginia agency outreach.</li><li>Interview or emailed remarks with no published source: Bortz calling the water clarity a unique phenomenon; the Department of the Environment's statements on microplastics and its producer responsibility program.</li><li>The subheading question and job titles.</li></ul>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>2 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 85 rows — 3741 ms</summary><pre><code>SELECT site_no, &quot;year&quot;, COUNT(discharge_cfs) AS days, AVG(discharge_cfs) AS mean_cfs, MAX(obs_date) AS last_day FROM environment.streamflow WHERE site_no IN ('01578310','01646500','02037500','01570500','02035000') AND &quot;year&quot; BETWEEN 2010 AND 2026 GROUP BY site_no, &quot;year&quot; ORDER BY site_no, &quot;year&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 16 rows — 2903 ms</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(mean_cfs), 0) AS three_river_mean_cfs, MIN(days) AS min_days FROM (SELECT site_no, &quot;year&quot;, AVG(discharge_cfs) AS mean_cfs, COUNT(discharge_cfs) AS days FROM environment.streamflow WHERE site_no IN ('01578310','01646500','02037500') AND &quot;year&quot; BETWEEN 2010 AND 2025 GROUP BY site_no, &quot;year&quot;) t GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li>USGS daily streamflow, environment.streamflow <span class="note">— 2010-2025 calendar years, three gauges</span><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;year&quot;, ROUND(SUM(mean_cfs),0) AS three_river_mean_cfs FROM (SELECT site_no, &quot;year&quot;, AVG(discharge_cfs) AS mean_cfs FROM environment.streamflow WHERE site_no IN ('01578310','01646500','02037500') AND &quot;year&quot; BETWEEN 2010 AND 2025 GROUP BY site_no, &quot;year&quot;) t GROUP BY &quot;year&quot; ORDER BY &quot;year&quot;</code></pre></details></li>
+<li><a href="https://www.usgs.gov/centers/cba/science/freshwater-flow-chesapeake-bay">USGS freshwater flow into Chesapeake Bay (water year 2026)</a></li>
+<li><a href="https://ian.umces.edu/publications/2025-chesapeake-bay-watershed-report-card/">UMCES 2025 report card page (Bay 50%, C)</a></li>
+<li><a href="https://ian.umces.edu/site/assets/files/33810/2026-chesapeake-bay-watershed-report-card.pdf">UMCES 2026 report card PDF</a></li>
+<li><a href="https://www.chesapeakebay.net/news/pressrelease/chesapeake-bay-watershed-jurisdictions-continue-working-toward-nitrogen-and-phosphorus-goals-with-sediment-goal-already-achieved">Chesapeake Bay Program 2025 load estimates</a></li>
+<li><a href="https://mde.maryland.gov/programs/water/TMDL/Integrated303dReports/Documents/Integrated_Report_Section_PDFs/IR_2026/Final_Draft_2026_IR_11_13_26.pdf">Maryland draft 2026 Integrated Report</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>

@@ -2874,7 +2874,12 @@ public class McpServer {
             + "line/fan/candlestick}.\n"
             + "STAT panel: {\"type\":\"stat\", \"label\":\"Real 10-year rise\", "
             + "\"value\":\"+$19,029\", \"delta\":\"+22.0%\", \"delta_direction\":"
-            + "\"up\"|\"down\"|\"flat\"} — a headline number the charts explain.\n"
+            + "\"up\"|\"down\"|\"flat\", \"delta_tone\":\"good\"|\"bad\"|\"neutral\"} — "
+            + "a headline number the charts explain. delta_direction sets only the arrow; "
+            + "delta_tone sets the colour (good green, bad red, neutral grey). The engine cannot "
+            + "know which way is good for a measure — rail dwell rising is bad, falling is "
+            + "good — so omit delta_tone and the delta is neutral; set it whenever the change "
+            + "has a good or bad side.\n"
             + "Every panel also takes: \"caption\" (a line under the panel), \"span\" (how "
             + "many columns it occupies, default 1), and \"scale_group\" (a name).\n"
             + "USE scale_group whenever two panels are meant to be compared: panels sharing a "
@@ -4075,7 +4080,8 @@ public class McpServer {
                 case "define_dataset": {
                     String datasetName = args.path("name").asText();
                     log.println("[askamerica-mcp] tool=define_dataset name=" + datasetName);
-                    DATASETS.define(datasetName, args.path("sql").asText());
+                    DATASETS.define(datasetName, args.path("sql").asText(),
+                        McpServer::materializeDataset);
                     text = "Dataset '" + datasetName.trim().toLowerCase(java.util.Locale.ROOT)
                         + "' registered. Registered datasets: " + DATASETS.names();
                     break;
@@ -4455,7 +4461,7 @@ public class McpServer {
                 case "sensitivity_analysis": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String groupCol = args.path("group_col").asText();
                     String term = args.has("term") && !args.get("term").isNull()
                         ? args.get("term").asText() : null;
@@ -4469,7 +4475,7 @@ public class McpServer {
                 case "ols_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     log.println("[askamerica-mcp] tool=ols_regression outcome=" + outcome
                         + " predictors=" + predictors);
                     StatsOutput r = olsRegressionTool(sql, outcome, predictors,
@@ -4481,7 +4487,7 @@ public class McpServer {
                 case "cross_validate": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     int folds = args.path("folds").asInt(5);
                     long seed = args.path("seed").asLong(42L);
                     log.println("[askamerica-mcp] tool=cross_validate outcome=" + outcome
@@ -4540,7 +4546,7 @@ public class McpServer {
                 case "panel_fixed_effects": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String entityCol = args.path("entity_col").asText();
                     String timeCol = args.path("time_col").asText();
                     String feCluster = args.has("cluster_col")
@@ -4557,7 +4563,7 @@ public class McpServer {
                 case "robust_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String clusterCol = args.has("cluster_col") && !args.get("cluster_col").isNull()
                         ? args.get("cluster_col").asText() : null;
                     log.println("[askamerica-mcp] tool=robust_regression outcome=" + outcome);
@@ -4569,7 +4575,7 @@ public class McpServer {
                 case "flexible_regression": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String method = args.has("method") && !args.get("method").isNull()
                         ? args.get("method").asText() : null;
                     log.println("[askamerica-mcp] tool=flexible_regression outcome=" + outcome);
@@ -4581,7 +4587,7 @@ public class McpServer {
                 case "feature_importance": {
                     String sql = args.path("sql").asText();
                     String outcome = args.path("outcome").asText();
-                    List<String> predictors = textArray(args.path("predictors"));
+                    List<String> predictors = predictorArray(args.path("predictors"));
                     String method = args.has("method") && !args.get("method").isNull()
                         ? args.get("method").asText() : null;
                     log.println("[askamerica-mcp] tool=feature_importance outcome=" + outcome);
@@ -4899,7 +4905,6 @@ public class McpServer {
                             toolName, toolParams));
                     }
                     String boardSvg = null;
-                    String boardSvgUrl = null;
                     byte[] thumb = null;
                     JsonNode dash = args.path("dashboard");
                     java.util.List<DashboardLayout.Panel> ps = new java.util.ArrayList<>();
@@ -4920,7 +4925,6 @@ public class McpServer {
                             dash.has("byline") ? dash.get("byline").asText(null) : null,
                             ps, c, sz[0], sz[1]);
                         boardSvg = board.toSvg();
-                        boardSvgUrl = ArtifactServer.publishSvg(boardSvg);
                         // A 40% render. A quarter scale was cheaper still but showed only the
                         // shape of the board — panel count and which way the lines went — with
                         // every label illegible. At 40% the titles and headline figures can be
@@ -5087,7 +5091,7 @@ public class McpServer {
                         secs.add(appendix);
                     }
                     boolean hasClaims = claims.isArray() && claims.size() > 0;
-                    String html = ReportPage.render(rTitle, rSub, secs, boardSvg, boardSvgUrl,
+                    String html = ReportPage.render(rTitle, rSub, secs, boardSvg,
                         srcs,
                         args.has("footnote") ? args.get("footnote").asText(null) : null,
                         args.has("byline") ? args.get("byline").asText(null) : null, flts,
@@ -7960,9 +7964,9 @@ public class McpServer {
                     + "needs either a warehouse figure (warehouse_value and the sql that produced "
                     + "it) or an independent figure (independent_value plus at least one entry in "
                     + "sources). If neither exists, the verdict is 'unsupported' when the "
-                    + "piece asserts it as fact and no evidence was found, or 'not checkable "
-                    + "here' when the measure exists but no table carries it, with a reason "
-                    + "naming what was searched.");
+                    + "piece asserts it as fact and no evidence was found, with a reason "
+                    + "naming what was searched. 'Not checkable here' is " + ClaimScoring.NOT_CHECKABLE_MEANING
+                    + ".");
             }
             if (gradedTrueButUnconfirmed(c)) {
                 problems.add("the assertion \"" + assertion
@@ -8499,6 +8503,38 @@ public class McpServer {
         return out;
     }
 
+    /** An upload-folder year and month in a document's path, as {@code /2026/12/}. */
+    private static final java.util.regex.Pattern UPLOAD_MONTH = java.util.regex.Pattern
+        .compile("/((?:19|20)\\d{2})/(0?[1-9]|1[0-2])/");
+
+    /** A month.day stamp in a document's file name, as {@code Updated-12.10}. */
+    private static final java.util.regex.Pattern NAME_DATE = java.util.regex.Pattern
+        .compile("(?<![0-9])(0?[1-9]|1[0-2])\\.(0?[1-9]|[12][0-9]|3[01])(?![0-9])");
+
+    /** Whether {@code listed} was published after {@code cited}. A listed document counts as
+     *  later unless both addresses carry an upload month and the listed one is not after the
+     *  cited one; within one upload month the file-name month.day decides when both have it. */
+    static boolean isLaterIssue(String cited, String listed) {
+        java.util.regex.Matcher c = UPLOAD_MONTH.matcher(cited);
+        java.util.regex.Matcher l = UPLOAD_MONTH.matcher(listed);
+        if (!c.find() || !l.find()) {
+            return true;
+        }
+        int byMonth = Integer.compare(
+            Integer.parseInt(l.group(1)) * 12 + Integer.parseInt(l.group(2)),
+            Integer.parseInt(c.group(1)) * 12 + Integer.parseInt(c.group(2)));
+        if (byMonth != 0) {
+            return byMonth > 0;
+        }
+        java.util.regex.Matcher cd = NAME_DATE.matcher(cited.substring(cited.lastIndexOf('/') + 1));
+        java.util.regex.Matcher ld = NAME_DATE.matcher(listed.substring(listed.lastIndexOf('/') + 1));
+        if (!cd.find() || !ld.find()) {
+            return true;
+        }
+        return Integer.parseInt(ld.group(1)) * 100 + Integer.parseInt(ld.group(2))
+            > Integer.parseInt(cd.group(1)) * 100 + Integer.parseInt(cd.group(2));
+    }
+
     /** The words of a document's file name, lower-cased, extension and revision words left
      *  out. */
     private static java.util.Set<String> fileNameWords(String url) {
@@ -8585,7 +8621,8 @@ public class McpServer {
                         continue;
                     }
                     String label = link.getKey() + " " + link.getValue();
-                    if (!REVISION_WORD.matcher(label).find()) {
+                    if (!REVISION_WORD.matcher(label).find()
+                            || !isLaterIssue(doc.getValue(), link.getKey())) {
                         continue;
                     }
                     java.util.Set<String> other = fileNameWords(link.getKey());
@@ -10311,20 +10348,40 @@ public class McpServer {
         return msg.toString();
     }
 
-    /** What a report has to mention to be disclosing {@code predicate}: the quoted literal if
-     *  there is one, else the tested column without its table alias, which prose does not use. */
-    private static String exclusionKeyTerm(String predicate) {
+    /** What a report has to mention to be disclosing {@code predicate}: any of the quoted
+     *  literals, else any multi-digit number in the listed values ({@code yr NOT IN (2004,
+     *  2005)} is disclosed by "2004 and 2005 excluded"), else the tested column without its
+     *  table alias, which prose does not use. */
+    private static java.util.List<String> exclusionKeyTerms(String predicate) {
+        java.util.List<String> terms = new java.util.ArrayList<>();
         java.util.regex.Matcher qm = QUOTED_LITERAL.matcher(predicate);
-        if (qm.find()) {
-            return qm.group(1);
+        while (qm.find()) {
+            terms.add(qm.group(1));
+        }
+        if (!terms.isEmpty()) {
+            return terms;
         }
         java.util.regex.Matcher im = TESTED_COLUMN.matcher(predicate);
         if (!im.find()) {
-            return predicate.trim();
+            terms.add(predicate.trim());
+            return terms;
         }
         String column = im.group(1);
-        return column.substring(column.lastIndexOf('.') + 1);
+        if (im.group().matches("(?is).*(?:NOT\\s+IN\\b|<>|!=).*")) {
+            java.util.regex.Matcher nm = NUMBER_LITERAL.matcher(predicate.substring(im.end()));
+            while (nm.find()) {
+                terms.add(nm.group());
+            }
+            if (!terms.isEmpty()) {
+                return terms;
+            }
+        }
+        terms.add(column.substring(column.lastIndexOf('.') + 1));
+        return terms;
     }
+
+    private static final java.util.regex.Pattern NUMBER_LITERAL =
+        java.util.regex.Pattern.compile("\\b\\d{2,}\\b");
 
     private static final java.util.regex.Pattern QUOTED_LITERAL =
         java.util.regex.Pattern.compile("'([^']+)'");
@@ -10336,13 +10393,13 @@ public class McpServer {
         java.util.LinkedHashSet<String> predicates = new java.util.LinkedHashSet<>();
         // key term per predicate: the quoted literal if present, else the column/identifier the
         // predicate tests (e.g. "metro_nonmetro" out of "metro_nonmetro IS NOT NULL").
-        java.util.LinkedHashMap<String, String> keyTermByPredicate = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashMap<String, java.util.List<String>> keyTermByPredicate = new java.util.LinkedHashMap<>();
         java.util.LinkedHashSet<String> units = new java.util.LinkedHashSet<>();
         for (ObjectNode e : snapshot) {
             for (JsonNode pnode : e.path("exclusions")) {
                 String pred = pnode.asText();
                 predicates.add(pred);
-                keyTermByPredicate.put(pred, exclusionKeyTerm(pred));
+                keyTermByPredicate.put(pred, exclusionKeyTerms(pred));
             }
             for (JsonNode u : e.path("dropped_units")) {
                 units.add(u.asText());
@@ -10364,20 +10421,25 @@ public class McpServer {
         String body = text.toString().replaceAll("<[^>]+>", " ");
         String lower = body.toLowerCase(java.util.Locale.ROOT);
         java.util.List<String> undisclosed = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, String> pe : keyTermByPredicate.entrySet()) {
-            String term = pe.getValue().toLowerCase(java.util.Locale.ROOT);
+        for (java.util.Map.Entry<String, java.util.List<String>> pe : keyTermByPredicate.entrySet()) {
             boolean nearDisclosure = false;
-            int from = 0;
-            int idx;
-            while ((idx = lower.indexOf(term, from)) >= 0) {
-                int winStart = Math.max(0, idx - DISCLOSURE_PROXIMITY_CHARS);
-                int winEnd = Math.min(lower.length(), idx + term.length()
-                    + DISCLOSURE_PROXIMITY_CHARS);
-                if (DISCLOSURE_WORDS.matcher(body.substring(winStart, winEnd)).find()) {
-                    nearDisclosure = true;
+            for (String keyTerm : pe.getValue()) {
+                String term = keyTerm.toLowerCase(java.util.Locale.ROOT);
+                int from = 0;
+                int idx;
+                while ((idx = lower.indexOf(term, from)) >= 0) {
+                    int winStart = Math.max(0, idx - DISCLOSURE_PROXIMITY_CHARS);
+                    int winEnd = Math.min(lower.length(), idx + term.length()
+                        + DISCLOSURE_PROXIMITY_CHARS);
+                    if (DISCLOSURE_WORDS.matcher(body.substring(winStart, winEnd)).find()) {
+                        nearDisclosure = true;
+                        break;
+                    }
+                    from = idx + term.length();
+                }
+                if (nearDisclosure) {
                     break;
                 }
-                from = idx + term.length();
             }
             if (!nearDisclosure) {
                 undisclosed.add(pe.getKey());
@@ -10950,7 +11012,8 @@ public class McpServer {
         {ClaimScoring.VERDICT_UNSUPPORTED,
             "Stated as fact; no evidence offered and none found"},
         {ClaimScoring.VERDICT_NOT_CHECKABLE,
-            "An opinion or personal attack no evidence can test"},
+            Character.toUpperCase(ClaimScoring.NOT_CHECKABLE_MEANING.charAt(0))
+                + ClaimScoring.NOT_CHECKABLE_MEANING.substring(1)},
         {"stale vintage",
             "Cites a release this corpus has not loaded; a freshness gap, not a falsehood"},
     };
@@ -11588,6 +11651,13 @@ public class McpServer {
             p.delta = pn.has("delta") && !pn.get("delta").isNull()
                 ? pn.get("delta").asText() : null;
             p.deltaDirection = pn.path("delta_direction").asText("flat");
+            p.deltaTone = pn.path("delta_tone").asText("neutral");
+            if (!"good".equals(p.deltaTone) && !"bad".equals(p.deltaTone)
+                    && !"neutral".equals(p.deltaTone)) {
+                throw new IllegalArgumentException("stat panel \"" + p.label
+                    + "\": delta_tone must be \"good\", \"bad\" or \"neutral\", got \""
+                    + p.deltaTone + "\"");
+            }
             return p;
         }
         p.chartType = pn.has("chart_type") && !pn.get("chart_type").isNull()
@@ -12246,6 +12316,43 @@ public class McpServer {
 
     private static ArrayNode runSqlRows(String sql, int limit) throws Exception {
         return runSqlRows(sql, limit, 0);
+    }
+
+    /** Maximum rows a dataset may hold; override with {@code -Daskamerica.dataset.max.rows}. */
+    private static int datasetMaxRows() {
+        String raw = System.getProperty("askamerica.dataset.max.rows");
+        if (raw == null || raw.trim().isEmpty()) {
+            return DatasetMaterializer.DEFAULT_MAX_ROWS;
+        }
+        return Math.max(1, Integer.parseInt(raw.trim()));
+    }
+
+    /**
+     * Runs a dataset's definition once and returns the SELECT over its captured rows. A build
+     * that exceeds the query timeout fails with an error naming the dataset.
+     */
+    private static String materializeDataset(String name, String resolvedSql) throws Exception {
+        int timeoutSeconds = queryTimeoutSeconds();
+        Connection c = getCatalogConnection();
+        Statement stmt = c.createStatement();
+        stmt.setQueryTimeout(timeoutSeconds);
+        ACTIVE_STATEMENTS.put(stmt,
+            new long[]{System.currentTimeMillis(), timeoutSeconds});
+        try {
+            ResultSet rs = executeWithRepair(stmt,
+                repairDateTruncDateArg(stripRedundantLimitClause(resolvedSql)));
+            String values = DatasetMaterializer.toValuesSelect(name, rs, datasetMaxRows());
+            rs.close();
+            return values;
+        } catch (java.sql.SQLException ex) {
+            throw new java.sql.SQLException("Dataset '" + name + "' could not be built within "
+                + timeoutSeconds + "s or failed: " + ex.getMessage()
+                + " Narrow the definition (fewer joins, a WHERE on year or state) and define it "
+                + "again.", ex);
+        } finally {
+            ACTIVE_STATEMENTS.remove(stmt);
+            stmt.close();
+        }
     }
 
     /**
@@ -15119,6 +15226,37 @@ public class McpServer {
             for (JsonNode n : node) {
                 out.add(n.asText());
             }
+        }
+        return out;
+    }
+
+    /**
+     * Reads a {@code predictors} argument and refuses anything that is not a non-empty array of
+     * column names. A string that itself parses as a JSON array (a client that double-encoded the
+     * argument) is accepted. Anything else is rejected, because dropping the predictors
+     * silently fits an intercept-only model.
+     */
+    private static List<String> predictorArray(JsonNode node) {
+        JsonNode arr = node;
+        if (node != null && node.isTextual()) {
+            try {
+                arr = MAPPER.readTree(node.asText());
+            } catch (java.io.IOException e) {
+                throw new IllegalArgumentException("predictors must be an array of column names, "
+                    + "got a string that is not a JSON array: " + node.asText());
+            }
+        }
+        if (arr == null || !arr.isArray() || arr.size() == 0) {
+            throw new IllegalArgumentException(
+                "predictors must be a non-empty array of column names");
+        }
+        List<String> out = new ArrayList<>();
+        for (JsonNode n : arr) {
+            if (!n.isTextual() || n.asText().isEmpty()) {
+                throw new IllegalArgumentException(
+                    "predictors must contain only non-empty column-name strings");
+            }
+            out.add(n.asText());
         }
         return out;
     }

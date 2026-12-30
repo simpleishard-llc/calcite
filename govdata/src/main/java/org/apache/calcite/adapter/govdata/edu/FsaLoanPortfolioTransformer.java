@@ -52,11 +52,25 @@ public abstract class FsaLoanPortfolioTransformer implements ResponseTransformer
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final Pattern QUARTER = Pattern.compile("^Q([1-4])$");
-  private static final int HEADER_ROW = 4;
   private static final int FIRST_STATUS_COL = 2;
 
   /** Sheet name to portfolio code, in workbook order. */
   protected abstract String[][] sheets();
+
+  /** Zero-based row holding the group labels; the sub-header row follows it, then the data. */
+  protected int headerRow() {
+    return 4;
+  }
+
+  /** JSON field carrying the snake_case code of the column group (status, plan, ...). */
+  protected String codeField() {
+    return "status";
+  }
+
+  /** JSON field carrying the source's own label for the column group. */
+  protected String labelField() {
+    return "status_label";
+  }
 
   @Override
   public String transform(String response, RequestContext context) {
@@ -86,14 +100,14 @@ public abstract class FsaLoanPortfolioTransformer implements ResponseTransformer
   }
 
   private void parseSheet(Sheet sheet, String portfolio, ArrayNode result) {
-    Row header = sheet.getRow(HEADER_ROW);
+    Row header = sheet.getRow(headerRow());
     if (header == null) {
       throw new IllegalStateException("FSA portfolio sheet " + sheet.getSheetName()
           + ": missing status header row");
     }
     int lastCol = header.getLastCellNum();
     Integer fiscalYear = null;
-    for (int r = HEADER_ROW + 2; r <= sheet.getLastRowNum(); r++) {
+    for (int r = headerRow() + 2; r <= sheet.getLastRowNum(); r++) {
       Row row = sheet.getRow(r);
       if (row == null) {
         continue;
@@ -127,8 +141,8 @@ public abstract class FsaLoanPortfolioTransformer implements ResponseTransformer
         out.put("fiscal_year", fiscalYear);
         out.put("fiscal_quarter", quarter);
         out.put("period_end_date", periodEnd(fiscalYear, quarter).toString());
-        out.put("status", statusCode(label));
-        out.put("status_label", label.replaceAll("\\*+$", "").trim());
+        out.put(codeField(), statusCode(label));
+        out.put(labelField(), label.replaceAll("\\*+$", "").trim());
         if (dollars == null) {
           out.putNull("dollars_outstanding");
         } else {
@@ -180,7 +194,7 @@ public abstract class FsaLoanPortfolioTransformer implements ResponseTransformer
     return cell.getNumericCellValue();
   }
 
-  private static byte[] download(String url) throws IOException {
+  static byte[] download(String url) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
@@ -221,6 +235,34 @@ public abstract class FsaLoanPortfolioTransformer implements ResponseTransformer
           {"DLPortfoliobyDelinquencyStatus", "direct_loan"},
           {"ED-HeldFFELbyDelinquencyStatus", "ed_held_ffel"},
           {"FedManagedPortbyDelinquencyStat", "federally_managed"}};
+    }
+  }
+
+  /**
+   * Direct Loan, ED-held FFEL and federally-managed portfolios by repayment plan
+   * (DLPortfoliobyRepaymentPlan.xls). Same layout as the status workbooks except that the group
+   * labels sit one row lower (row 5, verified live 2026-12-29). The partial-financial-hardship
+   * sheets are not read: they split Income-Based and Pay As You Earn, which are already columns
+   * of the main sheets, so adding them would double count.
+   */
+  public static class RepaymentPlan extends FsaLoanPortfolioTransformer {
+    @Override protected String[][] sheets() {
+      return new String[][] {
+          {"DLPortfoliobyRepaymentPlan", "direct_loan"},
+          {"ED-HeldFFELbyRepaymentPlan", "ed_held_ffel"},
+          {"FedManagedPortbyRepaymentPlan", "federally_managed"}};
+    }
+
+    @Override protected int headerRow() {
+      return 5;
+    }
+
+    @Override protected String codeField() {
+      return "plan";
+    }
+
+    @Override protected String labelField() {
+      return "plan_label";
     }
   }
 }

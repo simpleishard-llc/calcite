@@ -4,11 +4,11 @@
 -- Run: source .env.prod && envsubst < scripts/energy_dq.sql | duckdb
 --
 -- Tables: eia_electricity_generation, eia_electricity_prices,
---         eia_utility_annual, eia_utility_reliability, eia_service_territory, eia_power_plants, eia_plant_generation, gas_pipelines,
+--         eia_utility_annual, eia_utility_reliability, eia_service_territory, eia_power_plants, eia_plant_generation, gas_pipelines, electric_transmission_lines,
 --         interconnection_queue, eia_capacity_changes, eia_fossil_fuel_production,
 --         eia_state_energy_consumption, eia_natural_gas_storage,
---         eia_petroleum_stocks, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
---         eia_coal_mines, ev_charging_stations, eia_drilling_activity,
+--         eia_petroleum_stocks, eia_petroleum_exports, eia_retail_gasoline_prices, eia_crude_oil_imports, eia_refinery_operations,
+--         eia_coal_mines, ev_charging_stations, ev_sales_monthly, eia_drilling_activity,
 --         pjm_capacity_auction_prices, ercot_wholesale_prices, nuclear_reactors
 -- Storage: Iceberg (iceberg_scan)
 --
@@ -803,6 +803,96 @@ FROM (
 WHERE length_m IS NULL OR NOT abs(length_m - geom_m) <= 0.01 * geom_m;
 
 -- ============================================================
+-- electric_transmission_lines (HIFLD, 2024-09-30 edition; 94,619 segments)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true);
+
+-- T2: row_count (a short count means pagination ended early)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 94000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 94000, 'expected >= 94000 line segments'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * EXCLUDE (geometry_wkt) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5: all_same_value (type is the partition constant)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'line_id IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true)
+WHERE line_id IS NULL;
+
+-- T7: expected ranges: no sentinel voltage, geodesic length present, geometry in WGS84
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T7_value_ranges',
+  CASE WHEN bad = 0 AND total_km BETWEEN 700000 AND 1400000 THEN 'pass' ELSE 'fail' END,
+  bad, 0, printf('bad_rows=%d, total_km=%.0f', bad, total_km)
+FROM (
+  SELECT
+    COUNT(*) FILTER (WHERE voltage_kv <= 0 OR voltage_kv > 1100
+                        OR length_m IS NULL OR length_m <= 0 OR geometry_wkt IS NULL) AS bad,
+    SUM(length_m) / 1000.0 AS total_km
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true)
+) t;
+
+-- T7: the 735 kV and above class is a few dozen lines
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T7_extra_high_voltage',
+  CASE WHEN n BETWEEN 30 AND 80 THEN 'pass' ELSE 'fail' END,
+  n, 30, '735 AND ABOVE segments'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) WHERE volt_class = '735 AND ABOVE') t;
+
+-- T8: line_id uniqueness (a repeated page would duplicate ids)
+INSERT INTO dq_results
+SELECT
+  'energy', 'electric_transmission_lines', 'T8_line_id_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate line_id values'
+FROM (
+  SELECT COUNT(*) AS dups
+  FROM (SELECT line_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/electric_transmission_lines', allow_moved_paths := true) GROUP BY line_id HAVING COUNT(*) > 1) d
+) t;
+
+-- ============================================================
 -- interconnection_queue (LBNL Queued Up, static snapshot; ~38,200 rows)
 -- ============================================================
 
@@ -1072,6 +1162,95 @@ FROM (
   WHERE resource_clearing_price IS NOT NULL AND system_marginal_price IS NOT NULL
     AND resource_clearing_price < system_marginal_price
 ) t;
+
+-- ============================================================
+-- ca_zev_sales
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true);
+
+-- T2: row_count (59 county rows x 4 quarters per full year)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 236 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 236, 'expected >= 236 county-quarter rows (59 x 4 for one full year)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a constant partition value; year/data_year are a single value on a one-year DQ run
+    AND column_name NOT IN ('type', 'year', 'data_year')
+) t;
+
+-- T6: pk_nulls (data_year, quarter, county NOT NULL)
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'data_year, quarter or county IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+WHERE data_year IS NULL OR quarter IS NULL OR county IS NULL;
+
+-- T7: expected_values — ZEV sales within total sales, quarter 1-4, share consistent with the counts
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'zev_sales > total_ldv_sales, quarter outside 1-4, or share differing from zev/total by > 0.001'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+  WHERE zev_sales > total_ldv_sales OR zev_sales < 0 OR quarter NOT BETWEEN 1 AND 4
+    OR (total_ldv_sales > 0 AND zev_sales_share IS NOT NULL
+        AND abs(zev_sales_share - zev_sales * 1.0 / total_ldv_sales) > 0.001)
+) t;
+
+-- T8: pk duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'ca_zev_sales', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (data_year, quarter, county)'
+FROM (
+  SELECT data_year, quarter, county FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ca_zev_sales', allow_moved_paths := true)
+  GROUP BY 1, 2, 3 HAVING COUNT(*) > 1
+) d;
 
 -- ============================================================
 -- ercot_wholesale_prices
@@ -1640,6 +1819,274 @@ SELECT
 FROM (
   SELECT 1
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_product_supplied_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_refinery_inputs_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1000, 'expected >= 1000 weekly refinery input rows (about 20 series x 52 weeks x the 2022+ DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (type/year/month are partition columns)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: percent utilization is non-negative and stays under 125 (PADD 4, the smallest
+-- district, is published above 100 percent in some weeks, e.g. 112.5 in the week ending 2025-07-18)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'utilization outside 0-125 percent'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND (value < 0 OR value > 125)
+    AND units = '%'
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_refinery_inputs_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_refinery_inputs_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_petroleum_movements_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 2000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 2000, 'expected >= 2000 weekly import/export rows (about 40 series x 52 weeks x the 2022+ DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (units are always MBBL/D)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: exports and imports are never negative (net imports may be)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'warn' END,
+  bad, 0,
+  'value < 0 for EEX or IM0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+  WHERE value IS NOT NULL AND value < 0
+    AND process_code IN ('EEX', 'IM0')
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_movements_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_movements_weekly', allow_moved_paths := true)
+  GROUP BY series_id, report_date
+  HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_ethanol_weekly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 1500 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1500, 'expected >= 1500 weekly ethanol rows (19 series x 52 weeks per year over the DQ window)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year', 'month')
+) t;
+
+-- T5: all_same_value (product_code, product and units are constant by design: the table is
+-- scoped to fuel ethanol EPOOXE and every series is MBBL/D)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year', 'month', 'product_code', 'product', 'units')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR report_date IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
+WHERE series_id IS NULL OR report_date IS NULL;
+
+-- T7: expected_values: volumes are never negative, and all four processes are present
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T7_expected_values',
+  CASE WHEN bad = 0 AND procs = 4 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'value < 0, or process_code count <> 4 (YOP, YIR, IM0, EEX)'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE value IS NOT NULL AND value < 0) AS bad,
+         COUNT(DISTINCT process_code) AS procs
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
+) t;
+
+-- T8: pk_duplicates (series_id, report_date)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_ethanol_weekly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, report_date'
+FROM (
+  SELECT 1
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_ethanol_weekly', allow_moved_paths := true)
   GROUP BY series_id, report_date
   HAVING COUNT(*) > 1
 ) t;
@@ -2303,6 +2750,110 @@ FROM (
 ) t;
 
 -- ============================================================
+-- eia_petroleum_exports
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 20000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 20000, 'expected >= 20000 series-months (one recent year alone has ~35,000)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id IS NULL OR period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values - U.S. total exports are near 375,000 kbbl (12,000 kbbl/d) a month
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  'volume outside [0, 600000] kbbl or [0, 20000] kbbl/d, or a country row without a name'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+WHERE (volume_kbbl IS NOT NULL AND (volume_kbbl < 0 OR volume_kbbl > 600000))
+   OR (volume_kbbl_per_day IS NOT NULL AND (volume_kbbl_per_day < 0 OR volume_kbbl_per_day > 20000))
+   OR (NOT is_us_total AND destination_country IS NULL);
+
+-- T7b: crude destination rows reconcile with the published U.S. total. EIA's own rows differ
+-- by up to 6.3% (2017-01: countries 23,442 vs total 22,046 kbbl; also 2017-03, 2017-10,
+-- 2022-01, 2024-12), so the limit is 10%: it catches dropped or doubled destination rows.
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T7b_crude_country_vs_total',
+  CASE WHEN COUNT(*) > 0 AND COUNT(*) FILTER (WHERE ABS(countries - total) > 0.10 * total + 50) = 0
+       THEN 'pass' ELSE 'fail' END,
+  COUNT(*) FILTER (WHERE ABS(countries - total) > 0.10 * total + 50), 0,
+  'months since 2016 where crude country rows differ from the U.S. total by more than 10%'
+FROM (
+  SELECT period,
+    SUM(volume_kbbl) FILTER (WHERE NOT is_us_total) AS countries,
+    SUM(volume_kbbl) FILTER (WHERE is_us_total) AS total
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+  WHERE product_code = 'EPC0' AND export_year >= 2016
+  GROUP BY period
+) t;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_petroleum_exports', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (series_id, period) groups'
+FROM (
+  SELECT series_id, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_petroleum_exports', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_crude_oil_imports
 -- ============================================================
 
@@ -2670,6 +3221,110 @@ FROM (
 ) t;
 
 -- ============================================================
+-- msha_coal_mines_quarterly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T2: row_count (a full coal year is ~6,700 subunit-quarter rows; 2-year smoke window)
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'expected >= 5000 mine-subunit-quarter rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'year')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'mine_id, subunit_code, report_year or report_quarter IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+WHERE mine_id IS NULL OR subunit_code IS NULL OR report_year IS NULL OR report_quarter IS NULL;
+
+-- T7: expected_values — quarter 1-4, non-negative production/hours.
+-- primary_sic is deliberately not checked: a few mines filed as coal in past years are now
+-- classified Limestone/Sand in Mines.zip (18 such rows in the 2022-2026 smoke window).
+INSERT INTO dq_results
+SELECT
+  'energy', 'msha_coal_mines_quarterly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'report_quarter NOT IN 1-4 or production/hours < 0'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+  WHERE report_quarter NOT BETWEEN 1 AND 4
+     OR production_short_tons < 0 OR hours_worked < 0
+) t;
+
+-- T8: worker_coverage — quarterly filings run to the current year (no lag)
+INSERT INTO dq_results
+SELECT 'energy', 'msha_coal_mines_quarterly', 'T8_worker_coverage',
+  CASE WHEN MIN(report_year) <= 2024 AND MAX(report_year) >= 2025 THEN 'pass' ELSE 'fail' END,
+  MAX(report_year), 2025,
+  printf('MIN=%d MAX=%d | historical: MIN<=2024, daily: MAX>=2025', MIN(report_year), MAX(report_year))
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true);
+
+-- T10: pk_duplicates
+INSERT INTO dq_results
+SELECT 'energy', 'msha_coal_mines_quarterly', 'T10_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (mine_id, subunit_code, report_year, report_quarter)'
+FROM (
+  SELECT mine_id, subunit_code, report_year, report_quarter
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/msha_coal_mines_quarterly', allow_moved_paths := true)
+  GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1
+) d;
+
+-- T11: eia_coal_mines primary_sic populated for current coal mines (rank column added with the quarterly table)
+INSERT INTO dq_results
+SELECT 'energy', 'eia_coal_mines', 'T11_primary_sic',
+  CASE WHEN SUM(CASE WHEN primary_sic = 'Coal (Anthracite)' THEN 1 ELSE 0 END) > 0
+        AND SUM(CASE WHEN primary_sic = 'Coal (Bituminous)' THEN 1 ELSE 0 END) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(primary_sic), 1, 'anthracite and bituminous ranks present'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_coal_mines', allow_moved_paths := true);
+
+-- ============================================================
 -- ev_charging_stations
 -- ============================================================
 
@@ -2996,6 +3651,99 @@ SELECT
   'series_id, period appears more than once'
 FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_co2_forecast', allow_moved_paths := true)
+  GROUP BY series_id, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
+-- eia_steo_forecast
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true);
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 5000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 5000, 'expected >= 5000 rows (20 series, 1990 onward)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, period IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+WHERE series_id IS NULL OR period IS NULL;
+
+-- T7: expected_values (series set, month range, headline values inside plausible bounds)
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'month out of range, series count != 20, COPRPUS outside 3-20 million b/d, NGEXPUS_LNG outside 0-30 Bcf/d, or BREPUUS outside 5-300 $/bbl'
+FROM (
+  SELECT (
+    SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+    WHERE report_month NOT BETWEEN 1 AND 12
+       OR (series_id = 'COPRPUS' AND value NOT BETWEEN 3 AND 20)
+       OR (series_id = 'NGEXPUS_LNG' AND value NOT BETWEEN 0 AND 30)
+       OR (series_id = 'BREPUUS' AND value NOT BETWEEN 5 AND 300)
+  ) + (
+    SELECT CASE WHEN COUNT(DISTINCT series_id) = 20 THEN 0 ELSE 1 END
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
+  ) AS bad
+) t;
+
+-- T8: pk duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_steo_forecast', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'series_id, period appears more than once'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_steo_forecast', allow_moved_paths := true)
   GROUP BY series_id, period HAVING COUNT(*) > 1
 ) t;
 
@@ -3550,6 +4298,101 @@ FROM (
 ) t;
 
 -- ============================================================
+-- nrc_research_reactors (NRC Facility Finder, static snapshot; 29 reactors on 2026-12-17)
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true);
+
+-- T2: row_count (29 research and test reactors on 2026-12-17)
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 25 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 25, 'expected >= 25 research and test reactors'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'facility_slug, docket_number or license_number IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true)
+WHERE facility_slug IS NULL OR docket_number IS NULL OR license_number IS NULL;
+
+-- T7: expected values - anchors from the NRC pages (Oregon State R-106 1,100 kW; NIST TR-5 20,000 kW;
+-- Missouri 10,000 kW), 8-digit dockets, power range, license dates in the research-reactor era
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T7_expected_values',
+  CASE WHEN anchors = 3 AND bad_docket = 0 AND bad_power = 0 AND bad_date = 0 AND bad_state = 0
+    THEN 'pass' ELSE 'fail' END,
+  anchors, 3,
+  printf('anchors=%d bad_docket=%d bad_power=%d bad_date=%d bad_state=%d',
+    anchors, bad_docket, bad_power, bad_date, bad_state)
+FROM (
+  SELECT
+    COUNT(*) FILTER (WHERE (license_number = 'R-106' AND power_level_kw = 1100 AND state_abbr = 'OR')
+      OR (license_number = 'TR-5' AND power_level_kw = 20000 AND state_abbr = 'MD')
+      OR (license_number = 'R-103' AND power_level_kw = 10000 AND state_abbr = 'MO')) AS anchors,
+    COUNT(*) FILTER (WHERE NOT regexp_matches(docket_number, '^0500[0-9]{4}$')) AS bad_docket,
+    COUNT(*) FILTER (WHERE power_level_kw <= 0 OR power_level_kw > 25000) AS bad_power,
+    COUNT(*) FILTER (WHERE operating_license_issued < DATE '1950-01-01'
+      OR operating_license_issued > current_date) AS bad_date,
+    COUNT(*) FILTER (WHERE NOT regexp_matches(state_abbr, '^[A-Z]{2}$')) AS bad_state
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true)
+) x;
+
+-- T8: duplicate guard on the primary key
+INSERT INTO dq_results
+SELECT
+  'energy', 'nrc_research_reactors', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate facility_slug or docket_number'
+FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) GROUP BY facility_slug HAVING COUNT(*) > 1
+  UNION ALL
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/nrc_research_reactors', allow_moved_paths := true) GROUP BY docket_number HAVING COUNT(*) > 1
+) d;
+
+-- ============================================================
 -- Final verdict
 -- ============================================================
 SELECT
@@ -3564,3 +4407,95 @@ SELECT
   SUM(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passes
 FROM dq_results
 GROUP BY schema;
+
+-- ============================================================
+-- ev_sales_monthly
+-- ============================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true);
+
+-- T2: row_count — one row per month from 2010-12; 192 months through November 2026
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 190 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 190, 'expected >= 190 months from 2010-12'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true);
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true) ORDER BY report_year DESC, report_month DESC LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, null_percentage
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name, approx_unique
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+) t;
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'report_year or report_month IS NULL'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+WHERE report_year IS NULL OR report_month IS NULL;
+
+-- T7: expected_values — months 1-12, powertrain sales within total, PEV = BEV + PHEV,
+-- and shares within 0-100
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T7_expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0,
+  'month outside 1-12, negative sales, bev+phev+hev above total, pev != bev+phev, or share outside 0-100'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+  WHERE report_month NOT BETWEEN 1 AND 12
+     OR bev_sales < 0 OR phev_sales < 0 OR hev_sales < 0 OR total_ldv_sales <= 0
+     OR bev_sales + phev_sales + hev_sales > total_ldv_sales
+     OR pev_sales <> bev_sales + phev_sales
+     OR pev_share_pct NOT BETWEEN 0 AND 100
+) t;
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT
+  'energy', 'ev_sales_monthly', 'T8_pk_duplicates',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'duplicate (report_year, report_month)'
+FROM (
+  SELECT report_year, report_month
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/ev_sales_monthly', allow_moved_paths := true)
+  GROUP BY report_year, report_month HAVING COUNT(*) > 1
+) t;

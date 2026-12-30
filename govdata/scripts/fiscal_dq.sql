@@ -2,12 +2,13 @@
 -- U.S. Federal Fiscal Data Quality Checks
 -- Schema: fiscal
 -- Tables: soi_income_by_zip, soi_income_by_county, county_migration_flows,
+--         county_migration_totals,
 --         exempt_org_master, exempt_org_990, exempt_org_990_schedule_h, usaspending_by_agency,
 --         usaspending_account_balances,
 --         usaspending_by_state, usaspending_by_district,
 --         usaspending_recipients_by_district,
 --         usaspending_contract_recipients_by_district,
---         entitlement_spending_by_state, sba_loan_approvals,
+--         entitlement_spending_by_state, sba_loan_approvals, ppp_loans,
 --         ssa_benefits_by_geography, ssa_benefits_by_geography_acs,
 --         govt_finance_by_unit, state_minimum_wage_history,
 --         state_corporate_income_tax_collections, state_tax_collections,
@@ -384,6 +385,99 @@ FROM (SELECT COUNT(*) AS n FROM (
         SELECT year, origin_county_fips, dest_county_fips
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_flows', allow_moved_paths := true)
         GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: county_migration_totals (IRS SOI summary rows; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 migration total rows (DQ-sampled)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL county_fips, direction or bucket rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE county_fips IS NULL OR direction IS NULL OR bucket IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, county_fips, direction, bucket) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, county_fips, direction, bucket
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3, 4 HAVING COUNT(*) > 1));
+
+-- At least 15 buckets are present in every year (14 summary buckets plus non_migrants);
+-- total_foreign (98/000) exists only in some files, which makes 16 where it does.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_buckets',
+  CASE WHEN n >= 15 THEN 'pass' ELSE 'fail' END, n, 15, 'Distinct buckets (>= 15 expected)'
+FROM (SELECT COUNT(DISTINCT bucket) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true));
+
+-- Row invariants: a real-county FIPS, suppressed rows carry no measures and the others do,
+-- and individuals >= returns.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_row_invariants',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with a malformed FIPS, suppressed/measure mismatch or individuals < returns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE LENGTH(county_fips) <> 5 OR SUBSTR(county_fips, 1, 2) <> state_fips
+         OR CAST(state_fips AS INTEGER) >= 57 OR SUBSTR(county_fips, 3, 3) = '000'
+         OR (suppressed AND (num_returns IS NOT NULL OR agi IS NOT NULL))
+         OR (NOT suppressed AND (num_returns IS NULL OR agi IS NULL))
+         OR num_individuals < num_returns);
+
+-- Internal consistency of the published totals: total_us = same state + different state
+-- (returns, per county, per direction).
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_total_us_split',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'County-years where total_us <> total_same_state + total_different_state returns'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, county_fips, direction,
+               MAX(CASE WHEN bucket = 'total_us' THEN num_returns END) AS t,
+               MAX(CASE WHEN bucket = 'total_same_state' THEN num_returns END) AS s,
+               MAX(CASE WHEN bucket = 'total_different_state' THEN num_returns END) AS d
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3)
+      WHERE t IS NOT NULL AND s IS NOT NULL AND d IS NOT NULL AND t <> s + d);
+
+-- Issue check (news-check 2026-12-22): Virginia 2022-23 net domestic AGI is about -$911.7
+-- million in the IRS state files, i.e. -911,700 in $1000s. Sum over Virginia counties and
+-- independent cities of inflow total_us minus outflow total_us. The table has no
+-- dqRowLimit, so the DQ data holds every Virginia county; the check fails when 2023 is absent.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_virginia_2023_net_agi',
+  CASE WHEN n_years = 1 AND ABS(net + 911700) / 911700 < 0.02 THEN 'pass' ELSE 'fail' END,
+  net, -911700, 'Virginia 2023 net domestic AGI ($1000s) from county totals vs IRS state file'
+FROM (SELECT COUNT(DISTINCT year) AS n_years,
+             COALESCE(SUM(CASE WHEN direction = 'inflow' THEN agi ELSE -agi END), 0) AS net
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
+      WHERE state_fips = '51' AND bucket = 'total_us' AND CAST(year AS INTEGER) = 2023);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: exempt_org_master (IRS EO BMF snapshot; partition col: type)
@@ -1035,6 +1129,65 @@ INSERT INTO dq_results
 SELECT 'fiscal', 'sba_loan_approvals', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'NULL approval fiscal year rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/sba_loan_approvals', allow_moved_paths := true) WHERE year IS NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: ppp_loans (SBA PPP FOIA; partition cols: type, slice)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 loan rows (DQ-sampled)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true) LIMIT 3;
+
+-- forgiveness_amount, undisbursed_amount and the *_proceed columns are legitimately null on
+-- most rows but must not be null on every row; only fully-null columns warn.
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'slice')));
+
+-- undisbursed_amount is 0 on every row and non_profit is 'Y' or blank (the source leaves it
+-- blank for for-profits), so both are constants of the source. Two source loans carry
+-- initial_approval_amount 0 with a positive current amount, hence T7 allows 0.
+-- processing_method is PPP/PPS; year is 2020/2021. A DQ sample from one slice can legitimately
+-- hold one value of a low-cardinality column, so these are checked in T7 by value instead.
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'slice', 'processing_method', 'year', 'undisbursed_amount', 'non_profit')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL loan_number or approval year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true)
+  WHERE loan_number IS NULL OR year IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with approval year outside 2020-2021, processing_method not PPP/PPS, or null/negative initial_approval_amount'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true)
+  WHERE year NOT IN (2020, 2021) OR processing_method NOT IN ('PPP', 'PPS')
+     OR initial_approval_amount IS NULL OR initial_approval_amount < 0);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'ppp_loans', 'T8_pk_duplication',
+  CASE WHEN d = 0 THEN 'pass' ELSE 'fail' END, d, 0, 'Duplicate loan_number rows'
+FROM (SELECT COUNT(*) - COUNT(DISTINCT loan_number) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/ppp_loans', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: ssa_benefits_by_geography (SSA OASDI/SSI; partition cols: type, year)
@@ -2671,6 +2824,69 @@ SELECT 'fiscal', 'foreign_assistance_by_country', 'T7_fiscal_year_range',
 FROM (SELECT MIN(fiscal_year) AS lo, MAX(fiscal_year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/foreign_assistance_by_country', allow_moved_paths := true));
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: country_human_rights_reports (State Dept human rights reports; partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'About 195 countries x 12 subsections for the 2024 report (2,432 rows at build time)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+SELECT year, country, subsection FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null year/country_slug/subsection_order'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  WHERE year IS NULL OR country_slug IS NULL OR subsection_order IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, country_slug, subsection_order) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  GROUP BY year, country_slug, subsection_order HAVING COUNT(*) > 1));
+
+-- Known value: the 2024 Cuba report has a torture subsection that cites credible reports.
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_cuba_2024_torture',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Cuba 2024 torture subsection exists and mentions credible reports'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true)
+  WHERE year = 2024 AND country_slug = 'cuba' AND subsection LIKE 'a. Torture%'
+    AND text LIKE '%credible reports%');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_country_name_clean',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'country holds the country name, not the report page title'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) WHERE country LIKE '%Country Reports%' OR country = '');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_country_count',
+  CASE WHEN n >= 190 THEN 'pass' ELSE 'fail' END, n, 190,
+  'Distinct countries in the latest loaded report year (196 in the 2024 report)'
+FROM (SELECT COUNT(DISTINCT country_slug) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true) WHERE year = 2024);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'country_human_rights_reports', 'T7_year_range',
+  CASE WHEN lo >= 2016 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024,
+  'year min ' || lo || ' (not below 2016) and max at least 2024'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/country_human_rights_reports', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_funding_gaps (CRS report table; partition col: type)
 -- ─────────────────────────────────────────────────────────────
 INSERT INTO dq_results
@@ -2973,6 +3189,40 @@ FROM (SELECT COUNT(*) AS n FROM (
     MAX(CASE WHEN security_type = 'Total Marketable' THEN total_mil_amt END) AS tot
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/treasury_debt_by_security_class', allow_moved_paths := true) GROUP BY record_date) WHERE ABS(parts - tot) > 2);
 
+-- state_ui_title_xii_advances
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T1_row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END, n, 1500,
+  'DQ scope is the current and previous year: about 1,800 rows (870 in 2026 so far, 938 in 2025)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null record_date, state_nm or outstanding_advance_bal'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE record_date IS NULL OR state_nm IS NULL OR outstanding_advance_bal IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (record_date, state_nm) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT record_date, state_nm FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  GROUP BY record_date, state_nm HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T7_balance_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Negative balances or balances above $100 billion'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE outstanding_advance_bal < 0 OR outstanding_advance_bal > 100000000000);
+
+-- Known value: California's balance on 2026-12-16 was $20,037,996,468.16 (Fiscal Data).
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_ui_title_xii_advances', 'T7_known_california_balance',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'California 2026-12-16 outstanding_advance_bal 20,037,996,468.16'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_ui_title_xii_advances', allow_moved_paths := true)
+  WHERE state_nm = 'California' AND record_date = DATE '2026-12-16'
+    AND ABS(outstanding_advance_bal - 20037996468.16) < 1);
+
 -- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
@@ -3078,3 +3328,300 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/t
   WHERE all_families_rate < 0 OR all_families_rate > 10
      OR two_parent_rate < 0 OR two_parent_rate > 10);
 
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: earmark_projects_enacted (partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T2_row_count',
+  CASE WHEN n >= 20294 THEN 'pass' ELSE 'fail' END, n, 20294, 'Rows in the published file(s)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key or required columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true) WHERE gao_project_id IS NULL OR fiscal_year IS NULL OR amount_usd IS NULL OR agency IS NULL OR requesting_members IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (gao_project_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT gao_project_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true) GROUP BY gao_project_id HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T7_gao_totals',
+  CASE WHEN n = 20294 AND total BETWEEN 38900000000 AND 39100000000 THEN 'pass' ELSE 'fail' END, n, 20294, 'GAO-26-107944: 20,294 provisions, about $39 billion, FY2022-2024'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T7_fiscal_years',
+  CASE WHEN mn = 2022 AND mx = 2024 AND y = 3 THEN 'pass' ELSE 'fail' END, y, 3, 'Fiscal years 2022-2024'
+FROM (SELECT MIN(fiscal_year) AS mn, MAX(fiscal_year) AS mx, COUNT(DISTINCT fiscal_year) AS y FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T7_known_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, '2022_0: $4,000,000, University of Missouri, MO, Rep. Luetkemeyer'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true) WHERE gao_project_id = '2022_0' AND amount_usd = 4000000 AND state_abbr = 'MO' AND project_recipient LIKE '%University of Missouri%' AND requesting_members LIKE '%Luetkemeyer%');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_enacted', 'T7_amount_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Amounts outside 0 to $500 million'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_enacted', allow_moved_paths := true) WHERE amount_usd < 0 OR amount_usd > 500000000);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: house_earmark_requests (partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T2_row_count',
+  CASE WHEN n >= 12700 THEN 'pass' ELSE 'fail' END, n, 12700, 'Rows in the published file(s)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key or required columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) WHERE fiscal_year IS NULL OR source_row_number IS NULL OR district IS NULL OR state_abbr IS NULL OR district_number IS NULL OR amount_requested_usd IS NULL OR subcommittee IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fiscal_year, source_row_number) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, source_row_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) GROUP BY fiscal_year, source_row_number HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T7_fiscal_years',
+  CASE WHEN a >= 5400 AND b >= 7300 THEN 'pass' ELSE 'fail' END, a + b, 12700, 'FY2026 (about 5,414) and FY2027 (about 7,340) request tables'
+FROM (SELECT COUNT(*) FILTER (WHERE fiscal_year = 2026) AS a, COUNT(*) FILTER (WHERE fiscal_year = 2027) AS b FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T7_known_values',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'FY2026: Rep. Zinke MT01, Groff Lane Bridge Replacement, $1,143,000'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) WHERE fiscal_year = 2026 AND member_last_name = 'Zinke' AND district = 'MT01' AND project_description = 'Groff Lane Bridge Replacement' AND amount_requested_usd = 1143000);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T7_party',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Party outside D, R, I'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) WHERE party IS NULL OR party NOT IN ('D', 'R', 'I'));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_requests', 'T7_amount_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Requests not above zero or above $2 billion'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_requests', allow_moved_paths := true) WHERE amount_requested_usd <= 0 OR amount_requested_usd > 2000000000);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: house_earmark_bill_projects (partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T2_row_count',
+  CASE WHEN n >= 6600 THEN 'pass' ELSE 'fail' END, n, 6600, 'Rows in the published file(s)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'fiscal_year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key or required columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true) WHERE fiscal_year IS NULL OR source_row_number IS NULL OR appropriations_bill IS NULL OR account IS NULL OR project IS NULL OR house_amount_usd IS NULL OR house_requestors IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fiscal_year, source_row_number) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, source_row_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true) GROUP BY fiscal_year, source_row_number HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T7_bills',
+  CASE WHEN b = 8 THEN 'pass' ELSE 'fail' END, b, 8, 'Eight House appropriations bills carry projects'
+FROM (SELECT COUNT(DISTINCT appropriations_bill) AS b FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T7_total',
+  CASE WHEN total BETWEEN 7500000000 AND 9500000000 THEN 'pass' ELSE 'fail' END, total, 8197657577, 'FY2027 House bill project total, about $8.2 billion'
+FROM (SELECT SUM(house_amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T7_known_values',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Anniston Army Depot Access Control Point, $53,000,000, Rep. Rogers'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true) WHERE location_or_recipient = 'Anniston Army Depot' AND house_amount_usd = 53000000 AND state_abbr = 'AL');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'house_earmark_bill_projects', 'T7_amount_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Amounts not above zero or above $1 billion'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/house_earmark_bill_projects', allow_moved_paths := true) WHERE house_amount_usd <= 0 OR house_amount_usd > 1000000000);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: earmark_projects_public_law (partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T2_row_count',
+  CASE WHEN n >= 8485 THEN 'pass' ELSE 'fail' END, n, 8485, 'Rows in the nine published tables'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Found fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type'));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Found single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'fiscal_year'));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Null key or required columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code IS NULL OR source_page IS NULL OR source_row_on_page IS NULL OR agency IS NULL OR project IS NULL OR amount_usd IS NULL OR origination IS NULL OR (house_requestors IS NULL AND senate_requestors IS NULL));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (bill_code, source_page, source_row_on_page) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT bill_code, source_page, source_row_on_page FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_bills',
+  CASE WHEN b = 9 THEN 'pass' ELSE 'fail' END, b, 9, 'Nine bills read'
+FROM (SELECT COUNT(DISTINCT bill_code) AS b FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_agriculture',
+  CASE WHEN n = 746 AND ROUND(total / 1000000) = 931 THEN 'pass' ELSE 'fail' END, n, 746, 'CRS R48564: 746 agriculture projects, about $931 million'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'ag');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_corps',
+  CASE WHEN n = 219 AND ROUND(total / 1000000) = 1827 THEN 'pass' ELSE 'fail' END, n, 219, 'CRS R48599: 219 Army Corps items, $1.827 billion'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'ewd' AND agency LIKE 'Army Corps%');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_reclamation',
+  CASE WHEN n = 13 AND ROUND(total / 1000000) = 124 THEN 'pass' ELSE 'fail' END, n, 13, 'CRS R48599: 13 Bureau of Reclamation items, $124 million'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'ewd' AND agency = 'DOI/Bureau of Reclamation');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_record_cjs',
+  CASE WHEN n = 1478 AND total = 1765867704 THEN 'pass' ELSE 'fail' END, n, 1478, 'Congressional Record 2026-01-08 CJS table: rows and dollar total'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'cjs');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_record_lhhs',
+  CASE WHEN n = 989 AND total = 1386898000 THEN 'pass' ELSE 'fail' END, n, 989, 'Congressional Record 2026-01-22 Labor-HHS table: rows and dollar total'
+FROM (SELECT COUNT(*) AS n, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'lhhs');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_known_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Salina Airport Authority, KS, $1,000,000, Sen. Moran'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'thud' AND recipient = 'Salina Airport Authority' AND amount_usd = 1000000 AND state_abbr = 'KS' AND senate_requestors = 'Moran' AND origination = 'S');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_law_fsgg',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Accounts equal to the P.L. 119-75 amounts (SBA sec. 542, GSA sec. 527, NARA sec. 530, ONDCP sec. 204)'
+FROM (SELECT COUNT(*) AS n
+  FROM (SELECT account, SUM(amount_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'fsgg' GROUP BY account)
+  WHERE (account LIKE 'Small Business%' AND total = 106862000)
+     OR (account LIKE 'General Services%' AND total = 23612000)
+     OR (account LIKE 'National Archives%' AND total = 14344000)
+     OR (account LIKE 'Office of National Drug%' AND total = 7071000));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_law_hls',
+  CASE WHEN n = 203 AND eoc = 82957854 AND pdm = 189713659 THEN 'pass' ELSE 'fail' END, n, 203, 'P.L. 119-86 FEMA Federal Assistance (13): $82,957,854 EOC and $189,713,659 PDM'
+FROM (SELECT COUNT(*) AS n,
+    SUM(amount_usd) FILTER (WHERE account = 'Federal Assistance-EOC') AS eoc,
+    SUM(amount_usd) FILTER (WHERE account = 'Federal Assistance-PDM') AS pdm
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'hls');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_record_fsgg_rows',
+  CASE WHEN n = 173 THEN 'pass' ELSE 'fail' END, n, 173, 'Rows of the Financial Services table'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code = 'fsgg');
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_state_coverage',
+  CASE WHEN n <= 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Rows without state_abbr outside Energy-Water (four multi-state or territory forms in CJS)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE bill_code <> 'ewd' AND state_abbr IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'earmark_projects_public_law', 'T7_amount_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Amounts not above zero or above $1 billion'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/earmark_projects_public_law', allow_moved_paths := true) WHERE amount_usd <= 0 OR amount_usd > 1000000000);

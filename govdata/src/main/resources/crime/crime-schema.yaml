@@ -7,8 +7,8 @@
 #     national trends, supplemental property values
 #   - Bureau of Justice Statistics (BJS) - NIBRS estimates, NCVS victimization
 #     (personal + household), NCVS population data
-#   - Immigration enforcement - ICE detention population (TRAC), DHS removals
-#     and repatriations (OHSS Yearbook)
+#   - Immigration - ICE detention population (TRAC); DHS removals, repatriations and
+#     lawful permanent residents (OHSS)
 #
 # Features:
 #   - Cross-references with geo.state_ref via state_abbr
@@ -24,15 +24,16 @@ dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
-  U.S. crime, public safety and immigration enforcement data. FBI Crime Data Explorer (CDE)
+  U.S. crime, public safety and immigration data. FBI Crime Data Explorer (CDE)
   tables cover law enforcement agencies, summarized state offense rates, agency-level monthly
   Part I offense counts (Return A), arrest totals, supplementary homicide reports (SHR, as state aggregates and as incident
   records with victim counts and firearm type, including mass shootings), police
   employment by state and by agency, hate crimes, use of force, LEOKA (officers
-  killed/assaulted), national offense trends, and stolen/recovered property values. Bureau of
+  killed/assaulted), national offense trends, NIBRS human trafficking offenses and victim breakdowns, and stolen/recovered property values. Bureau of
   Justice Statistics (BJS) tables cover NIBRS national crime estimates, NCVS personal and
   household victimization, and NCVS population data. Immigration enforcement tables cover ICE
-  detention population and DHS removals and repatriations. Join state-level CDE tables with
+  detention population and DHS removals and repatriations. DHS OHSS lawful permanent resident
+  (green card) tables cover new grants by year, class of admission, country, state and quarter. Join state-level CDE tables with
   geo.state_ref via state_abbr.
 
 # ============================================================================
@@ -166,6 +167,66 @@ dimension_values:
     - 'WI'
     - 'WY'
 
+  # NIBRS route areas: every state plus the 'national' total (served by its own URL)
+  nibrs_areas: &nibrs_areas
+    - 'national'
+    - 'AL'
+    - 'AK'
+    - 'AZ'
+    - 'AR'
+    - 'CA'
+    - 'CO'
+    - 'CT'
+    - 'DE'
+    - 'DC'
+    - 'FL'
+    - 'GA'
+    - 'HI'
+    - 'ID'
+    - 'IL'
+    - 'IN'
+    - 'IA'
+    - 'KS'
+    - 'KY'
+    - 'LA'
+    - 'ME'
+    - 'MD'
+    - 'MA'
+    - 'MI'
+    - 'MN'
+    - 'MS'
+    - 'MO'
+    - 'MT'
+    - 'NE'
+    - 'NV'
+    - 'NH'
+    - 'NJ'
+    - 'NM'
+    - 'NY'
+    - 'NC'
+    - 'ND'
+    - 'OH'
+    - 'OK'
+    - 'OR'
+    - 'PA'
+    - 'RI'
+    - 'SC'
+    - 'SD'
+    - 'TN'
+    - 'TX'
+    - 'UT'
+    - 'VT'
+    - 'VA'
+    - 'WA'
+    - 'WV'
+    - 'WI'
+    - 'WY'
+
+  # NIBRS human trafficking offense codes
+  nibrs_trafficking_offenses: &nibrs_trafficking_offenses
+    - '64A'   # Human Trafficking, Commercial Sex Acts
+    - '64B'   # Human Trafficking, Involuntary Servitude
+
   # UCR offense codes for summarized crime data
   # Aggregate categories
   ucr_core_offenses: &ucr_core_offenses
@@ -235,6 +296,13 @@ dimension_values:
   # calendar month downloads again. It carries the year so a month never reuses an earlier year's
   # response.
   cde_refresh_period: &cde_refresh_period ["${GOVDATA_CURRENT_YEAR}-${GOVDATA_CURRENT_MONTH}"]
+
+  # NOPD Electronic Police Report resources on data.nola.gov, one per calendar year. Socrata
+  # publishes each year as its own resource id, so the id list is the dimension; a new year's
+  # resource has to be added here when the city posts it (no 2026 resource exists yet).
+  nopd_epr_datasets: &nopd_epr_datasets
+    type: list
+    values: ["s25y-s63t", "t596-ginn", "x7yt-gfg9", "je4t-6qub", "6mst-xjhm", "9ctg-u58a", "4gc2-25he", "qtcu-97s9", "3m97-9vtw", "mm32-zkg7", "hjbe-qzaz", "6pqh-bfxa", "9wdb-bznc", "j3gz-62a2", "c5iy-ew8n", "agqi-9adb"]
 
   # BJS NIBRS SODA endpoint IDs
   bjs_nibrs_endpoints: &bjs_nibrs_endpoints
@@ -321,9 +389,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
+        requestsPerSecond: 5.0
+        hostWide: true
         retryOn: [403, 429, 503]
-        maxRetries: 3
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -358,7 +428,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 102000
-      checkedAt: "2026-12-28T16:42:06Z"
+      checkedAt: "2026-12-29T17:38:15Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE summarized crime rates by state and offense type. Includes offense rate,
@@ -422,9 +492,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
+        requestsPerSecond: 5.0
+        hostWide: true
         retryOn: [403, 429, 503]
-        maxRetries: 3
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -440,6 +512,215 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
         tableName: cde_offenses
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # CDE NIBRS - Human trafficking offenses and victim/offender breakdowns
+  # ---------------------------------------------------------------------------
+  - name: cde_nibrs_offenses
+    pattern: "type=nibrs_offense/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE NIBRS human trafficking offenses and clearances by month, state and national
+      total: commercial sex acts (NIBRS 64A) and involuntary servitude (NIBRS 64B). Counts
+      cover only agencies that reported for the month, so read them with
+      population_coverage_pct; a month with no reporting agency has null counts and rates.
+      The UCR program began collecting human trafficking in January 2013, so earlier years
+      hold only sparse records. Recent months change as agencies submit late reports. One row
+      per state + offense_code + month. Victim and offender demographics are in
+      cde_nibrs_offense_breakdowns.
+
+    dimensions:
+      type:
+        - nibrs_offense
+      year:
+        <<: *crime_year_range
+        monthlyYTD: true
+      state_abbr: *nibrs_areas
+      offense: *nibrs_trafficking_offenses
+
+    columns:
+      - <<: *state_abbr_column
+        comment: >
+          2-letter state abbreviation (e.g., 'CA'), or 'national' for the United States
+          total. Exclude 'national' when summing across states.
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: >
+          NIBRS offense code: '64A' = Human Trafficking, Commercial Sex Acts; '64B' = Human Trafficking, Involuntary Servitude.
+      - <<: *year_column
+      - name: month
+        type: string
+        nullable: false
+        comment: MM-YYYY format
+      - name: offenses
+        type: long
+        nullable: true
+        comment: >
+          Offenses reported for the month; null when no agency reported or the source publishes no value.
+      - name: clearances
+        type: long
+        nullable: true
+        comment: >
+          Offenses cleared in the month; null on the same terms as offenses.
+      - name: offense_rate
+        type: double
+        nullable: true
+        comment: >
+          Offenses per 100k population for this month only (not annualized). SUM across a year's months for the annual rate.
+      - name: clearance_rate
+        type: double
+        nullable: true
+        comment: >
+          Clearances per 100k population for this month only.
+      - name: population
+        type: long
+        nullable: true
+        comment: >
+          Total resident population of the state or United States.
+      - name: participated_population
+        type: long
+        nullable: true
+        comment: >
+          Population covered by agencies that reported for the month.
+      - name: population_coverage_pct
+        type: double
+        nullable: true
+        comment: >
+          Percentage of population covered by reporting agencies.
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/nibrs/state/{state_abbr}/{offense}?from=01-{year}&to={month}-{year}&type=counts"
+      urlRules:
+        - variableMatch:
+            state_abbr: national
+          url: "https://cde.ucr.cjis.gov/LATEST/nibrs/national/{offense}?from=01-{year}&to={month}-{year}&type=counts"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [403, 429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeNibrsOffenseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nibrs_offense/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_nibrs_offenses
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: cde_nibrs_offense_breakdowns
+    pattern: "type=nibrs_breakdown/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE NIBRS human trafficking victim, offender and incident breakdowns by year, state
+      and national total, for commercial sex acts (NIBRS 64A) and involuntary servitude
+      (NIBRS 64B). section is victim, offender or offense; category is the breakdown
+      (victim: age, sex, race, ethnicity, location, relationship; offender: age, sex, race,
+      ethnicity; offense: weapons, related_offenses). Always filter one section and one
+      category before summing count: each category is a separate view of the same records.
+      A state-year with no records has no rows; for reporting coverage and zero counts use
+      cde_nibrs_offenses. The current year is year-to-date. One row per state + offense_code
+      + year + section + category + label.
+
+    dimensions:
+      type:
+        - nibrs_breakdown
+      year:
+        <<: *crime_year_range
+        monthlyYTD: true
+      state_abbr: *nibrs_areas
+      offense: *nibrs_trafficking_offenses
+
+    columns:
+      - <<: *state_abbr_column
+        comment: >
+          2-letter state abbreviation (e.g., 'CA'), or 'national' for the United States
+          total. Exclude 'national' when summing across states.
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: >
+          NIBRS offense code: '64A' = Human Trafficking, Commercial Sex Acts; '64B' = Human Trafficking, Involuntary Servitude.
+      - <<: *year_column
+      - name: section
+        type: string
+        nullable: false
+        comment: >
+          victim, offender or offense.
+      - name: category
+        type: string
+        nullable: false
+        comment: >
+          Breakdown within the section (age, sex, race, ethnicity, location, relationship, weapons, related_offenses).
+      - name: label
+        type: string
+        nullable: false
+        comment: >
+          Value within the category (e.g., '10-19', 'Female', 'Hotel/Motel/Etc.').
+      - name: count
+        type: long
+        nullable: false
+        comment: >
+          Number of records carrying this label.
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/nibrs/state/{state_abbr}/{offense}?from=01-{year}&to={month}-{year}&type=totals"
+      urlRules:
+        - variableMatch:
+            state_abbr: national
+          url: "https://cde.ucr.cjis.gov/LATEST/nibrs/national/{offense}?from=01-{year}&to={month}-{year}&type=totals"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [403, 429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeNibrsBreakdownTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nibrs_breakdown/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_nibrs_offense_breakdowns
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -470,7 +751,7 @@ partitionedTables:
       distinctYears: 42
       contiguous: true
       rowCount: 2142
-      checkedAt: "2026-12-28T16:42:10Z"
+      checkedAt: "2026-12-29T17:38:18Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE police employment data by state and year, 1985 onward (the CDE pe API rejects
@@ -519,9 +800,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
+        requestsPerSecond: 5.0
+        hostWide: true
         retryOn: [403, 429, 503]
-        maxRetries: 3
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -566,7 +849,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 221004
-      checkedAt: "2026-12-28T16:42:12Z"
+      checkedAt: "2026-12-29T17:38:20Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE LEOKA (Law Enforcement Officers Killed and Assaulted) Police Employee data at
@@ -669,7 +952,7 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 5
+        requestsPerSecond: 1.5
         retryOn: [403, 429, 503]
         maxRetries: 3
       rawCache:
@@ -897,7 +1180,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 247095
-      checkedAt: "2026-12-28T16:42:16Z"
+      checkedAt: "2026-12-29T17:38:25Z"
     partitions: *standard_partitions
     # Re-read up to the seven newest published years inside the run's year range, so revisions
     # reach them.
@@ -936,9 +1219,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -975,7 +1260,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 12312
-      checkedAt: "2026-12-28T16:42:17Z"
+      checkedAt: "2026-12-29T17:38:29Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE use of force data by state and year, flattened into generic
@@ -1011,9 +1296,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -1050,7 +1337,7 @@ partitionedTables:
       distinctYears: 42
       contiguous: true
       rowCount: 10726128
-      checkedAt: "2026-12-28T16:42:26Z"
+      checkedAt: "2026-12-29T17:38:39Z"
     # DQ sample cap (GOVDATA_DQ mode): the national Return A file unpivots to ~313k rows/year
     # (≈26k agencies × 12 months). Cap each year's sample; applied after the month-unpivot
     # transformer so it bounds output rows. Cache-safe — the fixed-width raw cache is written in
@@ -1094,7 +1381,7 @@ partitionedTables:
       The FBI revises this master file for the current and recent years as agencies file
       late or corrected submissions (e.g. NYPD's 2024 monthly murder counts increased
       after initial publication); a fixed year=YYYY.zip URL is not a stable snapshot. The
-      month dimension below is a pure cache-buster (not present in the URL) so every
+      refresh_month dimension below is a pure cache-buster (not present in the URL) so every
       calendar month re-fetches and re-materializes each year, picking up FBI-side
       revisions instead of freezing the ingest-time snapshot. Even the fully revised FBI
       total for a year can still trail an agency's own published figure (e.g. NYPD's own
@@ -1105,7 +1392,7 @@ partitionedTables:
       type:
         - reta
       year: *crime_long_year_range
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: identifier_code
@@ -1834,7 +2121,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 151725
-      checkedAt: "2026-12-28T16:42:29Z"
+      checkedAt: "2026-12-29T17:38:41Z"
     partitions: *standard_partitions
     # Re-read up to the seven newest published years inside the run's year range, so revisions
     # reach them.
@@ -1876,9 +2163,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -1915,7 +2204,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 114444
-      checkedAt: "2026-12-28T16:42:32Z"
+      checkedAt: "2026-12-29T17:38:43Z"
     partitions: *standard_partitions
     # Re-read up to the seven newest published years inside the run's year range, so revisions
     # reach them.
@@ -1955,9 +2244,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -1994,7 +2285,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 263466
-      checkedAt: "2026-12-28T16:42:35Z"
+      checkedAt: "2026-12-29T17:38:46Z"
     partitions: *standard_partitions
     comment: >
       FBI Supplementary Homicide Report (SHR) master file, incident level: one row per SHR
@@ -2215,7 +2506,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 71043
-      checkedAt: "2026-12-28T16:42:36Z"
+      checkedAt: "2026-12-29T17:38:48Z"
     partitions: *standard_partitions
     comment: >
       FBI CDE Law Enforcement Officers Killed and Assaulted (LEOKA) data.
@@ -2252,9 +2543,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -2330,9 +2623,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -2720,7 +3015,7 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
-  # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics, Table 39
+  # DHS REMOVALS AND RETURNS - OHSS Yearbook of Immigration Statistics
   # ---------------------------------------------------------------------------
   - name: dhs_repatriations_by_year
     timeColumn: fiscal_year  # observation time; this table has no column named 'year'
@@ -2739,8 +3034,8 @@ partitionedTables:
         - *partition_type
     comment: >
       DHS removals and returns (deportations) by fiscal year, FY1892 onward, from the DHS Office
-      of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics, Table 39
-      (enforcement workbook). Removals are movements out of the US under an order of removal;
+      of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics, the
+      enforcement workbook's repatriations sheet. Removals are movements out of the US under an order of removal;
       returns are movements out without one, split into enforcement returns and administrative
       returns (administrative returns exist from FY2009; enforcement returns from FY1927 and,
       before FY2009, include all returns); Title 42 expulsions are the COVID-19 public-health
@@ -2819,7 +3114,7 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
-  # DHS REMOVALS BY CRIMINAL STATUS - OHSS Yearbook of Immigration Statistics, Table 42
+  # DHS REMOVALS BY CRIMINAL STATUS - OHSS Yearbook of Immigration Statistics
   # ---------------------------------------------------------------------------
   - name: dhs_removals_by_criminal_status
     timeColumn: fiscal_year  # observation time; this table has no column named 'year'
@@ -2835,8 +3130,8 @@ partitionedTables:
     comment: >
       DHS removals (deportations) by known criminal status and region or country of nationality,
       from the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration
-      Statistics, Table 42 (enforcement workbook), FY2014 onward (the newest workbook published
-      covers FY2023). "Criminal" is the known-criminal-conviction flag recorded at removal;
+      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2015
+      onward (the newest workbook published covers FY2024). "Criminal" is the known-criminal-conviction flag recorded at removal;
       "non-criminal" are removals with no known conviction. Removals only - returns and Title 42
       expulsions are not in this table (see dhs_repatriations_by_year for the all-years totals).
       geo_level is 'total' (all nationalities, one row per year), 'region' (Africa, Asia, Europe,
@@ -3035,6 +3330,527 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY YEAR - OHSS Yearbook, LPR Table 1
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_year
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_year/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards granted) per fiscal year, FY1820 onward, from
+      the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration Statistics,
+      Lawful Permanent Residents Table 1. Counts both new arrivals and adjustments of status of
+      people already in the US; it is a flow of grants in the year, not the resident green card
+      population. The newest workbook published covers FY2024 and the Yearbook lags; see
+      dhs_lpr_quarterly_by_class for the newer quarterly report. Cells are rounded to the
+      nearest ten by OHSS. FY1976 covers 15 months. One row per fiscal year.
+
+    dimensions:
+      type:
+        - dhs_lpr_year
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year. Year end moved from June 30 to September 30 in 1976, so FY1976 covers 15 months."
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status in the year"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByYearTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_year/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY CLASS OF ADMISSION - OHSS Yearbook, LPR Table 6
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_class_of_admission
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_class/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by class of admission and by type of
+      admission, ten fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook
+      Lawful Permanent Residents Table 6. admission_type is 'total', 'adjustment_of_status'
+      (already in the US) or 'new_arrival' (arrived on an immigrant visa); never sum across it.
+      class_level is 'total' (all classes), 'major' (immediate relatives of US citizens,
+      family-sponsored preferences, employment-based preferences, diversity, refugees, asylees
+      and others) or 'detail' (sub-rows of the first three majors); sum a single level only.
+      Cells are rounded to the nearest ten, so parts may not add to totals. One row per fiscal
+      year + admission type + class.
+
+    dimensions:
+      type:
+        - dhs_lpr_class
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: admission_type
+        type: string
+        nullable: false
+        comment: "'total', 'adjustment_of_status' or 'new_arrival'"
+      - name: class_level
+        type: string
+        nullable: false
+        comment: "'total', 'major' or 'detail'"
+      - name: major_class_code
+        type: string
+        nullable: false
+        comment: "Code of the major class the row belongs to, e.g. 'employment_preference', 'refugees'; 'total' on total rows"
+      - name: class_code
+        type: string
+        nullable: false
+        comment: "Code of the row's own class, e.g. 'immediate_spouses', 'employment_first', 'diversity'; joins to dhs_lpr_quarterly_by_class.class_code"
+      - name: class_of_admission
+        type: string
+        nullable: false
+        comment: "Class of admission name"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByClassTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_class/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_class_of_admission
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY COUNTRY - OHSS Yearbook, LPR Tables 2 and 3
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_country
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_country/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by country and world region, ten fiscal years
+      (FY2015-FY2024 in the newest workbook), from OHSS Yearbook Lawful Permanent Residents
+      Tables 2 and 3. country_basis is 'birth' (Table 3, country of birth) or 'last_residence'
+      (Table 2, country of last residence); the two are alternative views of the same people, so
+      always filter to one. geo_level is 'total', 'region' (Africa, Asia, Europe, North America,
+      Oceania, South America, Unknown) or 'country'; sum a single level only. Cells are rounded
+      to the nearest ten and countries with very small counts are pooled by OHSS in 'All other
+      countries'. One row per fiscal year + basis + geography.
+
+    dimensions:
+      type:
+        - dhs_lpr_country
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: country_basis
+        type: string
+        nullable: false
+        comment: "'birth' or 'last_residence'"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'region' or 'country'"
+      - name: geography
+        type: string
+        nullable: false
+        comment: "'Total', a world region, or a country as named by OHSS"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByCountryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_country/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_country
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS REFUGEE ARRIVALS BY NATIONALITY - OHSS Yearbook, Refugees Table 14
+  # ---------------------------------------------------------------------------
+  - name: dhs_refugee_arrivals_by_nationality
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_lpr_by_country: every fetch resolves
+    # the refugees workbook from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_refugee_arrivals/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Refugees admitted to the United States (USRAP arrivals) by world region and country of
+      nationality, ten fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook
+      Refugees Table 14, built from Department of State refugee case data. Counts people by
+      refugee arrival date, so an administration's admissions for a country are the sum over the
+      fiscal years it was in office. geo_level is 'total', 'region' (Africa, Asia, Europe, North
+      America, Oceania, South America, Unknown) or 'country'; sum a single level only. Countries
+      with fewer than 10 arrivals a year are pooled in 'All other countries'. Cells are rounded
+      to the nearest ten and exclude Amerasians. Asylees are not here (separate OHSS workbook) and
+      neither are green cards (see dhs_lpr_by_country). One row per fiscal year + geography.
+
+    dimensions:
+      type:
+        - dhs_refugee_arrivals
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'region' or 'country'"
+      - name: geography
+        type: string
+        nullable: false
+        comment: "'Total', a world region, or a country of nationality as named by OHSS"
+      - name: refugee_arrivals
+        type: long
+        nullable: true
+        comment: "Refugees admitted to the United States in the fiscal year"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsRefugeeArrivalsByNationalityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_refugee_arrivals/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_refugee_arrivals_by_nationality
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY STATE - OHSS Yearbook, LPR Table 4
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_by_state
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_state/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by state or territory of residence, ten
+      fiscal years (FY2015-FY2024 in the newest workbook), from OHSS Yearbook Lawful Permanent
+      Residents Table 4. geo_level is 'state' (50 states, DC, Puerto Rico and Guam, with
+      state_abbr to join geo.state_ref), 'other' (other territories and US armed forces posts,
+      pooled), 'unknown' or 'total'; sum 'state' + 'other' + 'unknown', never together with
+      'total'. Cells are rounded to the nearest ten. One row per fiscal year + state.
+
+    dimensions:
+      type:
+        - dhs_lpr_state
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'total', 'state', 'other' or 'unknown'"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: "State or territory name, or 'Total', 'Other', 'Unknown'"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "USPS abbreviation; NULL unless geo_level is 'state'"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Persons obtaining lawful permanent resident status"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/yearbook"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprByStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # DHS LAWFUL PERMANENT RESIDENTS BY QUARTER AND CLASS - OHSS Legal Immigration and Adjustment of Status Report, Table 1B
+  # ---------------------------------------------------------------------------
+  - name: dhs_lpr_quarterly_by_class
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same shape and refresh behaviour as dhs_repatriations_by_year: every fetch
+    # resolves the workbook(s) from the OHSS index page and returns the full published series.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=dhs_lpr_quarterly_class/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New lawful permanent residents (green cards) by fiscal quarter, class of admission and
+      type of admission, FY2016 onward, from Table 1B of the OHSS Legal Immigration and
+      Adjustment of Status Report (one cumulative workbook per fiscal year; the newest covers
+      FY2025). Newer than the Yearbook tables but preliminary: its year totals differ somewhat
+      from dhs_lpr_by_class_of_admission, which should be preferred for years it covers.
+      admission_type ('total', 'adjustment_of_status', 'new_arrival') and class_level ('total',
+      'major', 'detail') must each be filtered to one value before summing. Reports before
+      FY2018 fold some small classes into 'Other'. A NULL count was withheld by OHSS to limit
+      disclosure, or the quarter is not yet published. Counts are rounded to the nearest ten in
+      recent reports. One row per fiscal year + admission type + class.
+
+    dimensions:
+      type:
+        - dhs_lpr_quarterly_class
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: "Federal fiscal year (October-September)"
+      - name: admission_type
+        type: string
+        nullable: false
+        comment: "'total', 'adjustment_of_status' or 'new_arrival'"
+      - name: class_level
+        type: string
+        nullable: false
+        comment: "'total', 'major' or 'detail'"
+      - name: major_class_code
+        type: string
+        nullable: false
+        comment: "Code of the major class the row belongs to; 'total' on total rows"
+      - name: class_code
+        type: string
+        nullable: false
+        comment: "Code of the row's own class; joins to dhs_lpr_by_class_of_admission.class_code"
+      - name: class_of_admission
+        type: string
+        nullable: false
+        comment: "Class of admission name"
+      - name: lpr_count
+        type: long
+        nullable: true
+        comment: "Fiscal-year total published in the report (cumulative through the newest quarter)"
+      - name: quarter_1_count
+        type: long
+        nullable: true
+        comment: "October-December"
+      - name: quarter_2_count
+        type: long
+        nullable: true
+        comment: "January-March"
+      - name: quarter_3_count
+        type: long
+        nullable: true
+        comment: "April-June"
+      - name: quarter_4_count
+        type: long
+        nullable: true
+        comment: "July-September"
+
+    source:
+      type: http
+      url: "https://ohss.dhs.gov/topics/immigration/legal-immigration-and-adjustment-status-report"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.DhsLprQuarterlyByClassTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=dhs_lpr_quarterly_class/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: dhs_lpr_quarterly_by_class
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # CDE SUPPLEMENTAL - Stolen and recovered property values
   # ---------------------------------------------------------------------------
   - name: cde_supplemental
@@ -3045,7 +3861,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 9537
-      checkedAt: "2026-12-28T16:42:39Z"
+      checkedAt: "2026-12-29T17:38:50Z"
     partitions: *standard_partitions
     # Re-read up to the seven newest published years inside the run's year range, so revisions
     # reach them.
@@ -3085,9 +3901,11 @@ partitionedTables:
       response:
         format: json
       rateLimit:
-        requestsPerSecond: 10.0
-        retryOn: [429, 503]
-        maxRetries: 3
+        requestsPerSecond: 5.0
+        hostWide: true
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
 
@@ -3289,7 +4107,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 28973
-      checkedAt: "2026-12-28T16:42:41Z"
+      checkedAt: "2026-12-29T17:38:52Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS personal victimization microdata, one row
@@ -3442,7 +4260,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3714427
-      checkedAt: "2026-12-28T16:42:44Z"
+      checkedAt: "2026-12-29T17:38:59Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS personal population data. Demographic
@@ -3580,7 +4398,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 111690
-      checkedAt: "2026-12-28T16:42:46Z"
+      checkedAt: "2026-12-29T17:39:06Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS household victimization microdata, one row
@@ -3708,7 +4526,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 2918630
-      checkedAt: "2026-12-28T16:42:50Z"
+      checkedAt: "2026-12-29T17:39:09Z"
     partitions: *standard_partitions
     comment: >
       Bureau of Justice Statistics NCVS household population data — demographic
@@ -3824,7 +4642,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 1292
-      checkedAt: "2026-12-28T16:42:52Z"
+      checkedAt: "2026-12-29T17:39:11Z"
     partitions: *standard_partitions
     comment: >
       ATF firearms trace data for firearms recovered in Mexico, Canada, the Caribbean and Central
@@ -3944,7 +4762,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 21840
-      checkedAt: "2026-12-28T16:42:54Z"
+      checkedAt: "2026-12-29T17:39:16Z"
     partitions: *standard_partitions
     comment: >
       ATF firearms trace data for firearms recovered in each U.S. state, the District of Columbia,
@@ -4031,6 +4849,167 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # VERA INSTITUTE INCARCERATION TRENDS - county jail population and capacity
+  # ---------------------------------------------------------------------------
+  - name: vera_county_jail_population
+    timeColumn: year
+    # Snapshot table, same shape as ice_detention_population_by_criminality: the source is one
+    # CSV holding every county and year, so there is no year axis to fetch on. The hash
+    # freshness gate skips the Iceberg write when the file is unchanged and overwritePartitions
+    # replaces the single partition when Vera publishes a new version.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=vera_county_jail/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      County jail population and rated capacity by year, from the Vera Institute of Justice
+      Incarceration Trends dataset (county file, built from the BJS Census of Jails, Annual
+      Survey of Jails and state corrections reports), 1970 to the latest year Vera has published.
+      One row per county and year that has at least one jail measure. Use it for how many people
+      a county jail holds, its capacity and occupancy (total_jail_pop against jail_rated_capacity),
+      jail admissions and discharges, pretrial versus sentenced share, the race and sex breakdown
+      and the jail population rate per 100,000 residents aged 15 to 64, for example North Carolina
+      county jail population over time. Sum by state_abbr for the statewide jail population. Jail
+      measures are averages over the year, so they can be fractional; years without a Vera
+      value are missing, and a regional jail (is_regional_jail) is flagged
+      because its population is not one county's alone. jail_rated_capacity and the demographic columns are NULL where Vera
+      has no value. Prison population is not included. Source:
+      https://github.com/vera-institute/incarceration-trends (individually hosted by Vera under
+      its own data licence, not a government domain: re-verify if the file path 404s, the same
+      risk pattern as housing.opportunity_zones).
+
+    dimensions:
+      type:
+        - vera_county_jail
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the annual jail measures"
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS code (state plus county, leading zero kept); joins geo county tables"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County name as Vera prints it (Wake County, Orleans Parish)"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "2-letter state abbreviation"
+      - name: urbanicity
+        type: string
+        nullable: true
+        comment: "Vera urbanicity class of the county: urban, suburban, small/mid or rural"
+      - name: is_regional_jail
+        type: boolean
+        nullable: true
+        comment: "True when the county's jail is a regional jail shared with other counties, so its population is not that county's alone"
+      - name: total_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily jail population (all people held in the county's jail), averaged over the year, so it can be fractional"
+      - name: male_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily male jail population"
+      - name: female_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily female jail population"
+      - name: black_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily Black jail population"
+      - name: latinx_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily Latinx jail population"
+      - name: white_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily white jail population"
+      - name: native_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily Native American jail population"
+      - name: aapi_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily Asian American and Pacific Islander jail population"
+      - name: other_race_jail_pop
+        type: double
+        nullable: true
+        comment: "Average daily jail population of other or unknown race"
+      - name: total_pretrial_custody
+        type: double
+        nullable: true
+        comment: "Average daily number of people held pretrial (not yet convicted)"
+      - name: total_sentenced_custody
+        type: double
+        nullable: true
+        comment: "Average daily number of people held under sentence"
+      - name: total_jail_admits
+        type: double
+        nullable: true
+        comment: "Jail admissions during the year"
+      - name: total_jail_discharges
+        type: double
+        nullable: true
+        comment: "Jail discharges (releases) during the year"
+      - name: jail_rated_capacity
+        type: double
+        nullable: true
+        comment: "Rated capacity of the county's jail(s), in beds; compare with total_jail_pop for occupancy"
+      - name: total_jail_pop_rate
+        type: double
+        nullable: true
+        comment: "Jail population per 100,000 residents aged 15 to 64"
+      - name: total_pop_15to64
+        type: double
+        nullable: true
+        comment: "Resident population aged 15 to 64, the denominator of total_jail_pop_rate"
+
+    source:
+      type: http
+      url: "https://raw.githubusercontent.com/vera-institute/incarceration-trends/main/incarceration_trends_county.csv"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.VeraJailPopulationTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=vera_county_jail/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: vera_county_jail_population
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # U.S. SENTENCING COMMISSION - federal sentencing counts from the Individual Offender Datafile
   # ---------------------------------------------------------------------------
   - name: ussc_sentencing_counts
@@ -4042,7 +5021,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 77741
-      checkedAt: "2026-12-28T16:42:56Z"
+      checkedAt: "2026-12-29T17:39:18Z"
     partitions: *standard_partitions
     comment: >
       Federal criminal sentencing counts from the U.S. Sentencing Commission's Individual Offender
@@ -4182,6 +5161,478 @@ partitionedTables:
         batchPartitionColumns: [year]
         incrementalKeys: [year]
 
+  # ---------------------------------------------------------------------------
+  # FBI NICS FIREARM BACKGROUND CHECKS - monthly by state (snapshot, PDF)
+  # ---------------------------------------------------------------------------
+  - name: nics_checks_by_state_month
+    timeColumn: year
+    # Snapshot table: the PDF restates every month since November 1998 and the FBI revises it, so
+    # overwritePartitions replaces the single partition; the hash gate skips an unchanged file.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_checks_by_state_month/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Firearm background checks run through the FBI's National Instant Criminal Background Check
+      System (NICS), one row per year, month and state or territory (50 states, DC, Guam, Northern
+      Mariana Islands, Puerto Rico, U.S. Virgin Islands), November 1998 through the latest month the
+      FBI has published (the FBI file is updated about a month in arrears). 'checks' is the raw
+      count of checks initiated, which includes permit checks and rechecks that some states run in
+      place of a purchase check (Illinois, Kentucky and Minnesota rechecks dominate their counts),
+      so it is not a count of firearm sales and is higher than the 'adjusted' series that trade
+      groups such as NSSF publish (the FBI does not publish an adjusted figure). The state rows add up
+      to less than the FBI's separate national month file; the FBI does not say which checks the state file
+      leaves out. State rows are 95-97% of it in recent years (November 2026: 2,504,481
+      by state against 2,636,639 national; December 2025: 2,220,852 against 2,299,168) and 99.9% for
+      November 1998. Quote a national month from the national file, not from this table's sum, and
+      use this table for state comparisons.
+      For permit, handgun, long gun and other detail by state and year see nics_checks_by_state_type.
+      Source: https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_month_year_by_state.pdf
+      (public domain, no key). Every row is checked against the Grand Total the PDF prints for it.
+
+    dimensions:
+      type:
+        - nics_checks_by_state_month
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the month"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month, 1 to 12"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State or territory name"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "Two-letter postal abbreviation, including DC, GU, MP, PR and VI"
+      - name: checks
+        type: long
+        nullable: false
+        comment: "Firearm background checks initiated through NICS in the month, as the FBI publishes them (raw, includes permit checks and rechecks; not firearms sold)"
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_month_year_by_state.pdf"
+      method: GET
+      response:
+        format: TEXT   # NicsChecksByStateMonthTransformer re-downloads the PDF and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsChecksByStateMonthTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_checks_by_state_month/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_checks_by_state_month
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # FBI NICS FIREARM BACKGROUND CHECKS - annual by state and type (snapshot, PDF)
+  # ---------------------------------------------------------------------------
+  - name: nics_checks_by_state_type
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nics_checks_by_state_type/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Firearm background checks run through the FBI's National Instant Criminal Background Check
+      System (NICS) by transaction type and firearm kind, one row per year, state or territory,
+      transaction_type and firearm_type, 2016 onward; the latest year runs to period_end (November
+      30, 2026 at the last read), so it is not a full year. transaction_type: 'permit' and
+      'permit_recheck' (a state permit used in place of a purchase check; Illinois and Kentucky
+      rechecks are in the millions), 'standard' (an ordinary dealer purchase check,
+      split by firearm_type handgun, long_gun, other or 'multiple' for one check covering several
+      kinds), 'admin', 'pre_pawn', 'redemption', 'returned_disposition', 'rentals', 'private_sale'
+      and 'return_to_seller_private_sale' (the last six split by handgun, long_gun and other,
+      rentals by handgun and long_gun only). firearm_type is 'none' for permit, permit_recheck and
+      admin. Zero counts are kept. A check is not a sale, and the FBI does not publish the 'adjusted'
+      figure trade groups quote; it is not computed here. Summing every row of a state and year gives the state total the
+      FBI prints; the monthly total by state is in nics_checks_by_state_month. 1998-2015 tables are
+      in the PDF but not loaded: the FBI leaves unreported columns blank, so numbers cannot be
+      assigned to columns from the text.
+      Source: https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_year_by_state_type.pdf
+      (public domain, no key). Every state row is checked against its printed total and the state
+      rows of each year against the printed Totals row.
+
+    dimensions:
+      type:
+        - nics_checks_by_state_type
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the table"
+      - name: period_start
+        type: date
+        nullable: false
+        comment: "First day the table covers (January 1)"
+      - name: period_end
+        type: date
+        nullable: false
+        comment: "Last day the table covers; before December 31 for the newest, partial year"
+      - name: state
+        type: string
+        nullable: false
+        comment: "State or territory name"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "Two-letter postal abbreviation, including DC, GU, MP, PR and VI"
+      - name: transaction_type
+        type: string
+        nullable: false
+        comment: "'permit', 'permit_recheck', 'standard', 'admin', 'pre_pawn', 'redemption', 'returned_disposition', 'rentals', 'private_sale' or 'return_to_seller_private_sale'"
+      - name: firearm_type
+        type: string
+        nullable: false
+        comment: "'handgun', 'long_gun', 'other' or 'multiple'; 'none' for permit, permit_recheck and admin"
+      - name: checks
+        type: long
+        nullable: false
+        comment: "Checks of this type in the year (raw count of checks initiated; not firearms sold)"
+
+    source:
+      type: http
+      url: "https://www.fbi.gov/file-repository/cjis/nics_firearm_checks_-_year_by_state_type.pdf"
+      method: GET
+      response:
+        format: TEXT   # NicsChecksByStateTypeTransformer re-downloads the PDF and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NicsChecksByStateTypeTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nics_checks_by_state_type/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nics_checks_by_state_type
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # ICE ADMINISTRATIVE ARRESTS BY MONTH - Deportation Data Project FOIA release
+  # ---------------------------------------------------------------------------
+  - name: ice_arrests_monthly
+    timeColumn: month_start  # observation time; this table has no column named 'year'
+    # Snapshot table: the source is one record-level file that is replaced wholesale on each
+    # release. The configured URL is the file's Git LFS pointer, whose sha256 oid changes exactly
+    # when the file does, so the hash freshness gate skips the download and write otherwise.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=ice_arrests/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      ICE ERO administrative arrests counted by month of arrest, area of responsibility (AOR),
+      criminal-history category and arrest method, aggregated from the record-level ICE arrest
+      data that the Deportation Data Project (UC Berkeley Law) obtained from ICE under FOIA and
+      releases under CC0. Covers 2022-10 onward; the newest release runs through early August
+      2026, so the final month is partial. Rows the project flags as duplicate episodes are
+      excluded. Individually-hosted-but-public-domain source (a GitHub repository, not a
+      government domain; the FOIA release itself is ICE data): re-verify if the URL 404s, same
+      risk pattern as ice_detention_population_by_criminality. Arrests, not book-ins: for people
+      held in detention see ice_detention_population_by_criminality, and for removals see
+      dhs_removals_by_criminal_status (FY2023 only). criminality is 'Convicted Criminal',
+      'Pending Criminal Charges' or 'Other Immigration Violator' (recorded at arrest).
+      arrest_method is the project's simplified method: 'At-Large Arrest', 'Custodial Arrest',
+      '287(g) Program' or 'Other'. Sum across all dimensions for the monthly total. One row per
+      month + AOR + criminality + arrest method; no primary key is declared because AOR is
+      blank in some source records.
+
+    dimensions:
+      type:
+        - ice_arrests
+
+    columns:
+      - name: month_start
+        type: date
+        nullable: false
+        comment: First day of the calendar month in which the arrest took place
+      - name: area_of_responsibility
+        type: string
+        nullable: true
+        comment: ICE ERO area of responsibility (field office) that made the arrest, as named in the release; NULL where the release leaves it blank (about 8,000 of 896,000 arrests)
+      - name: criminality
+        type: string
+        nullable: false
+        comment: "Criminal-history category recorded at arrest: 'Convicted Criminal', 'Pending Criminal Charges' or 'Other Immigration Violator'"
+      - name: arrest_method
+        type: string
+        nullable: false
+        comment: "Simplified arrest method: 'At-Large Arrest', 'Custodial Arrest', '287(g) Program' or 'Other'"
+      - name: arrests
+        type: long
+        nullable: false
+        comment: Number of arrests in this month + AOR + criminality + method, duplicate episodes removed
+
+    source:
+      type: http
+      url: "https://raw.githubusercontent.com/deportationdata/ice/main/data/arrests-latest.parquet"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.IceArrestsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ice_arrests/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: ice_arrests_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # NOPD POLICE REPORTS - New Orleans Electronic Police Report (data.nola.gov, Socrata)
+  # ---------------------------------------------------------------------------
+  - name: nopd_police_reports
+    timeColumn: occurred_date
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=nopd_police_reports/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      New Orleans Police Department incident reports from the City of New Orleans open data
+      portal (Electronic Police Report), 2010 onward: one row per report, offender and victim
+      combination, with the incident type (signal_description), charge, block-level location,
+      police district, occurrence date and the offender and victim demographics the city
+      publishes. Use it for New Orleans offense counts the FBI Return A table (cde_reta) does
+      not hold: NOPD has filed no Return A months for 2024 onward. Count incidents with
+      COUNT(DISTINCT item_number); the row count is larger because a report repeats once per
+      offender and victim. Homicides are the signal_description values HOMICIDE, HOMICIDE
+      (SHOOTING) and HOMICIDE (CUTTING); DEATH and UNCLASSIFIED DEATH are other deaths and are
+      not homicides. The city counts reports, not the FBI's Part I classification, so totals
+      differ from Return A. Coverage ends where the city's latest resource ends (the 2025
+      resource stops in early November 2025 at the time of the build, and no 2026 resource
+      exists yet), so a year after the last resource is absent, not zero. Fields vary by year:
+      2025 adds offenderid, offenderstatus, persontype and report_type and drops victim race,
+      gender and age; those are null where the year does not publish them. The resources sit
+      on data.nola.gov (public records, no key); each year has its own resource id, listed in
+      the epr_dataset dimension.
+
+    dimensions:
+      type:
+        - nopd_police_reports
+      epr_dataset: *nopd_epr_datasets
+
+    columns:
+      - name: dataset_id
+        type: string
+        nullable: true
+        comment: "Socrata resource id on data.nola.gov that the row came from (one resource per calendar year)"
+      - name: item_number
+        type: string
+        nullable: true
+        comment: "NOPD item number of the report (for example G-14761-25); one report repeats across its offender and victim rows"
+      - name: year
+        type: integer
+        nullable: true
+        comment: "Calendar year of occurred_date_time"
+      - name: occurred_date
+        type: date
+        nullable: true
+        comment: "Date the incident occurred"
+      - name: occurred_date_time
+        type: string
+        nullable: true
+        comment: "Local date and time the incident occurred, ISO 8601 without zone"
+      - name: district
+        type: string
+        nullable: true
+        comment: "NOPD police district number"
+      - name: location
+        type: string
+        nullable: true
+        comment: "Block-level address, with the last two digits of the number masked (for example 005XX Esplanade Av)"
+      - name: disposition
+        type: string
+        nullable: true
+        comment: "Status of the report (CLOSED and others as filed)"
+      - name: signal_type
+        type: string
+        nullable: true
+        comment: "NOPD signal code for the incident type"
+      - name: signal_description
+        type: string
+        nullable: true
+        comment: "NOPD incident type (HOMICIDE (SHOOTING), SIMPLE BURGLARY (VEHICLE), AUTO THEFT, DEATH, ...). Homicides appear as HOMICIDE variants; DEATH and UNCLASSIFIED DEATH are other deaths under investigation, not homicides"
+      - name: charge_code
+        type: string
+        nullable: true
+        comment: "Louisiana statute/charge code of the offense charged"
+      - name: charge_description
+        type: string
+        nullable: true
+        comment: "Offense charged"
+      - name: offender_number
+        type: string
+        nullable: true
+        comment: "Sequence number of the offender within the report"
+      - name: offenderid
+        type: string
+        nullable: true
+        comment: "Offender identifier; published from 2025 only, null for earlier years"
+      - name: offenderstatus
+        type: string
+        nullable: true
+        comment: "Offender status such as ARRESTED; published from 2025 only"
+      - name: offender_race
+        type: string
+        nullable: true
+        comment: "Offender race as recorded"
+      - name: offender_gender
+        type: string
+        nullable: true
+        comment: "Offender gender as recorded"
+      - name: offender_age
+        type: string
+        nullable: true
+        comment: "Offender age as recorded; not published in 2010-2011 or in the 2025 resource"
+      - name: victim_number
+        type: string
+        nullable: true
+        comment: "Sequence number of the victim within the report"
+      - name: persontype
+        type: string
+        nullable: true
+        comment: "Person role (VICTIM and others); published from 2025 only"
+      - name: victim_race
+        type: string
+        nullable: true
+        comment: "Victim race as recorded; not published from 2025"
+      - name: victim_gender
+        type: string
+        nullable: true
+        comment: "Victim gender as recorded; not published from 2025"
+      - name: victim_age
+        type: string
+        nullable: true
+        comment: "Victim age as recorded; not published in 2016 or from 2025"
+      - name: victim_fatal_status
+        type: string
+        nullable: true
+        comment: "Fatal or Non-fatal; the victim row of a homicide is Fatal"
+      - name: report_type
+        type: string
+        nullable: true
+        comment: "Report type such as Incident Report; published from 2025 only"
+
+    source:
+      type: http
+      url: "https://data.nola.gov/resource/{epr_dataset}.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order.
+        "$order": ":id"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          limitParam: "$limit"
+          offsetParam: "$offset"
+          pageSize: 50000
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.NopdPoliceReportsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nopd_police_reports/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nopd_police_reports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        # Every resource lands in the one 'type' partition; batch on it so the fetches
+        # accumulate before the commit instead of each replacing the last.
+        batchPartitionColumns: [type]
+        incrementalKeys: [type]
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4189,6 +5640,22 @@ partitionedTables:
 constraints:
   cde_agencies:
     primaryKey: [ori]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_nibrs_offenses:
+    primaryKey: [state_abbr, offense_code, month]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_nibrs_offense_breakdowns:
+    primaryKey: [state_abbr, offense_code, year, section, category, label]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo
@@ -4284,6 +5751,12 @@ constraints:
 
   ice_detention_deaths:
     primaryKey: [death_date, detainee_name]
+
+  nics_checks_by_state_month:
+    primaryKey: [year, month, state_abbr]
+
+  nics_checks_by_state_type:
+    primaryKey: [year, state_abbr, transaction_type, firearm_type]
 
   ice_detention_facility_population:
     primaryKey: [fiscal_year, facility_name, state, address]

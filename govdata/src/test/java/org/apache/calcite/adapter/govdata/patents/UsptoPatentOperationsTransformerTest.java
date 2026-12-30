@@ -88,6 +88,28 @@ class UsptoPatentOperationsTransformerTest {
     }
   }
 
+  @Test void totalPendingSeriesFromMainCsv() {
+    String csv = "\uFEFFMetric,Sep-15,Oct-24,Nov-24\n"
+        + "UPR Unexamined Inventory,1,2,3\n"
+        + "Total UPR Applications,1147595,\"1,197,046\",\n";
+    com.fasterxml.jackson.databind.node.ArrayNode out =
+        new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode();
+    UsptoPatentOperationsTransformer.parseTotalPending(csv, out);
+    assertEquals(2, out.size());
+    assertEquals("2015-09-01", out.get(0).get("month").asText());
+    assertEquals(2015, out.get(0).get("fiscal_year").asInt());
+    assertEquals("upr_total_pending_applications", out.get(0).get("measure").asText());
+    assertEquals(1197046.0, out.get(1).get("value").asDouble(), 0.001);
+    assertEquals(2025, out.get(1).get("fiscal_year").asInt());
+  }
+
+  @Test void totalPendingMissingRowFails() {
+    com.fasterxml.jackson.databind.node.ArrayNode out =
+        new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode();
+    assertThrows(IllegalStateException.class,
+        () -> UsptoPatentOperationsTransformer.parseTotalPending("Metric,Sep-15\nOther,1\n", out));
+  }
+
   @Test void unmappedMeasureFails() throws Exception {
     try (XSSFWorkbook wb = workbook("Brand New Measure")) {
       assertThrows(IllegalStateException.class, () -> UsptoPatentOperationsTransformer.parse(wb));

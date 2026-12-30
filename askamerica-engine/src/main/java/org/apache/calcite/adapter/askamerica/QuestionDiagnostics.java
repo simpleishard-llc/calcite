@@ -632,7 +632,7 @@ final class QuestionDiagnostics {
     /** Exact dimension values that denote a pre-aggregated total rather than a part. */
     private static final Set<String> ROLLUP_EXACT = new HashSet<>(Arrays.asList(
         "total", "totals", "all", "overall", "any", "all sectors", "all industries", "all types", "all ages",
-        "all races", "both sexes", "all workers", "all items", "all other", "combined"));
+        "all races", "both sexes", "all workers", "all items", "combined"));
 
     /**
      * Census divisions and regions. These are rollups of states, but unlike "All Sectors" the
@@ -670,6 +670,10 @@ final class QuestionDiagnostics {
         "virginia", "washington", "west virginia", "wisconsin", "wyoming"));
 
     private static boolean looksLikeRollup(String v) {
+        // "All Other X" is a residual leaf bucket (the parts not listed separately), not a sum of them.
+        if (v.startsWith("all other")) {
+            return false;
+        }
         if (ROLLUP_EXACT.contains(v)) {
             return true;
         }
@@ -1854,7 +1858,7 @@ final class QuestionDiagnostics {
         return w;
     }
 
-    /** Declared coverage windows of the tables a query joins, when they differ. */
+    /** Loaded coverage windows of the tables a query joins, when they differ. */
     private static void vintageMisalignment(String sql, ArrayNode warnings) {
         if (!hasJoin(sql)) {
             return;
@@ -1891,7 +1895,7 @@ final class QuestionDiagnostics {
         for (Map.Entry<String, int[]> e : windows.entrySet()) {
             tables.put(e.getKey(), e.getValue()[0] + "-" + e.getValue()[1]);
         }
-        w.set("declared_windows", tables);
+        w.set("windows", tables);
         if (!disjoint) {
             w.put("overlap", overlapFirst + "-" + overlapLast);
         }
@@ -1903,12 +1907,30 @@ final class QuestionDiagnostics {
         for (String ref : referencedTables(sql)) {
             String[] parts = ref.split("\\.", 2);
             ObjectNode cov = Catalog.coverage(parts[0], parts[1]);
-            if (cov != null && cov.has("first_year") && cov.has("last_year")) {
-                windows.put(ref, new int[]{
-                    cov.get("first_year").asInt(), cov.get("last_year").asInt()});
+            int[] w = loadedWindow(cov);
+            if (w != null) {
+                windows.put(ref, w);
             }
         }
         return windows;
+    }
+
+    /**
+     * The years a table holds: the window measured against production and recorded in the
+     * schema's observedCoverage block, else the declared window. Null when neither states one.
+     */
+    static int[] loadedWindow(ObjectNode cov) {
+        if (cov == null) {
+            return null;
+        }
+        if (cov.has("observed_first_year") && cov.has("observed_last_year")) {
+            return new int[]{cov.get("observed_first_year").asInt(),
+                cov.get("observed_last_year").asInt()};
+        }
+        if (cov.has("first_year") && cov.has("last_year")) {
+            return new int[]{cov.get("first_year").asInt(), cov.get("last_year").asInt()};
+        }
+        return null;
     }
 
     /** Declared coverage of every table the query names, for the envelope's vintage block. */
@@ -1918,7 +1940,8 @@ final class QuestionDiagnostics {
             return null;
         }
         ObjectNode out = MAPPER.createObjectNode();
-        out.put("basis", "declared ingest windows from the schema definitions, not a row scan");
+        out.put("basis", "years recorded as loaded in the schema (observedCoverage), else the "
+            + "declared ingest window; not a live row scan");
         ObjectNode tables = MAPPER.createObjectNode();
         for (Map.Entry<String, int[]> e : windows.entrySet()) {
             tables.put(e.getKey(), e.getValue()[0] + "-" + e.getValue()[1]);

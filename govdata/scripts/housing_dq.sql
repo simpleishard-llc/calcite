@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- U.S. Housing Data Quality Checks
 -- Schema: housing
--- Tables: house_price_index, building_permits, fair_market_rents, income_limits, homeless_shelter_census
+-- Tables: house_price_index, nmdb_outstanding_mortgages, building_permits, fair_market_rents, income_limits, homeless_shelter_census
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns ('type','year' for all; also 'state' for the HUD tables).
 -- fair_market_rents/income_limits are disabled when HUD_TOKEN is absent, so their
@@ -168,6 +168,70 @@ SELECT 'housing', 'zip_house_price_index', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT zip5, data_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/zip_house_price_index', allow_moved_paths := true)
   GROUP BY zip5, data_year HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: nmdb_outstanding_mortgages (FHFA NMDB outstanding mortgage statistics; partition col: type)
+-- ~545K rows expected (5 geography levels, 4 markets, 37 series, 2013Q1-latest quarter).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T2_row_count',
+  CASE WHEN n >= 500000 THEN 'pass' ELSE 'fail' END, n, 500000, 'Expected >=500000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+-- suppressed is 0 on every published row today (a real constant; 1 marks a suppressed cell), so it is excluded.
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'suppressed')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key column rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE geo_level IS NULL OR geo_id IS NULL OR market IS NULL OR period IS NULL OR series_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with PCT_* outside 0-100, AVE_INTRATE outside 0-20, or year outside 2013-2100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE (series_id LIKE 'PCT\_%' ESCAPE '\' AND (value_loan_weighted < 0 OR value_loan_weighted > 100.5
+          OR value_upb_weighted < 0 OR value_upb_weighted > 100.5))
+     OR (series_id = 'AVE_INTRATE' AND (value_loan_weighted < 0 OR value_loan_weighted > 20))
+     OR data_year < 2013 OR data_year > 2100);
+
+-- T7b: the five interest-rate bands partition All Mortgages, so national PCT_INTRATE_* must sum to ~100.
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T7b_rate_bands_sum',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'National/All Mortgages quarters whose five rate bands do not sum to 100 +/- 1'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT period, SUM(value_loan_weighted) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  WHERE geo_level = 'National' AND market = 'All Mortgages' AND series_id LIKE 'PCT\_INTRATE\_%' ESCAPE '\'
+  GROUP BY period HAVING ABS(SUM(value_loan_weighted) - 100) > 1));
+
+INSERT INTO dq_results
+SELECT 'housing', 'nmdb_outstanding_mortgages', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (geo_level, geo_id, market, period, series_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT geo_level, geo_id, market, period, series_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/nmdb_outstanding_mortgages', allow_moved_paths := true)
+  GROUP BY geo_level, geo_id, market, period, series_id HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: tract_house_price_index (FHFA annual HPI snapshot; partition col: type)
@@ -859,6 +923,224 @@ SELECT 'housing', 'hvs_homeownership_by_age', 'T8_pk_duplication',
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT data_year, age_group FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_age', allow_moved_paths := true)
   GROUP BY data_year, age_group HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: homeowners_insurance_cost_state (Census ACS 1-year PUMS; state x survey year)
+-- 51 rows per year (50 states + DC); no 2020 survey year.
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T2_row_count',
+  CASE WHEN n >= 51 THEN 'pass' ELSE 'fail' END, n, 51, 'At least one year of 51 states'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true) ORDER BY year, state_fips LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type'));
+
+-- year is excluded: a scoped or first run may hold a single survey year.
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year'));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or measure rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  WHERE year IS NULL OR state_fips IS NULL OR owner_households IS NULL OR households_with_premium IS NULL
+    OR mean_annual_premium_usd IS NULL OR median_annual_premium_usd IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows outside state/year/cost/count domains'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  WHERE NOT regexp_full_match(state_fips, '[0-9]{2}')
+    OR year < 2007 OR year = 2020
+    OR mean_annual_premium_usd NOT BETWEEN 200 AND 10000
+    OR p25_annual_premium_usd > median_annual_premium_usd
+    OR median_annual_premium_usd > p75_annual_premium_usd
+    OR households_with_premium > owner_households
+    OR households_with_premium < owner_households * 0.4
+    OR sample_households_with_premium < 300);
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T7_states_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Survey years without exactly 51 states'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 51));
+
+INSERT INTO dq_results
+SELECT 'housing', 'homeowners_insurance_cost_state', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/homeowners_insurance_cost_state', allow_moved_paths := true)
+  GROUP BY year, state_fips HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: hvs_homeownership_by_state (Census HVS Tables 3, 15 and B-3; partition col: type)
+-- Quarterly 2005Q1 onward x 51 (>=4,400) plus annual 1984 onward x 52 (>=2,180).
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T2_row_count',
+  CASE WHEN n >= 6600 THEN 'pass' ELSE 'fail' END, n, 6600, 'Expected >=6600 state x period rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true) WHERE state_fips = '11' ORDER BY data_year DESC, period LIMIT 8;
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year'));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'geo_level'));
+
+-- geo_level (42 national rows among 6,600) is counted exactly: approx_unique can read it as 1.
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T5_geo_levels',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Distinct geo_level values (state, national)'
+FROM (SELECT COUNT(DISTINCT geo_level) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_name, data_year or period rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE state_name IS NULL OR data_year IS NULL OR period IS NULL);
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with rate outside [20,95], margin outside (0,15], bad period/quarter pairing or missing state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE homeownership_rate_pct < 20 OR homeownership_rate_pct > 95
+    OR margin_of_error_pct <= 0 OR margin_of_error_pct > 15
+    OR (period = 'annual') <> (quarter IS NULL)
+    OR (period <> 'annual' AND period <> 'Q' || quarter)
+    OR (geo_level = 'state') <> (state_fips IS NOT NULL)
+    OR data_year < 1984 OR data_year > 2100);
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_margin_coverage',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'State rows lacking a margin where Census publishes one (all quarterly; annual 2008+ except 2022)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE geo_level = 'state' AND margin_of_error_pct IS NULL
+    AND (period <> 'annual' OR (data_year >= 2008 AND data_year <> 2022)));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_states_per_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Periods without exactly 51 state rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT data_year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE geo_level = 'state' GROUP BY data_year, period HAVING COUNT(*) <> 51));
+
+-- Published figures: DC 1984 annual 37.3; Alabama 2025 Q1 72.6 +/- 2.8.
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T7_published_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'Known published estimates present with their values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  WHERE (state_fips = '11' AND data_year = 1984 AND period = 'annual' AND ROUND(homeownership_rate_pct, 1) = 37.3)
+    OR (state_fips = '01' AND data_year = 2025 AND period = 'Q1' AND ROUND(homeownership_rate_pct, 1) = 72.6
+      AND ROUND(margin_of_error_pct, 1) = 2.8));
+
+INSERT INTO dq_results
+SELECT 'housing', 'hvs_homeownership_by_state', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (state_name, data_year, period) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state_name, data_year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/hvs_homeownership_by_state', allow_moved_paths := true)
+  GROUP BY state_name, data_year, period HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: soc_parking_type (Census Characteristics of New Housing, parking_cust.xls; partition col: type)
+-- 4 categories x 5 regions x 1971-2025 (55 years) = 1,100 rows expected.
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T2_row_count',
+  CASE WHEN n >= 1100 THEN 'pass' ELSE 'fail' END, n, 1100, 'Expected >=1,100 category x region x year rows (1971 onward)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) WHERE house_category = 'all' AND region = 'united_states' ORDER BY data_year DESC LIMIT 5;
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL data_year, house_category, region or houses_total_thousands rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+  WHERE data_year IS NULL OR house_category IS NULL OR region IS NULL OR houses_total_thousands IS NULL);
+
+-- T7: national all-category 2025 must be ~1,005 thousand houses with 9% no garage or carport
+-- (the published figure); percents in [0,100]; the four regions must sum to the national
+-- total within rounding (4 x 0.5 thousand), which catches a shifted column or block.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Rows with percent outside [0,100], year outside 1971-2100, 2025 national all-category not 1005k / 9% no garage, or regions not summing to the US total'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+    WHERE data_year < 1971 OR data_year > 2100
+      OR pct_garage_1_car NOT BETWEEN 0 AND 100 OR pct_garage_2_car NOT BETWEEN 0 AND 100
+      OR pct_carport NOT BETWEEN 0 AND 100 OR pct_no_garage_or_carport NOT BETWEEN 0 AND 100)
+  + (SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) WHERE house_category = 'all' AND region = 'united_states'
+        AND data_year = 2025 AND houses_total_thousands = 1005 AND pct_no_garage_or_carport = 9)
+  + (SELECT COUNT(*) FROM (
+      SELECT u.data_year, u.house_category FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true) u
+      JOIN (SELECT data_year, house_category, SUM(houses_total_thousands) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+            WHERE region <> 'united_states' GROUP BY data_year, house_category) r
+        ON u.data_year = r.data_year AND u.house_category = r.house_category
+      WHERE u.region = 'united_states' AND ABS(u.houses_total_thousands - r.s) > 3)) AS n);
+
+-- T8: (data_year, house_category, region) must be unique.
+INSERT INTO dq_results
+SELECT 'housing', 'soc_parking_type', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (data_year, house_category, region) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT data_year, house_category, region FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/housing/soc_parking_type', allow_moved_paths := true)
+  GROUP BY data_year, house_category, region HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: homeowners_insurance_zip (Treasury FIO 2018-2022 snapshot; partition col: type)

@@ -289,4 +289,19 @@ class ExclusionProbeTest {
     assertFalse(w.has("excluded_units"));
     assertTrue(w.has("excluded_units_unavailable"));
   }
+
+  @Test void testedColumnIsTheUnitLabelEvenWhenAnotherColumnLooksLikeOne() {
+    ArrayNode kept = MAPPER.createArrayNode();
+    kept.add(MAPPER.createObjectNode().put("yr", 2003).put("dr_state", "11"));
+    ArrayNode wide = kept.deepCopy();
+    wide.add(MAPPER.createObjectNode().put("yr", 2004).put("dr_state", "12"));
+    wide.add(MAPPER.createObjectNode().put("yr", 2005).put("dr_state", "12"));
+    ObjectNode w = MAPPER.createObjectNode();
+    w.putArray("predicates").add("yr NOT IN (2004,2005)");
+    ExclusionProbe.annotate(w, "SELECT * FROM yrs WHERE yr >= 1980 AND yr NOT IN (2004,2005)",
+        kept, Collections.<String>emptySet(), s -> wide);
+    assertEquals("yr", w.get("excluded_unit_column").asText());
+    assertEquals(2, w.get("excluded_unit_count").asInt());
+    assertEquals("2004", w.get("excluded_units").get(0).asText());
+  }
 }

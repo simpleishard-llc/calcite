@@ -57,6 +57,8 @@ INSERT INTO dq_existence_counts SELECT 'district_assessments',      COUNT(*) FRO
 INSERT INTO dq_existence_counts SELECT 'fsa_pslf_discharge_summary', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'fsa_nonpayment_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
@@ -115,6 +117,8 @@ INSERT INTO dq_row_count_counts SELECT 'district_assessments',                 C
 INSERT INTO dq_row_count_counts SELECT 'fsa_pslf_discharge_summary',            COUNT(*),    30       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_pslf_discharge_summary', allow_moved_paths=true);  -- ~44 rows verified live 2026-09-27
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            COUNT(*),   500       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_portfolio_status', allow_moved_paths=true);  -- 4 portfolios x ~50 quarters x 7-8 statuses
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
+INSERT INTO dq_row_count_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*), 800 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true);  -- 3 portfolios x ~44-53 quarters x 8-13 plans, dash/NA cells dropped
+INSERT INTO dq_row_count_counts SELECT 'fsa_nonpayment_rates', COUNT(*), 5000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true);  -- one row per OPE ID, 5,704 verified live 2026-12-29
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
 INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
@@ -125,7 +129,7 @@ INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_repayment_plan_portfolio','fsa_nonpayment_rates','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -1677,6 +1681,78 @@ FROM (
   SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true)
   WHERE fiscal_quarter NOT BETWEEN 1 AND 4 OR dollars_outstanding < 0 OR recipients < 0
      OR YEAR(period_end_date) NOT IN (fiscal_year, fiscal_year - 1)
+);
+
+-- fsa_repayment_plan_portfolio: PK (portfolio, fiscal_year, fiscal_quarter, plan) non-null and unique
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_repayment_plan_portfolio', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true)
+  WHERE portfolio IS NULL OR fiscal_year IS NULL OR fiscal_quarter IS NULL OR plan IS NULL OR period_end_date IS NULL
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_repayment_plan_portfolio', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (
+  SELECT portfolio, fiscal_year, fiscal_quarter, plan FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true)
+  GROUP BY portfolio, fiscal_year, fiscal_quarter, plan HAVING COUNT(*) > 1
+);
+
+-- fsa_repayment_plan_portfolio: quarter in 1-4, no negative amounts, period_end_date consistent with fiscal year/quarter
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_repayment_plan_portfolio', 'value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true)
+  WHERE fiscal_quarter NOT BETWEEN 1 AND 4 OR dollars_outstanding < 0 OR recipients < 0
+     OR YEAR(period_end_date) NOT IN (fiscal_year, fiscal_year - 1)
+);
+
+-- fsa_repayment_plan_portfolio: the SAVE and RAP plans must be present (the reason the table exists)
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_repayment_plan_portfolio', 'expected_plans',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '2', NULL
+FROM (
+  SELECT COUNT(DISTINCT plan) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true)
+  WHERE portfolio = 'direct_loan' AND plan IN ('save', 'rap') AND dollars_outstanding > 0
+);
+
+-- fsa_nonpayment_rates: PK ope_id non-null and unique
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_nonpayment_rates', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true)
+  WHERE ope_id IS NULL OR as_of_date IS NULL OR school_name IS NULL OR school_type IS NULL OR state IS NULL
+);
+
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_nonpayment_rates', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (
+  SELECT ope_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true)
+  GROUP BY ope_id HAVING COUNT(*) > 1
+);
+
+-- fsa_nonpayment_rates: rates in 0-1, counts non-negative, exactly one of number/label per value
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_nonpayment_rates', 'value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true)
+  WHERE nonpayment_rate NOT BETWEEN 0 AND 1 OR borrowers_evaluated < 0
+     OR (nonpayment_rate IS NULL) = (nonpayment_rate_label IS NULL)
+     OR (borrowers_evaluated IS NULL) = (borrowers_evaluated_label IS NULL)
+);
+
+-- fsa_nonpayment_rates: most schools carry a numeric rate (FSA withholds only small cells)
+INSERT INTO dq_results
+SELECT 'edu', 'fsa_nonpayment_rates', 'rate_coverage',
+  CASE WHEN frac >= 0.6 THEN 'pass' ELSE 'fail' END, CAST(frac AS VARCHAR), '>=0.6', NULL
+FROM (
+  SELECT AVG(CASE WHEN nonpayment_rate IS NOT NULL THEN 1.0 ELSE 0.0 END) AS frac FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true)
 );
 
 -- sevis_student_counts: PK (reporting_month, country_name, breakdown, category) non-null and unique

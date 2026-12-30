@@ -127,6 +127,7 @@ final class ReportArtifact {
             putIfPresent(n, "value", p.value);
             putIfPresent(n, "delta", p.delta);
             n.put("delta_direction", p.deltaDirection);
+            n.put("delta_tone", p.deltaTone);
             return n;
         }
         n.put("chart_type", p.chartType);

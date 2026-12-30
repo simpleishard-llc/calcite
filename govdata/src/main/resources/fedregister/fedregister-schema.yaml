@@ -129,7 +129,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493088
-      checkedAt: "2026-12-28T16:59:26Z"
+      checkedAt: "2026-12-29T18:02:24Z"
     partitions: *year_month_partitions
     comment: >
       All Federal Register documents partitioned by publication year and month.
@@ -244,7 +244,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493088
-      checkedAt: "2026-12-28T16:59:39Z"
+      checkedAt: "2026-12-29T18:02:40Z"
     partitions: *year_month_partitions
     comment: >
       Text of each Federal Register document, one row per document_number (joins to
@@ -334,7 +334,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493508
-      checkedAt: "2026-12-28T16:59:44Z"
+      checkedAt: "2026-12-29T18:02:49Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -460,7 +460,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 180995
-      checkedAt: "2026-12-28T16:59:48Z"
+      checkedAt: "2026-12-29T18:03:02Z"
     # Counts keep moving while comment periods are open: re-read recently published months and
     # commit only when the response changed.
     lookbackPeriods: 18
@@ -588,8 +588,10 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 5171062
-      checkedAt: "2026-12-28T16:59:50Z"
-    lookbackPeriods: 1
+      checkedAt: "2026-12-29T18:03:06Z"
+    # The newest month and the one before it: the last comments of a month are posted after the final
+    # run of that month. A published day costs about one request, not one per 250 comments.
+    lookbackPeriods: 2
     partitions:
       style: hive
       columnDefinitions:
@@ -607,7 +609,8 @@ partitionedTables:
       be tied to a Federal Register document_number; use regulations_document_posted_counts for a
       per-document count. Only comments an agency has posted appear; a title of "Comment from
       Anonymous" is the agency's own label. Partitioned by the month a comment was posted in
-      (Eastern time); the current month is re-read on each run. No year before 2025 is loaded.
+      (Eastern time); each run brings the newest two months up to date. No year before 2025 is
+      loaded.
 
     dimensions:
       year: *rg_year_range
@@ -705,8 +708,10 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 15299
-      checkedAt: "2026-12-28T16:59:51Z"
-    lookbackPeriods: 1
+      checkedAt: "2026-12-29T18:03:10Z"
+    # Two years of published months. A month is rewritten whole, but only documents whose docket had a
+    # comment since they were counted cost Regulations.gov requests (RegulationsPostedCountsProvider).
+    lookbackPeriods: 24
     partitions:
       style: hive
       columnDefinitions:
@@ -721,8 +726,10 @@ partitionedTables:
       or, rarely, smaller. Join on regulations_gov_document_id. Partitioned by the Federal
       Register publication month of the document that points to it; a document cited by documents
       of two months appears in both, with the same id. A Regulations.gov document that no longer
-      exists has no row. Counts keep rising while a comment period is open: the current month is
-      re-read on each run, earlier months are not.
+      exists has no row. Counts keep rising while a comment period is open: each run counts again
+      the documents of the last 24 months whose docket had a comment posted or modified since
+      posted_counted_at. A document in a docket without any comment in regulations_comment_headers
+      has a count of zero.
 
     dimensions:
       year: *rg_year_range
@@ -756,10 +763,13 @@ partitionedTables:
       - name: posted_counted_at
         type: string
         nullable: false
-        comment: When the count was read (ISO 8601, UTC)
+        comment: Time as of which the count is known (ISO 8601, UTC); an older time means the docket has had no comment since. The document type and comment dates were read when the count was last taken
 
     source:
       type: http
+      # Every month waits on the same request throttle, so months read side by side only delay
+      # each other's commit.
+      parallel: 1
       url: "https://api.regulations.gov/v4"
       method: GET
       headers:
@@ -815,7 +825,10 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 15839
-      checkedAt: "2026-12-28T17:00:03Z"
+      checkedAt: "2026-12-29T18:03:29Z"
+    # GPO posts each document weeks after the event, under the event's own date, so a month that
+    # was built earlier gains rows later. Reopen the current month and the three before it.
+    lookbackPeriods: 4
     partitions: *year_month_partitions
     comment: >
       Official text of presidential remarks, addresses, news conferences, interviews, statements,
@@ -828,11 +841,16 @@ partitionedTables:
       names lists the people named. category is GPO's document class (e.g. Addresses and Remarks,
       Statements by the President, Interviews With the News Media, Messages to Congress,
       Presidential Documents / Executive Orders), subcategory the specific event. The text is
-      published roughly one week after the event, so the newest days are not present. Besides
+      published about two months after the event (the Oct. 14-26 2026 documents were posted on
+      2026-12-02 and 2026-12-23), so the newest two months hold few or no remarks. Besides
       speeches and statements the compilation carries GPO's periodic index documents (Checklist of
       White House Press Releases, Digest of Other White House Announcements, Nominations Submitted
       to the Senate, Acts Approved by the President), whose package_id is DCPD-<year><NAME> rather
-      than a nine-digit number. Coverage
+      than a nine-digit number and whose date_issued is the date GPO compiled the index, so it
+      runs ahead of the newest remarks: use the numbered package_ids, not MAX(date_issued), to see
+      how current the speeches are. govinfo's published listing is not a complete index
+      of the collection, so the loader also probes package numbers near each month's listed
+      range and keeps those whose dateIssued falls in the month. Coverage
       starts at GOVDATA_START_YEAR (default 2010).
 
     dimensions:
@@ -922,6 +940,104 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # Communications from the President to Congress, printed as House Documents (war powers
+  # letters, veto messages, budget and treaty transmittals, emergency notices). The Daily
+  # Compilation (presidential_documents) does not carry all of them: the March 2026 war powers
+  # letter is House Document 119-139 and has no DCPD package. One row per House Document whose
+  # cover reads "Communication from the President". Needs API_DATA_GOV (listing and summary) and
+  # reads the printed PDF from the keyless content host.
+  - name: presidential_messages_to_congress
+    pattern: "year=*/month=*/*.parquet"
+    partitions: *year_month_partitions
+    comment: >
+      Communications from the President to Congress, printed as House Documents (govinfo
+      collection CDOC, class HDOC): war powers resolution letters, veto messages, budget
+      transmittals, treaty transmittals, emergency notices and similar, one row per document,
+      partitioned by the year and month of date_issued (the date GPO printed it, a day or two
+      after the President's letter is dated; the cover text in body_text carries the date of
+      referral to committee). body_text is the printed document extracted from GPO's PDF with the
+      per-page typesetting lines removed; govinfo's HTML rendition is a stub for these. Only
+      House Documents whose cover reads 'Communication from the President of the United States'
+      are included; agency reports and other executive communications are not. Complements
+      presidential_documents (remarks, statements and Daily Compilation messages) and
+      fr_documents (executive orders, proclamations). Coverage starts at GOVDATA_START_YEAR
+      (default 2010).
+
+    dimensions:
+      year: *fr_year_range
+      month: *fr_months
+
+    columns:
+      - name: package_id
+        type: string
+        comment: govinfo package id (e.g., CDOC-119hdoc139); stable identifier of the document
+      - name: date_issued
+        type: string
+        nullable: false
+        comment: Date GPO issued the printed document (YYYY-MM-DD)
+      - name: title
+        type: string
+        nullable: false
+        comment: Document title as GPO prints it (e.g., 'LETTER INFORMING CONGRESS OF ACTION TAKEN CONSISTENT WITH THE WAR POWERS RESOLUTION')
+      - name: congress
+        type: integer
+        nullable: false
+        comment: Congress number (e.g., 119)
+      - name: session
+        type: integer
+        nullable: true
+        comment: Session of the Congress (1 or 2)
+      - name: document_number
+        type: string
+        nullable: false
+        comment: House Document number within the Congress (e.g., '139' for House Document 119-139)
+      - name: su_doc_class_number
+        type: string
+        nullable: true
+        comment: Superintendent of Documents classification number (e.g., 'Y 1.1/7:119-139')
+      - name: pages
+        type: integer
+        nullable: true
+        comment: Page count of the printed document
+      - name: details_link
+        type: string
+        nullable: true
+        comment: govinfo details page for the document
+      - name: body_text
+        type: string
+        nullable: false
+        comment: Full printed text of the document, extracted from the PDF; one line per printed line
+
+    source:
+      # Nominal URL: the DataProvider lists packages and fetches each document itself.
+      type: http
+      url: "https://api.govinfo.gov/published/{year}-{month:02d}-01"
+      method: GET
+      response:
+        format: json
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fedregister.PresidentialMessagesDataProvider"
+
+    materialize:
+      format: iceberg
+      partition:
+        columns: [year, month]
+      output:
+        pattern: "year={year}/month={month}/"
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fedregister"
+        batchPartitionColumns: [year, month]
+        incrementalKeys: [year, month]
+        overwritePartitions: true
+        failOnPartitionShrink: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -942,6 +1058,8 @@ constraints:
         targetTable: fr_documents
         targetColumns: [document_number]
   presidential_documents:
+    primaryKey: [package_id]
+  presidential_messages_to_congress:
     primaryKey: [package_id]
   fr_significance:
     primaryKey: [document_number]

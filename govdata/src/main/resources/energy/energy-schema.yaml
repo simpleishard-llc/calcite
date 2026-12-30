@@ -36,7 +36,8 @@ comment: >
   prices, utility operations, power plant inventory, generator capacity changes, fossil
   fuel production, state energy consumption, natural gas storage, petroleum stocks, crude
   oil imports, refinery operations, coal mine production, and the IAEA PRIS list of nuclear
-  power reactors worldwide with grid-connection and commercial-operation dates. All state-level tables join
+  power reactors worldwide with grid-connection and commercial-operation dates, and U.S. electric
+  power transmission lines with line miles by county and voltage class. All state-level tables join
   with geo.state_ref via state_abbr. EIA API tables use OFFSET pagination against v2 endpoints.
   Bulk tables (EIA-860, EIA-861, EIA-860M, EIA-814) use TEXT format with transformers that
   download, extract, and parse XLSX/ZIP archives.
@@ -230,6 +231,16 @@ dimension_values:
     # Jul 2026, five months before that auction), which is not a clearing result.
     periodLeadMonths: 12
 
+  # California Energy Commission light-duty ZEV sales by county and quarter. One workbook
+  # holds every data year from 2008; it is refreshed in place each quarter, so freshness is
+  # hash-based. The current data year is partial until Q4 is reported.
+  ca_zev_years: &ca_zev_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2008}"
+    minYear: 2008  # first data year in the workbook (observed 2026-12-22); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # ERCOT wholesale price archive year range. ERCOT publishes one workbook per calendar year
   # (DAM report 13060, RTM report 13061); the current year's workbook is refreshed in place as
   # the year progresses, so freshness is hash-based and there is no data lag.
@@ -320,6 +331,14 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
+  # EIA petroleum exports by destination (petroleum/move/expc): monthly by country from 1981
+  # (earlier years carry only the U.S. total). Petroleum Supply Monthly, about two months behind.
+  eia_pet_exports_years: &eia_pet_exports_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:1981}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 2
+
   # EIA refinery operations year range
   eia_refinery_years: &eia_refinery_years
     type: yearRange
@@ -332,12 +351,19 @@ dimension_values:
     # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
     dataMonthLag: 2
 
-  # MSHA coal mines year range (MinesProdYearly contains all history; transformer filters by year)
+  # MSHA coal mines year range (MinesProdYearly contains all history; transformer filters by year).
+  # No dataLag: the file carries the in-progress calendar year, so the year partition equals CALENDAR_YR.
   msha_coal_years: &msha_coal_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-    dataLag: 1
+
+  # MSHA quarterly filings: the file runs to the current quarter (2026 Q3 on 2026-12-26), so the
+  # current calendar year is requested with no lag.
+  msha_coal_quarterly_years: &msha_coal_quarterly_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
 # ============================================================================
 # PARTITIONED TABLES
@@ -363,7 +389,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3409282
-      checkedAt: "2026-12-28T16:54:44Z"
+      checkedAt: "2026-12-29T17:55:56Z"
     # DQ sample cap (GOVDATA_DQ mode): ~120k rows/year (state × source × sector × 12 months),
     # fetched per-year (backfill_period: annual) via ~24 paginated EIA API pages. Cap each
     # year's sample so DQ stops paginating early; prod loads everything.
@@ -536,7 +562,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 7440
-      checkedAt: "2026-12-28T16:54:46Z"
+      checkedAt: "2026-12-29T17:56:02Z"
     partitions: *standard_partitions
     comment: >
       EIA API v2 retail electricity sales data, fetched at annual frequency (price_month is
@@ -643,7 +669,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 75144
-      checkedAt: "2026-12-28T16:54:51Z"
+      checkedAt: "2026-12-29T17:56:08Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA API v2 retail electricity sales and prices, monthly (electricity/retail-sales,
@@ -757,7 +783,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 43333
-      checkedAt: "2026-12-28T16:54:54Z"
+      checkedAt: "2026-12-29T17:56:11Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 861 annual electric utility survey. Covers all electric utilities, retail
@@ -941,7 +967,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 165452
-      checkedAt: "2026-12-28T16:54:56Z"
+      checkedAt: "2026-12-29T17:56:13Z"
     partitions: *standard_partitions
     comment: >
       EIA-861 utility-to-county service-territory crosswalk. One row per utility +
@@ -1037,7 +1063,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 13155
-      checkedAt: "2026-12-28T16:54:58Z"
+      checkedAt: "2026-12-29T17:56:15Z"
     partitions: *standard_partitions
     comment: >
       Power-outage frequency and duration by electric utility: EIA-861 reliability indices
@@ -1201,7 +1227,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 380212
-      checkedAt: "2026-12-28T16:55:01Z"
+      checkedAt: "2026-12-29T17:56:17Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 860 annual electric generator inventory. One row per generator (plant +
@@ -1443,7 +1469,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 2027450
-      checkedAt: "2026-12-28T16:55:03Z"
+      checkedAt: "2026-12-29T17:56:20Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 923 plant-level monthly net generation and fuel consumption, from the "Page 1
@@ -1677,6 +1703,133 @@ partitionedTables:
         # compacted_<uuid> name each pass — new snapshot, orphaned superseded file, and a
         # filename that defeats the R2 sync's size+modtime skip so the same rows re-upload
         # every time.
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # ELECTRIC_TRANSMISSION_LINES - HIFLD high-voltage line segments (federal data,
+  # 2024-09-30 edition, mirrored by Esri and no longer updated)
+  # ---------------------------------------------------------------------------
+  - name: electric_transmission_lines
+    pattern: "type=electric_transmission_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. electric power transmission lines — one row per line segment (about 94,600
+      segments), from the Homeland Infrastructure Foundation-Level Data (HIFLD) layer as
+      mirrored in a public ArcGIS FeatureServer under Esri's Federal_User_Community org.
+      A fixed edition, data current as of 2024-09-30: the host has archived the layer and
+      will not update it, and could withdraw it (re-verify the URL if it 404s). Carries
+      operating voltage (voltage_kv), voltage class (volt_class: UNDER 100, 100-161,
+      220-287, 345, 500, 735 AND ABOVE, DC, NOT AVAILABLE and a stray SUB 100 / Unknown),
+      status, owner, overhead/underground type and the two end substations. About 9% of
+      segments have volt_class NOT AVAILABLE and about 22% have status NOT AVAILABLE;
+      coverage of lines under 100 kV is partial, so use 100 kV and above for national
+      comparisons. geometry_wkt is the WGS84 line geometry; length_m is the great-circle
+      length computed from those vertices (the service's own length field is measured in
+      Web Mercator and overstates distance by 11 to 44 percent, so it is not carried). No
+      county field exists at the source; see energy.county_transmission_lines for line
+      miles by county and voltage class. For generating capacity see
+      energy.eia_power_plants; for gas pipelines see energy.gas_pipelines.
+
+    dimensions:
+      type:
+        - electric_transmission_lines
+
+    columns:
+      - name: line_id
+        type: string
+        nullable: false
+        comment: HIFLD transmission line segment identifier
+      - name: line_type
+        type: string
+        nullable: true
+        comment: "Source line type, e.g. AC; OVERHEAD, AC; UNDERGROUND, DC; OVERHEAD, OVERHEAD, NOT AVAILABLE"
+      - name: status
+        type: string
+        nullable: true
+        comment: "IN SERVICE, INACTIVE, UNDER CONSTRUCTION or NOT AVAILABLE"
+      - name: owner
+        type: string
+        nullable: true
+        comment: Owning utility or company as listed by the source
+      - name: voltage_kv
+        type: double
+        nullable: true
+        comment: "Operating voltage in kilovolts; null where the source does not report it"
+      - name: volt_class
+        type: string
+        nullable: true
+        comment: "Voltage class: UNDER 100, 100-161, 220-287, 345, 500, 735 AND ABOVE, DC, NOT AVAILABLE"
+      - name: voltage_inferred
+        type: string
+        nullable: true
+        comment: "Y if the source inferred the voltage rather than observing it, N otherwise"
+      - name: substation_1
+        type: string
+        nullable: true
+        comment: Name of the substation at one end of the segment
+      - name: substation_2
+        type: string
+        nullable: true
+        comment: Name of the substation at the other end of the segment
+      - name: source_date
+        type: date
+        nullable: true
+        comment: Date of the source material the segment was digitized or checked against
+      - name: validation_date
+        type: date
+        nullable: true
+        comment: Date the segment was last validated by the data producer
+      - name: length_m
+        type: double
+        nullable: true
+        comment: Great-circle length of the segment in meters, computed from its WGS84 vertices
+      - name: geometry_wkt
+        type: string
+        nullable: true
+        comment: "Segment line geometry as WGS84 WKT (LINESTRING/MULTILINESTRING)"
+
+    # Archived layer with a stable ETag: fetched once, re-fetched only if the host changes it.
+    freshness:
+      type: etag
+    source:
+      type: http
+      url: "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0/query?where=1%3D1&outFields=ID%2CTYPE%2CSTATUS%2COWNER%2CVOLTAGE%2CVOLT_CLASS%2CINFERRED%2CSUB_1%2CSUB_2%2CSOURCEDATE%2CVAL_DATE&returnGeometry=true&outSR=4326&orderByFields=OBJECTID_1&f=json"
+      method: GET
+      response:
+        format: json
+        # No total-count field in an ArcGIS query response: pagination ends on a short page
+        # (maxRecordCount=2000).
+        pagination:
+          type: OFFSET
+          pageSize: 2000
+          limitParam: "resultRecordCount"
+          offsetParam: "resultOffset"
+      rateLimit:
+        requestsPerSecond: 2.0
+        maxRetries: 3
+      # Not cached: the paginated raw cache keeps only a "results" or root array, so for an
+      # ArcGIS "features" envelope it would hold no records and a later cache hit would replay
+      # an empty response.
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.TransmissionLineTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=electric_transmission_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: electric_transmission_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Must stay >= 2 for a static reference table (see gas_pipelines).
         compactionMinFiles: 5
         compactionTargetFileSizeBytes: 67108864
         overwritePartitions: true
@@ -2146,6 +2299,118 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NRC research and test (non-power) reactors - licensed U.S. facilities
+  # ---------------------------------------------------------------------------
+  - name: nrc_research_reactors
+    timeColumn: operating_license_issued  # observation time; this table has no column named 'year'
+    pattern: "type=nrc_research_reactors/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. research and test (non-power) reactors licensed by the Nuclear Regulatory
+      Commission, one row per reactor: the 29 university, government and industrial research
+      reactors on the NRC Facility Finder's "Research and Test Reactors" list (for example the
+      TRIGA reactors at Oregon State, Penn State and Texas A&M, the NIST Center for Neutron
+      Research reactor and the University of Missouri research reactor). Carries the
+      licensee-site name, city and state, NRC license number, docket number, operating license
+      issue date, reactor type (TRIGA, pool, tank, Argonaut, AGN-201M, ...) and licensed
+      thermal power in kilowatts. Answers how many research reactors the U.S. has, which
+      universities operate one, and how large each is. Licensed power is in KILOWATTS thermal
+      (power reactors elsewhere are in MW); the largest here is 20,000 kW (NIST).
+      Not included: power reactors (see nuclear_reactors for worldwide IAEA PRIS power units and
+      eia_power_plants for U.S. generators), the medical-radioisotope facilities and the
+      advanced test reactors still under construction-permit review that the same NRC page
+      lists, and reactors whose license has ended or that are being decommissioned (the NRC
+      keeps those on its decommissioning list, which this table does not load). The NRC page
+      does not carry license expiration or renewal dates, so none are here. Current snapshot,
+      replaced when the NRC page changes; it carries no history of revisions.
+      Source: www.nrc.gov/facilities-safety/facility-finder/nonpower (public NRC pages;
+      nrc.gov answers HTTP 403 to non-browser clients, so they are read through a headed
+      browser session, which needs a display).
+
+    dimensions:
+      type:
+        - nrc_research_reactors
+
+    columns:
+      - name: facility_slug
+        type: string
+        nullable: false
+        comment: NRC Facility Finder page name of the reactor (last path segment, e.g. osu-or-triga); unique per reactor
+      - name: facility_name
+        type: string
+        nullable: false
+        comment: Licensee site name as the NRC lists it; two reactors at one site are distinguished by a suffix (Texas A&M University—TRIGA vs —AGN-201M #106)
+      - name: city
+        type: string
+        nullable: false
+        comment: City of the reactor as the NRC gives it (the city can differ from the licensee's campus, e.g. the University of California, Davis reactor is listed at Sacramento)
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: 2-letter state abbreviation of the reactor location
+      - name: license_number
+        type: string
+        nullable: false
+        comment: NRC operating license number (R-nn for research reactors, TR-5 for the NIST test reactor, CX-22 for the Rensselaer critical assembly)
+      - name: docket_number
+        type: string
+        nullable: false
+        comment: NRC docket number, 8 digits starting 0500 (unique per reactor); joins nothing else in govdata
+      - name: operating_license_issued
+        type: date
+        nullable: false
+        comment: Date the original operating license was issued; later renewals are not carried
+      - name: reactor_type
+        type: string
+        nullable: false
+        comment: Reactor design as the NRC states it (TRIGA, TRIGA Mark I, TRIGA Mark II, Pool, GE Pool, Tank, Argonaut, Pulstar, Lockheed, AGN-201M #106, Nuclear Test, ...)
+      - name: power_level_kw
+        type: double
+        nullable: false
+        comment: Licensed thermal power in kilowatts (not megawatts); 0.005 kW for the AGN-201M at Texas A&M, 20,000 kW for the NIST reactor
+
+    # The NRC pages send no ETag and the page set is small (one index and 29 detail pages),
+    # so change is detected by hashing the rows. The raw cache stays off for the same reason as
+    # nuclear_reactors: it would hand the hash the previous run's bytes.
+    freshness:
+      type: hash
+    source:
+      type: http
+      url: "https://www.nrc.gov/facilities-safety/facility-finder/nonpower"
+      method: GET
+      # www.nrc.gov answers HTTP 403 (Akamai) to every non-browser client; the provider reads
+      # its pages through a headed browser session configured below. When the browser cannot
+      # start the table fails, naming the cause.
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.nrc.gov/facilities-safety/non-power-facilities"
+      response:
+        format: json  # ignored: NrcResearchReactorProvider reads the pages itself
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.NrcResearchReactorProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nrc_research_reactors/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: nrc_research_reactors
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EIA CAPACITY CHANGES - EIA-860M Monthly Generator Capacity Changes
   # ---------------------------------------------------------------------------
   - name: eia_capacity_changes
@@ -2163,7 +2428,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 345484
-      checkedAt: "2026-12-28T16:55:06Z"
+      checkedAt: "2026-12-29T17:56:23Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 860M generator inventory, one annual snapshot per snapshot_year.
@@ -2324,7 +2589,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 110
-      checkedAt: "2026-12-28T16:55:08Z"
+      checkedAt: "2026-12-29T17:56:24Z"
     partitions: *standard_partitions
     comment: >
       PJM Base Residual Auction (BRA) capacity clearing prices by LDA (Locational
@@ -2420,6 +2685,93 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # CALIFORNIA ZEV SALES BY COUNTY (CEC ZEV and Infrastructure Statistics)
+  # ---------------------------------------------------------------------------
+  - name: ca_zev_sales
+    freshness:
+      type: hash
+    pattern: "type=*/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      California new light-duty vehicle sales and zero-emission-vehicle (ZEV: battery-electric,
+      plug-in hybrid and fuel-cell) sales by county and quarter, 2008 onward, from the
+      California Energy Commission's ZEV and Infrastructure Statistics dashboard (DMV new-vehicle
+      registrations; no API key). One row per county per quarter (58 counties plus an 'Out Of
+      State' bucket for vehicles registered to out-of-state addresses). zev_sales_share is
+      zev_sales / total_ldv_sales; for a statewide or annual share, sum both counts first
+      rather than averaging the county shares (e.g. 2024: 443,374 ZEV of 1,752,030 sales =
+      25.3%). The latest year is partial until its fourth quarter is reported, and CEC notes the
+      methodology changed for 2023 onward. California only: the national equivalent is not in
+      this table. A statewide SB 100 clean-electricity share is not a CEC download; see
+      kenstott/govdata-ops#2322.
+
+    dimensions:
+      type:
+        - ca_zev
+      year: *ca_zev_years
+
+    columns:
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the registrations (equals the year partition).
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter, 1-4.
+      - name: county
+        type: string
+        nullable: false
+        comment: >
+          California county name as CEC prints it (e.g. 'Los Angeles', 'San Francisco'), or
+          'Out Of State' for registrations outside California.
+      - name: zev_sales
+        type: bigint
+        nullable: false
+        comment: New ZEVs (battery-electric, plug-in hybrid, fuel-cell) registered in the county in the quarter.
+      - name: total_ldv_sales
+        type: bigint
+        nullable: false
+        comment: All new light-duty vehicles registered in the county in the quarter.
+      - name: zev_sales_share
+        type: double
+        nullable: true
+        comment: >
+          zev_sales / total_ldv_sales as a fraction (0.25 = 25%). Null when the county had no
+          sales. Do not average across counties; recompute from the sums.
+
+    source:
+      type: http
+      url: "https://www.energy.ca.gov/files/zev-and-infrastructure-stats-data"
+      method: GET
+      # The file name and download id change with each quarterly update, so
+      # CaZevSalesTransformer scrapes the LDV_Sales_and_Shares link from this listing page (the
+      # response of this request) and downloads the workbook itself.
+      parallel: 1
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.CaZevSalesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=*/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: ca_zev_sales
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # ERCOT WHOLESALE ELECTRICITY PRICES (day-ahead and real-time, hubs and load zones)
   # ---------------------------------------------------------------------------
   - name: ercot_wholesale_prices
@@ -2432,7 +2784,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 212497
-      checkedAt: "2026-12-28T16:55:12Z"
+      checkedAt: "2026-12-29T17:56:28Z"
     partitions: *standard_partitions
     comment: >
       ERCOT (Texas) wholesale electricity prices in $/MWh: daily average, minimum and maximum
@@ -2546,7 +2898,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 20892
-      checkedAt: "2026-12-28T16:55:15Z"
+      checkedAt: "2026-12-29T17:56:30Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA API v2 petroleum crude oil production by state and month. Source is the single
@@ -2672,7 +3024,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 104667
-      checkedAt: "2026-12-28T16:55:17Z"
+      checkedAt: "2026-12-29T17:56:36Z"
     comment: >
       EIA API v2 natural gas production by state and month. Source is the separate endpoint
       natural-gas/prod/sum. Units are in different scale than crude oil (typically MCF or MMCF,
@@ -3106,7 +3458,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 153197
-      checkedAt: "2026-12-28T16:55:19Z"
+      checkedAt: "2026-12-29T17:56:39Z"
     partitions: *standard_partitions
     comment: >
       EIA API v2 weekly petroleum product stocks. Covers crude oil and refined products
@@ -3230,7 +3582,7 @@ partitionedTables:
       distinctYears: 37
       contiguous: true
       rowCount: 438137
-      checkedAt: "2026-12-28T16:55:21Z"
+      checkedAt: "2026-12-29T17:56:43Z"
     partitions: *standard_partitions
     comment: >
       EIA weekly retail gasoline and diesel prices (Gasoline and Diesel Fuel Update, EIA API v2
@@ -3348,7 +3700,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 46946
-      checkedAt: "2026-12-28T16:55:25Z"
+      checkedAt: "2026-12-29T17:56:45Z"
     partitions: *standard_partitions
     comment: >
       EIA daily petroleum spot prices (EIA API v2 petroleum/pri/spt), one row per series and
@@ -3466,7 +3818,7 @@ partitionedTables:
       distinctYears: 37
       contiguous: true
       rowCount: 73791
-      checkedAt: "2026-12-28T16:55:27Z"
+      checkedAt: "2026-12-29T17:56:47Z"
     comment: >
       EIA weekly heating oil and propane prices (Heating Oil and Propane Update, EIA API v2
       petroleum/pri/wfr), dollars per gallon, published weekly October through March, from
@@ -3963,6 +4315,130 @@ partitionedTables:
         snapshotRetentionDays: 7
         # Whole history per frequency in one fetch; do not year-batch the lone partition.
         batchPartitionColumns: []
+  # EIA PETROLEUM EXPORTS BY DESTINATION - Monthly crude and product exports by country
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_exports
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    # Petroleum Supply Monthly: revisions affect the current year and up to two prior years,
+    # finalized by the PSA each August.
+    # https://www.eia.gov/petroleum/supply/monthly/pdf/psmnotes.pdf
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_pet_exports/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA API v2 U.S. exports of crude oil and petroleum products by destination country
+      (route petroleum/move/expc, "Exports by Destination"), monthly, by country since 1981.
+      One row per series and month. Each product and destination has two series: total
+      volume in thousand barrels (volume_kbbl) and daily average in thousand barrels per
+      day (volume_kbbl_per_day); each row fills one of the two. Answers crude oil and
+      refined product exports to a country or a country group (sum the member countries,
+      e.g. the EU members by destination_iso3), year over year. Crude oil is product_code
+      EPC0. Products nest (EP00 crude oil and products, EPP0 total petroleum products,
+      and their components), so filter one product_code. U.S. total rows
+      (is_us_total = true) and country rows coexist: filter one or the other before
+      summing. Published country rows may not add up exactly to the U.S. total.
+
+    dimensions:
+      type:
+        - eia_pet_exports
+      year: *eia_pet_exports_years
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Reporting month, YYYY-MM"
+      - name: export_year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: export_month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. MCREXUS1 = U.S. crude oil exports (thousand barrels), MCREXUS2 = the same in thousand barrels per day"
+      - name: series_description
+        type: string
+        nullable: false
+        comment: "Full EIA series description"
+      - name: destination_code
+        type: string
+        nullable: false
+        comment: "EIA duoarea code: NUS-Z00 = U.S. total (all destinations), otherwise NUS-N<xx> for the destination"
+      - name: destination_iso3
+        type: string
+        nullable: true
+        comment: "ISO3 country code of the destination as published by EIA; null on U.S. total rows and for the destinations EIA publishes without a code (e.g. Cuba, Curacao, Martinique), which destination_country names"
+      - name: destination_country
+        type: string
+        nullable: true
+        comment: "Destination country name taken from the series description; null on U.S. total rows. A name can change over the years, so join or filter on destination_code or destination_iso3"
+      - name: is_us_total
+        type: boolean
+        nullable: false
+        comment: "true on the U.S. total (all destinations) rows"
+      - name: product_code
+        type: string
+        nullable: false
+        comment: "EIA product code, e.g. EPC0 crude oil, EP00 crude oil and petroleum products, EPP0 total petroleum products, EPD0 distillate, EPM0F finished motor gasoline, EPJK jet fuel, EPLLPA propane"
+      - name: product_name
+        type: string
+        nullable: false
+        comment: "EIA product name"
+      - name: volume_kbbl
+        type: double
+        nullable: true
+        comment: "Exports during the month in thousand barrels; null on per-day series rows and where EIA publishes no value"
+      - name: volume_kbbl_per_day
+        type: double
+        nullable: true
+        comment: "Average exports in thousand barrels per day; null on monthly-volume series rows and where EIA publishes no value"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published: MBBL (thousand barrels) or MBBL/D (thousand barrels per day)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/move/expc/data/?frequency=monthly&start={year}-01&end={year}-12&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaPetroleumExportsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_pet_exports/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_exports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
   # EIA CRUDE OIL IMPORTS - EIA-814 Monthly Import Survey
@@ -3981,7 +4457,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 216940
-      checkedAt: "2026-12-28T16:55:30Z"
+      checkedAt: "2026-12-29T17:56:50Z"
     partitions: *standard_partitions
     comment: >
       EIA Form 814 monthly crude oil import survey. The transformer iterates all 12
@@ -4112,7 +4588,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 323007
-      checkedAt: "2026-12-28T16:55:37Z"
+      checkedAt: "2026-12-29T17:56:57Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly refinery and blender net production of petroleum products in tall format,
@@ -4234,7 +4710,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 14389
-      checkedAt: "2026-12-28T16:55:44Z"
+      checkedAt: "2026-12-29T17:57:05Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly U.S. refinery utilization and crude oil distillation capacity from the
@@ -4356,7 +4832,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 12148
-      checkedAt: "2026-12-28T16:55:51Z"
+      checkedAt: "2026-12-29T17:57:14Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly downstream processing of fresh feed input at U.S. refineries from the
@@ -4476,7 +4952,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 6202
-      checkedAt: "2026-12-28T16:55:54Z"
+      checkedAt: "2026-12-29T17:57:17Z"
     partitions: *standard_partitions
     comment: >
       EIA weekly U.S. petroleum product supplied, the standard weekly proxy for consumption
@@ -4593,6 +5069,376 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # EIA REFINERY INPUTS AND UTILIZATION - weekly (EIA API v2 petroleum/pnp/wiup)
+  # ---------------------------------------------------------------------------
+  - name: eia_refinery_inputs_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_refinery_inputs_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly U.S. refinery inputs and utilization from the Weekly Petroleum Status Report (EIA API v2
+      petroleum/pnp/wiup). One row per series + report week (week ending Friday): percent utilization of
+      refinery operable capacity, crude oil net input, gross inputs and blender net inputs, nationally
+      and by PADD (1-5). Utilization is a percentage (units = %); the input series are thousand barrels
+      per day. Use it for "record refinery runs" checks and crack-spread context (join with
+      eia_retail_gasoline_prices on report_date). The monthly counterpart with state and refinery
+      detail is eia_refinery_utilization.
+
+    dimensions:
+      type:
+        - eia_refinery_inputs_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS' national, 'R10'..'R50' for PADDs 1-5)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code (EPC0 crude oil, EPD0 distillate fuel oil, EPM0F motor gasoline, EPJK jet fuel,
+          EPLLPZ propane and propylene, EPPR residual fuel oil, EPP0 total petroleum products, EP00 crude
+          oil and products, EPXXX2 total gross inputs).
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Finished Motor Gasoline')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code (e.g. YIY refinery net input, YUP percent utilization)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description (e.g. 'Refinery Net Input')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WPULEUS3 U.S. percent utilization of refinery operable capacity,
+          WCRRIUS2 U.S. refiner net input of crude oil). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: MBBL/D thousand barrels per day, or % for percent utilization.
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value in the unit named in the units column
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/wiup/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaRefineryInputsWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_refinery_inputs_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_refinery_inputs_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EIA PETROLEUM IMPORTS AND EXPORTS - weekly (EIA API v2 petroleum/move/wkly)
+  # ---------------------------------------------------------------------------
+  - name: eia_petroleum_movements_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_petroleum_movements_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly U.S. petroleum imports, exports and net imports from the Weekly Petroleum Status Report
+      (EIA API v2 petroleum/move/wkly). One row per series + report week (week ending Friday): crude oil,
+      distillate, motor gasoline, jet fuel, propane, residual fuel oil, other oils, fuel ethanol and
+      total petroleum products, as exports, imports and net imports, nationally (imports also by PADD).
+      Values are thousand barrels per day. Use it for questions such as weekly distillate exports,
+      net crude imports, or the export share of refinery output. Filter on series_id or on product_code
+      plus process_code (EEX exports, IM0 imports, IMN net imports); PADD and national rows coexist
+      and must not be summed.
+
+    dimensions:
+      type:
+        - eia_petroleum_movements_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: EIA area code ('NUS-Z00' national, 'R10-Z00'..'R50-Z00' for PADD imports)
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: >
+          EIA product code (EPC0 crude oil, EPD0 distillate fuel oil, EPM0F motor gasoline, EPJK jet fuel,
+          EPLLPZ propane and propylene, EPPR residual fuel oil, EPP0 total petroleum products, EP00 crude
+          oil and products, EPOOXE fuel ethanol, EPPO4 other oils).
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description (e.g., 'Crude Oil')
+      - name: process_code
+        type: string
+        nullable: true
+        comment: EIA process code (e.g. EEX exports, IM0 imports, IMN net imports)
+      - name: process_name
+        type: string
+        nullable: true
+        comment: Process description (e.g. 'Exports')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier (e.g., WDIEXUS2 U.S. exports of total distillate,
+          WCRNTUS2 U.S. net imports of crude oil). Long format: ALWAYS filter on series_id or
+          product_code plus eia_area_code, because PADD rows and national rows coexist and
+          summing across them double counts. Enumerate with SELECT DISTINCT series_id,
+          series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: >
+          Units of value: always MBBL/D (thousand barrels per day).
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value in the unit named in the units column
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/move/wkly/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaPetroleumMovementsWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_petroleum_movements_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_petroleum_movements_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EIA WEEKLY FUEL ETHANOL - plant production, imports, exports, blender net input
+  # ---------------------------------------------------------------------------
+  - name: eia_ethanol_weekly
+    # WPSR data are never revised absent significant errors, so the lookback is for accrual only
+    # (same reasoning as eia_petroleum_stocks): the current year keeps gaining ~52 weeks of rows.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_ethanol_weekly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA weekly fuel ethanol flows from the Weekly Petroleum Status Report (EIA API v2
+      petroleum/sum/sndw, product EPOOXE), week ending Friday, from 2010-06. One row per series
+      + report week. Processes: YOP oxygenate (ethanol) plant production, YIR refinery and
+      blender net input, IM0 imports, EEX exports. Production and blender input are published
+      nationally (area NUS) and for PADDs 1-5 (R10-R50); imports by PADD (R10-Z00 .. R50-Z00)
+      and nationally (NUS-Z00); exports nationally only (NUS-Z00) and only from 2023-05-26, the
+      first week EIA publishes them. Values are thousand barrels
+      per day (MBBL/D). The headline U.S. series are W_EPOOXE_YOP_NUS_MBBLD (production),
+      W_EPOOXE_YIR_NUS_MBBLD (blender input), W_EPOOXE_IM0_NUS-Z00_MBBLD (imports) and
+      W_EPOOXE_EEX_NUS-Z00_MBBLD (exports). Weekly fuel ethanol stocks (process SAE) are in
+      eia_petroleum_stocks; this table holds the flow series only. Use it for ethanol output
+      trends, export demand, and ethanol-to-gasoline blending questions.
+
+    dimensions:
+      type:
+        - eia_ethanol_weekly
+      year: *eia_pet_stocks_years
+
+    columns:
+      - name: report_date
+        type: string
+        nullable: false
+        comment: Week-ending date in ISO format (YYYY-MM-DD)
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the report date
+      - name: eia_area_code
+        type: string
+        nullable: true
+        comment: >
+          EIA area code: NUS national, R10..R50 PADDs 1-5, and NUS-Z00 / R10-Z00..R50-Z00 for
+          the import and export series
+      - name: padd
+        type: string
+        nullable: true
+        comment: PADD district description or 'U.S.'
+      - name: product_code
+        type: string
+        nullable: true
+        comment: EIA product code; always EPOOXE (fuel ethanol)
+      - name: product
+        type: string
+        nullable: true
+        comment: Product description; always 'Fuel Ethanol'
+      - name: process_code
+        type: string
+        nullable: true
+        comment: >
+          EIA process code: YOP plant production, YIR refinery and blender net input, IM0 imports,
+          EEX exports
+      - name: process_name
+        type: string
+        nullable: true
+        comment: >
+          Process description ('Oxygenate Plant Production', 'Refinery and Blender Net Input',
+          'Imports', 'Exports')
+      - name: series_id
+        type: string
+        nullable: true
+        comment: >
+          EIA API v2 series identifier, composite of product, process and area (e.g.
+          W_EPOOXE_YOP_NUS_MBBLD). Long format: ALWAYS filter on series_id or process_code plus
+          eia_area_code, because PADD rows and national rows coexist and summing across them
+          double counts. Enumerate with SELECT DISTINCT series_id, series_description.
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Full series description
+      - name: units
+        type: string
+        nullable: true
+        comment: Units of value; MBBL/D (thousand barrels per day) for every series
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Volume in the unit named in units. Null for a PADD-week EIA does not report (the
+          series begin 2010-06 with some PADD weeks blank).
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/sum/sndw/data?frequency=weekly&start={year}-01-01&end={year}-12-31&data[]=value&facets[product][]=EPOOXE&facets[process][]=YOP&facets[process][]=YIR&facets[process][]=IM0&facets[process][]=EEX&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaProductSuppliedWeeklyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_ethanol_weekly/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_ethanol_weekly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # EIA PRODUCT SUPPLIED (CONSUMPTION) - monthly (EIA API v2 petroleum/cons/psup)
   # ---------------------------------------------------------------------------
   - name: eia_petroleum_product_supplied_monthly
@@ -4608,7 +5454,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 135408
-      checkedAt: "2026-12-28T16:56:02Z"
+      checkedAt: "2026-12-29T17:57:28Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA monthly U.S. petroleum product supplied (consumption) from the Petroleum Supply
@@ -4958,7 +5804,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 42501
-      checkedAt: "2026-12-28T16:56:04Z"
+      checkedAt: "2026-12-29T17:57:32Z"
     partitions: *standard_partitions
     comment: >
       MSHA MinesProdYearly coal mine production data (pipe-delimited CSV ZIP). The
@@ -4969,6 +5815,11 @@ partitionedTables:
       volume in short tons, employee count, annual hours, labor productivity, and
       average seam height (underground mines). The transformer filters by the requested
       year dimension. Cross-references geo.state_ref via state_abbr.
+
+      primary_sic is the mine's coal rank ('Coal (Anthracite)', 'Coal (Bituminous)',
+      'Coal (Lignite)'), the current MSHA value repeated on every year row. Group or filter on
+      it for an anthracite total. For quarterly production, hours and employment, including the
+      current year, see msha_coal_mines_quarterly.
 
       controller_name and operator_name are unstructured (no per-row id) — mine_id is
       per-mine, not per-company. ref.canonical_org_entity carries each as an
@@ -5055,6 +5906,18 @@ partitionedTables:
         type: double
         nullable: true
         comment: Average mine height in inches (underground mines only)
+      - name: primary_sic
+        type: string
+        nullable: true
+        comment: >
+          MSHA primary SIC description from the mine file: 'Coal (Anthracite)',
+          'Coal (Bituminous)' or 'Coal (Lignite)'. This is the coal rank; filter on it to total
+          anthracite instead of listing Pennsylvania counties. Current value for the mine,
+          repeated on every year row.
+      - name: primary_sic_code
+        type: string
+        nullable: true
+        comment: MSHA primary SIC code (e.g. '123100' anthracite, '122200' bituminous, '122100' lignite)
 
     source:
       type: http
@@ -5078,6 +5941,135 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_coal_mines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # MSHA COAL MINES QUARTERLY - MSHA MinesProdQuarterly coal production, hours, employment
+  # ---------------------------------------------------------------------------
+  - name: msha_coal_mines_quarterly
+    # MSHA MinesProdQuarterly (Form 7000-2 quarterly filings), one row per mine, subunit, calendar
+    # year and quarter. Republished as a complete file replacement; the in-progress year and the
+    # prior year absorb late and amended filings, so the current and prior year are re-fetched.
+    # https://arlweb.msha.gov/opengovernmentdata/ogimsha.asp
+    lookbackPeriods: 2
+    freshness:
+      type: etag
+    pattern: "type=msha_coal_quarterly/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      MSHA quarterly coal mine production, hours worked and average employment, one row per coal
+      mine + subunit + calendar year + quarter (MinesProdQuarterly.zip filtered to
+      COAL_METAL_IND = 'C', 2010 to the latest filed quarter, which was 2026 Q3 on 2026-12-26).
+      Use it for current-year coal output and jobs that the annual eia_coal_mines table, which
+      lags a year, cannot answer: sum production_short_tons by report_year and report_quarter
+      for a national or state total, or by primary_sic for a coal rank. primary_sic is the
+      mine's coal rank ('Coal (Anthracite)', 'Coal (Bituminous)', 'Coal (Lignite)'); anthracite
+      is a rank, so no Pennsylvania county list is needed. Quarter is the calendar quarter
+      (report_quarter 1 to 4), not MSHA's fiscal quarter.
+
+      avg_employee_count is per subunit; sum it across subunits and mines for a quarter total
+      (a mine with an underground and a surface subunit reports each separately). The most
+      recent quarter is partial: mines that have not filed yet are absent, so the latest quarter
+      can read low until filings arrive. controller_name, operator_name, county and primary_sic
+      are the mine's CURRENT values from Mines.zip, repeated on every historical quarter, not
+      the values in force that quarter. A few mines that filed as coal in past years are now
+      classified as limestone or sand in MSHA's mine file, so their primary_sic is not a coal
+      rank; filter on primary_sic for a rank total and it excludes them. Cross-references geo.state_ref via state_abbr and
+      energy.eia_coal_mines via mine_id.
+
+    dimensions:
+      type:
+        - msha_coal_quarterly
+      year: *msha_coal_quarterly_years
+
+    columns:
+      - name: mine_id
+        type: string
+        nullable: false
+        comment: MSHA mine identifier
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the filing quarter
+      - name: report_quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter, 1 to 4
+      - name: subunit_code
+        type: string
+        nullable: false
+        comment: MSHA subunit code (e.g. '01' underground, '03' strip/quarry/open pit)
+      - name: subunit
+        type: string
+        nullable: true
+        comment: Subunit description
+      - name: mine_name
+        type: string
+        nullable: true
+        comment: Current mine name
+      - <<: *state_abbr_column
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: 5-digit county FIPS code (current mine location)
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County name (current mine location)
+      - name: controller_name
+        type: string
+        nullable: true
+        comment: Current mine controller company name
+      - name: operator_name
+        type: string
+        nullable: true
+        comment: Current mine operator company name
+      - name: primary_sic
+        type: string
+        nullable: true
+        comment: "Coal rank from MSHA primary SIC: 'Coal (Anthracite)', 'Coal (Bituminous)' or 'Coal (Lignite)'"
+      - name: primary_sic_code
+        type: string
+        nullable: true
+        comment: MSHA primary SIC code (e.g. '123100' anthracite, '122200' bituminous, '122100' lignite)
+      - name: production_short_tons
+        type: double
+        nullable: true
+        comment: Coal production in short tons for the quarter
+      - name: hours_worked
+        type: double
+        nullable: true
+        comment: Employee hours worked in the quarter
+      - name: avg_employee_count
+        type: double
+        nullable: true
+        comment: Average number of employees in the quarter
+
+    source:
+      type: http
+      url: "https://arlweb.msha.gov/OpenGovernmentData/DataSets/MinesProdQuarterly.zip"
+      method: GET
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.MshaCoalMinesQuarterlyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=msha_coal_quarterly/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: msha_coal_mines_quarterly
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
@@ -5290,6 +6282,135 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EV SALES - Argonne National Laboratory monthly light-duty electric drive sales
+  # ---------------------------------------------------------------------------
+  - name: ev_sales_monthly
+    timeColumn: report_year  # observation time; this table has no column named 'year'
+    # Argonne republishes the whole monthly history in one PDF each month and may revise
+    # recent months, so one cumulative fetch with a content-hash freshness check.
+    freshness:
+      type: hash
+    pattern: "type=ev_sales_monthly/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      US new light-duty vehicle sales by powertrain, monthly from December 2010: battery electric
+      (BEV), plug-in hybrid (PHEV, including extended-range), their sum (PEV), conventional hybrid
+      (HEV) and total light-duty sales, with each powertrain's share of total sales computed from
+      the counts. Source is Argonne National Laboratory's Light Duty Electric Drive Vehicles
+      Monthly Sales Updates (compiled from Wards/Motor Intelligence and manufacturer reports,
+      reported by DOE and BTS); the latest month trails the calendar by about one month. Use it
+      for "how many EVs/hybrids were sold" and "what share of new vehicles are electric" claims,
+      e.g. PEVs were 7.57 percent of November 2026 sales (BEV 74,422, PHEV 16,243, HEV 192,757
+      of 1,198,349 vehicles). One row per month; whole history re-read each run. Not here:
+      sales by make or model (Argonne stopped publishing them in November 2019), hydrogen fuel
+      cell vehicles, state-level sales (registrations by state are in transport) and used
+      vehicles. anl.gov refuses non-browser clients, so the page and PDF are read through a
+      headed browser session. Source:
+      https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates.
+
+    dimensions:
+      type:
+        - ev_sales_monthly
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: >
+          Calendar year of the sales month; PK with report_month.
+      - name: report_month
+        type: integer
+        nullable: true
+        comment: >
+          Calendar month 1-12; PK with report_year. Monthly series runs December 2010 to the latest month Argonne has published.
+      - name: period
+        type: string
+        nullable: true
+        comment: >
+          Sales month as YYYY-MM (2026-11 = November 2026).
+      - name: bev_sales
+        type: long
+        nullable: true
+        comment: >
+          Battery electric vehicles (BEV) sold that month, US light-duty, units.
+      - name: phev_sales
+        type: long
+        nullable: true
+        comment: >
+          Plug-in hybrid electric vehicles sold that month (Argonne's PHEV count includes extended-range EVs), units.
+      - name: pev_sales
+        type: long
+        nullable: true
+        comment: >
+          Plug-in electric vehicles = bev_sales + phev_sales, units (Argonne's PEV column).
+      - name: hev_sales
+        type: long
+        nullable: true
+        comment: >
+          Conventional (non-plug-in) hybrid electric vehicles sold that month, units. Plug-ins are not counted here.
+      - name: total_ldv_sales
+        type: long
+        nullable: true
+        comment: >
+          Total new US light-duty vehicle sales that month, all powertrains (gasoline, diesel, hybrid, plug-in, other), units. Argonne's own summary text labels the same number ICE vehicles; the figure is the all-powertrain total (PEV share = pev_sales / this).
+      - name: bev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          bev_sales as a percent of total_ldv_sales, 4 decimals. Computed here from the published counts.
+      - name: phev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          phev_sales as a percent of total_ldv_sales, 4 decimals. Computed here.
+      - name: pev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          pev_sales as a percent of total_ldv_sales, 4 decimals (Argonne states November 2026 as 7.57%). Computed here.
+      - name: hev_share_pct
+        type: double
+        nullable: true
+        comment: >
+          hev_sales as a percent of total_ldv_sales, 4 decimals. Computed here.
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the page and the
+      # monthly PDF through a headed browser session (anl.gov answers HTTP 403 to non-browser
+      # clients). Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY); when the browser
+      # cannot start the table fails, naming the cause.
+      url: "https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.anl.gov/esia/light-duty-electric-drive-vehicles-monthly-sales-updates"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.ArgonneEvSalesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ev_sales_monthly/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ev_sales_monthly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # EIA DRILLING ACTIVITY - EIA STEO (Short-Term Energy Outlook) Table 10a,
   # the successor to the standalone Drilling Productivity Report (folded in
   # June 2024) — rig counts, wells drilled/completed, and DUC inventory by
@@ -5424,7 +6545,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 15678
-      checkedAt: "2026-12-28T16:56:10Z"
+      checkedAt: "2026-12-29T17:57:50Z"
     partitions: *standard_partitions_monthly
     comment: >
       EIA Monthly Energy Review Tables 11.1-11.6: U.S. energy-related carbon dioxide emissions
@@ -5607,6 +6728,107 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # EIA STEO - headline forecast series (production, LNG exports, prices, world/OPEC supply)
+  # ---------------------------------------------------------------------------
+  - name: eia_steo_forecast
+    timeColumn: report_year
+    # STEO is reissued monthly and restates both recent history and the 18-month projection;
+    # one cumulative request (20 series, ~8,500 rows, paged with a stable period+seriesId sort)
+    # with a hash freshness check re-writes the table only when the release changes.
+    freshness:
+      type: hash
+    pattern: "type=eia_steo_forecast/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      EIA Short-Term Energy Outlook headline series, monthly: history from 1990 plus the
+      projection through the end of next year. Twenty series, units vary by series (see units).
+      Crude and liquids: COPRPUS U.S. crude oil production, PAPR_US U.S. crude oil and liquid
+      fuels supply (million b/d). Natural gas (Bcf/d): NGEXPUS_LNG LNG gross exports, NGEXPUS
+      total gross exports, NGMPPUS marketed production, NGPRPUS dry production, NGTCPUS U.S.
+      consumption. Spot prices: NGHHUUS Henry Hub ($/MMBtu), WTIPUUS WTI and BREPUUS Brent
+      ($/bbl). Retail prices incl. taxes (cents/gal): MGRARUS regular gasoline, MGEIAUS all-grades
+      gasoline, DSRTUUS diesel. World and OPEC (million b/d): PAPR_WORLD total world petroleum
+      production, PATC_WORLD world liquid fuels consumption, COPR_WORLD world crude production,
+      PAPR_OPEC and COPR_OPEC OPEC liquids and crude, PAPR_OPECPLUS OPEC+, PAPR_NONOPEC non-OPEC.
+      OPEC's production share is PAPR_OPEC / PAPR_WORLD. The latest STEO release only: the API
+      exposes neither a release date nor a history/forecast flag, so earlier releases cannot be
+      recovered and the actual/projected boundary is not marked. Average the 12 months of a
+      report_year for an annual b/d or price figure, and compare to the prior report_year.
+
+    dimensions:
+      type:
+        - eia_steo_forecast
+
+    columns:
+      - name: series_id
+        type: string
+        nullable: false
+        comment: STEO series ID (e.g. COPRPUS, NGEXPUS_LNG, BREPUUS); PK component with period
+      - name: series_description
+        type: string
+        nullable: true
+        comment: Series label, e.g. 'U.S. Crude Oil Production'
+      - name: units
+        type: string
+        nullable: true
+        comment: Unit of measure for value; varies by series (million barrels per day, billion cubic feet per day, dollars per barrel, dollars per million Btu, cents per gallon)
+      - name: period
+        type: string
+        nullable: false
+        comment: Month, YYYY-MM; PK component with series_id
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: Calendar year parsed from period
+      - name: report_month
+        type: integer
+        nullable: true
+        comment: Calendar month (1-12)
+      - name: value
+        type: double
+        nullable: true
+        comment: Series value for the month, in the unit given by units
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/steo/data/?frequency=monthly&data[0]=value&facets[seriesId][]=COPRPUS&facets[seriesId][]=PAPR_US&facets[seriesId][]=NGEXPUS_LNG&facets[seriesId][]=NGEXPUS&facets[seriesId][]=NGMPPUS&facets[seriesId][]=NGPRPUS&facets[seriesId][]=NGTCPUS&facets[seriesId][]=NGHHUUS&facets[seriesId][]=WTIPUUS&facets[seriesId][]=BREPUUS&facets[seriesId][]=MGRARUS&facets[seriesId][]=MGEIAUS&facets[seriesId][]=DSRTUUS&facets[seriesId][]=PAPR_WORLD&facets[seriesId][]=PATC_WORLD&facets[seriesId][]=COPR_WORLD&facets[seriesId][]=PAPR_OPEC&facets[seriesId][]=COPR_OPEC&facets[seriesId][]=PAPR_OPECPLUS&facets[seriesId][]=PAPR_NONOPEC&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=seriesId&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaSteoForecastTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_steo_forecast/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_steo_forecast
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -5686,6 +6908,9 @@ constraints:
   gas_pipelines:
     primaryKey: [segment_id]
 
+  electric_transmission_lines:
+    primaryKey: [line_id]
+
   eia_capacity_changes:
     primaryKey: [plant_id, generator_id, snapshot_year, snapshot_month, change_type]
     foreignKeys:
@@ -5730,6 +6955,15 @@ constraints:
   eia_petroleum_product_supplied_weekly:
     primaryKey: [series_id, report_date]
 
+  eia_refinery_inputs_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_petroleum_movements_weekly:
+    primaryKey: [series_id, report_date]
+
+  eia_ethanol_weekly:
+    primaryKey: [series_id, report_date]
+
   eia_petroleum_product_supplied_monthly:
     primaryKey: [series_id, report_year, report_month]
 
@@ -5743,6 +6977,9 @@ constraints:
     primaryKey: [series_id, report_date]
 
   eia_natural_gas_trade:
+    primaryKey: [series_id, period]
+
+  eia_petroleum_exports:
     primaryKey: [series_id, period]
 
   eia_crude_oil_imports:
@@ -5780,6 +7017,21 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
 
+  msha_coal_mines_quarterly:
+    primaryKey: [mine_id, subunit_code, report_year, report_quarter]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+      - columns: [county_fips]
+        targetSchema: geo
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  ev_sales_monthly:
+    primaryKey: [report_year, report_month]
+
   ev_charging_stations:
     primaryKey: [id]
     foreignKeys:
@@ -5795,6 +7047,9 @@ constraints:
     primaryKey: [series_id, report_year, report_month]
 
   eia_steo_co2_forecast:
+    primaryKey: [series_id, period]
+
+  eia_steo_forecast:
     primaryKey: [series_id, period]
 
 # ============================================================================
@@ -5888,6 +7143,84 @@ views:
         )                                                      AS pipeline_length_miles
       FROM matches
       GROUP BY county_fips, state_fips, county_name
+
+  - name: county_transmission_lines
+    comment: >
+      Electric transmission line miles and segment counts by county and voltage class, for
+      siting and power-access screens: join on county_fips. Spatially joins
+      electric_transmission_lines geometry against geo.counties boundaries (latest TIGER
+      vintage year, with the same validity repair as county_gas_pipeline_presence).
+      One row per county and volt_class present in it; a county that no line crosses has a
+      single row with volt_class null, line_count 0 and line_miles 0. line_miles prorates
+      each segment's great-circle length by the share of its geometry inside the county, so
+      a segment crossing a boundary is split rather than counted twice in miles; line_count
+      counts distinct segments touching the county, so a crossing segment counts in each.
+      Segments whose status is INACTIVE or UNDER CONSTRUCTION are excluded; status NOT
+      AVAILABLE is kept. For a 220 kV and above screen filter volt_class IN ('220-287',
+      '345', '500', '735 AND ABOVE', 'DC'); lines in class NOT AVAILABLE are of unknown
+      voltage. Source edition is data current as of 2024-09-30; line coverage under 100 kV
+      is partial. Presence of a line does not indicate spare capacity to serve new load.
+    sql: >
+      WITH latest_counties AS (
+        SELECT
+          c.county_fips,
+          c.state_fips,
+          c.county_name,
+          ST_CollectionExtract(ST_MakeValid(ST_Buffer(ST_GeomFromText(c.geometry), 0.0)), 3) AS geom
+        FROM "geo"."counties" c
+        WHERE c.year = (SELECT MAX(year) FROM "geo"."counties")
+          AND c.geometry IS NOT NULL
+      ),
+      line_geom AS (
+        SELECT
+          line_id,
+          volt_class,
+          voltage_kv,
+          length_m,
+          ST_GeomFromText(geometry_wkt) AS geom
+        FROM electric_transmission_lines
+        WHERE geometry_wkt IS NOT NULL
+          AND (status IS NULL OR status NOT IN ('INACTIVE', 'UNDER CONSTRUCTION'))
+      ),
+      matches AS (
+        SELECT
+          c.county_fips,
+          l.line_id,
+          l.volt_class,
+          l.voltage_kv,
+          l.length_m,
+          ST_Length(l.geom)                                  AS full_length_deg,
+          ST_Length(ST_Intersection(c.geom, l.geom))          AS overlap_length_deg
+        FROM latest_counties c
+        JOIN line_geom l
+          ON ST_Intersects(c.geom, l.geom)
+      ),
+      by_class AS (
+        SELECT
+          county_fips,
+          volt_class,
+          COUNT(DISTINCT line_id)                             AS line_count,
+          MAX(voltage_kv)                                     AS max_voltage_kv,
+          SUM(
+            CASE WHEN full_length_deg > 0
+              THEN length_m * LEAST(overlap_length_deg / full_length_deg, 1.0)
+              ELSE 0
+            END
+          ) / 1609.344                                        AS line_miles
+        FROM matches
+        GROUP BY county_fips, volt_class
+      )
+      SELECT
+        c.county_fips,
+        c.state_fips,
+        c.county_name,
+        b.volt_class,
+        COALESCE(b.line_count, 0)                             AS line_count,
+        ROUND(COALESCE(b.line_miles, 0), 2)                   AS line_miles,
+        b.max_voltage_kv
+      FROM latest_counties c
+      LEFT JOIN by_class b
+        ON b.county_fips = c.county_fips
 
   - name: county_interconnection_queue
     comment: >

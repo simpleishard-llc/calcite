@@ -8,6 +8,7 @@
 # each (one ETL table = one upstream NCSES series):
 #
 #   - nsf_national_rd              National Patterns of R&D (multi-year XLSX, Table 1)
+#   - nih_appropriations_by_institute  NIH Office of Budget appropriations history (PDF, headed browser)
 #   - nsf_federal_rd_obligations   Federal Funds for R&D (single-FY XLSX, Table 7)
 #   - nsf_federal_rd_by_state      Federal Funds for R&D by state or location x agency (single-FY XLSX, Table 60)
 #   - nsf_rd_by_field              Federal Funds for R&D by field, all-agency/all-performer (XLSX)
@@ -173,6 +174,87 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- NIH APPROPRIATIONS BY INSTITUTE (history of congressional appropriations) ---
+  - name: nih_appropriations_by_institute
+    pattern: "type=nih_appropriations_by_institute/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: hash
+    comment: >
+      NIH congressional appropriations (budget authority) by institute or center for each
+      fiscal year 2000-2019, from the NIH Office of Budget "History of Congressional
+      Appropriations" tables. One row per fiscal_year x institute, in thousands of dollars
+      as published: the 27 institutes and centers (NCI, NHLBI, NIAID, NIMH ...), the Office
+      of the Director (OD), Buildings and Facilities (B&F) and the NIH total (institute =
+      TOTAL; do not sum it with the other rows). An institute that did not exist in a year
+      has no row for it (NCRR ends FY2011; NCATS starts FY2012; NCCAM became NCCIH in
+      FY2015 and both codes are kept as published). Covers the years before
+      fiscal.usaspending_account_balances begins (FY2017), so appropriation swings can be
+      lagged up to five years against research.nih_publications and research.nih_award_projects
+      (award dollars, not appropriations). Amounts are enacted appropriations and include
+      later allocations the PDF footnotes describe (PHS evaluation financing in NIGMS,
+      Cures Act funds). The FY2020-onward PDF is served only after a Cloudflare challenge
+      that a second request in the same session did not pass, so it is not read yet.
+      Source: https://officeofbudget.od.nih.gov/approp_hist.html (PDF links; the site answers
+      HTTP 403 to non-browser clients, so a headed browser session fetches them).
+
+    dimensions:
+      type:
+        - nih_appropriations_by_institute
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year of the appropriation (October through September)
+      - name: institute
+        type: string
+        nullable: false
+        comment: NIH institute or center code as printed by NIH (NCI, NIAID, OD, B&F ...); TOTAL is the NIH-wide total
+      - name: appropriation_thousands_usd
+        type: long
+        nullable: false
+        comment: Congressional appropriation for the institute and fiscal year, in thousands of dollars as published
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer downloads the PDFs through
+      # a headed browser session (officeofbudget.od.nih.gov answers a Cloudflare challenge to
+      # non-browser clients). Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://officeofbudget.od.nih.gov/approp_hist.html"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://officeofbudget.od.nih.gov/approp_hist.html"
+      response:
+        format: TEXT
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.research.NihAppropriationsByInstituteTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nih_appropriations_by_institute/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *iceberg_common
+        tableName: nih_appropriations_by_institute
+        # Two PDFs, ~500 rows, one [type] partition = one file; no year batching.
+        batchPartitionColumns: []
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- FEDERAL FUNDS FOR R&D (Federal obligations by agency × performer) ------
   - name: nsf_federal_rd_obligations
     pattern: "type=nsf_federal_rd_obligations/year=*/*.parquet"
@@ -182,7 +264,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 707
-      checkedAt: "2026-12-28T17:14:44Z"
+      checkedAt: "2026-12-29T18:23:21Z"
     partitions: *standard_partitions
     freshness:
       type: last_modified
@@ -266,7 +348,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 5923
-      checkedAt: "2026-12-28T17:14:45Z"
+      checkedAt: "2026-12-29T18:23:24Z"
     partitions: *standard_partitions
     freshness:
       type: last_modified
@@ -600,6 +682,111 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # --- OPENALEX FUNDER PUBLICATION COUNTS (JSON API, single request) ----------
+  - name: publications_by_funder
+    pattern: "type=publications_by_funder/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    freshness:
+      type: hash
+    comment: >
+      Count of scholarly works acknowledging each research funder, by publication year, from
+      OpenAlex funder entities (api.openalex.org/funders, the 200 US funders with the most
+      works; free, no key at this request volume). One row per funder and pub_year with
+      works_count, oa_works_count (open-access works) and cited_by_count (citations received
+      in that year by the funder's works, across all their publication years, as OpenAlex
+      defines counts_by_year). Covers federal agencies beyond NIH and NSF (Energy, NASA,
+      Defense, Agriculture, Office of Naval Research and others), their sub-units, and also
+      US private and non-federal funders; nih_publications and nsf_publications are the
+      award-level NIH and NSF series. Match funders by funder_name or crossref_funder_id
+      (the Crossref Funder Registry DOI suffix, e.g. 100000002 is NIH, 100000001 is NSF).
+
+      Funders overlap and nest: NIH and each of its institutes are separate funders, as are
+      Energy and its Office of Science, and one paper acknowledging several funders is
+      counted under each. Never sum works_count across funders without removing the overlap;
+      OpenAlex gives no parent funder, so this table has no parent mapping. Coverage is not
+      constant over time: funder acknowledgements are extracted from the full text and
+      metadata of works, and extraction improved over the years, so part of any upward trend
+      is better tagging and not more papers. The latest pub_year, and the current calendar
+      year in particular, is still filling in and is understated. Counts are a snapshot of
+      OpenAlex on the refresh date and are restated on every refresh (full refresh).
+
+    dimensions:
+      type:
+        - publications_by_funder
+      # Cache buster: the raw cache is immutable per dimension combination, so the single
+      # request is repeated once a quarter. Deliberately a single value.
+      refresh_quarter: ["${GOVDATA_CURRENT_QUARTER_TOKEN}"]
+
+    columns:
+      - name: funder_id
+        type: string
+        nullable: false
+        comment: "OpenAlex funder id (e.g. F4320332161), without the https://openalex.org/ prefix"
+      - name: funder_name
+        type: string
+        nullable: false
+        comment: "Funder display name as OpenAlex gives it (e.g. National Institutes of Health)"
+      - name: ror_id
+        type: string
+        nullable: true
+        comment: "ROR identifier URL of the funder organisation, when OpenAlex has one"
+      - name: crossref_funder_id
+        type: string
+        nullable: true
+        comment: "Crossref Funder Registry id (DOI suffix after 10.13039/), when OpenAlex has one"
+      - name: homepage_url
+        type: string
+        nullable: true
+        comment: "Funder homepage as OpenAlex gives it"
+      - name: pub_year
+        type: integer
+        nullable: false
+        comment: "Publication year of the works counted. The current year is partial"
+      - name: works_count
+        type: bigint
+        nullable: true
+        comment: "Works published in pub_year that acknowledge this funder"
+      - name: oa_works_count
+        type: bigint
+        nullable: true
+        comment: "Subset of works_count that are open access"
+      - name: cited_by_count
+        type: bigint
+        nullable: true
+        comment: "Citations received in pub_year by works acknowledging this funder (OpenAlex counts_by_year definition)"
+
+    source:
+      type: http
+      url: "https://api.openalex.org/funders?filter=country_code:US&sort=works_count:desc&per-page=200&select=id,display_name,homepage_url,ids,counts_by_year"
+      method: GET
+      response:
+        format: TEXT
+      rawCache:
+        enabled: true
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.research.OpenAlexFunderWorksTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=publications_by_funder/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *iceberg_common
+        tableName: publications_by_funder
+        # One request, all years -> one [type] partition. Disable the anchor's year-batching.
+        batchPartitionColumns: []
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # --- NIH AWARD-LEVEL MICRODATA — RePORTER API (POST, DataProvider) ---------
   - name: nih_award_projects
     # Awards land throughout the fiscal year and RePORTER keeps adding to a year after it opens
@@ -619,7 +806,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 1239936
-      checkedAt: "2026-12-28T17:14:47Z"
+      checkedAt: "2026-12-29T18:23:31Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -789,7 +976,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 201273
-      checkedAt: "2026-12-28T17:14:49Z"
+      checkedAt: "2026-12-29T18:23:35Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -963,7 +1150,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 1058617
-      checkedAt: "2026-12-28T17:14:51Z"
+      checkedAt: "2026-12-29T18:23:39Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1113,7 +1300,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 5171564
-      checkedAt: "2026-12-28T17:14:53Z"
+      checkedAt: "2026-12-29T18:23:43Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -1291,7 +1478,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 2891130
-      checkedAt: "2026-12-28T17:14:55Z"
+      checkedAt: "2026-12-29T18:23:48Z"
     partitions: *standard_partitions
     comment: >
       NSF NCSES Higher Education R&D (HERD) survey — R&D expenditure by academic
@@ -1446,6 +1633,9 @@ partitionedTables:
 
 constraints:
 
+  nih_appropriations_by_institute:
+    primaryKey: [fiscal_year, institute]
+
   nsf_national_rd:
     primaryKey: [year, performing_sector, funding_source, rd_type]
 
@@ -1477,6 +1667,9 @@ constraints:
       - columns: [award_id]
         targetTable: nsf_award_projects
         targetColumns: [award_id]
+
+  publications_by_funder:
+    primaryKey: [type, funder_id, pub_year]
 
   nsf_herd_by_institution:
     primaryKey: [year, inst_id, rd_field, funding_source, federal_agency]

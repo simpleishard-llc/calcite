@@ -304,6 +304,14 @@ dimension_values:
     start: "1843"
     end: "${GOVDATA_END_YEAR:current}"
 
+  # NWS warnings: the start is literal, not GOVDATA_START_YEAR, because "most warnings in a day or
+  # month on record" needs the whole record and the pool's 2010 history floor would cut it.
+  # Closed years load once.
+  nws_warning_year_range: &nws_warning_year_range
+    type: yearRange
+    start: "2002"
+    end: "${GOVDATA_END_YEAR:current}"
+
   # SNOTEL: states with NRCS SNOTEL stations (AWDB /stations?stationTriplets=*:*:SNTL).
   snotel_state_abbrs: &snotel_state_abbrs
     - 'AK'
@@ -527,6 +535,166 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # NWS WARNINGS - tornado, severe thunderstorm and flash flood warnings (no auth)
+  # ---------------------------------------------------------------------------
+  - name: nws_warnings
+    # The current year grows daily and the previous one can be corrected, so both are re-read
+    # each run; the hash check skips the write when a year is unchanged.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nws_warning/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Every National Weather Service Tornado, Severe Thunderstorm and Flash Flood Warning
+      issued since 2002, one row per warning (VTEC event): issuing forecast office, phenomenon
+      (TO, SV, FF), issue and expiry times in UTC, Central-time, UTC and convective dates, states and counties covered,
+      polygon area, emergency flag and impact-based tags. Use it to count warnings per day,
+      month, year, office or state ("most tornado warnings in a December day"): COUNT(*) grouped
+      by issue_date_central (usual for national tallies), convective_date (12 UTC to 12 UTC) or
+      issue_date_utc. State which one was used: the choice can decide whether a record claim
+      holds. A warning is a forecast,
+      not an observed tornado or flood: reported events and damage are in the disasters schema's
+      NCEI Storm Events tables. Watches, advisories, flood warnings other than flash flood,
+      winter and marine warnings are not included, and nws_alerts holds only currently active
+      alerts. Warnings before the 2005-2007 switch to VTEC coding and storm-based polygons are
+      reconstructed by the archive from county-based text products. Source: Iowa Environmental
+      Mesonet (Iowa State University) archive of NWS warning products
+      (mesonet.agron.iastate.edu/request/gis/watchwarn.phtml), keyless, public domain; a
+      university archive rather than an NWS server, so re-verify the endpoint if it 404s.
+
+    dimensions:
+      type:
+        - nws_warning
+      year: *nws_warning_year_range
+
+    columns:
+      - name: wfo
+        type: string
+        nullable: false
+        comment: "Issuing NWS Weather Forecast Office, 3-letter id (e.g. OHX Nashville, OUN Norman, SJU San Juan)"
+      - name: phenomena
+        type: string
+        nullable: false
+        comment: "VTEC phenomenon code: TO = Tornado Warning, SV = Severe Thunderstorm Warning, FF = Flash Flood Warning"
+      - name: significance
+        type: string
+        nullable: false
+        comment: "VTEC significance code; W (warning) for every row, watches and advisories are not in this table"
+      - name: event_id
+        type: integer
+        nullable: false
+        comment: "VTEC event tracking number, assigned per office, phenomenon and year. Offices occasionally reuse a number, so identify a warning by year, wfo, phenomena, event_id and issue_utc together"
+      - <<: *year_column
+      - name: issue_utc
+        type: string
+        nullable: false
+        comment: "Issuance time in UTC, 'YYYY-MM-DD HH:MM'"
+      - name: expire_utc
+        type: string
+        nullable: false
+        comment: "Final expiry in UTC, 'YYYY-MM-DD HH:MM', after any extension or cancellation across the counties covered"
+      - name: initial_expire_utc
+        type: string
+        nullable: true
+        comment: "Expiry in UTC stated when the warning was issued, 'YYYY-MM-DD HH:MM'"
+      - name: issue_date_utc
+        type: string
+        nullable: false
+        comment: "UTC calendar date of issuance (YYYY-MM-DD)"
+      - name: issue_date_central
+        type: string
+        nullable: false
+        comment: "US Central (America/Chicago) calendar date of issuance (YYYY-MM-DD), the day national warning tallies in news reports usually use"
+      - name: convective_date
+        type: string
+        nullable: false
+        comment: "Convective (storm) day of issuance, 12:00 UTC to 11:59 UTC the next day, labelled by its starting date (YYYY-MM-DD). This is how SPC counts severe weather reports: an overnight outbreak stays on one date, where the calendar-day columns split it at midnight"
+      - name: states
+        type: string
+        nullable: true
+        comment: "Comma-separated 2-letter state codes of the counties or zones covered (from the UGC codes); a warning near a border lists more than one"
+      - name: ugc_codes
+        type: string
+        nullable: true
+        comment: "Comma-separated NWS UGC codes covered: state, C (county) or Z (zone), 3 digits. For a county code the digits are the county FIPS (KYC075 = Kentucky county 075, FIPS 21075). Null when the archive holds only the polygon"
+      - name: ugc_count
+        type: integer
+        nullable: false
+        comment: "Number of distinct counties or zones covered"
+      - name: is_storm_based
+        type: boolean
+        nullable: false
+        comment: "True when the archive holds a storm-based polygon for the warning (national practice since October 2007; partial before)"
+      - name: polygon_area_sqkm
+        type: double
+        nullable: true
+        comment: "Area of the storm-based polygon at issuance, square kilometres; null without a polygon"
+      - name: is_emergency
+        type: boolean
+        nullable: false
+        comment: "True for a Tornado Emergency or Flash Flood Emergency"
+      - name: tornado_tag
+        type: string
+        nullable: true
+        comment: "Impact-based tornado tag at issuance: RADAR INDICATED, OBSERVED (tornado warnings) or POSSIBLE (severe thunderstorm warnings); null for older warnings"
+      - name: damage_tag
+        type: string
+        nullable: true
+        comment: "Impact-based damage threat tag: CONSIDERABLE, DESTRUCTIVE or CATASTROPHIC; null for a base-level warning"
+      - name: wind_tag_mph
+        type: double
+        nullable: true
+        comment: "Expected maximum wind gust stated in the warning, mph (severe thunderstorm warnings)"
+      - name: hail_tag_inches
+        type: double
+        nullable: true
+        comment: "Expected maximum hail size stated in the warning, inches"
+      - name: product_id
+        type: string
+        nullable: true
+        comment: "Id of the issuing NWS text product, viewable at https://mesonet.agron.iastate.edu/p.php?pid=<product_id>"
+
+    source:
+      type: http
+      url: "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=csv&sts={year}-01-01T00:00Z&ets={year}-12-31T23:59:59Z&limitps=1&phenomena=TO,SV,FF&significance=W,W,W"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: text
+      # A year is one 10-25 MB response; a free university service, so one request at a time.
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NwsWarningTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=nws_warning/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: nws_warnings
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CDO STATIONS - Climate observation station metadata (requires NOAA_CDO_TOKEN)
   # ---------------------------------------------------------------------------
   - name: cdo_stations
@@ -644,7 +812,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 58282422
-      checkedAt: "2026-12-28T17:21:14Z"
+      checkedAt: "2026-12-29T18:34:13Z"
     partitions: *standard_partitions
     comment: >
       NOAA CDO Global Summary of the Month (GSOM) data. Includes temperature
@@ -737,7 +905,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3758455
-      checkedAt: "2026-12-28T17:21:17Z"
+      checkedAt: "2026-12-29T18:34:16Z"
     partitions: *standard_partitions
     comment: >
       NOAA CDO Global Summary of the Year (GSOY) data — annual temperature,
@@ -928,8 +1096,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 132494385
-      checkedAt: "2026-12-28T17:21:24Z"
+      rowCount: 132625959
+      checkedAt: "2026-12-29T18:34:25Z"
     partitions: *standard_partitions
     comment: >
       NOAA GHCN-Daily station observations from NCEI annual bulk files
@@ -1052,7 +1220,7 @@ partitionedTables:
       distinctYears: 27
       contiguous: true
       rowCount: 4426752
-      checkedAt: "2026-12-28T17:21:28Z"
+      checkedAt: "2026-12-29T18:34:33Z"
     partitions: *drought_partitions
     comment: >
       National Drought Monitor weekly county-level drought severity from the USDM API
@@ -1174,8 +1342,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 4027495
-      checkedAt: "2026-12-28T17:21:38Z"
+      rowCount: 4027587
+      checkedAt: "2026-12-29T18:34:47Z"
     partitions: *hms_partitions
     comment: >
       NOAA Hazard Mapping System (HMS) satellite smoke detection aggregated to county
@@ -1279,8 +1447,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 471769
-      checkedAt: "2026-12-28T17:21:50Z"
+      rowCount: 471932
+      checkedAt: "2026-12-29T18:35:01Z"
     comment: >
       Raw NOAA HMS smoke plume polygon geometries retained for spatial re-analysis.
       One row per smoke polygon per day. Geometry stored as WKT for direct use with
@@ -1353,7 +1521,7 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
-  # CLIMATE NORMALS MONTHLY - NOAA 1981-2010 normals (requires NOAA_CDO_TOKEN)
+  # CLIMATE NORMALS MONTHLY - NOAA 1981-2010 normals (superseded; requires NOAA_CDO_TOKEN)
   # ---------------------------------------------------------------------------
   - name: climate_normals_monthly
     # Static dataset: one metadata request skips the whole table while the dataset's maxdate is
@@ -1373,8 +1541,12 @@ partitionedTables:
       ClimateNormalsTransformer converts each to metric with the correct formula
       per field (absolute temperatures use (°F-32)×5/9; the two stddev columns
       are a delta and use ×5/9 with no -32 offset). county_fips is joined
-      from ghcnd_stations_with_county. Requires NOAA_CDO_TOKEN. Static dataset —
-      update logic is not needed until NOAA releases a new 30-year period.
+      from ghcnd_stations_with_county. Requires NOAA_CDO_TOKEN. SUPERSEDED: NOAA
+      replaced the 1981-2010 normals with the 1991-2020 normals in 2021, and those are
+      the baseline NWS and news reports mean by "above normal". Use
+      climate_normals_monthly_1991_2020 (monthly) and climate_normals_daily_1991_2020
+      (daily, with month-to-date precipitation and snow) for current comparisons; this
+      table is kept as the 1981-2010 reference only.
       Cross-references ghcnd_stations_with_county via station_id.
 
     dimensions:
@@ -1465,6 +1637,223 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # CLIMATE NORMALS 1991-2020 - NCEI U.S. Climate Normals, monthly and daily (no auth)
+  # ---------------------------------------------------------------------------
+  - name: climate_normals_monthly_1991_2020
+    # Static dataset (published 2021): the station file's Last-Modified is unchanged unless NCEI
+    # republishes, so the whole table is skipped on every later run.
+    freshness:
+      type: last_modified
+      probe_url: "https://www.ncei.noaa.gov/data/normals-monthly/1991-2020/access/USW00014740.csv"
+    pattern: "type=climate_normals_1991_2020_monthly/state_fips=*/*.parquet"
+    partitions: *normals_partitions
+    comment: >
+      NOAA NCEI U.S. Climate Normals for 1991-2020, monthly: the current 30-year baseline that
+      NWS offices and news reports mean by "above normal" (it replaced 1981-2010, still held in
+      climate_normals_monthly). One row per station per month (12 per station). Carries
+      normals_period = '1991-2020' so it cannot be mixed with another period. Values are metric
+      (°C, mm): normal_tmax_c/tmin_c/tavg_c, normal_prcp_mm (total for the month),
+      normal_snow_mm (total), tmax_stddev/tmin_stddev (°C deltas), plus heating and cooling
+      degree days (°F-days, base 65). A missing value is NULL and a trace amount is 0.
+      Source is the keyless NCEI Data Service (dataset normals-monthly-1991-2020), fetched in
+      standard units and converted here. Join to ghcnd_stations_with_county on station_id for
+      name, location and county_fips. For a part-month departure use
+      climate_normals_daily_1991_2020.
+
+    dimensions:
+      type:
+        - climate_normals_1991_2020_monthly
+      state_fips: *all_state_fips
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "GHCND station ID"
+      - <<: *state_fips_column
+      - name: normals_period
+        type: string
+        nullable: false
+        comment: "Normals period; always '1991-2020' in this table"
+      - name: month
+        type: integer
+        nullable: false
+        comment: Month (1-12)
+      - name: normal_tmax_c
+        type: double
+        nullable: true
+        comment: "Normal daily maximum temperature for the month (°C)"
+      - name: normal_tmin_c
+        type: double
+        nullable: true
+        comment: "Normal daily minimum temperature for the month (°C)"
+      - name: normal_tavg_c
+        type: double
+        nullable: true
+        comment: "Normal daily mean temperature for the month (°C)"
+      - name: normal_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal total precipitation for the month (mm)"
+      - name: normal_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal total snowfall for the month (mm); NULL where the station reports none"
+      - name: tmax_stddev
+        type: double
+        nullable: true
+        comment: "Standard deviation of monthly mean daily maximum temperature (°C delta)"
+      - name: tmin_stddev
+        type: double
+        nullable: true
+        comment: "Standard deviation of monthly mean daily minimum temperature (°C delta)"
+      - name: heating_degree_days_f
+        type: double
+        nullable: true
+        comment: "Normal heating degree days, base 65 °F (°F-days)"
+      - name: cooling_degree_days_f
+        type: double
+        nullable: true
+        comment: "Normal cooling degree days, base 65 °F (°F-days)"
+
+    source:
+      type: http
+      url: "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&startDate=2010-01-01&endDate=2010-12-01&dataTypes=MLY-TMAX-NORMAL,MLY-TMIN-NORMAL,MLY-TAVG-NORMAL,MLY-PRCP-NORMAL,MLY-SNOW-NORMAL,MLY-TMAX-STDDEV,MLY-TMIN-STDDEV,MLY-HTDD-NORMAL,MLY-CLDD-NORMAL&units=standard&format=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NceiNormalsMonthlyTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=climate_normals_1991_2020_monthly/state_fips=*/"
+      partition:
+        columns: [type, state_fips]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: climate_normals_monthly_1991_2020
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: climate_normals_daily_1991_2020
+    freshness:
+      type: last_modified
+      probe_url: "https://www.ncei.noaa.gov/data/normals-daily/1991-2020/access/USW00014740.csv"
+    pattern: "type=climate_normals_1991_2020_daily/state_fips=*/*.parquet"
+    partitions: *normals_partitions
+    comment: >
+      NOAA NCEI U.S. Climate Normals for 1991-2020, daily. One row per station per calendar day
+      (month, day; 366 days including Feb 29). Carries normals_period = '1991-2020'. Values are
+      metric: normal_tmax_c/tmin_c/tavg_c are the normal daily temperatures for that date;
+      mtd_prcp_mm / mtd_snow_mm are the normal accumulation from the 1st of the month through
+      that day, and ytd_prcp_mm / ytd_snow_mm from Jan 1. Use the month-to-date values to
+      compare a part-month total (e.g. Dec 1-16) with normal, and the daily temperatures
+      averaged over the days in question for a temperature departure. NULL means NCEI
+      publishes no value (the accumulations on Feb 29, snowfall at stations that report none);
+      a trace amount is 0. Source is the keyless NCEI Data Service (dataset
+      normals-daily-1991-2020), fetched in standard units and converted here. Join to
+      ghcnd_stations_with_county on station_id for name, location and county_fips.
+
+    dimensions:
+      type:
+        - climate_normals_1991_2020_daily
+      state_fips: *all_state_fips
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "GHCND station ID"
+      - <<: *state_fips_column
+      - name: normals_period
+        type: string
+        nullable: false
+        comment: "Normals period; always '1991-2020' in this table"
+      - name: month
+        type: integer
+        nullable: false
+        comment: Month (1-12)
+      - name: day
+        type: integer
+        nullable: false
+        comment: Day of month (1-31)
+      - name: normal_tmax_c
+        type: double
+        nullable: true
+        comment: "Normal maximum temperature for the date (°C)"
+      - name: normal_tmin_c
+        type: double
+        nullable: true
+        comment: "Normal minimum temperature for the date (°C)"
+      - name: normal_tavg_c
+        type: double
+        nullable: true
+        comment: "Normal mean temperature for the date (°C)"
+      - name: mtd_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal precipitation accumulated from the 1st of the month through this date (mm); NULL on Feb 29"
+      - name: mtd_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal snowfall accumulated from the 1st of the month through this date (mm); NULL on Feb 29 and where the station reports none"
+      - name: ytd_prcp_mm
+        type: double
+        nullable: true
+        comment: "Normal precipitation accumulated from Jan 1 through this date (mm); NULL on Feb 29"
+      - name: ytd_snow_mm
+        type: double
+        nullable: true
+        comment: "Normal snowfall accumulated from Jan 1 through this date (mm); NULL on Feb 29 and where the station reports none"
+
+    source:
+      type: http
+      url: "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-daily-1991-2020&startDate=2010-01-01&endDate=2010-12-31&dataTypes=DLY-TMAX-NORMAL,DLY-TMIN-NORMAL,DLY-TAVG-NORMAL,MTD-PRCP-NORMAL,MTD-SNOW-NORMAL,YTD-PRCP-NORMAL,YTD-SNOW-NORMAL&units=standard&format=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.weather.NceiNormalsDailyTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=climate_normals_1991_2020_daily/state_fips=*/"
+      partition:
+        columns: [type, state_fips]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/weather"
+        tableName: climate_normals_daily_1991_2020
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ASOS OBSERVATIONS - sub-daily airport surface observations (no auth)
   # ---------------------------------------------------------------------------
   - name: asos_observations
@@ -1474,8 +1863,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 16683486
-      checkedAt: "2026-12-28T17:21:53Z"
+      rowCount: 16690619
+      checkedAt: "2026-12-29T18:35:12Z"
     partitions: *standard_partitions
     comment: >
       Sub-daily surface observations (one row per METAR report) for the 15 US airport
@@ -1821,7 +2210,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 4443451
-      checkedAt: "2026-12-28T17:21:57Z"
+      checkedAt: "2026-12-29T18:35:18Z"
     partitions: *standard_partitions
     comment: >
       Observed high and low water events (tide extremes) from NOAA CO-OPS NWLON tide gauges,
@@ -1915,7 +2304,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 5121080
-      checkedAt: "2026-12-28T17:22:00Z"
+      checkedAt: "2026-12-29T18:35:23Z"
     partitions: *standard_partitions
     comment: >
       Predicted high and low tide times and heights from NOAA CO-OPS harmonic prediction
@@ -2017,7 +2406,7 @@ partitionedTables:
         - gistemp_global
       # cache-busters only (not partition columns): the file grows monthly, so a new calendar
       # month changes the raw-cache key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2092,7 +2481,7 @@ partitionedTables:
       # cache-busters only (not partition columns): the file grows monthly, so a new calendar
       # month changes the raw-cache key and forces a fresh fetch
       end_year: ["${GOVDATA_CURRENT_YEAR}"]
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2149,6 +2538,11 @@ partitionedTables:
     # current one); release_file is part of the combination identity, so a new build is an
     # unprocessed combination and replaces its element partition. Not a snapshot table (see
     # tropical_cyclone_best_track: snapshot + a custom dimension processes one partition only).
+    # A declared freshness gate is required: without one, EtlPipeline's skip-if-materialized
+    # shortcut sees the (type, element) partition already exists and skips the new build, which
+    # froze the table at October 2026 while NCEI published the 20261207 build with November.
+    freshness:
+      type: hash
     pattern: "type=nclimdiv/element=*/*.parquet"
     partitions: *nclimdiv_partitions
     comment: >
@@ -2266,7 +2660,7 @@ partitionedTables:
         - enso_oni
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2347,7 +2741,7 @@ partitionedTables:
         - enso_roni
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2423,7 +2817,7 @@ partitionedTables:
         - enso_nino_monthly
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: year
@@ -2523,7 +2917,7 @@ partitionedTables:
         - enso_nino_weekly
       # cache-buster only (not a partition column): a new calendar month changes the raw-cache
       # key and forces a fresh fetch
-      fetch_month: ["${GOVDATA_CURRENT_MONTH}"]
+      fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: week_center_date
@@ -2898,8 +3292,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 5366462
-      checkedAt: "2026-12-28T17:22:11Z"
+      rowCount: 5368318
+      checkedAt: "2026-12-29T18:35:43Z"
     partitions: *drought_partitions
     comment: >
       Daily SNOTEL readings per NRCS snow station from the National Water and Climate Center
@@ -3143,8 +3537,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 184
       contiguous: true
-      rowCount: 18709825
-      checkedAt: "2026-12-28T17:22:25Z"
+      rowCount: 18710650
+      checkedAt: "2026-12-29T18:36:02Z"
     partitions: *standard_partitions
     comment: >
       Long-record daily city weather from ThreadEx threaded stations (NOAA Regional Climate
@@ -3504,6 +3898,9 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
 
+  nws_warnings:
+    primaryKey: [year, wfo, phenomena, event_id, issue_utc]
+
   nws_alerts:
     primaryKey: [alert_id, state_abbr]
     foreignKeys:
@@ -3604,6 +4001,28 @@ constraints:
         targetSchema: geo
         targetTable: counties
         targetColumns: [county_fips]
+      - columns: [station_id]
+        targetTable: ghcnd_stations_with_county
+        targetColumns: [station_id]
+
+  climate_normals_monthly_1991_2020:
+    primaryKey: [station_id, month]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [station_id]
+        targetTable: ghcnd_stations_with_county
+        targetColumns: [station_id]
+
+  climate_normals_daily_1991_2020:
+    primaryKey: [station_id, month, day]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_fips]
       - columns: [station_id]
         targetTable: ghcnd_stations_with_county
         targetColumns: [station_id]

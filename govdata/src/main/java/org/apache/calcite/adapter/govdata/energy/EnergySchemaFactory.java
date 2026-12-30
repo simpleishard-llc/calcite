@@ -38,16 +38,21 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_state_energy_consumption",
       "eia_natural_gas_storage",
       "eia_petroleum_stocks",
+      "eia_petroleum_exports",
       "eia_retail_gasoline_prices",
       "eia_heating_fuel_prices",
       "eia_refinery_operations",
       "eia_refinery_utilization",
       "eia_refinery_downstream_processing",
       "eia_petroleum_product_supplied_weekly",
+      "eia_refinery_inputs_weekly",
+      "eia_petroleum_movements_weekly",
+      "eia_ethanol_weekly",
       "eia_petroleum_product_supplied_monthly",
       "eia_drilling_activity",
       "eia_co2_emissions",
-      "eia_steo_co2_forecast"
+      "eia_steo_co2_forecast",
+      "eia_steo_forecast"
   ));
 
   private static final Set<String> EIA_BULK_TABLES = new HashSet<>(Arrays.asList(
@@ -60,11 +65,16 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
   ));
 
   private static final Set<String> MSHA_TABLES = new HashSet<>(Arrays.asList(
-      "eia_coal_mines"
+      "eia_coal_mines",
+      "msha_coal_mines_quarterly"
   ));
 
   private static final Set<String> NREL_TABLES = new HashSet<>(Arrays.asList(
       "ev_charging_stations"
+  ));
+
+  private static final Set<String> ANL_TABLES = new HashSet<>(Arrays.asList(
+      "ev_sales_monthly"
   ));
 
   private static final Set<String> PJM_TABLES = new HashSet<>(Arrays.asList(
@@ -77,6 +87,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> IAEA_TABLES = new HashSet<>(Arrays.asList(
       "nuclear_reactors"
+  ));
+
+  private static final Set<String> NRC_TABLES = new HashSet<>(Arrays.asList(
+      "nrc_research_reactors"
   ));
 
   @Override
@@ -117,6 +131,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
           ctx -> apiDataGovPresent && isTableEnabled(tableName, "nrel", enabledSources));
     }
 
+    for (final String tableName : ANL_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "anl", enabledSources));
+    }
+
     for (final String tableName : PJM_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "pjm", enabledSources));
     }
@@ -127,6 +145,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : IAEA_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "iaea", enabledSources));
+    }
+
+    for (final String tableName : NRC_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "nrc", enabledSources));
     }
 
     LOGGER.debug("Configured ENERGY schema hooks: enabledSources={}",

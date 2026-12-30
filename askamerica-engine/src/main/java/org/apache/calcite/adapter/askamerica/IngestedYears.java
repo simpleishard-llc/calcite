@@ -93,9 +93,17 @@ final class IngestedYears {
         final Map<Integer, Long> yearCounts;
         /** Rows whose year column held something that is not a 4-digit year. */
         final long unparsedRows;
+        /** What the scanned column counts: {@link #YEAR} or {@link #CONGRESS}. */
+        final String unit;
 
         Result(Integer first, Integer last, String status, Map<Integer, Long> yearCounts,
                 long unparsedRows) {
+            this(first, last, status, yearCounts, unparsedRows, YEAR);
+        }
+
+        Result(Integer first, Integer last, String status, Map<Integer, Long> yearCounts,
+                long unparsedRows, String unit) {
+            this.unit = unit;
             this.first = first;
             this.last = last;
             this.status = status;
@@ -107,6 +115,14 @@ final class IngestedYears {
         Result(Integer first, Integer last, String status) {
             this(first, last, status, null, 0);
         }
+    }
+
+    static final String YEAR = "year";
+    static final String CONGRESS = "congress";
+
+    /** The unit a column counts: a table fanned out by Congress number is not read as years. */
+    private static String unitOf(String column) {
+        return CONGRESS.equalsIgnoreCase(column) ? CONGRESS : YEAR;
     }
 
     private static String key(String schema, String table) {
@@ -141,10 +157,10 @@ final class IngestedYears {
             return out;
         }
         if (r.first != null) {
-            out.put("first_year", r.first);
+            out.put("first_" + r.unit, r.first);
         }
         if (r.last != null) {
-            out.put("last_year", r.last);
+            out.put("last_" + r.unit, r.last);
         }
         out.put("status", "measured");
         return out;
@@ -202,14 +218,19 @@ final class IngestedYears {
         return task;
     }
 
-    /** A plausible 4-digit year, or null — a bound outside this range is not reported. */
-    private static Integer year(String raw) {
+    /**
+     * A plausible 4-digit year (or Congress number, for a congress column), or null — a bound
+     * outside this range is not reported.
+     */
+    private static Integer year(String raw, String unit) {
         if (raw == null) {
             return null;
         }
+        int lo = CONGRESS.equals(unit) ? 1 : 1800;
+        int hi = CONGRESS.equals(unit) ? 300 : 2200;
         try {
             int y = Integer.parseInt(raw.trim());
-            return (y >= 1800 && y <= 2200) ? Integer.valueOf(y) : null;
+            return (y >= lo && y <= hi) ? Integer.valueOf(y) : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -224,6 +245,7 @@ final class IngestedYears {
         String sql = McpServer.normalizeCallerSql(
             "SELECT t." + column + ", COUNT(*) FROM " + schema + "." + table + " t "
             + "GROUP BY t." + column + " ORDER BY t." + column);
+        final String unit = unitOf(column);
         long started = System.currentTimeMillis();
         try {
             // The all-schemas connection describe_table already opened, rather than a
@@ -239,7 +261,7 @@ final class IngestedYears {
                     anyRow = true;
                     // Read as text, not getInt: a hive partition column arrives as VARCHAR on
                     // most of these tables, and getInt throws outright on the string accessor.
-                    Integer y = year(rs.getString(1));
+                    Integer y = year(rs.getString(1), unit);
                     long n = rs.getLong(2);
                     if (y == null) {
                         // Either a null partition value or a column that does not hold years.
@@ -254,7 +276,7 @@ final class IngestedYears {
                     return new Result(null, null, "empty");
                 }
                 if (counts.isEmpty()) {
-                    return new Result(null, null, "unrecognized", null, unparsed);
+                    return new Result(null, null, "unrecognized", null, unparsed, unit);
                 }
                 List<Integer> years = new ArrayList<>(counts.keySet());
                 Collections.sort(years);
@@ -265,9 +287,9 @@ final class IngestedYears {
                 Integer first = years.get(0);
                 Integer last = years.get(years.size() - 1);
                 McpServer.logLine("[askamerica-mcp] year-probe " + schema + "." + table
-                    + " -> " + first + "-" + last + " (" + years.size() + " years)"
+                    + " -> " + first + "-" + last + " (" + years.size() + " " + (CONGRESS.equals(unit) ? "congresses" : "years") + ")"
                     + " in " + (System.currentTimeMillis() - started) + "ms");
-                return new Result(first, last, null, ordered, unparsed);
+                return new Result(first, last, null, ordered, unparsed, unit);
             }
         } catch (Exception e) {
             McpServer.logLine("[askamerica-mcp] year-probe failed " + schema + "." + table
@@ -296,8 +318,8 @@ final class IngestedYears {
             counts.put(String.valueOf(e.getKey()), e.getValue().longValue());
             total += e.getValue().longValue();
         }
-        out.set("years_present", present);
-        out.set("rows_by_year", counts);
+        out.set(CONGRESS.equals(r.unit) ? "congresses_present" : "years_present", present);
+        out.set("rows_by_" + r.unit, counts);
         out.put("rows_total", total);
         if (r.unparsedRows > 0) {
             out.put("rows_with_unreadable_year", r.unparsedRows);

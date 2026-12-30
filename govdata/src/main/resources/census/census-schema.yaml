@@ -334,7 +334,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:22Z"
+      checkedAt: "2026-12-29T17:28:44Z"
     partitions: *standard_partitions
     comment: >
       American Community Survey population demographics including total population,
@@ -409,6 +409,86 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS PLACE POPULATION - city/town/CDP population from the ACS 5-Year survey
+  # ---------------------------------------------------------------------------
+  - name: acs_place_population
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      City, town and census-designated-place (Census "place") total population, male and female
+      population from the ACS 5-Year survey (table B01001), one row per place and vintage year.
+      Covers every place the 5-year survey publishes, about 32,000 per vintage including small
+      towns and CDPs; the ACS 1-Year only covers places of 65,000+ (see acs1_place_income_poverty).
+      Complements acs_population, which stops at state and county. Keys: state (2-digit FIPS)
+      plus place (5-digit place FIPS); the place code is unique only within a state and the
+      7-digit GEOID is state || place (Camden city, NJ = state 34, place 10000, GEOID 3410000).
+      A smoothed 5-year period estimate, published about 2 years behind the current year; it is
+      an ACS estimate, not the decennial count, so it differs from geo.gazetteer_places.
+      Worked check: Camden city, NJ 2023 vintage has 71,471 people (33,281 male, 38,190 female).
+      Place boundaries are the vintage's own, so a place can appear, disappear or merge between years.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range
+      geography:
+        - place
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: place
+        type: string
+        nullable: true
+        comment: Census place FIPS code (5 digits, unique only within a state; GEOID = state || place)
+      - name: total_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_001E" AS BIGINT)'
+        comment: Total population (Census variable B01001_001E)
+      - name: male_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_002E" AS BIGINT)'
+        comment: Male population (Census variable B01001_002E)
+      - name: female_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B01001_026E" AS BIGINT)'
+        comment: Female population (Census variable B01001_026E)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,B01001_001E,B01001_002E,B01001_026E&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_place_population
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS INCOME - Household income statistics
   # ---------------------------------------------------------------------------
   - name: acs_income
@@ -419,7 +499,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:25Z"
+      checkedAt: "2026-12-29T17:28:47Z"
     partitions: *standard_partitions
     comment: >
       Household median income and per capita income from the ACS 5-Year survey,
@@ -498,7 +578,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:27Z"
+      checkedAt: "2026-12-29T17:28:51Z"
     partitions: *standard_partitions
     comment: >
       Housing unit counts, occupancy status (occupied/vacant), median home value, and
@@ -590,7 +670,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-12-28T16:35:32Z"
+      checkedAt: "2026-12-29T17:28:53Z"
     partitions: *standard_partitions
     comment: >
       Educational attainment counts for population 25 and over from the ACS 5-Year survey,
@@ -693,7 +773,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 45819
-      checkedAt: "2026-12-28T16:35:34Z"
+      checkedAt: "2026-12-29T17:28:57Z"
     partitions: *standard_partitions
     comment: >
       Labor force status counts (civilian labor force, employed, unemployed, not in labor
@@ -784,7 +864,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:37Z"
+      checkedAt: "2026-12-29T17:29:00Z"
     partitions: *standard_partitions
     comment: >
       Poverty universe (population for whom poverty status is determined) and count below
@@ -870,7 +950,7 @@ partitionedTables:
       contiguous: false
       years: [2000, 2010, 2020]
       rowCount: 9817
-      checkedAt: "2026-12-28T16:35:39Z"
+      checkedAt: "2026-12-29T17:29:02Z"
     partitions: *standard_partitions
     comment: >
       Decennial Census total population plus White/Black/Asian-alone race counts, at state
@@ -964,7 +1044,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:42Z"
+      checkedAt: "2026-12-29T17:29:06Z"
     partitions: *standard_partitions
     comment: >
       Population counts by race (White, Black, American Indian/Alaska Native, Asian, Pacific
@@ -1115,7 +1195,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:45Z"
+      checkedAt: "2026-12-29T17:29:10Z"
     partitions: *standard_partitions
     comment: >
       Median age and population counts by age bracket (under 5, 5-17, 18-64, 65+) from the
@@ -1205,7 +1285,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:47Z"
+      checkedAt: "2026-12-29T17:29:16Z"
     partitions: *standard_partitions
     comment: >
       Commute mode counts (drove alone, carpooled, public transit, walked, bicycled, worked
@@ -1346,7 +1426,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-12-28T16:35:50Z"
+      checkedAt: "2026-12-29T17:29:19Z"
     partitions: *standard_partitions
     comment: >
       Health insurance coverage counts (with/without coverage, public, private) from the ACS
@@ -1454,7 +1534,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 32728
-      checkedAt: "2026-12-28T16:35:52Z"
+      checkedAt: "2026-12-29T17:29:22Z"
     partitions: *standard_partitions
     comment: >
       People with health insurance by coverage type, from the ACS 5-Year subject
@@ -1589,7 +1669,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:35:55Z"
+      checkedAt: "2026-12-29T17:29:25Z"
     partitions: *standard_partitions
     comment: >
       Population 5+ counts by language spoken at home in five exclusive groups that add up to
@@ -1712,6 +1792,273 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS LANGUAGE DETAIL - B16001, one row per geography and language
+  # ---------------------------------------------------------------------------
+  - name: acs_language_detail
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Speakers of each detailed language spoken at home, by ability to speak English, for
+      the population 5 years and over, from ACS 5-Year detailed table B16001: Navajo, other
+      Native languages of North America, Spanish, Chinese and every other published
+      category, one row per geography and language. Geographies: national (geography = 'us')
+      and state (including Puerto Rico) for every vintage from 2009; county and
+      metropolitan/micropolitan area (geography = 'metro') only for vintages 2009-2015,
+      because the Census Bureau publishes no county or metro B16001 estimates in the 5-year
+      file from 2016. year is the last year of the 5-year window. The category layout
+      changed in 2016 (category_scheme); filter on language_key for comparisons across it.
+      For single-year estimates use acs1_language_detail; do not mix the two surveys in one
+      trend.
+
+    dimensions:
+      type:
+        - acs
+      year: *acs_year_range
+      geography:
+        - state
+        - county
+        - metro
+        - us
+      # Census API for= name of the geography; no value (no request) where the survey
+      # publishes nothing. dataLag MUST match the year dimension's.
+      geo_for:
+        type: custom
+        dataLag: 2
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: "Geographic area name as published (United States, state, county or metropolitan/micropolitan area)"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); null on national and metro rows"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS code (state + county) for joining to geo.counties; set only on county rows"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: "Core-based statistical area code of a metropolitan or micropolitan area; set only on metro rows"
+      - name: language_key
+        type: string
+        nullable: true
+        comment: "Stable identifier of the language category, e.g. navajo, other_native_north_american, spanish, chinese. A key shared by both category schemes names the same category (navajo and other_native_north_american cover the whole span); categories whose scope changed in 2016 carry different keys"
+      - name: language
+        type: string
+        nullable: true
+        comment: "Language category label as the Census Bureau publishes it for that vintage, e.g. Navajo, Other Native languages of North America"
+      - name: category_scheme
+        type: string
+        nullable: true
+        comment: "B16001 category layout of the vintage: 2005-2015 (39 categories) or 2016-present (42 categories)"
+      - name: census_variable
+        type: string
+        nullable: true
+        comment: "Census variable holding the speaker estimate (line numbers differ between the two layouts)"
+      - name: speakers
+        type: long
+        nullable: true
+        comment: "Population 5 years and over who speak this language at home (estimate)"
+      - name: speakers_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speakers"
+      - name: speaks_english_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English very well"
+      - name: speaks_english_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_very_well"
+      - name: speaks_english_less_than_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English less than very well (limited English proficiency)"
+      - name: speaks_english_less_than_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_less_than_very_well"
+      - name: population_5_plus
+        type: long
+        nullable: true
+        comment: "All residents 5 years and over of the geography, any language: the denominator for a language share. Repeated on every language row, so do not sum it across languages"
+      - name: population_5_plus_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for population_5_plus; null where the Census Bureau controls the total"
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B16001)&for={geo_for}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+        keyVars: [type, effective_year, geography]
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsLanguageDetailTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.AcsLanguageGeographyResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_language_detail
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: acs1_language_detail
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Speakers of each detailed language spoken at home, by ability to speak English, for
+      the population 5 years and over, from ACS 1-Year detailed table B16001: Navajo, other
+      Native languages of North America, Spanish, Chinese and every other published
+      category, one row per geography and language, for single-year change (e.g. Navajo
+      speakers nationally in 2010 versus the latest year). Geographies: national (geography
+      = 'us'), state, county and metropolitan/micropolitan area (geography = 'metro').
+      Detailed languages are published only where the sample supports them, so many states,
+      counties and metros have no rows (a missing row means not published, not zero; for
+      full state coverage use acs_language_detail). No 2020 data: the standard 1-Year ACS
+      was not released. The category layout changed in 2016 (category_scheme); filter on
+      language_key for comparisons across it.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2006  # publish year 2006 = vintage 2005, the earliest 1-Year B16001
+      geography:
+        - state
+        - county
+        - metro
+        - us
+      # Census API for= name of the geography; no value (no request) where the survey
+      # publishes nothing. dataLag MUST match the year dimension's.
+      geo_for:
+        type: custom
+        dataLag: 1
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: "Geographic area name as published (United States, state, county or metropolitan/micropolitan area)"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); null on national and metro rows"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS code (state + county) for joining to geo.counties; set only on county rows"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: "Core-based statistical area code of a metropolitan or micropolitan area; set only on metro rows"
+      - name: language_key
+        type: string
+        nullable: true
+        comment: "Stable identifier of the language category, e.g. navajo, other_native_north_american, spanish, chinese. A key shared by both category schemes names the same category (navajo and other_native_north_american cover the whole span); categories whose scope changed in 2016 carry different keys"
+      - name: language
+        type: string
+        nullable: true
+        comment: "Language category label as the Census Bureau publishes it for that vintage, e.g. Navajo, Other Native languages of North America"
+      - name: category_scheme
+        type: string
+        nullable: true
+        comment: "B16001 category layout of the vintage: 2005-2015 (39 categories) or 2016-present (42 categories)"
+      - name: census_variable
+        type: string
+        nullable: true
+        comment: "Census variable holding the speaker estimate (line numbers differ between the two layouts)"
+      - name: speakers
+        type: long
+        nullable: true
+        comment: "Population 5 years and over who speak this language at home (estimate)"
+      - name: speakers_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speakers"
+      - name: speaks_english_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English very well"
+      - name: speaks_english_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_very_well"
+      - name: speaks_english_less_than_very_well
+        type: long
+        nullable: true
+        comment: "Speakers of this language who speak English less than very well (limited English proficiency)"
+      - name: speaks_english_less_than_very_well_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for speaks_english_less_than_very_well"
+      - name: population_5_plus
+        type: long
+        nullable: true
+        comment: "All residents 5 years and over of the geography, any language: the denominator for a language share. Repeated on every language row, so do not sum it across languages"
+      - name: population_5_plus_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for population_5_plus; null where the Census Bureau controls the total"
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,group(B16001)&for={geo_for}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+        keyVars: [type, effective_year, geography]
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsLanguageDetailTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.AcsLanguageGeographyResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_language_detail
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS DISABILITY - Disability status
   # ---------------------------------------------------------------------------
   - name: acs_disability
@@ -1722,7 +2069,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 42546
-      checkedAt: "2026-12-28T16:35:58Z"
+      checkedAt: "2026-12-29T17:29:29Z"
     partitions: *standard_partitions
     comment: >
       Population counts with any disability and by disability type (hearing, vision,
@@ -1849,7 +2196,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:01Z"
+      checkedAt: "2026-12-29T17:29:32Z"
     partitions: *standard_partitions
     comment: >
       Veteran and nonveteran civilian population counts (18 and over) from ACS table B21001,
@@ -2071,7 +2418,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:04Z"
+      checkedAt: "2026-12-29T17:29:35Z"
     partitions: *standard_partitions
     comment: >
       Civilian veterans 18 years and over broken down by period of military service
@@ -2292,7 +2639,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-12-28T16:36:08Z"
+      checkedAt: "2026-12-29T17:29:39Z"
     partitions: *standard_partitions
     comment: >
       Civilian population 18 to 64 years by veteran status, age group (18-34, 35-54, 55-64)
@@ -2588,7 +2935,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-12-28T16:36:11Z"
+      checkedAt: "2026-12-29T17:29:45Z"
     partitions: *standard_partitions
     comment: >
       Population counts by prior-year residence (same house, moved within county, moved
@@ -2711,7 +3058,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:14Z"
+      checkedAt: "2026-12-29T17:29:48Z"
     partitions: *standard_partitions
     comment: >
       Employed civilian population 16 and over (both sexes) by broad occupation category
@@ -2832,7 +3179,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:16Z"
+      checkedAt: "2026-12-29T17:29:51Z"
     partitions: *standard_partitions
     comment: >
       Employed civilian population 16 and over (both sexes) across 13 broad industry sectors
@@ -3034,7 +3381,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 26184
-      checkedAt: "2026-12-28T16:36:17Z"
+      checkedAt: "2026-12-29T17:29:54Z"
     partitions: *standard_partitions
     comment: >
       Household counts with/without an internet subscription and with/without a computer,
@@ -3157,7 +3504,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-12-28T16:36:19Z"
+      checkedAt: "2026-12-29T17:29:57Z"
     partitions: *standard_partitions
     comment: >
       Household counts by vehicle availability (no vehicle available vs. total
@@ -3242,7 +3589,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:21Z"
+      checkedAt: "2026-12-29T17:30:01Z"
     partitions: *standard_partitions
     comment: >
       Occupied housing units by house heating fuel (utility gas, bottled/tank gas, electricity,
@@ -3406,7 +3753,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:24Z"
+      checkedAt: "2026-12-29T17:30:04Z"
     partitions: *standard_partitions
     comment: >
       Population counts by nativity and citizenship (native born, foreign born, naturalized
@@ -3555,7 +3902,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:26Z"
+      checkedAt: "2026-12-29T17:30:07Z"
     partitions: *standard_partitions
     comment: >
       Marital status counts (never married, married, separated, widowed, divorced) by sex,
@@ -3681,7 +4028,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:28Z"
+      checkedAt: "2026-12-29T17:30:10Z"
     partitions: *standard_partitions
     comment: >
       Household counts by type (family vs nonfamily, married-couple, single householder with
@@ -3822,7 +4169,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:29Z"
+      checkedAt: "2026-12-29T17:30:15Z"
     partitions: *standard_partitions
     comment: >
       Occupied housing unit counts by tenure (owner-occupied vs renter-occupied), plus
@@ -3943,7 +4290,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 16368
-      checkedAt: "2026-12-28T16:36:31Z"
+      checkedAt: "2026-12-29T17:30:18Z"
     partitions: *standard_partitions
     comment: >
       Owner-occupied housing units by mortgage status from ACS 5-year table B25081
@@ -4051,7 +4398,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-12-28T16:36:33Z"
+      checkedAt: "2026-12-29T17:30:25Z"
     partitions: *standard_partitions
     comment: >
       Real estate (property) taxes paid by owner-occupied households from ACS 5-year
@@ -4228,7 +4575,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 52365
-      checkedAt: "2026-12-28T16:36:37Z"
+      checkedAt: "2026-12-29T17:30:30Z"
     partitions: *standard_partitions
     comment: >
       Occupied housing unit counts split by tenure (owner-occupied vs renter-occupied)
@@ -4507,7 +4854,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 36011
-      checkedAt: "2026-12-28T16:36:39Z"
+      checkedAt: "2026-12-29T17:30:34Z"
     partitions: *standard_partitions
     comment: >
       Renter cost burden by household income band at national, state and county grain, from
@@ -4736,7 +5083,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 32728
-      checkedAt: "2026-12-28T16:36:41Z"
+      checkedAt: "2026-12-29T17:30:37Z"
     partitions: *standard_partitions
     comment: >
       Housing units bracketed by decade of structure built (ACS 5-Year table B25034),
@@ -4935,7 +5282,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 49092
-      checkedAt: "2026-12-28T16:36:43Z"
+      checkedAt: "2026-12-29T17:30:43Z"
     partitions: *standard_partitions
     comment: >
       Household counts by ACS income bracket (under $10k through $200k+) plus
@@ -5059,7 +5406,7 @@ partitionedTables:
       contiguous: false
       years: [2000, 2010, 2020]
       rowCount: 9817
-      checkedAt: "2026-12-28T16:36:45Z"
+      checkedAt: "2026-12-29T17:30:45Z"
     partitions: *standard_partitions
     comment: >
       Total, occupied, and vacant housing unit counts from the Decennial Census, at state
@@ -5148,7 +5495,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 16368
-      checkedAt: "2026-12-28T16:36:46Z"
+      checkedAt: "2026-12-29T17:30:48Z"
     partitions: *standard_partitions
     comment: >
       Population Estimates Program (PEP) annual population estimate (July 1 reference date), at
@@ -5258,7 +5605,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 19170
-      checkedAt: "2026-12-28T16:36:47Z"
+      checkedAt: "2026-12-29T17:30:54Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5377,7 +5724,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 50284
-      checkedAt: "2026-12-28T16:36:50Z"
+      checkedAt: "2026-12-29T17:30:56Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5528,7 +5875,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 5552941
-      checkedAt: "2026-12-28T16:37:03Z"
+      checkedAt: "2026-12-29T17:31:16Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -5733,7 +6080,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 5681
-      checkedAt: "2026-12-28T16:37:06Z"
+      checkedAt: "2026-12-29T17:31:18Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -6058,7 +6405,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 8297538
-      checkedAt: "2026-12-28T16:37:08Z"
+      checkedAt: "2026-12-29T17:31:27Z"
     partitions: *standard_partitions
     comment: >
       County Business Patterns provides annual data on business establishments,
@@ -6157,7 +6504,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1040
-      checkedAt: "2026-12-28T16:37:10Z"
+      checkedAt: "2026-12-29T17:31:30Z"
     partitions: *standard_partitions
     comment: >
       ACS 1-Year population estimates (total, male, female population, median
@@ -6259,7 +6606,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1060
-      checkedAt: "2026-12-28T16:37:12Z"
+      checkedAt: "2026-12-29T17:31:34Z"
     partitions: *standard_partitions
     comment: >
       Household median income and per capita income from the ACS 1-Year survey,
@@ -6335,6 +6682,96 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS 1-YEAR REAL ESTATE TAXES - US and state medians (B25103)
+  # ---------------------------------------------------------------------------
+  - name: acs1_real_estate_taxes
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Median annual real estate (property) taxes paid by owner-occupied households from the
+      ACS 1-Year table B25103, for all units, units with a mortgage and units without one,
+      each with a 90% margin of error. State level plus one national row per year
+      (geography = 'us', name = 'United States', null state column): the national median is
+      the Census-published figure, because a median cannot be rebuilt from state medians.
+      Vintages 2005 onward; none for 2020, when no standard 1-year ACS was released. About a
+      year more current than the 5-year acs_real_estate_taxes (which adds county detail and
+      the B25102 tax bands), but based on a smaller annual sample, so margins of error are wider.
+      Use it for year-over-year property tax comparisons such as 2019 against 2025.
+
+    dimensions:
+      type:
+        - acs1
+      year: *acs1_year_range
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+
+      - name: median_real_estate_taxes
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_001E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, all owner-occupied units (B25103 total)
+      - name: median_real_estate_taxes_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_001M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes (Census variable B25103_001M; negative sentinels normalized to null)
+      - name: median_real_estate_taxes_with_mortgage
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_002E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, units with a mortgage
+      - name: median_real_estate_taxes_with_mortgage_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_002M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes_with_mortgage (Census variable B25103_002M; negative sentinels normalized to null)
+      - name: median_real_estate_taxes_without_mortgage
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B25103_003E" AS BIGINT)'
+        comment: Median real estate taxes paid in dollars per year, units without a mortgage
+      - name: median_real_estate_taxes_without_mortgage_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B25103_003M" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."B25103_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for median_real_estate_taxes_without_mortgage (Census variable B25103_003M; negative sentinels normalized to null)
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,B25103_001E,B25103_002E,B25103_003E,B25103_001M,B25103_002M,B25103_003M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_real_estate_taxes
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS 1-YEAR PLACE INCOME AND POVERTY - city-level (places of 65,000+)
   # ---------------------------------------------------------------------------
   - name: acs1_place_income_poverty
@@ -6346,7 +6783,7 @@ partitionedTables:
       contiguous: false
       years: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 9735
-      checkedAt: "2026-12-28T16:37:14Z"
+      checkedAt: "2026-12-29T17:31:36Z"
     partitions: *standard_partitions
     comment: >
       City-level (Census "place") median household income, per capita income and poverty status
@@ -6459,7 +6896,7 @@ partitionedTables:
       contiguous: false
       years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 1060
-      checkedAt: "2026-12-28T16:37:18Z"
+      checkedAt: "2026-12-29T17:31:39Z"
     partitions: *standard_partitions
     comment: >
       Population counts by nativity and citizenship (native born, foreign born, naturalized
@@ -6596,6 +7033,217 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS FOREIGN-BORN BY COUNTRY OF BIRTH (B05006) - 1-year and 5-year, national + state
+  # ---------------------------------------------------------------------------
+  - name: acs1_foreign_born_origin
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Foreign-born population by country (or region) of birth, from ACS 1-Year table
+      B05006 (Place of Birth for the Foreign-Born Population), national (geography = 'us',
+      null state) and state level. One row per year x area x B05006 line: the line is a
+      country (origin = 'Somalia'), a residual group ('Other Eastern Africa', 'Africa, n.e.c.')
+      or a subtotal (is_subtotal = true: the table total 'Total', each region such as 'Africa',
+      each subregion such as 'Eastern Africa'). Sum only rows with is_subtotal = false, or use
+      subtotal rows alone; mixing them double counts. Rows are keyed by origin name, not by
+      line_code, because Census renumbers the lines between vintages (Somalia is B05006_096 in
+      2019 and B05006_100 from 2023). Country lists change too: a country present in one vintage
+      may be folded into 'Other ...' in another. Example: U.S. residents born in Somalia in
+      the 2025 1-year release = 96,614. Estimates carry a 90% margin of error (foreign_born_moe).
+
+    dimensions:
+      type:
+        - acs1
+      year: *acs1_year_range
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: line_code
+        type: string
+        nullable: true
+        expression: 'src."line_code"'
+        comment: Census variable line for this row in its own vintage (B05006_NNN); numbering differs between vintages, use origin instead
+      - name: origin
+        type: string
+        nullable: true
+        expression: 'src."origin"'
+        comment: Country, residual group or subtotal name (last element of origin_path), e.g. Somalia, Other Eastern Africa, Eastern Africa, Africa, Total
+      - name: origin_path
+        type: string
+        nullable: true
+        expression: 'src."origin_path"'
+        comment: "Full hierarchy from Census, ' > ' separated, starting at Total (e.g. Total > Africa > Eastern Africa > Somalia)"
+      - name: origin_level
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."origin_level" AS INTEGER)'
+        comment: Depth in the hierarchy (0 = Total, 1 = world region, 2 = subregion or country, deeper = country within an aggregate such as China)
+      - name: origin_region
+        type: string
+        nullable: true
+        expression: 'src."origin_region"'
+        comment: World region (Europe, Asia, Africa, Oceania, Americas); null on the Total row
+      - name: origin_subregion
+        type: string
+        nullable: true
+        expression: 'src."origin_subregion"'
+        comment: Subregion (Eastern Africa, Western Asia, ...) when the region has subregions, else null
+      - name: is_subtotal
+        type: boolean
+        nullable: true
+        expression: 'TRY_CAST(src."is_subtotal" AS BOOLEAN)'
+        comment: True when the row is a total of other rows (Total, a region, a subregion, or China including Hong Kong and Taiwan); sum is_subtotal = false rows for the foreign-born total
+      - name: foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."estimate" AS BIGINT)'
+        comment: Foreign-born population born in origin (Census variable B05006_NNNE)
+      - name: foreign_born_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."moe" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."moe" AS BIGINT) END'
+        comment: 90% CI margin of error for foreign_born (Census variable B05006_NNNM; negative sentinels normalized to null)
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,group(B05006)&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.AcsForeignBornOriginTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_foreign_born_origin
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: acs_foreign_born_origin
+    pattern: "type=acs/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Foreign-born population by country (or region) of birth, from ACS 5-Year table
+      B05006 (Place of Birth for the Foreign-Born Population), national (geography = 'us',
+      null state) and state level. One row per year x area x B05006 line: the line is a
+      country (origin = 'Somalia'), a residual group ('Other Eastern Africa', 'Africa, n.e.c.')
+      or a subtotal (is_subtotal = true: the table total 'Total', each region such as 'Africa',
+      each subregion such as 'Eastern Africa'). Sum only rows with is_subtotal = false, or use
+      subtotal rows alone; mixing them double counts. Rows are keyed by origin name, not by
+      line_code, because Census renumbers the lines between vintages (Somalia is B05006_096 in
+      2019 and B05006_100 from 2023). Country lists change too: a country present in one vintage
+      may be folded into 'Other ...' in another. Example: U.S. residents born in Somalia in
+      the 2025 1-year release = 96,614. Estimates carry a 90% margin of error (foreign_born_moe).
+
+    dimensions:
+      type:
+        - acs
+      year:
+        <<: *acs_year_range
+        minYear: 2009
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: line_code
+        type: string
+        nullable: true
+        expression: 'src."line_code"'
+        comment: Census variable line for this row in its own vintage (B05006_NNN); numbering differs between vintages, use origin instead
+      - name: origin
+        type: string
+        nullable: true
+        expression: 'src."origin"'
+        comment: Country, residual group or subtotal name (last element of origin_path), e.g. Somalia, Other Eastern Africa, Eastern Africa, Africa, Total
+      - name: origin_path
+        type: string
+        nullable: true
+        expression: 'src."origin_path"'
+        comment: "Full hierarchy from Census, ' > ' separated, starting at Total (e.g. Total > Africa > Eastern Africa > Somalia)"
+      - name: origin_level
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."origin_level" AS INTEGER)'
+        comment: Depth in the hierarchy (0 = Total, 1 = world region, 2 = subregion or country, deeper = country within an aggregate such as China)
+      - name: origin_region
+        type: string
+        nullable: true
+        expression: 'src."origin_region"'
+        comment: World region (Europe, Asia, Africa, Oceania, Americas); null on the Total row
+      - name: origin_subregion
+        type: string
+        nullable: true
+        expression: 'src."origin_subregion"'
+        comment: Subregion (Eastern Africa, Western Asia, ...) when the region has subregions, else null
+      - name: is_subtotal
+        type: boolean
+        nullable: true
+        expression: 'TRY_CAST(src."is_subtotal" AS BOOLEAN)'
+        comment: True when the row is a total of other rows (Total, a region, a subregion, or China including Hong Kong and Taiwan); sum is_subtotal = false rows for the foreign-born total
+      - name: foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."estimate" AS BIGINT)'
+        comment: Foreign-born population born in origin (Census variable B05006_NNNE)
+      - name: foreign_born_moe
+        type: bigint
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."moe" AS BIGINT) < 0 THEN NULL ELSE TRY_CAST(src."moe" AS BIGINT) END'
+        comment: 90% CI margin of error for foreign_born (Census variable B05006_NNNM; negative sentinels normalized to null)
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs5?get=NAME,group(B05006)&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.AcsForeignBornOriginTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs_foreign_born_origin
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS LIVING ARRANGEMENTS OF ADULTS BY AGE (B09021, 5-year)
   # ---------------------------------------------------------------------------
   - name: acs_living_arrangements
@@ -6606,7 +7254,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 42127
-      checkedAt: "2026-12-28T16:37:22Z"
+      checkedAt: "2026-12-29T17:31:43Z"
     partitions: *standard_partitions
     comment: >
       Living arrangements of adults by age (ACS 5-Year detailed table B09021), for the nation,
@@ -6975,7 +7623,7 @@ partitionedTables:
       contiguous: false
       years: [2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025]
       rowCount: 14192
-      checkedAt: "2026-12-28T16:37:26Z"
+      checkedAt: "2026-12-29T17:31:47Z"
     partitions: *standard_partitions
     comment: >
       Living arrangements of adults by age (ACS 1-Year detailed table B09021) for the nation,
@@ -7331,6 +7979,546 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # ACS 1-YEAR PROGRAM RECEIPT BY NATIVITY OF HOUSEHOLDER (S0501)
+  # ---------------------------------------------------------------------------
+  - name: acs1_program_receipt_by_nativity
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      SNAP (food stamp), SSI and cash public assistance receipt by nativity and
+      citizenship of the householder (all, native, foreign born, naturalized citizen,
+      non-citizen): immigrant versus native-born household welfare / means-tested
+      benefit participation rates. ACS 1-Year subject table S0501, state level
+      (including DC and Puerto Rico) plus one national row (geography = 'us'),
+      vintages 2010 onward; no 2020. The *_pct columns are percents of households
+      (0-100), not counts; multiply by households_* / 100 for an approximate count.
+      Each has a 90% margin of error in percentage points. Some small states are
+      NULL in a given year where Census publishes no estimate. Covers only these
+      three programs: no Medicaid, WIC, school meals, housing assistance or EITC.
+      It does not identify legal or unauthorized status. It is household-level ACS
+      self-report, so it is not comparable to SIPP-based participation studies or
+      to program administrative counts. Health coverage by citizenship (persons)
+      is in acs1_health_coverage_by_citizenship.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2011  # publish year = vintage + 1; ACS1 S0501 starts at vintage 2010
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: households_total
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_089E" AS BIGINT) END'
+        comment: Households - all households (S0501_C01_089E)
+      - name: households_total_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_total (S0501_C01_089M)
+      - name: households_native
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_089E" AS BIGINT) END'
+        comment: Households - households with a native householder (S0501_C02_089E)
+      - name: households_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_native (S0501_C02_089M)
+      - name: households_foreign_born
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born householder (S0501_C03_089E)
+      - name: households_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_foreign_born (S0501_C03_089M)
+      - name: households_naturalized
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born naturalized-citizen householder (S0501_C04_089E)
+      - name: households_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_naturalized (S0501_C04_089M)
+      - name: households_noncitizen
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_089E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_089E" AS BIGINT) END'
+        comment: Households - households with a foreign-born non-citizen householder (S0501_C05_089E)
+      - name: households_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_089M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_089M" AS BIGINT) END'
+        comment: 90% CI margin of error for households_noncitizen (S0501_C05_089M)
+      - name: snap_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of all households (S0501_C01_100E)
+      - name: snap_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_total in percentage points (S0501_C01_100M)
+      - name: snap_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a native householder (S0501_C02_100E)
+      - name: snap_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_native in percentage points (S0501_C02_100M)
+      - name: snap_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born householder (S0501_C03_100E)
+      - name: snap_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_foreign_born in percentage points (S0501_C03_100M)
+      - name: snap_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_100E)
+      - name: snap_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_naturalized in percentage points (S0501_C04_100M)
+      - name: snap_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_100E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_100E" AS DOUBLE) END'
+        comment: Percent receiving Food Stamp/SNAP benefits in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_100E)
+      - name: snap_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_100M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_100M" AS DOUBLE) END'
+        comment: 90% CI margin of error for snap_pct_noncitizen in percentage points (S0501_C05_100M)
+      - name: ssi_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of all households (S0501_C01_094E)
+      - name: ssi_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_total in percentage points (S0501_C01_094M)
+      - name: ssi_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a native householder (S0501_C02_094E)
+      - name: ssi_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_native in percentage points (S0501_C02_094M)
+      - name: ssi_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born householder (S0501_C03_094E)
+      - name: ssi_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_foreign_born in percentage points (S0501_C03_094M)
+      - name: ssi_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_094E)
+      - name: ssi_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_naturalized in percentage points (S0501_C04_094M)
+      - name: ssi_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_094E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_094E" AS DOUBLE) END'
+        comment: Percent with Supplemental Security Income (SSI) in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_094E)
+      - name: ssi_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_094M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_094M" AS DOUBLE) END'
+        comment: 90% CI margin of error for ssi_pct_noncitizen in percentage points (S0501_C05_094M)
+      - name: cash_assistance_pct_total
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of all households (S0501_C01_096E)
+      - name: cash_assistance_pct_total_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C01_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C01_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_total in percentage points (S0501_C01_096M)
+      - name: cash_assistance_pct_native
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a native householder (S0501_C02_096E)
+      - name: cash_assistance_pct_native_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C02_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C02_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_native in percentage points (S0501_C02_096M)
+      - name: cash_assistance_pct_foreign_born
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born householder (S0501_C03_096E)
+      - name: cash_assistance_pct_foreign_born_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C03_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C03_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_foreign_born in percentage points (S0501_C03_096M)
+      - name: cash_assistance_pct_naturalized
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born naturalized-citizen householder (S0501_C04_096E)
+      - name: cash_assistance_pct_naturalized_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C04_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C04_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_naturalized in percentage points (S0501_C04_096M)
+      - name: cash_assistance_pct_noncitizen
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_096E" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_096E" AS DOUBLE) END'
+        comment: Percent with cash public assistance income (excludes SSI and SNAP) in the past 12 months, of households with a foreign-born non-citizen householder (S0501_C05_096E)
+      - name: cash_assistance_pct_noncitizen_moe
+        type: double
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."S0501_C05_096M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."S0501_C05_096M" AS DOUBLE) END'
+        comment: 90% CI margin of error for cash_assistance_pct_noncitizen in percentage points (S0501_C05_096M)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1/subject?get=NAME,S0501_C01_089E,S0501_C01_089M,S0501_C02_089E,S0501_C02_089M,S0501_C03_089E,S0501_C03_089M,S0501_C04_089E,S0501_C04_089M,S0501_C05_089E,S0501_C05_089M,S0501_C01_100E,S0501_C01_100M,S0501_C02_100E,S0501_C02_100M,S0501_C03_100E,S0501_C03_100M,S0501_C04_100E,S0501_C04_100M,S0501_C05_100E,S0501_C05_100M,S0501_C01_094E,S0501_C01_094M,S0501_C02_094E,S0501_C02_094M,S0501_C03_094E,S0501_C03_094M,S0501_C04_094E,S0501_C04_094M,S0501_C05_094E,S0501_C05_094M,S0501_C01_096E,S0501_C01_096M,S0501_C02_096E,S0501_C02_096M,S0501_C03_096E,S0501_C03_096M,S0501_C04_096E,S0501_C04_096M,S0501_C05_096E,S0501_C05_096M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_program_receipt_by_nativity
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # ACS 1-YEAR HEALTH COVERAGE BY CITIZENSHIP (B27020)
+  # ---------------------------------------------------------------------------
+  - name: acs1_health_coverage_by_citizenship
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Health insurance coverage by nativity and citizenship of the person (native,
+      foreign born, naturalized citizen, non-citizen): counts with any, private,
+      public and no coverage, from ACS 1-Year table B27020, state level (including
+      DC and Puerto Rico) plus one national row (geography = 'us'), vintages 2009
+      onward; no 2020. Universe is the civilian noninstitutionalized population;
+      counts are people, not households. public_coverage_* is all public insurance
+      combined (Medicare, Medicaid/CHIP, VA and others), not a Medicaid-only
+      measure. Private and public coverage overlap and do not sum to insured. The
+      foreign_born coverage columns are sums of the naturalized and non-citizen
+      cells. Does not identify legal or unauthorized status.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2010  # publish year = vintage + 1; B27020 starts at vintage 2009
+      geography:
+        - state
+        - us
+
+    columns:
+      - *name_column
+      - *state_column
+      - name: population_total
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_001E" AS BIGINT)'
+        comment: Civilian noninstitutionalized population (B27020_001E)
+      - name: population_total_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_001M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_001M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_total (B27020_001M)
+      - name: population_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_002E" AS BIGINT)'
+        comment: Native-born population (B27020_002E)
+      - name: population_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_002M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_002M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_native (B27020_002M)
+      - name: population_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_007E" AS BIGINT)'
+        comment: Foreign-born population (B27020_007E)
+      - name: population_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_007M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_007M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_foreign_born (B27020_007M)
+      - name: population_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_008E" AS BIGINT)'
+        comment: Naturalized-citizen population (B27020_008E)
+      - name: population_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_008M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_008M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_naturalized (B27020_008M)
+      - name: population_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_013E" AS BIGINT)'
+        comment: Non-citizen population (B27020_013E)
+      - name: population_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_013M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_013M" AS BIGINT) END'
+        comment: 90% CI margin of error for population_noncitizen (B27020_013M)
+      - name: insured_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_003E" AS BIGINT)'
+        comment: Native-born people with health insurance coverage (B27020_003E)
+      - name: insured_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_003M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_003M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_native (B27020_003M)
+      - name: insured_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_009E" AS BIGINT) + TRY_CAST(src."B27020_014E" AS BIGINT)'
+        comment: Foreign-born people with health insurance coverage (naturalized B27020_009E plus non-citizen B27020_014E)
+      - name: insured_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_009M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_014M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_009M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_014M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for insured_foreign_born (root sum of squares of B27020_009M and B27020_014M)
+      - name: insured_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_009E" AS BIGINT)'
+        comment: Naturalized citizens with health insurance coverage (B27020_009E)
+      - name: insured_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_009M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_009M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_naturalized (B27020_009M)
+      - name: insured_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_014E" AS BIGINT)'
+        comment: Non-citizens with health insurance coverage (B27020_014E)
+      - name: insured_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_014M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_014M" AS BIGINT) END'
+        comment: 90% CI margin of error for insured_noncitizen (B27020_014M)
+      - name: private_coverage_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_004E" AS BIGINT)'
+        comment: Native-born people with private health insurance (B27020_004E)
+      - name: private_coverage_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_004M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_004M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_native (B27020_004M)
+      - name: private_coverage_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_010E" AS BIGINT) + TRY_CAST(src."B27020_015E" AS BIGINT)'
+        comment: Foreign-born people with private health insurance (naturalized B27020_010E plus non-citizen B27020_015E)
+      - name: private_coverage_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_010M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_015M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_010M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_015M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_foreign_born (root sum of squares of B27020_010M and B27020_015M)
+      - name: private_coverage_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_010E" AS BIGINT)'
+        comment: Naturalized citizens with private health insurance (B27020_010E)
+      - name: private_coverage_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_010M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_010M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_naturalized (B27020_010M)
+      - name: private_coverage_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_015E" AS BIGINT)'
+        comment: Non-citizens with private health insurance (B27020_015E)
+      - name: private_coverage_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_015M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_015M" AS BIGINT) END'
+        comment: 90% CI margin of error for private_coverage_noncitizen (B27020_015M)
+      - name: public_coverage_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_005E" AS BIGINT)'
+        comment: Native-born people with public health coverage (all public plans combined, not Medicaid alone) (B27020_005E)
+      - name: public_coverage_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_005M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_005M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_native (B27020_005M)
+      - name: public_coverage_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_011E" AS BIGINT) + TRY_CAST(src."B27020_016E" AS BIGINT)'
+        comment: Foreign-born people with public health coverage (all public plans combined, not Medicaid alone) (naturalized B27020_011E plus non-citizen B27020_016E)
+      - name: public_coverage_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_011M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_016M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_011M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_016M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_foreign_born (root sum of squares of B27020_011M and B27020_016M)
+      - name: public_coverage_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_011E" AS BIGINT)'
+        comment: Naturalized citizens with public health coverage (all public plans combined, not Medicaid alone) (B27020_011E)
+      - name: public_coverage_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_011M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_011M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_naturalized (B27020_011M)
+      - name: public_coverage_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_016E" AS BIGINT)'
+        comment: Non-citizens with public health coverage (all public plans combined, not Medicaid alone) (B27020_016E)
+      - name: public_coverage_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_016M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_016M" AS BIGINT) END'
+        comment: 90% CI margin of error for public_coverage_noncitizen (B27020_016M)
+      - name: uninsured_native
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_006E" AS BIGINT)'
+        comment: Native-born people with no health insurance coverage (B27020_006E)
+      - name: uninsured_native_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_006M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_006M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_native (B27020_006M)
+      - name: uninsured_foreign_born
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_012E" AS BIGINT) + TRY_CAST(src."B27020_017E" AS BIGINT)'
+        comment: Foreign-born people with no health insurance coverage (naturalized B27020_012E plus non-citizen B27020_017E)
+      - name: uninsured_foreign_born_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_012M" AS BIGINT) < 0 OR TRY_CAST(src."B27020_017M" AS BIGINT) < 0 THEN NULL ELSE CAST(ROUND(SQRT(POWER(TRY_CAST(src."B27020_012M" AS DOUBLE), 2) + POWER(TRY_CAST(src."B27020_017M" AS DOUBLE), 2))) AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_foreign_born (root sum of squares of B27020_012M and B27020_017M)
+      - name: uninsured_naturalized
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_012E" AS BIGINT)'
+        comment: Naturalized citizens with no health insurance coverage (B27020_012E)
+      - name: uninsured_naturalized_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_012M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_012M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_naturalized (B27020_012M)
+      - name: uninsured_noncitizen
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."B27020_017E" AS BIGINT)'
+        comment: Non-citizens with no health insurance coverage (B27020_017E)
+      - name: uninsured_noncitizen_moe
+        type: long
+        nullable: true
+        expression: 'CASE WHEN TRY_CAST(src."B27020_017M" AS DOUBLE) < 0 THEN NULL ELSE TRY_CAST(src."B27020_017M" AS BIGINT) END'
+        comment: 90% CI margin of error for uninsured_noncitizen (B27020_017M)
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,B27020_001E,B27020_001M,B27020_002E,B27020_002M,B27020_003E,B27020_003M,B27020_004E,B27020_004M,B27020_005E,B27020_005M,B27020_006E,B27020_006M,B27020_007E,B27020_007M,B27020_008E,B27020_008M,B27020_009E,B27020_009M,B27020_010E,B27020_010M,B27020_011E,B27020_011M,B27020_012E,B27020_012M,B27020_013E,B27020_013M,B27020_014E,B27020_014M,B27020_015E,B27020_015M,B27020_016E,B27020_016M,B27020_017E,B27020_017M&for={geography}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_health_coverage_by_citizenship
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # ECONOMIC CENSUS
 # Comprehensive business statistics (every 5 years)
@@ -7356,7 +8544,7 @@ partitionedTables:
       contiguous: false
       years: [2017, 2022]
       rowCount: 1731888
-      checkedAt: "2026-12-28T16:37:28Z"
+      checkedAt: "2026-12-29T17:31:49Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -7483,7 +8671,7 @@ partitionedTables:
       distinctYears: 30
       contiguous: true
       rowCount: 95791
-      checkedAt: "2026-12-28T16:37:32Z"
+      checkedAt: "2026-12-29T17:31:53Z"
     partitions: *standard_partitions
     comment: >
       Small Area Income and Poverty Estimates (SAIPE) annual estimates of median household
@@ -7563,6 +8751,108 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # SAIPE SCHOOL DISTRICT POVERTY - School-district poverty estimates (ages 5-17)
+  # ---------------------------------------------------------------------------
+  - name: saipe_school_district_poverty
+    pattern: "type=saipe_schdist/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Census SAIPE school-district estimates, one row per school district per year: total
+      population, relevant children ages 5-17, and relevant children ages 5-17 in families in
+      poverty, with the poverty ratio. Covers every district Census models (unified, elementary
+      and secondary; geography = district type), not just those reporting free/reduced-price
+      lunch, so it is a poverty control for districts where FRPL is null or 100% (Community
+      Eligibility Provision states). leaid is the 7-digit NCES LEAID (state FIPS + 5-digit
+      district code) and joins to edu.ccd_districts.leaid and edu.f33_district_finance.leaid.
+      year is the publication year: the Census estimate year plus 1 (dataLag 1, the same
+      convention as saipe_poverty), so year 2026 holds the 2025 estimates. ccd_districts.year
+      is the school-year start, so choose the offset explicitly when joining. County and state
+      poverty is in saipe_poverty.
+
+    dimensions:
+      type:
+        - saipe_schdist
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:current}"
+        dataLag: 1
+        descending: true
+      geography:
+        - unified
+        - elementary
+        - secondary
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        expression: 'src."SD_NAME"'
+        comment: School district name
+      - *state_column
+      - name: leaid
+        type: string
+        nullable: true
+        expression: 'src."GEOID"'
+        comment: NCES LEA ID (7 digits, state FIPS + district code); joins to edu.ccd_districts.leaid
+      - name: grade_range
+        type: string
+        nullable: true
+        expression: 'src."GRADE"'
+        comment: Grade range served by the district (e.g. KG-12)
+      - name: total_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOVALL_PT" AS BIGINT)'
+        comment: Total population of the district (estimate)
+      - name: children_5_17_population
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOV5_17V_PT" AS BIGINT)'
+        comment: Relevant children ages 5-17 (related children in the district)
+      - name: children_5_17_in_poverty
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOV5_17RV_PT" AS BIGINT)'
+        comment: Relevant children ages 5-17 in families in poverty
+      - name: children_5_17_poverty_rate
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."SAEPOVRAT5_17RV_PT" AS DOUBLE)'
+        comment: Poverty rate of relevant children ages 5-17, in percent
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/timeseries/poverty/saipe/schdist?get=SD_NAME,GRADE,GEOID,SAEPOVALL_PT,SAEPOV5_17V_PT,SAEPOV5_17RV_PT,SAEPOVRAT5_17RV_PT&for=school%20district%20({geography}):*&in=state:*&YEAR={effective_year}&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=saipe_schdist/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: saipe_school_district_poverty
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
 # ============================================================================
 # SAHIE - SMALL AREA HEALTH INSURANCE ESTIMATES
 # County-level health insurance coverage statistics
@@ -7579,7 +8869,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 60678
-      checkedAt: "2026-12-28T16:37:35Z"
+      checkedAt: "2026-12-29T17:31:57Z"
     partitions: *standard_partitions
     comment: >
       Small Area Health Insurance Estimates (SAHIE) annual estimates of insured/uninsured
@@ -7672,7 +8962,7 @@ partitionedTables:
       distinctYears: 31
       contiguous: true
       rowCount: 1581
-      checkedAt: "2026-12-28T16:37:38Z"
+      checkedAt: "2026-12-29T17:32:05Z"
     partitions: *standard_partitions
     comment: >
       Business Dynamics Statistics annual job creation, job destruction, net job creation,
@@ -7996,7 +9286,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 357
-      checkedAt: "2026-12-28T16:37:40Z"
+      checkedAt: "2026-12-29T17:32:08Z"
     partitions: *standard_partitions
     comment: >
       Annual Business Survey (ABS) employer-firm counts, sales receipts, employee counts,
@@ -8087,7 +9377,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 10321283
-      checkedAt: "2026-12-28T16:37:42Z"
+      checkedAt: "2026-12-29T17:32:11Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -8489,7 +9779,7 @@ partitionedTables:
       distinctYears: 22
       contiguous: true
       rowCount: 46872172
-      checkedAt: "2026-12-28T16:38:56Z"
+      checkedAt: "2026-12-29T17:34:18Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -8656,7 +9946,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 780
-      checkedAt: "2026-12-28T16:38:58Z"
+      checkedAt: "2026-12-29T17:34:21Z"
     partitions: *standard_partitions
     comment: >
       Median earnings in the past 12 months by sex and educational attainment, for
@@ -8905,7 +10195,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 780
-      checkedAt: "2026-12-28T16:39:01Z"
+      checkedAt: "2026-12-29T17:34:24Z"
     partitions: *standard_partitions
     comment: >
       Joint nativity-by-education counts for the population 25 years and over,
@@ -9056,7 +10346,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 784
-      checkedAt: "2026-12-28T16:39:03Z"
+      checkedAt: "2026-12-29T17:34:27Z"
     partitions: *standard_partitions
     comment: >
       Median household income and household counts by nativity of the
@@ -9178,7 +10468,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 784
-      checkedAt: "2026-12-28T16:39:05Z"
+      checkedAt: "2026-12-29T17:34:32Z"
     partitions: *standard_partitions
     comment: >
       Industry mix of the civilian employed population 16 years and over by
@@ -9473,7 +10763,7 @@ partitionedTables:
       contiguous: false
       years: [1996, 1998, 2000, 2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024]
       rowCount: 765
-      checkedAt: "2026-12-28T16:39:08Z"
+      checkedAt: "2026-12-29T17:34:34Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9627,7 +10917,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 2004
-      checkedAt: "2026-12-28T16:39:10Z"
+      checkedAt: "2026-12-29T17:34:39Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -9735,6 +11025,263 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/census"
         tableName: uscis_i765_employment_authorization
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # USCIS FORM N-400 - naturalization applications by field office and category
+  # ---------------------------------------------------------------------------
+  - name: uscis_n400_naturalization
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=uscis_n400/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Applications for naturalization (Form N-400, U.S. citizenship) by USCIS field office, from
+      the quarterly N-400 performance workbook of the Department of Homeland Security / USCIS
+      Chief Data and Analytics Office. One row per fiscal year x fiscal quarter x field office x
+      category, where category is Naturalization (civilian), Naturalization (Military) or Total.
+      Counts are receipts (applications received in the quarter), approvals and denials (decisions
+      made in the quarter, which may relate to applications received earlier) and pending
+      (applications awaiting a decision at quarter end; the naturalization backlog). A field
+      office is placed under the state where the office sits, so a count is NOT the number of
+      residents of that state who naturalized: applicants are assigned to the office that
+      handles their case. fiscal_year is the U.S. federal fiscal year (Oct 1 - Sep 30):
+      fiscal_quarter 1 is October-December of the previous calendar year.
+
+      CAUTION: these are application FLOWS and a backlog, not counts of people who became
+      citizens (oath-ceremony counts are a separate, later step and are not in this workbook).
+      USCIS marks small cells "D" (suppressed); those load as null, so summing offices can
+      understate the Total. Counts are restated by USCIS in later releases. Pending cannot be
+      reconstructed by summing quarters. Coverage starts at FY2025 Q4; earlier quarterly N-400
+      workbooks are not served at the same address. For national totals by form across all
+      USCIS forms use uscis_all_forms_quarterly.
+      Source: https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data
+
+    dimensions:
+      type:
+        - uscis_n400
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2025
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: fiscal_quarter
+        type: integer
+        nullable: false
+        comment: Federal fiscal quarter (1 = Oct-Dec of the previous calendar year, 4 = Jul-Sep)
+      - name: state
+        type: string
+        nullable: false
+        comment: State or territory name as USCIS groups its field offices (the office location, not the applicant residence)
+      - name: field_office
+        type: string
+        nullable: false
+        comment: USCIS field office city
+      - name: field_office_code
+        type: string
+        nullable: false
+        comment: USCIS three-letter field office code (e.g. MGA Montgomery, ANC Anchorage)
+      - name: category
+        type: string
+        nullable: false
+        comment: Naturalization, Naturalization (Military) or Total (the sum of the two)
+      - name: receipts
+        type: long
+        nullable: true
+        comment: N-400 applications received during the quarter; null when USCIS suppresses a small cell
+      - name: approvals
+        type: long
+        nullable: true
+        comment: Applications approved during the quarter (may have been received earlier); null when suppressed
+      - name: denials
+        type: long
+        nullable: true
+        comment: Applications denied during the quarter (may have been received earlier); null when suppressed
+      - name: pending
+        type: long
+        nullable: true
+        comment: Applications awaiting a decision at quarter end (a point-in-time backlog, not additive across quarters); null when suppressed
+
+    source:
+      type: http
+      # The URL is never fetched: the streaming transformer locates and downloads each quarter's
+      # workbook itself (see UscisWorkbookSource) from a local directory or through a headed
+      # browser, because uscis.gov answers HTTP 403 to non-browser clients at times.
+      url: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data?fy={year}"
+      method: GET
+      parameters:
+        uscisLocalDir: "${USCIS_I765_LOCAL_DIR:}"
+        uscisBrowserScript: "${USCIS_BROWSER_SCRIPT:}"
+        uscisNodeCommand: "${USCIS_NODE_COMMAND:node}"
+        uscisChromeExecutable: "${USCIS_CHROME_EXECUTABLE:}"
+        uscisBrowserCacheDir: "${USCIS_BROWSER_CACHE_DIR:}"
+        uscisRequestDelayMs: "${USCIS_REQUEST_DELAY_MS:4000}"
+        uscisDataPageUrl: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.UscisN400Transformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=uscis_n400/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: uscis_n400_naturalization
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # USCIS all forms - service-wide quarterly flows by form
+  # ---------------------------------------------------------------------------
+  - name: uscis_all_forms_quarterly
+    lookbackPeriods: 1
+    freshness:
+      type: hash
+    pattern: "type=uscis_all_forms/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+    comment: >
+      Service-wide USCIS case flows for every form the agency reports, from the quarterly "Number
+      of Service-wide Forms" workbook of the Department of Homeland Security / USCIS. One row per
+      fiscal year x fiscal quarter x benefit category x form number x form title. Covers N-400
+      naturalization, I-485 green card, I-130 family petition, I-765 work permit, I-90, I-129,
+      I-140, asylum and others. Quarter columns are forms received, approved, denied, total
+      completions, pending (backlog at quarter end) and processing_time_months; the fytd_*
+      columns are the fiscal-year-to-date totals through that quarter. fiscal_year is the U.S.
+      federal fiscal year (Oct 1 - Sep 30): fiscal_quarter 1 is October-December of the previous
+      calendar year.
+
+      CAUTION: these are application FLOWS and a backlog, not counts of people; approvals
+      and denials in a quarter may relate to forms received earlier; the same form number can
+      appear on several rows (sub-types such as I-130 immediate relative vs all other relative).
+      Counts are restated by USCIS in later releases, and pending cannot be reconstructed by
+      summing quarters. Coverage starts at FY2024 Q1. For N-400 by field office use
+      uscis_n400_naturalization.
+      Source: https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data
+
+    dimensions:
+      type:
+        - uscis_all_forms
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2024
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: fiscal_quarter
+        type: integer
+        nullable: false
+        comment: Federal fiscal quarter (1 = Oct-Dec of the previous calendar year, 4 = Jul-Sep)
+      - name: category
+        type: string
+        nullable: false
+        comment: USCIS benefit-category heading the form is listed under (e.g. Family Based, Humanitarian, Citizenship)
+      - name: form_number
+        type: string
+        nullable: false
+        comment: USCIS form number (e.g. N-400, I-485, I-130); the same number can appear on several rows for different sub-types
+      - name: form_title
+        type: string
+        nullable: true
+        comment: USCIS form title or sub-type description
+      - name: forms_received
+        type: long
+        nullable: true
+        comment: Forms received during the quarter
+      - name: approved
+        type: long
+        nullable: true
+        comment: Forms approved during the quarter (may have been received earlier)
+      - name: denied
+        type: long
+        nullable: true
+        comment: Forms denied during the quarter (may have been received earlier)
+      - name: total_completions
+        type: long
+        nullable: true
+        comment: Approved + denied + other completions during the quarter
+      - name: pending
+        type: long
+        nullable: true
+        comment: Forms awaiting a decision at the end of the quarter (point-in-time backlog)
+      - name: processing_time_months
+        type: double
+        nullable: true
+        comment: USCIS-reported processing time in months for the quarter; null when USCIS reports N/A
+      - name: fytd_forms_received
+        type: long
+        nullable: true
+        comment: Forms received fiscal-year-to-date through this quarter
+      - name: fytd_approved
+        type: long
+        nullable: true
+        comment: Forms approved fiscal-year-to-date through this quarter
+      - name: fytd_denied
+        type: long
+        nullable: true
+        comment: Forms denied fiscal-year-to-date through this quarter
+      - name: fytd_total_completions
+        type: long
+        nullable: true
+        comment: Total completions fiscal-year-to-date through this quarter
+
+    source:
+      type: http
+      # The URL is never fetched: the streaming transformer locates and downloads each quarter's
+      # workbook itself (see UscisWorkbookSource) from a local directory or through a headed
+      # browser, because uscis.gov answers HTTP 403 to non-browser clients at times.
+      url: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data?fy={year}"
+      method: GET
+      parameters:
+        uscisLocalDir: "${USCIS_I765_LOCAL_DIR:}"
+        uscisBrowserScript: "${USCIS_BROWSER_SCRIPT:}"
+        uscisNodeCommand: "${USCIS_NODE_COMMAND:node}"
+        uscisChromeExecutable: "${USCIS_CHROME_EXECUTABLE:}"
+        uscisBrowserCacheDir: "${USCIS_BROWSER_CACHE_DIR:}"
+        uscisRequestDelayMs: "${USCIS_REQUEST_DELAY_MS:4000}"
+        uscisDataPageUrl: "https://www.uscis.gov/tools/reports-and-studies/immigration-and-citizenship-data"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.UscisAllFormsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=uscis_all_forms/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: uscis_all_forms_quarterly
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -9865,6 +11412,113 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # spm_history_national - Census P60 Table 8, Supplemental Poverty Measure history
+  # ---------------------------------------------------------------------------
+  - name: spm_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=spm_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Supplemental Poverty Measure (SPM) poverty counts and rates, 2009 to the latest CPS ASEC
+      year, national: Census Bureau P60 report Table 8 (table_8_spm_hist.xlsx). The SPM counts
+      benefits and taxes and subtracts necessary expenses, so it differs from the official measure
+      in census.poverty_history_national (use that for the official rate back to 1959). One row per
+      year, vintage, race / Hispanic-origin group and age group, with margins of error. race_group
+      is one of: all races; white alone; white alone, not hispanic; black alone or in combination;
+      black alone; black alone, not hispanic; asian alone or in combination; asian alone; american
+      indian and alaska native alone or in combination; american indian and alaska native alone;
+      two or more races; hispanic (any race). age_group is all_ages, under_18, 18_to_64 or
+      65_and_over. Counts are in thousands of people; rates and margins of error are percent
+      (margins of error 90 percent confidence). The survey year is the calendar year the income
+      refers to (collected the following March). Filter vintage = 'primary' for one row per year:
+      'alternate' is the second listing of 2013, 2017 and 2019, published when
+      processing or income questions changed. Annual, released with the September poverty report.
+      Source: https://www.census.gov/topics/income-poverty/supplemental-poverty-measure.html
+
+    dimensions:
+      type:
+        - spm_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the poverty status refers to (calendar year of income)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year in the source) or 'alternate' (second listing of the same year after a processing or questionnaire change)"
+      - name: race_group
+        type: string
+        nullable: false
+        comment: Race / Hispanic-origin block of the table, lower case, e.g. 'all races', 'black alone', 'hispanic (any race)'
+      - name: age_group
+        type: string
+        nullable: false
+        comment: all_ages, under_18, 18_to_64 or 65_and_over
+      - name: people_total
+        type: long
+        nullable: true
+        comment: People in the group, thousands
+      - name: people_below_poverty
+        type: long
+        nullable: true
+        comment: People below the SPM poverty line, thousands
+      - name: people_below_poverty_moe
+        type: long
+        nullable: true
+        comment: Margin of error of people_below_poverty, thousands
+      - name: poverty_rate_pct
+        type: double
+        nullable: true
+        comment: SPM poverty rate, percent
+      - name: poverty_rate_moe_pct
+        type: double
+        nullable: true
+        comment: Margin of error of poverty_rate_pct, percentage points
+
+    source:
+      type: http
+      # Stable SPM topic page; the transformer follows it to the newest P60 data-tables page and
+      # reads the workbook link there (the report number changes each September).
+      url: "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsSupplementalPovertyHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=spm_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: spm_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # household_income_history_national - Census CPS ASEC historical national table
   # ---------------------------------------------------------------------------
   - name: household_income_history_national
@@ -9960,6 +11614,598 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # ---------------------------------------------------------------------------
+  # first_name_frequency / last_name_frequency - 2020 Census name counts
+  # ---------------------------------------------------------------------------
+  - name: first_name_frequency
+    timeColumn: census_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=first_name_frequency/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      How common a first name is in the United States, from the 2020 Census (Census Bureau
+      "Frequently Occurring First Names", released April 2026): one row per first name held by about
+      100 or more people (53,615 names), with its rank, count, rate per 100,000 people, cumulative
+      rate, the count in each non-Hispanic race group and among Hispanic or Latino people, and the
+      male / female split. Use it to judge how much weight a first-name match deserves: a name with
+      a high name_count or a low rank is shared by many people. Names are uppercase. A name that is
+      absent is rare (under about 100 people), not zero. The race / Hispanic counts and the
+      male / female counts come from two separate Census files that carry independent
+      disclosure-avoidance noise, so name_count (race file) and sex_file_count (sex file) differ
+      slightly for the same name, and count_male + count_female is not exactly name_count. Counts
+      are the standard files, not the WithNegatives files. The last source row, ALL OTHER NAMES,
+      is the total for every name below the threshold and is stored with entry_type = 'all_other',
+      a NULL first_name and a NULL rank; filter entry_type = 'name' for names. One 2020 snapshot,
+      not a time series. Source: https://www.census.gov/topics/population/genealogy/data/2020_names.html
+
+    dimensions:
+      type:
+        - first_name_frequency
+
+    columns:
+      - name: census_year
+        type: integer
+        nullable: false
+        comment: Census year of the counts (2020)
+      - name: entry_type
+        type: string
+        nullable: false
+        comment: "'name' for a first name, 'all_other' for the source's ALL OTHER NAMES total (first_name and name_rank are NULL on that row)"
+      - name: first_name
+        type: string
+        nullable: true
+        comment: First name, uppercase. NULL on the all_other row
+      - name: name_rank
+        type: long
+        nullable: true
+        comment: Rank by name_count, 1 = most common (tied names share a rank). NULL on the all_other row
+      - name: name_count
+        type: long
+        nullable: true
+        comment: Number of people with the name in the race / Hispanic-origin file (noise added by Census)
+      - name: per_100k
+        type: double
+        nullable: true
+        comment: Name count per 100,000 people
+      - name: cumulative_per_100k
+        type: double
+        nullable: true
+        comment: Cumulative rate per 100,000 people down to this rank
+      - name: count_white_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, White alone
+      - name: count_black_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Black or African American alone
+      - name: count_aian_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, American Indian and Alaska Native alone
+      - name: count_asian_nhpi_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Asian and Native Hawaiian and Other Pacific Islander alone
+      - name: count_two_or_more_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, two or more races
+      - name: count_hispanic
+        type: long
+        nullable: true
+        comment: Hispanic or Latino origin
+      - name: sex_file_count
+        type: long
+        nullable: true
+        comment: Number of people with the name in the by-sex file (a separate noisy release; differs slightly from name_count)
+      - name: count_male
+        type: long
+        nullable: true
+        comment: Males with the name
+      - name: count_female
+        type: long
+        nullable: true
+        comment: Females with the name
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook links from it and
+      # downloads the xlsx files itself.
+      url: "https://www.census.gov/topics/population/genealogy/data/2020_names.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CensusFirstNameFrequencyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=first_name_frequency/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: first_name_frequency
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: last_name_frequency
+    timeColumn: census_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=last_name_frequency/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      How common a surname is in the United States, from the 2020 Census (Census Bureau
+      "Frequently Occurring Surnames", released April 2026): one row per surname held by about 100
+      or more people (156,621 names), with its rank, count, rate per 100,000 people, cumulative
+      rate, and the count in each non-Hispanic race group and among Hispanic or Latino people
+      (SMITH is rank 1). Use it to judge how much weight a last-name match deserves. Names are
+      uppercase. A surname that is absent is rare (under about 100 people), not zero. Counts carry
+      Census disclosure-avoidance noise, so the race counts may not sum exactly to name_count.
+      The last source row, ALL OTHER NAMES, is the total for every name below the threshold and is
+      stored with entry_type = 'all_other', a NULL last_name and a NULL rank; filter
+      entry_type = 'name' for names. One 2020 snapshot, not a time series. Source:
+      https://www.census.gov/topics/population/genealogy/data/2020_names.html
+
+    dimensions:
+      type:
+        - last_name_frequency
+
+    columns:
+      - name: census_year
+        type: integer
+        nullable: false
+        comment: Census year of the counts (2020)
+      - name: entry_type
+        type: string
+        nullable: false
+        comment: "'name' for a surname, 'all_other' for the source's ALL OTHER NAMES total (last_name and name_rank are NULL on that row)"
+      - name: last_name
+        type: string
+        nullable: true
+        comment: Surname, uppercase. NULL on the all_other row
+      - name: name_rank
+        type: long
+        nullable: true
+        comment: Rank by name_count, 1 = most common (tied names share a rank). NULL on the all_other row
+      - name: name_count
+        type: long
+        nullable: true
+        comment: Number of people with the surname (noise added by Census)
+      - name: per_100k
+        type: double
+        nullable: true
+        comment: Name count per 100,000 people
+      - name: cumulative_per_100k
+        type: double
+        nullable: true
+        comment: Cumulative rate per 100,000 people down to this rank
+      - name: count_white_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, White alone
+      - name: count_black_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Black or African American alone
+      - name: count_aian_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, American Indian and Alaska Native alone
+      - name: count_asian_nhpi_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, Asian and Native Hawaiian and Other Pacific Islander alone
+      - name: count_two_or_more_non_hispanic
+        type: long
+        nullable: true
+        comment: Non-Hispanic or Latino, two or more races
+      - name: count_hispanic
+        type: long
+        nullable: true
+        comment: Hispanic or Latino origin
+
+    source:
+      type: http
+      url: "https://www.census.gov/topics/population/genealogy/data/2020_names.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CensusLastNameFrequencyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=last_name_frequency/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: last_name_frequency
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # household_income_gini_history_national - Census CPS ASEC historical national table
+  # ---------------------------------------------------------------------------
+  - name: household_income_gini_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=household_income_gini_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Gini index of household money income for the United States, 1967 to the latest CPS ASEC
+      year, overall and by race and Hispanic origin of householder: Census Bureau historical
+      income Table H-4 (h04.xlsx). The long-run series for questions on whether income inequality
+      has risen since the 1960s, 1970s or 1980s: the all-races index is 0.397 in 1967, 0.403 in
+      1980, 0.43 around 1990 and about 0.49 by 2025. Pre-tax money income, before taxes and
+      transfers other than cash. gini_all_races is the headline column; the race columns follow
+      Census's definitions (single-race "White"/"Black" series run the full period; the "alone"
+      and "alone or in combination" series start in 2002 when respondents could mark several
+      races), and a column is NULL for years Census marks N. One row per year and vintage. The
+      ACS-based county and state Gini index is acs_income_distribution.gini_index (2012 on).
+      Source: https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html
+
+    dimensions:
+      type:
+        - household_income_gini_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the income refers to (calendar year; the CPS ASEC interview is the following March)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year, Census's current basis) or 'alternate' (second listing of the same year, published when processing or the income questions changed, 2013 and 2017). Filter vintage = 'primary' for one row per year."
+      - name: gini_all_races
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, All households; 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White alone householders (2002 on; race self-identification changed in 2002); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White householders, single-race basis before 2002 (all years listed; 'White (32)' in Census's table); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_alone_not_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White alone, not Hispanic householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_white_not_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, White, not Hispanic householders (1972 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black_aoic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black alone or in combination householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black alone householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_black
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Black householders, single-race basis (all years listed); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_asian_aoic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Asian alone or in combination householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_asian_alone
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Asian alone householders (2002 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+      - name: gini_hispanic
+        type: double
+        nullable: true
+        comment: "Gini index of household money income, Hispanic (any race) householders (1972 on); 0 equals perfect equality, 1 maximal inequality. NULL where Census prints N (not available)"
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook link from it and
+      # downloads the xlsx itself.
+      url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsHouseholdIncomeGiniHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=household_income_gini_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: household_income_gini_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # household_income_shares_history_national - Census CPS ASEC historical national table
+  # ---------------------------------------------------------------------------
+  - name: household_income_shares_history_national
+    timeColumn: year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=household_income_shares_history_national/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Share of aggregate household money income received by each household income quintile and
+      by the top 5 percent, all households, United States, 1967 to the latest CPS ASEC year:
+      Census Bureau historical income Table H-2 (h02ar.xlsx, "All Households" file). Use it for
+      claims about how much of national income the top fifth or top 5 percent receives and how
+      that has changed since the 1960s: the highest quintile's share is about 43.6 percent in
+      1967 and about 52 percent in 2025; the bottom quintile's is about 4 percent and 3 percent.
+      Pre-tax money income of households ranked by their own income; the five quintile shares sum
+      to 100 and the top 5 percent is part of the highest quintile. One row per year and vintage.
+      Race and Hispanic-origin versions of H-2 are not loaded. The ACS-based income bracket
+      counts are in acs_income_distribution.
+      Source: https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html
+
+    dimensions:
+      type:
+        - household_income_shares_history_national
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Survey year the income refers to (calendar year; the CPS ASEC interview is the following March)
+      - name: vintage
+        type: string
+        nullable: false
+        comment: "'primary' (first listing of the year, Census's current basis) or 'alternate' (second listing of the same year, published when processing or the income questions changed, 2013 and 2017). Filter vintage = 'primary' for one row per year."
+      - name: households_thousands
+        type: long
+        nullable: true
+        comment: Households, thousands
+      - name: share_lowest_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Lowest (bottom 20 percent) quintile
+      - name: share_second_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Second quintile
+      - name: share_third_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Third (middle) quintile
+      - name: share_fourth_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Fourth quintile
+      - name: share_highest_quintile
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Highest (top 20 percent) quintile
+      - name: share_top_5_percent
+        type: double
+        nullable: true
+        comment: Percent of aggregate household money income received by the Top 5 percent of households
+
+    source:
+      type: http
+      # The page is fetched as text; the transformer reads the workbook link from it and
+      # downloads the xlsx itself.
+      url: "https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.CpsHouseholdIncomeSharesHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=household_income_shares_history_national/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: household_income_shares_history_national
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+
+  # ---------------------------------------------------------------------------
+  # spm_state_poverty - Census P60 Table 17, state poverty by Official+ and SPM
+  # ---------------------------------------------------------------------------
+  - name: spm_state_poverty
+    timeColumn: period_end_year
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=spm_state_poverty/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      State poverty rates and counts under the Supplemental Poverty Measure (SPM) and the
+      Official+ measure (the official poverty line with unrelated individuals under 15 included),
+      each as a three-year average, from Table 17 of the latest Census Bureau P60 poverty report
+      (CPS ASEC). One row per state, the District of Columbia and a United States total row. The
+      three-year window is period_start_year to period_end_year (the latest report covers
+      2023-2025; the income year is the calendar year before the March survey). Counts are in
+      thousands of people; rates and margins of error are percent or thousands as named, 90
+      percent confidence. difference_* is SPM minus Official+. This is the SPM, which counts
+      taxes, non-cash benefits and regional housing costs; it is not the official-measure
+      poverty_history_national, nor the ACS- or model-based acs_poverty / saipe_poverty. Only the
+      latest report is held; earlier reports are not. The California Poverty Measure (PPIC and
+      Stanford) is a non-government product and is not here; the California row of this table is
+      the Census SPM estimate for California. Source:
+      https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/data/tables.html
+
+    dimensions:
+      type:
+        - spm_state_poverty
+
+    columns:
+      - name: period_start_year
+        type: integer
+        nullable: false
+        comment: First income year of the three-year average
+      - name: period_end_year
+        type: integer
+        nullable: false
+        comment: Last income year of the three-year average (for example 2025 for 2023-2025)
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State or District of Columbia name, or "United States" for the national total
+      - name: official_plus_people
+        type: long
+        nullable: true
+        comment: People below the Official+ poverty line, thousands
+      - name: official_plus_people_moe
+        type: long
+        nullable: true
+        comment: Margin of error of official_plus_people, thousands
+      - name: official_plus_rate_pct
+        type: double
+        nullable: true
+        comment: Official+ poverty rate, percent
+      - name: official_plus_rate_moe
+        type: double
+        nullable: true
+        comment: Margin of error of official_plus_rate_pct, percentage points
+      - name: spm_people
+        type: long
+        nullable: true
+        comment: People below the SPM poverty line, thousands
+      - name: spm_people_moe
+        type: long
+        nullable: true
+        comment: Margin of error of spm_people, thousands
+      - name: spm_rate_pct
+        type: double
+        nullable: true
+        comment: Supplemental Poverty Measure rate, percent
+      - name: spm_rate_moe
+        type: double
+        nullable: true
+        comment: Margin of error of spm_rate_pct, percentage points
+      - name: difference_people
+        type: long
+        nullable: true
+        comment: spm_people minus official_plus_people, thousands
+      - name: difference_rate_pct
+        type: double
+        nullable: true
+        comment: spm_rate_pct minus official_plus_rate_pct, percentage points
+
+    source:
+      type: http
+      # The SPM tables page links the current P60 report page, which links the workbook; the
+      # transformer follows both links and downloads the xlsx itself.
+      url: "https://www.census.gov/topics/income-poverty/supplemental-poverty-measure/data/tables.html"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.SpmStatePovertyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=spm_state_poverty/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: spm_state_poverty
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
   # btos_estimates - Census Business Trends and Outlook Survey, national/state/sector
@@ -10414,6 +12660,30 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
 
+  acs_language_detail:
+    primaryKey: [year, geography, geo_name, language_key]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  acs1_language_detail:
+    primaryKey: [year, geography, geo_name, language_key]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
   acs_language:
     primaryKey: [year, geography, state, county]
     foreignKeys:
@@ -10696,6 +12966,22 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
 
+  acs1_real_estate_taxes:
+    primaryKey: [year, state]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  acs_place_population:
+    primaryKey: [year, state, place]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   acs1_place_income_poverty:
     primaryKey: [year, state, place]
     foreignKeys:
@@ -10730,6 +13016,14 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
+
+  saipe_school_district_poverty:
+    primaryKey: [year, leaid]
+    foreignKeys:
+      - columns: [state]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   sahie_insurance:
     primaryKey: [year, geography, state, county]

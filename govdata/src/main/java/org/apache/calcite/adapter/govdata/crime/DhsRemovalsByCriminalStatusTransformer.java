@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * OHSS Yearbook Table 42, "DHS Removals by Known Criminal Status and Region and Country of
+ * OHSS Yearbook "DHS Removals by Known Criminal Status and Region and Country of
  * Nationality". The sheet is wide: a fiscal year spans three columns (Total, Criminal,
  * Non-Criminal) and rows run through a REGION block then a COUNTRY block, each starting with a
  * Total row. Output is one row per fiscal year x geography, with geo_level 'total', 'region' or
@@ -30,7 +30,7 @@ import java.util.List;
 public class DhsRemovalsByCriminalStatusTransformer extends OhssEnforcementXlsxTransformer {
 
   @Override protected String parseWorkbook(XSSFWorkbook workbook) {
-    Sheet sheet = sheet(workbook, "Table 42");
+    Sheet sheet = sheetTitled(workbook, "DHS REMOVALS BY KNOWN CRIMINAL STATUS");
     int yearRow = -1;
     for (int r = 0; r <= sheet.getLastRowNum(); r++) {
       Row row = row(sheet, r);
@@ -40,7 +40,7 @@ public class DhsRemovalsByCriminalStatusTransformer extends OhssEnforcementXlsxT
       }
     }
     if (yearRow < 0) {
-      throw new IllegalStateException("Table 42: no header row");
+      throw new IllegalStateException("removals by criminal status: no header row");
     }
     // Each year heads a Total/Criminal/Non-Criminal triple; record the year's first column.
     List<int[]> years = new ArrayList<>();
@@ -52,7 +52,7 @@ public class DhsRemovalsByCriminalStatusTransformer extends OhssEnforcementXlsxT
       }
     }
     if (years.isEmpty()) {
-      throw new IllegalStateException("Table 42: no fiscal-year columns");
+      throw new IllegalStateException("removals by criminal status: no fiscal-year columns");
     }
     ArrayNode out = MAPPER.createArrayNode();
     String level = null;
@@ -88,7 +88,7 @@ public class DhsRemovalsByCriminalStatusTransformer extends OhssEnforcementXlsxT
       }
     }
     if (out.size() == 0) {
-      throw new IllegalStateException("Table 42: no rows parsed");
+      throw new IllegalStateException("removals by criminal status: no rows parsed");
     }
     return out.toString();
   }

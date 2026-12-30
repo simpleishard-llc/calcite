@@ -27,21 +27,27 @@ mkdir -p "$MODEL_DIR"
 
 FORCE_DOWNLOAD=false
 SLOT_TYPE=""
+START_YEAR=""
+END_YEAR=""
 ACCESSIONS=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --force-download) FORCE_DOWNLOAD=true; shift ;;
     --schema)         SLOT_TYPE="$2"; shift 2 ;;
+    --start-year)     START_YEAR="$2"; shift 2 ;;
+    --end-year)       END_YEAR="$2"; shift 2 ;;
     *)                ACCESSIONS+=("$1"); shift ;;
   esac
 done
 
 if [ -z "$SLOT_TYPE" ] || [ ${#ACCESSIONS[@]} -eq 0 ]; then
-  echo "Usage: $(basename "$0") --schema <sec_primary|sec_secondary|sec_13f> [--force-download] <accession1> [accession2 ...]" >&2
+  echo "Usage: $(basename "$0") --schema <sec_primary|sec_secondary|sec_13f> [--force-download] [--start-year Y --end-year Y] <accession1> [accession2 ...]" >&2
   echo "  --schema is required — every accession-targeted reprocess must route through" >&2
   echo "  a real pool slot type, never bare 'sec'. It selects the filingTypes list that" >&2
   echo "  matches the form types these accessions actually are." >&2
+  echo "  --start-year/--end-year name the filing years. Without them they are read from the" >&2
+  echo "  accession numbers, which misses a filing dated in the year before its number." >&2
   exit 1
 fi
 
@@ -56,6 +62,9 @@ for acc in "${ACCESSIONS[@]}"; do
   [ "$year" -lt "$MIN_YEAR" ] && MIN_YEAR="$year"
   [ "$year" -gt "$MAX_YEAR" ] && MAX_YEAR="$year"
 done
+
+MIN_YEAR="${START_YEAR:-$MIN_YEAR}"
+MAX_YEAR="${END_YEAR:-$MAX_YEAR}"
 
 if $FORCE_DOWNLOAD; then
   log_info "$WORKER_ID --force-download: deleting raw EDGAR cache for ${#ACCESSIONS[@]} accession(s)"

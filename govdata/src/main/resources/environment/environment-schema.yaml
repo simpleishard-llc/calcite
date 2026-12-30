@@ -222,6 +222,24 @@ dimension_values:
              "21NJDEP1","CT_DEP01","21FL303D","21GUAM","21HI","MDE_EASP","MDNR","MA_DEP","21AQ",
              "21NDHDWQ","21PA"]
 
+  # EPA CAMPD quarterly unit emissions run from Q1 1995; the newest quarter is published about
+  # two months after quarter end, and an unpublished quarter is answered HTTP 400 (skipOn).
+  campd_year_range: &campd_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2015}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 1995
+    dataLag: 0
+    descending: true
+
+  campd_partitions: &campd_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_year
+      - name: quarter
+        type: INTEGER
+
   attains_partitions: &attains_partitions
     style: hive
     columnDefinitions:
@@ -279,7 +297,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 412678
-      checkedAt: "2026-12-28T16:56:13Z"
+      checkedAt: "2026-12-29T17:57:54Z"
     partitions: *standard_partitions
     comment: >
       EPA AirData annual-summary air quality — arithmetic mean concentration,
@@ -385,7 +403,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 146841
-      checkedAt: "2026-12-28T16:56:15Z"
+      checkedAt: "2026-12-29T17:57:57Z"
     partitions: *standard_partitions
     comment: >
       EPA AirData annual-summary ambient hazardous air pollutants (air toxics) at
@@ -534,12 +552,18 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 26414543
-      checkedAt: "2026-12-28T16:56:19Z"
+      checkedAt: "2026-12-29T17:58:00Z"
     partitions: *standard_partitions
     comment: >
       EPA AirData daily-summary air quality by monitoring site — one row per
-      site per day per pollutant standard, with mean concentration, peak value,
-      AQI, and observation count (plus site lat/lon). Unlike air_quality_annual
+      site, monitor (poc), day, pollutant, sample duration, pollutant standard
+      and event_type, with mean concentration, peak value, AQI, and observation
+      count (plus site lat/lon). A site-day has several rows: each monitor (poc)
+      reports separately, and a pollutant can carry both 1-HOUR and 24-HR rows
+      (the 24-HR row holds the AQI). event_type is None, Included or Excluded:
+      EPA flags days affected by exceptional events (wildfire smoke, fireworks)
+      and the value is kept in the file either way; filter event_type = 'None'
+      for routine conditions. Unlike air_quality_annual
       (county-level, no AQI), this table retains site_number and a real AQI
       value. Keyless national bulk files daily_<param>_<year>.zip, one per
       pollutant-year. Moved here from the weather schema. Joins
@@ -567,6 +591,10 @@ partitionedTables:
         type: string
         nullable: true
         comment: "Pollutant name"
+      - name: poc
+        type: string
+        nullable: true
+        comment: "Parameter occurrence code: distinguishes monitors of the same pollutant at one site"
       - <<: *year_column
       - name: date
         type: string
@@ -576,6 +604,14 @@ partitionedTables:
         type: string
         nullable: true
         comment: "Sample duration (e.g. '24-HR BLK AVG', '1 HOUR')"
+      - name: units_of_measure
+        type: string
+        nullable: true
+        comment: "Unit of the concentration values (e.g. 'Micrograms/cubic meter (LC)')"
+      - name: event_type
+        type: string
+        nullable: true
+        comment: "Exceptional-event flag: None, Included (event-affected data kept in the statistics) or Excluded (event-affected data removed)"
       - name: pollutant_standard
         type: string
         nullable: true
@@ -1155,7 +1191,7 @@ partitionedTables:
       distinctYears: 38
       contiguous: true
       rowCount: 3218946
-      checkedAt: "2026-12-28T16:56:24Z"
+      checkedAt: "2026-12-29T17:58:03Z"
     partitions: *standard_partitions
     comment: >
       EPA Toxics Release Inventory — one row per submitted TRI form (facility,
@@ -1334,7 +1370,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 136014
-      checkedAt: "2026-12-28T16:56:27Z"
+      checkedAt: "2026-12-29T17:58:06Z"
     partitions: *standard_partitions
     comment: >
       EPA GHGRP facility dimension — one row per reporting facility per year
@@ -1485,7 +1521,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 346683
-      checkedAt: "2026-12-28T16:56:29Z"
+      checkedAt: "2026-12-29T17:58:09Z"
     partitions: *standard_partitions
     comment: >
       EPA GHGRP emissions facts — CO2-equivalent emissions keyed by facility ×
@@ -1586,7 +1622,7 @@ partitionedTables:
       distinctYears: 6
       contiguous: true
       rowCount: 161
-      checkedAt: "2026-12-28T16:56:31Z"
+      checkedAt: "2026-12-29T17:58:10Z"
     partitions: *standard_partitions
     comment: >
       EPA eGRID (Emissions & Generation Resource Integrated Database) regional emission
@@ -1595,11 +1631,12 @@ partitionedTables:
       output emission rates (lb/MWh, all fuels combined), and per-fuel-type output emission
       rates for NOx/SO2/CO2 broken out by coal, oil, gas, and fossil-fuel-total (also
       lb/MWh), plus each fuel's share of subregion generation (coal/oil/gas/nuclear/hydro/
-      renewables generation_pct). This is the SRL (subregion) tab of eGRID's multi-tab XLSX
+      renewables generation_pct), and non-baseload output emission rates for NOx/SO2/CO2/CO2e
+      (nonbaseload_*_rate_lb_per_mwh), EPA's estimate of the emissions of added or avoided load
+      such as EV charging or new data centers. This is the SRL (subregion) tab of eGRID's multi-tab XLSX
       workbook — the workbook also carries UNT/GEN/PLNT (unit/generator/plant-level) and
-      ST/BA/NRL/US (state/balancing-authority/NERC-region/national) tabs; none of those have
-      this fuel-type breakdown (plant-level rates are for the whole plant, dominated by its
-      single primary fuel) and none are in this table. EPA publishes eGRID roughly every 1-2
+      ST/BA/NRL/US (state/balancing-authority/NERC-region/national) tabs. State grain is in
+      egrid_state_emission_rates; the other tabs are not loaded. EPA publishes eGRID roughly every 1-2
       years, historically each January of year+2 (eGRID2023, released 2025-01 and revised
       2025-06, covers 2023 generation/emissions). The download URL is unpredictable — it
       embeds a publish date and a revision suffix that both vary by year and are not
@@ -1636,7 +1673,7 @@ partitionedTables:
       - name: annual_nonbaseload_generation_mwh
         type: double
         nullable: true
-        comment: Subregion annual nonbaseload generation (MWh)
+        comment: "Subregion annual nonbaseload generation (MWh): EPA's published total from data year 2023, the sum of its by-fuel nonbaseload generation before"
       - name: annual_nox_emissions_tons
         type: double
         nullable: true
@@ -1741,6 +1778,22 @@ partitionedTables:
         type: double
         nullable: true
         comment: Total renewables share of subregion annual generation (resource mix, percent)
+      - name: nonbaseload_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual NOx non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual SO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual CO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2e_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: Subregion annual CO2-equivalent non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
 
     source:
       type: http
@@ -1771,6 +1824,212 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
         tableName: egrid_emission_rates
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # EPA eGRID STATE EMISSION RATES — eGRID XLSX workbook, ST<yy> tab (delta/year)
+  # ---------------------------------------------------------------------------
+  - name: egrid_state_emission_rates
+    # Same source and gate as egrid_emission_rates.
+    freshness:
+      type: last_modified
+    pattern: "type=egrid_state_emission_rates/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EPA eGRID state electricity emission rates — one row per state (including DC, and Puerto
+      Rico where the workbook lists it) per data year, from 2018. Carries total output emission
+      rates (lb/MWh) for NOx/SO2/CO2/CO2e, non-baseload output emission rates
+      (nonbaseload_*_rate_lb_per_mwh, EPA's estimate of the emissions of added or avoided load
+      such as EV charging or new data centers), per-fuel output rates for coal, oil, gas and all
+      fossil, annual generation, emissions totals and each fuel's share of generation. This is
+      the ST tab of the eGRID workbook; rates are for generation located in the state, not for
+      the electricity consumed there. Subregion grain is in egrid_emission_rates.
+
+    dimensions:
+      type:
+        - egrid_state_emission_rates
+      year: *egrid_year_range
+
+    columns:
+      - <<: *year_column
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: Two-digit state FIPS code; PK component
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: Two-letter state postal abbreviation
+      - name: nameplate_capacity_mw
+        type: double
+        nullable: true
+        comment: State total nameplate capacity (MW)
+      - name: annual_net_generation_mwh
+        type: double
+        nullable: true
+        comment: State annual net generation (MWh)
+      - name: annual_nonbaseload_generation_mwh
+        type: double
+        nullable: true
+        comment: "State annual nonbaseload generation (MWh): EPA's published total from data year 2023, the sum of its by-fuel nonbaseload generation before"
+      - name: annual_nox_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual NOx emissions (tons)
+      - name: annual_so2_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual SO2 emissions (tons)
+      - name: annual_co2_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual CO2 emissions (tons)
+      - name: annual_co2e_emissions_tons
+        type: double
+        nullable: true
+        comment: State annual CO2-equivalent emissions (tons)
+      - name: nox_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx total output emission rate, all fuels combined (lb/MWh)
+      - name: so2_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 total output emission rate, all fuels combined (lb/MWh)
+      - name: co2_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 total output emission rate, all fuels combined (lb/MWh)
+      - name: co2e_output_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2e total output emission rate, all fuels combined (lb/MWh)
+      - name: coal_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, coal-fired generation only (lb/MWh)
+      - name: oil_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, oil-fired generation only (lb/MWh)
+      - name: gas_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, gas-fired generation only (lb/MWh)
+      - name: fossil_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 output emission rate, all fossil-fired generation (lb/MWh)
+      - name: coal_generation_pct
+        type: double
+        nullable: true
+        comment: Coal share of state annual generation (resource mix, percent)
+      - name: oil_generation_pct
+        type: double
+        nullable: true
+        comment: Oil share of state annual generation (resource mix, percent)
+      - name: gas_generation_pct
+        type: double
+        nullable: true
+        comment: Gas share of state annual generation (resource mix, percent)
+      - name: nuclear_generation_pct
+        type: double
+        nullable: true
+        comment: Nuclear share of state annual generation (resource mix, percent)
+      - name: hydro_generation_pct
+        type: double
+        nullable: true
+        comment: Hydro share of state annual generation (resource mix, percent)
+      - name: renewables_generation_pct
+        type: double
+        nullable: true
+        comment: Total renewables share of state annual generation (resource mix, percent)
+      - name: nonbaseload_nox_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual NOx non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_so2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual SO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2 non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+      - name: nonbaseload_co2e_rate_lb_per_mwh
+        type: double
+        nullable: true
+        comment: State annual CO2-equivalent non-baseload output emission rate (lb/MWh); EPA's rate for added or avoided load
+
+    source:
+      type: http
+      url: "https://www.epa.gov/egrid/historical-egrid-data"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      # Verified live against eGRID2018-eGRID2023 workbooks (2026-08-02); see class
+      # javadoc for the two-page discovery + POI XLSX parsing approach.
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EgridStateTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=egrid_state_emission_rates/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: egrid_state_emission_rates
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -1951,6 +2210,140 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # EPA GREEN BOOK — county-level NAAQS nonattainment and maintenance areas (snapshot)
+  # ---------------------------------------------------------------------------
+  - name: epa_nonattainment_counties
+    # Freshness gate: Last-Modified probe on the Green Book DBF; EPA re-exports it whenever an
+    # area is designated, reclassified or redesignated.
+    freshness:
+      type: last_modified
+    pattern: "type=epa_nonattainment_counties/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      EPA Green Book NAAQS area designations by county — one row per county, pollutant standard
+      and nonattainment/maintenance area (2,095 rows as of the 2026-11-30 export). Answers "is
+      this county in a nonattainment area for ozone, PM2.5, PM10, CO, SO2, lead or NO2, and how
+      severe", the air-permitting screen for siting an industrial facility (nonattainment
+      areas trigger offsets and lower major-source thresholds). Fourteen pollutant_standard
+      values from 1-Hour Ozone (1979) through 8-Hour Ozone (2015), PM-2.5 (1997/2006/2012),
+      PM-10 (1987), Carbon Monoxide (1971), Sulfur Dioxide (1971/2010), Lead (1978/2008) and
+      Nitrogen Dioxide (1971). currently_nonattainment=true is an area still designated
+      nonattainment (880 rows); false is a redesignated maintenance area. standard_revoked=true
+      marks a superseded NAAQS (e.g. the 1979 1-hour ozone) whose area history EPA keeps (866
+      rows); filter standard_revoked=false for the standards in force. classification is the
+      severity tier (Marginal, Moderate, Serious, Severe-15, Severe-17, Extreme) where the
+      standard has tiers. whole_county=false means only part of the county is in the area.
+      population is the EPA-reported population of the county's portion of the area. The
+      first/last_nonattainment_year columns come from EPA's per-year flag columns (1992 on).
+      A full snapshot replaced on every EPA re-export. Source: EPA OAR Green Book data
+      download, https://www.epa.gov/green-book/green-book-data-download (file nayro.dbf).
+      Join county_fips to geo.counties.
+
+    dimensions:
+      type:
+        - epa_nonattainment_counties
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS (state + county), joins geo.counties; PK component"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: 2-digit state FIPS
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: Two-letter state or territory code
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name as published (upper case)
+      - name: county_name
+        type: string
+        nullable: false
+        comment: County name as published, including the word County or its local equivalent
+      - name: pollutant_standard
+        type: string
+        nullable: false
+        comment: "Pollutant and NAAQS vintage, e.g. '8-Hour Ozone (2015)', 'PM-2.5 (2012)'; PK component"
+      - name: area_name
+        type: string
+        nullable: false
+        comment: "Nonattainment/maintenance area the county belongs to, e.g. 'Chattanooga, TN-GA-AL'; PK component"
+      - name: classification
+        type: string
+        nullable: true
+        comment: "Severity tier (Marginal, Moderate, Serious, Severe-15, Severe-17, Extreme) or standard-specific class; null where none applies"
+      - name: currently_nonattainment
+        type: boolean
+        nullable: false
+        comment: True when the area is currently designated nonattainment; false for a maintenance area
+      - name: standard_revoked
+        type: boolean
+        nullable: false
+        comment: True when EPA has revoked the NAAQS the area was designated under
+      - name: whole_county
+        type: boolean
+        nullable: false
+        comment: True when the entire county is in the area; false when only part of it is
+      - name: population
+        type: bigint
+        nullable: true
+        comment: EPA-reported population of the county portion of the area
+      - name: effective_date
+        type: date
+        nullable: true
+        comment: Effective date of the area's latest designation or redesignation
+      - name: first_nonattainment_year
+        type: integer
+        nullable: true
+        comment: First year from 1992 that EPA flags the county-area in nonattainment
+      - name: last_nonattainment_year
+        type: integer
+        nullable: true
+        comment: Last year EPA flags the county-area in nonattainment
+      - name: source_export_date
+        type: date
+        nullable: true
+        comment: Date of the Green Book export this row came from
+
+    source:
+      type: http
+      url: "https://www3.epa.gov/airquality/greenbook/downld/nayro.dbf"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      # The DBF is binary; the transformer re-downloads it and parses the dBASE records.
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.EpaNonattainmentCountiesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=epa_nonattainment_counties/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: epa_nonattainment_counties
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # USGS WATER SITES — NWIS site RDB (per-state snapshot, transformer)
   # ---------------------------------------------------------------------------
   - name: water_sites
@@ -2065,8 +2458,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 60868554
-      checkedAt: "2026-12-28T16:57:19Z"
+      rowCount: 60888000
+      checkedAt: "2026-12-29T17:59:01Z"
     partitions: *state_year_partitions
     comment: >
       USGS NWIS daily streamflow — one row per (site, date) with discharge (cfs)
@@ -2172,7 +2565,7 @@ partitionedTables:
       contiguous: false
       years: [2000, 2005, 2010, 2015]
       rowCount: 90237
-      checkedAt: "2026-12-28T16:57:20Z"
+      checkedAt: "2026-12-29T17:59:03Z"
     partitions: *standard_partitions
     comment: >
       USGS county-level water withdrawals by sector — public supply, domestic, industrial,
@@ -2387,6 +2780,106 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
         tableName: drinking_water
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        incrementalTtlDays: 30
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # EPA SDWIS — public water system service areas (county / city / ZIP served)
+  # ---------------------------------------------------------------------------
+  - name: drinking_water_service_areas
+    # Freshness gate: EPA envirofacts efservice is a live DB-query export with no
+    # meaningful Last-Modified, so this hashes the response body post-fetch to skip the
+    # materialize/commit when unchanged (fails open on a missing prior token).
+    freshness:
+      type: hash
+    pattern: "type=drinking_water_service_areas/state=*/*.parquet"
+    partitions: *state_partitions
+    comment: >
+      EPA SDWIS geographic areas served — one row per active public water system
+      (PWS) per area it serves, with the county served (county_name), city served,
+      ZIP served and the area type code (CN=county, CT=city, ZC=ZIP code, TR=tribal;
+      comma-joined when one row carries several). This is the county dimension that
+      drinking_water (city/ZIP/state only) and drinking_water_violations (state
+      only) lack: join on pwsid, then group by state_abbr + county_name for
+      county-level violation counts or population served. county_name is the
+      county name as SDWIS spells it, not a FIPS code; join geo.counties on
+      state_abbr and name for county_fips. A system serving several counties has
+      one row per county, so sum population_served_count from drinking_water per
+      pwsid, not per row, to avoid double counting. Envirofacts efservice
+      geographic_area, filtered by primacy_agency_code (the state_served column is
+      null for most states, e.g. TX). Snapshot. About 98% of active systems have a
+      row; a few hundred active systems carry no geographic area in SDWIS.
+
+    dimensions:
+      type:
+        - drinking_water_service_areas
+      state: *all_states
+
+    columns:
+      - name: pwsid
+        type: string
+        nullable: false
+        expression: 'src."pwsid"'
+        comment: Public Water System id (FK to drinking_water.pwsid)
+      - name: county_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."county_served"), '''')'
+        comment: County served, as named in SDWIS (no FIPS code)
+      - name: city_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."city_served"), '''')'
+        comment: City served
+      - name: zip_code
+        type: string
+        nullable: true
+        expression: 'NULLIF(TRIM(src."zip_code_served"), '''')'
+        comment: ZIP code served
+      - name: area_type_code
+        type: string
+        nullable: true
+        expression: 'src."area_type_code"'
+        comment: Area type (CN=county, CT=city, ZC=ZIP code, TR=tribal; comma-joined)
+      - name: pws_type_code
+        type: string
+        nullable: true
+        expression: 'src."pws_type_code"'
+        comment: PWS type (CWS, NTNCWS, TNCWS)
+      - name: state_abbr
+        type: string
+        nullable: true
+        expression: 'src."primacy_agency_code"'
+        comment: Primacy agency (state or tribal/territory code)
+
+    source:
+      type: http
+      url: "https://data.epa.gov/efservice/geographic_area/primacy_agency_code/{state}/pws_activity_code/A/CSV"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=drinking_water_service_areas/state=*/"
+      partition:
+        columns: [type, state]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: drinking_water_service_areas
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -3067,7 +3560,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 196452518
-      checkedAt: "2026-12-28T16:58:17Z"
+      checkedAt: "2026-12-29T18:00:25Z"
     partitions: *state_year_partitions
     comment: >
       USGS/EPA Water Quality Portal — measured water-quality sample results
@@ -3457,7 +3950,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 2147
-      checkedAt: "2026-12-28T16:58:24Z"
+      checkedAt: "2026-12-29T18:00:36Z"
     partitions: *ocean_sst_partitions
     comment: >
       Monthly sea surface temperature (SST) and SST anomaly for the 11 U.S.-adjacent NOAA
@@ -3556,6 +4049,152 @@ partitionedTables:
         compactionMinFiles: 3
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # EPA CAMPD — unit-level quarterly emissions from continuous emission monitors
+  # ---------------------------------------------------------------------------
+  - name: campd_facility_emissions_quarterly
+    pattern: "type=campd_facility_emissions_quarterly/year=*/quarter=*/*.parquet"
+    partitions: *campd_partitions
+    comment: >
+      EPA Clean Air Markets Program Data (CAMPD): measured SO2, NOx and CO2 mass, heat input and
+      gross load for every fossil-fuel unit (about 4,000 units at 25 MW and above, plus
+      Acid Rain, CSAPR and state-program sources) reporting under 40 CFR Part 75 continuous
+      emission monitoring. One row per (year, quarter, facility_id, unit_id), 1995 onward;
+      the newest quarter appears about two months after quarter end. Mass columns are short
+      tons (so2_tons, nox_tons, co2_tons), heat_input_mmbtu is million Btu and gross_load_mwh is
+      electric output (null for units that report steam load or none). Sum over unit_id for a
+      plant total and over states for a national total; facility_id is the ORIS code and
+      unit_id is unique only within a facility. This is the quarterly, current-year companion to
+      the annual, lagged egrid_emission_rates and epa_emissions_trends tables, and the source
+      for claims such as "coal-plant NOx in Q3" or "the highest-emitting plant this quarter"
+      (restrict primary_fuel to Coal for coal plants). Keyed api.epa.gov/easey
+      streaming-services quarterly apportioned emissions (api.data.gov key, public domain).
+      Units that did not operate carry zero or null mass.
+    dqRowLimit: 20000
+
+    dimensions:
+      type:
+        - campd_facility_emissions_quarterly
+      year: *campd_year_range
+      quarter:
+        type: list
+        values: [1, 2, 3, 4]
+
+    columns:
+      - name: facility_id
+        type: integer
+        nullable: false
+        comment: CAMPD facility id (ORIS/plant code); joins egrid and EIA plant codes
+      - name: unit_id
+        type: string
+        nullable: false
+        comment: Unit id within the facility (boiler, turbine or common-stack label); unique only with facility_id
+      - name: facility_name
+        type: string
+        nullable: true
+        comment: Plant name as registered with CAMPD (e.g. Belews Creek)
+      - name: state
+        type: string
+        nullable: true
+        comment: USPS state code of the facility (joins geo.state_ref)
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Calendar quarter 1-4
+      - name: primary_fuel
+        type: string
+        nullable: true
+        comment: Primary fuel of the unit (Coal, Pipeline Natural Gas, Diesel Oil, ...); filter to Coal for coal plants
+      - name: secondary_fuel
+        type: string
+        nullable: true
+        comment: Secondary fuel, null when none
+      - name: unit_type
+        type: string
+        nullable: true
+        comment: Unit type (Dry bottom wall-fired boiler, Combined cycle, Combustion turbine, Cell burner boiler, ...)
+      - name: so2_controls
+        type: string
+        nullable: true
+        comment: SO2 control equipment, pipe-delimited (e.g. Wet Limestone)
+      - name: nox_controls
+        type: string
+        nullable: true
+        comment: NOx control equipment, pipe-delimited (e.g. Selective Catalytic Reduction)
+      - name: programs
+        type: string
+        nullable: true
+        comment: Cap-and-trade or regulatory programs the unit reports under (ARP, CSNOX, CSSO2G1, MATS, ...)
+      - name: operating_hours_count
+        type: integer
+        nullable: true
+        comment: Count of operating hours in the quarter
+      - name: operating_hours
+        type: double
+        nullable: true
+        comment: Sum of fractional operating time in hours
+      - name: gross_load_mwh
+        type: double
+        nullable: true
+        comment: Gross electric output in MWh
+      - name: so2_tons
+        type: double
+        nullable: true
+        comment: SO2 mass in short tons
+      - name: nox_tons
+        type: double
+        nullable: true
+        comment: NOx mass in short tons (as NO2)
+      - name: co2_tons
+        type: double
+        nullable: true
+        comment: CO2 mass in short tons; null for units that do not monitor CO2 directly
+      - name: heat_input_mmbtu
+        type: double
+        nullable: true
+        comment: Heat input in million Btu
+
+    source:
+      type: http
+      url: "https://api.epa.gov/easey/streaming-services/emissions/apportioned/quarterly"
+      method: GET
+      parameters:
+        year: "{year}"
+        quarter: "{quarter}"
+        api_key: "${API_DATA_GOV}"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        skipOn: [400]
+        maxRetries: 4
+        readTimeoutMs: 300000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.CampdQuarterlyEmissionsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=campd_facility_emissions_quarterly/year=*/quarter=*/"
+      partition:
+        columns: [type, year, quarter]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: campd_facility_emissions_quarterly
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year, quarter]
         overwritePartitions: true
 
   - name: attains_state_use_summary
@@ -4307,8 +4946,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 43301
-      checkedAt: "2026-12-28T16:58:29Z"
+      rowCount: 43327
+      checkedAt: "2026-12-29T18:00:46Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4490,6 +5129,227 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # BOR RESERVOIR STATIONS - Reclamation reservoirs in the NRCS AWDB network (no auth)
+  # ---------------------------------------------------------------------------
+  - name: bor_reservoir_stations
+    freshness:
+      type: hash
+    pattern: "type=bor_reservoir_station/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Bureau of Reclamation reservoirs that report storage to the NRCS National Water and
+      Climate Center AWDB (wcc.sc.egov.usda.gov/awdbRestApi, keyless, public domain): one row
+      per reservoir station, active and discontinued, about 380 across 12 western states (AZ,
+      CA, CO, ID, MT, NM, NV, OR, SD, UT, WA, WY). Colorado has about 85, including Blue Mesa
+      (09009010:CO:BOR), Lake Granby (09009060:CO:BOR), Dillon (09009020:CO:BOR), Green
+      Mountain, Ruedi, Vallecito, Pueblo and Horsetooth. station_id is the NRCS triplet
+      '<code>:<state>:BOR'. Carries elevation in feet, coordinates, county and the 12-digit HUC
+      with its HUC8 and HUC6 prefixes. end_date is null for a station still reporting.
+      bor_reservoir_storage joins on station_id. Lake Mead and Lake Powell are not in this
+      network: see usbr_reservoir_conditions.
+
+    dimensions:
+      type:
+        - bor_reservoir_station
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "NRCS station triplet '<code>:<state>:BOR' (e.g., '09009010:CO:BOR'); PK"
+      - name: station_code
+        type: string
+        nullable: false
+        comment: "NRCS station code (e.g., '09009010')"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state abbreviation (joins geo.state_ref)"
+      - name: station_name
+        type: string
+        nullable: false
+        comment: "Reservoir name (e.g., 'Blue Mesa Reservoir')"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County name as published by NRCS"
+      - name: huc12
+        type: string
+        nullable: true
+        comment: "12-digit hydrologic unit (HUC12) containing the reservoir"
+      - name: huc8
+        type: string
+        nullable: true
+        comment: "HUC8 sub-basin: first 8 digits of huc12"
+      - name: huc6
+        type: string
+        nullable: true
+        comment: "HUC6 basin: first 6 digits of huc12"
+      - name: elevation_ft
+        type: double
+        nullable: true
+        comment: "Station elevation, feet"
+      - name: latitude
+        type: double
+        nullable: false
+        comment: "Latitude, decimal degrees"
+      - name: longitude
+        type: double
+        nullable: false
+        comment: "Longitude, decimal degrees (negative west)"
+      - name: begin_date
+        type: string
+        nullable: true
+        comment: "First date of record (YYYY-MM-DD)"
+      - name: end_date
+        type: string
+        nullable: true
+        comment: "Last date of record (YYYY-MM-DD); null while the station is still reporting"
+
+    source:
+      type: http
+      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/stations?stationTriplets=*:*:BOR&elements=RESC&activeOnly=false"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.BorReservoirTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=bor_reservoir_station/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: bor_reservoir_stations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # BOR RESERVOIR STORAGE - daily storage, Reclamation reservoirs via NRCS AWDB (no auth)
+  # ---------------------------------------------------------------------------
+  - name: bor_reservoir_storage
+    # Provisional values are revised for a few days and the current year accrues daily.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=bor_reservoir_storage/year=*/state_abbr=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - *partition_year
+        - name: state_abbr
+          type: VARCHAR
+    comment: >
+      Daily reservoir storage (acre-feet, NRCS element RESC) for Bureau of Reclamation
+      reservoirs in the NRCS National Water and Climate Center AWDB (keyless, public domain),
+      one row per reservoir per day, across 12 western states. Includes Colorado reservoirs
+      absent from usbr_reservoir_conditions: Blue Mesa, Lake Granby, Dillon, Green Mountain,
+      Ruedi, Vallecito, Pueblo, Horsetooth and about 75 more. The record starts at each
+      station's begin_date (Blue Mesa 1965, Dillon 1963, Lake Granby 1952). Storage is the
+      volume in the reservoir that day, not percent of capacity; capacity is not in this
+      table. A few near-empty reservoirs publish small negative values (stage below the gauge
+      datum); they are source values, not errors, and sum to well under 1% of rows. Values are
+      provisional until reviewed and can be revised. Join
+      bor_reservoir_stations on station_id for name, county, HUC and coordinates; join
+      geo.state_ref on state_abbr. Lake Mead and Lake Powell are in usbr_reservoir_conditions.
+
+    dimensions:
+      type:
+        - bor_reservoir_storage
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:1980}"
+        minYear: 1940
+        end: "${GOVDATA_END_YEAR:current}"
+      state_abbr:
+        - 'AZ'
+        - 'CA'
+        - 'CO'
+        - 'ID'
+        - 'MT'
+        - 'NM'
+        - 'NV'
+        - 'OR'
+        - 'SD'
+        - 'UT'
+        - 'WA'
+        - 'WY'
+
+    columns:
+      - name: station_id
+        type: string
+        nullable: false
+        comment: "NRCS station triplet (joins bor_reservoir_stations.station_id); PK component"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state abbreviation of the reservoir"
+      - name: date
+        type: string
+        nullable: false
+        comment: "Observation date (YYYY-MM-DD); PK component"
+      - <<: *year_column
+      - name: storage_af
+        type: double
+        nullable: false
+        comment: "Reservoir storage at the day's observation, acre-feet"
+
+    source:
+      type: http
+      url: "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=*:{state_abbr}:BOR&elements=RESC&duration=DAILY&beginDate={year}-01-01&endDate={year}-12-31"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.environment.BorReservoirTransformer"
+
+    materialize:
+      format: iceberg
+      options:
+        stagingMode: local
+      output:
+        pattern: "type=bor_reservoir_storage/year=*/state_abbr=*/"
+      partition:
+        columns: [type, year, state_abbr]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/environment"
+        tableName: bor_reservoir_storage
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
 
 # ============================================================================
 # CONSTRAINTS
@@ -4525,7 +5385,7 @@ constraints:
         targetColumns: [county_fips]
 
   air_quality_daily:
-    primaryKey: [county_fips, site_number, parameter_code, date]
+    primaryKey: [county_fips, site_number, parameter_code, poc, date, sample_duration, pollutant_standard, event_type]
     foreignKeys:
       - columns: [state_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
@@ -4600,11 +5460,25 @@ constraints:
   egrid_emission_rates:
     primaryKey: [year, subregion_acronym]
 
+  egrid_state_emission_rates:
+    primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   usbr_reservoir_conditions:
     primaryKey: [reservoir, parameter, obs_date]
 
   colorado_river_consumptive_use:
     primaryKey: [year, state, source, use_category]
+
+  bor_reservoir_stations:
+    primaryKey: [station_id]
+
+  bor_reservoir_storage:
+    primaryKey: [station_id, date]
 
   epa_emissions_trends:
     primaryKey: [year, pollutant, row_kind, source_category]
@@ -4616,6 +5490,14 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_fips]
+
+  epa_nonattainment_counties:
+    primaryKey: [county_fips, pollutant_standard, area_name]
+    foreignKeys:
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
 
   water_sites:
     primaryKey: [site_no]
@@ -4703,6 +5585,16 @@ constraints:
       - columns: [pwsid]
         targetTable: drinking_water
         targetColumns: [pwsid]
+
+  drinking_water_service_areas:
+    foreignKeys:
+      - columns: [pwsid]
+        targetTable: drinking_water
+        targetColumns: [pwsid]
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
 
   drinking_water_sample_results:
     foreignKeys:

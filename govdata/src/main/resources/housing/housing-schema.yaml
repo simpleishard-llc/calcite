@@ -7,6 +7,7 @@
 #   - HUD USER Fair Market Rents API (fmr/statedata) — Bearer HUD_TOKEN
 #   - HUD USER Income Limits API (il/statedata) — Bearer HUD_TOKEN
 #   - Treasury FIO homeowners insurance metrics by ZIP, 2018-2022 workbook — free, no key
+#   - Census ACS 1-year PUMS microdata API (homeowners insurance cost) — CENSUS_API_KEY
 #   - NYC Open Data DHS Daily Shelter Census (Socrata k46n-sa2m + dwrg-kzni) — free, no key
 #
 # Design principles (see govdata-schema-authoring):
@@ -180,6 +181,20 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # ACS 1-year PUMS: `year` is the publish year, effective_year the survey year. The microdata
+  # file for survey year V appears from October of V+1 or later; an unpublished year answers
+  # 404 and is retried. excludeYears holds publish years: 2021 is survey year 2020, for which
+  # Census released no standard 1-year ACS. Publish year 2008 is survey year 2007, the earliest
+  # year loaded (the microdata API also serves 2004-2006; the series starts at 2007).
+  acs_pums_year_range: &acs_pums_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2008}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    minYear: 2008
+    dataLag: 1
+    releaseMonth: 10
+    excludeYears: [2021]
+
   # NYC Open Data (Socrata) splits the DHS Daily Report series across two resources
   # rather than publishing one continuous dataset. Each value IS the Socrata resource
   # id, substituted directly into the URL (same pattern as building_permits_place's
@@ -339,7 +354,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 51550
-      checkedAt: "2026-12-28T17:11:37Z"
+      checkedAt: "2026-12-29T18:18:33Z"
     partitions: *standard_partitions
     comment: >
       Census Building Permits Survey — new privately-owned residential
@@ -627,7 +642,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 340592
-      checkedAt: "2026-12-28T17:11:40Z"
+      checkedAt: "2026-12-29T18:18:36Z"
     partitions: *standard_partitions
     comment: >
       Census Building Permits Survey — new privately-owned residential construction authorized
@@ -870,7 +885,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 52427
-      checkedAt: "2026-12-28T17:11:42Z"
+      checkedAt: "2026-12-29T18:18:38Z"
     partitions: *state_partitions
     comment: >
       HUD Fair Market Rents — 40th-percentile gross rent by bedroom size, used
@@ -991,7 +1006,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 500
-      checkedAt: "2026-12-28T17:11:44Z"
+      checkedAt: "2026-12-29T18:18:41Z"
     partitions: *state_partitions
     comment: >
       HUD Income Limits — Area Median Income and the extremely-low (30%),
@@ -1091,7 +1106,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 47578
-      checkedAt: "2026-12-28T17:11:46Z"
+      checkedAt: "2026-12-29T18:18:44Z"
     partitions: *state_partitions
     comment: >
       HUD Income Limits at county / HUD-metro-area grain — the same 30/50/80%
@@ -1206,7 +1221,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 19968
-      checkedAt: "2026-12-28T17:11:49Z"
+      checkedAt: "2026-12-29T18:18:45Z"
     partitions: *state_partitions
     comment: >
       Home Mortgage Disclosure Act loan aggregates from the CFPB HMDA Data
@@ -1319,7 +1334,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 627920
-      checkedAt: "2026-12-28T17:11:52Z"
+      checkedAt: "2026-12-29T18:18:47Z"
     partitions: *standard_partitions
     comment: >
       Real census-tract-grain HMDA lending activity — the tract/county grain
@@ -1465,7 +1480,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 59904
-      checkedAt: "2026-12-28T17:11:54Z"
+      checkedAt: "2026-12-29T18:18:48Z"
     partitions: *state_partitions
     comment: >
       HMDA fair-lending breakdown from the CFPB HMDA Data Browser aggregations
@@ -1571,7 +1586,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 136591817
-      checkedAt: "2026-12-28T17:12:05Z"
+      checkedAt: "2026-12-29T18:19:04Z"
     partitions: *state_partitions
     comment: >
       HMDA Loan/Application Register — actual loan-level records from the CFPB
@@ -2059,8 +2074,8 @@ partitionedTables:
       Homeowners insurance premiums, claims and non-renewals by ZIP Code and year,
       2018-2022, from the U.S. Treasury Federal Insurance Office release of January 2025
       (NAIC / state regulator data call). One row per (zip, data_year). Measures:
-      premium_per_policy_usd (average annual written premium per policy, real
-      dollars), claim_frequency, claim_severity_usd, paid_loss_ratio, nonrenewal_rate,
+      premium_per_policy_usd (average annual written premium per policy, inflation-adjusted
+      real dollars), claim_frequency, claim_severity_usd, paid_loss_ratio, nonrenewal_rate,
       nonpayment_cancellation_rate and other_cancellation_rate; all rates are fractions,
       not percents. Treasury published every dollar value inflation-adjusted ("real
       terms"): premiums deflated by the Consumer Price Index for All Urban Consumers,
@@ -2068,10 +2083,13 @@ partitionedTables:
       construction goods and services; the base year is not stated, so do not deflate again
       and do not treat the values as nominal. Only ZIP Codes with at least 10 reporting insurers and 50 policies are
       published. Excludes residual-market (FAIR plan) and surplus-lines policies and flood
-      insurance, and no year after 2022 exists. Policy counts are not published, only
+      insurance, and no year after 2022 exists. Year-over-year change in
+      premium_per_policy_usd is already net of inflation (Treasury's 8.7 percent growth
+      'faster than inflation' for 2018-2022 is read from these values). Policy counts are not published, only
       policy_count_decile, so exact state or national averages cannot be reconstructed
-      from these rows; see the housing_homeowners_premium_by_state view for state
-      figures computed across ZIP Codes. Treasury states it did not validate individual
+      from these rows; for a household-weighted state average premium series (2007 onward)
+      use homeowners_insurance_cost_state, and see the housing_homeowners_premium_by_state
+      view for state figures computed across these ZIP Codes. Treasury states it did not validate individual
       ZIP Code values: some carry negative claim amounts or extreme loss ratios, so use
       medians for comparisons. Texas insurers did not report renewals or cancellations,
       so nonrenewal_rate, nonpayment_cancellation_rate and other_cancellation_rate are
@@ -2105,7 +2123,7 @@ partitionedTables:
       - name: claim_severity_usd
         type: double
         nullable: false
-        comment: Losses paid in the year divided by paid claims, real (PPI-adjusted) USD, already inflation-adjusted by Treasury, not nominal; can be negative (recoveries)
+        comment: Losses paid in the year divided by paid claims, inflation-adjusted USD (deflated by Treasury with the BLS single-family residential construction PPI; base year not stated); can be negative (recoveries)
       - name: paid_loss_ratio
         type: double
         nullable: false
@@ -2113,7 +2131,7 @@ partitionedTables:
       - name: premium_per_policy_usd
         type: double
         nullable: false
-        comment: Written premium divided by policies in force at year end, real (CPI-U-adjusted) USD per policy, already inflation-adjusted by Treasury, not nominal
+        comment: Written premium divided by policies in force at year end, inflation-adjusted USD per policy (deflated by Treasury with the BLS CPI-U; base year not stated, so growth across years is real growth)
       - name: nonrenewal_rate
         type: double
         nullable: true
@@ -2266,6 +2284,108 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS ACS PUMS HOMEOWNERS INSURANCE COST — microdata aggregated to state x year
+  # ---------------------------------------------------------------------------
+  - name: homeowners_insurance_cost_state
+    pattern: "type=homeowners_insurance_cost_state/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Average and median annual homeowners insurance premium (cost) by state and year,
+      2007 onward, for the 50 states and DC, computed from the Census Bureau American
+      Community Survey 1-year Public Use Microdata (PUMS). One row per (state_fips, year);
+      year is the survey year, and there is no 2020. Use it for state homeowners premium
+      trends and growth: mean_annual_premium_usd, median_annual_premium_usd and the p25 and
+      p75 values are nominal dollars per year, weighted by household, over owner-occupied
+      households that report a payment. The survey question asks owners for the yearly
+      payment for fire, hazard and flood insurance on the property, so values are
+      self-reported, include any flood cover, and are not an insurer's written premium per
+      policy or the NAIC average premium. Households reporting no separate payment (for
+      example uninsured, or covered through a condominium fee) are counted in
+      owner_households and left out of the cost statistics. Census top-codes the highest
+      values, which understates the mean where premiums are very high. These are sample
+      estimates; small states move more from year to year. Join state_fips to
+      geo.state_ref for the name, and to disasters.disaster_declarations for hazard
+      exposure. For ZIP-level insurer data (claims, non-renewals) in 2018-2022 see
+      homeowners_insurance_zip. Source: api.census.gov/data/{year}/acs/acs1/pums,
+      variables INSP, WGTP, TEN.
+
+    dimensions:
+      type:
+        - homeowners_insurance_cost_state
+      year: *acs_pums_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: 2-digit state FIPS code (FK to geo.state_ref); part of the primary key with year
+      - name: owner_households
+        type: long
+        nullable: false
+        comment: Owner-occupied households in the state (weighted survey estimate)
+      - name: households_with_premium
+        type: long
+        nullable: false
+        comment: Owner-occupied households reporting an insurance payment above zero (weighted estimate); the base of the cost statistics
+      - name: sample_households_with_premium
+        type: long
+        nullable: false
+        comment: Number of sampled household records behind the cost statistics (unweighted)
+      - name: mean_annual_premium_usd
+        type: double
+        nullable: false
+        comment: Average annual homeowners insurance cost, nominal USD, household-weighted, among households with a payment
+      - name: p25_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: 25th percentile annual insurance cost, nominal USD
+      - name: median_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: Median annual homeowners insurance cost, nominal USD, among households with a payment
+      - name: p75_annual_premium_usd
+        type: integer
+        nullable: false
+        comment: 75th percentile annual insurance cost, nominal USD
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1/pums?get=INSP,WGTP&TEN=1,2&SPORDER=1&for=state:*&key=${CENSUS_API_KEY:}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.AcsPumsHomeownersInsuranceProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=homeowners_insurance_cost_state/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: homeowners_insurance_cost_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FHFA ZIP5 HOUSE PRICE INDEX — annual all-transactions file (snapshot)
   # ---------------------------------------------------------------------------
   - name: zip_house_price_index
@@ -2344,6 +2464,124 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
         tableName: zip_house_price_index
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FHFA NMDB OUTSTANDING RESIDENTIAL MORTGAGE STATISTICS — quarterly all-geography CSV (snapshot)
+  # ---------------------------------------------------------------------------
+  - name: nmdb_outstanding_mortgages
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: FHFA serves Content-Length (verified 2026-12-26) but the zip is only
+    # ~3.8 MB; 'size' skips the re-fetch when unchanged. A new quarter adds rows so the
+    # length changes. Table level, not under source: (see house_price_index).
+    freshness:
+      type: size
+    pattern: "type=nmdb_outstanding_mortgages/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FHFA National Mortgage Database (NMDB) Outstanding Residential Mortgage Statistics: quarterly
+      characteristics of the stock of outstanding first-lien mortgages, from a nationally
+      representative 5% sample (each sample loan stands for 20 loans), 2013Q1 to the latest
+      quarter. Long format: one row per (geo_level, geo_id, market, period, series_id). Geographies:
+      National, Census Region, Census Division, Rural/Non-Rural and State. Markets: All Mortgages,
+      Enterprise Acquisitions, Other Conventional Market, Government / Non-Conventional. series_id
+      carries the measure: TOT_LOANS (thousands of loans), TOT_UPB / TOT_LOANAMT (billions of
+      dollars), AVE_PAYMENT, AVE_INTRATE, AVE_MTMLTV, AVE_VANTAGESCR, AVE_AGE_LOAN, and share
+      series (percent of mortgages) by interest-rate band PCT_INTRATE_LT_3 / _3_4 / _4_5 / _5_6 /
+      _GE_6 (the rate-lock-in question: share of outstanding mortgages below 4 percent is
+      PCT_INTRATE_LT_3 + PCT_INTRATE_3_4), by mark-to-market LTV band PCT_MTMLTV_*, by term
+      PCT_TERM_*, by credit score PCT_VS_*, by loan age PCT_TENURE_*, and by market PCT_GOVERNMENT /
+      PCT_ENTERPRISE / PCT_OTHER. value_loan_weighted weights each statistic by loan count;
+      value_upb_weighted weights by unpaid principal balance at quarter end (null where FHFA
+      publishes only a count-weighted value, e.g. TOT_LOANS). Snapshot table: the whole file is
+      re-fetched and overwritten each run. Source: fhfa.gov/data/nmdb
+      (nmdb-outstanding-mortgage-statistics-all-quarterly.zip).
+
+    dimensions:
+      type:
+        - nmdb_outstanding_mortgages
+
+    columns:
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "Geography level: 'National', 'Census Region', 'Census Division', 'Rural/Non-Rural', 'State'"
+      - name: geo_id
+        type: string
+        nullable: false
+        comment: Geography code (e.g. 'US', Census division code such as 'DENC', USPS abbreviation for State)
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: Human-readable geography name
+      - name: market
+        type: string
+        nullable: false
+        comment: "Market segment: 'All Mortgages', 'Enterprise Acquisitions', 'Other Conventional Market', 'Government / Non-Conventional'"
+      - name: period
+        type: string
+        nullable: false
+        comment: Quarter label such as '2026Q3'; part of the primary key
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Observation year (FHFA YEAR column)
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Quarter of the year (1-4)
+      - name: month
+        type: integer
+        nullable: false
+        comment: Quarter-end month (3, 6, 9, 12)
+      - name: suppressed
+        type: integer
+        nullable: false
+        comment: FHFA disclosure-suppression flag (1 = value suppressed)
+      - name: series_id
+        type: string
+        nullable: false
+        comment: FHFA series code, e.g. TOT_LOANS, AVE_INTRATE, PCT_INTRATE_LT_3, PCT_MTMLTV_GT100
+      - name: value_loan_weighted
+        type: double
+        nullable: true
+        comment: Value weighted by loan count (FHFA VALUE1); units depend on series_id (percent, dollars, thousands of loans)
+      - name: value_upb_weighted
+        type: double
+        nullable: true
+        comment: Value weighted by unpaid principal balance at quarter end (FHFA VALUE2); null where FHFA publishes none
+
+    source:
+      type: http
+      url: "https://www.fhfa.gov/document/d/nmdb/nmdb-outstanding-mortgage-statistics-all-quarterly.zip"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.FhfaNmdbOutstandingDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nmdb_outstanding_mortgages/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: nmdb_outstanding_mortgages
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -2545,6 +2783,239 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # CENSUS HOUSING VACANCY SURVEY — homeownership rate by state (quarterly Table 3, annual
+  # Table 15 and Table B-3 margins of error; xlsx/xls snapshot)
+  # ---------------------------------------------------------------------------
+  - name: hvs_homeownership_by_state
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: rates.html is re-published with each quarterly release; its
+    # Last-Modified moves then and the whole table is rebuilt.
+    freshness:
+      type: last_modified
+    pattern: "type=hvs_homeownership_by_state/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Census Current Population Survey / Housing Vacancy Survey (CPS/HVS) homeownership rate
+      by state and District of Columbia, quarterly (period Q1-Q4, 2005 onward) and annual
+      (period annual, 1984 onward), with the published 90 percent margin of error in
+      margin_of_error_pct. One row per (state_name, data_year, period). Annual rows also
+      carry the United States total (geo_level national); there are no national quarterly
+      rows here. Filter period before aggregating: annual and quarterly rows overlap.
+      State samples are small: a single-quarter estimate commonly carries a margin of 2 to 4
+      points, so compare estimates with their margins and prefer annual rows for change over
+      time. margin_of_error_pct is null for annual rows before 2008 (Census published
+      standard errors only), for annual 2022 (the margin workbook is not downloadable) and
+      for some national rows. October 2025 was not collected (federal funding lapse):
+      is_partial_collection marks Q4 2025 and annual 2025. Where Census publishes a revised
+      annual column (1993, 2002) the revised value is kept and is_revised is true. This is a
+      different survey from the ACS tenure tables (census.acs_housing_tenure) and its rates
+      differ from ACS. Sources: census.gov/housing/hvs/data/rates.html (Table 3) and
+      census.gov/housing/hvs/data/prevann.html (annual Tables 15 and B-3).
+
+    dimensions:
+      type:
+        - hvs_homeownership_by_state
+
+    columns:
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "state (50 states and District of Columbia) or national (United States; annual rows only)"
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: "2-digit state FIPS code (FK to geo.state_ref.state_fips); null for the national row"
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name, or United States for the national row; part of the primary key
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: Survey year; part of the primary key
+      - name: period
+        type: string
+        nullable: false
+        comment: "Q1, Q2, Q3, Q4 or annual; part of the primary key"
+      - name: quarter
+        type: integer
+        nullable: true
+        comment: Quarter 1-4; null for annual rows
+      - name: homeownership_rate_pct
+        type: double
+        nullable: false
+        comment: Homeownership rate, percent of occupied households that are owner-occupied
+      - name: margin_of_error_pct
+        type: double
+        nullable: true
+        comment: "90 percent margin of error in percentage points (rate plus or minus this); null where Census publishes none"
+      - name: is_revised
+        type: boolean
+        nullable: false
+        comment: True when the annual value comes from Census's revised column (1993, 2002)
+      - name: is_partial_collection
+        type: boolean
+        nullable: false
+        comment: True for estimates built without October 2025 data (Q4 2025 and annual 2025)
+
+    source:
+      type: http
+      url: "https://www.census.gov/housing/hvs/data/rates.html"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.HvsHomeownershipByStateDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hvs_homeownership_by_state/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: hvs_homeownership_by_state
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # CENSUS CHARACTERISTICS OF NEW HOUSING — type of parking facility (snapshot, xls)
+  # ---------------------------------------------------------------------------
+  - name: soc_parking_type
+    timeColumn: data_year  # observation year; this table has no column named 'year'
+    # Freshness gate: census.gov serves the static workbook without a usable validator for a
+    # conditional GET; a Content-Length probe skips the re-fetch when unchanged (a new year
+    # adds a row to every block, so a refresh changes the length). Table-level.
+    freshness:
+      type: size
+    pattern: "type=soc_parking_type/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Census Survey of Construction published table "Characteristics of New Housing", type of
+      parking facility of new single-family houses completed, 1971 to the latest year
+      (parking_cust.xls). One row per (data_year, house_category, region): houses completed
+      in thousands and the percent distribution across 1-car garage, 2-car garage, 3-car-or-more
+      garage (from 1992), carport and no garage or carport. house_category is all,
+      built_for_sale, contractor_built or owner_built; region is united_states, northeast,
+      midwest, south or west. This is the published split that soc_new_single_family_houses
+      cannot give (its garage field lumps carports with no garage) and the history before
+      1999. 2025: 9% of houses completed had no garage or carport and 2% a carport.
+      Percents are whole numbers as printed, and Census prints (Z), under 0.5 percent, for
+      small cells, stored here as null; use the thousands columns and houses_total_thousands for
+      finer shares. Single-family estimates before 1999 include a 3.3 percent upward
+      adjustment for structures built without a permit. Standard errors in the workbook are not
+      kept. Snapshot table: the whole workbook is re-fetched and overwritten each run.
+      Source: census.gov/construction/chars/xls/parking_cust.xls.
+
+    dimensions:
+      type:
+        - soc_parking_type
+
+    columns:
+      - name: data_year
+        type: integer
+        nullable: false
+        comment: "Year the houses were completed; part of the primary key"
+      - name: house_category
+        type: string
+        nullable: false
+        comment: "all (every single-family house, includes built-for-rent), built_for_sale, contractor_built or owner_built; part of the primary key. Categories do not sum to all because built-for-rent is only in all"
+      - name: region
+        type: string
+        nullable: false
+        comment: "united_states, northeast, midwest, south or west; part of the primary key. The four regions sum to united_states within rounding"
+      - name: houses_total_thousands
+        type: double
+        nullable: true
+        comment: "Single-family houses completed, thousands, rounded to the thousand by Census"
+      - name: garage_1_car_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a 1-car garage, thousands. Null where Census withholds the estimate (S)"
+      - name: garage_2_car_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a 2-car garage, thousands; before 1992 Census counts 3-car-or-more garages here"
+      - name: garage_3_car_or_more_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a garage for 3 or more cars, thousands; null before 1992 (not separately published)"
+      - name: carport_thousands
+        type: double
+        nullable: true
+        comment: "Houses with a carport and no garage, thousands; null where withheld. Census prints (Z) for under 500 houses, also stored as null"
+      - name: no_garage_or_carport_thousands
+        type: double
+        nullable: true
+        comment: "Houses with neither garage nor carport, thousands; null where withheld"
+      - name: pct_garage_1_car
+        type: double
+        nullable: true
+        comment: "Percent of houses with a 1-car garage, as published (whole percent, computed by Census from unrounded figures)"
+      - name: pct_garage_2_car
+        type: double
+        nullable: true
+        comment: "Percent with a 2-car garage; before 1992 includes 3-car-or-more"
+      - name: pct_garage_3_car_or_more
+        type: double
+        nullable: true
+        comment: "Percent with a garage for 3 or more cars; null before 1992"
+      - name: pct_carport
+        type: double
+        nullable: true
+        comment: "Percent with a carport and no garage, whole percent; null where Census prints (Z) for under 0.5 percent, so a null in recent years means below half a percent"
+      - name: pct_no_garage_or_carport
+        type: double
+        nullable: true
+        comment: "Percent with neither garage nor carport, whole percent"
+
+    source:
+      type: http
+      url: "https://www.census.gov/construction/chars/xls/parking_cust.xls"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.housing.SocParkingTypeDataProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=soc_parking_type/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/housing"
+        tableName: soc_parking_type
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CFPB MORTGAGE PERFORMANCE TRENDS — state / metro / county delinquency (snapshot, CSV)
   # ---------------------------------------------------------------------------
   - name: cfpb_mortgage_performance
@@ -2660,7 +3131,7 @@ partitionedTables:
       distinctYears: 4
       contiguous: true
       rowCount: 62356
-      checkedAt: "2026-12-28T17:12:06Z"
+      checkedAt: "2026-12-29T18:19:07Z"
     partitions: *standard_partitions
     comment: >
       HUD "A Picture of Subsidized Households" at county × HUD-program grain, from
@@ -2801,7 +3272,7 @@ partitionedTables:
       distinctYears: 27
       contiguous: true
       rowCount: 713896
-      checkedAt: "2026-12-28T17:12:10Z"
+      checkedAt: "2026-12-29T18:19:12Z"
     partitions: *standard_partitions
     comment: >
       Census Survey of Construction (SOC) public use microdata, "Characteristics of New
@@ -3450,6 +3921,14 @@ partitionedTables:
 
 constraints:
 
+  hvs_homeownership_by_state:
+    primaryKey: [state_name, data_year, period]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   house_price_index:
     primaryKey: [hpi_type, hpi_flavor, frequency, level, place_id, data_year, period]
 
@@ -3601,6 +4080,14 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
 
+  homeowners_insurance_cost_state:
+    primaryKey: [year, state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
   # No FK: citywide daily aggregate with no state/county grain, like house_price_index.
   homeless_shelter_census:
     primaryKey: [date_of_census]
@@ -3704,11 +4191,16 @@ views:
   - name: housing_homeowners_premium_by_state
     comment: >
       State-year homeowners insurance premiums, 2018-2022, summarised across the ZIP
-      Codes of homeowners_insurance_zip: median_zip_premium_usd and mean_zip_premium_usd
-      (real, inflation-adjusted USD per policy as Treasury published it), median_zip_nonrenewal_rate (fraction) and zip_count.
+      Codes of homeowners_insurance_zip. Columns: data_year (2018-2022); state_fips,
+      state_abbr and state_name (the state the ZIP Code is assigned to); zip_count (published
+      ZIP Codes in the state-year); median_zip_premium_usd and mean_zip_premium_usd
+      (inflation-adjusted USD per policy, as published by Treasury, so changes across years
+      are real changes); median_zip_nonrenewal_rate (fraction). The year column is data_year.
       These are ZIP-level statistics in which every published ZIP Code counts equally;
       they are NOT the policy-weighted state average premium that NAIC or Treasury would
-      report, because the source publishes no policy counts. Each ZIP Code is assigned to
+      report, because the source publishes no policy counts. For state average premium
+      levels and growth use homeowners_insurance_cost_state (household-weighted, 2007
+      onward). Each ZIP Code is assigned to
       the one state holding the largest share of its residential addresses in
       geo.zip_county_crosswalk for the same year; ZIP Codes absent from that crosswalk
       are left out. Coverage varies by state with the source's publication threshold,

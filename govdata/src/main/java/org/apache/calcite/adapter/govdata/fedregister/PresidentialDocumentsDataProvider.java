@@ -74,6 +74,21 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
   // api.data.gov allows 1,000 requests per hour per key: one call every 3.6 seconds.
   private static final long API_INTERVAL_MS = 3600L;
   private static final long CONTENT_INTERVAL_MS = 500L;
+  private static final int RANGE_MARGIN = 40;
+  // One rolling package per year each; the date issued moves with every republication, and the
+  // listing omits them in months where they were last republished.
+  private static final String[] SUPPLEMENT_NAMES =
+      {"ACTSAPPROVED", "CHECKLIST", "DIGEST", "NOMINATIONS"};
+
+  /** A non-retryable HTTP status from govinfo. */
+  private static final class HttpStatusException extends IOException {
+    final int status;
+
+    HttpStatusException(int status, String url) {
+      super("govinfo HTTP " + status + " from " + url);
+      this.status = status;
+    }
+  }
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
@@ -98,11 +113,77 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
     }
     LOGGER.info("presidential_documents: {} packages issued {} to {}", packageIds.size(), from, to);
 
-    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>(packageIds.size());
+    Map<String, JsonNode> summaries = new LinkedHashMap<String, JsonNode>();
     for (String id : packageIds) {
-      rows.add(buildRow(id, apiKey, rawCache));
+      JsonNode s = readSummary(id, apiKey, rawCache);
+      if (s == null) {
+        throw new IOException("presidential_documents: listed package " + id + " has no summary");
+      }
+      summaries.put(id, s);
+    }
+    int recovered = 0;
+    for (String id : unlistedIds(packageIds, year)) {
+      JsonNode s = readSummary(id, apiKey, rawCache);
+      if (s != null && inWindow(text(s, "dateIssued"), from, to)) {
+        summaries.put(id, s);
+        recovered++;
+      }
+    }
+    LOGGER.info("presidential_documents: {} packages issued {} to {} are missing from the "
+        + "listing and were recovered by number", recovered, from, to);
+
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>(summaries.size());
+    for (Map.Entry<String, JsonNode> e : summaries.entrySet()) {
+      rows.add(buildRow(e.getKey(), e.getValue(), rawCache));
     }
     return rows.iterator();
+  }
+
+  /**
+   * Ids the listing did not return: the yearly supplement packages and numbered ids near the listed range. The published listing is
+   * not a complete index of the collection: it omits packages whose summary still resolves, and
+   * which packages it omits changes between calls. Numbers are issued sequentially within a
+   * year, so every number within {@link #RANGE_MARGIN} of the listed range is probed directly.
+   */
+  private static List<String> unlistedIds(List<String> listed, int year) {
+    int lo = Integer.MAX_VALUE;
+    int hi = Integer.MIN_VALUE;
+    String prefix = null;
+    Set<String> have = new LinkedHashSet<String>(listed);
+    for (String id : listed) {
+      String digits = id.substring(PACKAGE_PREFIX.length());
+      if (digits.length() == 9 && digits.matches("[0-9]+")) {
+        prefix = digits.substring(0, 4);
+        int n = Integer.parseInt(digits.substring(4));
+        lo = Math.min(lo, n);
+        hi = Math.max(hi, n);
+      }
+    }
+    List<String> out = new ArrayList<String>();
+    for (String name : SUPPLEMENT_NAMES) {
+      String id = PACKAGE_PREFIX + year + name;
+      if (!have.contains(id)) {
+        out.add(id);
+      }
+    }
+    if (prefix == null) {
+      return out;
+    }
+    for (int n = Math.max(1, lo - RANGE_MARGIN); n <= hi + RANGE_MARGIN; n++) {
+      String id = PACKAGE_PREFIX + prefix + String.format("%05d", n);
+      if (!have.contains(id)) {
+        out.add(id);
+      }
+    }
+    return out;
+  }
+
+  private static boolean inWindow(String dateIssued, LocalDate from, LocalDate to) {
+    if (dateIssued == null) {
+      return false;
+    }
+    LocalDate d = LocalDate.parse(dateIssued);
+    return !d.isBefore(from) && !d.isAfter(to);
   }
 
   /** Lists the DCPD package ids issued in the window, following offsetMark pagination. */
@@ -144,14 +225,22 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
     return ids;
   }
 
-  private Map<String, Object> buildRow(String id, String apiKey, RawCache rawCache)
-      throws IOException {
+  /** The package summary, or null when govinfo has no such package (HTTP 404). */
+  private JsonNode readSummary(String id, String apiKey, RawCache rawCache) throws IOException {
     String summaryUrl = API + "/packages/" + id + "/summary";
-    JsonNode s;
     try (InputStream in = rawCache.openStream(summaryUrl,
         () -> get(summaryUrl, apiKey, API_INTERVAL_MS))) {
-      s = MAPPER.readTree(in);
+      return MAPPER.readTree(in);
+    } catch (HttpStatusException e) {
+      if (e.status == 404) {
+        return null;
+      }
+      throw e;
     }
+  }
+
+  private Map<String, Object> buildRow(String id, JsonNode s, RawCache rawCache)
+      throws IOException {
     String htmlUrl = CONTENT + id + "/html/" + id + ".htm";
     String html;
     try (InputStream in = rawCache.openStream(htmlUrl, () -> get(htmlUrl, null, CONTENT_INTERVAL_MS))) {
@@ -275,7 +364,7 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
         retry |= status == code;
       }
       if (!retry) {
-        throw new IOException("govinfo HTTP " + status + " from " + url);
+        throw new HttpStatusException(status, url);
       }
       if (status != -1) {
         lastError = new IOException("govinfo HTTP " + status + " from " + url);

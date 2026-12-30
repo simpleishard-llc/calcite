@@ -3,7 +3,8 @@
 -- Schema: lands
 -- Tables: national_forests, timber_sales, forest_inventory, forest_metrics,
 --         nps_units, nps_visitation, blm_field_offices, onrr_revenues,
---         va_facilities, federal_land_acreage_by_state
+--         va_facilities, federal_land_acreage_by_state, fs_grazing_allotments,
+--         fs_grazing_permit_lines, blm_grazing_allotments, frpp_real_property
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- NOTE: forest_inventory FIA API requires per-state EVALID; T1/T2 set to warn
@@ -1225,6 +1226,95 @@ FROM (SELECT COUNT(*) AS n
       WHERE state = 'Wyoming' AND fiscal_year >= 2020 AND leased_acres > 1000000);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: blm_oil_gas_lease_sales  (BLM Table 15, one row per competitive federal lease sale)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true));
+
+-- T2: FY2018-FY2025 hold 28+28+24+8+5+8+16+20 = 137 sales
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T2_row_count',
+  CASE WHEN n >= 130 THEN 'pass' ELSE 'fail' END,
+  n, 130, 'Expected at least 130 sales across FY2018-FY2025'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true) ORDER BY sale_date DESC LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+-- T5: all_same_value (type is the constant partition column)
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No constant columns' ELSE 'Constant columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT 'fiscal_year' AS column_name, COUNT(DISTINCT fiscal_year) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'state_office', COUNT(DISTINCT state_office) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'total_receipts', COUNT(DISTINCT total_receipts) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'parcels_offered', COUNT(DISTINCT parcels_offered) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+    UNION ALL SELECT 'parcels_sold', COUNT(DISTINCT parcels_sold) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+  )
+  WHERE d <= 1
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, state_office or sale_date rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+      WHERE fiscal_year IS NULL OR state_office IS NULL OR sale_date IS NULL);
+
+-- T7: expected ranges — sold cannot exceed offered, end date not before start, sale date inside its fiscal year
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T7_ranges',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows with sold > offered, negative values, end < start, or sale_date outside the fiscal year'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+      WHERE parcels_sold > parcels_offered OR acres_sold > acres_offered + 1
+         OR total_receipts < 0 OR parcels_offered < 0 OR acres_offered < 0
+         OR sale_end_date < sale_date
+         OR CAST(sale_date AS DATE) < MAKE_DATE(fiscal_year - 1, 10, 1)
+         OR CAST(sale_date AS DATE) > MAKE_DATE(fiscal_year, 9, 30));
+
+-- T8: PK-duplication guard — a repeated (fiscal_year, state_office, sale_date, parcels_offered) is a double load
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T8_pk_duplicates',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate (fiscal_year, state_office, sale_date, parcels_offered, acres_offered) keys'
+FROM (SELECT COUNT(*) AS dups FROM (
+        SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true)
+        GROUP BY fiscal_year, state_office, sale_date, parcels_offered, acres_offered HAVING COUNT(*) > 1));
+
+-- T9: known-value check — BLM reports 203 parcels offered and 153 sold across FY2024's 16 sales
+INSERT INTO dq_results
+SELECT 'lands', 'blm_oil_gas_lease_sales', 'T9_fy2024_totals',
+  CASE WHEN offered = 203 AND sold = 153 AND sales = 16 THEN 'pass' ELSE 'fail' END,
+  offered, 203, 'FY2024 totals from the BLM workbook footer: 16 sales, 203 parcels offered, 153 sold'
+FROM (SELECT SUM(parcels_offered) AS offered, SUM(parcels_sold) AS sold, COUNT(*) AS sales
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_oil_gas_lease_sales', allow_moved_paths := true) WHERE fiscal_year = 2024);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_land_acreage_by_state  (snapshot; CRS R42346, one row per state + DC)
 -- ─────────────────────────────────────────────────────────────
 
@@ -1385,8 +1475,409 @@ SELECT 'lands', 'nps_deferred_maintenance', 'T8_national_mall',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance', allow_moved_paths := true) WHERE park_name = 'National Mall and Memorial Parks' AND dmr_total_usd BETWEEN 1e9 AND 2e9);
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: nps_deferred_maintenance_history  (service-wide DM&R by fiscal year, CRS R48136 Table 2)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T2_row_count',
+  CASE WHEN n >= 10 THEN 'pass' ELSE 'fail' END,
+  n, 10, 'Expected FY2016-FY2025, one row per fiscal year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) ORDER BY fiscal_year LIMIT 12;
+
+-- T4: all_null_cols (method_change_note is NULL for years without a method change, not all years)
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (real_dollar_year and source_url are one value by design: one report, one base year)
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'real_dollar_year', 'source_url')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, dmr_nominal_usd or method_changed rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) WHERE fiscal_year IS NULL OR dmr_nominal_usd IS NULL OR method_changed IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T7_pk_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate fiscal_year rows'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT fiscal_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T7_method_note_consistent',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows where method_changed disagrees with method_change_note being present'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true)
+      WHERE method_changed <> (method_change_note IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T8_fy2025_matches_nps_page',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'FY2025 nominal DM&R within 1% of the NPS page grand total ($24,237M)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true)
+      WHERE fiscal_year = 2025 AND dmr_nominal_usd BETWEEN 24237000000 * 0.99 AND 24237000000 * 1.01);
+
+INSERT INTO dq_results
+SELECT 'lands', 'nps_deferred_maintenance_history', 'T8_fy2021_jump',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'FY2021 nominal DM&R is 1.5x-1.7x FY2020 (NPS-reported +60%, the method-change year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) a
+      JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/nps_deferred_maintenance_history', allow_moved_paths := true) b ON b.fiscal_year = a.fiscal_year - 1
+      WHERE a.fiscal_year = 2021 AND a.dmr_nominal_usd BETWEEN 1.5 * b.dmr_nominal_usd AND 1.7 * b.dmr_nominal_usd);
+
+-- ─────────────────────────────────────────────────────────────
 -- Final results
 -- ─────────────────────────────────────────────────────────────
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fs_grazing_allotments
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T2_row_count',
+  CASE WHEN n >= 7000 THEN 'pass' ELSE 'fail' END,
+  n, 7000, 'Minimum expected rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * EXCLUDE (type) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) LIMIT 3;
+
+-- as_of_date is the single read date of a snapshot.
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'as_of_date')
+);
+
+-- as_of_date is the single read date of a snapshot.
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'as_of_date')
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) WHERE allotment_cn IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T8_no_pk_duplication',
+  CASE WHEN total_rows = distinct_pk_rows THEN 'pass' ELSE 'fail' END,
+  total_rows, distinct_pk_rows, 'Rows must equal distinct primary keys'
+FROM (SELECT COUNT(*) AS total_rows, COUNT(DISTINCT (allotment_cn)) AS distinct_pk_rows FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T7_status_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Unexpected allotment_status'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) WHERE allotment_status IS NULL OR allotment_status NOT IN ('ACTIVE','VACANT','VACANT-UNAVAILABLE','FORAGE RESERVE'));
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T7_nfs_acres',
+  CASE WHEN n BETWEEN 60000000 AND 130000000 THEN 'pass' ELSE 'fail' END,
+  n, 60000000, 'National Forest System acres across allotments'
+FROM (SELECT SUM(nfs_acres) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) WHERE TRUE);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T7_elk_ridge',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Elk Ridge allotment present on the Pinedale district (Bridger-Teton)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) WHERE allotment_name = 'ELK RIDGE' AND region_code = '04' AND forest_code = '03' AND admin_org_name = 'PINEDALE RANGER DISTRICT');
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_allotments', 'T7_geometry_coverage',
+  CASE WHEN n >= 0.9 THEN 'pass' ELSE 'fail' END,
+  n, 0.9, 'Share of allotments with a boundary'
+FROM (SELECT AVG(CASE WHEN geometry_wkt IS NOT NULL THEN 1 ELSE 0 END) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) WHERE TRUE);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fs_grazing_permit_lines
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T2_row_count',
+  CASE WHEN n >= 11000 THEN 'pass' ELSE 'fail' END,
+  n, 11000, 'Minimum expected rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * EXCLUDE (type) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true) LIMIT 3;
+
+-- as_of_date is the single read date of a snapshot; line_type is PMT_USE on every line at source.
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'as_of_date', 'line_type')
+);
+
+-- as_of_date is the single read date of a snapshot; line_type is PMT_USE on every line at source.
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'as_of_date', 'line_type')
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true) WHERE allotment_cn IS NULL OR permit_cn IS NULL OR line_number IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T8_no_pk_duplication',
+  CASE WHEN total_rows = distinct_pk_rows THEN 'pass' ELSE 'fail' END,
+  total_rows, distinct_pk_rows, 'Rows must equal distinct primary keys'
+FROM (SELECT COUNT(*) AS total_rows, COUNT(DISTINCT (allotment_cn, permit_cn, line_number, managing_org_id)) AS distinct_pk_rows FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T7_negative_use',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Negative AUMs, head months or head count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true) WHERE aums < 0 OR head_months < 0 OR livestock_count < 0);
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T7_active_aums',
+  CASE WHEN n BETWEEN 5000000 AND 14000000 THEN 'pass' ELSE 'fail' END,
+  n, 5000000, 'Permitted AUMs on ACTIVE lines'
+FROM (SELECT SUM(aums) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true) WHERE line_status = 'ACTIVE');
+
+INSERT INTO dq_results
+SELECT 'lands', 'fs_grazing_permit_lines', 'T7_orphan_allotments',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Permit lines whose allotment is absent from fs_grazing_allotments'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true) p WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_allotments', allow_moved_paths := true) a WHERE a.allotment_cn = p.allotment_cn));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: blm_grazing_allotments
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T2_row_count',
+  CASE WHEN n >= 18000 THEN 'pass' ELSE 'fail' END,
+  n, 18000, 'Minimum expected rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * EXCLUDE (type) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) LIMIT 3;
+
+-- as_of_date is the single read date of a snapshot.
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'as_of_date')
+);
+
+-- as_of_date is the single read date of a snapshot.
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'as_of_date')
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) WHERE global_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T8_no_pk_duplication',
+  CASE WHEN total_rows = distinct_pk_rows THEN 'pass' ELSE 'fail' END,
+  total_rows, distinct_pk_rows, 'Rows must equal distinct primary keys'
+FROM (SELECT COUNT(*) AS total_rows, COUNT(DISTINCT (global_id)) AS distinct_pk_rows FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T7_admin_state',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'admin_state outside the BLM grazing states'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) WHERE admin_state NOT IN ('AZ','CA','CO','ID','MT','NV','NM','OR','UT','WY'));
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T7_wyoming',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END,
+  n, 3000, 'Wyoming-administered polygons'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) WHERE admin_state = 'WY');
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T7_gis_acres',
+  CASE WHEN n BETWEEN 150000000 AND 300000000 THEN 'pass' ELSE 'fail' END,
+  n, 150000000, 'Total polygon acres (all ownerships)'
+FROM (SELECT SUM(gis_acres) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) WHERE TRUE);
+
+INSERT INTO dq_results
+SELECT 'lands', 'blm_grazing_allotments', 'T7_geometry_coverage',
+  CASE WHEN n >= 0.99 THEN 'pass' ELSE 'fail' END,
+  n, 0.99, 'Share of polygons with a boundary'
+FROM (SELECT AVG(CASE WHEN geometry_wkt IS NOT NULL THEN 1 ELSE 0 END) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/blm_grazing_allotments', allow_moved_paths := true) WHERE TRUE);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: frpp_real_property  (snapshot; one row per federal building / structure / land parcel)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T2_row_count',
+  CASE WHEN n >= 300000 THEN 'pass' ELSE 'fail' END,
+  n, 300000, 'FY2025 civilian public data set has 307,109 asset rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (fiscal_year is one value by design: a single-vintage snapshot)
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'year', 'fiscal_year')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL fiscal_year, reporting_agency_code or real_property_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE fiscal_year IS NULL OR reporting_agency_code IS NULL OR real_property_id IS NULL);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T7_pk_uniqueness',
+  CASE WHEN dups = 0 THEN 'pass' ELSE 'fail' END,
+  dups, 0, 'Duplicate (fiscal_year, reporting_agency_code, real_property_id, real_property_type, using_agency_code, using_bureau_code) keys'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) GROUP BY fiscal_year, reporting_agency_code, real_property_id, COALESCE(real_property_type, ''), COALESCE(using_agency_code, ''), COALESCE(using_bureau_code, '') HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_building_square_feet',
+  CASE WHEN total BETWEEN 0.9e9 AND 1.4e9 THEN 'pass' ELSE 'fail' END,
+  total, 1.12e9, 'Sum of square_feet over buildings; FY2025 civilian public file totals about 1.12 billion sq ft'
+FROM (SELECT SUM(square_feet) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE real_property_type = 'Building');
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_replacement_value',
+  CASE WHEN total BETWEEN 0.5e12 AND 1.0e12 THEN 'pass' ELSE 'fail' END,
+  total, 0.72e12, 'Sum of replacement_value_usd; FY2025 civilian public file totals about $0.72 trillion'
+FROM (SELECT SUM(replacement_value_usd) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_condition_index_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'condition_index above 100 (the source also publishes 2,307 negative values where repair needs exceed replacement value; those are kept as received)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE condition_index > 100);
+
+INSERT INTO dq_results
+SELECT 'lands', 'frpp_real_property', 'T8_withheld_rows',
+  CASE WHEN n BETWEEN 400 AND 900 THEN 'pass' ELSE 'fail' END,
+  n, 612, 'FOIA/national-security withheld rows (real_property_type NULL); FY2025 file has 612'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/frpp_real_property', allow_moved_paths := true) WHERE real_property_type IS NULL);
+
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;

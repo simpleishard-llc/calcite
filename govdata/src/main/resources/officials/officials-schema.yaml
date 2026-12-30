@@ -9,8 +9,10 @@
 #   - Federal Judicial Center (fjc.gov) — Administrative Office of the U.S. Courts
 #     * judges.csv       — every Article III judge, all appointments, career dates
 #   - unitedstates/congress-legislators (GitHub, CC0) — committees, subcommittees,
-#     and current committee/subcommittee membership rosters. Added 2026-08-24 as this
-#     schema's one community-aggregator exception, after confirming live that no
+#     current committee/subcommittee membership rosters, and the 1789-present
+#     legislator_terms roster (Congress.gov's per-Congress member endpoint returns
+#     nothing before the 70th Congress and partial rosters before the 93rd, checked
+#     2026-12-04). Added 2026-08-24 as this schema's community-aggregator exception, after confirming live that no
 #     official source carries this data: the Congress.gov API's /v3/committee
 #     endpoint exposes committee metadata, bills, reports, and nominations, but NOT
 #     jurisdiction text or member roster assignments (verified against the live API,
@@ -50,16 +52,17 @@ dataLagYears: 0
 materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
-  Federally elected and federally appointed officeholders. `members` covers every
-  person who has served in the House or Senate (Congress.gov API, the modernized
-  successor to the Biographical Directory of the U.S. Congress). `nominations` covers
+  Federally elected and federally appointed officeholders. `legislator_terms` covers every
+  person who has served in the House or Senate from 1789 to the present, one row per term
+  (unitedstates/congress-legislators). `members` holds per-Congress rows for recent
+  Congresses (Congress.gov API). `nominations` covers
   PAS nominations — the live pipeline of Senate-confirmed appointed officials, from
   receipt through committee action to confirmation/withdrawal. `federal_judges` covers
   every Article III judge ever commissioned, including appointing president and
   confirmation history, from the Federal Judicial Center's own biographical database.
   `member_ideology` holds Voteview DW-NOMINATE ideology scores per member per Congress (UCLA).
   `committees` and `committee_membership` cover House/Senate/Joint committee structure,
-  jurisdiction, and current rosters — the one table pair in this schema sourced from a
+  jurisdiction, and current rosters — sourced, like legislator_terms, from a
   community-maintained aggregator (unitedstates/congress-legislators) rather than a
   government system of record directly, because no official source exposes committee
   membership or jurisdiction in structured form; see the header comment above.
@@ -70,7 +73,8 @@ comment: >
   margin and seats won per cycle. The 3 November 2026 general election is not loaded in any of
   them: House rows are expected after the Clerk's 2026 statistics volume (around March 2027) and
   Senate rows later still, with the Lab's next release. `governor_election_results` (2006-2024, Cha and Kuriwaki,
-  Harvard Dataverse) holds governor returns by state, year and candidate.
+  Harvard Dataverse) holds governor returns by state, year and candidate; the November 2026
+  governor races are not loaded until that dataset publishes a release that holds them.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -185,7 +189,8 @@ partitionedTables:
     comment: >
       Every House/Senate member per Congress they served, from the Congress.gov API
       per-Congress member list endpoint (the modernized Biographical Directory of the
-      U.S. Congress). One row per (bioguide_id, congress) pair — a member serving
+      U.S. Congress). Recent Congresses only: for the full 1789-present roster use
+      legislator_terms. One row per (bioguide_id, congress) pair — a member serving
       multiple congresses has multiple rows. `terms_json` is the member's full chamber
       service history (all congresses, not just this row's), as a JSON array of
       {chamber, start_year, end_year}. `party_name` is the party held in this row's
@@ -932,7 +937,7 @@ partitionedTables:
       House, Senate, and Joint standing/select committees and their subcommittees, from
       the unitedstates/congress-legislators project's committees-current.yaml — a
       CC0-licensed, near-continuously-updated mirror of official House/Senate committee
-      pages. The one community-aggregator source in this schema: verified live that the
+      pages. A community-aggregator source: verified live that the
       Congress.gov API's /v3/committee endpoint carries no jurisdiction text and no
       member roster (see the schema header). One row per full committee and one row per
       subcommittee, linked via parent_committee_id; committee_id is the join key into
@@ -1095,6 +1100,185 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   # ---------------------------------------------------------------------------
+  # LEGISLATOR_TERMS — full 1789-present roster (unitedstates/congress-legislators)
+  # ---------------------------------------------------------------------------
+  - name: legislator_terms
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=legislator_terms/roster=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: roster
+          type: VARCHAR
+    comment: >
+      Every person who has served in the U.S. Senate or House of Representatives from
+      1789 to the present, one row per term of service, with name, birth date, gender,
+      state, district, Senate class, party and term dates. Source: the
+      unitedstates/congress-legislators project (CC0), a community-maintained dataset
+      built from the Biographical Directory of the U.S. Congress. Use this table for
+      historical counts and careers, e.g. senators ever = COUNT(DISTINCT bioguide_id)
+      WHERE chamber = 'Senate'. A term is not a Congress: a Senate term spans up to
+      three Congresses. roster is 'current' for people serving today (all their terms)
+      and 'historical' for everyone else. For per-Congress rows from Congress.gov see
+      members, which covers only recent Congresses.
+
+    dimensions:
+      type:
+        - legislator_terms
+      roster:
+        - historical
+        - current
+
+    columns:
+      - name: bioguide_id
+        type: string
+        nullable: false
+        comment: >
+          Bioguide identifier; joins to members.bioguide_id, member_ideology.bioguide_id and committee_membership.bioguide_id
+      - name: term_number
+        type: integer
+        nullable: false
+        comment: >
+          1-based position of this term in the person's career, in the order the source lists it
+      - name: chamber
+        type: string
+        nullable: false
+        comment: >
+          Senate or House (House includes non-voting territorial delegates and resident commissioners)
+      - name: term_start
+        type: string
+        nullable: false
+        comment: >
+          First day of the term (YYYY-MM-DD)
+      - name: term_end
+        type: string
+        nullable: false
+        comment: >
+          Last day of the term (YYYY-MM-DD); the scheduled end for a term still being served
+      - name: first_name
+        type: string
+        nullable: true
+        comment: >
+          First name
+      - name: middle_name
+        type: string
+        nullable: true
+        comment: >
+          Middle name or initial
+      - name: last_name
+        type: string
+        nullable: true
+        comment: >
+          Last name
+      - name: suffix
+        type: string
+        nullable: true
+        comment: >
+          Name suffix, e.g. Jr., III
+      - name: nickname
+        type: string
+        nullable: true
+        comment: >
+          Nickname
+      - name: official_full_name
+        type: string
+        nullable: true
+        comment: >
+          Full name as published by the chamber; mostly null for members who left before 2012
+      - name: birth_date
+        type: string
+        nullable: true
+        comment: >
+          Date of birth (YYYY-MM-DD); null where unknown
+      - name: gender
+        type: string
+        nullable: true
+        comment: >
+          M or F
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: >
+          Two-letter state or territory code, including defunct territories (DK Dakota, OL Orleans, PI Philippines)
+      - name: district
+        type: integer
+        nullable: true
+        comment: >
+          House district (0 = at-large); null for senators and where the source does not know the district
+      - name: senate_class
+        type: integer
+        nullable: true
+        comment: >
+          Senate class 1, 2 or 3; null for House terms
+      - name: state_rank
+        type: string
+        nullable: true
+        comment: >
+          junior or senior; populated only for recent Senate terms
+      - name: party
+        type: string
+        nullable: true
+        comment: >
+          Party for the term, in the source's historical labels (e.g. Federalist, Whig, Jackson, Democrat, Republican); null where unrecorded
+      - name: caucus
+        type: string
+        nullable: true
+        comment: >
+          Party an independent caucuses with, where recorded
+      - name: party_affiliations_json
+        type: string
+        nullable: true
+        comment: >
+          JSON array of {start, end, party} for a term with a mid-term party change; null otherwise
+      - name: how_seated
+        type: string
+        nullable: true
+        comment: >
+          appointment or special-election where the source records it; null otherwise, which does not by itself mean a regular election
+      - name: end_type
+        type: string
+        nullable: true
+        comment: >
+          special-election where the source marks the term as ending at one; null otherwise
+      - name: roster
+        type: VARCHAR
+        comment: current (serving today) or historical
+
+    source:
+      type: http
+      url: "https://unitedstates.github.io/congress-legislators/legislators-{roster}.json"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.officials.CongressLegislatorTermsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=legislator_terms/roster=*/"
+      partition:
+        columns: [type, roster]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: legislator_terms
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
   # ELECTORAL_COLLEGE_VOTES — presidential/VP electoral votes by state, per election
   # ---------------------------------------------------------------------------
   - name: electoral_college_votes
@@ -1106,7 +1290,7 @@ partitionedTables:
       contiguous: false
       years: [1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024]
       rowCount: 1348
-      checkedAt: "2026-12-28T17:14:06Z"
+      checkedAt: "2026-12-29T18:21:57Z"
     partitions: *year_partition
     comment: >
       Electoral College vote allocation by state, for President and Vice President,
@@ -1211,7 +1395,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 423
-      checkedAt: "2026-12-28T17:14:07Z"
+      checkedAt: "2026-12-29T18:22:00Z"
     partitions: *year_partition
     comment: >
       Popular vote totals by state and candidate for the presidential general
@@ -1563,6 +1747,99 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
         tableName: house_election_results
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # WHITE_HOUSE_STAFF — annual Report to Congress on White House Office Personnel
+  # ---------------------------------------------------------------------------
+  - name: white_house_staff
+    # One snapshot of every report (year is a column, not a partition). The reports are PDFs posted
+    # once a year around July 1; WhiteHouseStaffParser.REPORTS lists their URLs (they follow no
+    # pattern) and is extended each July. The hash probe skips the write when nothing changed.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=white_house_staff/*.parquet"
+    partitions: *type_partition
+    comment: >
+      Every person on the White House Office payroll as of the "As of" date of each annual Report
+      to Congress on White House Office Personnel (3 U.S.C. 105): one row per person per report,
+      with status (Employee or Detailee), annual salary and position title, 2017 to 2026 (reports
+      dated 2017-06-30, 2018-06-29, 2019-06-28, 2020-06-26, then July 1 of each later year). A
+      person who stays appears once per year, so a name present in a year's report was on the
+      White House staff on that date; absence from one report does not exclude an earlier or later
+      stint. Names are printed surname first and the case differs by year (upper case in 2025 and
+      2026), so match case-insensitively. position_title is the title as printed, with wrapped
+      lines joined. salary is annual dollars and is null for the 5 detailees in the 2020 report,
+      whose pay the report withholds under the OPM Data Release Policy; every other row has one.
+      The report covers the White House Office only: not the rest of the Executive Office of the
+      President, not the Vice President's staff, and not personnel of security or sensitive
+      agencies (withheld from public release, provided to Congress separately). The 2017 to 2020
+      reports are hosted on the Trump White House archive and 2021 to 2024 on the Biden White House
+      archive; both are the White House's own publications. This is a point-in-time roster, not
+      hire or departure dates.
+
+    dimensions:
+      type:
+        - white_house_staff
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: 'Year of the report''s "As of" date; PK component'
+      - name: name
+        type: string
+        nullable: false
+        comment: 'Name as printed, surname first (e.g. "Bannon, Stephen K."); upper case in some years; PK component'
+      - name: status
+        type: string
+        nullable: false
+        comment: "'Employee' (on the White House payroll) or 'Detailee' (on loan from another agency)"
+      - name: salary
+        type: double
+        nullable: true
+        comment: 'Annual salary in dollars; 0 for unpaid commission members; null only for the 5 withheld detailee rows of 2020'
+      - name: pay_basis
+        type: string
+        nullable: true
+        comment: "'Per Annum' for every row that has a salary; null where the salary is withheld"
+      - name: position_title
+        type: string
+        nullable: false
+        comment: 'Position title as printed, upper case in most years; PK component (one person can hold two positions)'
+      - name: report_url
+        type: string
+        nullable: false
+        comment: 'URL of the report PDF the row was read from'
+
+    source:
+      type: http
+      # Placeholder URL: WhiteHouseStaffProvider downloads every report in
+      # WhiteHouseStaffParser.REPORTS through rawCache itself.
+      url: "https://www.whitehouse.gov/disclosures/"
+      method: GET
+      response:
+        format: json  # ignored: WhiteHouseStaffProvider returns rows directly
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.officials.WhiteHouseStaffProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=white_house_staff/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/officials"
+        tableName: white_house_staff
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -1995,8 +2272,9 @@ partitionedTables:
       off-year races of Kentucky, Louisiana, Mississippi, New Jersey and Virginia from 2007 to
       2021 (2007 and 2011, 2015, 2019: KY, LA, MS; 2009, 2013, 2017, 2021: NJ, VA; West Virginia
       2011 and Utah 2010 are specials). The 2023 off-year races (Kentucky, Louisiana,
-      Mississippi) and the 2025 races (New Jersey, Virginia) are not in the release; the 2026
-      cycle is not certified and is not included. Not covered: elections before 2006 and every
+      Mississippi) and the 2025 races (New Jersey, Virginia) are not in the release. The
+      3 November 2026 governor races are NOT loaded (no rows for 2026): the release ends at 2024,
+      and they are loaded once a release that holds them is published. Not covered: elections before 2006 and every
       primary. Georgia (2006, 2010, 2014, 2018, 2022) and Louisiana
       (2007, 2011, 2015, 2019) carry runoff_flag = false on their rows and no other state has the
       flag. Joins:
@@ -2129,7 +2407,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 1412588
-      checkedAt: "2026-12-28T17:14:11Z"
+      checkedAt: "2026-12-29T18:22:12Z"
     partitions: *year_partition
     comment: >
       Federal government employment: civilian federal employees (workforce size, headcount) by
@@ -2258,7 +2536,7 @@ partitionedTables:
       distinctYears: 22
       contiguous: true
       rowCount: 3132809
-      checkedAt: "2026-12-28T17:14:15Z"
+      checkedAt: "2026-12-29T18:22:18Z"
     partitions: *year_partition
     comment: >
       Federal civilian separations (quits, retirements, terminations, transfers out) and
@@ -2389,6 +2667,8 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+  white_house_staff:
+    primaryKey: [year, name, position_title]
   federal_workforce_by_agency:
     primaryKey: [snapshot_month, agency_code, agency_subelement_code, agency_subelement, state_abbr, country_name]
   federal_workforce_flows:
@@ -2432,6 +2712,16 @@ constraints:
     # President rows and a few early members.
   committees:
     primaryKey: [committee_id]
+  legislator_terms:
+    primaryKey: [bioguide_id, chamber, term_start]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: >
+          Non-enforcing: state_ref covers 50 states + DC, so territorial delegates and
+          defunct territories do not resolve.
   committee_membership:
     # Non-enforcing: bioguide_id targets one component of members' composite
     # [bioguide_id, congress] key, since this file carries no congress number of its

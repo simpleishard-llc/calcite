@@ -361,6 +361,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  year_range_pce_monthly: &year_range_pce_monthly
+    type: yearRange
+    # Monthly NIPA PCE price indexes (pce_price_indexes, pce_underlying_price_indexes). BEA's first
+    # monthly year for these tables is 1959; the current year's months are published within it, so
+    # the range carries no lag. A year BEA has not published answers error 201, which the BEA
+    # response check treats as an empty result.
+    start: "${GOVDATA_START_YEAR:1959}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   year_range_from_2000: &year_range_from_2000
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -371,6 +381,12 @@ dimension_values:
   bea_frequencies: &bea_frequencies
     - A   # Annual
     - Q   # Quarterly
+
+  # national_accounts only: adds M for the monthly-only NIPA Table 2.6 (T20600).
+  bea_frequencies_with_monthly: &bea_frequencies_with_monthly
+    - A   # Annual
+    - Q   # Quarterly
+    - M   # Monthly (T20600 only)
 
   # --- FRED Series ---
   # Curated FRED series — covers all SQL view dependencies. Shared by the fred_indicators
@@ -389,6 +405,15 @@ dimension_values:
     - "T10Y3M"
     - "T10YIE"
     - "BAMLC0A0CM"
+    # Money markets, time deposits, short-term funding
+    - "SOFR"            # Secured Overnight Financing Rate (NY Fed), daily, percent, from April 2018
+    - "DTB6"            # 6-month Treasury bill secondary market rate, discount basis, daily, percent
+    - "TB6MS"           # 6-month Treasury bill secondary market rate, discount basis, monthly average, percent
+    - "MMMFFAQ027S"     # money market funds total financial assets (Fed Z.1), quarterly, millions of dollars
+    - "WRMFNS"          # retail money market fund balances (Fed H.6), weekly, billions of dollars
+    - "WIMFNS"          # institutional money market fund balances (Fed H.6), weekly, billions of dollars, discontinued
+    - "STDSL"           # small-denomination time deposits, under $100,000 (retail CDs, Fed H.6), monthly, billions
+    - "LTDACBW027SBOG"  # large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions
     # Monetary aggregates & Fed balance sheet
     - "M1SL"
     - "M2SL"
@@ -598,7 +623,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 10150
-      checkedAt: "2026-12-28T16:43:49Z"
+      checkedAt: "2026-12-29T17:40:22Z"
     partitions: *standard_partitions
     comment: >
       U.S. employment and unemployment statistics from BLS including national unemployment rate, labor force participation, job openings, and employment by sector. Also includes CPS unemployment rate, labor force participation rate, and employment-population ratio broken out by educational attainment for ages 25 and over (seasonally adjusted), and CPS labor force/employment/unemployment level unemployment rate, and labor force participation rate broken out by veteran status (total veterans, nonveterans, Gulf War-era II veterans; not seasonally adjusted). Updated monthly with seasonal adjustments. Each row is the CURRENT (most-revised) value only; for first-print vs. revised payroll figures (size and direction of revisions, benchmark revisions) use ces_revision_vintages, which carries the as-published history of total nonfarm and total private payrolls. Monthly labor force status of foreign-born vs native-born people is in labor_force_nativity.
@@ -886,7 +911,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3857
-      checkedAt: "2026-12-28T16:43:52Z"
+      checkedAt: "2026-12-29T17:40:25Z"
     partitions: *standard_partitions
     comment: >
       Monthly nonfarm payroll employment (CES, establishment survey), seasonally adjusted, in
@@ -1049,7 +1074,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 11472
-      checkedAt: "2026-12-28T16:43:54Z"
+      checkedAt: "2026-12-29T17:40:27Z"
     partitions: *standard_partitions
     comment: >
       Monthly employment of foreign-born (immigrant) and native-born workers: U.S. labor force
@@ -1258,7 +1283,7 @@ partitionedTables:
       distinctYears: 114
       contiguous: true
       rowCount: 25390
-      checkedAt: "2026-12-28T16:43:58Z"
+      checkedAt: "2026-12-29T17:40:31Z"
     partitions: *standard_partitions
     comment: >
       National monthly CPI-U (all items, core less food and energy, shelter, rent, owners'
@@ -1554,7 +1579,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 860
-      checkedAt: "2026-12-28T16:44:03Z"
+      checkedAt: "2026-12-29T17:40:36Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U all items index level (not seasonally adjusted, base 1982-84=100) for the 4
@@ -1698,7 +1723,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 2047
-      checkedAt: "2026-12-28T16:44:05Z"
+      checkedAt: "2026-12-29T17:40:41Z"
     partitions: *standard_partitions
 
     # Dimension definitions for iteration
@@ -1891,7 +1916,7 @@ partitionedTables:
       distinctYears: 92
       contiguous: true
       rowCount: 7825
-      checkedAt: "2026-12-28T16:44:10Z"
+      checkedAt: "2026-12-29T17:40:45Z"
     partitions: *standard_partitions
     # BLS republishes cu.data.11.USFoodBeverage on every monthly CPI release. A HEAD probe of
     # Last-Modified re-triggers ingest when the file changes, matching the BEA bulk-download
@@ -2010,7 +2035,7 @@ partitionedTables:
       distinctYears: 32
       contiguous: true
       rowCount: 28899
-      checkedAt: "2026-12-28T16:44:13Z"
+      checkedAt: "2026-12-29T17:40:48Z"
     partitions: *standard_partitions
     # BLS republishes ap.data.0.Current on every monthly CPI release. A HEAD probe of
     # Last-Modified re-triggers ingest when the file changes (same as food_cpi). Average prices
@@ -2147,7 +2172,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 812
-      checkedAt: "2026-12-28T16:44:15Z"
+      checkedAt: "2026-12-29T17:40:50Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U Food at Home (SAF11) index level (not seasonally adjusted, base 1982-84=100)
@@ -2293,7 +2318,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3294
-      checkedAt: "2026-12-28T16:44:18Z"
+      checkedAt: "2026-12-29T17:40:52Z"
     partitions: *standard_partitions
 
     dimensions:
@@ -2451,7 +2476,7 @@ partitionedTables:
       distinctYears: 114
       contiguous: true
       rowCount: 5756
-      checkedAt: "2026-12-28T16:44:22Z"
+      checkedAt: "2026-12-29T17:40:56Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U Apparel (SAA) index level and its subcomponents — Men's and boys'
@@ -2569,7 +2594,7 @@ partitionedTables:
       distinctYears: 92
       contiguous: true
       rowCount: 3386
-      checkedAt: "2026-12-28T16:44:27Z"
+      checkedAt: "2026-12-29T17:41:00Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U Furniture and bedding (SEHJ, + Bedroom/Living-kitchen-dining/Other
@@ -2691,7 +2716,7 @@ partitionedTables:
       distinctYears: 92
       contiguous: true
       rowCount: 22060
-      checkedAt: "2026-12-28T16:44:31Z"
+      checkedAt: "2026-12-29T17:41:06Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U vehicle price indexes, U.S. city average only (area 0000), base
@@ -2826,7 +2851,7 @@ partitionedTables:
       distinctYears: 77
       contiguous: true
       rowCount: 4008
-      checkedAt: "2026-12-28T16:44:34Z"
+      checkedAt: "2026-12-29T17:41:12Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U Recreation item indexes, U.S. city average only (area 0000), not
@@ -2948,7 +2973,7 @@ partitionedTables:
       distinctYears: 39
       contiguous: true
       rowCount: 744
-      checkedAt: "2026-12-28T16:44:38Z"
+      checkedAt: "2026-12-29T17:41:15Z"
     partitions: *standard_partitions
     comment: >
       Monthly CPI-U Information technology commodities (SEEE: computers, peripherals,
@@ -3064,7 +3089,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 1182101
-      checkedAt: "2026-12-28T16:44:42Z"
+      checkedAt: "2026-12-29T17:41:19Z"
     partitions: *standard_partitions
     comment: >
       Monthly BLS Producer Price Index by INDUSTRY (PPI survey PC, series ids PCU...), by NAICS
@@ -3193,7 +3218,7 @@ partitionedTables:
       distinctYears: 33
       contiguous: true
       rowCount: 1317214
-      checkedAt: "2026-12-28T16:44:46Z"
+      checkedAt: "2026-12-29T17:41:23Z"
     partitions: *standard_partitions
     comment: >
       Monthly BLS Producer Price Index by COMMODITY (PPI survey WP, series ids WPU/WPS): producer
@@ -3319,7 +3344,7 @@ partitionedTables:
       distinctYears: 88
       contiguous: true
       rowCount: 1091878
-      checkedAt: "2026-12-28T16:44:51Z"
+      checkedAt: "2026-12-29T17:41:28Z"
     partitions: *standard_partitions
     comment: >
       Monthly employment by industry (22 NAICS supersectors: manufacturing, construction, retail,
@@ -3468,7 +3493,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 3012
-      checkedAt: "2026-12-28T16:44:53Z"
+      checkedAt: "2026-12-29T17:41:30Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3708,7 +3733,7 @@ partitionedTables:
       distinctYears: 24
       contiguous: true
       rowCount: 3317
-      checkedAt: "2026-12-28T16:44:56Z"
+      checkedAt: "2026-12-29T17:41:33Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -3839,7 +3864,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 8231
-      checkedAt: "2026-12-28T16:44:58Z"
+      checkedAt: "2026-12-29T17:41:38Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4101,7 +4126,7 @@ partitionedTables:
       distinctYears: 23
       contiguous: true
       rowCount: 426959
-      checkedAt: "2026-12-28T16:45:01Z"
+      checkedAt: "2026-12-29T17:41:40Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4224,7 +4249,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 2102
-      checkedAt: "2026-12-28T16:45:03Z"
+      checkedAt: "2026-12-29T17:41:44Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4496,7 +4521,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 97493
-      checkedAt: "2026-12-28T16:45:06Z"
+      checkedAt: "2026-12-29T17:41:48Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -4629,7 +4654,7 @@ partitionedTables:
       distinctYears: 36
       contiguous: true
       rowCount: 4495052
-      checkedAt: "2026-12-28T16:45:16Z"
+      checkedAt: "2026-12-29T17:42:01Z"
     # QCEW data year Y stays preliminary until it is finalized alongside the following year's Q1
     # release (~Sept Y+1), and BLS rewrites the annual singlefile in between. Reopening the 2 most
     # recently published years picks up that preliminary-to-final rewrite; BLS does not edit the
@@ -4811,7 +4836,7 @@ partitionedTables:
       distinctYears: 36
       contiguous: true
       rowCount: 156169
-      checkedAt: "2026-12-28T16:45:21Z"
+      checkedAt: "2026-12-29T17:42:05Z"
     # Same BLS per-year zip as state_wages (filtered to area_fips='US000' below), so the
     # same preliminary-to-final rewrite applies — see the comment on state_wages.
     lookbackPeriods: 2
@@ -4982,7 +5007,7 @@ partitionedTables:
       distinctYears: 78
       contiguous: true
       rowCount: 5721097
-      checkedAt: "2026-12-28T16:45:26Z"
+      checkedAt: "2026-12-29T17:42:21Z"
     partitions: *standard_partitions
     comment: >
       Monthly all-employees counts (thousands) by industry for every U.S. metropolitan area and
@@ -5122,7 +5147,7 @@ partitionedTables:
       distinctYears: 88
       contiguous: true
       rowCount: 843712
-      checkedAt: "2026-12-28T16:45:30Z"
+      checkedAt: "2026-12-29T17:42:28Z"
     partitions: *standard_partitions
     comment: >
       Monthly national nonfarm payroll employment (all employees, thousands) for every NAICS
@@ -5253,6 +5278,151 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- NATIONAL INDUSTRY HOURS AND EARNINGS (BLS CES) ---
+  - name: national_industry_earnings
+    # Same bulk flat file as national_industry_employment (BLS republishes it, with revisions,
+    # on each monthly release), filtered to the hours-and-earnings data types instead of
+    # data type 01. No year dimension: each row's own year selects its year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=national_industry_earnings/frequency=*/year=*/national_industry_earnings.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly average hourly earnings (dollars), average weekly hours and average weekly earnings
+      (dollars) of all employees for every NAICS industry BLS publishes in the Current Employment
+      Statistics (CES / establishment survey) program, down to detailed industries such as
+      residential building construction (20236100) and residential remodelers (20236118), both
+      seasonally adjusted (S) and not seasonally adjusted (U). Where this table is the wage
+      level by industry, national_industry_employment is the payroll headcount for the same
+      industry codes and wage_growth holds the total-private wage series only.
+      SERIES ID LAYOUT (13 characters): CE + seasonal(1: S or U) + industry code(8) + data type(2).
+      data_type 03 = average hourly earnings of all employees (dollars), 02 = average weekly hours
+      of all employees, 11 = average weekly earnings of all employees (dollars). Examples:
+      CES2023611803 residential remodelers hourly earnings, CES2023610003 residential building
+      construction hourly earnings (both seasonally adjusted). Production and nonsupervisory
+      employee series (other data types) and overtime hours are not loaded. Not every industry
+      carries every data type or every month; BLS publishes hours and earnings for fewer
+      detailed industries than it publishes employment for. Decode industry_code with
+      https://download.bls.gov/pub/time.series/ce/ce.industry (not loaded as a table).
+      Latest months are preliminary: footnotes = 'P'. ALWAYS filter on data_type: value is
+      dollars for 03 and 11 and hours for 02, so averaging across data types is meaningless.
+      One row per (series, year, period).
+
+    dimensions:
+      type:
+        - national_industry_earnings
+      frequency: *monthly_frequency
+
+    # BLS CE-program flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS CES series identifier, 13 characters: CES (seasonally adjusted) or CEU (not
+          seasonally adjusted) + 8-digit industry code + 2-digit data type. Long-format: one row
+          per (series, period), so ALWAYS filter on series or on industry_code, seasonal and
+          data_type. E.g. CES2023611803 is residential remodelers average hourly earnings,
+          seasonally adjusted.
+        source: series_id
+      - name: industry_code
+        type: string
+        nullable: true
+        comment: >
+          8-digit CES industry code, characters 4-11 of the series id (the first two digits are the
+          supersector). 20236100 = residential building construction, 20236118 = residential
+          remodelers, 05000000 = total private.
+        source: industryCode
+        expression: "SUBSTR(TRIM(series), 4, 8)"
+      - name: seasonal
+        type: string
+        nullable: true
+        comment: "S = seasonally adjusted (series prefix CES), U = not seasonally adjusted (prefix CEU)"
+        source: seasonal
+        expression: "SUBSTR(TRIM(series), 3, 1)"
+      - name: data_type
+        type: string
+        nullable: true
+        comment: >
+          2-digit CES data type, characters 12-13 of the series id: 03 = average hourly earnings of
+          all employees (dollars), 02 = average weekly hours of all employees (hours), 11 = average
+          weekly earnings of all employees (dollars).
+        source: dataType
+        expression: "SUBSTR(TRIM(series), 12, 2)"
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: BLS period identifier (M01-M12 monthly, M13 annual average)
+        source: period
+      - name: period_name
+        type: string
+        source: periodName
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE period WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE period END"
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          The series value in the unit its data_type implies: dollars per hour (03), hours per week
+          (02), dollars per week (11).
+        source: value
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes for the data point (P = preliminary)
+        source: footnote_codes
+
+    # Same bulk flat-file source as national_industry_employment; the row filter keeps only the
+    # all-employee hours and earnings data types (02, 03, 11).
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/ce/ce.data.0.AllCESSeries"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      rowFilter:
+        column: series_id
+        pattern: '^CE[SU]\d{8}(02|03|11)\s*$'
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=national_industry_earnings/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.2
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- METRO WAGES ---
   - name: metro_wages
     # BLS QCEW revises the most recent quarters as it finalizes each year's annual
@@ -5269,7 +5439,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 10073699
-      checkedAt: "2026-12-28T16:45:33Z"
+      checkedAt: "2026-12-29T17:42:32Z"
     partitions: *standard_partitions
     comment: >
       Annual establishment counts, employment levels, total wages, average weekly wage, and
@@ -5425,7 +5595,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 55034569
-      checkedAt: "2026-12-28T16:45:36Z"
+      checkedAt: "2026-12-29T17:42:49Z"
     # Same BLS per-year zip as state_wages (filtered differently by rowFilter below), so the
     # same preliminary-to-final rewrite applies — see the comment on state_wages.
     lookbackPeriods: 2
@@ -5595,7 +5765,7 @@ partitionedTables:
       distinctYears: 19
       contiguous: true
       rowCount: 55034569
-      checkedAt: "2026-12-28T16:45:41Z"
+      checkedAt: "2026-12-29T17:42:54Z"
     # DQ sample cap (GOVDATA_DQ mode): same QCEW annual bulk as county_qcew, county-filtered
     # to all ~6,038 county area codes x industries (millions of rows/year). Cap the stream so
     # DQ samples fast; prod full. Cache-safe (post-fetch iterator wrap).
@@ -5756,7 +5926,7 @@ partitionedTables:
       distinctYears: 27
       contiguous: true
       rowCount: 15550
-      checkedAt: "2026-12-28T16:45:46Z"
+      checkedAt: "2026-12-29T17:42:59Z"
     partitions: *standard_partitions
     sourcePaths:
       ftpFiles:
@@ -5918,7 +6088,7 @@ partitionedTables:
       distinctYears: 27
       contiguous: true
       rowCount: 102630
-      checkedAt: "2026-12-28T16:45:52Z"
+      checkedAt: "2026-12-29T17:43:03Z"
     partitions: *standard_partitions
     sourcePaths:
       ftpFiles:
@@ -6065,7 +6235,7 @@ partitionedTables:
       distinctYears: 26
       contiguous: true
       rowCount: 153510
-      checkedAt: "2026-12-28T16:45:58Z"
+      checkedAt: "2026-12-29T17:43:13Z"
     partitions: *standard_partitions
     sourcePaths:
       ftpFiles:
@@ -6222,7 +6392,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 645
-      checkedAt: "2026-12-28T16:46:00Z"
+      checkedAt: "2026-12-29T17:43:23Z"
     partitions: *standard_partitions
     comment: >
       Monthly average hourly earnings (all employees, and production/nonsupervisory employees
@@ -6343,7 +6513,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 536
-      checkedAt: "2026-12-28T16:46:03Z"
+      checkedAt: "2026-12-29T17:43:27Z"
     partitions: *standard_partitions
     comment: >
       BLS Employment Cost Index (ECI), quarterly, 2001 onward: the cost of labor per hour worked
@@ -6592,7 +6762,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 554122
-      checkedAt: "2026-12-28T16:46:06Z"
+      checkedAt: "2026-12-29T17:43:31Z"
     # Current-year rows change daily (new inspections, penalty revisions): re-pull the last year each run.
     lookbackPeriods: 1
     freshness:
@@ -6851,7 +7021,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 1061598
-      checkedAt: "2026-12-28T16:46:09Z"
+      checkedAt: "2026-12-29T17:43:37Z"
     # Current-year rows change daily (new inspections, penalty revisions): re-pull the last year each run.
     lookbackPeriods: 1
     freshness:
@@ -8010,7 +8180,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 518
-      checkedAt: "2026-12-28T16:46:13Z"
+      checkedAt: "2026-12-29T17:43:40Z"
     partitions: *standard_partitions
     comment: >
       BLS Major Sector Productivity and Costs (PR survey) labor productivity index — output per
@@ -8146,7 +8316,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 43860
-      checkedAt: "2026-12-28T16:46:15Z"
+      checkedAt: "2026-12-29T17:43:44Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -8321,7 +8491,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 3564
-      checkedAt: "2026-12-28T16:46:18Z"
+      checkedAt: "2026-12-29T17:43:50Z"
     partitions: *standard_partitions
     comment: >
       Average interest rates on U.S. Treasury securities (Treasury Bills, Notes, Bonds, TIPS, and
@@ -8433,8 +8603,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 18
       contiguous: true
-      rowCount: 4515
-      checkedAt: "2026-12-28T16:46:20Z"
+      rowCount: 4516
+      checkedAt: "2026-12-29T17:43:54Z"
     partitions: *standard_partitions
     comment: >
       U.S. federal debt statistics including total public debt, debt held by public, and intragovernmental holdings. Tracks debt levels, composition, and trends. Source: Treasury Fiscal Data API.
@@ -8756,7 +8926,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 4653
-      checkedAt: "2026-12-28T16:46:22Z"
+      checkedAt: "2026-12-29T17:43:57Z"
     # Treasury releases MTS ~8th business day after month-end; reopen the 2 most recently
     # published fiscal years so a lookback-window fetch picks up any prior-month restatement.
     lookbackPeriods: 2
@@ -8923,7 +9093,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 112533
-      checkedAt: "2026-12-28T16:46:25Z"
+      checkedAt: "2026-12-29T17:44:00Z"
     # Treasury releases MTS ~8th business day after month-end; reopen the 2 most recently
     # published years so a lookback-window fetch picks up any prior-month restatement.
     lookbackPeriods: 2
@@ -9102,7 +9272,7 @@ partitionedTables:
       distinctYears: 12
       contiguous: true
       rowCount: 282
-      checkedAt: "2026-12-28T16:46:27Z"
+      checkedAt: "2026-12-29T17:44:04Z"
     lookbackPeriods: 2
     freshness:
       type: hash
@@ -9255,7 +9425,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 7435
-      checkedAt: "2026-12-28T16:46:29Z"
+      checkedAt: "2026-12-29T17:44:07Z"
     # Treasury publishes this with the Monthly Treasury Statement cycle; reopen the 2 most
     # recently published years so a lookback-window fetch picks up any prior-month restatement.
     lookbackPeriods: 2
@@ -10094,7 +10264,7 @@ partitionedTables:
       type: hash
     comment: >
       Monthly Advance Retail Sales vintages from ALFRED (the St. Louis Fed's archive of FRED
-      real-time periods), the Census Bureau's Advance Monthly Retail Trade report, for seven
+      real-time periods), the Census Bureau's Advance Monthly Retail Trade report, for seventeen
       seasonally adjusted series in millions of dollars: RSAFS retail trade and food services,
       RSXFS retail trade (ex food services), RSFSXMV retail and food services ex motor vehicle and
       parts dealers, and the four components that define the "control group" (total retail and
@@ -10113,6 +10283,12 @@ partitionedTables:
       the annual benchmark revision shows as new rows for prior months. Vintage depth differs: RSAFS,
       RSXFS and RSFSXMV have vintages from 2001-06-13; the four components only from 2013-05-13,
       so a control-group revision can be computed for months from 2013-05 onward, not for 2010-2013.
+      Kind-of-business series, all with vintages from 2013-05-13: RSNSR nonstore retailers (what
+      news stories call "ecommerce"), RSDBS food and beverage stores, RSGMS general merchandise
+      stores, RSSGHBMS sporting goods, hobby, musical instrument and book stores, RSAOMV
+      automobile and other motor vehicle dealers, RSCCAS clothing and clothing accessories stores,
+      RSEAS electronics and appliance stores, RSFHFS furniture and home furnishings stores,
+      RSHPCS health and personal care stores, RSMSR miscellaneous store retailers.
       Months older than a series' first vintage appear once, stamped with that first realtime_start,
       and are not true advance prints. The change for a month is its value minus the PRIOR month's
       value as of the same realtime_start, not as of the current vintage.
@@ -10127,6 +10303,16 @@ partitionedTables:
         - RSGASS
         - RSBMGESD
         - RSFSDP
+        - RSNSR
+        - RSDBS
+        - RSGMS
+        - RSSGHBMS
+        - RSAOMV
+        - RSCCAS
+        - RSEAS
+        - RSFHFS
+        - RSHPCS
+        - RSMSR
 
     columns:
       - name: series
@@ -10136,7 +10322,12 @@ partitionedTables:
           FRED series id (partition column). RSAFS retail trade and food services, RSXFS retail
           trade, RSFSXMV retail and food services ex motor vehicle and parts, RSMVPD motor vehicle
           and parts dealers, RSGASS gasoline stations, RSBMGESD building materials and garden
-          equipment dealers, RSFSDP food services and drinking places. Always filter on series.
+          equipment dealers, RSFSDP food services and drinking places, RSNSR nonstore retailers, RSDBS
+          food and beverage stores, RSGMS general merchandise stores, RSSGHBMS sporting goods, hobby,
+          musical instrument and book stores, RSAOMV automobile and other motor vehicle dealers,
+          RSCCAS clothing stores, RSEAS electronics and appliance stores, RSFHFS furniture and home
+          furnishings stores, RSHPCS health and personal care stores, RSMSR miscellaneous store
+          retailers. Always filter on series.
       - name: realtime_start
         type: date
         nullable: false
@@ -10642,8 +10833,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 60
       contiguous: true
-      rowCount: 190582
-      checkedAt: "2026-12-28T16:46:51Z"
+      rowCount: 190612
+      checkedAt: "2026-12-29T17:44:56Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -10660,6 +10851,9 @@ partitionedTables:
       Federal Reserve Economic Data (FRED) time series raw observations. For metadata (series name, units, frequency, etc.), JOIN with reference_fred_curated_series or use fred_indicators_enriched view.
       U.S. stock market: index levels at daily close (SP500 S&P 500, DJIA Dow Jones Industrial Average,
       NASDAQCOM NASDAQ Composite) and total stock market value (BOGZ1LM883164115Q, quarterly Fed Z.1).
+      Money markets and short-term funding: SOFR, 6-month Treasury bill rate (DTB6, TB6MS),
+      money market fund assets (MMMFFAQ027S, WRMFNS, WIMFNS) and time deposits / CDs (STDSL,
+      LTDACBW027SBOG).
       Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
       the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
       accounts assessed interest (finance charges over the balances charged), which runs higher.
@@ -10681,7 +10875,20 @@ partitionedTables:
           2-year Treasury yield spread (yield curve inversion), daily, percentage points; T10Y3M =
           10-year minus 3-month Treasury yield spread (yield curve inversion), daily, percentage points; T10YIE =
           10-year breakeven inflation rate (market inflation expectations), daily, percent; BAMLC0A0CM
-          = investment-grade corporate bond spread, daily, percent; M1SL = M1 money supply, monthly,
+          = investment-grade corporate bond spread, daily, percent; SOFR = Secured Overnight
+          Financing Rate (overnight repo rate, the LIBOR replacement), daily, percent, from April
+          2018; DTB6 = 6-month Treasury bill secondary market rate, discount basis, daily, percent;
+          TB6MS = 6-month Treasury bill secondary market rate, discount basis, monthly average,
+          percent; MMMFFAQ027S = money market funds total financial assets (money-market fund
+          assets, Fed Z.1 Financial Accounts), quarterly, millions of dollars, level at the END of
+          the quarter that `date` begins, not seasonally adjusted; WRMFNS = retail money market
+          fund balances (Fed H.6), weekly, billions of dollars, not seasonally adjusted; WIMFNS =
+          institutional money market fund balances (Fed H.6), weekly, billions of dollars, not
+          seasonally adjusted, discontinued with last observation February 2021 (use MMMFFAQ027S
+          for later money fund totals); STDSL = small-denomination time deposits, under $100,000
+          (retail CDs, Fed H.6), monthly, billions of dollars, seasonally adjusted; LTDACBW027SBOG
+          = large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions of
+          dollars, seasonally adjusted; M1SL = M1 money supply, monthly,
           billions of dollars, seasonally adjusted; M2SL = M2 money supply, monthly, billions of
           dollars, seasonally adjusted; BOGMBASE = monetary base, monthly, millions of dollars; WALCL
           = Federal Reserve balance sheet total assets, weekly, millions of dollars; GDP = nominal
@@ -10836,6 +11043,15 @@ partitionedTables:
         - "T10Y3M"       # 10Y-3M yield spread
         - "T10YIE"       # 10-year breakeven inflation rate
         - "BAMLC0A0CM"   # Investment-grade corporate bond spread
+        # Money markets, time deposits, short-term funding
+        - "SOFR"            # Secured Overnight Financing Rate (NY Fed), daily, percent, from April 2018
+        - "DTB6"            # 6-month Treasury bill secondary market rate, discount basis, daily, percent
+        - "TB6MS"           # 6-month Treasury bill secondary market rate, discount basis, monthly average, percent
+        - "MMMFFAQ027S"     # money market funds total financial assets (Fed Z.1), quarterly, millions of dollars
+        - "WRMFNS"          # retail money market fund balances (Fed H.6), weekly, billions of dollars
+        - "WIMFNS"          # institutional money market fund balances (Fed H.6), weekly, billions of dollars, discontinued
+        - "STDSL"           # small-denomination time deposits, under $100,000 (retail CDs, Fed H.6), monthly, billions
+        - "LTDACBW027SBOG"  # large time deposits at all commercial banks (large CDs, Fed H.8), weekly, billions
         # Monetary aggregates & Fed balance sheet
         - "M1SL"         # M1 money supply
         - "M2SL"         # M2 money supply
@@ -11056,7 +11272,7 @@ partitionedTables:
       distinctYears: 98
       contiguous: true
       rowCount: 195434
-      checkedAt: "2026-12-28T16:47:59Z"
+      checkedAt: "2026-12-29T17:46:47Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11070,7 +11286,7 @@ partitionedTables:
         - name: tablename
           type: VARCHAR
     comment: >
-      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Other NIPA tables are not loaded.
+      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Monthly personal income and its disposition by component (T20600, NIPA Table 2.6, frequency M, 1959 onward, time_period like 2024M01: wages and salaries, proprietors' income, rental income, personal interest and dividend income, transfer receipts, personal current taxes, disposable personal income, outlays, saving) is loaded alongside the annual and quarterly tables. Other NIPA tables are not loaded.
     columns:
       # Source columns from NationalAccountsTransformer output (snake_case)
       - name: table_name
@@ -11138,8 +11354,8 @@ partitionedTables:
         expression: "cl_unit"
         comment: Units of measurement
       - name: frequency
-        expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
-        comment: Data frequency (A=Annual, Q=Quarterly)
+        expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN time_period LIKE '%M%' THEN 'M' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
+        comment: Data frequency (A=Annual, Q=Quarterly, M=Monthly)
 
     # API Configuration
     download:
@@ -11212,7 +11428,7 @@ partitionedTables:
     dimensions:
       type:
         - national_accounts
-      frequency: *bea_frequencies  # Use anchor: A, Q
+      frequency: *bea_frequencies_with_monthly  # A, Q, M
       year: *year_range_nipa
       tablename:
         # Section 1: Domestic Product and Income (Core GDP)
@@ -11222,6 +11438,7 @@ partitionedTables:
         - T10303   # Real Gross Domestic Product, Chained Dollars
         # Section 2: Personal Income and Outlays
         - T20100   # Personal Income and Its Disposition
+        - T20600   # Personal Income and Its Disposition, Monthly (monthly only)
         - T20305   # Personal Consumption Expenditures by Major Type of Product
         # Section 3: Government
         - T30100   # Government Current Receipts and Expenditures (combined federal+state+local)
@@ -11243,6 +11460,11 @@ partitionedTables:
     excludeCombinations:
       - frequency: Q
         tablename: [T61700D, T61900D, T62100D]
+      # T20600 is published monthly only; every other table has no monthly series.
+      - frequency: [A, Q]
+        tablename: [T20600]
+      - frequency: M
+        tablename: [T10101, T10105, T10301, T10303, T20100, T20305, T30100, T30200, T40100, T40205B, T11000, T11200, T11400, T11500, T61600D, T61700D, T61900D, T62100D, T71600]
       # BEA returns "not currently available" for T71600 (A and Q) as of 2026-10-30; re-add when BEA serves it.
       - tablename: [T71600]
 
@@ -11285,7 +11507,7 @@ partitionedTables:
       distinctYears: 80
       contiguous: true
       rowCount: 44428
-      checkedAt: "2026-12-28T16:48:20Z"
+      checkedAt: "2026-12-29T17:47:20Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11465,6 +11687,344 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  - name: pce_price_indexes
+    # Same BEA revision cycle as national_accounts: the monthly price indexes are restated in the
+    # annual NIPA update, which reaches back several years.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=pce_price_indexes/frequency=*/year=*/tablename=*/pce_price_indexes.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: frequency
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: tablename
+          type: VARCHAR
+    comment: >
+      Monthly U.S. personal consumption expenditures (PCE) price indexes by major type of product from
+      BEA NIPA, national, seasonally adjusted, January 1959 onward. This is the component detail behind
+      the headline and core PCE inflation series in pce_inflation: durable goods, nondurable goods
+      (food and beverages for off-premises consumption, clothing, gasoline and other energy goods),
+      services (housing and utilities, health care, transportation, recreation, food services and
+      accommodations, financial services and insurance, other), and the aggregates PCE excluding food
+      and energy (core PCE), PCE excluding food, energy and housing, energy goods and services, PCE
+      services excluding energy and housing, housing, and market-based PCE (headline and ex food and
+      energy). tablename/table_id selects the measure: T20804 is the price index (Fisher, 2017=100,
+      level), T20805 is the matching current-dollar spending in millions of dollars at a seasonally
+      adjusted annual rate, which gives the expenditure weights for aggregating indexes. Select a line
+      by series_code (or line_number within one table): line numbers are the same in T20804 and T20805
+      and series codes differ only in the last letters (DSERRG services price index, DSERRC services
+      spending). Year over year inflation is value / value twelve months earlier - 1 on the same
+      series_code (month 1-12 is the month column). Core goods are not a line here: use
+      pce_underlying_price_indexes (PCE goods excluding food and energy, series IA000062). Revised
+      in the annual NIPA update, which reaches back several years.
+    columns:
+      - name: table_name
+        type: string
+        source: table_name
+        nullable: true
+        comment: BEA table identifier (e.g., 'T20804')
+      - name: line_number_raw
+        type: string
+        source: line_number_raw
+        nullable: true
+        comment: Line number within the BEA table (raw string)
+      - name: line_description
+        type: string
+        source: line_description
+        nullable: true
+        comment: Product or aggregate the line measures (e.g., 'Services', 'PCE excluding food and energy')
+      - name: series_code
+        type: string
+        source: series_code
+        nullable: true
+        comment: BEA series code; stable across tables for the same line (DPCERG is headline PCE in the price-index table)
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: BEA month (e.g., '2025M03')
+      - name: data_value
+        type: string
+        source: data_value
+        nullable: true
+        comment: Raw data value from BEA API
+      - name: cl_unit
+        type: string
+        source: cl_unit
+        nullable: true
+        comment: Units of measurement as published by BEA
+      - name: unit_mult
+        type: string
+        source: unit_mult
+        nullable: true
+        comment: Power-of-ten unit multiplier (0 for price indexes, 6 for millions of dollars)
+      - name: note_ref
+        type: string
+        source: note_ref
+        nullable: true
+        comment: Note reference
+      - name: table_id
+        expression: "table_name"
+        comment: BEA table identifier
+      - name: line_number
+        type: integer
+        expression: "CAST(line_number_raw AS INTEGER)"
+        comment: Line number within the BEA table
+      - name: year
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
+        comment: Year extracted from time period
+      - name: month
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 6, 2) AS INTEGER)"
+        comment: Month number 1-12 extracted from time period
+      - name: value
+        type: double
+        expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
+        comment: >
+          Value in the table's measure: price index (2017=100) for T20804, millions of dollars at a
+          seasonally adjusted annual rate for T20805
+      - name: units
+        expression: "cl_unit"
+        comment: Units of measurement
+      - name: frequency
+        expression: "CASE WHEN time_period LIKE '%M%' THEN 'M' ELSE NULL END"
+        comment: Data frequency (always M, monthly)
+
+    source:
+      type: http
+      url: "https://apps.bea.gov/api/data"
+      method: GET
+      parameters:
+        UserID: "{env:BEA_API_KEY}"
+        method: "GetData"
+        DataSetName: "NIPA"
+        TableName: "{tablename}"
+        Frequency: "{frequency}"
+        Year: "{effective_year}"
+        ResultFormat: "JSON"
+      response:
+        format: json
+        errorPath: "BEAAPI.Results.Error|BEAAPI.Error"
+      rateLimit:
+        requestsPerSecond: 1.5
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.NationalAccountsTransformer"
+
+    dimensions:
+      type:
+        - pce_price_indexes
+      frequency:
+        - M
+      year: *year_range_pce_monthly
+      tablename:
+        - T20804   # PCE price indexes by major type of product (monthly, 2017=100)
+        - T20805   # PCE by major type of product, current dollars (monthly, SAAR)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=pce_price_indexes/frequency=*/year=*/tablename=*/"
+      partition:
+        columns: [type, frequency, year, tablename]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: pce_underlying_price_indexes
+    # Same BEA revision cycle as national_accounts: the monthly price indexes are restated in the
+    # annual NIPA update, which reaches back several years.
+    lookbackPeriods: 6
+    freshness:
+      type: hash
+    pattern: "type=pce_underlying_price_indexes/frequency=*/year=*/tablename=*/pce_underlying_price_indexes.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: frequency
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: tablename
+          type: VARCHAR
+    comment: >
+      Monthly U.S. PCE price indexes and spending from BEA NIPA underlying detail (NIUnderlyingDetail),
+      national, seasonally adjusted, January 1959 onward: about 400 product lines (new motor vehicles,
+      air transportation, housing, insurance, video streaming, gasoline, and so on) plus the aggregates
+      PCE food and energy, PCE energy goods and services, PCE excluding energy, PCE excluding food and
+      energy (core PCE), PCE goods excluding food and energy (core goods, series IA000062), PCE services
+      excluding energy (series IA000063) and the market-based variants. tablename/table_id selects the
+      measure: U20404 is the price index (Fisher, 2017=100, level), U20405 is the matching current-dollar
+      spending in millions of dollars at a seasonally adjusted annual rate, which gives the weights for
+      aggregating indexes. Select a line by series_code (or line_number within one table): descriptions
+      can repeat across sections, and line numbers differ from pce_price_indexes. The coarse
+      major-type-of-product lines (goods, services, durables) are also in pce_price_indexes. Year over
+      year inflation is value / value twelve months earlier - 1 on the same series_code. Revised in the
+      annual NIPA update, which reaches back several years.
+    columns:
+      - name: table_name
+        type: string
+        source: table_name
+        nullable: true
+        comment: BEA table identifier (e.g., 'U20404')
+      - name: line_number_raw
+        type: string
+        source: line_number_raw
+        nullable: true
+        comment: Line number within the BEA table (raw string)
+      - name: line_description
+        type: string
+        source: line_description
+        nullable: true
+        comment: Product or aggregate the line measures (e.g., 'Services', 'PCE excluding food and energy')
+      - name: series_code
+        type: string
+        source: series_code
+        nullable: true
+        comment: BEA series code; stable across tables for the same line (DPCERG is headline PCE in the price-index table)
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: BEA month (e.g., '2025M03')
+      - name: data_value
+        type: string
+        source: data_value
+        nullable: true
+        comment: Raw data value from BEA API
+      - name: cl_unit
+        type: string
+        source: cl_unit
+        nullable: true
+        comment: Units of measurement as published by BEA
+      - name: unit_mult
+        type: string
+        source: unit_mult
+        nullable: true
+        comment: Power-of-ten unit multiplier (0 for price indexes, 6 for millions of dollars)
+      - name: note_ref
+        type: string
+        source: note_ref
+        nullable: true
+        comment: Note reference
+      - name: table_id
+        expression: "table_name"
+        comment: BEA table identifier
+      - name: line_number
+        type: integer
+        expression: "CAST(line_number_raw AS INTEGER)"
+        comment: Line number within the BEA table
+      - name: year
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 1, 4) AS INTEGER)"
+        comment: Year extracted from time period
+      - name: month
+        type: integer
+        expression: "CAST(SUBSTR(time_period, 6, 2) AS INTEGER)"
+        comment: Month number 1-12 extracted from time period
+      - name: value
+        type: double
+        expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
+        comment: >
+          Value in the table's measure: price index (2017=100) for U20404, millions of dollars at a
+          seasonally adjusted annual rate for U20405
+      - name: units
+        expression: "cl_unit"
+        comment: Units of measurement
+      - name: frequency
+        expression: "CASE WHEN time_period LIKE '%M%' THEN 'M' ELSE NULL END"
+        comment: Data frequency (always M, monthly)
+
+    source:
+      type: http
+      url: "https://apps.bea.gov/api/data"
+      method: GET
+      parameters:
+        UserID: "{env:BEA_API_KEY}"
+        method: "GetData"
+        DataSetName: "NIUnderlyingDetail"
+        TableName: "{tablename}"
+        Frequency: "{frequency}"
+        Year: "{effective_year}"
+        ResultFormat: "JSON"
+      response:
+        format: json
+        errorPath: "BEAAPI.Results.Error|BEAAPI.Error"
+      rateLimit:
+        requestsPerSecond: 1.5
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.NationalAccountsTransformer"
+
+    dimensions:
+      type:
+        - pce_underlying_price_indexes
+      frequency:
+        - M
+      year: *year_range_pce_monthly
+      tablename:
+        - U20404   # PCE price indexes by type of product, underlying detail (monthly, 2017=100)
+        - U20405   # PCE by type of product, underlying detail, current dollars (monthly, SAAR)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=pce_underlying_price_indexes/frequency=*/year=*/tablename=*/"
+      partition:
+        columns: [type, frequency, year, tablename]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- REGIONAL PRICE PARITIES ---
   - name: regional_price_parities
     # BEA advances quarterly GDP-family estimates (advance -> second -> third,
@@ -11482,7 +12042,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 39510
-      checkedAt: "2026-12-28T16:48:23Z"
+      checkedAt: "2026-12-29T17:47:26Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11630,7 +12190,7 @@ partitionedTables:
       distinctYears: 97
       contiguous: true
       rowCount: 2364768
-      checkedAt: "2026-12-28T16:48:32Z"
+      checkedAt: "2026-12-29T17:47:40Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -11797,7 +12357,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 1449468
-      checkedAt: "2026-12-28T16:48:36Z"
+      checkedAt: "2026-12-29T17:47:46Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -12228,7 +12788,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 546838
-      checkedAt: "2026-12-28T16:49:00Z"
+      checkedAt: "2026-12-29T17:48:17Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -12240,7 +12800,13 @@ partitionedTables:
     comment: >
       State-level personal consumption expenditures (PCE) by category, from all 4 active BEA
       SAPCE tables, annual, for all 50 states + DC. For county/MSA-level BEA data see
-      regional_income.
+      regional_income. Auto insurance by state: table_name 'SAPCE4', line_code '116', net motor
+      vehicle and other transportation insurance, millions of current dollars. BEA measures it as
+      premiums plus premium supplements (expected investment income) less dividends to
+      policyholders and less normal (expected, not actual) losses, and allocates the national
+      value to states using NAIC premium and claims data. It is the net insurance service, NOT
+      premiums paid, average expenditure or premium per insured vehicle, incurred losses, loss
+      cost, claim frequency or claim severity, and no vehicle counts accompany it.
 
     dimensions:
       type:
@@ -12387,7 +12953,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 28709115
-      checkedAt: "2026-12-28T16:49:04Z"
+      checkedAt: "2026-12-29T17:48:21Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -12696,7 +13262,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 2816
-      checkedAt: "2026-12-28T16:49:28Z"
+      checkedAt: "2026-12-29T17:48:52Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -12919,7 +13485,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 66240
-      checkedAt: "2026-12-28T16:49:31Z"
+      checkedAt: "2026-12-29T17:48:58Z"
     partitions:
       style: hive
       columnDefinitions: &fdi_partition_columns
@@ -13075,7 +13641,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 151116
-      checkedAt: "2026-12-28T16:49:35Z"
+      checkedAt: "2026-12-29T17:49:03Z"
     partitions:
       style: hive
       columnDefinitions: *fdi_partition_columns
@@ -13168,7 +13734,7 @@ partitionedTables:
       distinctYears: 21
       contiguous: true
       rowCount: 35925
-      checkedAt: "2026-12-28T16:49:38Z"
+      checkedAt: "2026-12-29T17:49:09Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -13314,7 +13880,7 @@ partitionedTables:
       distinctYears: 97
       contiguous: true
       rowCount: 10350
-      checkedAt: "2026-12-28T16:49:44Z"
+      checkedAt: "2026-12-29T17:49:22Z"
     partitions: *standard_partitions
     comment: >
       Percent change from the preceding period in U.S. real gross domestic product and its
@@ -13459,7 +14025,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 88874
-      checkedAt: "2026-12-28T16:49:46Z"
+      checkedAt: "2026-12-29T17:49:27Z"
     dimensions:
       type:
         - industry_gdp
@@ -13692,7 +14258,7 @@ partitionedTables:
       distinctYears: 29
       contiguous: true
       rowCount: 180327
-      checkedAt: "2026-12-28T16:49:50Z"
+      checkedAt: "2026-12-29T17:49:32Z"
     dimensions:
       type:
         - input_output
@@ -13846,7 +14412,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 52030505
-      checkedAt: "2026-12-28T16:50:05Z"
+      checkedAt: "2026-12-29T17:49:46Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14002,7 +14568,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 32973513
-      checkedAt: "2026-12-28T16:50:16Z"
+      checkedAt: "2026-12-29T17:50:00Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14143,6 +14709,150 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  - name: trade_import_duties
+    # No freshness probe: this table streams (StreamingResponseTransformer), and a hash
+    # probe would require a full body download to hash — defeating streaming. Past
+    # (year, month) partitions are skipped by completion markers; the open month re-streams.
+    pattern: "type=trade_import_duties/year=*/month=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - *partition_year
+        - name: month
+          type: VARCHAR
+    comment: >
+      Monthly U.S. import duties by HS-6 commodity and origin country (Census International
+      Trade timeseries, imports/hs endpoint): customs value for consumption (CON_VAL_MO),
+      dutiable value (DUT_VAL_MO) and calculated duty (CAL_DUT_MO), in USD. Sibling of
+      trade_imports (general imports and CIF) and the monthly, current-year complement of
+      the annual usitc_tariffs (which ends at 2025): realized duties follow the tariff
+      authorities in force each month, so divide calculated_duty_usd by dutiable_value_usd
+      for the effective rate. Same tall layout as trade_imports: Census interleaves
+      country rows with a world total and bloc/continent aggregates, so filter
+      geo_level = 'country' before summing. Months are published about five weeks after
+      they close.
+
+    dimensions:
+      type:
+        - trade_import_duties
+      # Period dimension: dynamic yearRange (never hardcoded). effective_year =
+      # publish - dataLag is the data year; intltrade HS timeseries begins 2013.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:current}"
+        minYear: 2013
+        # Census publishes each month about five weeks after it closes, so the newest
+        # published month is two months back; a whole-year lag would defer the current year.
+        dataMonthLag: 2
+        descending: true
+      # Full monthly cadence: one fetch per (year, month) = one overwrite partition.
+      month:
+        type: list
+        values: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+
+    columns:
+      - name: country_code
+        type: string
+        nullable: true
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Origin country code (4-char Census); 'ALL' = all-countries roll-up
+      - name: country_name
+        type: string
+        nullable: true
+        expression: 'src."CTY_NAME"'
+        comment: Origin country name
+      - name: geo_level
+        type: string
+        nullable: false
+        expression: >
+          CASE
+            WHEN src."CTY_CODE" = '-' THEN 'world'
+            WHEN src."CTY_CODE" LIKE '0%' THEN 'bloc'
+            WHEN src."CTY_CODE" LIKE '%XXX' THEN 'continent'
+            ELSE 'country'
+          END
+        comment: >
+          Row granularity, derived from Census's own CTY_CODE conventions (verified live
+          against the full 252-code domain): 'world' for country_code='ALL' (TOTAL FOR ALL
+          COUNTRIES), 'bloc' for the 0xxx-range trade-organization aggregates (EU, USMCA,
+          OECD, NATO, etc.), 'continent' for the NXXX regional aggregates (1XXX North
+          America, 2XXX Central America, ... 7XXX Africa), 'country' for every individual
+          country/territory row. Census returns all four granularities interleaved in one
+          response with no discriminator column of its own — summing value_usd without a
+          WHERE geo_level = 'country' filter double(-plus)-counts every shipment once per
+          bloc/continent it also belongs to, in addition to the world total.
+      - name: hs6
+        type: string
+        nullable: true
+        expression: 'src."I_COMMODITY"'
+        comment: HS 6-digit commodity code
+      - name: hs2
+        type: string
+        nullable: true
+        expression: 'LEFT(src."I_COMMODITY", 2)'
+        comment: HS 2-digit chapter (derived from hs6)
+      - name: consumption_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."CON_VAL_MO" AS BIGINT)'
+        comment: Customs value of imports entered for consumption for the month (USD)
+      - name: dutiable_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."DUT_VAL_MO" AS BIGINT)'
+        comment: Dutiable value of imports entered for consumption for the month (USD)
+      - name: calculated_duty_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."CAL_DUT_MO" AS BIGINT)'
+        comment: Calculated import duty for the month (USD), the duty implied by the rates in force
+
+    source:
+      type: http
+      # /hs requires discrete YEAR=/MONTH= predicates (time=YYYY-MM returns 204). Verified
+      # live 2026-07-08: YEAR/MONTH -> 200 with ~213k HS-6 rows/month including CON_VAL_MO/DUT_VAL_MO/CAL_DUT_MO (verified live 2026-12-24 for 2026-09/10).
+      url: "https://api.census.gov/data/timeseries/intltrade/imports/hs?get=CTY_CODE,CTY_NAME,I_COMMODITY,CON_VAL_MO,DUT_VAL_MO,CAL_DUT_MO&COMM_LVL=HS6&YEAR={effective_year}&MONTH={month}&key={env:CENSUS_API_KEY}"
+      method: GET
+      # Serial fetch: each monthly response is large (~213k HS-6 rows).
+      # CensusResponseTransformer streams the 2-D table so a single month no
+      # longer materializes the full node tree, but running months concurrently
+      # still multiplies peak heap. Pin to 1 so only one month is resident at a
+      # time (this table inherits the global calcite.etl.threads otherwise).
+      parallel: 1
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.CensusTradeStreamingTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=trade_import_duties/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # ---------------------------------------------------------------------------
   # TRADE BY STATE — Census intltrade statehs, HS-6 state exports by destination
   # ---------------------------------------------------------------------------
@@ -14167,7 +14877,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 420259536
-      checkedAt: "2026-12-28T16:50:44Z"
+      checkedAt: "2026-12-29T17:50:33Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14336,7 +15046,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 7342053
-      checkedAt: "2026-12-28T16:51:30Z"
+      checkedAt: "2026-12-29T17:51:33Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14506,7 +15216,7 @@ partitionedTables:
       distinctYears: 14
       contiguous: true
       rowCount: 7744228
-      checkedAt: "2026-12-28T16:52:06Z"
+      checkedAt: "2026-12-29T17:52:16Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14662,7 +15372,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 117689441
-      checkedAt: "2026-12-28T16:53:12Z"
+      checkedAt: "2026-12-29T17:53:43Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -14946,7 +15656,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 3877799
-      checkedAt: "2026-12-28T16:53:15Z"
+      checkedAt: "2026-12-29T17:53:48Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -15186,7 +15896,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 14985
-      checkedAt: "2026-12-28T16:53:17Z"
+      checkedAt: "2026-12-29T17:53:51Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -15304,7 +16014,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 10003
-      checkedAt: "2026-12-28T16:53:19Z"
+      checkedAt: "2026-12-29T17:53:53Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -15416,7 +16126,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 8886
-      checkedAt: "2026-12-28T16:53:21Z"
+      checkedAt: "2026-12-29T17:53:55Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -15704,7 +16414,7 @@ partitionedTables:
       distinctYears: 15
       contiguous: true
       rowCount: 984982
-      checkedAt: "2026-12-28T16:53:24Z"
+      checkedAt: "2026-12-29T17:53:59Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -15860,7 +16570,7 @@ partitionedTables:
       distinctYears: 32
       contiguous: true
       rowCount: 38450
-      checkedAt: "2026-12-28T16:53:27Z"
+      checkedAt: "2026-12-29T17:54:02Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -16087,6 +16797,18 @@ constraints:
           Destination country (Census code) links to ref.countries for ISO/FIPS/region.
           Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   trade_imports:
+    primaryKey: [year, month, hs6, country_code]
+    foreignKeys:
+      - columns:
+          - country_code
+        targetSchema: "${REF_SCHEMA_NAME:ref}"
+        targetTable: countries
+        targetColumns:
+          - census_cty_code
+        comment: >
+          Origin country (Census code) links to ref.countries for ISO/FIPS/region.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
+  trade_import_duties:
     primaryKey: [year, month, hs6, country_code]
     foreignKeys:
       - columns:
@@ -16631,6 +17353,16 @@ constraints:
         targetColumns:
           - table_name
         comment: Links national accounts data to the NIPA table catalog for table descriptions
+  pce_price_indexes:
+    primaryKey:
+      - table_id
+      - line_number
+      - time_period
+  pce_underlying_price_indexes:
+    primaryKey:
+      - table_id
+      - line_number
+      - time_period
   private_fixed_investment:
     primaryKey:
       - table_id

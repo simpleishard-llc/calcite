@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- U.S. Research & Development (NSF NCSES) Data Quality Checks
 -- Schema: research
--- Tables: nsf_national_rd, nsf_federal_rd_obligations, nsf_federal_rd_by_state, nsf_herd_by_institution
+-- Tables: nsf_national_rd, nih_appropriations_by_institute, nsf_federal_rd_obligations, nsf_federal_rd_by_state, nsf_herd_by_institution
 -- All tables are Iceberg; reads via iceberg_scan (single-nested path).
 -- T4/T5 exclude partition columns 'type' and 'year'.
 -- NOTE: thresholds are provisional — no prod data has been ingested yet; revise
@@ -64,6 +64,64 @@ INSERT INTO dq_results
 SELECT 'research', 'nsf_national_rd', 'T7_gdp_total_present',
   CASE WHEN n > 0 THEN 'pass' ELSE 'warn' END, n, 1, 'Rows with non-null pct_of_gdp (the all/all total rows)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nsf_national_rd', allow_moved_paths := true) WHERE pct_of_gdp IS NOT NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: nih_appropriations_by_institute
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T2_row_count',
+  CASE WHEN n >= 450 THEN 'pass' ELSE 'fail' END, n, 450, 'Expected >=450 rows (FY2000-2019 x 24-28 institute/center/total lines)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL fiscal_year or institute rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true) WHERE fiscal_year IS NULL OR institute IS NULL);
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T7_year_range',
+  CASE WHEN lo = 2000 AND hi >= 2019 THEN 'pass' ELSE 'fail' END, hi - lo + 1, 20,
+  'fiscal_year range ' || lo || '-' || hi
+FROM (SELECT MIN(fiscal_year) AS lo, MAX(fiscal_year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true));
+
+-- Known published values (NIH Office of Budget, thousands of dollars): FY2010 NIH total 31,238,000; FY2005 NCI 4,825,258.
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T7_known_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2, 'FY2010 TOTAL and FY2005 NCI match the published PDFs'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true)
+  WHERE (fiscal_year = 2010 AND institute = 'TOTAL' AND appropriation_thousands_usd = 31238000)
+     OR (fiscal_year = 2005 AND institute = 'NCI' AND appropriation_thousands_usd = 4825258));
+
+INSERT INTO dq_results
+SELECT 'research', 'nih_appropriations_by_institute', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fiscal_year, institute) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT fiscal_year, institute FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/nih_appropriations_by_institute', allow_moved_paths := true)
+  GROUP BY fiscal_year, institute HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: nsf_federal_rd_obligations
@@ -565,3 +623,51 @@ FROM (SELECT COUNT(DISTINCT institution) AS n FROM iceberg_scan('s3://${GOVDATA_
 SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: publications_by_funder
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (200 funders x several years)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL funder_id or pub_year rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true) WHERE funder_id IS NULL OR pub_year IS NULL);
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T7_federal_funders_present',
+  CASE WHEN n >= 4 THEN 'pass' ELSE 'fail' END, n, 4, 'Distinct funders among NIH, NSF, Energy, NASA, Defense, Agriculture by Crossref id (100000002, 100000001, 100000015, 100000104, 100000005, 100000199 or 100000001)'
+FROM (SELECT COUNT(DISTINCT crossref_funder_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true) WHERE crossref_funder_id IN ('100000002','100000001','100000015','100000104','100000005','100000199'));
+
+INSERT INTO dq_results
+SELECT 'research', 'publications_by_funder', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (funder_id, pub_year) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT funder_id, pub_year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/research/publications_by_funder', allow_moved_paths := true) GROUP BY 1,2 HAVING COUNT(*) > 1));

@@ -510,6 +510,16 @@ class QuestionDiagnosticsTest {
         "CA and DE are also state codes, but FR and JP make this a country list");
   }
 
+  @Test void allOtherCropsIsAResidualLeafNotARollup() {
+    ArrayNode arr = rows("[{\"commodity_name\":\"CORN\",\"p\":5},"
+        + "{\"commodity_name\":\"SOYBEANS\",\"p\":4},"
+        + "{\"commodity_name\":\"All Other Crops\",\"p\":2}]");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT commodity_name, SUM(total_premium_amount) AS p FROM ag.rma_crop_insurance GROUP BY 1",
+        arr, 500);
+    assertFalse(hasType(env, "rollup_contamination"), "All Other Crops is a leaf bucket");
+  }
+
   @Test void unitedStatesBesideItsStatesIsStillARollup() {
     ArrayNode arr = rows("[{\"geo\":\"United States\",\"n\":100},"
         + "{\"geo\":\"Ohio\",\"n\":4},{\"geo\":\"Texas\",\"n\":9}]");
@@ -728,8 +738,48 @@ class QuestionDiagnosticsTest {
     }
   }
 
+  /** Like boundedTable, but the window is the loaded one (observed, else declared). */
+  private static String[] loadedTable(int skip, boolean observedOnly) {
+    int seen = 0;
+    for (String schema : McpServer.DEFAULT_SCHEMAS.split(",")) {
+      String s = schema.trim();
+      for (String table : Catalog.tableNames(s)) {
+        ObjectNode cov = Catalog.coverage(s, table);
+        int[] w = QuestionDiagnostics.loadedWindow(cov);
+        if (w != null && (!observedOnly || cov.has("observed_first_year"))) {
+          if (seen++ < skip) {
+            continue;
+          }
+          return new String[]{s + "." + table, String.valueOf(w[0]), String.valueOf(w[1])};
+        }
+      }
+    }
+    return null;
+  }
+
+  @Test void aTableWithRecordedCoverageReportsItsLoadedYearsNotItsDeclaredOnes() {
+    String[] t = null;
+    for (int skip = 0; skip < 2000; skip++) {
+      String[] c = loadedTable(skip, true);
+      if (c == null) {
+        break;
+      }
+      ObjectNode cov = Catalog.coverage(c[0].split("\\.")[0], c[0].split("\\.")[1]);
+      if (cov.has("last_year")
+          && cov.get("last_year").asInt() != cov.get("observed_last_year").asInt()) {
+        t = c;
+        break;
+      }
+    }
+    assertNotNull(t, "the catalog must hold a table whose observed window differs from declared");
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT x FROM " + t[0], rows("[{\"x\":1}]"), 500);
+    assertEquals(t[1] + "-" + t[2],
+        env.get("diagnostics").path("vintage").path("tables").path(t[0]).asText(), "" + env);
+  }
+
   @Test void theVintageBlockCarriesTheDeclaredWindowOfEveryTableNamed() {
-    String[] t = boundedTable(0);
+    String[] t = loadedTable(0, false);
     assertNotNull(t);
     ObjectNode env = QuestionDiagnostics.forQuery(null,
         "SELECT x FROM " + t[0], rows("[{\"x\":1}]"), 500);
@@ -739,11 +789,11 @@ class QuestionDiagnosticsTest {
   }
 
   @Test void joiningTwoTablesWithDifferentWindowsReportsTheMisalignment() {
-    String[] a = boundedTable(0);
+    String[] a = loadedTable(0, false);
     assertNotNull(a);
     String[] b = null;
     for (int skip = 1; skip < 400 && b == null; skip++) {
-      String[] candidate = boundedTable(skip);
+      String[] candidate = loadedTable(skip, false);
       if (candidate == null) {
         break;
       }
@@ -759,7 +809,7 @@ class QuestionDiagnosticsTest {
     JsonNode w = firstOfType(env, "vintage_misalignment");
     assertNotNull(w, "joining " + a[0] + " (" + a[1] + "-" + a[2] + ") to " + b[0]
         + " (" + b[1] + "-" + b[2] + ") spans different periods: " + env);
-    JsonNode windows = w.get("declared_windows");
+    JsonNode windows = w.get("windows");
     assertEquals(a[1] + "-" + a[2], windows.path(a[0]).asText());
     assertEquals(b[1] + "-" + b[2], windows.path(b[0]).asText());
   }

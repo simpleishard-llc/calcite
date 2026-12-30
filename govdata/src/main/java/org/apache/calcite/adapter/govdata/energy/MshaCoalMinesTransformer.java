@@ -153,6 +153,8 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
           putStringVal(out, "mine_type", ref.get("CURRENT_MINE_TYPE"));
           putStringVal(out, "mine_status", ref.get("CURRENT_MINE_STATUS"));
           putDoubleVal(out, "avg_mine_height_inches", ref.get("AVG_MINE_HEIGHT"));
+          putStringVal(out, "primary_sic", ref.get("PRIMARY_SIC"));
+          putStringVal(out, "primary_sic_code", ref.get("PRIMARY_SIC_CD"));
         } else {
           out.putNull("latitude");
           out.putNull("longitude");
@@ -163,6 +165,8 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
           out.putNull("mine_type");
           out.putNull("mine_status");
           out.putNull("avg_mine_height_inches");
+          out.putNull("primary_sic");
+          out.putNull("primary_sic_code");
         }
         result.add(out);
       }
@@ -203,7 +207,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     return rows;
   }
 
-  private Map<String, Map<String, String>> loadMinesReference() {
+  Map<String, Map<String, String>> loadMinesReference() {
     File cacheFile = new File(minesCacheFile());
     // Freshness by upstream Last-Modified, never a timer: reuse the cached CSV only when the MSHA
     // archive's Last-Modified matches what we recorded for it; a change (or first run) re-downloads.
@@ -342,7 +346,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     return null;
   }
 
-  private byte[] downloadBytes(String url) throws IOException {
+  byte[] downloadBytes(String url) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
@@ -432,7 +436,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     }
   }
 
-  private void putStringVal(ObjectNode out, String key, String val) {
+  void putStringVal(ObjectNode out, String key, String val) {
     if (val != null && !val.isEmpty()) {
       out.put(key, val);
     } else {
@@ -440,7 +444,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     }
   }
 
-  private void putIntVal(ObjectNode out, String key, String val) {
+  void putIntVal(ObjectNode out, String key, String val) {
     if (val == null || val.isEmpty()) {
       out.putNull(key);
       return;
@@ -452,7 +456,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     }
   }
 
-  private void putDoubleVal(ObjectNode out, String key, String val) {
+  void putDoubleVal(ObjectNode out, String key, String val) {
     Double d = parseDouble(val);
     if (d != null) {
       out.put(key, d);
@@ -461,7 +465,7 @@ public class MshaCoalMinesTransformer implements ResponseTransformer {
     }
   }
 
-  private Double parseDouble(String val) {
+  Double parseDouble(String val) {
     if (val == null || val.trim().isEmpty()) {
       return null;
     }

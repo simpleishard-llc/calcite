@@ -44,6 +44,8 @@ INSERT INTO dq_existence_counts SELECT 'asos_observations',      COUNT(*) FROM (
 INSERT INTO dq_existence_counts SELECT 'hms_smoke_daily',        COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_daily',        allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'hms_smoke_polygons',     COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_polygons',     allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'climate_normals_monthly',COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly',allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'climate_normals_monthly_1991_2020',COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'climate_normals_daily_1991_2020',COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true) LIMIT 1);
 
 INSERT INTO dq_results
 SELECT 'weather', tbl, 'existence',
@@ -77,6 +79,8 @@ INSERT INTO dq_row_count_counts SELECT 'asos_observations',      COUNT(*),      
 INSERT INTO dq_row_count_counts SELECT 'hms_smoke_daily',        COUNT(*),       1000            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_daily',        allow_moved_paths=true);
 INSERT INTO dq_row_count_counts SELECT 'hms_smoke_polygons',     COUNT(*),       1000            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_polygons',     allow_moved_paths=true);
 INSERT INTO dq_row_count_counts SELECT 'climate_normals_monthly',COUNT(*),      10000            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly',allow_moved_paths=true);
+INSERT INTO dq_row_count_counts SELECT 'climate_normals_monthly_1991_2020',COUNT(*), 1000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true);
+INSERT INTO dq_row_count_counts SELECT 'climate_normals_daily_1991_2020',COUNT(*), 10000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true);
 
 INSERT INTO dq_results
 SELECT 'weather', tbl, 'row_count',
@@ -101,6 +105,8 @@ SELECT 'asos_observations'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_
 SELECT 'hms_smoke_daily'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_daily',        allow_moved_paths=true) LIMIT 1;
 SELECT 'hms_smoke_polygons'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/hms_smoke_polygons',     allow_moved_paths=true) LIMIT 1;
 SELECT 'climate_normals_monthly'    AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly',allow_moved_paths=true) LIMIT 1;
+SELECT 'climate_normals_monthly_1991_2020' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true) LIMIT 1;
+SELECT 'climate_normals_daily_1991_2020' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true) LIMIT 1;
 
 -- ============================================================
 -- T4: ALL-NULL COLUMNS
@@ -730,6 +736,99 @@ FROM (
   SELECT SUM(CASE WHEN normal_tmax_c < -50 OR normal_tmax_c > 55 THEN 1 ELSE 0 END) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly', allow_moved_paths=true)
   WHERE normal_tmax_c IS NOT NULL
+);
+
+
+-- climate_normals_monthly_1991_2020: T4 all-null columns (normals_period is a constant, handled in T5)
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_monthly_1991_2020', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+-- climate_normals_monthly_1991_2020: T5 all-same-value; normals_period is the single published period by design
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_monthly_1991_2020', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'normals_period');
+
+-- climate_normals_monthly_1991_2020: T6 primary-key nulls and T8 duplicate keys
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_monthly_1991_2020', 'pk_nulls_and_duplicates',
+  CASE WHEN nulls > 0 OR dups > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(nulls AS VARCHAR) || ' null keys, ' || CAST(dups AS VARCHAR) || ' duplicate keys', '0, 0',
+  'null key columns or repeated (station_id, month) rows'
+FROM (
+  SELECT SUM(CASE WHEN station_id IS NULL OR month IS NULL OR state_fips IS NULL OR normals_period IS NULL THEN 1 ELSE 0 END) AS nulls,
+         COUNT(*) - COUNT(DISTINCT CAST(station_id AS VARCHAR) || '|' || CAST(month AS VARCHAR)) AS dups
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true)
+);
+
+-- climate_normals_daily_1991_2020: T4 all-null columns (normals_period is a constant, handled in T5)
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_daily_1991_2020', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+-- climate_normals_daily_1991_2020: T5 all-same-value; normals_period is the single published period by design
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_daily_1991_2020', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'normals_period');
+
+-- climate_normals_daily_1991_2020: T6 primary-key nulls and T8 duplicate keys
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_daily_1991_2020', 'pk_nulls_and_duplicates',
+  CASE WHEN nulls > 0 OR dups > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(nulls AS VARCHAR) || ' null keys, ' || CAST(dups AS VARCHAR) || ' duplicate keys', '0, 0',
+  'null key columns or repeated (station_id, month, day) rows'
+FROM (
+  SELECT SUM(CASE WHEN station_id IS NULL OR month IS NULL OR day IS NULL OR state_fips IS NULL OR normals_period IS NULL THEN 1 ELSE 0 END) AS nulls,
+         COUNT(*) - COUNT(DISTINCT CAST(station_id AS VARCHAR) || '|' || CAST(month AS VARCHAR) || '|' || CAST(day AS VARCHAR)) AS dups
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true)
+);
+
+-- climate_normals_monthly_1991_2020: month 1-12, all 12 months present, normals_period is 1991-2020, tmax in real Celsius,
+-- tmax >= tmin, stddevs non-negative (a negative stddev is the NCEI metric-units conversion bug)
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_monthly_1991_2020', 'value_ranges',
+  CASE WHEN bad > 0 OR months <> 12 THEN 'fail' ELSE 'pass' END,
+  CAST(bad AS VARCHAR) || ' bad rows, ' || CAST(months AS VARCHAR) || ' months', '0 bad rows, 12 months',
+  'month range, period, temperature bounds, tmax>=tmin, stddev>=0, non-negative precip/snow'
+FROM (
+  SELECT SUM(CASE WHEN month < 1 OR month > 12 OR normals_period <> '1991-2020'
+                    OR normal_tmax_c < -50 OR normal_tmax_c > 55
+                    OR normal_tmax_c < normal_tmin_c
+                    OR tmax_stddev < 0 OR tmin_stddev < 0
+                    OR normal_prcp_mm < 0 OR normal_snow_mm < 0 THEN 1 ELSE 0 END) AS bad,
+         COUNT(DISTINCT month) AS months
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_monthly_1991_2020', allow_moved_paths=true)
+);
+
+-- climate_normals_daily_1991_2020: month 1-12, day 1-31, 366 calendar days present, Feb 29 accumulations NULL, tmax bounds,
+-- accumulations non-negative and month-to-date never above year-to-date
+INSERT INTO dq_results
+SELECT 'weather', 'climate_normals_daily_1991_2020', 'value_ranges',
+  CASE WHEN bad > 0 OR days <> 366 THEN 'fail' ELSE 'pass' END,
+  CAST(bad AS VARCHAR) || ' bad rows, ' || CAST(days AS VARCHAR) || ' calendar days', '0 bad rows, 366 days',
+  'month/day range, period, temperature bounds, tmax>=tmin, non-negative accumulations, mtd<=ytd'
+FROM (
+  SELECT SUM(CASE WHEN month < 1 OR month > 12 OR day < 1 OR day > 31 OR normals_period <> '1991-2020'
+                    OR normal_tmax_c < -50 OR normal_tmax_c > 55
+                    OR normal_tmax_c < normal_tmin_c
+                    OR mtd_prcp_mm < 0 OR mtd_snow_mm < 0 OR ytd_prcp_mm < 0 OR ytd_snow_mm < 0
+                    OR mtd_prcp_mm > ytd_prcp_mm + 0.5 THEN 1 ELSE 0 END) AS bad,
+         COUNT(DISTINCT month * 100 + day) AS days
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/climate_normals_daily_1991_2020', allow_moved_paths=true)
 );
 
 -- asos_observations: temperatures within physical bounds and report_type in the known set.
@@ -1433,3 +1532,66 @@ INSERT INTO dq_results
 SELECT 'weather', 'threadex_daily', 'phl_fall_1931', CASE WHEN n = 91 AND ROUND(v, 1) BETWEEN 63.5 AND 63.6 THEN 'pass' ELSE 'fail' END, CAST(ROUND(v, 2) AS VARCHAR), '63.55', 'Philadelphia Sep-Nov 1931 mean of daily tavg_f over 91 days'
 FROM (SELECT AVG(tavg_f) AS v, COUNT(tavg_f) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/threadex_daily', allow_moved_paths=true)
       WHERE station_id = 'PHLthr' AND year = 1931 AND month IN (9, 10, 11));
+
+-- ============================================================
+-- TABLE: nws_warnings (NWS tornado, severe thunderstorm and flash flood warnings, ops#2033)
+-- significance is W on every row by design and is excluded from the all-same check.
+-- ============================================================
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'existence', CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '1', 'readable and non-empty'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'row_count', CASE WHEN n >= 400000 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '400000', 'warnings since 2002'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true));
+
+SELECT 'nws_warnings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'all_null_cols', CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true))
+WHERE null_percentage = 100.0 AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'all_same_value', CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END, CAST(COUNT(*) AS VARCHAR), '0', COALESCE(STRING_AGG(column_name, ', '), '')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'significance', 'is_emergency', 'is_storm_based');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'pk_nulls', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'rows with a NULL primary-key column'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE year IS NULL OR wfo IS NULL OR phenomena IS NULL OR event_id IS NULL OR issue_utc IS NULL);
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'pk_duplicates', CASE WHEN dups > 0 THEN 'fail' ELSE 'pass' END, CAST(dups AS VARCHAR), '0', 'duplicate (year, wfo, phenomena, event_id, issue_utc)'
+FROM (SELECT COUNT(*) AS dups FROM (SELECT year, wfo, phenomena, event_id, issue_utc FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      GROUP BY year, wfo, phenomena, event_id, issue_utc HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'value_ranges', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'unknown phenomenon or significance, or dates and year inconsistent with issue_utc'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena NOT IN ('TO', 'SV', 'FF') OR significance <> 'W' OR issue_date_utc <> SUBSTR(issue_utc, 1, 10)
+        OR year <> CAST(SUBSTR(issue_utc, 1, 4) AS INTEGER) OR convective_date > issue_date_utc OR LENGTH(wfo) <> 3
+        OR NOT (is_emergency IS NOT NULL AND is_storm_based IS NOT NULL) OR (polygon_area_sqkm IS NOT NULL AND polygon_area_sqkm <= 0));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'annual_counts', CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END, CAST(n AS VARCHAR), '0', 'complete years with implausible warning counts (TO 1000-6000, SV 12000-35000, FF 1500-8000)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, COUNT(*) FILTER (WHERE phenomena = 'TO') AS t, COUNT(*) FILTER (WHERE phenomena = 'SV') AS s,
+               COUNT(*) FILTER (WHERE phenomena = 'FF') AS f
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true) WHERE year < EXTRACT(YEAR FROM CURRENT_DATE) GROUP BY year)
+      WHERE t NOT BETWEEN 1000 AND 6000 OR s NOT BETWEEN 12000 AND 35000 OR f NOT BETWEEN 1500 AND 8000);
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'years_contiguous', CASE WHEN lo = 2002 AND d = hi - lo + 1 THEN 'pass' ELSE 'fail' END, CAST(d AS VARCHAR), CAST(hi - lo + 1 AS VARCHAR), 'distinct years from 2002 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true));
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'dec_2021_outbreak', CASE WHEN n BETWEEN 140 AND 160 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '140..160', 'tornado warnings on convective day 2021-12-10 (Mayfield outbreak, about 149 reported)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena = 'TO' AND convective_date = '2021-12-10');
+
+INSERT INTO dq_results
+SELECT 'weather', 'nws_warnings', 'dec_2021_central_day', CASE WHEN n BETWEEN 100 AND 112 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '100..112', 'tornado warnings on Central date 2021-12-10 (106 widely reported)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/nws_warnings', allow_moved_paths=true)
+      WHERE phenomena = 'TO' AND issue_date_central = '2021-12-10');

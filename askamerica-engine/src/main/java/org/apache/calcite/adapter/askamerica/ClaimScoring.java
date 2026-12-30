@@ -73,6 +73,9 @@ final class ClaimScoring {
      *  it is graded: a piece does not look honest by asserting what nobody can show. */
     static final String VERDICT_UNSUPPORTED = "unsupported";
     static final String VERDICT_NOT_CHECKABLE = "not checkable here";
+    /** What 'not checkable here' means, in the report key and in every refusal that names it. */
+    static final String NOT_CHECKABLE_MEANING = "an opinion or personal attack no evidence can "
+        + "test, or a claim resting only on article text that could not be read";
 
     /** A party's honesty cannot exceed their central claim's own credit by more than this many
      *  points: accurate detail does not redeem a case whose main assertion failed. */
@@ -82,7 +85,10 @@ final class ClaimScoring {
      *  graded on the cause: "snow falls because planes drop it" is not half right. */
     static final Pattern CAUSAL_WORDING = Pattern.compile(
         "\\b(because|due to|caused by|as a result of|thanks to|owing to|driven by|led to|"
-        + "leads to|resulted in|results in|is why|responsible for|blamed? (?:on|for))\\b",
+        + "leads to|resulted in|results in|is why|blamed? (?:on|for)|"
+        + "responsible for(?! (?:\\$|about |roughly |over |nearly |some |an? )?\\d[\\d,.]*+"
+        + "(?! ?%| ?percent| ?per cent| of )| (?:managing|running|overseeing|supervising|administering|handling|staffing|"
+        + "maintaining|operating)\\b))\\b",
         Pattern.CASE_INSENSITIVE);
 
     /** The report argument stating whether the piece's framing misleads:
@@ -252,11 +258,29 @@ final class ClaimScoring {
         return c.path("rests_on").isArray() && c.path("rests_on").size() > 0;
     }
 
-    /** True when the claim leans on cited evidence that does not carry it. */
-    static boolean isCitejacked(JsonNode c) {
+    /** True when the claim leans on evidence, cited or in the article, that does not carry it. */
+    static boolean leansOnUncarryingEvidence(JsonNode c) {
         String s = support(c);
         return restsOnSomething(c)
             && (SUPPORT_OVERREACH.equals(s) || SUPPORT_CONTRADICTED.equals(s));
+    }
+
+    /** True when the claim borrows an outside source's credibility for an assertion the source
+     *  does not carry: it leans on evidence that does not carry it and at least one item it
+     *  rests on is a source-audit ({@link #GROUP_FIDELITY}) claim. A claim resting only on
+     *  other statements in the same article is not citejacking. */
+    static boolean isCitejacked(JsonNode c, JsonNode claims) {
+        if (!leansOnUncarryingEvidence(c)) {
+            return false;
+        }
+        for (JsonNode r : c.path("rests_on")) {
+            int ref = r.asInt(0);
+            if (ref >= 1 && ref <= claims.size()
+                    && GROUP_FIDELITY.equals(group(claims.get(ref - 1)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -269,7 +293,7 @@ final class ClaimScoring {
         if (base < 0) {
             return -1;
         }
-        if (isCitejacked(c)) {
+        if (leansOnUncarryingEvidence(c)) {
             return SUPPORT_CONTRADICTED.equals(support(c)) ? 0.0 : Math.min(base, 0.5);
         }
         return base;
@@ -334,7 +358,7 @@ final class ClaimScoring {
             if (isAttack(c)) {
                 attacks++;
             }
-            if (isCitejacked(c)) {
+            if (isCitejacked(c, claims)) {
                 citejacked.add(n);
             }
             double credit = credit(c);
@@ -421,11 +445,11 @@ final class ClaimScoring {
      * which way the errors lean, not how many or how serious they are. Accuracy is judged on the claims checked against evidence; an
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
      */
-    static String verdictClause(JsonNode score, JsonNode framing) {
+    static String verdictClause(JsonNode score, JsonNode framing, int unsupportedInPiece) {
         boolean framed = framingFloor(framing) > 0;
         String framingNote = framed ? ", with misleading framing" : "";
         if (score.path("checked").asInt() < MIN_FOR_LABEL) {
-            return "are too few to rate" + framingNote + unsupportedNote(score);
+            return "are too few to rate" + framingNote + unsupportedNote(score, unsupportedInPiece);
         }
         int checked = score.path("accuracy_score").asInt();
         boolean inaccurate = hasInaccuracy(score);
@@ -443,7 +467,7 @@ final class ClaimScoring {
                 : "are " + (bias >= 75 ? "very biased" : bias >= 50 ? "biased"
                     : bias >= 25 ? "somewhat biased" : "balanced") + " and " + accuracy;
         }
-        return clause + framingNote + unsupportedNote(score);
+        return clause + framingNote + unsupportedNote(score, unsupportedInPiece);
     }
 
     /**
@@ -575,11 +599,26 @@ final class ClaimScoring {
         return null;
     }
 
-    private static String unsupportedNote(JsonNode score) {
-        int unsupported = score.path("unsupported").asInt();
-        return unsupported == 0 ? ""
-            : "; " + unsupported + (unsupported == 1 ? " claim" : " claims")
-                + " could not be confirmed";
+    /** Claims graded {@link #VERDICT_UNSUPPORTED} anywhere in the piece, whatever their block. */
+    static int unsupportedCount(JsonNode claims) {
+        int n = 0;
+        for (JsonNode c : claims) {
+            if (VERDICT_UNSUPPORTED.equals(verdict(c))) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** The count covers every block of the piece; it says so when other blocks hold some of it
+     *  beyond the headline block's own. */
+    private static String unsupportedNote(JsonNode score, int inPiece) {
+        if (inPiece == 0) {
+            return "";
+        }
+        String where = inPiece > score.path("unsupported").asInt() ? " in the article" : "";
+        return "; " + inPiece + (inPiece == 1 ? " claim" : " claims") + where
+            + " could not be confirmed";
     }
 
     /** Whether claim {@code c} is scored in {@code block}. */
@@ -628,7 +667,8 @@ final class ClaimScoring {
      *  piece. Call only on claims {@link #enforce} accepted. */
     static String headlineClause(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
-        return block == null ? null : verdictClause(headlineScore(claims, block), framing);
+        return block == null ? null
+            : verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims));
     }
 
     /** The headline block's score, with the count of sources the piece relayed wrongly when
@@ -898,6 +938,14 @@ final class ClaimScoring {
                     if (!SUPPORTS.contains(support(c))) {
                         problems.add("claim " + n + " rests on cited evidence but carries no "
                             + "valid `support` (" + String.join(" | ", SUPPORTS) + ")");
+                    }
+                    if (SUPPORT_CONTRADICTED.equals(support(c)) && verdictCredit(c) >= 0.5) {
+                        problems.add("claim " + n + " is graded '" + verdict(c) + "' but its "
+                            + "evidence is `contradicted`: the two grades disagree, and "
+                            + "`contradicted` zeroes the claim's credit. If the evidence only "
+                            + "falls short of the claim (it does not test the cause, or covers "
+                            + "less than the claim says), use `overreach`; if it contradicts "
+                            + "the claim, the verdict is 'mostly false' or 'false'");
                     }
                     if (c.path("source_finding").asText("").trim().isEmpty()) {
                         problems.add("claim " + n + " rests on cited evidence but carries no "

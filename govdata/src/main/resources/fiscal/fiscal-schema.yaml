@@ -91,6 +91,16 @@ column_templates:
     columnDefinitions:
       - *partition_type
 
+  partition_slice: &partition_slice
+    name: slice
+    type: VARCHAR
+
+  slice_partitions: &slice_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_slice
+
   program_partitions: &program_partitions
     style: hive
     columnDefinitions:
@@ -212,6 +222,11 @@ dimension_values:
   sba_programs: &sba_programs
     type: list
     values: ['7a', '504']
+
+  # PPP FOIA publishes 13 CSVs: loans of $150,000 and over, and 12 numbered files of smaller loans.
+  ppp_slices: &ppp_slices
+    type: list
+    values: ['150k_plus', 'up_to_150k_1', 'up_to_150k_2', 'up_to_150k_3', 'up_to_150k_4', 'up_to_150k_5', 'up_to_150k_6', 'up_to_150k_7', 'up_to_150k_8', 'up_to_150k_9', 'up_to_150k_10', 'up_to_150k_11', 'up_to_150k_12']
 
   # SSA statcomps publish a December report year in the second half of the following
   # year, and the provider reads the Wayback-archived workbook: the 2025 oasdi_sc and
@@ -382,7 +397,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 2178357
-      checkedAt: "2026-12-28T17:00:08Z"
+      checkedAt: "2026-12-29T18:03:37Z"
     partitions: *standard_partitions
     comment: >
       IRS Statistics of Income individual income tax statistics aggregated by
@@ -1530,7 +1545,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 328863
-      checkedAt: "2026-12-28T17:00:11Z"
+      checkedAt: "2026-12-29T18:03:46Z"
     partitions: *standard_partitions
     comment: >
       IRS SOI individual income tax statistics at county grain x AGI size class x
@@ -2683,7 +2698,7 @@ partitionedTables:
       distinctYears: 7
       contiguous: true
       rowCount: 392
-      checkedAt: "2026-12-28T17:00:12Z"
+      checkedAt: "2026-12-29T18:03:48Z"
     partitions: *standard_partitions
     comment: >
       IRS SOI Table 1-5, "Gross Collections, by Type of Tax and State" — one row per
@@ -2846,7 +2861,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 1059997
-      checkedAt: "2026-12-28T17:00:15Z"
+      checkedAt: "2026-12-29T18:03:52Z"
     partitions: *standard_partitions
     comment: >
       IRS SOI county-to-county migration derived from year-over-year address
@@ -2931,6 +2946,110 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
         tableName: county_migration_flows
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # IRS SOI COUNTY MIGRATION TOTALS — countyoutflow/countyinflow{YYZZ}.csv summary rows
+  # ---------------------------------------------------------------------------
+  - name: county_migration_totals
+    freshness:
+      type: last_modified
+    pattern: "type=county_migration_totals/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      IRS SOI published county migration totals: the summary rows that
+      county_migration_flows leaves out. One row per county, year, direction
+      (outflow = people who left the county, from countyoutflow; inflow = people who
+      arrived, from countyinflow) and bucket. Buckets: total_us_and_foreign,
+      total_us, total_same_state, total_different_state, total_foreign; the
+      other_flows_* rows (other_flows_same_state, other_flows_different_state and the
+      four regions northeast, midwest, south, west), which hold the county-to-county
+      flows the IRS suppresses below its disclosure threshold (10 returns for
+      2008-2013, about 20 from 2014); foreign_overseas, foreign_puerto_rico,
+      foreign_apo_fpo, foreign_other_flows; and non_migrants (stayed in the county,
+      listed once, under outflow). Net migration for a county, metro or state needs
+      these rows: summing county_migration_flows alone omits the suppressed other
+      flows. Net domestic AGI of a county = inflow total_us minus outflow total_us
+      (agi in $1000s). Measures: num_returns (households), num_individuals
+      (exemptions), agi. A cell the IRS suppresses is kept with null measures and
+      suppressed = true. State and national summary rows are not carried; a state
+      is the sum of its counties. Years 2008 onward (2008 = the 2007-2008 file).
+      Source: irs.gov/pub/irs-soi/countyoutflow{YYZZ}.csv and countyinflow{YYZZ}.csv.
+
+    dimensions:
+      type:
+        - county_migration_totals
+      year: *migration_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: State FIPS of the county (FK to geo.state_ref)
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: 5-digit county FIPS the row describes (FK to geo.counties)
+      - name: direction
+        type: string
+        nullable: false
+        comment: outflow (left the county) or inflow (arrived in the county)
+      - name: bucket
+        type: string
+        nullable: false
+        comment: Published bucket, see table comment (total_us, other_flows_south, non_migrants, ...)
+      - name: num_returns
+        type: long
+        nullable: true
+        comment: Returns (households); null when suppressed
+      - name: num_individuals
+        type: long
+        nullable: true
+        comment: Individuals (exemptions); null when suppressed
+      - name: agi
+        type: double
+        nullable: true
+        comment: Aggregate AGI, $1000s; null when suppressed
+      - name: suppressed
+        type: boolean
+        nullable: false
+        comment: True when the IRS withheld the cell (-1 in the source)
+
+    source:
+      type: http
+      url: "https://www.irs.gov/pub/irs-soi/countyoutflow{year_short_prev}{year_short}.csv"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SoiMigrationTotalsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=county_migration_totals/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: county_migration_totals
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -3099,7 +3218,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 4701449
-      checkedAt: "2026-12-28T17:00:18Z"
+      checkedAt: "2026-12-29T18:03:55Z"
     partitions: *standard_partitions
     comment: >
       Nonprofit/tax-exempt financials from IRS Form 990 e-file XML — one row per
@@ -3263,7 +3382,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 18054
-      checkedAt: "2026-12-28T17:00:20Z"
+      checkedAt: "2026-12-29T18:03:59Z"
     partitions: *standard_partitions
     comment: >
       Form 990 Schedule H (Hospitals) community benefit, one row per filing (OBJECT_ID) that
@@ -3538,7 +3657,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 981
-      checkedAt: "2026-12-28T17:00:22Z"
+      checkedAt: "2026-12-29T18:04:01Z"
     partitions: *standard_partitions
     comment: >
       Federal obligations summarized by awarding agency x fiscal year, from the
@@ -3617,7 +3736,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 160891
-      checkedAt: "2026-12-28T17:00:25Z"
+      checkedAt: "2026-12-29T18:04:04Z"
     partitions: *standard_partitions
     comment: >
       Budget authority, obligations incurred and gross outlays by federal account (Treasury
@@ -3791,7 +3910,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 952
-      checkedAt: "2026-12-28T17:00:27Z"
+      checkedAt: "2026-12-29T18:04:07Z"
     partitions: *standard_partitions
     comment: >
       Federal spending summarized by place-of-performance state x fiscal year — the
@@ -3918,7 +4037,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 54953
-      checkedAt: "2026-12-28T17:00:30Z"
+      checkedAt: "2026-12-29T18:04:10Z"
     partitions: *standard_partitions
     comment: >
       Federal spending summarized by place-of-performance county x fiscal year — the
@@ -4031,7 +4150,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 7497
-      checkedAt: "2026-12-28T17:00:33Z"
+      checkedAt: "2026-12-29T18:04:13Z"
     partitions: *standard_partitions
     comment: >
       Federal spending summarized by place-of-performance congressional district x
@@ -4180,7 +4299,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 396710
-      checkedAt: "2026-12-28T17:00:36Z"
+      checkedAt: "2026-12-29T18:04:20Z"
     partitions: *standard_partitions
     comment: >
       Top 100 recipients by obligated dollar amount for each place-of-performance
@@ -4325,7 +4444,7 @@ partitionedTables:
       distinctYears: 9
       contiguous: true
       rowCount: 392564
-      checkedAt: "2026-12-28T17:00:38Z"
+      checkedAt: "2026-12-29T18:04:23Z"
     partitions: *standard_partitions
     comment: >
       Top 100 procurement-contract recipients by obligated dollar amount for each
@@ -4475,7 +4594,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 2479
-      checkedAt: "2026-12-28T17:00:40Z"
+      checkedAt: "2026-12-29T18:04:25Z"
     partitions: *standard_partitions
     comment: >
       Social Security and Medicare spending by place-of-performance state x fiscal
@@ -4710,6 +4829,265 @@ partitionedTables:
         compactionMinFiles: 3
         batchPartitionColumns: [program]
         incrementalKeys: [program]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # PAYCHECK PROTECTION PROGRAM LOANS — data.sba.gov PPP FOIA (13 CSVs, one per slice)
+  # ---------------------------------------------------------------------------
+  - name: ppp_loans
+    # Landing-page Last-Modified probe, same shape as sba_loan_approvals; the dataset is a
+    # closed program (no new approvals), reissued by SBA only to correct records.
+    freshness:
+      type: last_modified
+    pattern: "type=ppp_loans/slice=*/*.parquet"
+    partitions: *slice_partitions
+    comment: >
+      Paycheck Protection Program (PPP) loans, one row per loan, from the SBA FOIA release
+      of loan-level data: borrower name, address, ZIP and NAICS industry, originating and
+      servicing lender, initial and current approval amount, loan status, jobs reported,
+      reported use of proceeds, self-reported demographics, and forgiveness amount and
+      date. Covers the first-draw (PPP) and second-draw (PPS) loans approved April 2020
+      through May 2021, about 11.5 million loans. Use it for lending totals by state,
+      congressional district, industry, lender or forgiveness status; sum
+      current_approval_amount for dollars outstanding in the program and forgiveness_amount
+      for dollars forgiven. year is the calendar year of date_approved (2020 or 2021).
+      Each CSV is its own partition (slice): 150k_plus holds loans of $150,000 and over, and
+      up_to_150k_1 through up_to_150k_12 hold the smaller loans, so the file a loan sits in
+      says nothing about its state or lender. Rows are not aggregated, so a count or a sum
+      across all slices is the program total. SBA reissues the files only to correct records,
+      so each slice partition is overwritten whole on a rerun. Joins to geo.state_ref via
+      borrower_state or project_state. Distinct from sba_loan_approvals, which holds the 7(a)
+      and 504 lending programs. Source: data.sba.gov PPP FOIA.
+    dqRowLimit: 100000
+
+    dimensions:
+      type:
+        - ppp_loans
+      slice: *ppp_slices
+
+    columns:
+      - name: loan_number
+        type: string
+        nullable: true
+        comment: SBA PPP loan number (unique per loan)
+      - name: date_approved
+        type: string
+        nullable: true
+        comment: Approval date (MM/DD/YYYY as published)
+      - name: processing_method
+        type: string
+        nullable: true
+        comment: PPP for first-draw loans, PPS for second-draw loans
+      - name: borrower_name
+        type: string
+        nullable: true
+        comment: Borrower business name
+      - name: borrower_address
+        type: string
+        nullable: true
+        comment: Borrower street address
+      - name: borrower_city
+        type: string
+        nullable: true
+        comment: Borrower city
+      - name: borrower_state
+        type: string
+        nullable: true
+        comment: Borrower state (USPS abbr; FK to geo.state_ref); blank on some source rows
+      - name: borrower_zip
+        type: string
+        nullable: true
+        comment: Borrower ZIP
+      - name: loan_status
+        type: string
+        nullable: true
+        comment: Loan status (Paid in Full / Charged Off / Exemption 4 / ...)
+      - name: loan_status_date
+        type: string
+        nullable: true
+        comment: Date the loan status was set
+      - name: term_months
+        type: integer
+        nullable: true
+        comment: Loan term in months
+      - name: initial_approval_amount
+        type: double
+        nullable: true
+        comment: Amount approved at origination (USD)
+      - name: current_approval_amount
+        type: double
+        nullable: true
+        comment: Current approved amount after any modification (USD)
+      - name: undisbursed_amount
+        type: double
+        nullable: true
+        comment: Approved amount not yet disbursed (USD)
+      - name: franchise_name
+        type: string
+        nullable: true
+        comment: Franchise brand when the borrower is a franchisee
+      - name: servicing_lender_name
+        type: string
+        nullable: true
+        comment: Lender currently servicing the loan
+      - name: servicing_lender_state
+        type: string
+        nullable: true
+        comment: Servicing lender state
+      - name: originating_lender
+        type: string
+        nullable: true
+        comment: Lender that originated the loan; resolve identities through the lender name
+      - name: originating_lender_city
+        type: string
+        nullable: true
+        comment: Originating lender city
+      - name: originating_lender_state
+        type: string
+        nullable: true
+        comment: Originating lender state
+      - name: rural_urban_indicator
+        type: string
+        nullable: true
+        comment: R rural / U urban
+      - name: hubzone_indicator
+        type: string
+        nullable: true
+        comment: Y when the project is in a HUBZone
+      - name: lmi_indicator
+        type: string
+        nullable: true
+        comment: Y when the project is in a low-to-moderate-income area
+      - name: business_age
+        type: string
+        nullable: true
+        comment: Business age bracket at application
+      - name: project_city
+        type: string
+        nullable: true
+        comment: Project city
+      - name: project_county
+        type: string
+        nullable: true
+        comment: Project county name
+      - name: project_state
+        type: string
+        nullable: true
+        comment: Project state (USPS abbr; FK to geo.state_ref)
+      - name: project_zip
+        type: string
+        nullable: true
+        comment: Project ZIP
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: Congressional district of the project (e.g. SC-05)
+      - name: jobs_reported
+        type: integer
+        nullable: true
+        comment: Jobs reported at application
+      - name: naics_code
+        type: string
+        nullable: true
+        comment: Borrower NAICS industry code
+      - name: race
+        type: string
+        nullable: true
+        comment: Borrower race as self-reported (mostly Unanswered)
+      - name: ethnicity
+        type: string
+        nullable: true
+        comment: Borrower ethnicity as self-reported
+      - name: gender
+        type: string
+        nullable: true
+        comment: Borrower gender as self-reported
+      - name: veteran
+        type: string
+        nullable: true
+        comment: Veteran status as self-reported
+      - name: non_profit
+        type: string
+        nullable: true
+        comment: Y for a nonprofit borrower
+      - name: business_type
+        type: string
+        nullable: true
+        comment: Business type (corporation / LLC / sole proprietor / ...)
+      - name: utilities_proceed
+        type: double
+        nullable: true
+        comment: Reported loan proceeds used for utilities (USD)
+      - name: payroll_proceed
+        type: double
+        nullable: true
+        comment: Reported loan proceeds used for payroll (USD)
+      - name: mortgage_interest_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for mortgage interest (USD)
+      - name: rent_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for rent (USD)
+      - name: refinance_eidl_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used to refinance an EIDL (USD)
+      - name: health_care_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for health care (USD)
+      - name: debt_interest_proceed
+        type: double
+        nullable: true
+        comment: Reported proceeds used for other debt interest (USD)
+      - name: forgiveness_amount
+        type: double
+        nullable: true
+        comment: Amount forgiven (USD); null when no forgiveness was granted
+      - name: forgiveness_date
+        type: string
+        nullable: true
+        comment: Date forgiveness was granted (MM/DD/YYYY)
+      - name: year
+        type: integer
+        nullable: true
+        comment: Calendar year of the approval date (derived from date_approved)
+
+    source:
+      type: http
+      url: "https://data.sba.gov/dataset/ppp-foia"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.PppLoansProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ppp_loans/slice=*/"
+      partition:
+        columns: [type, slice]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: ppp_loans
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [slice]
+        incrementalKeys: [slice]
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
@@ -5238,7 +5616,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 4798355
-      checkedAt: "2026-12-28T17:00:42Z"
+      checkedAt: "2026-12-29T18:04:28Z"
     partitions: *standard_partitions
     comment: >
       FCC Connect America Fund Phase II (CAF-II) subsidized broadband buildout —
@@ -5399,7 +5777,7 @@ partitionedTables:
       distinctYears: 11
       contiguous: true
       rowCount: 1060468
-      checkedAt: "2026-12-28T17:00:45Z"
+      checkedAt: "2026-12-29T18:04:31Z"
     partitions: *standard_partitions
     comment: >
       Federal Universal Service Fund high-cost-program disbursements at
@@ -5542,7 +5920,7 @@ partitionedTables:
       contiguous: false
       years: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2025]
       rowCount: 307464
-      checkedAt: "2026-12-28T17:00:47Z"
+      checkedAt: "2026-12-29T18:04:33Z"
     partitions: *standard_partitions
     comment: >
       SSA OASDI and SSI beneficiary counts and total benefit dollars by county x
@@ -5657,7 +6035,7 @@ partitionedTables:
       distinctYears: 16
       contiguous: true
       rowCount: 51533
-      checkedAt: "2026-12-28T17:00:50Z"
+      checkedAt: "2026-12-29T18:04:35Z"
     partitions: *standard_partitions
     comment: >
       County-level Social Security and SSI recipiency and dollars DERIVED from the
@@ -5809,7 +6187,7 @@ partitionedTables:
       distinctYears: 38
       contiguous: true
       rowCount: 26182
-      checkedAt: "2026-12-28T17:00:52Z"
+      checkedAt: "2026-12-29T18:04:38Z"
     partitions: *standard_partitions
     comment: >
       SNAP (Supplemental Nutrition Assistance Program) persons/households participating
@@ -5933,7 +6311,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 265
-      checkedAt: "2026-12-28T17:00:54Z"
+      checkedAt: "2026-12-29T18:04:40Z"
     partitions: *standard_partitions
     comment: >
       SNAP participants by age group (children under 5, 5-17, adults 18-59, 60+) by state x
@@ -6305,7 +6683,7 @@ partitionedTables:
       distinctYears: 1
       contiguous: true
       rowCount: 701256
-      checkedAt: "2026-12-28T17:00:56Z"
+      checkedAt: "2026-12-29T18:04:42Z"
     partitions: *standard_partitions
     comment: >
       Federal budget authority and outlays for every budget account, one row per account line
@@ -6472,7 +6850,7 @@ partitionedTables:
       distinctYears: 5
       contiguous: true
       rowCount: 535103
-      checkedAt: "2026-12-28T17:00:58Z"
+      checkedAt: "2026-12-29T18:04:44Z"
     partitions: *standard_partitions
     comment: >
       OMB-approved apportionments (SF-132 schedules) for every federal budget account, one
@@ -6649,7 +7027,7 @@ partitionedTables:
       distinctYears: 13
       contiguous: true
       rowCount: 10881346
-      checkedAt: "2026-12-28T17:01:03Z"
+      checkedAt: "2026-12-29T18:04:47Z"
     partitions: *standard_partitions
     comment: >
       State & local government finance from Census's annual "Individual Unit
@@ -6810,7 +7188,7 @@ partitionedTables:
       distinctYears: 10
       contiguous: true
       rowCount: 510
-      checkedAt: "2026-12-28T17:01:06Z"
+      checkedAt: "2026-12-29T18:04:50Z"
     partitions: *standard_partitions
     comment: >
       Census Bureau Annual Survey of State Government Tax Collections (STC),
@@ -6918,7 +7296,7 @@ partitionedTables:
       contiguous: false
       years: [1942, 1944, 1946, 1948, 1950, 1951, 1952, 1953, 1954, 1955, 1956, 1957, 1958, 1959, 1960, 1961, 1962, 1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
       rowCount: 103480
-      checkedAt: "2026-12-28T17:01:09Z"
+      checkedAt: "2026-12-29T18:04:56Z"
     partitions: *standard_partitions
     dataset_type: snapshot
     comment: >
@@ -7031,7 +7409,7 @@ partitionedTables:
       distinctYears: 25
       contiguous: true
       rowCount: 7350
-      checkedAt: "2026-12-28T17:01:11Z"
+      checkedAt: "2026-12-29T18:04:58Z"
     partitions: *standard_partitions
     comment: >
       State general fund balances and rainy day (budget stabilization) fund balances from
@@ -7203,7 +7581,7 @@ partitionedTables:
       distinctYears: 8
       contiguous: true
       rowCount: 221984
-      checkedAt: "2026-12-28T17:01:13Z"
+      checkedAt: "2026-12-29T18:05:01Z"
     partitions: *standard_partitions
     comment: >
       Census Bureau's published State and Local Government Finance estimates by
@@ -7328,7 +7706,7 @@ partitionedTables:
       contiguous: false
       years: [1968, 1970, 1972, 1976, 1979, 1980, 1981, 1988, 1991, 1992, 1994, 1996, 1997, 1998, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
       rowCount: 2145
-      checkedAt: "2026-12-28T17:01:16Z"
+      checkedAt: "2026-12-29T18:05:04Z"
     partitions: *standard_partitions
     dataset_type: snapshot
     comment: >
@@ -7473,7 +7851,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 129494754
-      checkedAt: "2026-12-28T17:01:44Z"
+      checkedAt: "2026-12-29T18:05:33Z"
     partitions: *standard_partitions
     dqRowLimit: 200000
     comment: >
@@ -7508,7 +7886,7 @@ partitionedTables:
         descending: true
       # Cache buster (see lookbackPeriods above). Deliberately a single value: a multi-value
       # dimension with no partition column would multiply rows.
-      refresh_month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: assistance_transaction_unique_key
@@ -7788,7 +8166,7 @@ partitionedTables:
       distinctYears: 20
       contiguous: true
       rowCount: 98776167
-      checkedAt: "2026-12-28T17:05:46Z"
+      checkedAt: "2026-12-29T18:10:47Z"
     partitions: *standard_partitions
     dqRowLimit: 200000
     comment: >
@@ -7844,7 +8222,7 @@ partitionedTables:
         descending: true
       # Cache buster (see lookbackPeriods above). Deliberately a single value: a multi-value
       # dimension with no partition column would multiply rows.
-      refresh_month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: contract_transaction_unique_key
@@ -8222,6 +8600,134 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # USASPENDING_CONTRACTS_SUMMARY — rollup of usaspending_contracts; reads the committed Iceberg
+  # table, so it must stay declared after it.
+  # ---------------------------------------------------------------------------
+  - name: usaspending_contracts_summary
+    lookbackPeriods: 2
+    pattern: "type=usaspending_contracts_summary/year=*/*.parquet"
+    partitions: *standard_partitions
+    dqRowLimit: 200000
+    comment: >
+      Federal contract obligations by fiscal year (Oct-Sep, year = fiscal year of action_date),
+      awarding agency, recipient, recipient parent, place of performance (state and county) and
+      award type, summed from usaspending_contracts. federal_action_obligation is the sum and
+      action_count the number of contract actions behind it. Use it for agency totals,
+      agency-by-recipient or recipient-parent concentration, and state or county totals across
+      all years: it is a small fraction of the 98 million rows of usaspending_contracts, which
+      takes minutes to aggregate over a remote connection. Filter award_type_code in
+      ('A','B','C','D') to reproduce published USAspending and CRS contract totals; IDV rows
+      (award_or_idv_flag = 'IDV', award_type_code null) are kept as grain. The recipient parent
+      is the one recorded on each action, not today's owner (see usaspending_contracts for the
+      caveats and for the ARG_MAX-by-recipient_uei restatement). The cumulative per-award values
+      (total_dollars_obligated and similar) are not carried; use usaspending_contracts for them
+      and to name an individual award. Rebuilt for the 2 newest fiscal years after each
+      usaspending_contracts load. Source: usaspending_contracts.
+
+    dimensions:
+      type:
+        - usaspending_contracts_summary
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2007}"
+        minYear: 2007
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        descending: true
+
+    columns:
+      - name: awarding_agency_code
+        type: string
+        nullable: true
+        comment: "Awarding top-tier agency code (Treasury CGAC); same value as usaspending_contracts.awarding_agency_code"
+      - name: awarding_agency_name
+        type: string
+        nullable: true
+        comment: "Awarding top-tier agency name"
+      - name: recipient_parent_uei
+        type: string
+        nullable: true
+        comment: "Recipient parent UEI as recorded on the actions (SAM.gov hierarchy at the time of each action); null when none"
+      - name: recipient_parent_name
+        type: string
+        nullable: true
+        comment: "Recipient parent name as recorded on the actions; one value per grain row (the greatest name when the actions spell it differently)"
+      - name: recipient_uei
+        type: string
+        nullable: true
+        comment: "Recipient UEI; joins usaspending_contracts, fac_audits.auditee_uei and usaspending_assistance.recipient_uei"
+      - name: recipient_name
+        type: string
+        nullable: true
+        comment: "Recipient name; one value per grain row (the greatest name when the actions spell it differently)"
+      - name: pop_state_code
+        type: string
+        nullable: true
+        comment: "Place-of-performance state code"
+      - name: pop_county_fips
+        type: string
+        nullable: true
+        comment: "Place-of-performance 5-digit county FIPS (FK to geo.counties)"
+      - name: pop_county_name
+        type: string
+        nullable: true
+        comment: "Place-of-performance county name; one value per grain row"
+      - name: award_type_code
+        type: string
+        nullable: true
+        comment: "Contract award type: A, B, C or D for the definitive contracts, purchase orders and delivery or task orders that published contract totals count; null for indefinite-delivery vehicles"
+      - name: award_or_idv_flag
+        type: string
+        nullable: true
+        comment: "AWARD, or IDV for an indefinite-delivery vehicle"
+      - name: federal_action_obligation
+        type: double
+        nullable: true
+        comment: "Sum of federal_action_obligation over the grain row"
+      - name: action_count
+        type: long
+        nullable: true
+        comment: "Number of contract actions (usaspending_contracts rows) in the grain row"
+
+    # The ETL pipeline only runs for a table that declares a source. The provider ignores it and
+    # reads the committed usaspending_contracts Iceberg table.
+    source:
+      type: http
+      url: "https://files.usaspending.gov/award_data_archive/"
+      method: GET
+      response:
+        format: csv
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.UsaSpendingContractsSummaryProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=usaspending_contracts_summary/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: usaspending_contracts_summary
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FAC_AUDITS — FAC current bulk file general.csv (full daily extract, refreshed monthly)
   # ---------------------------------------------------------------------------
   - name: fac_audits
@@ -8244,7 +8750,7 @@ partitionedTables:
         - fac_audits
       # Cache buster: the FAC file keeps one URL and is regenerated daily, so the month keys the
       # raw cache and the run tracker. Deliberately a single value (no partition column).
-      refresh_month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: report_id
@@ -8476,7 +8982,7 @@ partitionedTables:
         - fac_federal_awards
       # Cache buster: the FAC file keeps one URL and is regenerated daily, so the month keys the
       # raw cache and the run tracker. Deliberately a single value (no partition column).
-      refresh_month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: report_id
@@ -8620,7 +9126,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 723457
-      checkedAt: "2026-12-28T17:05:48Z"
+      checkedAt: "2026-12-29T18:10:52Z"
     partitions: *standard_partitions
     dqRowLimit: 200000
     comment: >
@@ -8820,7 +9326,7 @@ partitionedTables:
       distinctYears: 18
       contiguous: true
       rowCount: 9392323
-      checkedAt: "2026-12-28T17:05:52Z"
+      checkedAt: "2026-12-29T18:10:55Z"
     partitions: *standard_partitions
     dqRowLimit: 200000
     comment: >
@@ -8984,7 +9490,7 @@ partitionedTables:
       distinctYears: 25
       contiguous: true
       rowCount: 6325
-      checkedAt: "2026-12-28T17:05:55Z"
+      checkedAt: "2026-12-29T18:10:59Z"
     partitions: *standard_partitions
     comment: >
       State and local government defined-benefit pension plans, one row per plan
@@ -9625,6 +10131,116 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: country_human_rights_reports
+    timeColumn: year
+    pattern: "type=country_human_rights_reports/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      U.S. State Department Country Reports on Human Rights Practices, 2016 to the latest
+      published report year, as text: one row per report year, country and subsection (a dozen to
+      about forty subsections per country, roughly 195 countries and territories per year). Use it for what the
+      U.S. government reports about a country's extrajudicial killings, disappearances, torture and
+      cruel or degrading treatment, prison and detention conditions, arbitrary arrest, political
+      prisoners, transnational repression, freedom of expression, religion and movement,
+      corruption, trafficking, discrimination and worker rights, for example Cuba's 2023 report on
+      torture and prison conditions. section is the report's numbered section heading (Respect for
+      the Integrity of the Person, Respect for Civil Liberties, Worker Rights, and so on), and
+      subsection is the lettered or named heading under it, such as "c. Torture and Other Cruel,
+      Inhuman, or Degrading Treatment or Punishment, and Other Related Abuses"; the Executive
+      Summary and the sections without subsections (Corruption in Government) carry their own
+      heading as the subsection. text is the report prose, paragraphs separated by blank lines.
+      The report's structure changed between years (the 2024 report groups its subsections under
+      Life, Liberty and Security of the Person, with about a dozen per country, where 2023 and
+      earlier use the longer numbered list), so match on words rather than on the letter prefix. This is the
+      Department of State's own account and a narrative, not counts or incident records; it does
+      not cover terrorism safe havens, which are in the separate Country Reports on Terrorism, or
+      foreign military and intelligence facilities, which the U.S. government does not publish
+      as data. Year is the report year (events of that calendar year, published the following
+      spring or summer). Source: https://www.state.gov/reports-bureau-of-democracy-human-rights-
+      and-labor/country-reports-on-human-rights-practices/ (public domain). state.gov answers HTTP
+      403 to non-browser clients, so the pages are read through a headed browser session.
+
+    dimensions:
+      type:
+        - country_human_rights_reports
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2016}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2016
+        dataLag: 0
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: Report year (the calendar year the report covers); PK.
+      - name: country_slug
+        type: string
+        nullable: false
+        comment: state.gov URL slug of the country page such as cuba or north-macedonia; PK.
+      - name: country
+        type: string
+        nullable: false
+        comment: Country or territory name as titled on the report page
+      - name: subsection_order
+        type: integer
+        nullable: false
+        comment: Position of the subsection within the country's report (1 is the Executive Summary); PK.
+      - name: section
+        type: string
+        nullable: false
+        comment: Section heading such as Respect for the Integrity of the Person or EXECUTIVE SUMMARY
+      - name: subsection
+        type: string
+        nullable: false
+        comment: Subsection heading such as "c. Torture and Other Cruel, Inhuman, or Degrading Treatment or Punishment, and Other Related Abuses"; equals section when the section has no subsections
+      - name: text
+        type: string
+        nullable: false
+        comment: Report text of the subsection, paragraphs separated by blank lines
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads the pages through a
+      # headed browser session (state.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.state.gov/reports-bureau-of-democracy-human-rights-and-labor/country-reports-on-human-rights-practices/"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.state.gov/"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.CountryHumanRightsReportsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=country_human_rights_reports/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: country_human_rights_reports
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
   - name: federal_funding_gaps
     dataset_type: snapshot
     freshness:
@@ -9981,6 +10597,578 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: earmark_projects_enacted
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=earmark_projects_enacted/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Enacted congressional earmarks: every Community Project Funding (House) / Congressionally
+      Directed Spending (Senate) provision in the fiscal year 2022, 2023 and 2024 appropriations
+      acts and joint explanatory statements, one row per provision, with the designated dollar
+      amount, administering agency and account, recipient or project, location and the requesting
+      members of both chambers (GAO "Tracking the Funds", GAO-26-107944; 20,294 provisions,
+      about $39 billion). Covers FY2022-FY2024 only. There were no earmarks before FY2022 in
+      this program; enacted FY2026 projects are in earmark_projects_public_law. For House requests
+      see house_earmark_requests and for projects in House-reported FY2027 bills see
+      house_earmark_bill_projects. amount_usd is what Congress designated, not obligations or
+      outlays. requesting_members is one comma-separated string, so find a member's projects with
+      LIKE and do not add up per-member totals across members (jointly requested provisions
+      would be counted once for each). Source: https://files.gao.gov/multimedia/gao-26-107944/interactive/GAO_Tracking_the_Funds_data_2022-2024_GAO-26-107944.zip
+      (U.S. Government Accountability Office, public domain). GAO issues a new report number and
+      file when it adds years.
+
+    dimensions:
+      type:
+        - earmark_projects_enacted
+
+    columns:
+      - name: gao_project_id
+        type: string
+        nullable: false
+        comment: >
+          GAO unique provision id, e.g. 2022_0; primary key
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the appropriation (2022-2024)
+      - name: period_of_availability
+        type: string
+        nullable: false
+        comment: >
+          Period the funds may be obligated, e.g. no-year, one-year (23), four-year (24-27)
+      - name: subcommittee
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee of jurisdiction
+      - name: agency
+        type: string
+        nullable: false
+        comment: >
+          Federal agency designated to administer the provision
+      - name: subunit
+        type: string
+        nullable: true
+        comment: >
+          Bureau or office within the agency, where applicable
+      - name: amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars designated for the provision in the joint explanatory statement
+      - name: project_recipient
+        type: string
+        nullable: false
+        comment: >
+          Project description and/or recipient as printed (GAO publishes the two in one field)
+      - name: location
+        type: string
+        nullable: false
+        comment: >
+          Location of recipient or project as printed; usually a postal code, a list of codes for multi-state projects
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code when location is a single two-letter code; null for multi-state and other forms
+      - name: budget_account_name
+        type: string
+        nullable: false
+        comment: >
+          Budget account the funds are provided through
+      - name: budget_account_number
+        type: string
+        nullable: false
+        comment: >
+          OMB budget account code, e.g. 012-1401-0-1-352
+      - name: budget_function
+        type: string
+        nullable: false
+        comment: >
+          Budget function of the account
+      - name: requesting_members
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representatives and Senators with state, comma separated
+
+    source:
+      type: http
+      url: "https://files.gao.gov/multimedia/gao-26-107944/interactive/GAO_Tracking_the_Funds_data_2022-2024_GAO-26-107944.zip"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.GaoEarmarkProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=earmark_projects_enacted/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: earmark_projects_enacted
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: earmark_projects_public_law
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=earmark_projects_public_law/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Enacted fiscal year 2026 congressional earmarks of BOTH chambers: Community Project
+      Funding (House) and Congressionally Directed Spending (Senate) in the enacted FY2026
+      appropriations acts (P.L. 119-37, 119-74, 119-75 and 119-86), one row per project, with
+      agency, account, recipient or project, state, dollar amount, requesting Representatives and
+      Senators and originating chamber. Covers nine bills: Agriculture, Military
+      Construction-VA, Commerce-Justice-Science, Energy and Water, Interior-Environment,
+      Labor-HHS-Education, Transportation-HUD, Financial Services and General Government
+      (Small Business Administration, General Services Administration, National Archives and
+      drug control policy projects) and Homeland Security (FEMA emergency operations center and
+      pre-disaster mitigation grants). FY2022-FY2024 enacted provisions are in
+      earmark_projects_enacted; House requests are in house_earmark_requests. Requestor columns
+      are comma-separated strings: search them with LIKE and do not add per-member totals across
+      members. Seven bills are read from typeset PDF pages, so a word broken across lines may
+      occasionally lose or keep a hyphen. Financial Services and Homeland Security rows are read
+      from the Congressional Record text, which prints names without accents. amount_usd is
+      what Congress designated, not obligations or outlays. Sources: Senate Committee on
+      Appropriations, "FY 2026 Congressionally Directed Spending",
+      https://www.appropriations.senate.gov/fy-2026-congressionally-directed-spending, and the
+      explanatory statements in the Congressional Record of January 14 and 22, 2026,
+      https://www.govinfo.gov/app/collection/crec (public domain).
+
+    dimensions:
+      type:
+        - earmark_projects_public_law
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the appropriations act (2026)
+      - name: bill_code
+        type: string
+        nullable: false
+        comment: >
+          Short bill key: ag, mcva, cjs, ewd, interior, lhhs, thud, fsgg or hls; with source_page and source_row_on_page the primary key
+      - name: source_page
+        type: integer
+        nullable: false
+        comment: >
+          Page of that bill's PDF the row is printed on; for fsgg and hls, the House page number
+          of the Congressional Record
+      - name: source_row_on_page
+        type: integer
+        nullable: false
+        comment: >
+          Row position on that page, starting at 1
+      - name: appropriations_bill
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee bill name
+      - name: public_law
+        type: string
+        nullable: false
+        comment: >
+          Enacting public law: 119-37, 119-74, 119-75 or 119-86
+      - name: agency
+        type: string
+        nullable: false
+        comment: >
+          Agency as printed; some bills use abbreviations such as DOC, DOJ, HHS, ED. For fsgg it
+          repeats account, the only column that names the agency
+      - name: account
+        type: string
+        nullable: true
+        comment: >
+          Budget account as printed; null for mcva, whose table has no account column
+      - name: recipient
+        type: string
+        nullable: true
+        comment: >
+          Recipient, where the bill prints it as its own column (ag, cjs, thud, fsgg, hls); otherwise
+          it is part of project
+      - name: project
+        type: string
+        nullable: false
+        comment: >
+          Project title or purpose. Labor-HHS-Education rows read as recipient, state, purpose; Interior and Energy-Water rows combine project and recipient
+      - name: state_or_territory
+        type: string
+        nullable: true
+        comment: >
+          State column as printed (ag, interior, thud, fsgg, hls as a postal code; mcva as a state
+          name); null for bills without one
+      - name: location
+        type: string
+        nullable: true
+        comment: >
+          Location as printed (cjs city or county with state; mcva installation); null for other bills
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code stated by the row; null for all Energy-Water rows (that table has no state field), and where a row names several places or a form without a two-letter code
+      - name: amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars designated for the project. For Energy-Water this is the Additional Amount above the budget request, which is the earmarked part. Military Construction is printed in thousands and converted to dollars
+      - name: budget_request_usd
+        type: double
+        nullable: true
+        comment: >
+          Energy-Water only: amount in the President's budget request for the same project; null where none and for other bills
+      - name: total_provided_usd
+        type: double
+        nullable: true
+        comment: >
+          Energy-Water only: total amount provided (budget request plus additional amount); null for other bills
+      - name: house_requestors
+        type: string
+        nullable: true
+        comment: >
+          Requesting Representatives as printed, comma separated; null when only Senators requested
+      - name: senate_requestors
+        type: string
+        nullable: true
+        comment: >
+          Requesting Senators as printed, comma separated; null when only Representatives requested
+      - name: origination
+        type: string
+        nullable: false
+        comment: >
+          Chamber the item originated in: H, S or H/S. The fsgg table prints no such column and
+          names only Senators, so its rows are S
+      - name: source_url
+        type: string
+        nullable: false
+        comment: >
+          PDF or Congressional Record page the row was read from
+
+    source:
+      type: http
+      url: "https://www.appropriations.senate.gov/imo/media/doc/fy26_{bill}_cds_public_law.pdf"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SenateEarmarkPublicLawProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=earmark_projects_public_law/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: earmark_projects_public_law
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: house_earmark_requests
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=house_earmark_requests/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      House members' Community Project Funding (earmark) REQUESTS to the Appropriations
+      Committee for fiscal years 2026 and 2027, one row per request, with member, district,
+      party, subcommittee, recipient, project, recipient address and amount requested. These are
+      requests, not awards or enacted funding: most requested dollars are not funded. House only
+      (no Senate Congressionally Directed Spending requests). Enacted FY2022-FY2024 provisions are
+      in earmark_projects_enacted and enacted FY2026 ones in earmark_projects_public_law; projects included in the FY2027 House bills are in
+      house_earmark_bill_projects. Source: House Committee on Appropriations consolidated request
+      tables, https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/fy26-house-cpf-consolidated.xlsx and
+      https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-requests.xlsx
+      (public domain).
+
+    dimensions:
+      type:
+        - house_earmark_requests
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year the request is for (2026 or 2027)
+      - name: source_row_number
+        type: integer
+        nullable: false
+        comment: >
+          Row number in that year's workbook; with fiscal_year the primary key
+      - name: member_last_name
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representative, last name
+      - name: member_first_name
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representative, first name
+      - name: district
+        type: string
+        nullable: false
+        comment: >
+          Congressional district as printed, e.g. NC12; 00 is an at-large seat
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: >
+          State or territory postal code of the district
+      - name: district_number
+        type: integer
+        nullable: false
+        comment: >
+          District number; 0 for at-large and delegate seats
+      - name: party
+        type: string
+        nullable: false
+        comment: >
+          Party of the member: D, R or I
+      - name: subcommittee
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee the request went to
+      - name: recipient
+        type: string
+        nullable: true
+        comment: >
+          Intended recipient; blank for some requests
+      - name: project_description
+        type: string
+        nullable: false
+        comment: >
+          Project title or description
+      - name: recipient_address
+        type: string
+        nullable: true
+        comment: >
+          Recipient street address as printed
+      - name: amount_requested_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars requested
+      - name: member_url
+        type: string
+        nullable: true
+        comment: >
+          Member's public request disclosure page
+
+    source:
+      type: http
+      url: "https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-requests.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.HouseEarmarkRequestsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=house_earmark_requests/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: house_earmark_requests
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: house_earmark_bill_projects
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=house_earmark_bill_projects/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Community Project Funding (earmark) projects included in the fiscal year 2027
+      appropriations bills of the HOUSE, one row per project line, with bill, agency, account,
+      location, project, recipient, House amount, requesting Representatives and party. This is
+      the House bill stage, not enacted law, and has no Senate Congressionally Directed
+      Spending. FY2027 only. All requests (funded or not) are in house_earmark_requests; enacted
+      FY2022-FY2024 provisions are in earmark_projects_enacted, enacted FY2026 ones in
+      earmark_projects_public_law. The source columns are used
+      differently by bill: some bills print only a state code in location_or_recipient, and the
+      Labor-HHS-Education rows leave state_or_location blank and put the place in project.
+      Source: https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-awards.xlsx
+      (House Committee on Appropriations, public domain).
+
+    dimensions:
+      type:
+        - house_earmark_bill_projects
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: >
+          Fiscal year of the bill (2027)
+      - name: source_row_number
+        type: integer
+        nullable: false
+        comment: >
+          Row number in the workbook; primary key within a fiscal year. The workbook repeats a few identical project lines
+      - name: appropriations_bill
+        type: string
+        nullable: false
+        comment: >
+          Appropriations subcommittee bill
+      - name: agency
+        type: string
+        nullable: true
+        comment: >
+          Agency as printed; blank for Military Construction rows
+      - name: account
+        type: string
+        nullable: false
+        comment: >
+          Appropriation account
+      - name: state_or_location
+        type: string
+        nullable: true
+        comment: >
+          State code or City, ST as printed; blank for Labor-HHS-Education rows
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: >
+          Postal code read from state_or_location; null when it is blank or not in that form
+      - name: project
+        type: string
+        nullable: false
+        comment: >
+          Project title or description
+      - name: location_or_recipient
+        type: string
+        nullable: true
+        comment: >
+          Recipient, or for some bills a location
+      - name: house_amount_usd
+        type: double
+        nullable: false
+        comment: >
+          Dollars included in the House bill
+      - name: house_requestors
+        type: string
+        nullable: false
+        comment: >
+          Requesting Representatives, last names, comma separated
+      - name: party
+        type: string
+        nullable: true
+        comment: >
+          D, R, I, or B when requestors span both parties
+
+    source:
+      type: http
+      url: "https://appropriations.house.gov/sites/evo-subsites/republicans-appropriations.house.gov/files/evo-media-document/consolidated-table-of-fy27-cpf-awards.xlsx"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.HouseEarmarkBillProjectsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=house_earmark_bill_projects/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: house_earmark_bill_projects
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # ---------------------------------------------------------------------------
   # CBO BUDGET PROJECTIONS — US-CBO/cbo-data (CBO's own open data repository)
   # ---------------------------------------------------------------------------
@@ -10098,7 +11286,7 @@ partitionedTables:
       distinctYears: 48
       contiguous: true
       rowCount: 11154
-      checkedAt: "2026-12-28T17:05:58Z"
+      checkedAt: "2026-12-29T18:11:09Z"
     partitions: *standard_partitions
     comment: >
       Every U.S. Treasury marketable-securities auction since 1979 (bills, notes, bonds, TIPS,
@@ -10346,7 +11534,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 3037
-      checkedAt: "2026-12-28T17:06:00Z"
+      checkedAt: "2026-12-29T18:11:13Z"
     partitions: *standard_partitions
     comment: >
       U.S. Treasury debt outstanding by security class at each month-end since 2001, from the
@@ -10446,6 +11634,110 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: state_ui_title_xii_advances
+    freshness:
+      type: hash
+    pattern: "type=state_ui_title_xii_advances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Federal Title XII loans to state unemployment insurance trust funds (Social Security Act
+      Title XII advances), one row per state and business day since October 2016, from Treasury
+      Fiscal Data "Advances to State Unemployment Funds". Only jurisdictions with an advance
+      authorization or balance in the period appear (a dozen or so, e.g. California, New York,
+      Texas, Virgin Islands). outstanding_advance_bal is the federal loan still owed that day, in
+      dollars: this is the figure behind statements such as "California owes about $20 billion
+      to the federal unemployment loan fund". Also carries the month's advance authorization and
+      gross draws, the interest rate, and interest accrued fiscal-year-to-date and paid. The year
+      partition is the record_date calendar year; the current year is re-read in full every run.
+      A balance still outstanding on two consecutive January 1s triggers a FUTA credit
+      reduction for that state's employers. Source:
+      https://fiscaldata.treasury.gov/datasets/ssa-title-xii-advance-activities/ (public domain,
+      no key). Not unemployment claims or benefit payments (see econ and the DOL tables).
+    columns:
+      - name: record_date
+        type: date
+        nullable: false
+        comment: Business day the balances are reported for; part of the PK
+      - name: state_nm
+        type: string
+        nullable: false
+        comment: State or territory name as Treasury reports it (e.g. California, Virgin Islands); part of the PK
+      - name: interest_rate_pct
+        type: double
+        nullable: true
+        comment: Interest rate on advances outstanding past the fiscal year end, percent
+      - name: outstanding_advance_bal
+        type: double
+        nullable: true
+        comment: Federal Title XII advance balance outstanding that day, in dollars; 0 when the state has repaid or not borrowed
+      - name: advance_auth_month_amt
+        type: double
+        nullable: true
+        comment: Amount the state is authorized to borrow in the current month, in dollars
+      - name: gross_advance_draws_month_amt
+        type: double
+        nullable: true
+        comment: Advance draws so far in the current month, in dollars
+      - name: interest_accrued_fytd_amt
+        type: double
+        nullable: true
+        comment: Interest accrued on advances in the current federal fiscal year to date, in dollars
+      - name: interest_paid_amt
+        type: double
+        nullable: true
+        comment: Interest the state has paid, in dollars
+
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/title_xii"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date"
+        page[size]: "10000"
+      response:
+        format: json
+        dataPath: "data"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.TitleXiiAdvancesTransformer"
+
+    dimensions:
+      type:
+        - state_ui_title_xii_advances
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2016}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=state_ui_title_xii_advances/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 5000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_ui_title_xii_advances
+        catalogType: hadoop
+        overwritePartitions: true
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -10458,6 +11750,9 @@ constraints:
 
   treasury_auction_results:
     primaryKey: [auction_date, cusip]
+
+  state_ui_title_xii_advances:
+    primaryKey: [record_date, state_nm]
 
   treasury_debt_by_security_class:
     primaryKey: [record_date, src_line_nbr]
@@ -10497,6 +11792,14 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
       - columns: [dest_county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+
+  county_migration_totals:
+    primaryKey: [year, county_fips, direction, bucket]
+    foreignKeys:
+      - columns: [county_fips]
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
@@ -10679,6 +11982,28 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_fips]
 
+  earmark_projects_enacted:
+    primaryKey: [gao_project_id]
+
+  earmark_projects_public_law:
+    primaryKey: [bill_code, source_page, source_row_on_page]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  house_earmark_requests:
+    primaryKey: [fiscal_year, source_row_number]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  house_earmark_bill_projects:
+    primaryKey: [fiscal_year, source_row_number]
+
   federal_funding_gaps:
     primaryKey: [fiscal_year, gap_seq_in_fiscal_year]
 
@@ -10699,11 +12024,15 @@ constraints:
   foreign_assistance_by_country:
     primaryKey: [fiscal_year, funding_agency_id, funding_account_id, country_code, transaction_type_id]
 
+  country_human_rights_reports:
+    primaryKey: [year, country_slug, subsection_order]
+
   usaspending_assistance:
     primaryKey: [year, assistance_transaction_unique_key]
 
   usaspending_contracts:
     primaryKey: [year, contract_transaction_unique_key]
+
 
   fac_audits:
     primaryKey: [report_id]

@@ -834,7 +834,9 @@ public class HttpSource implements DataSource {
             JsonNode root = mapper.readTree(rawResponse);
             String cursorPath = pagination.getCursorPath();
             if (cursorPath != null && !cursorPath.isEmpty()) {
-              JsonNode cursorNode = root.path(cursorPath);
+              // navigateToPath handles a bare key as before and also a dotted path
+              // (e.g. "pagination.nextPageOffset"); a missing path yields an empty node.
+              JsonNode cursorNode = navigateToPath(root, cursorPath);
               String nextCursor = cursorNode.asText(null);
               if (nextCursor == null || nextCursor.isEmpty()) {
                 hasMore = false;
@@ -1080,8 +1082,11 @@ public class HttpSource implements DataSource {
             cachedRecordCount++;
           }
         }
-      } catch (Exception e) {
-        LOGGER.warn("Failed to stream raw page to cache: {}", SecretRedaction.redact(e.getMessage()));
+      } catch (IOException e) {
+        // A cache missing this page would be replayed by later runs as the whole response.
+        mergedCacheWritten = true;
+        throw new UncheckedIOException("Failed to add a page to the raw cache " + rawCacheFilePath
+            + ": " + SecretRedaction.redact(e.getMessage()), e);
       }
     }
 
@@ -1305,9 +1310,10 @@ public class HttpSource implements DataSource {
             throw new IOException("Interrupted during batch delay", e);
           }
         }
-      } catch (Exception e) {
-        LOGGER.error("Batch {}/{} failed: {}", i + 1, batches.size(), SecretRedaction.redact(e.getMessage()));
-        // Continue with remaining batches
+      } catch (IOException e) {
+        // Returning the other batches would hand the writer a partial unit to commit as complete.
+        throw new IOException("Batch " + (i + 1) + "/" + batches.size() + " failed: "
+            + SecretRedaction.redact(e.getMessage()), e);
       }
     }
 

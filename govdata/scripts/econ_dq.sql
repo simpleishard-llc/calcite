@@ -51,6 +51,7 @@ INSERT INTO dq_existence_counts SELECT 'state_industry',       (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'state_wages',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',          allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_wages',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'national_industry_employment',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment',       allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'national_industry_earnings',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_industry',       (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',       allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_wages',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',          allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'county_qcew',          (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',          allow_moved_paths := true) LIMIT 1) t);
@@ -95,6 +96,7 @@ INSERT INTO dq_existence_counts SELECT 'industry_gdp',         (SELECT COUNT(*) 
 INSERT INTO dq_existence_counts SELECT 'trade_exports',        (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports',        allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_imports',        (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports',        allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_exports_critical_minerals', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'trade_import_duties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'trade_imports_critical_minerals', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'labor_productivity',   (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',   allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_price_parities', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_price_parities', allow_moved_paths := true) LIMIT 1) t);
@@ -129,6 +131,7 @@ INSERT INTO dq_row_count_counts SELECT 'state_industry',        (SELECT COUNT(*)
 INSERT INTO dq_row_count_counts SELECT 'state_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',           allow_moved_paths := true)), 200;
 INSERT INTO dq_row_count_counts SELECT 'national_wages',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',        allow_moved_paths := true)), 2000;  -- ~4531 agglvl/industry/own rows per year confirmed live 2026-09-13 against the real 2023 file; 2000 gives headroom under the DQ sample window
 INSERT INTO dq_row_count_counts SELECT 'national_industry_employment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment', allow_moved_paths := true)), 5000;  -- one year of CES: ~400 industries x 12 months x S/U; 5000 is well under the sample window
+INSERT INTO dq_row_count_counts SELECT 'national_industry_earnings', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true)), 1000;  -- one year of CES hours/earnings series x 12 months
 INSERT INTO dq_row_count_counts SELECT 'metro_industry',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',        allow_moved_paths := true)), 200000;  -- all metros and divisions, all industry detail: ~5.7M rows over full history; floor stays loose for short DQ windows
 INSERT INTO dq_row_count_counts SELECT 'metro_wages',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',           allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'county_qcew',           (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',           allow_moved_paths := true)), 10000;
@@ -177,6 +180,7 @@ INSERT INTO dq_row_count_counts SELECT 'trade_imports',         (SELECT COUNT(*)
   -- trade_*_critical_minerals: curated to 9 HS-2 chapters at HS-10, ~1k-17k rows/chapter/month;
   -- a low floor just confirms the partition ingested for the DQ-scoped month.
 INSERT INTO dq_row_count_counts SELECT 'trade_exports_critical_minerals', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true)), 50;
+INSERT INTO dq_row_count_counts SELECT 'trade_import_duties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true)), 100;
 INSERT INTO dq_row_count_counts SELECT 'trade_imports_critical_minerals', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true)), 50;
   -- labor_productivity: 6 series x 4 quarters/year x DQ lookback window (2 years) = ~48 rows
 INSERT INTO dq_row_count_counts SELECT 'labor_productivity',    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',    allow_moved_paths := true)), 10;
@@ -217,6 +221,7 @@ SELECT 'state_industry'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'state_wages'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_wages',            allow_moved_paths := true) LIMIT 1;
 SELECT 'national_wages'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_wages',         allow_moved_paths := true) LIMIT 1;
 SELECT 'national_industry_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_employment', allow_moved_paths := true) LIMIT 1;
+SELECT 'national_industry_earnings' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_industry'         AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_industry',         allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_wages'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_wages',            allow_moved_paths := true) LIMIT 1;
 SELECT 'county_qcew'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/county_qcew',            allow_moved_paths := true) LIMIT 1;
@@ -257,6 +262,7 @@ SELECT 'industry_gdp'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'trade_exports'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports',          allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_imports'          AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports',          allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_exports_critical_minerals' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_exports_critical_minerals', allow_moved_paths := true) LIMIT 1;
+SELECT 'trade_import_duties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true) LIMIT 1;
 SELECT 'trade_imports_critical_minerals' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_imports_critical_minerals', allow_moved_paths := true) LIMIT 1;
 SELECT 'labor_productivity'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_productivity',     allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_price_parities' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_price_parities', allow_moved_paths := true) LIMIT 1;
@@ -370,6 +376,12 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/natio
 WHERE null_percentage = 100.0;
 
 -- metro_industry
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
@@ -794,6 +806,25 @@ SELECT 'econ', 'state_quarterly_gdp', 'all_null_cols', 'fail',
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_quarterly_gdp', allow_moved_paths := true))
 WHERE null_percentage = 100.0;
 
+-- state_consumption: the auto-insurance line named in the table comment is present for all
+-- 50 states + DC in every year, with positive published values
+INSERT INTO dq_results
+SELECT 'econ', 'state_consumption', 'auto_insurance_line_116',
+  CASE WHEN n_years > 0 AND bad_years = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_years AS VARCHAR) || ' years, ' || CAST(bad_years AS VARCHAR) || ' incomplete',
+  '51 states with positive values in every year',
+  'SAPCE4 line 116 (net motor vehicle and other transportation insurance) by state'
+FROM (
+  SELECT COUNT(*) AS n_years, COUNT(*) FILTER (WHERE states <> 51) AS bad_years
+  FROM (
+    SELECT year, COUNT(DISTINCT geo_fips) FILTER (WHERE data_value > 0
+             AND geo_fips BETWEEN '01000' AND '56000') AS states
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_consumption', allow_moved_paths := true)
+    WHERE table_name = 'SAPCE4' AND line_code = '116'
+    GROUP BY year
+  )
+);
+
 -- state_consumption
 INSERT INTO dq_results
 SELECT 'econ', 'state_consumption', 'all_null_cols', 'fail',
@@ -881,6 +912,20 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade
 WHERE null_percentage = 100.0
   -- cif_charges is legitimately absent for many HS-6 import lines
   AND column_name NOT IN ('cif_charges');
+
+-- trade_import_duties
+INSERT INTO dq_results
+SELECT 'econ', 'trade_import_duties', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- trade_import_duties: calculated duty above 10x consumption value is implausible (over-quota dairy and tobacco lines legitimately exceed 100%)
+INSERT INTO dq_results
+SELECT 'econ', 'trade_import_duties', 'duty_vs_value', 'fail',
+  'calculated_duty_usd', 'duty <= 10 x consumption value on country rows', CAST(bad AS VARCHAR) || ' rows'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/trade_import_duties', allow_moved_paths := true)
+      WHERE geo_level = 'country' AND calculated_duty_usd > 10 * consumption_value_usd + 1000) WHERE bad > 0;
 
 -- trade_exports_critical_minerals
 INSERT INTO dq_results
@@ -1034,6 +1079,14 @@ WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
                           'industry_classification', 'src_line_nbr', 'unit_mult');
 
 -- metro_industry
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  -- footnotes is NULL except the single code 'P' on the latest months: an expected near-constant.
+  AND column_name NOT IN ('footnotes', 'type', 'frequency', 'year', 'latest', 'table_name');
+
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'all_same_value', 'warn',
   column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
@@ -1226,7 +1279,9 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state
 WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
   AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'table_name',
                           'industry_classification', 'src_line_nbr', 'unit_mult',
-                          'unit');
+                          'unit',
+                          -- BEA publishes only the '(L)' flag in the SAPCE files
+                          'value_flag');
 
 -- regional_income
 INSERT INTO dq_results
@@ -1476,6 +1531,36 @@ FROM (
     GROUP BY date
   )
   WHERE public_mv IS NOT NULL AND all_mv IS NOT NULL
+);
+
+-- Money market, time deposit and short-term funding series: every one must have values, within a plausible
+-- band, in each completed calendar year the run loaded (loaded years read from DFF) between the series'
+-- first and last observation years. WIMFNS is discontinued, so it is only expected through 2021.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN missing = 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(missing AS VARCHAR) || ' missing series-years, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '0 missing series-years, 0 out of range',
+  'SOFR, DTB6, TB6MS, MMMFFAQ027S, WRMFNS, WIMFNS, STDSL, LTDACBW027SBOG present and in range'
+FROM (
+  WITH expected(series, first_year, last_year, lo, hi) AS (
+    VALUES ('SOFR', 2018, 9999, -1, 20), ('DTB6', 1967, 9999, -1, 20), ('TB6MS', 1967, 9999, -1, 20),
+           ('MMMFFAQ027S', 1967, 9999, 1, 30000000), ('WRMFNS', 1981, 9999, 1, 20000),
+           ('WIMFNS', 1981, 2021, 1, 20000), ('STDSL', 1967, 9999, 1, 5000),
+           ('LTDACBW027SBOG', 1974, 9999, 1, 20000)
+  ),
+  obs AS (
+    SELECT series, year(date) AS y, value
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  ),
+  loaded AS (SELECT DISTINCT y FROM obs WHERE series = 'DFF' AND y < year(current_date))
+  SELECT
+    (SELECT COUNT(*) FROM expected e JOIN loaded l ON l.y BETWEEN e.first_year AND e.last_year
+      WHERE NOT EXISTS (SELECT 1 FROM obs o
+                        WHERE o.series = e.series AND o.y = l.y AND o.value IS NOT NULL)) AS missing,
+    (SELECT COUNT(*) FROM obs o JOIN expected e ON o.series = e.series
+      WHERE o.value NOT BETWEEN e.lo AND e.hi) AS bad
 );
 
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
@@ -1794,6 +1879,11 @@ INSERT INTO dq_results
 SELECT 'econ', 'state_industry', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
   CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
 FROM (SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_industry', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+INSERT INTO dq_results
+SELECT 'econ', 'national_industry_earnings', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT series, year, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_industry_earnings', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
 HAVING COUNT(*) > 0;
 INSERT INTO dq_results
 SELECT 'econ', 'metro_industry', 'pk_duplicates', 'fail', 'series,year,period', '0 duplicates',
@@ -3360,6 +3450,17 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_move
 WHERE table_id = 'T20100' AND frequency = 'A' AND year = 1969
 HAVING COUNT(*) > 0 AND NOT COALESCE(MAX(value) FILTER (WHERE line_number = 17) / MAX(value) FILTER (WHERE line_number = 1) BETWEEN 0.06 AND 0.09, FALSE);
 
+-- T20600 (monthly personal income): every month of the latest complete year, personal income
+-- (line 1) positive; Jan 2024 personal income was 24,479,167 (millions, SAAR) at first print.
+INSERT INTO dq_results
+SELECT 'econ', 'national_accounts', 't20600_monthly', 'fail', CAST(COUNT(DISTINCT time_period) AS VARCHAR), '12',
+  'months of 2024 with T20600 personal income (line 1)'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+WHERE table_id = 'T20600' AND frequency = 'M' AND year = 2024 AND line_number = 1 AND value > 0
+HAVING COUNT(DISTINCT time_period) <> 12
+   AND (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/national_accounts', allow_moved_paths := true)
+        WHERE table_id = 'T20600' AND year = 2024) > 0;
+
 -- T11000 (gross domestic income): GDI (line 1) and compensation of employees (line 2) for every
 -- annual year that GDP (T10105) loaded, and compensation / GDI within its published history.
 INSERT INTO dq_results
@@ -3912,12 +4013,12 @@ SELECT 'econ', 'retail_sales_revision_vintages', 'existence',
   CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true) LIMIT 1));
 
--- 7 series; ALFRED reports 5.6k (RSAFS), 5.5k (RSXFS), 5.6k (RSFSXMV), 3.0k (RSMVPD), 2.8k (RSGASS), 3.0k (RSBMGESD), 2.6k (RSFSDP) rows.
+-- 17 series (ten kind-of-business series add ~2.7k-3.1k rows each); ALFRED reports 5.6k (RSAFS), 5.5k (RSXFS), 5.6k (RSFSXMV), 3.0k (RSMVPD), 2.8k (RSGASS), 3.0k (RSBMGESD), 2.6k (RSFSDP) rows.
 INSERT INTO dq_results
 SELECT 'econ', 'retail_sales_revision_vintages', 'row_count',
-  CASE WHEN n >= 25000 THEN 'pass' ELSE 'fail' END,
-  CAST(n AS VARCHAR), '25000',
-  CASE WHEN n >= 25000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+  CASE WHEN n >= 50000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '50000',
+  CASE WHEN n >= 50000 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true));
 
 INSERT INTO dq_results
@@ -3937,9 +4038,9 @@ INSERT INTO dq_results
 SELECT 'econ', 'retail_sales_revision_vintages', 'expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   CAST(bad AS VARCHAR), '0',
-  'rows with series outside the 7 scoped FRED retail sales series'
+  'rows with series outside the 17 scoped FRED retail sales series'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true)
-      WHERE series NOT IN ('RSAFS','RSXFS','RSFSXMV','RSMVPD','RSGASS','RSBMGESD','RSFSDP'));
+      WHERE series NOT IN ('RSAFS','RSXFS','RSFSXMV','RSMVPD','RSGASS','RSBMGESD','RSFSDP','RSNSR','RSDBS','RSGMS','RSSGHBMS','RSAOMV','RSCCAS','RSEAS','RSFHFS','RSHPCS','RSMSR'));
 
 -- Retail sales are positive dollar amounts; a non-positive or NULL value is a parse defect
 -- (none of the seven series carries a '.' vintage).
@@ -3989,6 +4090,14 @@ SELECT 'econ', 'retail_sales_revision_vintages', 'pk_duplicates',
 FROM (SELECT COUNT(*) AS dups FROM (
         SELECT series, date, realtime_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true)
         GROUP BY 1,2,3 HAVING COUNT(*) > 1));
+
+-- Every one of the 17 series must be present (a missing series would otherwise pass the row-count floor).
+INSERT INTO dq_results
+SELECT 'econ', 'retail_sales_revision_vintages', 'expected_values',
+  CASE WHEN n = 17 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '17',
+  'distinct series present'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/retail_sales_revision_vintages', allow_moved_paths := true));
 
 -- social_security_trustees_projections
 INSERT INTO dq_results
@@ -5010,3 +5119,143 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_pat
 WHERE employees_affected < 0
    OR (notice_type IS NOT NULL AND notice_type NOT SIMILAR TO '(Closure|Layoff|Permanent Reduction|Realignment)(;(Closure|Layoff|Permanent Reduction|Realignment))*')
 HAVING COUNT(*) > 0;
+
+-- pce_price_indexes / pce_underlying_price_indexes (monthly BEA PCE price indexes and spending)
+
+INSERT INTO dq_existence_counts SELECT 'pce_price_indexes', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_row_count_counts SELECT 'pce_price_indexes', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)), 1000;
+SELECT 'pce_price_indexes' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('month', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
+-- frequency is always M (monthly), type is the table name, and cl_unit/units is always 'Level' (BEA's label for indexes and dollar levels alike): expected constants
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'cl_unit', 'units');
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'pk_nulls', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)
+WHERE table_id IS NULL OR line_number IS NULL OR time_period IS NULL OR month IS NULL
+HAVING COUNT(*) > 0;
+
+-- the headline PCE line (DPCERG: price index in the first table, spending in the second) has all
+-- 12 months of 2017 with the 2017=100 price index near 100 and spending positive
+INSERT INTO dq_results
+WITH h AS (
+  SELECT table_id, COUNT(*) AS n, MIN(value) AS lo, MAX(value) AS hi
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true)
+  WHERE series_code IN ('DPCERG', 'DPCERC') AND year = 2017
+  GROUP BY table_id
+)
+SELECT 'econ', 'pce_price_indexes', 'expected_values',
+  CASE WHEN COUNT(*) = 2 AND COUNT(*) FILTER (WHERE n <> 12 OR lo IS NULL OR lo <= 0) = 0
+        AND COUNT(*) FILTER (WHERE table_id IN ('T20804') AND (lo < 97 OR hi > 103)) = 0
+       THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR) || ' tables, ' || CAST(COUNT(*) FILTER (WHERE n <> 12 OR lo <= 0) AS VARCHAR) || ' bad',
+  'headline PCE: 12 months of 2017, price index within 97-103, spending positive', 'DPCERG/DPCERC 2017'
+FROM h;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'tables_present', 'fail', 'table_id', 'both the price-index and spending tables',
+  'missing ' || string_agg(e.table_id, ', ')
+FROM (VALUES ('T20804'), ('T20805')) AS e(table_id)
+WHERE e.table_id NOT IN (SELECT DISTINCT table_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true))
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_existence_counts SELECT 'pce_underlying_price_indexes', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_row_count_counts SELECT 'pce_underlying_price_indexes', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)), 10000;
+SELECT 'pce_underlying_price_indexes' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) LIMIT 1;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'column_type', 'fail',
+  column_name || ' ' || column_type, expected, 'numeric column is not stored with its numeric type'
+FROM (DESCRIBE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+JOIN (VALUES ('line_number', 'INTEGER'), ('month', 'INTEGER'), ('value', 'DOUBLE')) AS t(name, expected)
+  ON column_name = name
+WHERE column_type <> expected;
+
+-- frequency is always M (monthly), type is the table name, and cl_unit/units is always 'Level' (BEA's label for indexes and dollar levels alike): expected constants
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency', 'cl_unit', 'units');
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'pk_duplicates', 'fail', 'table_id, line_number, time_period', 'no duplicate keys',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT table_id, line_number, time_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) GROUP BY table_id, line_number, time_period HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'pk_nulls', 'fail', CAST(COUNT(*) AS VARCHAR), '0', 'rows with a NULL key column'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)
+WHERE table_id IS NULL OR line_number IS NULL OR time_period IS NULL OR month IS NULL
+HAVING COUNT(*) > 0;
+
+-- the headline PCE line (DPCERG: price index in the first table, spending in the second) has all
+-- 12 months of 2017 with the 2017=100 price index near 100 and spending positive
+INSERT INTO dq_results
+WITH h AS (
+  SELECT table_id, COUNT(*) AS n, MIN(value) AS lo, MAX(value) AS hi
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true)
+  WHERE series_code IN ('DPCERG', 'DPCERC') AND year = 2017
+  GROUP BY table_id
+)
+SELECT 'econ', 'pce_underlying_price_indexes', 'expected_values',
+  CASE WHEN COUNT(*) = 2 AND COUNT(*) FILTER (WHERE n <> 12 OR lo IS NULL OR lo <= 0) = 0
+        AND COUNT(*) FILTER (WHERE table_id IN ('U20404') AND (lo < 97 OR hi > 103)) = 0
+       THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR) || ' tables, ' || CAST(COUNT(*) FILTER (WHERE n <> 12 OR lo <= 0) AS VARCHAR) || ' bad',
+  'headline PCE: 12 months of 2017, price index within 97-103, spending positive', 'DPCERG/DPCERC 2017'
+FROM h;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'tables_present', 'fail', 'table_id', 'both the price-index and spending tables',
+  'missing ' || string_agg(e.table_id, ', ')
+FROM (VALUES ('U20404'), ('U20405')) AS e(table_id)
+WHERE e.table_id NOT IN (SELECT DISTINCT table_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true))
+HAVING COUNT(*) > 0;
+
+-- core goods (PCE goods excluding food and energy) and core services (PCE services excluding
+-- energy and housing in pce_price_indexes) are loaded as selectable lines
+INSERT INTO dq_results
+SELECT 'econ', 'pce_underlying_price_indexes', 'core_goods_line', 'fail', 'IA000062', 'present with positive price index in 2017',
+  CAST(COUNT(*) AS VARCHAR) || ' rows'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_underlying_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA000062' AND table_id = 'U20404' AND year = 2017 AND value > 0)
+HAVING COUNT(*) <> 12;
+
+INSERT INTO dq_results
+SELECT 'econ', 'pce_price_indexes', 'core_services_line', 'fail', 'IA001260', 'present with positive price index in 2017',
+  CAST(COUNT(*) AS VARCHAR) || ' rows'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA001260' AND table_id = 'T20804' AND year = 2017 AND value > 0)
+HAVING COUNT(*) <> 12;

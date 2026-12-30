@@ -78,6 +78,8 @@ table above; `—` = none.
 | acs1_population | year | — | T2 period |
 | acs1_income | year | — | T2 period |
 | acs1_nativity | year | — | T2 period |
+| acs1_program_receipt_by_nativity | year | — | T2 period |
+| acs1_health_coverage_by_citizenship | year | — | T2 period |
 | economic_census | year | — | T2 period |
 | saipe_poverty | year | — | T2 period |
 | sahie_insurance | year | — | T2 period |

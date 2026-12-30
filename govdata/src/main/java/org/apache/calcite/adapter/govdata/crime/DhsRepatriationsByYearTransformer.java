@@ -18,14 +18,14 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * OHSS Yearbook Table 39, "DHS Repatriations: Fiscal Years 1892 to ...": one row per fiscal year
+ * OHSS Yearbook "DHS Repatriations: Fiscal Years 1892 to ...": one row per fiscal year
  * with administrative returns, enforcement returns, removals, Title 42 expulsions and the
  * total of removals and returns. Cells the source marks "NA" or "X" become NULL.
  */
 public class DhsRepatriationsByYearTransformer extends OhssEnforcementXlsxTransformer {
 
   @Override protected String parseWorkbook(XSSFWorkbook workbook) {
-    Sheet sheet = sheet(workbook, "Table 39");
+    Sheet sheet = sheetTitled(workbook, "DHS REPATRIATIONS");
     ArrayNode out = MAPPER.createArrayNode();
     int header = -1;
     for (int r = 0; r <= sheet.getLastRowNum(); r++) {
@@ -36,7 +36,7 @@ public class DhsRepatriationsByYearTransformer extends OhssEnforcementXlsxTransf
       }
     }
     if (header < 0) {
-      throw new IllegalStateException("Table 39: no 'Year' header row");
+      throw new IllegalStateException("repatriations: no 'Year' header row");
     }
     for (int r = header + 1; r <= sheet.getLastRowNum(); r++) {
       Row row = row(sheet, r);
@@ -54,7 +54,7 @@ public class DhsRepatriationsByYearTransformer extends OhssEnforcementXlsxTransf
       out.add(node);
     }
     if (out.size() == 0) {
-      throw new IllegalStateException("Table 39: no fiscal-year rows parsed");
+      throw new IllegalStateException("repatriations: no fiscal-year rows parsed");
     }
     return out.toString();
   }

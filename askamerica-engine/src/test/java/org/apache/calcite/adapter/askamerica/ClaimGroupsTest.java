@@ -56,7 +56,7 @@ class ClaimGroupsTest {
   }
 
   private static String verdictClause(JsonNode score) {
-    return ClaimScoring.verdictClause(score, NO_FRAMING);
+    return ClaimScoring.verdictClause(score, NO_FRAMING, score.path("unsupported").asInt());
   }
 
   private static ObjectNode claim(String assertion, String group, String verdict) {
@@ -139,7 +139,7 @@ class ClaimGroupsTest {
         + "<td>Stated as fact; no evidence offered and none found</td><td>not scored</td>"),
         key);
     assertTrue(key.contains("<td>Not checkable here</td>"
-        + "<td>An opinion or personal attack no evidence can test</td><td>not scored</td>"),
+        + "<td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td>"),
         key);
     assertTrue(key.contains("<td>Stale vintage</td>"), key);
     assertEquals(8, key.split("<tr><td>").length - 1);
@@ -204,6 +204,18 @@ class ClaimGroupsTest {
     String problem = ClaimScoring.enforce(claims);
     assertNotNull(problem);
     assertTrue(problem.contains("claim 4") && problem.contains("`speaker`"), problem);
+  }
+
+  /** A claim graded partially false (or better) cannot also be marked contradicted: that pair
+   *  zeroed the credit and capped a piece at "dishonest" (#2377). */
+  @Test void aPartiallyFalseVerdictCannotBeMarkedContradicted() {
+    ArrayNode claims = mixedClaims();
+    ((ObjectNode) claims.get(1)).put("verdict", "partially false");
+    String problem = ClaimScoring.enforce(claims);
+    assertNotNull(problem);
+    assertTrue(problem.contains("claim 2") && problem.contains("`overreach`"), problem);
+    ((ObjectNode) claims.get(1)).put("support", "overreach");
+    assertNull(ClaimScoring.enforce(claims));
   }
 
   @Test void aScoredClaimSaysWhatItRestsOn() {
@@ -323,6 +335,27 @@ class ClaimGroupsTest {
     assertEquals(2, score.path("citejacked").size());
     assertEquals(2, score.path("citejacked").get(0).asInt());
     assertEquals(4, score.path("citejacked").get(1).asInt());
+  }
+
+  @Test void leaningOnAnotherStatementInTheArticleIsNotCitejacking() {
+    ArrayNode claims = claims(author("Rents rose 1.4 percent", "true", null),
+        restingOn(author("Rents rose everywhere", "true", "toward_thesis"), 1, "overreach"));
+    JsonNode score = ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR);
+    assertEquals(0, score.path("citejacked").size());
+    assertFalse(ClaimScoring.isCitejacked(claims.get(1), claims));
+    // The credit deduction for evidence that does not carry the claim still applies.
+    assertEquals(0.5, ClaimScoring.credit(claims.get(1)));
+  }
+
+  @Test void theUnconfirmedCountCoversEveryBlock() {
+    ObjectNode quoted = claim("Crossings stopped", "subject_claims", "unsupported");
+    quoted.put("speaker", "Senator Vale");
+    ArrayNode claims = claims(author("Rents rose 4 percent", "true", null),
+        author("Wages rose 3 percent", "true", null), author("Jobs rose", "true", null),
+        author("Lots of people think so", "unsupported", "toward_thesis"), quoted,
+        claim("Everyone knows it", "fidelity", "unsupported"));
+    String clause = ClaimScoring.headlineClause(claims, NO_FRAMING);
+    assertTrue(clause.endsWith("; 3 claims in the article could not be confirmed"), clause);
   }
 
   @Test void aSentenceAssertingACauseIsGradedAsACausalClaim() {
@@ -641,7 +674,7 @@ class ClaimGroupsTest {
     String url = "https://thehill.com/opinion/immigration/6116385-some-op-ed/";
     String html = ReportPage.render("Title", "Subtitle",
         Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
-        null, null, Collections.<ReportPage.Source>emptyList(), null, null,
+        null, Collections.<ReportPage.Source>emptyList(), null, null,
         Collections.<ReportPage.Filter>emptyList(), url);
     int link = html.indexOf("<a href=\"" + url + "\">");
     assertTrue(link >= 0, "the article link is missing");
@@ -649,10 +682,20 @@ class ClaimGroupsTest {
         "the article link belongs in the header, above the summary");
   }
 
+  @Test void theDashboardDownloadLinkIsSelfContained() {
+    String html = ReportPage.render("Title", null,
+        Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>",
+        Collections.<ReportPage.Source>emptyList(), null, null,
+        Collections.<ReportPage.Filter>emptyList(), null);
+    assertTrue(html.contains("class=\"dl\" href=\"data:image/svg+xml;base64,"), html);
+    assertFalse(html.contains("127.0.0.1"));
+  }
+
   @Test void aReportThatIsNotAValidationHasNoArticleLine() {
     String html = ReportPage.render("Title", null,
         Collections.singletonList(new ReportPage.Section("Summary", "<p>Finding.</p>")),
-        null, null, Collections.<ReportPage.Source>emptyList(), null, null,
+        null, Collections.<ReportPage.Source>emptyList(), null, null,
         Collections.<ReportPage.Filter>emptyList(), null);
     assertFalse(html.contains("class=\"under-review\""));
   }

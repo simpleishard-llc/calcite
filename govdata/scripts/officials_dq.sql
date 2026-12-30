@@ -1,10 +1,10 @@
 -- dq-lookback: 1
 -- Officials Data Quality Checks
 -- Schema: officials
--- Tables: members, nominations, federal_judges, committees, committee_membership,
+-- Tables: members, nominations, federal_judges, legislator_terms, committees, committee_membership,
 -- electoral_college_votes, presidential_election_results, house_election_results,
 -- senate_election_results, presidential_state_returns, federal_workforce_by_agency,
--- federal_workforce_flows
+-- federal_workforce_flows, white_house_staff
 -- All tables are Iceberg; reads via iceberg_scan.
 -- No `year` dimension anywhere in this schema — members/nominations partition by
 -- `congress` (bounded by GOVDATA_START_CONGRESS/GOVDATA_END_CONGRESS, default 117-119,
@@ -47,6 +47,8 @@ FROM (
   SELECT 'federal_judges',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_judges')
   UNION ALL
   SELECT 'member_ideology',           COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology')
+  UNION ALL
+  SELECT 'legislator_terms',          COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms')
   UNION ALL
   SELECT 'committees',                COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/committees')
   UNION ALL
@@ -371,6 +373,91 @@ SELECT 'officials', 'member_ideology', 'T7_nominate_range',
   n, 0, 'nominate_dim1 outside [-1.5, 1.5]'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/member_ideology', allow_moved_paths := true)
       WHERE nominate_dim1 < -1.5 OR nominate_dim1 > 1.5);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: legislator_terms (1789-present, one row per person per term)
+-- Floors from the source files on 2026-12-04: 45,538 terms, 12,771 people, 2,020 senators.
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T2_row_count',
+  CASE WHEN n >= 45000 THEN 'pass' ELSE 'fail' END,
+  n, 45000, 'Expected at least 45000 terms'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true))
+  WHERE null_percentage = 100.0 AND column_name <> 'type'
+);
+
+-- T5: all_same_value (partition column type is constant by construction)
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0,
+  COALESCE('Single-valued columns: ' || STRING_AGG(col, ', '), 'No single-valued columns')
+FROM (
+  SELECT 'chamber' AS col FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT chamber) <= 1
+  UNION ALL
+  SELECT 'gender' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT gender) <= 1
+  UNION ALL
+  SELECT 'party' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT party) <= 1
+  UNION ALL
+  SELECT 'roster' FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) HAVING COUNT(DISTINCT roster) <= 1
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL primary-key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) WHERE bioguide_id IS NULL OR chamber IS NULL OR term_start IS NULL);
+
+-- T7: roster history reaches the First Congress
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_first_congress',
+  CASE WHEN first_start = '1789-03-04' THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Earliest term_start must be 1789-03-04'
+FROM (SELECT MIN(term_start) AS first_start, COUNT(*) FILTER (WHERE term_start = '1789-03-04') AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T7: distinct senators (Senate Historical Office chronological list: about 2,000)
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_distinct_senators',
+  CASE WHEN n BETWEEN 2000 AND 2200 THEN 'pass' ELSE 'fail' END,
+  n, 2000, 'Distinct senators ever'
+FROM (SELECT COUNT(DISTINCT bioguide_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) WHERE chamber = 'Senate');
+
+-- T7: distinct people
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T7_distinct_people',
+  CASE WHEN n >= 12700 THEN 'pass' ELSE 'fail' END,
+  n, 12700, 'Distinct legislators ever'
+FROM (SELECT COUNT(DISTINCT bioguide_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true));
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'officials', 'legislator_terms', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (bioguide_id, chamber, term_start) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT bioguide_id, chamber, term_start FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/legislator_terms', allow_moved_paths := true) GROUP BY 1, 2, 3 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: committees
@@ -1907,3 +1994,57 @@ SELECT 'officials', 'presidential_results_by_district', 'T8_pk_duplicates',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'No duplicate (district_lines, election_year, district_code)'
 FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/presidential_results_by_district', allow_moved_paths := true) GROUP BY district_lines, election_year, district_code HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: white_house_staff (one row per person per annual report, 2017-2026; the parser fails on
+-- any unclassified line or total mismatch, so per-year counts equal the totals the reports print)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T2_row_count',
+  CASE WHEN n = 4518 THEN 'pass' ELSE 'fail' END,
+  n, 4518, 'Rows across the 10 reports (2017-2026) as parsed with matching printed totals'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T3_rows_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years whose row count differs from the report (377,374,418,412,560,474,524,564,404,411)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, COUNT(*) c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) GROUP BY year) a FULL JOIN (SELECT * FROM (VALUES (2017,377),(2018,374),(2019,418),(2020,412),(2021,560),(2022,474),(2023,524),(2024,564),(2025,404),(2026,411)) v(year, c)) b USING (year) WHERE a.c IS DISTINCT FROM b.c);
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T4_all_null_cols',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Columns that are entirely NULL (expect 0)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT COUNT(year) y, COUNT(name) a, COUNT(status) b, COUNT(salary) c, COUNT(pay_basis) d, COUNT(position_title) e, COUNT(report_url) f FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true)) WHERE y=0 OR a=0 OR b=0 OR c=0 OR d=0 OR e=0 OR f=0);
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T5_all_same_value',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Columns with a single distinct value (pay_basis is Per Annum for every row by design and is excluded)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT COUNT(DISTINCT year) y, COUNT(DISTINCT name) a, COUNT(DISTINCT status) b, COUNT(DISTINCT salary) c, COUNT(DISTINCT position_title) e FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true)) WHERE y=1 OR a=1 OR b=1 OR c=1 OR e=1);
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No null PK component (year, name, position_title)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) WHERE year IS NULL OR name IS NULL OR position_title IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T7_expected_values',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END,
+  n, 4, 'Bannon 2017 179700 Chief Strategist; 2020 has 5 null-salary detailee rows; statuses only Employee/Detailee; salary within 0..300000'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) WHERE year=2017 AND name='Bannon, Stephen K.' AND salary=179700 AND position_title LIKE '%CHIEF STRATEGIST%') + (SELECT CASE WHEN COUNT(*)=5 THEN 1 ELSE 0 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) WHERE year=2020 AND salary IS NULL) + (SELECT CASE WHEN COUNT(*)=0 THEN 1 ELSE 0 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) WHERE status NOT IN ('Employee','Detailee')) + (SELECT CASE WHEN COUNT(*)=0 THEN 1 ELSE 0 END FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) WHERE salary < 0 OR salary > 300000) AS n);
+
+INSERT INTO dq_results
+SELECT 'officials', 'white_house_staff', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No duplicate (year, name, position_title)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/white_house_staff', allow_moved_paths := true) GROUP BY year, name, position_title HAVING COUNT(*) > 1));
+

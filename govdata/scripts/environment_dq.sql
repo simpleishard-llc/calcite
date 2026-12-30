@@ -304,6 +304,61 @@ SELECT 'environment', 'egrid_emission_rates', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL subregion_acronym rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) WHERE subregion_acronym IS NULL);
 
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_emission_rates', 'T7_nonbaseload_rates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with no non-baseload CO2 rate'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nonbaseload_co2_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_co2e_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_nox_rate_lb_per_mwh) = 0 OR COUNT(nonbaseload_so2_rate_lb_per_mwh) = 0));
+
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_emission_rates', 'T8_capacity_generation',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with rows missing nameplate capacity or non-baseload generation'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nameplate_capacity_mw) < COUNT(*) OR COUNT(annual_nonbaseload_generation_mwh) < COUNT(*)));
+
+-- ------------------------------------------------------------
+-- TABLE: egrid_state_emission_rates (partition cols: type, year)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T2_row_count',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END, n, 50, 'Expected >=50 rows (~52 states per covered year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL state_fips or state_abbr rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) WHERE state_fips IS NULL OR state_abbr IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with a malformed state_fips or a CO2 rate outside 0-5000 lb/MWh'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) WHERE NOT regexp_full_match(state_fips, '[0-9]{2}') OR co2_output_rate_lb_per_mwh NOT BETWEEN 0 AND 5000 OR nonbaseload_co2_rate_lb_per_mwh NOT BETWEEN 0 AND 5000);
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'environment', 'egrid_state_emission_rates', 'T9_capacity_generation',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Data years with rows missing nameplate capacity or non-baseload generation'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/egrid_state_emission_rates', allow_moved_paths := true) GROUP BY year HAVING COUNT(nameplate_capacity_mw) < COUNT(*) OR COUNT(annual_nonbaseload_generation_mwh) < COUNT(*)));
+
 -- ------------------------------------------------------------
 -- TABLE: epa_emissions_trends (partition col: type)
 -- ------------------------------------------------------------
@@ -403,6 +458,58 @@ SELECT 'environment', 'epa_emissions_trends_state', 'T7_so2_sum_1990',
   CASE WHEN v BETWEEN 23077*0.95 AND 23077*1.05 THEN 'pass' ELSE 'fail' END, v, 23077, 'Sum of state SO2 1990 (kt) vs national 23,077'
 FROM (SELECT SUM(emissions_kt) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_emissions_trends_state', allow_moved_paths := true)
   WHERE pollutant = 'SO2' AND year = 1990);
+
+-- ------------------------------------------------------------
+-- TABLE: epa_nonattainment_counties (partition col: type)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T2_row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END, n, 1500, 'Expected >=1500 rows (2,095 at the 2026-11-30 export)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'source_export_date')));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) WHERE county_fips IS NULL OR pollutant_standard IS NULL OR area_name IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (county_fips, pollutant_standard, area_name) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT county_fips, pollutant_standard, area_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) GROUP BY county_fips, pollutant_standard, area_name HAVING COUNT(*) > 1));
+-- T7: FIPS shape, the 14 pollutant standards, and a known designation: Los Angeles County (06037)
+-- is in the South Coast nonattainment area for the 2015 8-hour ozone standard.
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_fips_shape',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'county_fips not 5 digits or not starting with state_fips'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true) WHERE length(county_fips) <> 5 OR NOT starts_with(county_fips, state_fips));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_standard_count',
+  CASE WHEN n = 14 THEN 'pass' ELSE 'fail' END, n, 14, 'Expected 14 pollutant standards'
+FROM (SELECT COUNT(DISTINCT pollutant_standard) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'epa_nonattainment_counties', 'T7_los_angeles_ozone_2015',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Los Angeles County (06037) in a 2015 8-hour ozone area'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/epa_nonattainment_counties', allow_moved_paths := true)
+  WHERE county_fips = '06037' AND pollutant_standard = '8-Hour Ozone (2015)' AND currently_nonattainment);
 
 -- ------------------------------------------------------------
 -- TABLE: water_sites (partition cols: type, state)
@@ -686,6 +793,48 @@ INSERT INTO dq_results
 SELECT 'environment', 'drinking_water_violations', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL pwsid rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_violations', allow_moved_paths := true) WHERE pwsid IS NULL);
+
+-- ------------------------------------------------------------
+-- TABLE: drinking_water_service_areas (partition cols: type, state)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (DQ-sampled where capped)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'state')));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'state')));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL pwsid rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true) WHERE pwsid IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T7_county_populated',
+  CASE WHEN pct >= 95.0 THEN 'pass' ELSE 'fail' END, pct, 95.0, 'Percent of rows with county_name (expected >=95)'
+FROM (SELECT 100.0 * COUNT(county_name) / COUNT(*) AS pct FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'drinking_water_service_areas', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (pwsid, county_name, city_name, zip_code, area_type_code) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT pwsid, county_name, city_name, zip_code, area_type_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/drinking_water_service_areas', allow_moved_paths := true)
+  GROUP BY ALL HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
 -- TABLE: drinking_water_sample_results (partition cols: type)
@@ -1329,6 +1478,102 @@ SELECT 'environment', 'usbr_reservoir_conditions', 'T7_reservoir_parameter_cover
 FROM (SELECT COUNT(*) AS n FROM (SELECT DISTINCT reservoir, parameter FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/usbr_reservoir_conditions', allow_moved_paths := true)));
 
 -- ------------------------------------------------------------
+-- TABLE: bor_reservoir_stations
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 reservoir stations'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type','end_date')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) WHERE station_id IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_stations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (station_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true) GROUP BY station_id HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: bor_reservoir_storage
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected >=5000 station-days (current year, 12 states)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type','year')));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE station_id IS NULL OR date IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (station_id, date) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT station_id, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) GROUP BY station_id, date HAVING COUNT(*) > 1));
+-- T7: no single Reclamation reservoir here exceeds 30,000,000 af. Negative storage is published by
+-- NRCS for a few near-empty reservoirs (stage below the gauge datum, e.g. 09214600:WY:BOR,
+-- 06016110:CO:BOR; ~0.3% of rows), so only the magnitude is bounded; the table comment says so. Every storage station must exist in the station table; Blue Mesa
+-- (09009010:CO:BOR, capacity ~829,000 af) must report.
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_storage_bounds',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage magnitude above 30,000,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE ABS(storage_af) > 30000000);
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_blue_mesa_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Blue Mesa storage outside 0-829,000 af'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true)
+  WHERE station_id = '09009010:CO:BOR' AND (storage_af < 0 OR storage_af > 829000));
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_blue_mesa_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Blue Mesa rows present'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true) WHERE station_id = '09009010:CO:BOR');
+INSERT INTO dq_results
+SELECT 'environment', 'bor_reservoir_storage', 'T7_station_join',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Storage station_ids missing from bor_reservoir_stations'
+FROM (SELECT COUNT(DISTINCT station_id) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_storage', allow_moved_paths := true)
+  WHERE station_id NOT IN (SELECT station_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/bor_reservoir_stations', allow_moved_paths := true)));
+
+-- ------------------------------------------------------------
 -- TABLE: colorado_river_consumptive_use
 -- ------------------------------------------------------------
 INSERT INTO dq_results
@@ -1375,3 +1620,51 @@ INSERT INTO dq_results
 SELECT 'environment', 'colorado_river_consumptive_use', 'T7_year_span',
   CASE WHEN lo = 1971 AND hi >= 2024 THEN 'pass' ELSE 'fail' END, hi, 2024, 'Year span starts 1971 and reaches >=2024'
 FROM (SELECT MIN(year) AS lo, MAX(year) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/colorado_river_consumptive_use', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
+-- TABLE: campd_facility_emissions_quarterly (partition cols: type, year, quarter)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T2_row_count',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END, n, 3000, 'Expected >=3000 rows (about 4,000 units per quarter, DQ-sampled where capped)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'quarter')));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'quarter')));
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL PK rows (facility_id, unit_id, year, quarter)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) WHERE facility_id IS NULL OR unit_id IS NULL OR year IS NULL OR quarter IS NULL);
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T7_value_ranges',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'quarter outside 1-4, negative mass/load/heat input, or year before 1995'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true)
+  WHERE quarter NOT BETWEEN 1 AND 4 OR year < 1995 OR so2_tons < 0 OR nox_tons < 0 OR co2_tons < 0 OR heat_input_mmbtu < 0 OR gross_load_mwh < 0);
+-- Belews Creek (NC, ORIS 8042) Q3 2026 NOx: 4,194 tons per the Reuters/Impakter report (unit 1 alone is ~1,962).
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T7_belews_creek_2026q3_nox',
+  CASE WHEN v BETWEEN 4000 AND 4400 THEN 'pass' ELSE 'fail' END, v, 4194, 'Belews Creek 2026 Q3 NOx tons (all units)'
+FROM (SELECT SUM(nox_tons) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true) WHERE facility_id = 8042 AND year = 2026 AND quarter = 3);
+INSERT INTO dq_results
+SELECT 'environment', 'campd_facility_emissions_quarterly', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (facility_id, unit_id, year, quarter) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/environment/campd_facility_emissions_quarterly', allow_moved_paths := true)
+  GROUP BY facility_id, unit_id, year, quarter HAVING COUNT(*) > 1));

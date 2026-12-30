@@ -7,7 +7,8 @@
 #   - USDA FIA DataMart (forest inventory and analysis)
 #   - NPS ArcGIS (park unit boundaries)
 #   - NPS IRMA Statistics API (visitation data)
-#   - BLM ArcGIS (field office boundaries)
+#   - BLM ArcGIS (field office boundaries, grazing allotments)
+#   - USDA FS EDW ArcGIS (range allotments and grazing permits)
 #   - ONRR Natural Resources Revenue Data (mineral royalties)
 #
 # Features:
@@ -238,7 +239,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 243754
-      checkedAt: "2026-12-28T17:12:13Z"
+      checkedAt: "2026-12-29T18:19:15Z"
     partitions: *standard_partitions
     comment: >
       USDA Forest Service timber harvest activities from FACTS EDW. One row per
@@ -1701,7 +1702,7 @@ partitionedTables:
       distinctYears: 47
       contiguous: true
       rowCount: 193696
-      checkedAt: "2026-12-28T17:12:16Z"
+      checkedAt: "2026-12-29T18:19:18Z"
     partitions: *standard_partitions
     comment: >
       National Park Service monthly visitation statistics from the IRMA Statistics
@@ -1941,6 +1942,413 @@ partitionedTables:
         snapshotRetentionDays: 7
         catalogType: hadoop
         overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NPS DEFERRED MAINTENANCE HISTORY — service-wide DM&R by fiscal year (CRS R48136 Table 2)
+  # ---------------------------------------------------------------------------
+  - name: nps_deferred_maintenance_history
+    # CRS re-issues the report as a new version number (R48136.<n>.pdf) when it updates the
+    # series; probe Last-Modified and skip re-ingest while the PDF is unchanged. year is a
+    # cache-buster only.
+    freshness:
+      type: last_modified
+    pattern: "type=nps_deferred_maintenance_history/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      National Park Service service-wide deferred maintenance and repairs (DM&R) backlog by
+      federal fiscal year, FY2016 through FY2025 (one row per year, ten rows), nominal and
+      inflation-adjusted. The series is Table 2 of Congressional Research Service report R48136
+      "National Park Service Deferred Maintenance: Overview and Issues": FY2016-FY2018 archived by
+      CRS from the NPS website, FY2019-FY2022 supplied to CRS by NPS, FY2023-FY2025 from NPS
+      "Infrastructure: By the Numbers". Use it to test growth claims; read method_changed first,
+      because NPS changed how it estimates DM&R in FY2021 (35% markup on non-transportation assets;
+      +60% nominal that year), FY2022 (condition assessments replace open work-order costs) and
+      FY2023 (asset portfolio re-based, new road model), so part of the FY2020-FY2023 rise is
+      method, not new backlog. Service-wide only: park-level and region-level history before
+      FY2025 is not retained upstream (NPS overwrites its pages; the current park fact sheets are
+      in nps_deferred_maintenance, and the NPS page shows region totals for FY2023-FY2025 only).
+      Amounts are published to three decimals of a billion dollars. The CRS PDF URL is version-
+      pinned (R48136.6 updated 2026-10-15); when CRS issues a newer version, update the source URL.
+
+    dimensions:
+      type:
+        - nps_deferred_maintenance_history
+      year: ["${GOVDATA_CURRENT_YEAR}"]
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: 'Federal fiscal year the backlog estimate is as of (e.g. 2025)'
+      - name: dmr_nominal_usd
+        type: bigint
+        nullable: false
+        comment: 'Service-wide NPS deferred maintenance and repairs in nominal US dollars of that fiscal year, published to three decimals of a billion (precision $1M)'
+      - name: dmr_real_usd
+        type: bigint
+        nullable: false
+        comment: 'The same estimate restated in constant dollars of real_dollar_year, using the BEA nondefense-structures price index as applied by CRS'
+      - name: real_dollar_year
+        type: integer
+        nullable: false
+        comment: 'Base year of dmr_real_usd (2025 in the current CRS report)'
+      - name: method_changed
+        type: boolean
+        nullable: false
+        comment: 'True when NPS changed its DM&R estimating method starting with this fiscal year, so the change from the prior year mixes method and backlog'
+      - name: method_change_note
+        type: string
+        nullable: true
+        comment: 'What changed in the estimating method this year (NULL when method_changed is false)'
+      - name: source_url
+        type: string
+        nullable: false
+        comment: 'URL of the CRS report PDF the row was parsed from'
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always ''nps_deferred_maintenance_history'''
+
+    source:
+      type: http
+      url: "https://www.congress.gov/crs_external_products/R/PDF/R48136/R48136.6.pdf"
+      method: GET
+      response:
+        format: TEXT   # NpsDeferredMaintenanceHistoryTransformer re-downloads the PDF itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.NpsDeferredMaintenanceHistoryTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nps_deferred_maintenance_history/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: nps_deferred_maintenance_history
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FRPP REAL PROPERTY — GSA Federal Real Property Profile public data set (asset level)
+  # ---------------------------------------------------------------------------
+  - name: frpp_real_property
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # GSA replaces the file each fiscal year at a new data.gov resource URL; probe the
+    # Last-Modified of the pinned file and skip the ~155 MB download while unchanged.
+    freshness:
+      type: last_modified
+    pattern: "type=frpp_real_property/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      GSA Federal Real Property Profile (FRPP) public data set: the federal government's
+      asset-level inventory of real property held by civilian executive-branch agencies, as of
+      September 30 of the stated fiscal year. One row per building, structure or land parcel
+      (about 307,000 rows for FY2025: ~112,000 buildings, ~156,000 structures, ~38,000 land
+      parcels), keyed by reporting agency, the agency's own real_property_id, asset type and
+      using agency/bureau. Carries location (state, county, ZIP, lat/lon, installation),
+      use (real_property_use, utilization, asset_status, historical_status), size
+      (square_feet, acres), age (year_of_construction), value and condition
+      (replacement_value_usd, repair_needs_usd, condition_index), lease cost (annual rent,
+      maintenance, operations, lease dates), owned-asset operations and maintenance cost, and
+      the disposal fields (excess/disposition dates and method). Use it for questions such as
+      which agencies lease the most space and at what rent, how large the repair backlog is by
+      agency or state, or how many buildings are underutilized.
+
+      **Scope limits.** Civilian agencies only at asset level: Department of War (Defense)
+      assets are published by GSA only as installation-level summaries, which this table does
+      not carry. Under the Federal Assets Sale and Transfer Act of 2016 agencies withhold some
+      assets for national security or FOIA reasons; 612 FY2025 rows publish only the agency and
+      the exemption (real_property_type and all details are NULL), so asset counts are a floor.
+      Dollar values are agency-estimated, not audited. year_of_construction carries placeholder
+      values in the source (1500 to 9999) and is published as received. This is the current
+      vintage only (FY2025); GSA keeps FY2016-FY2024 as separate files at other URLs.
+
+      **URL drift caveat.** The file is hosted on inventory.data.gov under a per-vintage resource
+      id. When GSA publishes the next fiscal year, update the url to the new resource listed on
+      gsa.gov/policy-regulations/policy/real-property-policy-division-overview/asset-management/
+      federal-real-property-profile/federal-real-property-public-data-set. No key required.
+
+    dimensions:
+      type:
+        - frpp_real_property
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: 'Federal fiscal year of the inventory (as of September 30 of that year); one vintage per file (FY2025). PK component'
+      - name: reporting_agency
+        type: string
+        nullable: false
+        comment: 'Agency that reports the asset to FRPP (e.g. INTERIOR, AGRICULTURE, GENERAL SERVICES ADMINISTRATION)'
+      - name: reporting_agency_code
+        type: string
+        nullable: false
+        comment: 'Two-digit OMB agency code of the reporting agency (PK component)'
+      - name: reporting_bureau
+        type: string
+        nullable: true
+        comment: 'Bureau of the reporting agency'
+      - name: reporting_bureau_code
+        type: string
+        nullable: true
+        comment: 'Two-digit bureau code of the reporting bureau'
+      - name: real_property_id
+        type: string
+        nullable: false
+        comment: 'Real Property Unique Identifier assigned by the reporting agency; unique only within a reporting agency (PK component, with real_property_type and using agency/bureau, since one id can be both a building and a structure)'
+      - name: using_agency
+        type: string
+        nullable: true
+        comment: 'Agency that occupies or uses the asset (differs from reporting_agency for outleased or shared assets)'
+      - name: using_agency_code
+        type: string
+        nullable: true
+        comment: 'Two-digit OMB agency code of the using agency (PK component)'
+      - name: using_bureau
+        type: string
+        nullable: true
+        comment: 'Bureau of the using agency'
+      - name: using_bureau_code
+        type: string
+        nullable: true
+        comment: 'Bureau code of the using bureau (PK component)'
+      - name: us_foreign
+        type: string
+        nullable: true
+        comment: 'Whether the asset is in the US or abroad'
+      - name: country_name
+        type: string
+        nullable: true
+        comment: 'Country name'
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: 'Two-digit state FIPS code (''State Code'' in the source); NULL for foreign assets and FOIA-withheld rows'
+      - name: state_name
+        type: string
+        nullable: true
+        comment: 'State or territory name'
+      - name: county_code
+        type: string
+        nullable: true
+        comment: 'Three-digit county FIPS within the state; concatenate with state_fips for the 5-digit county FIPS'
+      - name: county_name
+        type: string
+        nullable: true
+        comment: 'County name'
+      - name: city_name
+        type: string
+        nullable: true
+        comment: 'City name'
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: 'ZIP code as reported, 5 or 9 digits without a hyphen'
+      - name: cbsa_name
+        type: string
+        nullable: true
+        comment: 'Core-based statistical area name'
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: 'Core-based statistical area code'
+      - name: street_address
+        type: string
+        nullable: true
+        comment: 'Street address; blank for most land and structures'
+      - name: installation_id
+        type: string
+        nullable: true
+        comment: 'Installation identifier grouping assets on one site'
+      - name: installation_name
+        type: string
+        nullable: true
+        comment: 'Installation name'
+      - name: latitude
+        type: double
+        nullable: true
+        comment: 'Latitude in decimal degrees as reported by the agency'
+      - name: longitude
+        type: double
+        nullable: true
+        comment: 'Longitude in decimal degrees as reported by the agency'
+      - name: legal_interest
+        type: string
+        nullable: true
+        comment: 'Legal interest: Owned, Leased, Withdrawn Land, State Government-Owned, Foreign Government-Owned, Tribally Owned'
+      - name: real_property_type
+        type: string
+        nullable: true
+        comment: 'Building, Structure or Land. NULL on the FOIA-withheld rows, which publish only the agency and exemption'
+      - name: real_property_use
+        type: string
+        nullable: true
+        comment: 'Use category (Office, Laboratories, Warehouse, Housing, ...); the vocabulary depends on real_property_type'
+      - name: utilization
+        type: string
+        nullable: true
+        comment: 'Utilization status (Utilized, Underutilized, Not Utilized, ...) for the asset types that report it'
+      - name: asset_status
+        type: string
+        nullable: true
+        comment: 'Asset status (Active, Excess, Surplus, Disposed, ...)'
+      - name: historical_status
+        type: string
+        nullable: true
+        comment: 'National Register historic status of the asset'
+      - name: acres
+        type: double
+        nullable: true
+        comment: 'Acres, reported for land and some structures'
+      - name: year_of_construction
+        type: integer
+        nullable: true
+        comment: 'Year built as reported by the agency. Source contains placeholder values (the range runs 1500 to 9999), published as received'
+      - name: square_feet
+        type: double
+        nullable: true
+        comment: 'Gross building square feet (''Square Feet (Buildings)''); reported for buildings only'
+      - name: usable_office_square_feet
+        type: double
+        nullable: true
+        comment: 'Usable office square feet; reported for the buildings that carry it'
+      - name: replacement_value_usd
+        type: double
+        nullable: true
+        comment: 'Plant replacement value in US dollars, as estimated by the reporting agency'
+      - name: repair_needs_usd
+        type: double
+        nullable: true
+        comment: 'Repair needs (deferred maintenance and repair) in US dollars'
+      - name: condition_index
+        type: double
+        nullable: true
+        comment: 'Facility Condition Index (higher is better; 100 is best), as reported. Most assets carry no value. About 2,300 FY2025 rows are negative, down to extreme outliers, where the agency reported repair needs above replacement value; they are published as received'
+      - name: lease_annual_rent_usd
+        type: double
+        nullable: true
+        comment: 'Annual rent paid to the lessor in US dollars, for leased assets'
+      - name: lease_annual_maintenance_usd
+        type: double
+        nullable: true
+        comment: 'Annual maintenance cost paid under the lease in US dollars'
+      - name: lease_annual_operations_usd
+        type: double
+        nullable: true
+        comment: 'Annual operations cost paid under the lease in US dollars'
+      - name: lease_authority
+        type: string
+        nullable: true
+        comment: 'Statutory lease authority'
+      - name: lease_start_date
+        type: date
+        nullable: true
+        comment: 'Lease start date'
+      - name: lease_occupancy_date
+        type: date
+        nullable: true
+        comment: 'Lease occupancy date'
+      - name: lease_expiration_date
+        type: date
+        nullable: true
+        comment: 'Lease expiration date'
+      - name: owned_annual_operations_usd
+        type: double
+        nullable: true
+        comment: 'Annual operations cost of an owned or otherwise managed asset in US dollars'
+      - name: owned_annual_maintenance_usd
+        type: double
+        nullable: true
+        comment: 'Annual maintenance cost of an owned or otherwise managed asset in US dollars'
+      - name: estimated_future_capital_usd
+        type: double
+        nullable: true
+        comment: 'Estimated future capital expenditures in US dollars'
+      - name: historical_capital_usd
+        type: double
+        nullable: true
+        comment: 'Historical capital expenditures in US dollars'
+      - name: federal_employees
+        type: integer
+        nullable: true
+        comment: 'Number of federal employees housed at the asset'
+      - name: federal_contractors
+        type: integer
+        nullable: true
+        comment: 'Number of federal contractors housed at the asset'
+      - name: congressional_district
+        type: string
+        nullable: true
+        comment: 'Congressional district number as reported'
+      - name: outgrant_indicator
+        type: string
+        nullable: true
+        comment: 'Whether the asset is outgranted to a non-federal party (Y/N)'
+      - name: is_public_building
+        type: string
+        nullable: true
+        comment: 'Whether the asset is a public building under the Public Buildings Act'
+      - name: excess_date
+        type: date
+        nullable: true
+        comment: 'Date the asset was declared excess'
+      - name: disposition_date
+        type: date
+        nullable: true
+        comment: 'Date the asset was disposed of'
+      - name: disposition_method
+        type: string
+        nullable: true
+        comment: 'Disposition method'
+      - name: foia_exemption
+        type: string
+        nullable: true
+        comment: 'FOIA exemption under which an asset''s details are withheld (''No FOIA exemption'' otherwise). Withheld rows publish only the agency and exemption'
+      - name: type
+        type: string
+        nullable: false
+        comment: 'Always ''frpp_real_property'''
+
+    source:
+      type: http
+      # FY2025 public data set, civilian agencies, detailed asset level (see URL-drift caveat above)
+      url: "https://inventory.data.gov/dataset/f9c6364b-7d88-4621-b649-f1282a9132f6/resource/ab42c97a-445f-42d1-81c7-bc8fc92f5407/download/frpp_public_dataset_fy25_final.xlsx"
+      method: GET
+      response:
+        format: TEXT   # FrppRealPropertyTransformer re-downloads the XLSX and streams it into JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FrppRealPropertyTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=frpp_real_property/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: frpp_real_property
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
 
   # ---------------------------------------------------------------------------
   # BLM FIELD OFFICES — BLM administrative unit boundaries (static reference)
@@ -2259,6 +2667,113 @@ partitionedTables:
         compactionMinFiles: 3
 
   # ---------------------------------------------------------------------------
+  # BLM OIL & GAS LEASE SALES — competitive federal onshore lease sales, one row per sale
+  # ---------------------------------------------------------------------------
+  - name: blm_oil_gas_lease_sales
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    pattern: "type=blm_oil_gas_lease_sales/*.parquet"
+    partitions: *static_partitions
+    freshness:
+      type: hash
+    comment: >
+      Competitive federal onshore oil and gas lease sales held by BLM State Offices, one row
+      per sale (state office x sale date), fiscal years 2018-present (BLM Oil and Gas
+      Statistics "Table 15 Oil and Gas Lease Sales"). Per sale: total_receipts (bonus bids
+      plus first-year rentals plus administrative fees, in dollars), parcels_offered and
+      acres_offered on the day of sale, and parcels_sold and acres_sold (parcels that
+      received bids and sold). Parcels or acres offered minus sold gives unsold parcels, and
+      a sale with parcels_sold = 0 drew no bids at all.
+
+      Grain caveats: state_office is the BLM State Office that ran the sale, not the state
+      of the parcels (Montana/Dakotas and Eastern States cover several states; the label is
+      "Montana" in FY2018-FY2020 and "Montana/Dakotas" from FY2022). total_receipts is not
+      bonus bids alone, and the source gives no per-parcel high bid. sale_date and
+      sale_end_date are ISO dates; they differ for multi-day sales (e.g. Wyoming 6/29-30/2022).
+
+      Source is a set of per-fiscal-year xlsx workbooks whose URLs change each year; the
+      transformer reads the statistics landing page, finds every Table 15 link and re-parses
+      all of them each run, so a new fiscal year appears when BLM posts it. Federal onshore
+      only. Per-parcel results, bids per acre and sale notices live in BLM's NFLSS
+      (nflss.blm.gov), which was not reachable when this table was built. Complements
+      lands.blm_oil_gas_acreage (leased and producing acres) and lands.onrr_revenues.
+
+    dimensions:
+      type:
+        - blm_oil_gas_lease_sales
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year of the sale (October 1 - September 30)
+      - name: state_office
+        type: string
+        nullable: false
+        comment: BLM State Office that held the sale (e.g. 'Wyoming', 'Montana/Dakotas', 'Eastern States')
+      - name: sale_date
+        type: string
+        nullable: false
+        comment: ISO date (YYYY-MM-DD) the sale started
+      - name: sale_end_date
+        type: string
+        nullable: false
+        comment: ISO date the sale ended; equals sale_date for a one-day sale
+      - name: total_receipts
+        type: double
+        nullable: false
+        comment: Dollars generated by the sale (bonus bids, first-year rentals, administrative fees)
+      - name: parcels_offered
+        type: double
+        nullable: false
+        comment: Parcels offered on the day of the sale
+      - name: acres_offered
+        type: double
+        nullable: false
+        comment: Acres offered on the day of the sale
+      - name: parcels_sold
+        type: double
+        nullable: false
+        comment: Parcels that received bids and sold; 0 means no bids
+      - name: acres_sold
+        type: double
+        nullable: false
+        comment: Acres that received bids and sold
+
+    source:
+      type: http
+      # Landing page, not a data file: the per-fiscal-year Table 15 workbook URLs change yearly
+      # and BlmLeaseSalesTransformer discovers them from this page's links.
+      url: "https://www.blm.gov/programs-energy-and-minerals-oil-and-gas-oil-and-gas-statistics"
+      method: GET
+      response:
+        format: TEXT   # BlmLeaseSalesTransformer downloads the linked XLSX files and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.BlmLeaseSalesTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=blm_oil_gas_lease_sales/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: blm_oil_gas_lease_sales
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+
+  # ---------------------------------------------------------------------------
   # PILT COUNTY PAYMENTS — DOI Payments in Lieu of Taxes (per-state, per-year HTML)
   # ---------------------------------------------------------------------------
   - name: pilt_county_payments
@@ -2273,7 +2788,7 @@ partitionedTables:
       distinctYears: 28
       contiguous: true
       rowCount: 63217
-      checkedAt: "2026-12-28T17:12:18Z"
+      checkedAt: "2026-12-29T18:19:21Z"
     partitions: *state_partitions
     comment: >
       DOI Payments in Lieu of Taxes (PILT) — federal payments to local governments for
@@ -2764,6 +3279,467 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FEDERAL GRAZING ALLOTMENTS — Forest Service range layers and BLM allotment polygons
+  # ---------------------------------------------------------------------------
+  - name: fs_grazing_allotments
+    pattern: "type=fs_grazing_allotments/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA Forest Service livestock grazing allotments on National Forests and Grasslands, one
+      row per allotment (about 8,000), from the Forest Service Enterprise Data Warehouse Range
+      Management layer (RIMS). Gives each allotment's status (ACTIVE, VACANT,
+      VACANT-UNAVAILABLE, FORAGE RESERVE), total, National Forest System, waived and other
+      acres, permitted livestock kinds, the fiscal years of the latest NEPA decision and
+      allotment management plan, the administering ranger district, and the allotment boundary.
+      Answers how many allotments are vacant, active or held as forage reserve, and how many
+      acres they cover, by region, national forest or ranger district. The source has no state
+      column; assign states with a spatial join on geometry_wkt. Join to national_forests on
+      BOTH region_code = region and forest_code = forest_id (forest numbers repeat across
+      regions). Permitted use in animal unit months is in fs_grazing_permit_lines. Current-state
+      snapshot dated by as_of_date; history is not published by the source. BLM allotments are
+      in blm_grazing_allotments; grazing_allotments unions the two agencies.
+
+    dimensions:
+      type:
+        - fs_grazing_allotments
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: allotment_cn
+        type: string
+        nullable: false
+        comment: >
+          Forest Service control number of the allotment (primary key)
+      - name: allotment_id
+        type: string
+        nullable: true
+        comment: >
+          Allotment number as used by the administering unit; not unique nationally
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: allotment_status
+        type: string
+        nullable: true
+        comment: >
+          ACTIVE, VACANT, VACANT-UNAVAILABLE or FORAGE RESERVE, as recorded by the Forest Service
+      - name: region_code
+        type: string
+        nullable: true
+        comment: >
+          2-digit Forest Service region (e.g. 04 Intermountain)
+      - name: forest_code
+        type: string
+        nullable: true
+        comment: >
+          2-digit forest number within the region (e.g. 03 in region 04 is Bridger-Teton)
+      - name: admin_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit region, forest and ranger district code of the administering unit
+      - name: admin_org_name
+        type: string
+        nullable: true
+        comment: >
+          Administering ranger district or unit name, upper case
+      - name: managing_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit code of the managing unit
+      - name: managing_org_name
+        type: string
+        nullable: true
+        comment: >
+          Managing ranger district or unit name, upper case
+      - name: total_acres
+        type: double
+        nullable: true
+        comment: >
+          Total allotment acres (tabular record)
+      - name: nfs_acres
+        type: double
+        nullable: true
+        comment: >
+          National Forest System acres within the allotment
+      - name: waived_acres
+        type: double
+        nullable: true
+        comment: >
+          Private or other acres waived to Forest Service management
+      - name: other_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres of other ownership within the allotment
+      - name: gis_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres computed from the boundary; null where the layer holds no shape
+      - name: cattle
+        type: boolean
+        nullable: true
+        comment: >
+          Cattle use recorded for the allotment
+      - name: sheep
+        type: boolean
+        nullable: true
+        comment: >
+          Sheep use recorded for the allotment
+      - name: horses
+        type: boolean
+        nullable: true
+        comment: >
+          Horse use recorded for the allotment
+      - name: goats
+        type: boolean
+        nullable: true
+        comment: >
+          Goat use recorded for the allotment
+      - name: bison
+        type: boolean
+        nullable: true
+        comment: >
+          Bison use recorded for the allotment
+      - name: nepa_decision_fy
+        type: integer
+        nullable: true
+        comment: >
+          Fiscal year of the approved NEPA decision; null when none is recorded
+      - name: amp_approved_fy
+        type: integer
+        nullable: true
+        comment: >
+          Fiscal year the allotment management plan was approved; null when none is recorded
+      - <<: *geometry_wkt_column
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/0/query?where=1%3D1&outFields=allot_cn,allot_id,allot_name,allot_status,admin_org_id,admin_org_name,managing_org_id,managing_org_name,allot_total_acres,allot_nfs_acres,allot_waived_acres,allot_other_acres,gis_acres,cattle,sheep,horses,goats,bison,nepa_dec_approved_fy,amp_approved_fy&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001&geometryPrecision=5&orderByFields=allot_cn,objectid&resultRecordCount=500&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FsGrazingAllotmentTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fs_grazing_allotments/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: fs_grazing_allotments
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  - name: fs_grazing_permit_lines
+    pattern: "type=fs_grazing_permit_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      USDA Forest Service grazing permit use lines, one row per (allotment, permit, line):
+      permit type and issue date, line status, livestock kind and class, head count, season of
+      use, head months and permitted animal unit months (AUMs), from the Forest Service
+      Enterprise Data Warehouse allotment permit layer. Permit holder identities are removed by
+      the source. Sum aums with line_status = 'ACTIVE' for currently permitted use by allotment,
+      ranger district or forest; other line statuses (WAIVED, MODIFIED, EXPIRED, CANCELLED,
+      PENDING) are not current use. Join to fs_grazing_allotments on allotment_cn. Current-state
+      snapshot dated by as_of_date. BLM AUMs are not in this table; the BLM publishes them only
+      through its interactive Rangeland Administration System reports.
+
+    dimensions:
+      type:
+        - fs_grazing_permit_lines
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: allotment_cn
+        type: string
+        nullable: false
+        comment: >
+          Allotment control number (FK to fs_grazing_allotments)
+      - name: permit_cn
+        type: string
+        nullable: false
+        comment: >
+          Permit control number
+      - name: line_number
+        type: integer
+        nullable: false
+        comment: >
+          Use line number within the permit
+      - name: allotment_id
+        type: string
+        nullable: true
+        comment: >
+          Allotment number as used by the administering unit
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: allotment_status
+        type: string
+        nullable: true
+        comment: >
+          Status of the allotment as carried on the permit record
+      - name: forest_name
+        type: string
+        nullable: true
+        comment: >
+          National forest or grassland name, upper case
+      - name: district_name
+        type: string
+        nullable: true
+        comment: >
+          Ranger district name, upper case
+      - name: managing_org_id
+        type: string
+        nullable: true
+        comment: >
+          6-digit region, forest and ranger district code of the managing unit
+      - name: permit_type
+        type: string
+        nullable: true
+        comment: >
+          Permit type (e.g. TERM, GRAZING AGREEMENT, TEMPORARY GRAZING PERMIT)
+      - name: issue_date
+        type: date
+        nullable: true
+        comment: >
+          Date the permit was issued
+      - name: line_status
+        type: string
+        nullable: true
+        comment: >
+          ACTIVE, WAIVED, MODIFIED, EXPIRED, CANCELLED or PENDING
+      - name: line_type
+        type: string
+        nullable: true
+        comment: >
+          Use line type code (PMT_USE, permitted use)
+      - name: livestock_kind
+        type: string
+        nullable: true
+        comment: >
+          CATTLE, SHEEP, HORSE, BISON, GOATS or DONKEY AND BURRO
+      - name: livestock_class
+        type: string
+        nullable: true
+        comment: >
+          Livestock class (e.g. MATURE COW W/NURSING CALF)
+      - name: livestock_count
+        type: integer
+        nullable: true
+        comment: >
+          Permitted number of head
+      - name: season_start
+        type: string
+        nullable: true
+        comment: >
+          First day of the grazing season as month/day (no year)
+      - name: season_end
+        type: string
+        nullable: true
+        comment: >
+          Last day of the grazing season as month/day (no year)
+      - name: head_months
+        type: double
+        nullable: true
+        comment: >
+          Permitted head months
+      - name: animal_unit_factor
+        type: double
+        nullable: true
+        comment: >
+          Animal unit conversion factor for the livestock class
+      - name: aums
+        type: double
+        nullable: true
+        comment: >
+          Permitted animal unit months for the line
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/6/query?where=1%3D1&outFields=allot_cn,permit_cn,line_nbr,allot_id,allot_name,allot_status,forest_name,district_name,managing_org_id,permit_type,issue_date,line_status,line_type,livestock_kind,livestock_class,livestock_nbr,from_date,to_date,head_months,au_factor,aum&returnGeometry=false&orderByFields=allot_cn,permit_cn,line_nbr,managing_org_id,objectid&resultRecordCount=500&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.FsGrazingPermitLineTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=fs_grazing_permit_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: fs_grazing_permit_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  - name: blm_grazing_allotments
+    pattern: "type=blm_grazing_allotments/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Bureau of Land Management grazing allotment polygons, one row per polygon (about 21,000),
+      from the BLM national grazing allotment layer: allotment code, number and name,
+      administrative state and office, acres computed from the shape, date last edited, and the
+      boundary. Allotments can include private, State and other federal land, so gis_acres
+      exceeds BLM-managed acreage. A few allotment codes cover several polygons and the layer
+      also carries non-allotment areas (names such as Unalloted or Private or State, numbers
+      such as 00000), so count allotments as distinct allotment_code and filter those names.
+      admin_state is the BLM administrative state (e.g. MT also administers the Dakotas, OR
+      Washington, NM Oklahoma, Texas and Kansas, WY Nebraska). Alaska is not included. The layer
+      publishes NO allotment status, permitted AUMs or permittee counts; those are only in the
+      interactive Rangeland Administration System reports. Forest Service allotments are in
+      fs_grazing_allotments. Current-state snapshot dated by as_of_date.
+
+    dimensions:
+      type:
+        - blm_grazing_allotments
+
+    # Current-state snapshot with no single change signal across the paged layer, so it is
+    # re-read and the partition overwritten; weekly is enough for administrative range records.
+    releaseWindow:
+      dow: [6]
+
+    columns:
+      - name: global_id
+        type: string
+        nullable: false
+        comment: >
+          BLM global identifier of the polygon (primary key)
+      - name: allotment_code
+        type: string
+        nullable: true
+        comment: >
+          Administrative state plus allotment number (e.g. WY01234)
+      - name: allotment_number
+        type: string
+        nullable: true
+        comment: >
+          5-character allotment number
+      - name: allotment_name
+        type: string
+        nullable: true
+        comment: >
+          Allotment name
+      - name: admin_state
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative state code
+      - name: admin_office_code
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative office code
+      - name: admin_unit_code
+        type: string
+        nullable: true
+        comment: >
+          BLM administrative unit code (state plus office code)
+      - name: gis_acres
+        type: double
+        nullable: true
+        comment: >
+          Acres computed from the polygon, all land ownerships inside it
+      - name: last_edited_date
+        type: date
+        nullable: true
+        comment: >
+          Date the BLM record was last edited
+      - <<: *geometry_wkt_column
+      - name: as_of_date
+        type: date
+        nullable: false
+        comment: >
+          UTC date the source layer was read; the rows are its state on that date
+
+    source:
+      type: http
+      url: "https://gis.blm.gov/arcgis/rest/services/range/BLM_Natl_Grazing_Allotment/MapServer/12/query?where=1%3D1&outFields=GlobalID,ST_ALLOT,ALLOT_NO,ALLOT_NAME,ADMIN_ST,ADM_OFC_CD,ADM_UNIT_CD,GIS_ACRES,LAST_EDITED_EPOCH_TIME&returnGeometry=true&outSR=4326&maxAllowableOffset=0.001&geometryPrecision=5&orderByFields=OBJECTID&resultRecordCount=2000&f=json"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.lands.BlmGrazingAllotmentTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=blm_grazing_allotments/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/lands"
+        tableName: blm_grazing_allotments
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -2885,6 +3861,19 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
 
+  fs_grazing_allotments:
+    primaryKey: [allotment_cn]
+
+  fs_grazing_permit_lines:
+    primaryKey: [allotment_cn, permit_cn, line_number, managing_org_id]
+    foreignKeys:
+      - columns: [allotment_cn]
+        targetTable: fs_grazing_allotments
+        targetColumns: [allotment_cn]
+
+  blm_grazing_allotments:
+    primaryKey: [global_id]
+
   va_facilities:
     primaryKey: [station_number]
     foreignKeys:
@@ -2914,6 +3903,51 @@ constraints:
 # ============================================================================
 
 views:
+
+  - name: grazing_allotments
+    comment: >
+      Forest Service and BLM livestock grazing allotments side by side, one row per Forest
+      Service allotment and per BLM allotment polygon, with agency, administering unit, name,
+      acres and as-of date. allotment_status (active, vacant, forage reserve) and permitted_aums
+      are Forest Service only and NULL for BLM, which publishes neither in its allotment layer.
+      acres is the Forest Service tabular total and the BLM polygon area. admin_state is BLM
+      only. permitted_aums sums the allotment's ACTIVE permit lines and is NULL when it has none.
+      BLM includes some non-allotment polygons and multi-polygon allotments; see
+      blm_grazing_allotments. Built on fs_grazing_allotments, fs_grazing_permit_lines and
+      blm_grazing_allotments.
+    sql: >
+      SELECT
+        'USFS' AS agency,
+        a.allotment_cn AS allotment_key,
+        a.allotment_id AS allotment_number,
+        a.allotment_name,
+        a.admin_org_name AS admin_unit,
+        CAST(NULL AS VARCHAR) AS admin_state,
+        a.allotment_status,
+        a.total_acres AS acres,
+        p.permitted_aums,
+        a.as_of_date
+      FROM fs_grazing_allotments a
+      LEFT JOIN (
+        SELECT allotment_cn, SUM(aums) AS permitted_aums
+        FROM fs_grazing_permit_lines
+        WHERE line_status = 'ACTIVE'
+        GROUP BY allotment_cn
+      ) p ON p.allotment_cn = a.allotment_cn
+      UNION ALL
+      SELECT
+        'BLM' AS agency,
+        b.global_id AS allotment_key,
+        b.allotment_code AS allotment_number,
+        b.allotment_name,
+        b.admin_unit_code AS admin_unit,
+        b.admin_state,
+        CAST(NULL AS VARCHAR) AS allotment_status,
+        b.gis_acres AS acres,
+        CAST(NULL AS DOUBLE) AS permitted_aums,
+        b.as_of_date
+      FROM blm_grazing_allotments b
+
 
   - name: lands_forest_condition_metrics
     comment: >

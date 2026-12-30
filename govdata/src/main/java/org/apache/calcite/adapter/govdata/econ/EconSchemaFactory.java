@@ -46,7 +46,7 @@ public class EconSchemaFactory implements GovDataSubSchemaFactory {
       new HashSet<>(
           Arrays.asList("employment_statistics", "inflation_metrics", "regional_cpi", "metro_cpi",
       "food_cpi", "regional_food_cpi", "metro_food_cpi", "average_prices",
-      "state_industry", "state_wages", "national_wages", "national_industry_employment", "metro_industry", "metro_wages",
+      "state_industry", "state_wages", "national_wages", "national_industry_employment", "national_industry_earnings", "metro_industry", "metro_wages",
       "county_qcew", "county_wages", "jolts_regional", "jolts_state", "jolts_industry",
       "wage_growth", "employment_cost_index", "regional_employment", "consumer_expenditures",
       "labor_force_nativity", "ces_payroll_employment",
