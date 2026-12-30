@@ -923,7 +923,8 @@ class ClaimGroupsTest {
     claims.add(claim("NHTSA says deaths fell 2.5 percent", "fidelity", "mostly true"));
     claims.add(claim("A survey found 40 percent agreed", "fidelity", "unsupported"));
     assertEquals(0, pinocchios(claims));
-    assertEquals("are accurate", headlineClause(claims));
+    assertEquals("are accurate; 1 claim in the article could not be confirmed",
+        headlineClause(claims));
   }
 
   @Test void aSourceRelayedWronglyNeverImprovesTheRating() {
