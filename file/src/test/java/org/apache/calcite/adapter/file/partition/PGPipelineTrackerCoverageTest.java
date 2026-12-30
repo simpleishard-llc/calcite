@@ -1069,7 +1069,7 @@ class PGPipelineTrackerCoverageTest {
 
   // ===== bulk read by key suffix =====
 
-  @Test void testSuffixBulkReadUsesOnePassForLargeKeySets() throws Exception {
+  @Test void testSuffixBulkReadUsesOnePassAtTheThreshold() throws Exception {
     PreparedStatement ps = mock(PreparedStatement.class);
     ResultSet rs = mock(ResultSet.class);
     when(mockConnection.prepareStatement(anyString())).thenReturn(ps);
@@ -1079,7 +1079,7 @@ class PGPipelineTrackerCoverageTest {
     when(rs.getString(2)).thenReturn("filing_metadata", "financial_line_items", "ignored");
 
     List<String> keys = new ArrayList<>();
-    for (int i = 0; i < 50_000; i++) {
+    for (int i = 0; i < 100; i++) {
       keys.add("k" + i + "__year=2024");
     }
     Map<String, Set<String>> result =
@@ -1099,8 +1099,8 @@ class PGPipelineTrackerCoverageTest {
     assertEquals(1, result.size(), "only keys with completed tables are returned: " + result);
     assertEquals(2, result.get("k0__year=2024").size());
     // Every requested key is now cached: a key with no rows is answered as "nothing complete".
-    assertTrue(tracker.getCompletedTables("k49999__year=2024", "staging").isEmpty());
-    assertFalse(tracker.isComplete("k49999__year=2024", "filing_metadata", "staging"));
+    assertTrue(tracker.getCompletedTables("k99__year=2024", "staging").isEmpty());
+    assertFalse(tracker.isComplete("k99__year=2024", "filing_metadata", "staging"));
     assertTrue(tracker.isComplete("k0__year=2024", "financial_line_items", "staging"));
   }
 
@@ -1121,7 +1121,7 @@ class PGPipelineTrackerCoverageTest {
 
   @Test void testSuffixBulkReadRejectsKeyOutsideSuffix() {
     List<String> keys = new ArrayList<>();
-    for (int i = 0; i < 50_000; i++) {
+    for (int i = 0; i < 100; i++) {
       keys.add("k" + i + "__year=2024");
     }
     keys.set(7, "k7__year=2023");

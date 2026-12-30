@@ -106,12 +106,12 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
   private static final int BULK_CHUNK_SIZE = 10_000;
 
   /**
-   * Smallest key count for which one pass over the tracker (filtered by key suffix) beats looking
-   * keys up through the primary key. A lookup costs roughly a millisecond per key on a warm disk
-   * and far more on a busy one, while the pass reads the table once at sequential speed; below
-   * this size the lookups win.
+   * Smallest key count for which one index-only pass over a year's reversed-key range beats
+   * looking keys up through the primary key. The pass costs seconds for a whole year regardless of
+   * the key count, while each key looked up costs one random read per table name; the lookups
+   * only win for a handful of keys.
    */
-  private static final int SUFFIX_SCAN_MIN_KEYS = 50_000;
+  private static final int SUFFIX_SCAN_MIN_KEYS = 100;
 
   public PGPipelineTracker(String jdbcUrl, String user, String password) {
     this(jdbcUrl, user, password, null);
@@ -225,6 +225,12 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
       // prefix the index can serve (see appendYearSuffixPredicate).
       createIndexIfMissing(stmt, "idx_pipeline_tracker_year_suffix",
           "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops)");
+
+      // The bulk suffix read returns source_key and state from this index alone, so a year's keys
+      // are read without touching the 5 GB heap.
+      createIndexIfMissing(stmt, "idx_pipeline_tracker_year_cover",
+          "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops) "
+          + "INCLUDE (source_key, state)");
 
       LOGGER.info("Initialized PostgreSQL pipeline tracker schema");
     }
