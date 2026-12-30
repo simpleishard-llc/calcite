@@ -5193,10 +5193,71 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "Some food and medicine were exempt at first, but the general license for certain goods to Cuba was revoked on May 14, 1964, and the 1998 Commerce Department rule put exports to Cuba under a \"general policy of denial\" whose exceptions covered medicine and some donated food, not commercial food sales. The point is weaker for medicine, which could be licensed with conditions; food sales have been allowed again under a 2000 law, and \"basic necessities\" is undefined.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, citation, section_text FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('6004','6005','7202','7205','7207') ORDER BY section_number"
+    },
+    {
+     "label": "ag.agricultural_exports (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/ag/#agricultural_exports-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(value_usd) AS us_ag_exports_usd, COUNT(*) AS n FROM ag.agricultural_exports WHERE \"year\" IN (2023, 2024, 2025) AND geo_level = 'country' AND country_name = 'CUBA' GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/resurfaced-report-exposes-cubas-decades-long-us-espionage-links-terror-guerrilla-warfare"
+    },
+    {
+     "label": "15 CFR 746.2, 1998 edition",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-1998-title15-vol2/pdf/CFR-1998-title15-vol2-sec746-2.pdf"
+    },
+    {
+     "label": "1964 Federal Register revocation, 29 FR 6381",
+     "url": "https://www.govinfo.gov/content/pkg/FR-1964-05-15/pdf/FR-1964-05-15.pdf"
+    },
+    {
+     "label": "CRS, Cuba: U.S. Economic Sanctions Through 1996",
+     "url": "https://www.congress.gov/crs_external_products/RL/PDF/95-248/95-248.3.pdf"
+    },
+    {
+     "label": "USDA report on U.S.-Cuba agricultural trade",
+     "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A93-PURL-gpo64989/pdf/GOVPUB-A93-PURL-gpo64989.pdf"
+    },
+    {
+     "label": "22 U.S.C. 2370 and Proclamation 3447",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap32-subchapIII-partI-sec2370.htm"
+    },
+    {
+     "label": "22 U.S.C. 6004-6005",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap69.htm"
+    },
+    {
+     "label": "22 U.S.C. 7201-7207",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap79.htm"
+    },
+    {
+     "label": "1999 OFAC rule",
+     "url": "https://www.govinfo.gov/content/pkg/FR-1999-05-13/html/99-12083.htm"
+    },
+    {
+     "label": "2001 Commerce rule",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2001-07-12/pdf/01-17465.pdf"
+    },
+    {
+     "label": "Current 15 CFR 746.2",
+     "url": "https://www.law.cornell.edu/cfr/text/15/746.2"
+    },
+    {
+     "label": "FRUS 1961-63 editorial note",
+     "url": "https://history.state.gov/historicaldocuments/frus1961-63v09/d319"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-30"
   },
   {
    "id": 101,
