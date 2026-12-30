@@ -1680,8 +1680,25 @@ final class QuestionDiagnostics {
     };
 
     private static boolean isSignedChange(String lowerName) {
+        // "pct_vs_2024" is a comparison against a base period: signed, unbounded above.
+        if (hasToken(lowerName, "vs") || hasToken(lowerName, "versus")) {
+            return true;
+        }
         for (String token : SIGNED_CHANGE_TOKENS) {
             if (lowerName.contains(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True when {@code token} is a whole underscore-delimited word of the name: "market_share"
+     * is a proportion, "shares_transacted" is a count of securities.
+     */
+    private static boolean hasToken(String lowerName, String token) {
+        for (String part : lowerName.split("[^a-z0-9]+")) {
+            if (part.equals(token)) {
                 return true;
             }
         }
@@ -1699,7 +1716,7 @@ final class QuestionDiagnostics {
             int outOfDomain = 0;
             Double example = null;
             boolean proportion = (lower.contains("pct") || lower.contains("percent")
-                || lower.contains("share")) && !isSignedChange(lower);
+                || hasToken(lower, "share")) && !isSignedChange(lower);
             boolean count = lower.equals("population") || lower.endsWith("_count")
                 || lower.startsWith("count_") || lower.endsWith("_total")
                 || lower.startsWith("total_");

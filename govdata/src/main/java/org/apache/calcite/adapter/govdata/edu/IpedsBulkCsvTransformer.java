@@ -19,9 +19,13 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
@@ -35,7 +39,7 @@ import java.util.zip.ZipFile;
  * the source-to-canonical column map and may derive extra columns per row. Revised
  * ({@code _rv}) files are preferred over the base file. Imputation-flag columns
  * (X-prefixed) are ignored. A non-empty value that is not an integer is a source
- * contract violation and fails the load.
+ * contract violation and fails the load; an empty value or {@code .} is null.
  */
 abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
 
@@ -47,6 +51,15 @@ abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
 
   /** Adds derived columns to a parsed row. */
   abstract void derive(Map<String, Object> row);
+
+  /**
+   * Output rows for one parsed source row. The default is the row itself with its derived
+   * columns; a subclass that unpivots a wide source row overrides this.
+   */
+  List<Map<String, Object>> expand(Map<String, Object> row) {
+    derive(row);
+    return Collections.singletonList(row);
+  }
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
@@ -90,7 +103,7 @@ abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
     private final Map<String, String> columns;
     private final IpedsBulkCsvTransformer owner;
     private final String[] header;
-    private Map<String, Object> next;
+    private final Deque<Map<String, Object>> pending = new ArrayDeque<Map<String, Object>>();
     private boolean closed;
 
     RowIterator(BufferedReader reader, ZipFile zipFile, File tempZip, int year,
@@ -106,8 +119,9 @@ abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
         close();
         throw new IOException("Empty IPEDS CSV for year " + year);
       }
-      if (!headerLine.isEmpty() && headerLine.charAt(0) == '\uFEFF') {
-        headerLine = headerLine.substring(1);
+      // The ZIP entries are read as ISO-8859-1, where a UTF-8 byte order mark is three chars.
+      if (headerLine.startsWith("\u00EF\u00BB\u00BF")) {
+        headerLine = headerLine.substring(3);
       }
       String[] raw = IpedsFinancialsResponseTransformer.parseCsvLine(headerLine);
       for (int i = 0; i < raw.length; i++) {
@@ -117,33 +131,36 @@ abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
       advance();
     }
 
+    /** Reads source rows until at least one output row is pending or the file ends. */
     private void advance() {
-      try {
-        String line = CsvRecordReader.readRecord(reader);
-        if (line == null) {
-          close();
-          next = null;
-          return;
-        }
-        String[] values = IpedsFinancialsResponseTransformer.parseCsvLine(line);
-        Map<String, Object> row = new LinkedHashMap<String, Object>();
-        row.put("year", year);
-        for (int c = 0; c < header.length && c < values.length; c++) {
-          String canonical = columns.get(header[c]);
-          if (canonical == null) {
-            continue;
+      while (pending.isEmpty() && !closed) {
+        try {
+          String line = CsvRecordReader.readRecord(reader);
+          if (line == null) {
+            close();
+            return;
           }
-          String v = values[c].trim();
-          row.put(canonical, v.isEmpty() ? null : Integer.valueOf(Integer.parseInt(v)));
+          String[] values = IpedsFinancialsResponseTransformer.parseCsvLine(line);
+          Map<String, Object> row = new LinkedHashMap<String, Object>();
+          row.put("year", year);
+          for (int c = 0; c < header.length && c < values.length; c++) {
+            String canonical = columns.get(header[c]);
+            if (canonical == null) {
+              continue;
+            }
+            String v = values[c].trim();
+            // "." is the missing value NCES writes in some vintages.
+            row.put(canonical,
+                v.isEmpty() || ".".equals(v) ? null : Integer.valueOf(Integer.parseInt(v)));
+          }
+          if (row.get("unitid") == null) {
+            throw new IllegalStateException("IPEDS row without UNITID in year " + year);
+          }
+          pending.addAll(owner.expand(row));
+        } catch (IOException e) {
+          close();
+          throw new IllegalStateException("IPEDS CSV read failed for year " + year, e);
         }
-        if (row.get("unitid") == null) {
-          throw new IllegalStateException("IPEDS row without UNITID in year " + year);
-        }
-        owner.derive(row);
-        next = row;
-      } catch (IOException e) {
-        close();
-        throw new IllegalStateException("IPEDS CSV read failed for year " + year, e);
       }
     }
 
@@ -162,14 +179,14 @@ abstract class IpedsBulkCsvTransformer implements StreamingResponseTransformer {
     }
 
     @Override public boolean hasNext() {
-      return next != null;
+      return !pending.isEmpty();
     }
 
     @Override public Map<String, Object> next() {
-      if (next == null) {
+      Map<String, Object> result = pending.poll();
+      if (result == null) {
         throw new NoSuchElementException();
       }
-      Map<String, Object> result = next;
       advance();
       return result;
     }

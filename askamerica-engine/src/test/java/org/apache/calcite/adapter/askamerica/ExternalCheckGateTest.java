@@ -1107,6 +1107,43 @@ class ExternalCheckGateTest {
         assertTrue(headlineOnly.contains("restates the headline"), headlineOnly);
     }
 
+    private static String clientGate(String claimsJson, String clientText, String clientHeadline)
+            throws Exception {
+        Method m = McpServer.class.getDeclaredMethod("enforceArticleTextRead",
+            JsonNode.class, String.class, String.class, boolean.class, String.class,
+            String.class, String.class);
+        m.setAccessible(true);
+        return (String) m.invoke(null, MAPPER.readTree(claimsJson), ARTICLE, null, false,
+            null, clientText, clientHeadline);
+    }
+
+    /** govdata-ops#2480: a publisher's H1 can differ from its URL slug. */
+    @Test void declaredClientHeadlineStandsInForTheUrlWordsWhenFiguresAreCarried()
+            throws Exception {
+        McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
+        String h1 = "Landlords Quietly Push Families Out. Why Is Nobody Stopping It?";
+        String text = h1 + " Deaths fell 2.5% to 16,750 in the first half.";
+        assertNull(clientGate(CLAIMS, text, h1));
+        String notAtStart = clientGate(CLAIMS, "Deaths fell 2.5% to 16,750. " + h1, h1);
+        assertNotNull(notAtStart);
+        assertTrue(notAtStart.contains("begin with"), notAtStart);
+        String noFigure = clientGate(CLAIMS, h1 + " Deaths fell 2.5%.", h1);
+        assertNotNull(noFigure);
+        assertTrue(noFigure.contains("16,750"), noFigure);
+        String figureless = clientGate("[{\"assertion\":\"Landlords push families out\","
+            + "\"verdict\":\"true\"}]", text, h1);
+        assertNotNull(figureless);
+        assertTrue(figureless.contains("distinctive figure"), figureless);
+    }
+
+    @Test void anotherOutletsWriteUpIsStillRefusedWithoutTheHeadlineParameter() throws Exception {
+        McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
+        String r = clientGate(CLAIMS, null, false,
+            "Another outlet reports. Deaths fell 2.5% to 16,750 in the first half.");
+        assertNotNull(r);
+        assertTrue(r.contains("headline"), r);
+    }
+
     @Test void clientTextExcludesTheOtherTwoExits() throws Exception {
         McpServer.COPY_SEARCHED.add(McpServer.normalizeUrlForMatch(ARTICLE));
         assertNotNull(clientGate(CLAIMS, null, true, CLIENT_TEXT));

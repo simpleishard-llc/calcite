@@ -1299,7 +1299,7 @@ generate_sec_reprocess_model() {
 
   local filing_types_json
   case "$slot_type" in
-    sec_primary)   filing_types_json='["10-K", "10-K/A", "10-Q", "10-Q/A"]' ;;
+    sec_primary)   filing_types_json='["10-K", "10-K/A", "10-Q", "10-Q/A", "20-F", "20-F/A", "40-F", "40-F/A"]' ;;
     sec_secondary) filing_types_json='["8-K", "8-K/A", "DEF 14A", "3", "4", "5", "SC 13D", "SC 13D/A", "SC 13G", "SC 13G/A"]' ;;
     sec_13f)       filing_types_json='["13F-HR", "13F-HR/A"]' ;;
     *)
@@ -1494,7 +1494,7 @@ generate_single_schema_model() {
       ${_YEAR_RANGE}"
       ;;
     edu)
-      local _EDU_TABLES='"ccd_districts","ccd_schools","ccd_school_enrollment_race","naep_scores","naep_achievement_levels","crdc_schools","ipeds_institutions","ipeds_completions","ipeds_financials","ipeds_financial_aid","ipeds_tuition","library_outlets","f33_district_finance","district_special_ed_counts","district_el_enrollment","crdc_discipline","edfacts_chronic_absenteeism"'
+      local _EDU_TABLES='"ccd_districts","ccd_schools","ccd_school_enrollment_race","naep_scores","naep_achievement_levels","crdc_schools","ipeds_institutions","ipeds_completions","ipeds_financials","ipeds_financial_aid","ipeds_tuition","library_outlets","f33_district_finance","district_special_ed_counts","district_el_enrollment","crdc_discipline","edfacts_chronic_absenteeism","homeless_students"'
       if [ -n "${API_DATA_GOV:-}" ]; then
         _EDU_TABLES="${_EDU_TABLES},\"college_scorecard\",\"college_scorecard_programs\",\"college_scorecard_latest\""
       fi

@@ -37,7 +37,8 @@ comment: >
   fuel production, state energy consumption, natural gas storage, petroleum stocks, crude
   oil imports, refinery operations, coal mine production, and the IAEA PRIS list of nuclear
   power reactors worldwide with grid-connection and commercial-operation dates, and U.S. electric
-  power transmission lines with line miles by county and voltage class. All state-level tables join
+  power transmission lines with line miles by county and voltage class, and power outages (DOE OE-417
+  disturbance events and EAGLE-I county customers-out time series). All state-level tables join
   with geo.state_ref via state_abbr. EIA API tables use OFFSET pagination against v2 endpoints.
   Bulk tables (EIA-860, EIA-861, EIA-860M, EIA-814) use TEXT format with transformers that
   download, extract, and parse XLSX/ZIP archives.
@@ -177,6 +178,24 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
     releaseMonth: 10
+
+  # DOE OE-417 annual summaries. dataLag: 1 — DOE publishes a year's workbook after year end; a
+  # year it has not posted is skipped (see Doe417DisturbanceProvider). Spreadsheets start at 2002.
+  oe417_years: &oe417_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2002
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
+  # EAGLE-I county outage files, one per year from November 2014. dataLag: 1 — ORNL adds a year
+  # early in the following year; a year not listed yet is skipped (see EagleiCountyOutageProvider).
+  eaglei_years: &eaglei_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2014
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
 
   # EIA-860 power plant annual year range.
   # dataLag: 1, releaseMonth: 9 — the final eia860{effective_year}.zip is posted in September of
@@ -336,6 +355,14 @@ dimension_values:
   eia_pet_exports_years: &eia_pet_exports_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:1981}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataMonthLag: 2
+
+  # EIA small-scale solar capacity (EPM Table 6.1.B): year-end values from 2016, monthly values
+  # for the latest ~3 years. Years before 2016 have no published values.
+  eia_small_solar_years: &eia_small_solar_years
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataMonthLag: 2
 
@@ -1206,6 +1233,233 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_utility_reliability
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # DOE OE-417 - Electric emergency incident and disturbance reports
+  # ---------------------------------------------------------------------------
+  - name: doe_electric_disturbances
+    # DOE regenerates the annual workbooks as reports are amended.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=doe_electric_disturbances/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Major electric power disturbance and outage events reported to the U.S. Department of
+      Energy on Form OE-417 (DOE-417): blackouts, severe-weather outages (hurricanes, winter
+      storms, wind, ice, heat), load shedding, public appeals, physical attacks, vandalism and
+      cyber events. One row per reported event with the date and time it began, restoration date
+      and time, area affected, the states named, NERC region (through 2023), alert criteria (2015
+      onward), event type, demand loss in megawatts and number of customers affected. Annual
+      files published after year end; DOE has them from 2002, and the standard history window loads
+      data year 2009 onward. Reporting utilities file separately, so one
+      storm is usually several rows; the customer figures are preliminary estimates, may overlap
+      between filers, are often Unknown and include filing errors (a 50-million-customer entry
+      appears in 2024), so neither a sum nor a maximum over rows is a measured peak. Some events
+      have no date and some late-2023 rows give a utility name as the area. For a measured count of customers without power at a given time use eaglei_county_outages.
+
+    dimensions:
+      type:
+        - doe_electric_disturbances
+      year: *oe417_years
+
+    columns:
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the DOE annual summary that lists the event"
+      - name: event_seq
+        type: integer
+        nullable: false
+        comment: "Position of the event within that annual summary, starting at 1. Not a stable identifier: DOE can renumber rows when it revises a summary"
+      - name: event_date
+        type: date
+        nullable: true
+        comment: "Date the event began, local time as reported; null for the few events DOE lists without one"
+      - name: event_time
+        type: string
+        nullable: true
+        comment: "Time the event began as HH:MM (24-hour, local time as reported); the source wording (e.g. Evening) where no clock time was given"
+      - name: restoration_date
+        type: date
+        nullable: true
+        comment: "Date service was restored; null where unknown or not written as a date. For 2006-2010 text that names a month and day only, the year is the first such date on or after event_date"
+      - name: restoration_time
+        type: string
+        nullable: true
+        comment: "Time service was restored, HH:MM (24-hour, local time); null or source wording where not a clock time"
+      - name: restoration_text
+        type: string
+        nullable: true
+        comment: "Restoration date and time as the source states them"
+      - name: area_affected
+        type: string
+        nullable: true
+        comment: "Area affected as written in the source: states, counties or utility service areas"
+      - name: state_abbrs
+        type: string
+        nullable: true
+        comment: "Comma-separated 2-letter codes of the states named in area_affected, derived by matching state names (filter with LIKE, e.g. state_abbrs LIKE '%FL%'). Null where the text names no state (common before 2011, and rows that give only a utility name)"
+      - name: nerc_region
+        type: string
+        nullable: true
+        comment: "NERC reliability region as reported (e.g. SERC, WECC, TRE); not published from 2024"
+      - name: alert_criteria
+        type: string
+        nullable: true
+        comment: "OE-417 reporting criterion that triggered the report, e.g. Loss of electric service to more than 50,000 customers for 1 hour or more; 2015 onward"
+      - name: event_type
+        type: string
+        nullable: true
+        comment: "Cause or type of disturbance as reported (e.g. Severe Weather, Vandalism, System Operations); wording differs between years"
+      - name: demand_loss_mw
+        type: double
+        nullable: true
+        comment: "Peak demand lost in megawatts; null where the source value is not a single number"
+      - name: demand_loss_text
+        type: string
+        nullable: true
+        comment: "Demand loss as the source states it (e.g. Unknown, 500-600)"
+      - name: customers_affected
+        type: long
+        nullable: true
+        comment: "Number of customers affected; null where the source value is not a single whole number (Unknown, Approx. 100,000, a range)"
+      - name: customers_affected_text
+        type: string
+        nullable: true
+        comment: "Customers affected as the source states it"
+
+    source:
+      type: http
+      # The provider appends .xls (through 2023) or .xlsx (2024 on).
+      url: "https://doe417.pnnl.gov/summaries/{effective_year}_Annual_Summary"
+      method: GET
+      parallel: 1
+      rawCache:
+        enabled: true
+        keyVars: [effective_year]
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.Doe417DisturbanceProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=doe_electric_disturbances/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: doe_electric_disturbances
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
+  # EAGLE-I - County electric customers without power, 15-minute snapshots
+  # ---------------------------------------------------------------------------
+  - name: eaglei_county_outages
+    # The newest loaded year is re-checked on every run; a year's file is about 1.4 GB, so it is
+    # skipped unless the Figshare article version has changed (ORNL publishes a new version to add
+    # or revise a file). Revisions to older years need a force-reprocess.
+    freshness:
+      type: version
+      # The year in the probe URL (ignored by Figshare) makes the gate apply per year. With one
+      # fixed URL an unchanged version would skip the whole table, including years never loaded.
+      probe_url: "https://api.figshare.com/v2/articles/24237376?data_year={effective_year}"
+      version_field: "version"
+    pattern: "type=eaglei_county_outages/year=*/*.parquet"
+    # DQ sample cap (GOVDATA_DQ mode): a year is up to ~26 million rows.
+    dqRowLimit: 25000
+    partitions: *standard_partitions
+    comment: >
+      Power outage counts: electric customers without power by U.S. county every 15 minutes, from
+      November 2014, collected from utility public outage maps by DOE's EAGLE-I program at Oak
+      Ridge National Laboratory (published historical files, CC BY 4.0, doi
+      10.6084/m9.figshare.24237376). Annual releases; the newest year is the previous calendar
+      year. Use it for blackout and storm outage peaks, e.g. how many customers lost power in a
+      hurricane or winter storm. A state or national count is SUM(customers_out) over counties at
+      ONE run_start_time; its peak is the MAX of those sums over time. Never add customers_out
+      across timestamps (that counts the same customer repeatedly; multiply by 0.25 for
+      customer-hours instead). Counties with zero customers out have no row, and a missing row can
+      also mean the utility was not being collected: coverage is partial, especially before 2018,
+      so totals are lower bounds and can differ from commercial trackers such as PowerOutage.us.
+      Timestamps are UTC. Filter on year.
+
+    dimensions:
+      type:
+        - eaglei_county_outages
+      year: *eaglei_years
+
+    columns:
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: "5-digit county FIPS code"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "County or county-equivalent name as published"
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "2-digit state FIPS code (first two digits of county_fips)"
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: "2-letter state or territory code"
+      - name: state_name
+        type: string
+        nullable: true
+        comment: "State or territory name as published"
+      - name: run_start_time
+        type: timestamp
+        nullable: false
+        comment: "Start of the 15-minute collection run, UTC"
+      - name: outage_date
+        type: date
+        nullable: false
+        comment: "UTC calendar date of run_start_time"
+      - name: customers_out
+        type: long
+        nullable: true
+        comment: "Electric customers (meters, not people) without power in the county at run_start_time; null where the source field is empty"
+      - name: total_customers
+        type: long
+        nullable: true
+        comment: "Total electric customers in the county; published only in some annual files (2024), null otherwise"
+
+    source:
+      type: http
+      # Figshare article API; the provider reads each year's file location from its file list.
+      url: "https://api.figshare.com/v2/articles/24237376"
+      method: GET
+      parallel: 1
+      rawCache:
+        enabled: true
+        keyVars: [effective_year]
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.EagleiCountyOutageProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eaglei_county_outages/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: eaglei_county_outages
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
@@ -4170,6 +4424,290 @@ partitionedTables:
         batchPartitionColumns: []
 
   # ---------------------------------------------------------------------------
+  # EIA BIOFUELS - biodiesel / renewable diesel supply, feedstocks and capacity
+  # ---------------------------------------------------------------------------
+  - name: eia_biofuel_supply
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    pattern: "type=eia_biofuel_supply/*.parquet"
+    # Single cumulative fetch (all years, transformer emits year) → one [type] partition.
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly biodiesel and renewable diesel (biomass-based diesel) supply from the EIA
+      Monthly Energy Review (Tables 10.4a-c): production, consumption, imports, exports, net
+      imports, end-of-period stocks, stock change, feedstock, losses and co-products, and CO2
+      emissions, for biodiesel (since 2001), renewable diesel (since 2011) and other biofuels
+      (since 2014), plus total distillate fuel oil product supplied (series TOTAL.DFTCPUS.M,
+      since 1973). Long format, one row per series and month; the same quantity is published in
+      thousand barrels, million gallons and trillion Btu, so always filter on units (or msn).
+      Bio-based diesel share of the distillate pool = (biodiesel + renewable diesel consumption
+      in thousand barrels, msn BDTCPUS + B1TCPUS) / (DFTCPUS x days in the month): DFTCPUS is
+      thousand barrels per DAY, and EIA states that from 2009 distillate fuel oil includes the
+      biodiesel and renewable diesel blended into it. National only. Months EIA publishes as
+      not available have no row. Distillate runs about two months ahead of the biofuel series,
+      so for a year-to-date share keep only the months that have all three series.
+
+    dimensions:
+      type:
+        - eia_biofuel_supply
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the observation (partition column)"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA bulk series identifier, e.g. TOTAL.BDTCPUS.M"
+      - name: msn
+        type: string
+        nullable: false
+        comment: "EIA mnemonic series name: BDTCPUS biodiesel consumption and B1TCPUS renewable diesel consumption (thousand barrels), BDPRPUS and B1PRPUS production (thousand barrels), DFTCPUS distillate fuel oil product supplied (thousand barrels per day)"
+      - name: fuel
+        type: string
+        nullable: false
+        comment: "biodiesel, renewable_diesel, other_biofuels or distillate_fuel_oil"
+      - name: measure
+        type: string
+        nullable: false
+        comment: "production, consumption, transportation_consumption, imports, exports, net_imports, stocks, stock_change, feedstock, losses_and_coproducts, co2_emissions or product_supplied"
+      - name: series_name
+        type: string
+        nullable: false
+        comment: "EIA series name as published"
+      - name: value
+        type: double
+        nullable: false
+        comment: "Observation value in the unit given by units"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Thousand Barrels, Thousand Barrels per Day, Million Gallons, Trillion Btu or Million Metric Tons of Carbon Dioxide"
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://www.eia.gov/opendata/bulk/TOTAL.zip"
+      method: GET
+      headers: *eia_headers
+      response:
+        format: json
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelSupplyBulkTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_supply/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_supply
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: eia_biofuel_feedstocks
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    freshness:
+      type: hash
+    pattern: "type=eia_biofuel_feedstocks/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly feedstock inputs to biofuels production from the EIA Monthly Biofuels
+      Capacity and Feedstocks Update (API route petroleum/pnp/feedbiofuel), in million pounds,
+      2019 onward (many feedstocks from 2021): soybean, canola, corn and other vegetable oils,
+      tallow, poultry, white and yellow grease, other animal fats and recycled feeds, and the
+      corn grain and grain sorghum used mainly for fuel ethanol. EIA labels the route
+      "Feedstock Inputs to Biodiesel Production" although it spans all biofuels, so do not sum
+      every row. Soybean, canola and corn oil have a total series (plant_type all) and separate
+      biodiesel and renewable_diesel plant series: filter plant_type before summing. National only.
+
+    dimensions:
+      type:
+        - eia_biofuel_feedstocks
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. M_EPOOBDSO_YIFBP_NUS_MMLB = soybean oil inputs"
+      - name: series_description
+        type: string
+        nullable: true
+        comment: "EIA series description"
+      - name: feedstock_code
+        type: string
+        nullable: false
+        comment: "EIA product code of the feedstock, e.g. EPOOBDSO soybean oil, EPOOBDAFC corn grain, EPOOBDCNO corn oil"
+      - name: feedstock_name
+        type: string
+        nullable: false
+        comment: "EIA feedstock name as published"
+      - name: plant_type
+        type: string
+        nullable: false
+        comment: "all, biodiesel or renewable_diesel; the plant-type series are parts of the all series"
+      - name: input_million_pounds
+        type: double
+        nullable: true
+        comment: "Feedstock input in million pounds; null where EIA publishes the month without a figure"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published (MMLB)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/feedbiofuel/data/?frequency=monthly&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelFeedstockTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_feedstocks/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_feedstocks
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  - name: eia_biofuel_capacity
+    timeColumn: period  # YYYY-MM observation month; no daily column
+    freshness:
+      type: hash
+    pattern: "type=eia_biofuel_capacity/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      U.S. monthly operable biofuels production capacity from the EIA Monthly Biofuels Capacity
+      and Feedstocks Update (API route petroleum/pnp/capbio), in million gallons per year, 2021
+      onward, for biodiesel, renewable diesel and other biofuels, and fuel ethanol. National
+      only; one row per fuel and month. Capacity is a level at a point in time: do not sum
+      across months.
+
+    dimensions:
+      type:
+        - eia_biofuel_capacity
+
+    columns:
+      - name: period
+        type: string
+        nullable: false
+        comment: "Observation month, YYYY-MM"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year of the period"
+      - name: month
+        type: integer
+        nullable: false
+        comment: "Calendar month (1-12)"
+      - name: series_id
+        type: string
+        nullable: false
+        comment: "EIA series identifier, e.g. M_EPOORDB_8BDPC_NUS_MMGL = biodiesel capacity"
+      - name: fuel_code
+        type: string
+        nullable: false
+        comment: "EIA product code: EPOORDB biodiesel, EPOOROO renewable diesel and other biofuels, EPOOXE fuel ethanol"
+      - name: fuel_name
+        type: string
+        nullable: false
+        comment: "Biodiesel, Renewable Diesel and Other Biofuels, or Fuel Ethanol"
+      - name: capacity_million_gallons_per_year
+        type: double
+        nullable: false
+        comment: "Operable production capacity in million gallons per year"
+      - name: units
+        type: string
+        nullable: false
+        comment: "Unit code as published (MMGL)"
+
+    source:
+      type: http
+      url: "https://api.eia.gov/v2/petroleum/pnp/capbio/data/?frequency=monthly&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
+      method: GET
+      headers: *eia_headers
+      parameters:
+        api_key: "${ENERGY_EIA_API_KEY:}"
+        length: "5000"
+      response:
+        format: json
+        dataPath: "$.response.data"
+        pagination:
+          type: OFFSET
+          totalPath: "$.response.total"
+          pageSize: 5000
+          limitParam: "length"
+          offsetParam: "offset"
+      rateLimit: *eia_rate_limit
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaBiofuelCapacityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_biofuel_capacity/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_biofuel_capacity
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        # Whole history in one fetch; do not year-batch the lone partition.
+        batchPartitionColumns: []
+
+  # ---------------------------------------------------------------------------
   # EIA NATURAL GAS SECTOR PRICES - monthly and annual prices by state and sector
   # ---------------------------------------------------------------------------
   - name: eia_natural_gas_sector_prices
@@ -4566,6 +5104,91 @@ partitionedTables:
       iceberg:
         <<: *iceberg_common
         tableName: eia_crude_oil_imports
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  - name: eia_small_scale_solar_capacity
+    # EPM restates the preliminary current-year months each release and finalizes the prior
+    # year; 2 periods covers both. https://www.eia.gov/electricity/monthly/pdf/technotes.pdf
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=eia_small_solar/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      EIA Electric Power Monthly Table 6.1.B: estimated net summer small-scale (behind-the-meter,
+      rooftop) solar photovoltaic capacity in MW, NATIONAL by sector (residential, commercial,
+      industrial, total), from EIA-861M/EIA-861 plus EIA's estimation method. Long format: one
+      row per year + month + sector. Monthly values exist only for the latest ~3 years;
+      earlier years (2016 on) carry one year-end row (capacity_month 12, resolution
+      'annual_year_end'). Capacity is a cumulative stock, so monthly additions are the
+      difference between consecutive months (e.g. a quarter's residential installs = last
+      month of the quarter minus last month of the prior quarter). Monthly small-scale solar
+      GENERATION by state and sector is not here: it is in eia_electricity_generation under
+      energy_source_code 'DPV' (generation_thousand_mwh; sector_code 8 residential, 96
+      commercial, 97 industrial, 99 all). State-level small-scale capacity is published by EIA
+      only as a two-snapshot table (EPM 6.2.B), not a time series, so it is not loaded.
+      Sum sectors with sector_is_rollup = false; 'total' already includes the other three.
+      Latest month lags about two months; 2026 values are preliminary.
+
+    dimensions:
+      type:
+        - eia_small_solar
+      year: *eia_small_solar_years
+
+    columns:
+      - name: capacity_year
+        type: integer
+        nullable: false
+        comment: Calendar year of the capacity estimate
+      - name: capacity_month
+        type: integer
+        nullable: false
+        comment: Month (1-12) of the estimate; 12 on year-end rows
+      - name: sector
+        type: string
+        nullable: false
+        comment: "residential, commercial, industrial, or total (the sum of the three)"
+      - name: sector_is_rollup
+        type: boolean
+        nullable: false
+        comment: True for the 'total' row, which already contains the three sector rows
+      - name: capacity_mw
+        type: double
+        nullable: false
+        comment: Estimated net summer small-scale solar PV capacity in megawatts, end of the month
+      - name: resolution
+        type: string
+        nullable: false
+        comment: "'monthly' for a published monthly value, 'annual_year_end' for the December value of a year with no monthly block"
+
+    source:
+      type: http
+      url: "https://www.eia.gov/electricity/monthly/xls/table_6_01_b.xlsx"
+      method: GET
+      headers: *eia_headers
+      parallel: 1
+      response:
+        format: TEXT
+      rawCache: *raw_cache_enabled
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.energy.EiaSmallScaleSolarCapacityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eia_small_solar/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        <<: *iceberg_common
+        tableName: eia_small_scale_solar_capacity
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         batchPartitionColumns: [year]
@@ -6829,6 +7452,303 @@ partitionedTables:
         snapshotRetentionDays: 7
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # FERC1_TRANSMISSION_LINES - FERC Form 1 via Catalyst Cooperative PUDL
+  # ---------------------------------------------------------------------------
+  - name: ferc1_transmission_lines
+    timeColumn: report_year
+    pattern: "type=ferc1_transmission_lines/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      Transmission lines of U.S. investor-owned electric utilities from FERC Form 1 Schedule
+      422 (Transmission Line Statistics): one row per reported line segment or group, per
+      utility and report year, with voltage, structure type, conductor, circuits, length in
+      miles, and the line's capital cost and annual operating, maintenance and rent expense.
+      Utilities (IOUs and some other FERC Form 1 respondents) file annually; the source is the
+      Catalyst Cooperative PUDL release of the FERC Form 1 filings (CC BY 4.0), which merges
+      the 1994-2020 DBF filings and the 2021-onward XBRL filings under one stable utility id
+      (utility_id_ferc1). report_year runs 1994 to the latest filed year. ~693,000 rows.
+      Answers "how many line-miles of transmission, at what voltage, does this utility
+      report, and what did the lines cost" — sum transmission_line_length_miles by
+      report_year and utility for line-mile series. Caveats: only FERC Form 1 respondents are
+      covered (not public power, co-ops or federal power marketing administrations); a line
+      shared with another utility or with several structure types can appear on more than one
+      row, so a sum of lengths is a reported-miles total, not a unique route-mile count;
+      length and cost fields are as the utility reported them and are null where it left them
+      blank. Companion to ferc1_plant_in_service (annual transmission capital additions
+      and balances). Does not carry FERC wholesale transmission rates (those are tariff
+      filings, not Form 1). Snapshot table: the source is replaced wholesale each PUDL
+      release. SOURCE DURABILITY: ferc.gov sits behind a Cloudflare managed challenge, so the
+      data is read from the public PUDL S3 bucket (stable/ release path, which moves to the
+      newest certified release); a missing object means the PUDL path layout changed.
+    dimensions:
+      type:
+        - ferc1_transmission_lines
+
+    columns:
+      - name: source_row
+        type: integer
+        nullable: false
+        comment: Position of the row in the source Parquet file (row identifier; record_id repeats on some rows)
+      - name: record_id
+        type: string
+        nullable: false
+        comment: PUDL record identifier; repeats on ~0.2% of transmission-line rows and ~18% of plant-in-service rows, so use source_row as the row key
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: FERC Form 1 report year (calendar year the filing covers)
+      - name: utility_id_ferc1
+        type: integer
+        nullable: true
+        comment: PUDL-assigned stable FERC Form 1 utility id (consistent across the DBF and XBRL eras)
+      - name: utility_id_ferc1_dbf
+        type: integer
+        nullable: true
+        comment: Respondent id in the 1994-2020 DBF filings; null for XBRL-only filers
+      - name: utility_id_ferc1_xbrl
+        type: string
+        nullable: true
+        comment: Respondent entity id in the 2021-onward XBRL filings; null for DBF-only years
+      - name: utility_id_pudl
+        type: integer
+        nullable: true
+        comment: PUDL cross-dataset utility id (joins to EIA utility ids via PUDL)
+      - name: utility_name_ferc1
+        type: string
+        nullable: true
+        comment: Utility name as standardized by PUDL
+      - name: start_point
+        type: string
+        nullable: true
+        comment: Line termination point where the line starts, as the utility reported it
+      - name: end_point
+        type: string
+        nullable: true
+        comment: Line termination point where the line ends, as the utility reported it
+      - name: operating_voltage_kv
+        type: double
+        nullable: true
+        comment: Operating voltage in kV
+      - name: designed_voltage_kv
+        type: double
+        nullable: true
+        comment: Design voltage in kV
+      - name: supporting_structure_type
+        type: string
+        nullable: true
+        comment: Supporting structure type exactly as the utility wrote it (not standardized; e.g. ST, SP, 'Steel Tower'); null on ~8% of rows
+      - name: transmission_line_length_miles
+        type: double
+        nullable: true
+        comment: Length of the line in miles as the utility reported it on this row
+      - name: transmission_line_and_structures_length_miles
+        type: double
+        nullable: true
+        comment: Length of the line in miles including the structures, as reported (a separate field from transmission_line_length_miles)
+      - name: num_transmission_circuits
+        type: integer
+        nullable: true
+        comment: Number of circuits
+      - name: conductor_size_and_material
+        type: string
+        nullable: true
+        comment: Conductor size and material as reported
+      - name: capex_land
+        type: double
+        nullable: true
+        comment: Cost of land and land rights, USD
+      - name: capex_other
+        type: double
+        nullable: true
+        comment: Cost of poles, towers, fixtures, conductors and other construction, USD
+      - name: capex_total
+        type: double
+        nullable: true
+        comment: Total line cost (capital), USD
+      - name: opex_operations
+        type: double
+        nullable: true
+        comment: Annual operating expense of the line, USD
+      - name: opex_maintenance
+        type: double
+        nullable: true
+        comment: Annual maintenance expense of the line, USD
+      - name: opex_rents
+        type: double
+        nullable: true
+        comment: Annual rent expense of the line, USD
+      - name: opex_total
+        type: double
+        nullable: true
+        comment: Total annual operating, maintenance and rent expense, USD
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/stable/out_ferc1__yearly_transmission_lines_sched422.parquet"
+      method: GET
+      response:
+        format: json  # ignored: PudlFerc1Provider reads the Parquet itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.PudlFerc1Provider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ferc1_transmission_lines/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ferc1_transmission_lines
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FERC1_PLANT_IN_SERVICE - FERC Form 1 via Catalyst Cooperative PUDL
+  # ---------------------------------------------------------------------------
+  - name: ferc1_plant_in_service
+    timeColumn: report_year
+    pattern: "type=ferc1_plant_in_service/*.parquet"
+    partitions: *static_partitions
+    comment: >
+      FERC Form 1 Schedule 204 (Electric Plant in Service) of U.S. investor-owned electric
+      utilities: for each utility, report year and FERC account, the starting balance,
+      additions, retirements, adjustments, transfers and ending balance in USD, from the
+      Catalyst Cooperative PUDL release of the Form 1 filings (CC BY 4.0, 1994 to the latest
+      filed year, DBF and XBRL eras merged under utility_id_ferc1). ~299,000 rows. This is the
+      series for utility capital spending on the grid: filter ferc_account_label =
+      'transmission_plant' (the subtotal of accounts 350-359) and read additions for the
+      year's capital that entered service, ending_balance for the installed base; the other
+      *_transmission_plant labels split it into land, towers, poles, conductors and station
+      equipment, and distribution_plant / generation labels give the other functions. Also
+      carries regional_transmission_and_market_operation_plant for ISO/RTO-related plant.
+      Caveats: additions are plant placed in service, not cash capex or construction work in
+      progress; only FERC Form 1 respondents are covered; subtotal and detail rows coexist,
+      so summing across all ferc_account_label values double counts (pick one label); XBRL-era
+      calculated totals are marked in row_type_xbrl. Companion to ferc1_transmission_lines
+      (line-miles and line costs). Snapshot table replaced each PUDL release. SOURCE
+      DURABILITY: ferc.gov is behind a Cloudflare managed challenge, so the data is read
+      from the public PUDL S3 bucket (stable/ release path).
+    dimensions:
+      type:
+        - ferc1_plant_in_service
+
+    columns:
+      - name: source_row
+        type: integer
+        nullable: false
+        comment: Position of the row in the source Parquet file (row identifier; record_id repeats on some rows)
+      - name: record_id
+        type: string
+        nullable: false
+        comment: PUDL record identifier; repeats on ~0.2% of transmission-line rows and ~18% of plant-in-service rows, so use source_row as the row key
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: FERC Form 1 report year (calendar year the filing covers)
+      - name: utility_id_ferc1
+        type: integer
+        nullable: true
+        comment: PUDL-assigned stable FERC Form 1 utility id (consistent across the DBF and XBRL eras)
+      - name: utility_id_ferc1_dbf
+        type: integer
+        nullable: true
+        comment: Respondent id in the 1994-2020 DBF filings; null for XBRL-only filers
+      - name: utility_id_ferc1_xbrl
+        type: string
+        nullable: true
+        comment: Respondent entity id in the 2021-onward XBRL filings; null for DBF-only years
+      - name: utility_id_pudl
+        type: integer
+        nullable: true
+        comment: PUDL cross-dataset utility id (joins to EIA utility ids via PUDL)
+      - name: utility_name_ferc1
+        type: string
+        nullable: true
+        comment: Utility name as standardized by PUDL
+      - name: utility_type
+        type: string
+        nullable: true
+        comment: Utility type; electric on every row (a real constant, this schedule is the electric plant schedule)
+      - name: plant_status
+        type: string
+        nullable: true
+        comment: Plant status; in_service on every row (a real constant)
+      - name: ferc_account
+        type: string
+        nullable: true
+        comment: FERC account number where the schedule row maps to one (e.g. 101_and_106 for the summed account); null on the transmission_plant subtotal rows, so identify transmission plant by ferc_account_label
+      - name: ferc_account_label
+        type: string
+        nullable: true
+        comment: Standardized account label, e.g. transmission_plant (subtotal of accounts 350-359), station_equipment_transmission_plant, overhead_conductors_and_devices_transmission_plant, land_and_land_rights_transmission_plant
+      - name: row_type_xbrl
+        type: string
+        nullable: true
+        comment: reported_value (filed figure), calculated_value (total computed by PUDL/XBRL from its parts) or correction; null on a few rows
+      - name: starting_balance
+        type: double
+        nullable: true
+        comment: Plant balance at the start of the year, USD
+      - name: additions
+        type: double
+        nullable: true
+        comment: Plant added during the year, USD (capital spending that entered service)
+      - name: retirements
+        type: double
+        nullable: true
+        comment: Plant retired during the year, USD
+      - name: adjustments
+        type: double
+        nullable: true
+        comment: Adjustments during the year, USD
+      - name: transfers
+        type: double
+        nullable: true
+        comment: Transfers into or out of the account during the year, USD
+      - name: ending_balance
+        type: double
+        nullable: true
+        comment: Plant balance at the end of the year, USD
+
+    freshness:
+      type: last_modified
+    source:
+      type: http
+      url: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/stable/out_ferc1__yearly_plant_in_service_sched204.parquet"
+      method: GET
+      response:
+        format: json  # ignored: PudlFerc1Provider reads the Parquet itself
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.PudlFerc1Provider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ferc1_plant_in_service/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *iceberg_common
+        tableName: ferc1_plant_in_service
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        compactionMinFiles: 5
+        compactionTargetFileSizeBytes: 67108864
+        overwritePartitions: true
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -6881,6 +7801,21 @@ constraints:
       - columns: [utility_id]
         targetTable: eia_utility_annual
         targetColumns: [utility_id]
+
+  doe_electric_disturbances:
+    primaryKey: [report_year, event_seq]
+
+  eaglei_county_outages:
+    primaryKey: [county_fips, run_start_time]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+      - columns: [county_fips]
+        targetSchema: geo
+        targetTable: counties
+        targetColumns: [county_fips]
 
   eia_power_plants:
     primaryKey: [plant_id, generator_id, report_year]
@@ -6977,6 +7912,15 @@ constraints:
     primaryKey: [series_id, report_date]
 
   eia_natural_gas_trade:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_supply:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_feedstocks:
+    primaryKey: [series_id, period]
+
+  eia_biofuel_capacity:
     primaryKey: [series_id, period]
 
   eia_petroleum_exports:

@@ -10,8 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.weather;
 
+import org.apache.calcite.adapter.file.etl.MergedEnvelopeResponseTransformer;
 import org.apache.calcite.adapter.file.etl.RequestContext;
-import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,9 +43,9 @@ import org.slf4j.LoggerFactory;
  * }
  * }</pre>
  *
- * <p>Enriches each station record with {@code state_fips} from dimensions.
+ * <p>The response carries no state; {@link CdoStationDataProvider} assigns {@code state_fips}.
  */
-public class CdoStationTransformer implements ResponseTransformer {
+public class CdoStationTransformer implements MergedEnvelopeResponseTransformer {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CdoStationTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -71,14 +71,12 @@ public class CdoStationTransformer implements ResponseTransformer {
         return "[]";
       }
 
-      String stateFips = context.getDimensionValues().get("state_fips");
       ArrayNode output = MAPPER.createArrayNode();
 
       for (JsonNode item : results) {
         ObjectNode row = MAPPER.createObjectNode();
         row.put("station_id", getTextOrNull(item, "id"));
         row.put("station_name", getTextOrNull(item, "name"));
-        row.put("state_fips", stateFips);
 
         putDoubleOrNull(row, "latitude", item, "latitude");
         putDoubleOrNull(row, "longitude", item, "longitude");
@@ -93,7 +91,7 @@ public class CdoStationTransformer implements ResponseTransformer {
       }
 
       LOGGER.debug("CDO Station: Transformed {} stations for state_fips={}",
-          output.size(), stateFips);
+          output.size(), context.getDimensionValues().get("state_fips"));
       return output.toString();
 
     } catch (Exception e) {

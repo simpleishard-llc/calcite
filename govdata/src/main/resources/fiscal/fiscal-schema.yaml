@@ -7711,8 +7711,10 @@ partitionedTables:
     dataset_type: snapshot
     comment: >
       DOL Wage and Hour Division's published "Changes in Basic Minimum Wages in
-      Non-Farm Employment Under State Law" table (selected years, 1968 to
-      present) — one row per jurisdiction x published year. The single page
+      Non-Farm Employment Under State Law" table (selected years, 1968 to 2024;
+      DOL's page, last revised January 2025, publishes no 2025 or 2026 column,
+      so this table has no rates for those years; for 2025 and later use
+      econ.state_minimum_wage_fred, a different measure from FRED, and do not splice the two) — one row per jurisdiction x published year. The single page
       (dol.gov/agencies/whd/state/minimum-wage/history) holds six HTML tables
       spanning disjoint "selected years" (1968-1981, 1988-1998, then every year
       2000-present); years NOT shown on the page (e.g. 1969, 1973-1975,
@@ -7738,16 +7740,9 @@ partitionedTables:
       footnote_codes carries the raw trailing footnote marker(s) from inside a
       SINGLE cell's "[ ]"/"( )" (DOL's own lettered key on the source page
       defines them; not reproduced here since the definitions are not per-row
-      data). dol.gov 403s every direct fetch from this build environment (a
-      domain-wide Akamai edge block, confirmed even at the site root) — the
-      same failure mode already solved in this schema for
-      ssa_benefits_by_geography, so StateMinWageTransformer follows that
-      precedent and fetches the page via the Wayback Machine
-      (FiscalHttp.fetchViaWayback) rather than dol.gov directly; source.url
-      below is the nominal/documentary URL, not what is actually requested.
-      DOL updates this page roughly annually (a new year column appended each
-      January); dataset_type=snapshot re-fetches and replaces the whole table
-      on every run since the fetch is a single small page.
+      data). DOL appends year columns to this page when it revises it;
+      dataset_type=snapshot re-fetches and replaces the whole table on every run
+      since the fetch is a single small page.
 
     dimensions:
       type:
@@ -7800,9 +7795,9 @@ partitionedTables:
 
     source:
       type: http
-      # Nominal/documentary source; StateMinWageTransformer fetches the page via
-      # the Wayback Machine instead (see FiscalHttp.fetchViaWayback) because
-      # dol.gov 403s direct fetches from this build environment.
+      # StateMinWageTransformer fetches this page itself with a self-identifying
+      # User-Agent (dol.gov rejects browser-style ones) and falls back to a
+      # Wayback capture if that fails.
       url: "https://www.dol.gov/agencies/whd/state/minimum-wage/history"
       method: GET
       response:
@@ -8191,7 +8186,12 @@ partitionedTables:
       and obligation, last modified on an earlier day), which are almost all Army and Defense
       Logistics Agency actions. The newest fiscal year is incomplete for the Department of
       Defense, which releases its contract actions about 90 days late. Orders against an
-      indefinite-delivery vehicle name it in parent_award_id_piid. recipient_parent_uei and recipient_parent_name are the SAM.gov
+      indefinite-delivery vehicle name it in parent_award_id_piid. Actions are kept as USAspending
+      published them, including entry errors that a later action reverses: award W912QR08C0053
+      (Army Corps, FY2008) carries a $13.9B original action that modification P00001 de-obligates
+      in FY2009, so a single fiscal year's sum can be off by that amount while the award nets to
+      its total_dollars_obligated; compare an action's federal_action_obligation with its award's
+      total_dollars_obligated when a year's total looks too large. recipient_parent_uei and recipient_parent_name are the SAM.gov
       ownership hierarchy as USAspending recorded it on each action, not today's owner: it changes
       between and within fiscal years, can name a sibling subsidiary or the recipient itself as the
       parent (actions from late FY2023 through FY2025 record most RTX and Raytheon awards under
@@ -11738,6 +11738,107 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ---------------------------------------------------------------------------
+  # GAO REPORT FEED — daily captures of GAO's rolling reports RSS feed
+  # ---------------------------------------------------------------------------
+  - name: gao_report_feed
+    # The feed is regenerated when GAO publishes; an unchanged body adds nothing.
+    freshness:
+      type: hash
+    pattern: "type=gao_report_feed/as_of=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+
+    comment: >
+      Daily captures of the U.S. Government Accountability Office (GAO) reports RSS feed: one
+      row per feed item per capture date (as_of), with the GAO product number (e.g.
+      GAO-27-108423), title, product page URL, publication date and the summary text GAO puts in
+      the feed (for most reports the "What GAO Found" and "Why GAO Did This Study" sections).
+      The same product repeats across capture dates, so use the gao_reports view for one row per
+      product and do not count rows here as reports. FORWARD-ONLY: the feed is a rolling window
+      of about 25 items (roughly two weeks of publications) with no history, so nothing published
+      before the window of the first capture is here (earlier reports such as GAO-24-107001 are
+      absent), and a product that enters and leaves the feed between two captures is missed.
+      This is not GAO's full catalog: it holds no recommendations or their status, no High-Risk
+      List, no bid protest decisions and no full report text. An absent report does not mean GAO
+      has not published on the subject. A U.S. government work. Source:
+      https://www.gao.gov/rss/reports.xml
+
+    columns:
+      - *partition_type
+      - name: product_number
+        type: string
+        nullable: false
+        comment: GAO product number from the product page URL, uppercased (e.g. GAO-27-108423)
+      - name: title
+        type: string
+        nullable: false
+        comment: Product title as given in the feed
+      - name: product_url
+        type: string
+        nullable: false
+        comment: GAO product page, https://www.gao.gov/products/<number>
+      - name: published_date
+        type: date
+        nullable: false
+        comment: Publication date from the feed item's pubDate (US Eastern calendar date)
+      - name: summary_text
+        type: string
+        nullable: false
+        comment: >
+          Plain-text summary from the feed item. Usually "What GAO Found" followed by "Why GAO
+          Did This Study"; some products (spotlights, supplemental material) use other headings.
+          It is GAO's summary, not the full report; figures and tables are not included.
+      - name: as_of
+        type: date
+        nullable: false
+        comment: Date the feed was captured (UTC)
+
+    dimensions:
+      type:
+        - gao_report_feed
+
+    source:
+      type: http
+      url: "https://www.gao.gov/rss/reports.xml"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.2
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.fiscal.GaoReportFeedTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=gao_report_feed/"
+      partition:
+        columns: [type, as_of]
+      options:
+        compression: snappy
+        batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: gao_report_feed
+        catalogType: hadoop
+        batchPartitionColumns: [type, as_of]
+        # as_of is a partition key: a same-day re-run replaces that day's capture only, and
+        # earlier captures stay. The history cannot be re-fetched from the source.
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -11747,6 +11848,9 @@ partitionedTables:
 # ============================================================================
 
 constraints:
+
+  gao_report_feed:
+    primaryKey: [type, as_of, product_number]
 
   treasury_auction_results:
     primaryKey: [auction_date, cusip]
@@ -12051,6 +12155,39 @@ constraints:
 # ============================================================================
 
 views:
+
+  - name: gao_reports
+    comment: >
+      GAO (Government Accountability Office) reports and other products seen in GAO's reports
+      RSS feed, one row per product number with the title, URL, publication date and summary
+      text from the latest capture, plus the first and last capture dates. Forward-only: covers
+      only products that appeared in the rolling feed since daily capture began (see
+      MIN(first_captured_date)); it is not GAO's full catalog and carries no recommendations,
+      High-Risk List or full report text. Derived from gao_report_feed. Example: SELECT
+      product_number, published_date, title, summary_text FROM gao_reports WHERE
+      LOWER(title) LIKE '%air traffic%' ORDER BY published_date DESC.
+    sql: >
+      SELECT
+        product_number,
+        title,
+        product_url,
+        published_date,
+        summary_text,
+        first_captured_date,
+        as_of AS last_captured_date
+      FROM (
+        SELECT
+          product_number,
+          title,
+          product_url,
+          published_date,
+          summary_text,
+          as_of,
+          MIN(as_of) OVER (PARTITION BY product_number) AS first_captured_date,
+          ROW_NUMBER() OVER (PARTITION BY product_number ORDER BY as_of DESC) AS capture_rank
+        FROM gao_report_feed
+      ) f
+      WHERE capture_rank = 1
 
   - name: soi_income_by_county_year
     # year passes through soi_income_by_county.year, stored as text: served as INTEGER (GOV-075).

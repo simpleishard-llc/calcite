@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.etl;
 
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,9 +29,9 @@ import java.util.regex.Pattern;
  *
  * <p>{@link PartialPartitionGuard} applies the same invariant to tracker-driven partial dispatch.
  *
- * <p>When the invariant does not hold, per-unit skipping is disabled and the pipeline falls back to
- * all-or-nothing freshness. That is the behavior these tables had before per-unit skipping was
- * extended to them, so it removes an optimization rather than changing what is written.
+ * <p>When the invariant does not hold, per-unit skipping is disabled and every unit is fetched and
+ * written, so it removes an optimization rather than changing what is written. The per-unit probe
+ * still decides which of those units re-read the source instead of their raw cache entry.
  *
  * <h3>Exemptions</h3>
  * Three cases cannot produce a partial skip and are therefore safe despite a coarse partition:
@@ -101,27 +102,44 @@ final class PerUnitSkipSafety {
    * @return offending dimension names, in declaration order; empty when the key determines the unit
    */
   static Set<String> dimensionsOutsidePartition(EtlPipelineConfig config) {
-    if (config == null) {
-      return new LinkedHashSet<>();
-    }
-    Map<String, DimensionConfig> dimensions = config.getDimensions();
-    if (dimensions == null || dimensions.isEmpty()) {
-      return new LinkedHashSet<>();
-    }
-
-    Set<String> partitionVars = partitionVariables(config);
-    Set<String> offending = new LinkedHashSet<>();
-    for (Map.Entry<String, DimensionConfig> entry : dimensions.entrySet()) {
-      String name = entry.getKey();
-      if (DERIVED.contains(name) || partitionVars.contains(name)) {
-        continue;
+    Set<String> offending = multiValuedDimensions(config);
+    if (!offending.isEmpty()) {
+      Set<String> partitionVars = partitionVariables(config);
+      Map<String, DimensionConfig> dimensions = config.getDimensions();
+      for (Iterator<String> it = offending.iterator(); it.hasNext();) {
+        String name = it.next();
+        if (partitionVars.contains(name)
+            || isDerivedFromPartition(dimensions.get(name), partitionVars)) {
+          it.remove();
+        }
       }
-      if (isSingleValued(entry.getValue())) {
-        continue;
-      }
-      offending.add(name);
     }
     return offending;
+  }
+
+  /**
+   * The independent fetch axes along which two units of a pipeline can differ: the declared
+   * dimensions other than derived companions and single-valued ones.
+   *
+   * @param config the pipeline config
+   * @return dimension names, in declaration order
+   */
+  static Set<String> multiValuedDimensions(EtlPipelineConfig config) {
+    Set<String> multiValued = new LinkedHashSet<>();
+    if (config == null) {
+      return multiValued;
+    }
+    Map<String, DimensionConfig> dimensions = config.getDimensions();
+    if (dimensions == null) {
+      return multiValued;
+    }
+    for (Map.Entry<String, DimensionConfig> entry : dimensions.entrySet()) {
+      String name = entry.getKey();
+      if (!DERIVED.contains(name) && !isSingleValued(entry.getValue())) {
+        multiValued.add(name);
+      }
+    }
+    return multiValued;
   }
 
   /**
@@ -165,6 +183,28 @@ final class PerUnitSkipSafety {
     HttpSourceConfig source = config.getSource();
     String sourceUrl = source != null ? source.getUrl() : null;
     return sourceUrl != null && TEMPLATE.matcher(sourceUrl).find();
+  }
+
+  /**
+   * True for a dimension declaring {@code properties.derivedFrom} (a comma-separated list of
+   * dimension names) whose every source is in the partition key: its value is then fixed by the
+   * partition, so it cannot put two units into one.
+   */
+  private static boolean isDerivedFromPartition(DimensionConfig dimension,
+      Set<String> partitionVars) {
+    if (dimension == null || dimension.getProperties() == null) {
+      return false;
+    }
+    String derivedFrom = dimension.getProperties().get("derivedFrom");
+    if (derivedFrom == null) {
+      return false;
+    }
+    for (String source : derivedFrom.split(",")) {
+      if (!partitionVars.contains(source.trim())) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** A dimension resolving to exactly one value cannot distinguish two units. */

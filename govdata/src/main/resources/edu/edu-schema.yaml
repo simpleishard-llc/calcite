@@ -2307,6 +2307,650 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # IPEDS 12-MONTH ENROLLMENT — NCES EFFY, EFFY_HS, EFFY_DIST and EFIA files
+  # (keyless public CSV ZIPs). Gap: sourcing #1540.
+  # ==========================================================================
+  - name: ipeds_12month_enrollment
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS 12-Month Enrollment (EFFY): unduplicated headcount of every student enrolled for
+      credit at any time between 1 July and 30 June, by institution, level, attendance status,
+      race/ethnicity including U.S. nonresident (international students) and gender. One row per
+      (unitid, year, effyalev). Levels overlap, so filter to one effyalev: 1 = all students,
+      2 = undergraduate, 12 = graduate. Years before 2020 carry only those three levels. This is the
+      12-month measure usually quoted for community-college enrollment; the fall census snapshot is
+      in ipeds_fall_enrollment and the two can move in opposite directions. year is the ending year
+      of the period (2024 = 2023-24). Columns efyXXXXt are total, efyXXXXm men, efyXXXXw women;
+      grand total = efytotlt. Related: ipeds_12month_dual_enrollment (high-school students),
+      ipeds_12month_distance_enrollment and ipeds_12month_instructional_activity (FTE). Source:
+      nces.ed.gov/ipeds/datacenter/data/EFFY{year}.zip (revised _rv file preferred). 2011 onward;
+      the 2010 file mixes old and new race categories and is not loaded. Joins to
+      ipeds_institutions via unitid.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: "IPEDS unit ID — PK component; FK to ipeds_institutions.unitid"
+      - name: year
+        type: int
+        nullable: false
+        comment: "Ending year of the 12-month reporting period (2024 = 1 July 2023 to 30 June 2024) — PK component; injected from the vintage dimension"
+      - name: effyalev
+        type: int
+        nullable: false
+        comment: "NCES EFFYALEV level code — PK component; see effyalev_label. 1 all students, 2 undergraduate, 12 graduate; detail codes from 2020"
+      - name: effyalev_label
+        type: string
+        nullable: true
+        comment: "Label for effyalev, e.g. All students total, Undergraduate total, Graduate"
+      - name: attendance
+        type: string
+        nullable: true
+        comment: "all | full_time | part_time, derived from effyalev"
+      - name: level_of_study
+        type: string
+        nullable: true
+        comment: "all | undergraduate | graduate, derived from effyalev"
+      - name: efytotlt
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Grand total (all races/ethnicities, incl. nonresident) — total"
+      - name: efytotlm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Grand total (all races/ethnicities, incl. nonresident) — men"
+      - name: efytotlw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Grand total (all races/ethnicities, incl. nonresident) — women"
+      - name: efyaiant
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, American Indian or Alaska Native — total"
+      - name: efyaianm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, American Indian or Alaska Native — men"
+      - name: efyaianw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, American Indian or Alaska Native — women"
+      - name: efyasiat
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Asian — total"
+      - name: efyasiam
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Asian — men"
+      - name: efyasiaw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Asian — women"
+      - name: efybkaat
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Black or African American — total"
+      - name: efybkaam
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Black or African American — men"
+      - name: efybkaaw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Black or African American — women"
+      - name: efyhispt
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Hispanic or Latino — total"
+      - name: efyhispm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Hispanic or Latino — men"
+      - name: efyhispw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Hispanic or Latino — women"
+      - name: efynhpit
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Native Hawaiian or Other Pacific Islander — total"
+      - name: efynhpim
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Native Hawaiian or Other Pacific Islander — men"
+      - name: efynhpiw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Native Hawaiian or Other Pacific Islander — women"
+      - name: efywhitt
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, White — total"
+      - name: efywhitm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, White — men"
+      - name: efywhitw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, White — women"
+      - name: efy2mort
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Two or more races — total"
+      - name: efy2morm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Two or more races — men"
+      - name: efy2morw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Two or more races — women"
+      - name: efyunknt
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Race/ethnicity unknown — total"
+      - name: efyunknm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Race/ethnicity unknown — men"
+      - name: efyunknw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, Race/ethnicity unknown — women"
+      - name: efynralt
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, U.S. nonresident (international students) — total"
+      - name: efynralm
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, U.S. nonresident (international students) — men"
+      - name: efynralw
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, U.S. nonresident (international students) — women"
+      - name: efyguun
+        type: int
+        nullable: true
+        comment: "Students of unknown gender (2022 onward; all, undergraduate and graduate levels only)"
+      - name: efyguan
+        type: int
+        nullable: true
+        comment: "Students of another gender (2022 onward; suppressed counts under 5 are null)"
+      - name: efygutot
+        type: int
+        nullable: true
+        comment: "Gender unknown plus another gender (2022 onward; suppressed counts are null)"
+      - name: efygukn
+        type: int
+        nullable: true
+        comment: "Students counted as men or women (2022 onward; suppressed counts are null)"
+
+    source:
+      type: http
+      # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
+      url: "https://nces.ed.gov/ipeds/datacenter/data/EFFY{effective_year}.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 2
+        retryOn: [429, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsTwelveMonthEnrollmentResponseTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2013  # EFFY2011 (year - dataLag) is the first vintage with one race category set.
+        # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year   # store under the vintage year (year - dataLag), not the publish year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: ipeds_12month_dual_enrollment
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS 12-Month Enrollment, high-school students taking college courses for credit (dual
+      or concurrent enrollment; EFFY_HS): unduplicated 12-month headcount by institution,
+      race/ethnicity and gender. One row per (unitid, year) for institutions in the NCES
+      high-school file (filter efytotlt > 0 for those with such students). NCES defines them as
+      part of the non-degree-seeking undergraduates in ipeds_12month_enrollment (effyalev=11),
+      though a few institutions have no effyalev=11 row; for the dual-enrolled share of all students divide
+      efytotlt by ipeds_12month_enrollment.efytotlt at effyalev=1 for the same unitid and year.
+      year is the ending year of the period (2024 = 2023-24). First published for 2023. Source:
+      nces.ed.gov/ipeds/datacenter/data/EFFY{year}_HS.zip. Joins to ipeds_institutions via unitid.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: "IPEDS unit ID — PK component; FK to ipeds_institutions.unitid"
+      - name: year
+        type: int
+        nullable: false
+        comment: "Ending year of the 12-month reporting period (2024 = 1 July 2023 to 30 June 2024) — PK component; injected from the vintage dimension"
+      - name: efytotlt
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Grand total (all races/ethnicities, incl. nonresident) — total"
+      - name: efytotlm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Grand total (all races/ethnicities, incl. nonresident) — men"
+      - name: efytotlw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Grand total (all races/ethnicities, incl. nonresident) — women"
+      - name: efyaiant
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, American Indian or Alaska Native — total"
+      - name: efyaianm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, American Indian or Alaska Native — men"
+      - name: efyaianw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, American Indian or Alaska Native — women"
+      - name: efyasiat
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Asian — total"
+      - name: efyasiam
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Asian — men"
+      - name: efyasiaw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Asian — women"
+      - name: efybkaat
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Black or African American — total"
+      - name: efybkaam
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Black or African American — men"
+      - name: efybkaaw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Black or African American — women"
+      - name: efyhispt
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Hispanic or Latino — total"
+      - name: efyhispm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Hispanic or Latino — men"
+      - name: efyhispw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Hispanic or Latino — women"
+      - name: efynhpit
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Native Hawaiian or Other Pacific Islander — total"
+      - name: efynhpim
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Native Hawaiian or Other Pacific Islander — men"
+      - name: efynhpiw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Native Hawaiian or Other Pacific Islander — women"
+      - name: efywhitt
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, White — total"
+      - name: efywhitm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, White — men"
+      - name: efywhitw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, White — women"
+      - name: efy2mort
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Two or more races — total"
+      - name: efy2morm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Two or more races — men"
+      - name: efy2morw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Two or more races — women"
+      - name: efyunknt
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Race/ethnicity unknown — total"
+      - name: efyunknm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Race/ethnicity unknown — men"
+      - name: efyunknw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, Race/ethnicity unknown — women"
+      - name: efynralt
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, U.S. nonresident (international students) — total"
+      - name: efynralm
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, U.S. nonresident (international students) — men"
+      - name: efynralw
+        type: int
+        nullable: true
+        comment: "High-school students enrolled in college courses for credit, U.S. nonresident (international students) — women"
+
+    source:
+      type: http
+      # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
+      url: "https://nces.ed.gov/ipeds/datacenter/data/EFFY{effective_year}_HS.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 2
+        retryOn: [429, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsDualEnrollmentResponseTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2025  # EFFY2023_HS (year - dataLag) is the first dual-enrollment file.
+        # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year   # store under the vintage year (year - dataLag), not the publish year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: ipeds_12month_distance_enrollment
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS 12-Month Enrollment by distance education status (EFFY_DIST): of the unduplicated
+      12-month headcount, how many students took courses exclusively online / by distance
+      education, some distance courses, or none. One row per (unitid, year, effydlev); levels
+      overlap, so filter to one effydlev (1 = all students). year is the ending year of the period
+      (2024 = 2023-24). 2020 onward (2020 and 2021 include the pandemic shift to remote
+      instruction). Source: nces.ed.gov/ipeds/datacenter/data/EFFY{year}_DIST.zip (revised _rv
+      file preferred). Joins to ipeds_institutions via unitid.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: "IPEDS unit ID — PK component; FK to ipeds_institutions.unitid"
+      - name: year
+        type: int
+        nullable: false
+        comment: "Ending year of the 12-month reporting period (2024 = 1 July 2023 to 30 June 2024) — PK component; injected from the vintage dimension"
+      - name: effydlev
+        type: int
+        nullable: false
+        comment: "NCES EFFYDLEV level code — PK component: 1 all students, 2 undergraduate, 3 undergraduate degree-seeking, 11 undergraduate non-degree-seeking, 12 graduate"
+      - name: effydlev_label
+        type: string
+        nullable: true
+        comment: "Label for effydlev"
+      - name: efydetot
+        type: int
+        nullable: true
+        comment: "12-month unduplicated headcount, all students at this level"
+      - name: efydeexc
+        type: int
+        nullable: true
+        comment: "Students enrolled exclusively in distance education courses (null = not applicable)"
+      - name: efydesom
+        type: int
+        nullable: true
+        comment: "Students enrolled in some but not only distance education courses (null = not applicable)"
+      - name: efydenon
+        type: int
+        nullable: true
+        comment: "Students not enrolled in any distance education course (null = not applicable)"
+
+    source:
+      type: http
+      # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
+      url: "https://nces.ed.gov/ipeds/datacenter/data/EFFY{effective_year}_DIST.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 2
+        retryOn: [429, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsDistanceEnrollmentResponseTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2022  # EFFY2020_DIST (year - dataLag) is the first distance-education file.
+        # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year   # store under the vintage year (year - dataLag), not the publish year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: ipeds_12month_instructional_activity
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS 12-Month Instructional Activity (EFIA): credit hours and clock hours delivered
+      between 1 July and 30 June and the full-time-equivalent (FTE) enrollment derived from them.
+      One row per (unitid, year). Total reported FTE = fteug + ftegd + ftedpp (treat a null part as
+      not applicable). year is the ending year of the period (2024 = 2023-24). 2010 onward. For
+      headcount use ipeds_12month_enrollment. Source:
+      nces.ed.gov/ipeds/datacenter/data/EFIA{year}.zip (revised _rv file preferred). Joins to
+      ipeds_institutions via unitid.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: "IPEDS unit ID — PK component; FK to ipeds_institutions.unitid"
+      - name: year
+        type: int
+        nullable: false
+        comment: "Ending year of the 12-month reporting period (2024 = 1 July 2023 to 30 June 2024) — PK component; injected from the vintage dimension"
+      - name: cdactua
+        type: int
+        nullable: true
+        comment: "Undergraduate credit hour activity over the 12 months"
+      - name: cnactua
+        type: int
+        nullable: true
+        comment: "Undergraduate clock (contact) hour activity over the 12 months"
+      - name: cdactga
+        type: int
+        nullable: true
+        comment: "Graduate credit hour activity over the 12 months, excluding doctor-professional practice"
+      - name: efteug
+        type: int
+        nullable: true
+        comment: "Estimated undergraduate full-time-equivalent (FTE) enrollment, derived by NCES from credit and clock hours"
+      - name: eftegd
+        type: int
+        nullable: true
+        comment: "Estimated graduate FTE enrollment, derived by NCES from credit hours"
+      - name: fteug
+        type: int
+        nullable: true
+        comment: "Reported undergraduate FTE (the institution figure where it rejected the estimate, else the estimate)"
+      - name: ftegd
+        type: int
+        nullable: true
+        comment: "Reported graduate FTE"
+      - name: ftedpp
+        type: int
+        nullable: true
+        comment: "Doctor-professional practice student FTE (2012 onward)"
+      - name: acttype
+        type: int
+        nullable: true
+        comment: "Units of instructional activity: 1 clock/contact hours, 2 credit hours, 3 both, -2 not applicable"
+
+    source:
+      type: http
+      # {effective_year} (year - dataLag), NOT {year}: dataLag only shifts effective_year.
+      url: "https://nces.ed.gov/ipeds/datacenter/data/EFIA{effective_year}.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 2
+        retryOn: [429, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsInstructionalActivityResponseTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2012  # EFIA2010 (year - dataLag) is the first vintage loaded.
+        # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
+        dataLag: 2
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year   # store under the vintage year (year - dataLag), not the publish year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # IPEDS ADMISSIONS — NCES ADM survey: applicants, admitted, enrolled and test scores.
   # Only institutions that report admissions data (selective, first-time undergraduate
   # admissions; roughly 2,000 per year).
@@ -2811,7 +3455,11 @@ partitionedTables:
     comment: >
       Dept of Ed College Scorecard institution-level outcomes. Earnings, debt,
       completion rates, and enrollment demographics. One row per institution per
-      vintage year. Joins to ipeds_institutions via id=unitid or ope8_id=opeid.
+      Scorecard data file year (year 2018 = the 2018-19 data file; each metric's
+      student cohort and reference period can be earlier — see the publisher's data
+      dictionary cohort map). A metric the publisher does not report in a year's
+      file is null for that whole year. carnegie_basic, locale, hbcu, tribal and
+      hispanic_serving are the current directory value, repeated across years. Joins to ipeds_institutions via id=unitid or ope8_id=opeid.
       API key required (API_DATA_GOV); PrivacySuppressed values are null.
       Earnings field is mean (not median) at 10yr — median available at 8yr.
       For program-level (CIP code / credential) earnings, see college_scorecard_programs
@@ -2833,7 +3481,7 @@ partitionedTables:
       - name: year
         type: int
         nullable: false
-        comment: Data vintage year — PK component
+        comment: Scorecard data file year (2018 = 2018-19 data file) — PK component
       - name: name
         type: string
         nullable: true
@@ -2853,15 +3501,15 @@ partitionedTables:
       - name: carnegie_basic
         type: int
         nullable: true
-        comment: Carnegie basic classification (integer code)
+        comment: Carnegie basic classification (integer code) — current directory value, not specific to year
       - name: hbcu
         type: int
         nullable: true
-        comment: HBCU flag (1=yes)
+        comment: HBCU flag (1=yes) — current directory value, not specific to year
       - name: tribal
         type: int
         nullable: true
-        comment: Tribal college flag (1=yes)
+        comment: Tribal college flag (1=yes) — current directory value, not specific to year
       - name: hispanic_serving
         type: int
         nullable: true
@@ -2876,15 +3524,15 @@ partitionedTables:
       - name: locale
         type: int
         nullable: true
-        comment: NCES locale code
+        comment: NCES locale code — current directory value, not specific to year
       - name: size
         type: int
         nullable: true
-        comment: Total enrollment (latest.student.size)
+        comment: Total enrollment ({year}.student.size)
       - name: pell_grant_rate
         type: double
         nullable: true
-        comment: Share of students receiving Pell grants (latest.aid.pell_grant_rate)
+        comment: Share of students receiving Pell grants ({year}.aid.pell_grant_rate)
       - name: completion_rate_4yr
         type: double
         nullable: true
@@ -2908,15 +3556,15 @@ partitionedTables:
       - name: mean_earnings_10yr
         type: int
         nullable: true
-        comment: "Mean earnings 10yr after entry for working non-enrolled students (note: mean, not median)"
+        comment: "Mean earnings 10yr after entry for working non-enrolled students (note: mean, not median). Null for 2018 onward: no yearly data file in that range reports it"
       - name: median_earnings_8yr
         type: double
         nullable: true
-        comment: Median earnings 8yr after entry (earnings.8_yrs_after_entry.median_earnings)
+        comment: Median earnings 8yr after entry (earnings.8_yrs_after_entry.median_earnings). Reported only in some data files (2020 and 2022 among those from 2018); null in the others
       - name: median_family_income
         type: int
         nullable: true
-        comment: Median family income of entering students
+        comment: "Median family income of entering students. Null for 2018 onward: no yearly data file in that range reports it"
       - name: default_rate_3yr
         type: double
         nullable: true
@@ -2945,7 +3593,7 @@ partitionedTables:
       parameters:
         api_key: "${API_DATA_GOV}"
         per_page: "100"
-        fields: "id,ope8_id,ope6_id,school.name,school.city,school.state,school.ownership,school.carnegie_basic,school.minority_serving.historically_black,school.minority_serving.tribal,school.minority_serving.hispanic,school.online_only,school.locale,latest.student.size,latest.aid.pell_grant_rate,latest.completion.completion_rate_4yr_150nt,latest.completion.completion_rate_less_than_4yr_150nt,latest.student.retention_rate.four_year.full_time,latest.aid.median_debt.completers.overall,latest.aid.median_debt.noncompleters,latest.earnings.10_yrs_after_entry.working_not_enrolled.mean_earnings,latest.earnings.8_yrs_after_entry.median_earnings,latest.student.demographics.median_family_income,latest.repayment.3_yr_default_rate,latest.cost.avg_net_price.public,latest.cost.avg_net_price.private,latest.cost.tuition.in_state,latest.cost.tuition.out_of_state"
+        fields: "id,ope8_id,ope6_id,{year}.school.name,{year}.school.city,{year}.school.state,{year}.school.ownership,school.carnegie_basic,school.minority_serving.historically_black,school.minority_serving.tribal,school.minority_serving.hispanic,{year}.school.online_only,school.locale,{year}.student.size,{year}.aid.pell_grant_rate,{year}.completion.completion_rate_4yr_150nt,{year}.completion.completion_rate_less_than_4yr_150nt,{year}.student.retention_rate.four_year.full_time,{year}.aid.median_debt.completers.overall,{year}.aid.median_debt.noncompleters,{year}.earnings.10_yrs_after_entry.working_not_enrolled.mean_earnings,{year}.earnings.8_yrs_after_entry.median_earnings,{year}.student.demographics.median_family_income,{year}.repayment.3_yr_default_rate,{year}.cost.avg_net_price.public,{year}.cost.avg_net_price.private,{year}.cost.tuition.in_state,{year}.cost.tuition.out_of_state"
       response:
         format: json
         dataPath: "results"
@@ -2975,6 +3623,9 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2018
+      # Cache key only. The publisher revises every year's data file with each annual release,
+      # and the raw cache path is built from the dimension values.
+      release: ["${GOVDATA_CURRENT_YEAR}"]
 
     materialize:
       enabled: true
@@ -3023,7 +3674,10 @@ partitionedTables:
 
     comment: >
       Dept of Ed College Scorecard program-level outcomes by CIP 4-digit code.
-      One row per institution × program × credential level per year.
+      One row per institution × program × credential level per Scorecard data file
+      year (earnings cohorts are pooled and earlier than the file year). An earnings
+      measure the publisher does not report in a year's file is null for that year, and
+      the newest data files can carry no field-of-study rows at all.
       Earnings by field of study — the most granular post-graduation outcome data.
       Joins to ipeds_completions via (unitid=unit_id, cipcode LIKE cip_code+'%').
       PrivacySuppressed values are null. Institution-level scorecard outcomes (overall
@@ -3042,7 +3696,7 @@ partitionedTables:
       - name: year
         type: int
         nullable: false
-        comment: Data vintage year — PK component
+        comment: Scorecard data file year (2018 = 2018-19 data file) — PK component
       - name: cip_code
         type: string
         nullable: false
@@ -3091,7 +3745,7 @@ partitionedTables:
       parameters:
         api_key: "${API_DATA_GOV}"
         per_page: "100"
-        fields: "latest.programs.cip_4_digit.unit_id,latest.programs.cip_4_digit.ope6_id,latest.programs.cip_4_digit.code,latest.programs.cip_4_digit.title,latest.programs.cip_4_digit.credential.level,latest.programs.cip_4_digit.credential.title,latest.programs.cip_4_digit.counts.ipeds_awards1,latest.programs.cip_4_digit.earnings.1_yr.overall_median_earnings,latest.programs.cip_4_digit.earnings.4_yr.overall_median_earnings,latest.programs.cip_4_digit.earnings.5_yr.overall_median_earnings,latest.programs.cip_4_digit.earnings.1_yr.pell_median_earnings,latest.programs.cip_4_digit.earnings.1_yr.nonpell_median_earnings"
+        fields: "{year}.programs.cip_4_digit.unit_id,{year}.programs.cip_4_digit.ope6_id,{year}.programs.cip_4_digit.code,{year}.programs.cip_4_digit.title,{year}.programs.cip_4_digit.credential.level,{year}.programs.cip_4_digit.credential.title,{year}.programs.cip_4_digit.counts.ipeds_awards1,{year}.programs.cip_4_digit.earnings.1_yr.overall_median_earnings,{year}.programs.cip_4_digit.earnings.4_yr.overall_median_earnings,{year}.programs.cip_4_digit.earnings.5_yr.overall_median_earnings,{year}.programs.cip_4_digit.earnings.1_yr.pell_median_earnings,{year}.programs.cip_4_digit.earnings.1_yr.nonpell_median_earnings"
       response:
         format: json
         dataPath: "results"
@@ -3121,6 +3775,9 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2018
+      # Cache key only. The publisher revises every year's data file with each annual release,
+      # and the raw cache path is built from the dimension values.
+      release: ["${GOVDATA_CURRENT_YEAR}"]
 
     materialize:
       enabled: true
@@ -4740,6 +5397,132 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: homeless_students
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      Homeless students enrolled in public schools (McKinney-Vento counts, EDFacts file spec FS118 /
+      data group DG655, published by ED Data Express) by state and school district, school year and
+      primary nighttime residence (doubled-up, sheltered, unsheltered, hotels/motels), with
+      unaccompanied youth, English learner, disability, migratory, race/ethnicity and grade
+      breakdowns. One row per geography x category_type x category; filter category_type before
+      summing. State and national rows cover school years 2019-20 through 2023-24 (year 2019-2023);
+      district rows cover 2018-19 through 2023-24. There are no state or national rows for 2018-19
+      (year 2018), because ED lists no state file for it, and district rows do not sum to state
+      figures (small cells are suppressed). Race/ethnicity and grade rows do not exist for every
+      year and level (race/ethnicity starts 2019-20; district grade rows only 2022-23). These
+      are school-enrollment counts under the Education definition of homelessness, which includes
+      doubled-up families; they are not comparable with HUD point-in-time counts in the housing
+      schema. A rate needs an enrollment denominator, e.g. ccd_districts.enrollment joined on leaid
+      and year. Later years are added when ED publishes them (2024-25 is not yet listed). Verified
+      2026-12-16: national 1,374,537 for 2022-23 (62,751 unsheltered); Oregon 22,881 for 2023-24
+      (3,051 unsheltered). Source: one zip per school year and level from
+      https://eddataexpress.ed.gov/download/data-library.
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: >
+          School year's starting calendar year (2023 = school year 2023-24) — PK component. Same convention as ccd_districts.year.
+
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: >
+          'national', 'state' or 'district' — PK component.
+
+      - name: state_name
+        type: string
+        nullable: false
+        comment: >
+          State name in capitals as ED prints it ('OREGON'); 'UNITED STATES' on national rows; includes DISTRICT OF COLUMBIA, PUERTO RICO and BUREAU OF INDIAN EDUCATION — PK component.
+
+      - name: leaid
+        type: string
+        nullable: true
+        comment: >
+          NCES LEA ID (7-digit string) on district rows, joins ccd_districts.leaid. Null on state and national rows — PK component.
+
+      - name: lea_name
+        type: string
+        nullable: true
+        comment: >
+          District name as reported to EDFacts. Null on state and national rows.
+
+      - name: category_type
+        type: string
+        nullable: false
+        comment: >
+          Which breakdown the row belongs to: 'total', 'nighttime_residence', 'student_group', 'race_ethnicity' or 'grade'. Never add counts across category types — PK component.
+
+      - name: category
+        type: string
+        nullable: false
+        comment: >
+          total: 'all'. nighttime_residence: 'doubled_up', 'sheltered' (shelters and transitional housing), 'unsheltered', 'hotels_motels'. student_group: 'children_with_disabilities', 'english_learner', 'migratory', 'unaccompanied_youth'. race_ethnicity: 'american_indian_or_alaska_native', 'asian', 'black', 'hispanic', 'native_hawaiian_or_pacific_islander', 'two_or_more_races', 'white'. grade: 'age_3_to_5_not_kindergarten', 'kindergarten', 'grade_1' through 'grade_13', 'ungraded' — PK component.
+
+      - name: grade_span
+        type: string
+        nullable: true
+        comment: >
+          Grades the count covers as the source labels it: 'pk_12' or 'k_12'. Null where the source file gives no label (all state and national rows, grade rows, 2018-19 and 2022-23 district rows).
+
+      - name: student_count
+        type: long
+        nullable: true
+        comment: >
+          Homeless students enrolled in public schools at any time during the school year. Null when ED suppressed the cell (district rows only).
+
+    source:
+      type: http
+      # Nominal source; HomelessStudentsProvider reads the fixed per-year SEA / LEA zip addresses.
+      url: "https://eddataexpress.ed.gov/download/data-library"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.HomelessStudentsProvider"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2018}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2018
+        maxYear: 2023         # latest school year ED Data Express lists (2023-24). Adding a year means adding its file ids in HomelessStudentsProvider and bumping this.
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+        valueSource:
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true  # one fetch per year partition: a rewrite replaces that year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   # ==========================================================================
   # DISTRICT ASSESSMENTS — NCES EDFacts state-assessment proficiency, district grain
   # Urban Institute API: school-districts/edfacts/assessments/{year}/{grade}/
@@ -5452,10 +6235,258 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: fsa_title_iv_loan_volume
+    pattern: "year={year}/quarter={quarter}"
+    lookbackPeriods: 8   # FSA restates at least the seven prior quarters each quarter
+    freshness:
+      type: last_modified
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+        - name: quarter
+          type: INTEGER
+    comment: >
+      Federal Student Aid's Title IV Program Volume reports: Direct Loan volume by school
+      (studentaid.gov/data-center/student/title-iv; source system COD). This is the FLOW of new
+      federal student loans: dollars originated and disbursed, and recipients, per school,
+      loan type and award-year quarter, from award year 2010-11 (when all new federal loans
+      became Direct Loans). Use it for "how much did students and parents borrow this year"
+      and how that changed; the outstanding stock is in fsa_loan_portfolio_status.
+      One row per (year, quarter, opeid, loan_type). `year` is the calendar year the award year
+      starts in. Sum disbursed_amount over the four quarters for an award year, or take
+      ytd_disbursed_amount at quarter 4; a year with fewer than four quarters is incomplete.
+      Do not sum ytd_ columns across quarters, or recipients across quarters or loan types.
+      Consolidation loans are excluded, as are Pell and campus-based aid. Recent quarters are
+      restated by FSA. Join to ipeds_institutions on opeid.
+
+    columns:
+      - name: award_year
+        type: string
+        nullable: false
+        comment: "Award year (July 1 - June 30) as YYYY-YYYY, e.g. 2025-2026"
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year the award year starts in (2025 = award year 2025-2026)"
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: "Award-year quarter: 1 = Jul-Sep, 2 = Oct-Dec, 3 = Jan-Mar, 4 = Apr-Jun"
+      - name: opeid
+        type: string
+        nullable: false
+        comment: "8-digit OPE ID of the school (main branch), same format as ipeds_institutions.opeid"
+      - name: loan_type
+        type: string
+        nullable: false
+        comment: "subsidized (2012-13 on), subsidized_undergraduate and subsidized_graduate (2010-11 and 2011-12), unsubsidized_undergraduate, unsubsidized_graduate, parent_plus or grad_plus"
+      - name: school_name
+        type: string
+        nullable: false
+        comment: "School name as FSA prints it"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State of the main campus (blank for some foreign schools)"
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: "ZIP or ZIP+4 digits of the main campus"
+      - name: school_type
+        type: string
+        nullable: false
+        comment: "Public, Private-Nonprofit, Proprietary, Foreign-Public, Foreign-Private or Foreign-For-Profit"
+      - name: recipients
+        type: long
+        nullable: true
+        comment: "Borrowers (Parent PLUS: students borrowed for) in this quarter alone; null when there was no activity. Not additive across quarters or loan types"
+      - name: loans_originated_count
+        type: long
+        nullable: true
+        comment: "Loans originated in this quarter alone; null when there was no activity"
+      - name: loans_originated_amount
+        type: long
+        nullable: true
+        comment: "Dollars of loans originated (expected total if fully disbursed) in this quarter alone; null when there was no activity"
+      - name: disbursement_count
+        type: long
+        nullable: true
+        comment: "Number of disbursements in this quarter alone; null when there was no activity"
+      - name: disbursed_amount
+        type: long
+        nullable: true
+        comment: "Dollars disbursed in this quarter alone; null when there was no activity"
+      - name: ytd_recipients
+        type: long
+        nullable: true
+        comment: "Borrowers (Parent PLUS: students borrowed for), cumulative from the start of the award year through this quarter; not additive across loan types or schools with shared students"
+      - name: ytd_loans_originated_count
+        type: long
+        nullable: true
+        comment: "Loans originated, cumulative from the start of the award year through this quarter"
+      - name: ytd_loans_originated_amount
+        type: long
+        nullable: true
+        comment: "Dollars of loans originated (expected total if fully disbursed), cumulative from the start of the award year through this quarter"
+      - name: ytd_disbursement_count
+        type: long
+        nullable: true
+        comment: "Number of disbursements, cumulative from the start of the award year through this quarter"
+      - name: ytd_disbursed_amount
+        type: long
+        nullable: true
+        comment: "Dollars disbursed, cumulative from the start of the award year through this quarter"
+
+    source:
+      type: http
+      url: "https://studentaid.gov/sites/default/files/{file_path}"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+      response:
+        format: TEXT   # transformer re-downloads the legacy XLS and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+        skipOn: [404]   # quarter not yet published
+      rawCache:
+        enabled: false   # binary workbook; the text body is never used
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.FsaTitleIvLoanVolumeTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.FsaTitleIvFilePathResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2010
+      quarter:
+        type: quarter
+      file_path:
+        type: custom
+        properties:
+          derivedFrom: "year,quarter"   # one file per (year, quarter); not a separate fetch axis
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year, quarter]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: fsa_title_iv_loan_volume
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   # ==========================================================================
   # SEVIS ACTIVE STUDENT COUNTS — DHS Study in the States, SEVIS Data Mapping Tool feed.
   # Monthly JSON replaced wholesale each ETL run; no year dimension.
   # ==========================================================================
+  - name: teacher_salaries
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=teacher_salaries/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Estimated average annual salary of teachers in public elementary and secondary schools, by
+      state, for "selected" school years 1969-70, 1979-80, 1989-90, 1999-2000, 2009-10 and each
+      year from 2015-16 through 2021-22 (NCES Digest of Education Statistics table 211.60, whose
+      underlying source is the National Education Association's Estimates of School Statistics).
+      One row per (jurisdiction, school year): the 50 states, the District of Columbia and a
+      'United States' national row. This is the table for "what do teachers earn in state X", state
+      rankings of teacher pay and teacher pay over time; the salary is a whole-teacher average, not
+      a step-schedule or starting salary, and it is in current dollars of that school year (no
+      inflation adjustment). The table is assembled from the 2017-2022 Digest editions, later
+      editions replacing revised figures, and source_edition records which edition supplied each
+      value. NCES did not publish table 211.60 in the 2023 and later editions, so the series ends at
+      2021-22 and school years 2022-23 onward are not in this table (NEA's own Rankings and
+      Estimates report carries them only as PDF). Does not cover instructional-staff salaries,
+      salary schedules, benefits or district-level pay; district payroll dollars are in
+      f33_district_finance. A frozen snapshot: the whole table is replaced on each fetch.
+    columns:
+      - name: state_name
+        type: string
+        nullable: false
+        comment: Full state name, 'District of Columbia', or 'United States' for the national row
+      - name: state_fips
+        type: integer
+        nullable: true
+        comment: State FIPS code (integer 1-56) — FK to geo.state_ref.state_fips; null on the 'United States' row
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: "'state' for the 50 states and DC, 'national' for the United States row"
+      - name: school_year
+        type: string
+        nullable: false
+        comment: School year as printed by NCES, e.g. '2021-22' or '1999-2000'
+      - name: school_year_end
+        type: integer
+        nullable: false
+        comment: Calendar year in which the school year ends (2021-22 -> 2022), for joining to calendar-year tables
+      - name: avg_salary_current_usd
+        type: bigint
+        nullable: false
+        comment: Estimated average annual salary of public elementary and secondary school teachers, whole US dollars, current dollars of that school year
+      - name: source_edition
+        type: integer
+        nullable: false
+        comment: Digest of Education Statistics edition (2017-2022) the value comes from; the newest edition that published that school year wins
+
+    source:
+      type: http
+      url: "https://nces.ed.gov/programs/digest/d22/tables/dt22_211.60.asp"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+      response:
+        format: TEXT   # transformer also downloads the 2017-2021 editions and emits JSON rows
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.TeacherSalariesTransformer"
+
+    dimensions:
+      type:
+        - teacher_salaries
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=teacher_salaries/"
+      partition:
+        columns: [type]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: teacher_salaries
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   - name: sevis_student_counts
     dataset_type: snapshot
     freshness:
@@ -5608,8 +6639,8 @@ partitionedTables:
       sticker price). Also average net price for Title IV aid recipients and for grant
       recipients over three years (*_yr2 = the survey year, yr1/yr0 earlier). year is the
       academic-year-ending vintage (2023 = 2022-23). Joins to ipeds_institutions via unitid;
-      sticker prices are in ipeds_tuition. Not by income band beyond net price — this table
-      carries no per-income-quintile breakdown. Source: SFA{yy1}{yy2}.zip, plus
+      sticker prices are in ipeds_tuition. Net price and grant aid by family income band
+      are in ipeds_net_price_by_income. Source: SFA{yy1}{yy2}.zip, plus
       COST2_{year}.zip for the net price columns from 2023-24 on, under
       nces.ed.gov/ipeds/complete-data-files/ for 2022-23 onward and
       nces.ed.gov/ipeds/datacenter/data/ before that (revised _rv file preferred). The newest
@@ -6356,6 +7387,138 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # ==========================================================================
+  # IPEDS NET PRICE BY FAMILY INCOME BAND — the income-level columns of the same NCES SFA
+  # file as ipeds_financial_aid, unpivoted to one row per institution, year and band.
+  # Same column names in every file SFA1213..SFA2223 (checked 2026-12-01). Gap: sourcing #1652.
+  # ==========================================================================
+  - name: ipeds_net_price_by_income
+    releaseWindow:
+      months: [11]
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES IPEDS net price by family income band (Student Financial Aid and Net Price survey,
+      SFA). One row per (unitid, year, income_band) for full-time first-time degree/certificate-
+      seeking undergraduates awarded Title IV federal student aid: average net price (total cost
+      of attendance minus federal, state/local and institutional grant aid), number of students in
+      the band, number awarded grant aid, and total and average grant dollars. Income bands:
+      '0-30000', '30001-48000', '48001-75000', '75001-110000', '110001+' (US dollars).
+      net_price_basis says which NCES column family the row comes from: 'public_in_state' =
+      public institutions reporting by academic year, students paying the in-state or in-district
+      rate; 'private_or_program_reporter' = private institutions and institutions of any control
+      that report by program. For public four-year in-state comparisons filter
+      net_price_basis = 'public_in_state' and join ipeds_institutions (sector = 1) on
+      (unitid, year). avg_net_price is NULL where NCES reports no value (for example an empty
+      band) and can be negative where grants exceed cost of attendance. year is the
+      academic-year-ending vintage (2023 = 2022-23). Averages across all incomes are in
+      ipeds_financial_aid. Source: SFA{yy1}{yy2}.zip (revised _rv file preferred), published
+      about 3 years in arrears.
+
+    columns:
+      - name: unitid
+        type: int
+        nullable: false
+        comment: IPEDS unit ID — PK component; FK to ipeds_institutions.unitid
+      - name: year
+        type: int
+        nullable: false
+        comment: Academic-year-ending vintage (2023 = 2022-23) — PK component; injected from effective_year
+      - name: income_band
+        type: string
+        nullable: false
+        comment: Family income band in US dollars — PK component; one of '0-30000', '30001-48000', '48001-75000', '75001-110000', '110001+'
+      - name: income_min_usd
+        type: int
+        nullable: false
+        comment: Lower bound of the family income band in US dollars (use to order bands)
+      - name: income_max_usd
+        type: int
+        nullable: true
+        comment: Upper bound of the family income band in US dollars; NULL for the open-ended top band
+      - name: net_price_basis
+        type: string
+        nullable: false
+        comment: "'public_in_state' (public academic-year reporters, in-state/in-district students; NCES NPIS4*/GIS4* columns) or 'private_or_program_reporter' (private and program-reporting institutions; NPT4*/GRN4* columns)"
+      - name: avg_net_price
+        type: int
+        nullable: true
+        comment: Average annual net price in US dollars for Title IV aid recipients in this income band (cost of attendance minus grant aid; may be negative)
+      - name: title_iv_students_n
+        type: int
+        nullable: true
+        comment: Number of full-time first-time undergraduates awarded Title IV federal student aid in this income band
+      - name: grant_recipients_n
+        type: int
+        nullable: true
+        comment: Of those students, the number awarded federal, state/local or institutional grant or scholarship aid
+      - name: grant_aid_total
+        type: int
+        nullable: true
+        comment: Total grant and scholarship dollars awarded to Title IV students in this income band
+      - name: grant_aid_avg
+        type: int
+        nullable: true
+        comment: Average grant and scholarship dollars for this income band, as published by NCES
+
+    source:
+      type: http
+      url: "https://nces.ed.gov/ipeds/datacenter/data/SFA{fiscal_yy1}{fiscal_yy2}.zip"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [500, 503]
+        skipOn: [404]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.IpedsNetPriceByIncomeResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.edu.IpedsFinancialsDimensionResolver"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2016
+        # Same file and publication lag as ipeds_financial_aid.
+        dataLag: 3
+      fiscal_yy1:
+        type: custom
+        dataLag: 3   # IpedsFinancialsDimensionResolver derives the file-name pair from (year - dataLag)
+      fiscal_yy2:
+        type: custom
+        dataLag: 3
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+
 # ============================================================================
 # Views
 # ============================================================================
@@ -6374,8 +7537,13 @@ views:
       (value < 0 treated as null) in the columns it exposes and before computing
       pupil_teacher_ratio and before summing into district_frpl_count/frpl_rate, so a
       sentinel code is never silently counted as a real value.
-      frpl_rate is NULL for a whole district in any year its state runs the Community
-      Eligibility Provision: CEP schools take no FRPL applications, so CCD publishes nothing
+      frpl_rate is the FRPL count over the enrollment of the schools that report FRPL (numerator
+      and denominator cover the same schools), and district_frpl_count/frpl_rate are NULL
+      unless those schools hold at least half of the district's enrollment. A district whose
+      schools mostly run the Community Eligibility Provision therefore gets NULL, not a rate
+      diluted by the non-reporting schools (Canton City OH 2016-18: 1 of 22 schools reports).
+      A whole state is NULL in any year it runs CEP statewide: CEP schools take no FRPL
+      applications, so CCD publishes nothing
       in free_or_reduced_price_lunch statewide and carries direct_certification instead. That
       state set grows and shifts from 2016 on (2022: DE, DC, MA, MT, TN, WV; 2024: AZ, DE, DC,
       MA, TN, WV, GU). direct_cert_rate is provided for those districts but is a DIFFERENT
@@ -6399,14 +7567,20 @@ views:
         d.school_psychologists_fte,
         CASE WHEN d.enrollment >= 0 AND d.teachers_total_fte >= 0
              THEN d.enrollment / NULLIF(d.teachers_total_fte, 0) END            AS pupil_teacher_ratio,
-        s.free_or_reduced_price_lunch                                          AS district_frpl_count,
-        s.free_or_reduced_price_lunch * 1.0 / NULLIF(s.enrollment, 0)          AS frpl_rate,
+        CASE WHEN s.frpl_reporting_enrollment * 2 >= s.enrollment
+             THEN s.free_or_reduced_price_lunch END                            AS district_frpl_count,
+        CASE WHEN s.frpl_reporting_enrollment * 2 >= s.enrollment
+             THEN s.free_or_reduced_price_lunch * 1.0
+                  / NULLIF(s.frpl_reporting_enrollment, 0) END                 AS frpl_rate,
         s.direct_certification                                                 AS district_direct_cert_count,
         s.direct_certification * 1.0 / NULLIF(s.enrollment, 0)                 AS direct_cert_rate
       FROM ccd_districts d
       LEFT JOIN (
         SELECT leaid, year,
-               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 THEN free_or_reduced_price_lunch END) AS free_or_reduced_price_lunch,
+               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                        THEN free_or_reduced_price_lunch END)                                       AS free_or_reduced_price_lunch,
+               SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                        THEN enrollment END)                                                        AS frpl_reporting_enrollment,
                SUM(CASE WHEN direct_certification >= 0 THEN direct_certification END)               AS direct_certification,
                SUM(CASE WHEN enrollment >= 0 THEN enrollment END)                                   AS enrollment
         FROM ccd_schools
@@ -6581,7 +7755,9 @@ views:
       (see ccd_districts' and ccd_schools' comments) — excluded (value < 0 treated as
       null) in district_enrollment, number_of_schools and teachers_total_fte and before
       summing into school_enrollment_sum and district_frpl_rate.
-      district_frpl_rate is NULL for a whole district in any year its state runs the
+      district_frpl_rate is the FRPL count over the enrollment of the schools that report FRPL,
+      and is NULL unless those schools hold at least half of the district's school enrollment.
+      It is NULL for a whole district in any year its state runs the
       Community Eligibility Provision — CEP schools take no FRPL applications, so CCD
       publishes nothing in free_or_reduced_price_lunch statewide (2022: DE, DC, MA, MT, TN,
       WV; 2024: AZ, DE, DC, MA, TN, WV, GU). district_direct_cert_rate covers those districts
@@ -6605,8 +7781,12 @@ views:
         SUM(CASE WHEN s.title_i_eligible = 1 THEN 1 ELSE 0 END)            AS title_i_eligible_count,
         SUM(CASE WHEN s.school_status = 1 THEN 1 ELSE 0 END)               AS open_school_count,
         SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END)              AS school_enrollment_sum,
-        SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 THEN s.free_or_reduced_price_lunch END) * 1.0
-          / NULLIF(SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END), 0) AS district_frpl_rate,
+        CASE WHEN SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0 THEN s.enrollment END) * 2
+                  >= SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END)
+             THEN SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0
+                           THEN s.free_or_reduced_price_lunch END) * 1.0
+                  / NULLIF(SUM(CASE WHEN s.free_or_reduced_price_lunch >= 0 AND s.enrollment >= 0
+                                    THEN s.enrollment END), 0) END           AS district_frpl_rate,
         SUM(CASE WHEN s.direct_certification >= 0 THEN s.direct_certification END) * 1.0
           / NULLIF(SUM(CASE WHEN s.enrollment >= 0 THEN s.enrollment END), 0) AS district_direct_cert_rate,
         SUM(CASE WHEN s.charter = 1 THEN 1 ELSE 0 END) * 1.0
@@ -6721,6 +7901,9 @@ views:
       comments) — excluded (value < 0 treated as null) before computing
       total_enrollment, avg_pupil_teacher_ratio, and avg_frpl_rate, so a sentinel code
       is never silently counted as a real value.
+      avg_frpl_rate pools only districts whose FRPL-reporting schools hold at least half of
+      the district's school enrollment, with numerator and denominator over those same
+      districts' reporting schools.
       avg_frpl_rate is NULL for a whole jurisdiction in any year where CCD published no
       FRPL count for that state at all, which is what CCD does for states running the
       Community Eligibility Provision: those schools take no FRPL applications, so the
@@ -6754,14 +7937,20 @@ views:
           AVG(CASE WHEN d2.enrollment >= 0 AND d2.teachers_total_fte >= 0
                    THEN d2.enrollment / NULLIF(d2.teachers_total_fte, 0) END) AS avg_pupil_teacher_ratio,
           COUNT(*)                                                      AS district_count,
-          SUM(school_frpl.frpl_count) * 1.0
-            / NULLIF(SUM(CASE WHEN d2.enrollment >= 0 THEN d2.enrollment END), 0) AS avg_frpl_rate,
+          SUM(CASE WHEN school_frpl.frpl_enrollment * 2 >= school_frpl.enrollment
+                   THEN school_frpl.frpl_count END) * 1.0
+            / NULLIF(SUM(CASE WHEN school_frpl.frpl_enrollment * 2 >= school_frpl.enrollment
+                              THEN school_frpl.frpl_enrollment END), 0)    AS avg_frpl_rate,
           SUM(school_frpl.direct_cert_count) * 1.0
             / NULLIF(SUM(CASE WHEN d2.enrollment >= 0 THEN d2.enrollment END), 0) AS avg_direct_cert_rate
         FROM edu.ccd_districts d2
         LEFT JOIN (
           SELECT leaid, year,
-                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 THEN free_or_reduced_price_lunch END) AS frpl_count,
+                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                          THEN free_or_reduced_price_lunch END)                                       AS frpl_count,
+                 SUM(CASE WHEN free_or_reduced_price_lunch >= 0 AND enrollment >= 0
+                          THEN enrollment END)                                                        AS frpl_enrollment,
+                 SUM(CASE WHEN enrollment >= 0 THEN enrollment END)                                   AS enrollment,
                  SUM(CASE WHEN direct_certification >= 0 THEN direct_certification END)               AS direct_cert_count
           FROM edu.ccd_schools GROUP BY leaid, year
         ) school_frpl ON d2.leaid = school_frpl.leaid AND d2.year = school_frpl.year

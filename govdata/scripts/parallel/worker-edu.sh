@@ -138,7 +138,7 @@ run_ungrouped_edu_tables() {
   unassigned="$(unassigned_schema_tables edu all \
     "k12|ccd_districts,ccd_schools,ccd_school_enrollment_race" \
     "assessments|naep_scores,naep_achievement_levels,crdc_schools,district_assessments" \
-    "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions" \
+    "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_net_price_by_income,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions,ipeds_12month_enrollment,ipeds_12month_dual_enrollment,ipeds_12month_distance_enrollment,ipeds_12month_instructional_activity" \
     "libraries|library_outlets" \
     "pss|private_schools" \
     "f33|f33_district_finance" \
@@ -146,11 +146,13 @@ run_ungrouped_edu_tables() {
     "crdc-el|district_el_enrollment" \
     "crdc-discipline|crdc_discipline" \
     "edfacts-ca|edfacts_chronic_absenteeism" \
+    "homeless|homeless_students" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
-    "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency,fsa_repayment_plan_portfolio,fsa_nonpayment_rates" \
+    "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency,fsa_repayment_plan_portfolio,fsa_nonpayment_rates,fsa_title_iv_loan_volume" \
     "sevis|sevis_student_counts" \
     "college-going|state_college_going_rates,immediate_college_enrollment" \
-    "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators")" || return 1
+    "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators" \
+    "teacher-salaries|teacher_salaries")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -183,7 +185,7 @@ run_historical_cadence() {
     '"naep_scores", "naep_achievement_levels", "crdc_schools", "district_assessments"' "$START" "$END"
 
   run_edu_model "edu-initial-ipeds" \
-    '"ipeds_institutions", "ipeds_completions", "ipeds_financials", "ipeds_financial_aid", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions"' "$START" "$END"
+    '"ipeds_institutions", "ipeds_completions", "ipeds_financials", "ipeds_financial_aid", "ipeds_net_price_by_income", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions", "ipeds_12month_enrollment", "ipeds_12month_dual_enrollment", "ipeds_12month_distance_enrollment", "ipeds_12month_instructional_activity"' "$START" "$END"
 
   run_edu_model "edu-initial-libraries" \
     '"library_outlets"' "$START" "$END"
@@ -202,6 +204,8 @@ run_historical_cadence() {
     '"crdc_discipline"' "$START" "$END"
   run_edu_model "edu-initial-edfacts-ca" \
     '"edfacts_chronic_absenteeism"' "$START" "$END"
+  run_edu_model "edu-initial-homeless" \
+    '"homeless_students"' "$START" "$END"
 
   if [ -n "${API_DATA_GOV:-}" ]; then
     run_edu_model "edu-initial-scorecard" \
@@ -215,6 +219,7 @@ run_historical_cadence() {
   # but run_edu_model always takes them.
   run_edu_model "edu-initial-fsa" \
     '"fsa_pslf_discharge_summary","fsa_loan_portfolio_status","fsa_loan_delinquency","fsa_repayment_plan_portfolio","fsa_nonpayment_rates"' "$START" "$END"
+  run_edu_model "edu-initial-fsa-volume" '"fsa_title_iv_loan_volume"' "$START" "$END"
 
   # sevis_student_counts: snapshot of DHS's monthly SEVIS feed, no year dimension (same as fsa).
   run_edu_model "edu-initial-sevis" '"sevis_student_counts"' "$START" "$END"
@@ -226,6 +231,10 @@ run_historical_cadence() {
   # is a snapshot (start/end unused for it).
   run_edu_model "edu-initial-teacher-staffing" \
     '"teacher_shortage_areas", "spp_staffing_indicators"' "$START" "$END"
+
+  # teacher_salaries: NCES Digest table 211.60 editions 2017-2022, a frozen snapshot with no year
+  # dimension (NCES stopped publishing the table after the 2022 edition).
+  run_edu_model "edu-initial-teacher-salaries" '"teacher_salaries"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -261,7 +270,7 @@ run_annual_cadence() {
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "ipeds_institutions"; then
     run_edu_model "edu-annual-ipeds-core" \
-      '"ipeds_institutions", "ipeds_completions", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions"' "$START"
+      '"ipeds_institutions", "ipeds_completions", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions", "ipeds_12month_enrollment", "ipeds_12month_dual_enrollment", "ipeds_12month_distance_enrollment", "ipeds_12month_instructional_activity"' "$START"
   fi
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "ipeds_financials"; then
@@ -271,7 +280,7 @@ run_annual_cadence() {
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "ipeds_financial_aid"; then
     run_edu_model "edu-annual-ipeds-financial-aid" \
-      '"ipeds_financial_aid"' "$START"
+      '"ipeds_financial_aid", "ipeds_net_price_by_income"' "$START"
   fi
 
   # library_outlets' year dimension is a plain bounded range on GOVDATA_START_YEAR/END_YEAR
@@ -305,6 +314,11 @@ run_annual_cadence() {
       '"teacher_shortage_areas", "spp_staffing_indicators"' "$START"
   fi
 
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "homeless_students"; then
+    run_edu_model "edu-annual-homeless" \
+      '"homeless_students"' "$START"
+  fi
+
   # fsa_pslf_discharge_summary: no releaseWindow (freshness: etag skips the re-fetch itself
   # when FSA hasn't republished) — table_in_window returns true unconditionally for a table
   # with no releaseWindow declared, so this runs every daily cadence, cheaply.
@@ -317,6 +331,18 @@ run_annual_cadence() {
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "fsa_loan_portfolio_status"; then
     run_edu_model "edu-annual-fsa-loans" \
       '"fsa_loan_portfolio_status","fsa_loan_delinquency","fsa_repayment_plan_portfolio","fsa_nonpayment_rates"' "$START"
+  fi
+
+  # teacher_salaries: frozen snapshot (last NCES edition is 2022); freshness: etag skips it
+  # once loaded.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "teacher_salaries"; then
+    run_edu_model "edu-annual-teacher-salaries" '"teacher_salaries"' "$START"
+  fi
+
+  # fsa_title_iv_loan_volume: quarterly workbooks; lookbackPeriods widens back over the quarters
+  # FSA restates, and freshness: last_modified skips the unchanged ones.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "fsa_title_iv_loan_volume"; then
+    run_edu_model "edu-annual-fsa-volume" '"fsa_title_iv_loan_volume"' "$START"
   fi
 
   # sevis_student_counts: DHS republishes the feed monthly; freshness: etag skips an unchanged

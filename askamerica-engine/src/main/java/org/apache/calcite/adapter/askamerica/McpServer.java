@@ -3118,6 +3118,12 @@ public class McpServer {
             + "from that text. Accepted only after web_fetch of `source_url` failed. The report "
             + "states that AskAmerica did not load or verify this text. Not combined with "
             + "`article_copy_url` or `article_unavailable`."));
+        pubProps.set("article_client_headline", prop("string",
+            "Optional, with `article_client_text`: the article's headline exactly as your own "
+            + "fetch tool returned it (the page's H1). It MUST appear verbatim at the start of "
+            + "`article_client_text`, and the claims MUST carry at least one distinctive figure, "
+            + "every one of which is in the text. Pass it when the headline differs from the "
+            + "words in the URL; without it the text must carry the URL's words."));
         pubProps.set("article_unavailable", prop("boolean",
             "For a validation whose `source_url` would not load and for which the engine's copy "
             + "search found no copy that loads, and which your own fetch tool cannot read either "
@@ -4974,7 +4980,8 @@ public class McpServer {
                             args.path("source_url").asText(null),
                             args.path("article_copy_url").asText(null),
                             args.path("article_unavailable").asBoolean(false), rTitle,
-                            args.path("article_client_text").asText(null)));
+                            args.path("article_client_text").asText(null),
+                            args.path("article_client_headline").asText(null)));
                         addIfPresent(gateProblems, enforcePlacesKept(claims,
                             args.path("source_url").asText(null),
                             args.path("article_copy_url").asText(null),
@@ -8705,12 +8712,20 @@ public class McpServer {
      */
     private static String enforceArticleTextRead(JsonNode claims, String articleUrl,
             String copyUrl, boolean unavailable, String title, String clientText) {
+        return enforceArticleTextRead(claims, articleUrl, copyUrl, unavailable, title,
+            clientText, null);
+    }
+
+    private static String enforceArticleTextRead(JsonNode claims, String articleUrl,
+            String copyUrl, boolean unavailable, String title, String clientText,
+            String clientHeadline) {
         if (articleUrl == null || articleUrl.trim().isEmpty()
                 || pageLoaded(normalizeUrlForMatch(articleUrl))) {
             return null;
         }
         if (clientText != null && !clientText.trim().isEmpty()) {
-            return enforceClientRead(claims, articleUrl, copyUrl, unavailable, clientText);
+            return enforceClientRead(claims, articleUrl, copyUrl, unavailable, clientText,
+                clientHeadline);
         }
         if (unavailable && (copyUrl == null || copyUrl.trim().isEmpty())) {
             return enforceArticleUnavailable(claims, articleUrl, title);
@@ -8872,7 +8887,7 @@ public class McpServer {
      * published page says it was not verified ({@link #clientReadSection}).
      */
     private static String enforceClientRead(JsonNode claims, String articleUrl, String copyUrl,
-            boolean unavailable, String clientText) {
+            boolean unavailable, String clientText, String clientHeadline) {
         if (unavailable || (copyUrl != null && !copyUrl.trim().isEmpty())) {
             return "validation refused: `article_client_text` says your own fetch tool read the "
                 + "article, so `article_unavailable` and `article_copy_url` MUST NOT be set with "
@@ -8882,8 +8897,30 @@ public class McpServer {
             return "validation refused: `article_client_text` is accepted only when web_fetch "
                 + "of " + articleUrl + " fails. web_fetch it first, then publish.";
         }
-        java.util.Set<String> headline = headlineWords(articleUrl);
-        if (headline.size() >= MIN_HEADLINE_WORDS && !carriesHeadline(headline, clientText)) {
+        boolean declared = clientHeadline != null && !clientHeadline.trim().isEmpty();
+        java.util.Set<String> headline;
+        if (declared) {
+            if (!clientText.trim().startsWith(clientHeadline.trim())) {
+                return "validation refused: `article_client_text` must begin with "
+                    + "`article_client_headline` verbatim. Start the text with the headline "
+                    + "your own fetch tool returned for " + articleUrl + ".";
+            }
+            boolean figured = false;
+            for (JsonNode c : claims) {
+                figured |= !distinctiveFigures(c.path("assertion").asText("")).isEmpty();
+            }
+            if (!figured) {
+                return "validation refused: `article_client_headline` stands in for the URL's "
+                    + "words only when the claims carry a distinctive figure that is in the "
+                    + "text. These claims carry none, so the text must carry the URL's words: "
+                    + "omit `article_client_headline`.";
+            }
+            headline = claimWords(clientHeadline);
+        } else {
+            headline = headlineWords(articleUrl);
+        }
+        if (!declared && headline.size() >= MIN_HEADLINE_WORDS
+                && !carriesHeadline(headline, clientText)) {
             return "validation refused: `article_client_text` does not carry the article "
                 + "headline's words (" + headline + ") together in one passage. Begin it with "
                 + "the headline your own fetch tool returned for " + articleUrl + "; another "

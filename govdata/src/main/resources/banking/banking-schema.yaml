@@ -191,6 +191,12 @@ dimension_values:
     minYear: 2000  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
+  ncua_auto_loans_year_range: &ncua_auto_loans_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2013}"
+    minYear: 2013  # first year whose forms carry the vehicle delinquency accounts; GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
 
   # FFIEC CRA aggregate/disclosure flat files begin with activity year 1996 and are
   # released the following calendar year (2024 activity data was published Oct 2025);
@@ -2115,6 +2121,151 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # NCUA AUTO LOANS — vehicle-loan accounts of the NCUA 5300 Call Report
+  # ---------------------------------------------------------------------------
+  - name: ncua_auto_loans
+    pattern: "type=ncua_auto_loans/year=*/quarter=*/*.parquet"
+    partitions: *quarterly_partitions
+    comment: >
+      Credit union new and used vehicle loans from the NCUA 5300 Call Report, one row per
+      credit union per quarter from 2013: outstanding balance, balance delinquent 30-59,
+      60-179, 180-359 and 360+ days, total reportable delinquent balance, and year-to-date
+      charge-offs and recoveries, each separately for new vehicle and used vehicle loans, in
+      US dollars (banking.financials auto columns are in thousands). Balances are point-in-time, so
+      filter to one cycle before summing; charge-offs and recoveries accumulate within the
+      calendar year. Join to ncua_financials on (cycle, cu_number) for credit union name,
+      state and size. Delinquency, charge-off and recovery accounts are null in quarters
+      whose form does not carry them. Source: ncua.gov quarterly call report data, members
+      FS220A.txt and FS220I.txt.
+
+    dimensions:
+      type:
+        - ncua_auto_loans
+      year: *ncua_auto_loans_year_range
+      quarter:
+        type: quarter
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Report year"
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: "Report quarter (1-4)"
+      - name: cycle
+        type: string
+        nullable: false
+        comment: "Report quarter as YYYY-MM of the quarter end (e.g. 2026-06); same format as ncua_financials.cycle"
+      - name: cu_number
+        type: long
+        nullable: false
+        comment: "NCUA credit union charter number (join key to ncua_financials.cu_number)"
+      - name: join_number
+        type: long
+        nullable: false
+        comment: "NCUA internal identifier that survives charter-number changes"
+      - name: new_vehicle_loans
+        type: double
+        nullable: true
+        comment: "Amount of new vehicle loans outstanding where the vehicle is pledged as security, US dollars (account 385)"
+      - name: new_vehicle_delinquent_30_59
+        type: double
+        nullable: true
+        comment: "Amount of new vehicle loans delinquent 30 to 59 days, US dollars (account 020C1); null before the 2013 forms"
+      - name: new_vehicle_delinquent_60_179
+        type: double
+        nullable: true
+        comment: "Amount of new vehicle loans delinquent 60 to 179 days, US dollars (account 021C1); null before the 2013 forms"
+      - name: new_vehicle_delinquent_180_359
+        type: double
+        nullable: true
+        comment: "Amount of new vehicle loans delinquent 180 to 359 days, US dollars (account 022C1); null before the 2013 forms"
+      - name: new_vehicle_delinquent_360_plus
+        type: double
+        nullable: true
+        comment: "Amount of new vehicle loans delinquent 360 days or more, US dollars (account 023C1); null before the 2013 forms"
+      - name: new_vehicle_delinquent_total
+        type: double
+        nullable: true
+        comment: "Amount of reportable delinquent new vehicle loans (the form's reportable-delinquency total; it is not the sum of the four buckets above), US dollars (account 041C1); null before the 2013 forms"
+      - name: new_vehicle_charge_offs_ytd
+        type: double
+        nullable: true
+        comment: "New vehicle loan charge-offs, year-to-date through the quarter, US dollars (account 550C1); null before the 2013 forms"
+      - name: new_vehicle_recoveries_ytd
+        type: double
+        nullable: true
+        comment: "New vehicle loan recoveries, year-to-date through the quarter, US dollars (account 551C1); null before the 2013 forms"
+      - name: used_vehicle_loans
+        type: double
+        nullable: true
+        comment: "Amount of used vehicle loans outstanding where the vehicle is pledged as security, US dollars (account 370)"
+      - name: used_vehicle_delinquent_30_59
+        type: double
+        nullable: true
+        comment: "Amount of used vehicle loans delinquent 30 to 59 days, US dollars (account 020C2); null before the 2013 forms"
+      - name: used_vehicle_delinquent_60_179
+        type: double
+        nullable: true
+        comment: "Amount of used vehicle loans delinquent 60 to 179 days, US dollars (account 021C2); null before the 2013 forms"
+      - name: used_vehicle_delinquent_180_359
+        type: double
+        nullable: true
+        comment: "Amount of used vehicle loans delinquent 180 to 359 days, US dollars (account 022C2); null before the 2013 forms"
+      - name: used_vehicle_delinquent_360_plus
+        type: double
+        nullable: true
+        comment: "Amount of used vehicle loans delinquent 360 days or more, US dollars (account 023C2); null before the 2013 forms"
+      - name: used_vehicle_delinquent_total
+        type: double
+        nullable: true
+        comment: "Amount of reportable delinquent used vehicle loans (the form's reportable-delinquency total; it is not the sum of the four buckets above), US dollars (account 041C2); null before the 2013 forms"
+      - name: used_vehicle_charge_offs_ytd
+        type: double
+        nullable: true
+        comment: "Used vehicle loan charge-offs, year-to-date through the quarter, US dollars (account 550C2); null before the 2013 forms"
+      - name: used_vehicle_recoveries_ytd
+        type: double
+        nullable: true
+        comment: "Used vehicle loan recoveries, year-to-date through the quarter, US dollars (account 551C2); null before the 2013 forms"
+
+    source:
+      type: http
+      url: "https://ncua.gov/files/publications"
+      method: GET
+      response:
+        format: json  # ignored: NcuaAutoLoansTransformer streams the zip itself
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      # No rawCache: block — a StreamingResponseTransformer opens its own connection.
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.banking.NcuaAutoLoansTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=ncua_auto_loans/year=*/quarter=*/"
+      partition:
+        columns: [type, year, quarter]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/banking"
+        tableName: ncua_auto_loans
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 3
+        batchPartitionColumns: [year, quarter]
+        incrementalKeys: [year, quarter]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # CRA SMALL BUSINESS LENDING — FFIEC CRA Aggregate flat file A1-1
   # (Small Business Loans by County -- Originations)
   # ---------------------------------------------------------------------------
@@ -2379,6 +2530,9 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: state_ref
         targetColumns: [state_abbr]
+
+  ncua_auto_loans:
+    primaryKey: [cycle, cu_number]
 
   sod:
     primaryKey: [uninum, year]

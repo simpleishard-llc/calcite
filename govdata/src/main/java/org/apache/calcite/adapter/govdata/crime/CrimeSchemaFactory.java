@@ -35,6 +35,7 @@ import java.util.Set;
  *   <li>cde - FBI Crime Data Explorer (agencies, offenses, police employment,
  *       hate crimes, use of force)</li>
  *   <li>bjs - Bureau of Justice Statistics (NIBRS estimates, NCVS victimization)</li>
+ *   <li>nypd - NYC Open Data NYPD complaint records for subway premises</li>
  * </ul>
  *
  * <p>Example model configuration:
@@ -68,6 +69,7 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
               "cde_reta",
               "cde_leoka",
               "cde_arrests",
+              "cde_arrests_by_offense",
               "cde_shr",
               "cde_shr_incidents",
               "cde_trends",
@@ -82,6 +84,10 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
               "bjs_ncvs_personal_pop",
               "bjs_ncvs_household",
               "bjs_ncvs_household_pop"));
+
+  // NYPD complaint data (NYC Open Data)
+  private static final Set<String> NYPD_TABLES =
+      new HashSet<>(Collections.singletonList("nypd_subway_complaints"));
 
   @Override public String getSchemaResourceName() {
     return "/crime/crime-schema.yaml";
@@ -111,6 +117,11 @@ public class CrimeSchemaFactory implements GovDataSubSchemaFactory {
     for (String tableName : BJS_TABLES) {
       builder.isEnabled(tableName, ctx ->
           isTableEnabled(tableName, "bjs", enabledSources));
+    }
+
+    for (String tableName : NYPD_TABLES) {
+      builder.isEnabled(tableName, ctx ->
+          isTableEnabled(tableName, "nypd", enabledSources));
     }
 
     LOGGER.debug("Added isEnabled hooks for {} CDE, {} BJS tables",

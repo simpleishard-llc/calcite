@@ -41,6 +41,7 @@ CREATE TEMP TABLE dq_existence_counts (tbl VARCHAR, n BIGINT);
 INSERT INTO dq_existence_counts SELECT 'employment_statistics' AS tbl, (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics', allow_moved_paths := true) LIMIT 1) t) AS n;
 INSERT INTO dq_existence_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'ces_payroll_employment', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'qfr_bank_loans_by_industry', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'inflation_metrics',    (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',    allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_cpi',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'metro_cpi',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',            allow_moved_paths := true) LIMIT 1) t);
@@ -121,10 +122,11 @@ CREATE TEMP TABLE dq_row_count_counts (tbl VARCHAR, n BIGINT, threshold BIGINT);
 INSERT INTO dq_row_count_counts SELECT 'employment_statistics'  AS tbl, (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true)) AS n, 50     AS threshold;
 INSERT INTO dq_row_count_counts SELECT 'labor_force_nativity', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity', allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'ces_payroll_employment', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true)), 500;
+INSERT INTO dq_row_count_counts SELECT 'qfr_bank_loans_by_industry', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)), 1000;
 INSERT INTO dq_row_count_counts SELECT 'inflation_metrics',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',     allow_moved_paths := true)), 50;
 INSERT INTO dq_row_count_counts SELECT 'regional_cpi',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',          allow_moved_paths := true)), 80;
 INSERT INTO dq_row_count_counts SELECT 'metro_cpi',             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',             allow_moved_paths := true)), 200;
-INSERT INTO dq_row_count_counts SELECT 'food_cpi',              (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/food_cpi',              allow_moved_paths := true)), 3000;  -- 8 series x ~59yr x 12mo bulk file, full history regardless of GOVDATA_START_YEAR
+INSERT INTO dq_row_count_counts SELECT 'food_cpi',              (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/food_cpi',              allow_moved_paths := true)), 30000;  -- national NSA food aggregates + item-level series (~100 series, ~57k rows), full history regardless of GOVDATA_START_YEAR
 INSERT INTO dq_row_count_counts SELECT 'regional_food_cpi',     (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_food_cpi',     allow_moved_paths := true)), 80;   -- mirrors regional_cpi: same 4-series API fetch
 INSERT INTO dq_row_count_counts SELECT 'metro_food_cpi',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_food_cpi',        allow_moved_paths := true)), 200;  -- mirrors metro_cpi: same 20-series API fetch
 INSERT INTO dq_row_count_counts SELECT 'state_industry',        (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_industry',        allow_moved_paths := true)), 19000;  -- DQ window = current + 1 lookback year (by design). Within that window ~19.7K rows is the true floor; 20000 was set against a stale assumption. Separate concern under investigation: older years carry far fewer distinct series than the current year (truncated historical series fetch).
@@ -211,6 +213,7 @@ FROM dq_row_count_counts;
 SELECT 'employment_statistics'  AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/employment_statistics',  allow_moved_paths := true) LIMIT 1;
 SELECT 'labor_force_nativity'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/labor_force_nativity',   allow_moved_paths := true) LIMIT 1;
 SELECT 'ces_payroll_employment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ces_payroll_employment', allow_moved_paths := true) LIMIT 1;
+SELECT 'qfr_bank_loans_by_industry' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true) LIMIT 1;
 SELECT 'inflation_metrics'      AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/inflation_metrics',      allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_cpi'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_cpi',           allow_moved_paths := true) LIMIT 1;
 SELECT 'metro_cpi'              AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/metro_cpi',              allow_moved_paths := true) LIMIT 1;
@@ -844,8 +847,48 @@ INSERT INTO dq_results
 SELECT 'econ', 'ita_data', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true))
-WHERE null_percentage = 100.0
-  AND column_name NOT IN ('metric_name', 'series_code');
+WHERE null_percentage = 100.0;
+
+-- ita_data: annual and both quarterly frequencies are loaded
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'frequencies_present', 'fail',
+  CAST(COUNT(DISTINCT frequency) AS VARCHAR), '3', 'expected frequencies A, QSA and QNSA'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+WHERE frequency IN ('A', 'QSA', 'QNSA')
+HAVING COUNT(DISTINCT frequency) < 3;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'series_code_matches_series', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'series_code is not the BEA id of the row''s indicator and frequency'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+WHERE series_code IS DISTINCT FROM ('TSI_Ita' || indicator || '_' || frequency)
+HAVING COUNT(*) > 0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'series_per_period_unique', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'duplicate (indicator, area_or_country, frequency, time_period)'
+FROM (
+  SELECT indicator, area_or_country, frequency, time_period
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+  GROUP BY ALL
+  HAVING COUNT(*) > 1
+) d
+HAVING COUNT(*) > 0;
+
+-- ita_data: an annual flow is the sum of its four unadjusted quarters (values are rounded to millions)
+INSERT INTO dq_results
+SELECT 'econ', 'ita_data', 'annual_equals_qnsa_sum', 'fail',
+  CAST(COUNT(*) AS VARCHAR), '0', 'annual value differs from the sum of its four QNSA quarters by more than rounding'
+FROM (
+  SELECT indicator, area_or_country, year,
+         MAX(data_value) FILTER (WHERE frequency = 'A') AS annual,
+         SUM(data_value) FILTER (WHERE frequency = 'QNSA') AS quarters,
+         COUNT(data_value) FILTER (WHERE frequency = 'QNSA') AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/ita_data', allow_moved_paths := true)
+  GROUP BY ALL
+)
+WHERE n = 4 AND ABS(annual - quarters) > 4
+HAVING COUNT(*) > 0;
 
 -- gdp_statistics
 INSERT INTO dq_results
@@ -1422,6 +1465,29 @@ FROM (
          LEAST(10, GREATEST(1, COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') - 1)) AS min_rows
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
   WHERE series IN ('MEHOINUSA672N', 'DFF')
+);
+
+-- OEHRENWBSHNO households owners' equity in real estate ($M, Z.1), HOEREPHRE its share of household real
+-- estate (percent) and DRSFRMACBS single-family mortgage delinquency rate at commercial banks (percent):
+-- quarterly series, must be present. Owners' equity is positive and in the trillions ($M > 1e6, < 1e8); the
+-- share is a percentage in (0, 100); the delinquency rate is a small percentage in [0, 20]. Row floor is
+-- 3 quarters, enough to show the series was loaded without tying the check to the run's year span.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_eq >= 3 AND n_sh >= 3 AND n_dr >= 3 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_eq AS VARCHAR) || '/' || CAST(n_sh AS VARCHAR) || '/' || CAST(n_dr AS VARCHAR) || ' rows, ' || CAST(bad AS VARCHAR) || ' out of range',
+  '>=3 rows each, 0 out of range',
+  'OEHRENWBSHNO in (1e6,1e8) $M, HOEREPHRE in (0,100), DRSFRMACBS in [0,20]'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'OEHRENWBSHNO') AS n_eq,
+         COUNT(*) FILTER (WHERE series = 'HOEREPHRE') AS n_sh,
+         COUNT(*) FILTER (WHERE series = 'DRSFRMACBS') AS n_dr,
+         COUNT(*) FILTER (WHERE (series = 'OEHRENWBSHNO' AND value NOT BETWEEN 1000000 AND 100000000)
+                             OR (series = 'HOEREPHRE' AND value NOT BETWEEN 1 AND 99.9)
+                             OR (series = 'DRSFRMACBS' AND value NOT BETWEEN 0 AND 20)) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('OEHRENWBSHNO', 'HOEREPHRE', 'DRSFRMACBS')
 );
 
 -- FYFSGDA188S federal deficit as percent of GDP and FYFSD deficit in millions of dollars: annual fiscal-year
@@ -2775,6 +2841,85 @@ SELECT 'econ', 'federal_outlays_by_function', 'expected_values',
   'FY2024 rows for function 570 or 650 below $100,000M (sanity floor)'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_outlays_by_function', allow_moved_paths := true)
       WHERE year = 2024 AND function_code IN ('570','650') AND outlays_millions < 100000);
+
+-- ============================================================================
+-- manheim_used_vehicle_value_index (Cox Automotive wholesale used-vehicle prices, new 22 Dec 2026)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) LIMIT 1));
+
+-- monthly January 1997 onward: 29+ years x 12 = 350+ rows
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'row_count',
+  CASE WHEN n >= 350 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '350',
+  CASE WHEN n >= 350 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- date is the primary key: no null and no duplicate months
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_shape',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'null dates plus months appearing more than once'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE date IS NULL)
+           + (SELECT COUNT(*) FROM (SELECT date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) GROUP BY date HAVING COUNT(*) > 1)) AS bad);
+
+-- one row per calendar month between the first and last observation: no gaps
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'pk_shape',
+  CASE WHEN n = expected THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), CAST(expected AS VARCHAR),
+  'row count equals the number of months from first to last observation'
+FROM (SELECT COUNT(*) AS n,
+             CAST(date_diff('month', MIN(date), MAX(date)) + 1 AS BIGINT) AS expected
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true));
+
+-- the index is based January 1997 = 100, and the series starts there
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'first row is not 1997-01-01 with index_value 100'
+FROM (SELECT CASE WHEN COUNT(*) = 1 THEN 0 ELSE 1 END AS bad
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE date = DATE '1997-01-01' AND index_value = 100);
+
+-- plausibility: wholesale index stays between 60 and 400, average price between $5,000 and $40,000
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with index_value outside 60-400 or price_sa outside $5,000-$40,000'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true)
+      WHERE index_value NOT BETWEEN 60 AND 400 OR price_sa NOT BETWEEN 5000 AND 40000);
+
+-- the EV split begins in 2015: at least one electric price must be present, none before 2015
+INSERT INTO dq_results
+SELECT 'econ', 'manheim_used_vehicle_value_index', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'EV prices missing from 2017 on, or present before 2015'
+FROM (SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE year >= 2017 AND price_sa_ev IS NULL)
+           + (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/manheim_used_vehicle_value_index', allow_moved_paths := true) WHERE year < 2015 AND price_sa_ev IS NOT NULL) AS bad);
 
 -- ============================================================================
 -- federal_budget_authority_by_function (OMB Historical Table 5.1, new 23 Nov 2026)
@@ -4788,6 +4933,60 @@ FROM (SELECT COUNT(*) AS dup FROM (
         GROUP BY 1,2,3 HAVING COUNT(*) > 1));
 
 -- ============================================================================
+-- state_minimum_wage_fred (FRED STTMINWG<state> annual state minimum wage, 49 series)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1500',
+  CASE WHEN n >= 1500 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN n = 49 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '49',
+  'distinct STTMINWG series loaded'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true));
+
+-- California is a state with a rate above the federal one and a published 2026 value.
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN v = 16.9 THEN 'pass' ELSE 'fail' END,
+  CAST(v AS VARCHAR), '16.9',
+  'STTMINWGCA value on 2026-01-01'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE series = 'STTMINWGCA' AND date = DATE '2026-01-01');
+
+-- History starts in 1968 (0.75 dollars an hour); no rate is above 30 dollars an hour.
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with a minimum wage outside 0.25..30 dollars an hour'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE value < 0.25 OR value > 30);
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(dup AS VARCHAR), '0',
+  'duplicate (series, date) keys'
+FROM (SELECT COUNT(*) AS dup FROM (SELECT series, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) GROUP BY 1,2 HAVING COUNT(*) > 1));
+
+-- ============================================================================
 -- employment_cost_index (BLS ECI, quarterly, 8 series, 2001 onward)
 -- ============================================================================
 
@@ -5259,3 +5458,234 @@ SELECT 'econ', 'pce_price_indexes', 'core_services_line', 'fail', 'IA001260', 'p
   CAST(COUNT(*) AS VARCHAR) || ' rows'
 FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA001260' AND table_id = 'T20804' AND year = 2017 AND value > 0)
 HAVING COUNT(*) <> 12;
+
+-- ============================================================================
+-- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
+-- ============================================================================
+-- QNSA is published from 2006Q1 and QSA from 2022Q4.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T7_frequency_coverage',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '3',
+  'frequencies reaching their expected first period (A, QNSA from 2006Q1, QSA from 2022Q4): ' || COALESCE(ex, '')
+FROM (SELECT COUNT(*) FILTER (WHERE first_period <= CASE frequency WHEN 'A' THEN '2008' WHEN 'QNSA' THEN '2006Q1' WHEN 'QSA' THEN '2022Q4' END) AS n,
+        STRING_AGG(frequency || '@' || first_period, ', ' ORDER BY frequency) AS ex
+      FROM (SELECT frequency, MIN(time_period) AS first_period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) GROUP BY frequency));
+
+-- Every quarter from a series' first to its newest is present.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T7_no_quarter_gaps',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'quarterly frequencies missing quarters between their first and newest period'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT frequency FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency IN ('QNSA', 'QSA') GROUP BY frequency
+  HAVING COUNT(DISTINCT time_period) <>
+    MAX(substr(time_period, 1, 4)::INT * 4 + substr(time_period, 6, 1)::INT)
+    - MIN(substr(time_period, 1, 4)::INT * 4 + substr(time_period, 6, 1)::INT) + 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T6_period_matches_frequency',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'rows whose time_period or time_series_id does not match frequency or the year partition'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true)
+      WHERE NOT regexp_full_match(time_period, CASE WHEN frequency = 'A' THEN '\d{4}' ELSE '\d{4}Q[1-4]' END)
+         OR substr(time_period, 1, 4) <> CAST(year AS VARCHAR)
+         OR NOT suffix(time_series_id, '_' || frequency));
+
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T5_duplicate_keys',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, CAST(n AS VARCHAR), '0',
+  'duplicate (frequency, type_of_investment, component, time_period) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) GROUP BY frequency, type_of_investment, component, time_period HAVING COUNT(*) > 1));
+
+-- An annual position is the end-of-year stock, the same figure as the Q4 not-seasonally-adjusted one.
+INSERT INTO dq_results
+SELECT 'econ', 'iip_positions', 'T8_annual_equals_q4_position',
+  CASE WHEN shared > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR) || ' of ' || CAST(shared AS VARCHAR), '0 mismatches, >0 shared',
+  'annual Pos rows that differ from the QNSA Q4 Pos row for the same type_of_investment and year'
+FROM (SELECT COUNT(*) AS shared, COUNT(*) FILTER (WHERE abs(a.data_value - q.data_value) > 1) AS bad
+      FROM (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency = 'A' AND component = 'Pos') a
+      JOIN (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/iip_positions', allow_moved_paths := true) WHERE frequency = 'QNSA' AND component = 'Pos') q
+        ON q.type_of_investment = a.type_of_investment AND q.time_period = a.time_period || 'Q4'
+      WHERE a.data_value IS NOT NULL AND q.data_value IS NOT NULL);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: qfr_bank_debt (new 22 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true));
+
+-- T2: row_count (one quarter is ~1,200-1,350 rows; 2008Q1 to now is ~75 quarters)
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T2_row_count',
+  CASE WHEN n >= 80000 THEN 'pass' ELSE 'fail' END,
+  n, 80000, 'Expected at least 80000 rows across 2008Q1 onward'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) ORDER BY quarter_end DESC, table_id LIMIT 3;
+
+-- T4: all_null_cols — naics_codes is null on aggregate tables by design, not fully null overall
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value — the partition column 'type' is the table name; confirm with COUNT(DISTINCT) not approx_unique
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL quarter_end, table_id, industry, asset_size or line_item rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end IS NULL OR table_id IS NULL OR industry IS NULL OR asset_size IS NULL OR line_item IS NULL);
+
+-- T7: headline values read from the live workbooks at build time (All Manufacturing, all asset sizes, long-term loans from banks)
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_long_term_bank_loans_2026Q3',
+  CASE WHEN n = 622233 THEN 'pass' ELSE 'fail' END,
+  n, 622233, 'All Manufacturing long_term_bank_loans for 2026Q3, million dollars'
+FROM (SELECT COALESCE(SUM(value_million_usd), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end = DATE '2026-09-30' AND table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'long_term_bank_loans');
+
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_long_term_bank_loans_2012Q1',
+  CASE WHEN n = 361984 THEN 'pass' ELSE 'fail' END,
+  n, 361984, 'All Manufacturing long_term_bank_loans for 2012Q1, million dollars'
+FROM (SELECT COALESCE(SUM(value_million_usd), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE quarter_end = DATE '2012-03-31' AND table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'long_term_bank_loans');
+
+-- T7: every quarter from 2008Q1 through the latest has the All Manufacturing total
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_quarter_coverage',
+  CASE WHEN n >= 75 THEN 'pass' ELSE 'fail' END,
+  n, 75, 'Distinct quarters with All Manufacturing total_assets (2008Q1 onward is at least 75)'
+FROM (SELECT COUNT(DISTINCT quarter_end) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true) WHERE table_id = '1.1' AND asset_size = 'All Total Asset Sizes' AND line_item = 'total_assets');
+
+-- T7: bank loans never exceed total assets
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T7_loans_le_assets',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Industry/size/quarter groups where bank loans exceed total assets'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT quarter_end, table_id, industry, asset_size,
+           SUM(CASE WHEN line_item LIKE '%_bank_loans' THEN value_million_usd END) AS bank,
+           MAX(CASE WHEN line_item = 'total_assets' THEN value_million_usd END) AS assets
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true)
+    GROUP BY quarter_end, table_id, industry, asset_size
+    HAVING SUM(CASE WHEN line_item LIKE '%_bank_loans' THEN value_million_usd END) > MAX(CASE WHEN line_item = 'total_assets' THEN value_million_usd END)
+  )
+);
+
+-- T8: pk_duplication guard
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_debt', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (quarter_end, table_id, industry, asset_size, line_item) keys'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT quarter_end, table_id, industry, asset_size, line_item
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_debt', allow_moved_paths := true)
+    GROUP BY quarter_end, table_id, industry, asset_size, line_item
+    HAVING COUNT(*) > 1
+  )
+);
+
+-- qfr_bank_loans_by_industry: no all-NULL column
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- qfr_bank_loans_by_industry: type and frequency are single-valued partitions by design
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value across all rows — may be a constant or ingestion issue'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type', 'frequency');
+
+-- qfr_bank_loans_by_industry: key columns never NULL, decoded names present, three loan lines
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with a NULL period/industry_code/industry_name/line_code/loan_line or a negative amount'
+FROM (
+  SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
+  WHERE period IS NULL OR industry_code IS NULL OR industry_name IS NULL OR line_code IS NULL
+     OR loan_line IS NULL OR amount_millions_usd < 0
+);
+
+-- qfr_bank_loans_by_industry: known values, All Manufacturing 2024Q1 (Census QFR historical
+-- workbook QFRHistorical2024, all asset sizes): STBANK 62824, INSTBANKS 41031, LTBNKDEBT 567400
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'known_value', 'fail',
+  'MFG 2024-Q1', 'ST 62824, CURRENT_LTD 41031, LT 567400', COALESCE(got, 'no rows')
+FROM (
+  SELECT 'ST ' || MAX(amount_millions_usd) FILTER (WHERE loan_line = 'ST_BANK_LOANS')
+      || ', CURRENT_LTD ' || MAX(amount_millions_usd) FILTER (WHERE loan_line = 'CURRENT_LTD_BANK_LOANS')
+      || ', LT ' || MAX(amount_millions_usd) FILTER (WHERE loan_line = 'LT_BANK_LOANS') AS got
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
+  WHERE industry_code = 'MFG' AND period = '2024-Q1'
+)
+WHERE got IS NULL
+   OR got <> 'ST 62824, CURRENT_LTD 41031, LT 567400';
+
+-- qfr_bank_loans_by_industry: the Census all-manufacturing total equals durable plus nondurable
+-- (rounding allowed) for the long-term bank loan line in every quarter
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'quarters where durable + nondurable bank loans differ from all manufacturing by more than 5 (millions)'
+FROM (
+  SELECT COUNT(*) AS bad FROM (
+    SELECT period, loan_line,
+      MAX(amount_millions_usd) FILTER (WHERE industry_code = 'MFG') AS mfg,
+      MAX(amount_millions_usd) FILTER (WHERE industry_code = 'DUR') AS dur,
+      MAX(amount_millions_usd) FILTER (WHERE industry_code = 'NDU') AS ndu
+    FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
+    GROUP BY period, loan_line
+  )
+  WHERE mfg IS NULL OR dur IS NULL OR ndu IS NULL OR ABS(dur + ndu - mfg) > 5
+);
+
+INSERT INTO dq_results
+SELECT 'econ', 'qfr_bank_loans_by_industry', 'pk_duplicates', 'fail', 'period, industry_code, line_code', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (
+  SELECT period, industry_code, line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
+  GROUP BY period, industry_code, line_code HAVING COUNT(*) > 1
+)
+HAVING COUNT(*) > 0;

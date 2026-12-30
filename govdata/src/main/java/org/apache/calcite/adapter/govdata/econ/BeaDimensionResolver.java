@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.DimensionConfig;
 import org.apache.calcite.adapter.file.etl.DimensionResolver;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.govdata.AbstractGovDataDownloader;
 
@@ -42,6 +43,9 @@ import java.util.Map;
  *   <li>Queries regional_linecodes for valid LineCodes matching both constraints</li>
  *   <li>Returns only LineCodes valid for that (tablename, geography_level) combination</li>
  * </ol>
+ *
+ * <p>The context also carries the data year: annual tables resolve to no line codes for the
+ * current year, so only the quarterly (SQ*) tables are requested for it.
  *
  * <h3>Geography Level Mapping</h3>
  * <ul>
@@ -137,6 +141,17 @@ public class BeaDimensionResolver implements DimensionResolver {
           + "Ensure geo_fips_set dimension is defined before line_code.");
     }
 
+    String year = context.get("year");
+    if (year == null || year.isEmpty()) {
+      throw new IllegalStateException(
+          "BeaDimensionResolver: No year in context for line_code resolution. "
+          + "Ensure year dimension is defined before line_code.");
+    }
+    if (!isQuarterly(tablename) && Integer.parseInt(year) >= PipelineClock.currentYear()) {
+      // BEA publishes an annual table only after its year has ended.
+      return Collections.emptyList();
+    }
+
     String geographyLevel = GEO_FIPS_TO_LEVEL.get(geoFipsSet);
     if (geographyLevel == null) {
       LOGGER.warn("BeaDimensionResolver: Unknown geo_fips_set '{}', skipping", geoFipsSet);
@@ -163,6 +178,11 @@ public class BeaDimensionResolver implements DimensionResolver {
     LOGGER.debug("BeaDimensionResolver: Resolved {} line codes for table '{}' at geo level '{}'",
         lineCodes.size(), tablename, geographyLevel);
     return lineCodes;
+  }
+
+  /** SQ* tables are the quarterly Regional series; every other Regional table is annual. */
+  private static boolean isQuarterly(String tablename) {
+    return tablename.startsWith("SQ");
   }
 
   /**

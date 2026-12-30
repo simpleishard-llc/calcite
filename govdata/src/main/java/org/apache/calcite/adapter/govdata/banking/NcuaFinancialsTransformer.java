@@ -195,7 +195,7 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   }
 
   /** Records of one member keyed by {@code JOIN_NUMBER}, each a map from upper-cased header. */
-  private static Map<String, Map<String, String>> readMember(BufferedReader reader,
+  static Map<String, Map<String, String>> readMember(BufferedReader reader,
       String member) throws IOException {
     String headerLine = CsvRecordReader.readRecord(reader);
     if (headerLine == null) {
@@ -281,7 +281,7 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   }
 
   /** Rejects a file whose own {@code CYCLE_DATE} (M/d/yy or M/d/yyyy) is another quarter. */
-  private static void checkCycleDate(String cycleDate, int year, int quarter) throws IOException {
+  static void checkCycleDate(String cycleDate, int year, int quarter) throws IOException {
     String[] parts = cycleDate == null ? new String[0] : cycleDate.split(" ")[0].split("/");
     if (parts.length != 3
         || Integer.parseInt(parts[0]) != quarter * 3
@@ -292,7 +292,7 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   }
 
   /** Parses a dollar amount; some credit unions report cents. */
-  private static Double amount(String raw) {
+  static Double amount(String raw) {
     return raw == null ? null : Double.valueOf(new BigDecimal(raw).doubleValue());
   }
 
@@ -302,7 +302,7 @@ public class NcuaFinancialsTransformer implements StreamingResponseTransformer {
   }
 
   /** Parses a count or code, which some quarters write with a {@code .00} suffix. */
-  private static Long wholeNumber(String raw) {
+  static Long wholeNumber(String raw) {
     if (raw == null || raw.trim().isEmpty()) {
       return null;
     }
