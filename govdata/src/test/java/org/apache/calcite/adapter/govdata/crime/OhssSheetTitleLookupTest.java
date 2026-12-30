@@ -77,6 +77,40 @@ class OhssSheetTitleLookupTest {
     }
   }
 
+  @Test void fy2014IsCarriedFromThePreviousEditionAndEveryRowNamesItsEdition() throws Exception {
+    try (XSSFWorkbook workbook = workbook()) {
+      String url = "https://ohss.dhs.gov/sites/default/files/2026-12/"
+          + "2026_1223_ohss_yearbook_enforcement_fy2024.xlsx";
+      JsonNode rows = new ObjectMapper().readTree(
+          new DhsRemovalsByCriminalStatusTransformer().parseWorkbook(workbook, url));
+      int carried = 0;
+      for (JsonNode row : rows) {
+        if (row.get("fiscal_year").asInt() == 2014) {
+          carried++;
+          assertEquals(DhsRemovalsByCriminalStatusTransformer.CARRIED_EDITION,
+              row.get("source_edition").asText());
+        } else {
+          assertEquals("2026_1223_ohss_yearbook_enforcement_fy2024.xlsx",
+              row.get("source_edition").asText());
+        }
+      }
+      assertEquals(162, carried);
+      assertEquals(2 + 162, rows.size());
+    }
+  }
+
+  @Test void carriedYearIsNotDuplicatedWhenTheWorkbookHasIt() throws Exception {
+    try (XSSFWorkbook workbook = workbook()) {
+      JsonNode rows = new ObjectMapper().readTree(
+          new DhsRemovalsByCriminalStatusTransformer().parseWorkbook(workbook, "x/e.xlsx"));
+      int fy2015 = 0;
+      for (JsonNode row : rows) {
+        fy2015 += row.get("fiscal_year").asInt() == 2015 ? 1 : 0;
+      }
+      assertEquals(2, fy2015);
+    }
+  }
+
   @Test void missingTitleFailsInsteadOfReadingAnotherSheet() throws IOException {
     try (XSSFWorkbook workbook = workbook()) {
       assertThrows(IllegalStateException.class,

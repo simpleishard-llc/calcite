@@ -50,6 +50,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_ethanol_weekly",
       "eia_petroleum_product_supplied_monthly",
       "eia_drilling_activity",
+      "eia_biofuel_feedstocks",
+      "eia_biofuel_capacity",
       "eia_co2_emissions",
       "eia_steo_co2_forecast",
       "eia_steo_forecast"
@@ -61,7 +63,8 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
       "eia_power_plants",
       "eia_plant_generation",
       "eia_capacity_changes",
-      "eia_crude_oil_imports"
+      "eia_crude_oil_imports",
+      "eia_biofuel_supply"
   ));
 
   private static final Set<String> MSHA_TABLES = new HashSet<>(Arrays.asList(
@@ -91,6 +94,11 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> NRC_TABLES = new HashSet<>(Arrays.asList(
       "nrc_research_reactors"
+  ));
+
+  private static final Set<String> OUTAGE_TABLES = new HashSet<>(Arrays.asList(
+      "doe_electric_disturbances",
+      "eaglei_county_outages"
   ));
 
   @Override
@@ -149,6 +157,10 @@ public class EnergySchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : NRC_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "nrc", enabledSources));
+    }
+
+    for (final String tableName : OUTAGE_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "outages", enabledSources));
     }
 
     LOGGER.debug("Configured ENERGY schema hooks: enabledSources={}",
