@@ -7413,10 +7413,59 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Bacon voted for the Ukraine Support Act, which the White House was reported to say Trump would veto, voted to end the emergency behind the Canada tariffs, and publicly criticized Trump's Russia and tariff policies. In March and April 2025 he also voted for procedural rules that stalled tariff-termination resolutions.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", vote_date, roll_number, session_number, congress, legis_num, vote_question, vote_result, vote_cast FROM law.member_roll_call_votes WHERE chamber = 'House' AND congress = 119 AND bioguide_id = 'B001298' AND (legis_num IN ('H J RES 72','H J RES 73','H J RES 74','H R 2913','H RES 1224','H J RES 117','H J RES 91','H J RES 92') OR legis_num LIKE 'H J RES%' OR vote_question LIKE '%Discharge%' OR legis_num = 'H R 2913') ORDER BY vote_date, roll_number"
+    },
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, latest_action_text FROM law.bills WHERE congress = 119 AND ((bill_type='hjres' AND bill_number IN (72,117)) OR (bill_type='hres' AND bill_number IN (518,965,1224,1247,1140)) OR (bill_type='hr' AND bill_number=2913)) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "Roll Call interview",
+     "url": "https://rollcall.com/2026/12/29/don-bacon-not-done-with-politics"
+    },
+    {
+     "label": "Roll Call, Bacon on Russia policy",
+     "url": "https://rollcall.com/2025/12/12/bacon-calls-trump-the-new-chamberlain-over-russia-policy/"
+    },
+    {
+     "label": "Roll Call, tariff rule vote",
+     "url": "https://rollcall.com/2026/02/10/house-rejects-rule-that-would-block-floor-votes-to-end-tariffs"
+    },
+    {
+     "label": "ADN, Canada tariff vote",
+     "url": "https://www.adn.com/nation-world/2026/02/11/house-votes-to-rescind-trumps-tariffs-on-canada-in-rare-bipartisan-rebuke/"
+    },
+    {
+     "label": "ABC7, Canada tariff vote",
+     "url": "https://abc7.com/post/house-votes-slap-back-trumps-tariffs-canada-rare-bipartisan-rebuke-white-agenda/18587816/"
+    },
+    {
+     "label": "PBS, Ukraine bill passage",
+     "url": "https://www.pbs.org/newshour/politics/house-passes-bill-to-provide-more-ukraine-aid-and-impose-new-sanctions-on-russia"
+    },
+    {
+     "label": "Fox News, veto warning",
+     "url": "https://www.foxnews.com/politics/house-republicans-defy-trump-pass-ukraine-aid-package-headed-veto-fight"
+    },
+    {
+     "label": "H.Res. 211 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres211eh/html/BILLS-119hres211eh.htm"
+    },
+    {
+     "label": "H.Res. 313 text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres313eh/html/BILLS-119hres313eh.htm"
+    }
+   ],
+   "check_run": "q244/askamerica/2026-12-30"
   },
   {
    "id": 141,
