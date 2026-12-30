@@ -68,7 +68,7 @@ public class StatutesAtLargeProvider implements DataProvider {
   private static final Set<Integer> TREATY_ONLY_VOLUMES =
       new HashSet<Integer>(Arrays.asList(Integer.valueOf(7), Integer.valueOf(8)));
 
-  private static final Pattern STAT_CITATION = Pattern.compile("^(\\d+)A? Stat\\. ([A-Za-z]?\\d+)$");
+  private static final Pattern STAT_CITATION = Pattern.compile("^(\\d+)A? Stat\\. ([A-Za-z]?\\d+)");
 
   private static final SupremeCourtSite SITE =
       new SupremeCourtSite(1000L, new long[] {5000L, 15000L, 45000L, 90000L});
@@ -102,13 +102,18 @@ public class StatutesAtLargeProvider implements DataProvider {
     factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
     factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    Set<Map<String, Object>> seen = new HashSet<Map<String, Object>>();
     try (InputStream in = new BufferedInputStream(new FileInputStream(xml), 1 << 16)) { // local temp file
       XMLStreamReader r = factory.createXMLStreamReader(in);
       try {
         while (r.hasNext()) {
           if (r.next() == XMLStreamConstants.START_ELEMENT
               && "pLaw".equals(r.getLocalName())) {
-            rows.add(readLaw(r, volume, url));
+            Map<String, Object> row = readLaw(r, volume, url);
+            // GovInfo repeats a few laws verbatim within a volume; one row each
+            if (seen.add(row)) {
+              rows.add(row);
+            }
           }
         }
       } finally {
@@ -216,7 +221,7 @@ public class StatutesAtLargeProvider implements DataProvider {
           } else if ("citableAs".equals(name)) {
             if (value.isEmpty()) {
               // GovInfo prints an empty second citation for laws not yet paginated
-            } else if (STAT_CITATION.matcher(value).matches()) {
+            } else if (value.contains(" Stat. ")) {
               statCitation = value;
             } else {
               lawCitation = value;
@@ -257,19 +262,25 @@ public class StatutesAtLargeProvider implements DataProvider {
     }
 
     String startPage = null;
-    boolean citationInVolume = false;
+    Boolean citationInVolume = null;
     if (statCitation != null) {
+      // GovInfo's citation is kept verbatim, including its typos ("2 Stat. 329.", "4 Stat. 254s")
       Matcher m = STAT_CITATION.matcher(statCitation);
-      m.matches();
-      citationInVolume = Integer.parseInt(m.group(1)) == volume;
-      startPage = m.group(2);
+      if (m.find()) {
+        citationInVolume = Boolean.valueOf(Integer.parseInt(m.group(1)) == volume);
+        startPage = m.group(2);
+      }
     }
 
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     if (statCitation != null) {
       row.put("stat_citation", statCitation);
-      row.put("stat_page", startPage);
-      row.put("citation_in_volume", Boolean.valueOf(citationInVolume));
+      if (startPage != null) {
+        row.put("stat_page", startPage);
+      }
+      if (citationInVolume != null) {
+        row.put("citation_in_volume", citationInVolume);
+      }
     }
     row.put("document_type", docType);
     if (docNumber != null && !docNumber.isEmpty()) {

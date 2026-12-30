@@ -5782,6 +5782,8 @@ partitionedTables:
       the 93rd Congress (1973), which `bills` does not cover, and for the Statutes at Large
       citation of a later law. Not included: concurrent resolutions, proclamations, treaties,
       reorganization plans and constitutional amendments, which the same volumes print.
+      GovInfo repeats a few laws within a volume: identical repeats are one row, and three laws
+      printed twice with different text (volumes 11, 33 and 72) have a row for each printing.
       Pre-1973 laws are not codified here: `usc_sections.source_credit` names the Statutes at
       Large page of a section's enactments, which joins to `stat_citation`.
 
@@ -5805,24 +5807,24 @@ partitionedTables:
         comment: True when the volume in stat_citation is the volume the law is printed in (the volume partition); false when GovInfo's citation names another volume, which it does for some laws of a dozen volumes (12, 17, 36, 44, 53, 68, 108, 119, 122, 124 and others) and means the citation's page is not reliable either; null when stat_citation is null
       - name: document_type
         type: string
-        nullable: false
-        comment: How the volume numbers the law - Public Law, Private Law (from 1951) or Chapter (before), as GovInfo types it
+        nullable: true
+        comment: How the volume numbers the law - Public Law, Private Law (from 1951) or Chapter (before), as GovInfo types it; null for the two entries of volume 44 (the 1926 Code of Laws and the act enacting it), for which GovInfo gives no metadata
       - name: document_number
         type: string
         nullable: true
         comment: Public or Private Law number within its Congress (733 for Public Law 87-733) or the chapter number within the session (a Roman numeral in volume 1); null for the three Revised Statutes compilations in volume 18, which have none
       - name: public_private
         type: string
-        nullable: false
-        comment: public or private
+        nullable: true
+        comment: public or private; null where document_type is null
       - name: law_citation
         type: string
         nullable: true
-        comment: Public Law or Private Law citation as printed (Public Law 87-733); null for laws numbered by chapter
+        comment: Public Law or Private Law citation as printed (Public Law 87-733); null for laws numbered by chapter, and for the roughly 490 laws of volumes 69 to 110 whose record GovInfo gives no such citation (the number is in the title)
       - name: title
         type: string
-        nullable: false
-        comment: Title GovInfo gives the law - the long title of the act, or for the early volumes the chapter label followed by it
+        nullable: true
+        comment: Title GovInfo gives the law - the long title of the act, or for the early volumes the chapter label followed by it; null for 17 laws GovInfo gives none (some private laws of volumes 48 and 62, and the two volume 44 entries), for which official_title may have it
       - name: official_title
         type: string
         nullable: true

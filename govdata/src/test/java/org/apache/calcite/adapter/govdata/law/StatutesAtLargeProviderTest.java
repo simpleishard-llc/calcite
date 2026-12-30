@@ -80,4 +80,29 @@ class StatutesAtLargeProviderTest {
       assertEquals(Boolean.TRUE, row.get("citation_in_volume"));
     }
   }
+
+  @Test void keepsMalformedCitationAndDropsVerbatimRepeats() throws Exception {
+    String law = "<component><pLaw><meta><dc:title>Chap. I: x.</dc:title>"
+        + "<citableAs>2 Stat. 329.</citableAs><dc:date>1802-01-01</dc:date>"
+        + "<dc:type>Chapter</dc:type><docNumber>I</docNumber><congress>7</congress>"
+        + "<session>1</session><publicPrivate>public</publicPrivate></meta>"
+        + "<main><longTitle><officialTitle>x.</officialTitle></longTitle>"
+        + "<section><content>Be it enacted, that the law is a law.</content></section></main>"
+        + "</pLaw></component>";
+    String xml = "<statutesAtLarge xmlns=\"http://schemas.gpo.gov/xml/uslm\" "
+        + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><main>" + law + law + "</main>"
+        + "</statutesAtLarge>";
+    File f = File.createTempFile("statute-test-", ".xml");
+    try {
+      java.nio.file.Files.write(f.toPath(), xml.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      List<Map<String, Object>> rows = StatutesAtLargeProvider.parse(f, 2, "test");
+      assertEquals(1, rows.size());
+      assertEquals("2 Stat. 329.", rows.get(0).get("stat_citation"));
+      assertEquals("329", rows.get(0).get("stat_page"));
+      assertEquals(Boolean.TRUE, rows.get(0).get("citation_in_volume"));
+      assertFalse(rows.get(0).containsKey("law_citation"));
+    } finally {
+      java.nio.file.Files.deleteIfExists(f.toPath());
+    }
+  }
 }

@@ -4030,21 +4030,19 @@ FROM (
 INSERT INTO dq_results
 SELECT 'law', 'statutes_at_large', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'NULL document_type, public_private, title, source_url or law_text rows'
+  n, 0, 'NULL source_url or law_text rows (document_type, public_private and title are null for 17 laws the source gives none)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
-      WHERE document_type IS NULL
-         OR public_private IS NULL OR title IS NULL
-         OR source_url IS NULL OR law_text IS NULL);
+      WHERE source_url IS NULL OR law_text IS NULL);
 
--- T6: primary key uniqueness (volume, stat_citation, document_type, document_number, title)
+-- T6: primary key uniqueness (volume, stat_citation, document_type, document_number, title, text)
 INSERT INTO dq_results
 SELECT 'law', 'statutes_at_large', 'T6_pk_unique',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Duplicate (volume, stat_citation, document_type, document_number, title) keys (volume 18's three Revised Statutes compilations have no number)'
+  n, 0, 'Duplicate (volume, stat_citation, document_type, document_number, title, text) keys (the three Revised Statutes compilations of volume 18 have no number)'
 FROM (SELECT COUNT(*) AS n FROM (
-        SELECT volume, stat_citation, document_type, document_number, title
+        SELECT volume, stat_citation, document_type, document_number, title, md5(law_text)
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
-        GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) > 1));
+        GROUP BY 1, 2, 3, 4, 5, 6 HAVING COUNT(*) > 1));
 
 -- T7: citation_in_volume agrees with stat_citation, and is null exactly when there is no citation
 INSERT INTO dq_results
@@ -4074,14 +4072,13 @@ SELECT 'law', 'statutes_at_large', 'T7_text_present',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
       WHERE LENGTH(law_text) < 40);
 
--- T7: a 20th-century Public Law row carries its citation; chapter-numbered rows do not
+-- T7: a Chapter-numbered law has no Public Law citation (a Public Law row may lack one: the source gives none for about 490 laws of volumes 69-110)
 INSERT INTO dq_results
 SELECT 'law', 'statutes_at_large', 'T7_law_citation_matches_type',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Public Law / Private Law rows without law_citation, or Chapter rows with one'
+  n, 0, 'Chapter rows carrying a law_citation'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
-      WHERE (document_type IN ('Public Law', 'Private Law') AND law_citation IS NULL)
-         OR (document_type = 'Chapter' AND law_citation IS NOT NULL));
+      WHERE document_type = 'Chapter' AND law_citation IS NOT NULL);
 
 -- T8: when volume 76 is loaded, the Cuba resolution (Public Law 87-733) is there with its text
 INSERT INTO dq_results
