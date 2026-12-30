@@ -4624,10 +4624,45 @@
      "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "ABC News reported that the president did not seek congressional authorization for the Cuba strikes, and his Dec. 28 remarks describe phone calls informing members and a claim that he could act, not a request for an AUMF or declaration of war. No record of such a request was found.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND (title ILIKE '%Cuba%' OR title ILIKE '%authorization for use of%force%' OR title ILIKE '%declar%war%') ORDER BY introduced_date DESC, bill_type, bill_number FETCH FIRST 60 ROWS ONLY"
+    },
+    {
+     "label": "ABC News, Congress demands answers on Cuba strikes",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "Rev transcript of Dec. 28 press conference (excerpts)",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Senate Democrats' Dec. 29 letter",
+     "url": "https://www.murray.senate.gov/murray-hickenlooper-schumer-kaine-schiff-and-colleagues-demand-answers-from-trump-on-u-s-military-action-in-cuba/"
+    },
+    {
+     "label": "NBC4 Washington/AP",
+     "url": "https://www.nbcwashington.com/news/national-international/why-has-the-us-launched-strikes-against-cuba/4200464/"
+    },
+    {
+     "label": "NBC News live blog (excerpts)",
+     "url": "https://nbcnews.com/world/cuba/live-blog/live-updates-us-launches-precision-strike-cuba-trump-rcna616709"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/trumps-havana-strike-lights-fuse-war-powers-showdown"
+    }
+   ],
+   "check_run": "q227/askamerica/2026-12-30"
   },
   {
    "id": 89,
