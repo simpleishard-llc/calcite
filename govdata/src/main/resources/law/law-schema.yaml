@@ -9515,6 +9515,11 @@ constraints:
         targetTable: discharge_petitions
         targetColumns: [congress, petition_number]
 
+  nlrb_cases:
+    # No foreign key to another law table: the NLRB export carries a case number, a region and
+    # free-text names, and no identifier shared with any other schema.
+    primaryKey: [case_number]
+
   member_roll_call_votes:
     # No primaryKey and no foreign key: older House files carry no bioguide_id, so a member is not
     # identified by one column across the whole table, and bill_recorded_votes declares no primary
