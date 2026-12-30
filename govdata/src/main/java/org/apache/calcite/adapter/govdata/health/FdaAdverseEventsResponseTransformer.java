@@ -10,15 +10,27 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.Closeable;
+import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * Flattens one page of openFDA FAERS adverse event results.
@@ -27,15 +39,163 @@ import java.util.Map;
  * the first suspect drug in {@code patient.drug[]}, and reactions from
  * {@code patient.reaction[].reactionmeddrapt} joined with commas.
  *
- * <p>Streaming: each partition file is requested once and its rows are produced as they are
- * parsed.
+ * <p>The request URL is one publication quarter's directory. openFDA can publish a report
+ * twice within a quarter, the two entries differing in {@code transmissiondate}; the table
+ * holds the one transmitted last (the later entry in file order when the dates are equal). All
+ * of the quarter's files are therefore downloaded and indexed by report ID before any row is
+ * produced.
+ *
+ * <p>Streaming: each file is requested once and its rows are produced as they are parsed.
  */
 public class FdaAdverseEventsResponseTransformer extends AbstractOpenFdaResponseTransformer
     implements StreamingResponseTransformer {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(FdaAdverseEventsResponseTransformer.class);
+  private static final String ENDPOINT = "results.drug.event";
+
+  private final String indexUrl;
+
+  public FdaAdverseEventsResponseTransformer() {
+    this(OpenFdaPartitionResolver.DOWNLOAD_JSON);
+  }
+
+  FdaAdverseEventsResponseTransformer(String indexUrl) {
+    this.indexUrl = indexUrl;
+  }
+
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
       throws IOException {
-    return streamBulkRows(context);
+    String directory = context.getUrl();
+    List<String> urls = OpenFdaPartitionResolver.filesInDirectory(
+        readIndex(context.getRateLimit()), ENDPOINT, directory);
+    if (urls.isEmpty()) {
+      throw new IOException("openFDA download.json lists no " + ENDPOINT + " files under "
+          + directory);
+    }
+    return new QuarterRows(directory, urls, context.getRateLimit());
+  }
+
+  private JsonNode readIndex(HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    File index = download(indexUrl, ".json", rateLimit);
+    try {
+      return MAPPER.readTree(index);
+    } finally {
+      delete(index);
+    }
+  }
+
+  /** Where the retained transmission of a report is, and when it was transmitted. */
+  private static final class Transmission {
+    private final String date;
+    private final int file;
+    private final int position;
+
+    Transmission(String date, int file, int position) {
+      this.date = date;
+      this.file = file;
+      this.position = position;
+    }
+  }
+
+  /** The rows of one quarter's files, one per report. */
+  private final class QuarterRows implements Iterator<Map<String, Object>>, Closeable {
+    private final List<String> urls;
+    private final List<File> zips = new ArrayList<File>();
+    private final List<BitSet> superseded = new ArrayList<BitSet>();
+    private Iterator<Map<String, Object>> current;
+    private int next;
+
+    QuarterRows(String directory, List<String> urls, HttpSourceConfig.RateLimitConfig rateLimit)
+        throws IOException {
+      this.urls = urls;
+      boolean indexed = false;
+      try {
+        Map<String, Transmission> reports = new HashMap<String, Transmission>();
+        int dropped = 0;
+        for (int i = 0; i < urls.size(); i++) {
+          zips.add(download(urls.get(i), ".zip", rateLimit));
+          superseded.add(new BitSet());
+          dropped += index(i, reports);
+        }
+        LOGGER.info("openFDA quarter {}: {} file(s), {} report(s), {} earlier transmission(s) "
+            + "dropped", directory, urls.size(), reports.size(), dropped);
+        indexed = true;
+      } finally {
+        if (!indexed) {
+          close();
+        }
+      }
+    }
+
+    /** Adds one file's reports to {@code reports} and returns how many entries it superseded. */
+    private int index(final int file, final Map<String, Transmission> reports)
+        throws IOException {
+      final String url = urls.get(file);
+      final int[] dropped = new int[1];
+      scanPartition(url, zips.get(file), new RecordVisitor() {
+        @Override public void visit(int position, JsonNode record) throws IOException {
+          String id = text(record, "safetyreportid");
+          if (id == null) {
+            throw new IOException("Record " + position + " has no safetyreportid in " + url);
+          }
+          Transmission entry =
+              new Transmission(text(record, "transmissiondate"), file, position);
+          Transmission other = reports.put(id, entry);
+          if (other == null) {
+            return;
+          }
+          if (entry.date == null || other.date == null) {
+            throw new IOException("Report " + id + " appears twice and an entry has no "
+                + "transmissiondate in " + url);
+          }
+          Transmission loser = other;
+          if (entry.date.compareTo(other.date) < 0) {
+            reports.put(id, other);
+            loser = entry;
+          }
+          superseded.get(loser.file).set(loser.position);
+          dropped[0]++;
+        }
+      });
+      return dropped[0];
+    }
+
+    @Override public boolean hasNext() {
+      while (current == null || !current.hasNext()) {
+        if (next >= zips.size()) {
+          return false;
+        }
+        try {
+          current = readPartition(urls.get(next), zips.get(next), superseded.get(next));
+        } catch (IOException e) {
+          throw new UncheckedIOException("Failed reading openFDA partition " + urls.get(next), e);
+        }
+        next++;
+      }
+      return true;
+    }
+
+    @Override public Map<String, Object> next() {
+      if (!hasNext()) {
+        throw new NoSuchElementException();
+      }
+      return current.next();
+    }
+
+    @Override public void close() throws IOException {
+      try {
+        if (current instanceof Closeable) {
+          ((Closeable) current).close();
+        }
+      } finally {
+        for (File zip : zips) {
+          delete(zip);
+        }
+        next = zips.size();
+        current = null;
+      }
+    }
   }
 
   @Override public String transform(String response, RequestContext context) {
@@ -74,10 +234,6 @@ public class FdaAdverseEventsResponseTransformer extends AbstractOpenFdaResponse
           primaryDrug = drug;
           break;
         }
-      }
-      // Fallback to first drug if no suspect found
-      if (primaryDrug == MAPPER.createObjectNode() && drugs.size() > 0) {
-        primaryDrug = drugs.get(0);
       }
     }
     put(row, "primary_drug", text(primaryDrug, "medicinalproduct"));
