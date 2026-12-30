@@ -3915,10 +3915,75 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "No request from Trump to Congress to authorize the war with Iran or the December 28 Cuba strikes appears in anything read, and on May 1, 2026, asked whether he would seek authorization for Iran, he answered that he did not think what was being asked was constitutional. The Cuba part is current only through December 30, two days after the strikes.",
+   "evidence": [
+    {
+     "label": "fedregister.presidential_documents (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#presidential_documents-table",
+     "askamerica": true,
+     "sql": "SELECT package_id, date_issued, title, SUBSTRING(body_text, POSITION('War Powers' IN body_text) - 1200, 2600) AS excerpt_wp, SUBSTRING(body_text, POSITION('uthorization' IN body_text) - 900, 1800) AS excerpt_auth FROM fedregister.presidential_documents WHERE package_id IN ('DCPD-202600299','DCPD-202600380') ORDER BY package_id"
+    },
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, sponsor_full_name, sponsor_is_by_request, title, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND bill_type IN ('hjres','sjres') AND (title ILIKE '%Authorization for Use of Military Force%' OR title ILIKE '%authorize the use of%Armed Forces%' OR title ILIKE '%authorize the use of military force%' OR sponsor_is_by_request = TRUE) AND (title ILIKE '%Iran%' OR title ILIKE '%Cuba%') ORDER BY introduced_date, bill_type, bill_number"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/democrats-prepare-flex-newfound-power-threat-defund-trump-wars"
+    },
+    {
+     "label": "March 2 war powers letter",
+     "url": "https://www.justsecurity.org/wp-content/uploads/2026/03/wpr-report-operation-epic-fury-march-2-2025.pdf"
+    },
+    {
+     "label": "NBC on May 1 letters",
+     "url": "https://www.nbcnews.com/politics/white-house/trump-congressional-authorization-iran-military-operation-war-powers-rcna343094"
+    },
+    {
+     "label": "PBS/AP on May 1 letter",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-deadline-for-congress-to-approve-iran-war-doesnt-apply-claiming-hostilities-have-terminated"
+    },
+    {
+     "label": "Reuters on July 10 letter",
+     "url": "https://www.usnews.com/news/world/articles/2026-07-13/trump-sends-congress-formal-notice-that-iran-conflict-has-resumed"
+    },
+    {
+     "label": "Axios on June funding request (archive)",
+     "url": "https://web.archive.org/web/2026/https://www.axios.com/2026/06/25/trump-white-house-congress-request-iran-war-us-farmers-ebola"
+    },
+    {
+     "label": "Congressional Record, Dec 10",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm"
+    },
+    {
+     "label": "Breitbart on Dec 18 defense bill remarks",
+     "url": "https://www.breitbart.com/politics/2026/12/18/trump-urges-congress-pass-defense-bill-finish-job-iran/"
+    },
+    {
+     "label": "ABC on Cuba strikes",
+     "url": "https://abcnews.com/Politics/reckless-warmongering-congress-demands-answers-cuba-strikes/story?id=139210370"
+    },
+    {
+     "label": "NBC Washington/AP on Cuba",
+     "url": "https://www.nbcwashington.com/news/national-international/why-has-the-us-launched-strikes-against-cuba/4200464/"
+    },
+    {
+     "label": "FactCheck.org on Cuba",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Constitution Center on Cuba",
+     "url": "https://constitutioncenter.org/blog/united-states-military-action-in-cuba-raises-familiar-constitutional-questions"
+    },
+    {
+     "label": "Senate Democrats' Dec 29 letter",
+     "url": "https://www.hickenlooper.senate.gov/wp-content/uploads/2026/12/Hickenlooper-Cuba-Military-Action-Letter.pdf"
+    }
+   ],
+   "check_run": "q220/askamerica/2026-12-30"
   },
   {
    "id": 76,
