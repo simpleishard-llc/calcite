@@ -197,11 +197,12 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_
 
 -- T7: only the latest vintage lands -- the dated in-season vintages ('YEAR - ... FORECAST' /
 -- 'YEAR - ... ACREAGE') must be dropped by NassQuickStatsTransformer, else vintages stack under
--- one key.
+-- one key. 'MARKETING YEAR' is not a vintage: it is the single published HOPS - PRICE RECEIVED
+-- value for the marketing year (one row per geography, no dated variants), so it is accepted.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_estimates_current', 'T7_latest_vintage_only',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with reference_period_desc <> ''YEAR'''
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true) WHERE reference_period_desc <> 'YEAR');
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with a dated reference_period_desc (YEAR - ...)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true) WHERE reference_period_desc LIKE 'YEAR - %');
 
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_estimates_current', 'T8_pk_duplication',
