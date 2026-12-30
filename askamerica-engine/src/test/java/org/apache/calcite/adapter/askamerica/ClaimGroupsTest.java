@@ -784,6 +784,7 @@ class ClaimGroupsTest {
     assertNotNull(refusal);
     assertTrue(refusal.contains("names no difference between the claim and the evidence"),
         refusal);
+    assertTrue(refusal.contains("state that in `misleading_framing`"), refusal);
   }
 
   /** Daily eval q14, run inaccuracy-r1 (2026-11-11): five 'mostly true' verdicts whose
@@ -915,6 +916,31 @@ class ClaimGroupsTest {
         .path("accuracy_score").asInt());
     assertEquals(1, pinocchios(claims));
     assertEquals("are mostly accurate", headlineClause(claims));
+  }
+
+  /** Daily eval news q9 (2026-12-30): the headline said "accurate" over two topics the quoted
+   *  forecaster got wrong. */
+  @Test void theHeadlineCountsQuotedClaimsThatFailed() {
+    ArrayNode claims = allTrueAuthorClaims();
+    ObjectNode quoted = claim("Drought covers half of the state", "subject_claims",
+        "partially false");
+    quoted.put("speaker", "A forecaster");
+    claims.add(quoted);
+    ObjectNode held = claim("Reservoirs are mostly full", "subject_claims", "mostly true");
+    held.put("speaker", "A forecaster");
+    claims.add(held);
+    ObjectNode unconfirmed = claim("Rain is likely", "subject_claims", "unsupported");
+    unconfirmed.put("speaker", "A forecaster");
+    claims.add(unconfirmed);
+    String clause = headlineClause(claims);
+    assertTrue(clause.endsWith("; 1 quoted claim is partially false or worse"), clause);
+    ObjectNode second = claim("No county has a ban", "subject_claims", "false");
+    second.put("speaker", "A forecaster");
+    claims.add(second);
+    clause = headlineClause(claims);
+    assertTrue(clause.endsWith("; 2 quoted claims are partially false or worse"), clause);
+    String subject = "The Ledger article's claims about drought and burn bans";
+    assertNull(ClaimScoring.headlineProblem(headline(subject, claims), clause));
   }
 
   @Test void sourcesRelayedAccuratelyOrUnconfirmedStillAllowZeroPinocchios() {
