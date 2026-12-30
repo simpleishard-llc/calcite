@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
+import org.apache.calcite.adapter.govdata.CurlDownload;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -51,7 +52,7 @@ import java.util.Set;
  * }</pre>
  * The full export is ~19k lines, so this class implements {@link StreamingResponseTransformer}:
  * {@code HttpSource} calls {@link #fetchAndTransform} directly, which downloads the export to a temp
- * file ({@link UsitcHtsDownload}) and streams one array element at a time — heap stays O(1) per row.
+ * file ({@link CurlDownload}) and streams one array element at a time — heap stays O(1) per row.
  *
  * <p>The export carries no {@code year} or {@code hs6} field. Each row is stamped with the current
  * HTS revision year (UTC calendar year — the export always serves the current revision) so the
@@ -88,7 +89,7 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
     Path export = Files.createTempFile("hts-export-", ".json");
     boolean opened = false;
     try {
-      UsitcHtsDownload.download(url, context.getHeaders(), export);
+      CurlDownload.download(url, context.getHeaders(), export);
       JsonParser parser = JSON_FACTORY.createParser(Files.newInputStream(export));
       try {
         JsonToken first = parser.nextToken();
