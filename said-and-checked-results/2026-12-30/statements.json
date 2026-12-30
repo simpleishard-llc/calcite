@@ -5898,7 +5898,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "false",
-   "finding": "Hoyer first won his House seat in a May 19, 1981 special election and was sworn in on June 3, 1981, in the 97th Congress. Durbin first won in 1982 and began serving on January 3, 1983, in the 98th Congress, so they were not in the same freshman class.",
+   "finding": "House records show Hoyer entered the House through a special election, serving from May 19, 1981, in the 97th Congress. Durbin was first elected to the next Congress and began serving on January 3, 1983, so they were not in the same freshman class.",
    "evidence": [
     {
      "label": "officials.house_election_results (queried Dec. 30, 2026)",
@@ -5919,10 +5919,6 @@
     {
      "label": "House History, Art & Archives: Durbin (matching excerpts)",
      "url": "https://history.house.gov/People/Listing/D/DURBIN,-Richard-Joseph-(D000563)/"
-    },
-    {
-     "label": "Hoyer House press release, June 4, 2007 (sworn in June 3, 1981)",
-     "url": "https://hoyer.house.gov/content/hoyer-becomes-longest-serving-maryland-member-us-house"
     },
     {
      "label": "Hoyer House biography",
@@ -6009,10 +6005,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Openly LGBTQ candidates won House seats that Republicans had held, including IN-05 (won by the Republican by about 19 points in 2024) and TN-04 (a district CBS calls deep red), as well as AZ-06, NY-17 and CA-48, spanning the Midwest, South, West and Northeast. \"Places you wouldn't think\" is loose, but IN-05 and TN-04 fit any ordinary reading; TN-04 and CA-48 were redrawn after 2024, and CA-48 became much more Democratic.",
+   "evidence": [
+    {
+     "label": "officials.house_election_results (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#house_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_postal, district, candidate, party_major, SUM(candidate_votes) AS votes, MAX(total_votes) AS total FROM officials.house_election_results WHERE \"year\"=2024 AND ((state_postal='IN' AND district=5) OR (state_postal='TN' AND district=4) OR (state_postal='AZ' AND district=6) OR (state_postal='NY' AND district=17) OR (state_postal='CA' AND district=48)) AND party_major IN ('D','R') GROUP BY \"year\", state_postal, district, candidate, party_major ORDER BY state_postal, district, votes DESC"
+    },
+    {
+     "label": "Roll Call 2026-12-30",
+     "url": "https://rollcall.com/2026/12/30/lgbtq-democrats-congress-record-class"
+    },
+    {
+     "label": "CBS News list of flipped districts",
+     "url": "https://cbsnews.com/news/house-districts-flipped-2026-midterm-elections"
+    },
+    {
+     "label": "Equality PAC winners list",
+     "url": "https://lgbtequalitypac.org/equality-pac-makes-history-18-openly-lgbtq-candidates-elected-to-congress-in-2026-midterms/"
+    },
+    {
+     "label": "Washington Blade",
+     "url": "https://www.washingtonblade.com/2026/11/04/record-number-lgbtq-lawmakers-elected-congress-midterms/"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-30"
   },
   {
    "id": 116,
@@ -6041,10 +6060,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The 120th Congress is set to have 19 openly LGBTQ members (17 in the House, including a non-voting delegate, and 2 senators), against an earlier peak of 14 in the 119th and 13 voting members when the 118th and 119th began. The full caucus roster including allies was not read, and these are members-elect until January 3, 2027.",
+   "evidence": [
+    {
+     "label": "Equality PAC",
+     "url": "https://lgbtequalitypac.org/equality-pac-makes-history-18-openly-lgbtq-candidates-elected-to-congress-in-2026-midterms/"
+    },
+    {
+     "label": "Pew, 119th Congress LGBTQ members",
+     "url": "https://www.pewresearch.org/short-reads/2025/01/30/119th-congress-lgbtq-members-include-first-trans-representative/"
+    },
+    {
+     "label": "Congressional Equality Caucus, 119th leadership",
+     "url": "https://equality.house.gov/about"
+    },
+    {
+     "label": "Washington Blade",
+     "url": "https://www.washingtonblade.com/2026/11/04/record-number-lgbtq-lawmakers-elected-congress-midterms/"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-30"
   },
   {
    "id": 117,
@@ -6118,10 +6154,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A Speaker's policy announced January 3, 2025 reserves single-sex restrooms, changing rooms and locker rooms in areas of the Capitol under the Speaker's control for people of that \"biological sex\", enforced by the Sergeant-at-Arms; this barred McBride from the women's restrooms. It was not part of the rules package, and private office and unisex restrooms remained available.",
+   "evidence": [
+    {
+     "label": "Congressional Record, January 3, 2025 (PDF page 26)",
+     "url": "https://www.congress.gov/119/crec/2025/01/03/171/1/CREC-2025-01-03-v171.pdf"
+    },
+    {
+     "label": "Roll Call on the Speaker's statement and McBride saying she would follow the rules",
+     "url": "https://rollcall.com/2024/11/20/johnson-targets-transgender-bathroom-access-throwing-weight-behind-mace/"
+    },
+    {
+     "label": "Washington Blade, April 2026, saying the rule barred McBride",
+     "url": "https://www.washingtonblade.com/2026/04/29/rep-sarah-mcbride-reflects-on-first-year-in-congress-amid-political-backlash/"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-30"
   },
   {
    "id": 119,
@@ -6150,10 +6199,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In Pew's survey of Sept. 28 to Oct. 4, 2026, 84% of registered voters called the economy very important, against 59% for immigration, 46% for abortion and 23% for gay, lesbian or transgender policies, the lowest of 16 issues. NBC's exit poll also ranked the economy first (39% named it the most important issue, with the state of democracy next at 32%).",
+   "evidence": [
+    {
+     "label": "Pew, October 8, 2026",
+     "url": "https://www.pewresearch.org/politics/2026/10/08/economy-ranks-as-top-issue-in-midterms-for-all-voters-but-partisans-differ-over-the-importance-of-other-issues/"
+    },
+    {
+     "label": "NBC News Exit Poll",
+     "url": "https://www.nbcnews.com/politics/2026-election/exit-poll-trump-midterms-voters-economy-disapproval-rcna607045"
+    },
+    {
+     "label": "CNBC Voter Poll",
+     "url": "https://www.cnbc.com/2026/11/04/2026-midterms-trump-economy-iran-war.html"
+    }
+   ],
+   "check_run": "q238/askamerica/2026-12-30"
   },
   {
    "id": 120,
