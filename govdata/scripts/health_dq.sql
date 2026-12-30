@@ -6352,6 +6352,27 @@ SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_b
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+);
 
 -- TABLE: cdc_wonder_deaths_by_113_cause_age
 -- (NCHS 113 Selected Causes of Death by ten-year age group, year by cause by age)
@@ -6379,20 +6400,9 @@ SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T4_all_null_cols',
   CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
 FROM (
   SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
-  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
   WHERE null_percentage = 100.0
     AND column_name NOT IN ('type')
-);
-
-INSERT INTO dq_results
-SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T5_all_same_value',
-
-  FROM (
-    SELECT column_name, null_percentage
-    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
-    WHERE null_percentage = 100.0
-      AND column_name NOT IN ('type')
-  )
 );
 
 INSERT INTO dq_results
@@ -6402,7 +6412,7 @@ SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T5_all_same_value',
   CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
 FROM (
   SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
-  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
   WHERE approx_unique <= 1
     AND column_name NOT IN ('type')
 );
@@ -6545,14 +6555,6 @@ SELECT 'health', 'nchs_death_rates_life_expectancy', 'T7_black_male_1993_anchor'
   CASE WHEN v = 1631.1 THEN 'pass' ELSE 'fail' END,
   v, 1631.1, '1993 Black male age-adjusted death rate as published'
 FROM (SELECT MAX(age_adjusted_death_rate) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) WHERE year = 1993 AND race = 'Black' AND sex = 'Male');
-
-  FROM (
-    SELECT column_name, approx_unique
-    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
-    WHERE approx_unique <= 1
-      AND column_name NOT IN ('type')
-  )
-);
 
 INSERT INTO dq_results
 SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T6_pk_nulls',
