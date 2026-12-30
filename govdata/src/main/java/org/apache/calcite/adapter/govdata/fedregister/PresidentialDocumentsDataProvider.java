@@ -75,6 +75,10 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
   private static final long API_INTERVAL_MS = 3600L;
   private static final long CONTENT_INTERVAL_MS = 500L;
   private static final int RANGE_MARGIN = 40;
+  // One rolling package per year each; the date issued moves with every republication, and the
+  // listing omits them in months where they were last republished.
+  private static final String[] SUPPLEMENT_NAMES =
+      {"ACTSAPPROVED", "CHECKLIST", "DIGEST", "NOMINATIONS"};
 
   /** A non-retryable HTTP status from govinfo. */
   private static final class HttpStatusException extends IOException {
@@ -118,7 +122,7 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
       summaries.put(id, s);
     }
     int recovered = 0;
-    for (String id : unlistedNumberedIds(packageIds)) {
+    for (String id : unlistedIds(packageIds, year)) {
       JsonNode s = readSummary(id, apiKey, rawCache);
       if (s != null && inWindow(text(s, "dateIssued"), from, to)) {
         summaries.put(id, s);
@@ -136,12 +140,12 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
   }
 
   /**
-   * Numbered ids near the listed range that the listing did not return. The published listing is
+   * Ids the listing did not return: the yearly supplement packages and numbered ids near the listed range. The published listing is
    * not a complete index of the collection: it omits packages whose summary still resolves, and
    * which packages it omits changes between calls. Numbers are issued sequentially within a
    * year, so every number within {@link #RANGE_MARGIN} of the listed range is probed directly.
    */
-  private static List<String> unlistedNumberedIds(List<String> listed) {
+  private static List<String> unlistedIds(List<String> listed, int year) {
     int lo = Integer.MAX_VALUE;
     int hi = Integer.MIN_VALUE;
     String prefix = null;
@@ -156,6 +160,12 @@ public class PresidentialDocumentsDataProvider implements CachingDataProvider {
       }
     }
     List<String> out = new ArrayList<String>();
+    for (String name : SUPPLEMENT_NAMES) {
+      String id = PACKAGE_PREFIX + year + name;
+      if (!have.contains(id)) {
+        out.add(id);
+      }
+    }
     if (prefix == null) {
       return out;
     }
