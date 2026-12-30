@@ -63,6 +63,7 @@ public final class IcebergPartitionDeleteRunner {
     String column = null;
     String value = null;
     boolean execute = false;
+    boolean nullPartition = false;
 
     for (int i = 0; i < args.length; i++) {
       String a = args[i];
@@ -74,6 +75,8 @@ public final class IcebergPartitionDeleteRunner {
         column = args[++i];
       } else if ("--value".equals(a) && i + 1 < args.length) {
         value = args[++i];
+      } else if ("--null-partition".equals(a)) {
+        nullPartition = true;
       } else if ("--execute".equals(a)) {
         execute = true;
       } else if ("--help".equals(a) || "-h".equals(a)) {
@@ -86,7 +89,8 @@ public final class IcebergPartitionDeleteRunner {
       }
     }
 
-    if (warehouse == null || tablesCsv == null || column == null || value == null) {
+    if (warehouse == null || tablesCsv == null || column == null
+        || (value == null) == !nullPartition) {
       usage();
       System.exit(2);
       return;
@@ -112,7 +116,8 @@ public final class IcebergPartitionDeleteRunner {
         ? "MODE: EXECUTE — rows will be deleted"
         : "MODE: DRY RUN — nothing will be changed (pass --execute to delete)");
     System.out.println("Warehouse: " + base);
-    System.out.println("Filter:    " + column + " = " + value);
+    System.out.println("Filter:    " + column
+        + (nullPartition ? " partition value is null (whole data files)" : " = " + value));
     System.out.println();
 
     int failures = 0;
@@ -121,6 +126,21 @@ public final class IcebergPartitionDeleteRunner {
       try {
         Table table = S3FileIOTables.loadWritable(path, s3Config);
 
+        if (nullPartition) {
+          IcebergTableWriter writer = new IcebergTableWriter(table, null);
+          List<org.apache.iceberg.DataFile> files = writer.filesWithNullPartition(column);
+          long rows = 0;
+          for (org.apache.iceberg.DataFile f : files) {
+            rows += f.recordCount();
+          }
+          System.out.printf("%-26s %,12d rows in %d file(s) with a null %s partition%n",
+              tableName, rows, files.size(), column);
+          if (execute && !files.isEmpty()) {
+            writer.deleteDataFiles(files);
+            System.out.printf("%-26s deleted%n", tableName);
+          }
+          continue;
+        }
         long matching = countMatching(table, column, value);
         System.out.printf("%-26s %,12d rows match%n", tableName, matching);
 
@@ -183,7 +203,9 @@ public final class IcebergPartitionDeleteRunner {
 
   private static void usage() {
     System.out.println("Usage: IcebergPartitionDeleteRunner --warehouse <path> --tables <t1,t2,...>");
-    System.out.println("                                    --column <name> --value <v> [--execute]");
+    System.out.println("                                    --column <name> (--value <v> | --null-partition)");
+    System.out.println("                                    [--execute]");
+    System.out.println("--null-partition removes whole data files whose partition value for the column is null.");
     System.out.println();
     System.out.println("Deletes rows matching column=value from each table, in place.");
     System.out.println("Defaults to a dry run; --execute performs the delete.");

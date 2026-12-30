@@ -767,6 +767,53 @@ public class IcebergTableWriter {
   }
 
   /**
+   * Data files whose partition tuple has no value for {@code column}: the files an overwrite of
+   * the table's real partitions can never replace, because a replace matches on the value.
+   *
+   * @param column a partition column of the table's current spec
+   * @return the live data files with a null partition value for that column
+   */
+  public List<org.apache.iceberg.DataFile> filesWithNullPartition(String column)
+      throws IOException {
+    List<org.apache.iceberg.DataFile> matches = new ArrayList<org.apache.iceberg.DataFile>();
+    table.refresh();
+    try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.FileScanTask> tasks =
+             table.newScan().planFiles()) {
+      for (org.apache.iceberg.FileScanTask task : tasks) {
+        org.apache.iceberg.PartitionSpec spec = table.specs().get(task.file().specId());
+        int idx = -1;
+        for (int i = 0; i < spec.fields().size(); i++) {
+          if (column.equals(spec.fields().get(i).name())) {
+            idx = i;
+          }
+        }
+        if (idx >= 0 && task.file().partition().get(idx, Object.class) == null) {
+          matches.add(task.file());
+        }
+      }
+    }
+    return matches;
+  }
+
+  /**
+   * Removes whole data files from the table in one snapshot.
+   *
+   * @param files files returned by {@link #filesWithNullPartition(String)}
+   */
+  public void deleteDataFiles(List<org.apache.iceberg.DataFile> files) {
+    if (files == null || files.isEmpty()) {
+      return;
+    }
+    underCommitLock(() -> {
+      org.apache.iceberg.DeleteFiles delete = table.newDelete();
+      for (org.apache.iceberg.DataFile f : files) {
+        delete.deleteFile(f);
+      }
+      delete.commit();
+    });
+  }
+
+  /**
    * Deletes every row matching {@code column IN (values)} — a targeted, row-level delete rather
    * than {@link #deletePartition}'s whole-partition scope.
    *
