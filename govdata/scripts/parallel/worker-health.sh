@@ -177,6 +177,8 @@ INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
 # give health the same treatment instead of inventing a new mechanism.
 YEAR_MODE_GROUPS=(
   "health-who|who_gho_indicators"
+  # FDA patent-term-extension review periods (federalregister.gov API + notice text, one request per notice) — own group: a distinct source from openFDA, year-windowed by publication year.
+  "health-fda-patent-review|fda_patent_review_periods"
   "health-cdc-year|cdc_mortality,cdc_brfss"
   "health-medicaid-year|medicaid_drug_utilization"
   # SSA OASDI county beneficiary data — own group since it's a distinct source (ssa.gov) from

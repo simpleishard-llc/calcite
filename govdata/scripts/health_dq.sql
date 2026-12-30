@@ -1,7 +1,7 @@
 -- dq-lookback: 1
 -- Health Data Quality Checks
 -- Schema: health
--- Tables: fda_ndc_products, fda_drug_approvals, fda_approval_review_times, fda_novel_drug_approvals, fda_drug_recalls, fda_drug_shortages,
+-- Tables: fda_ndc_products, fda_drug_approvals, fda_approval_review_times, fda_patent_review_periods, fda_novel_drug_approvals, fda_drug_recalls, fda_drug_shortages,
 --         fda_drug_shortages_history, fda_adverse_events, fda_device_recalls, clinical_trials,
 --         clinical_trial_conditions, clinical_trial_interventions, cdc_covid_vaccinations,
 --         cms_hospital_quality, medicaid_drug_utilization, cdc_mortality, cdc_brfss,
@@ -279,6 +279,84 @@ SELECT 'health', 'fda_approval_review_times', 'T9_pk_duplicates',
 FROM (SELECT COUNT(*) AS dup FROM (
         SELECT application_number, submission_number
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_approval_review_times', allow_moved_paths := true)
+        GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: fda_patent_review_periods
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true));
+
+-- T2: row_count (about 900 notices 2006-2025 in the Federal Register)
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END,
+  n, 500, 'Expected at least 500 product rows for notices since 2000'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all-null columns (ind_effective_date is legitimately NULL for drugs with no IND, not for the whole table)
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T4_all_null_cols',
+  CASE WHEN n_null = 0 THEN 'pass' ELSE 'warn' END,
+  n_null, 0, 'Columns with 100% null values: ' || COALESCE(cols, 'none')
+FROM (SELECT COUNT(*) AS n_null, STRING_AGG(column_name, ', ') AS cols
+      FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true))
+      WHERE null_percentage = 100);
+
+-- T5: all-same-value columns (the iceberg year partition varies; nothing here is constant)
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T5_all_same_value',
+  CASE WHEN n_same = 0 THEN 'pass' ELSE 'warn' END,
+  n_same, 0, 'Columns with a single distinct value: ' || COALESCE(cols, 'none')
+FROM (SELECT COUNT(*) AS n_same, STRING_AGG(column_name, ', ') AS cols
+      FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true))
+      WHERE approx_unique = 1);
+
+-- T6: PK nulls
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL document_number or product_name'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
+      WHERE document_number IS NULL OR product_name IS NULL);
+
+-- T7: share of DETERMINATION rows whose dates were read (notices since 2006)
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T7_parse_coverage',
+  CASE WHEN pct >= 90 THEN 'pass' ELSE 'warn' END,
+  pct, 90, 'Percent of 2006+ DETERMINATION rows with parse_status OK'
+FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE parse_status = 'OK') / COUNT(*) AS pct
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
+      WHERE notice_type = 'DETERMINATION' AND year >= 2006);
+
+-- T8: dates ordered and phase lengths consistent with the dates (the notice lengths are FDA's own; a bad row means a misread date)
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T8_dates_consistent',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'OK DETERMINATION rows whose dates are out of order or whose approval phase differs from approval_date - submission_date by more than 1 day, or whose phases do not sum to the total'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
+      WHERE parse_status = 'OK' AND notice_type = 'DETERMINATION'
+        AND (submission_date > approval_date
+             OR (ind_effective_date IS NOT NULL AND ind_effective_date > submission_date)
+             OR ABS((approval_date - submission_date) - approval_phase_days) > 1
+             OR testing_phase_days + approval_phase_days <> total_review_days));
+
+-- T9: PK duplication
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T9_pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  dup, 0, 'Duplicate (document_number, product_name) keys'
+FROM (SELECT COUNT(*) AS dup FROM (
+        SELECT document_number, product_name
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
         GROUP BY 1, 2 HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────

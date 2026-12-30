@@ -626,6 +626,153 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # FDA PATENT REVIEW PERIODS — IND/IDE start to approval, from Federal Register notices
+  # Each patent-term-extension request makes FDA publish a notice that states the date clinical
+  # testing began, the date the marketing application was submitted and the date it was approved.
+  # The Federal Register API (keyless) lists the notices; the raw-text rendition of each is parsed.
+  # Year-windowed by publication year; ~15-100 notices a year, one request per notice.
+  # ==========================================================================
+  - name: fda_patent_review_periods
+    pattern: "year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+    timeColumn: approval_date  # observation time: when FDA approved the product
+    comment: >
+      How long FDA's regulatory review of a drug, biologic, medical device or additive took,
+      split into the testing phase (clinical trial start to application submission) and the
+      approval phase (submission to approval), from FDA's "Determination of Regulatory Review
+      Period for Purposes of Patent Extension" notices in the Federal Register. One row per
+      product per notice: the dates ind_effective_date (start of clinical testing), submission_date
+      and approval_date, the application number, and the phase lengths in days as FDA states
+      them. Use it for trial-start-to-approval times; fda_approval_review_times holds only
+      submission to approval. Covers only products whose owner asked the Patent Office for a
+      patent term extension (a few dozen a year, mostly new molecular entities, new biologics and
+      PMA devices), so it is not every approval. A notice FDA later corrected has a second row of
+      notice_type CORRECTION with the corrected lengths and no dates; where the two differ the
+      CORRECTION row is the right length. Notices published since 2000 (the earlier notices use a
+      different wording). parse_status says whether the dates were read.
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2000  # feed-format bound: notices before 2000 do not use the dated-item layout
+
+    columns:
+      - name: document_number
+        type: string
+        nullable: false
+        comment: >
+          Federal Register document number (e.g. 2016-28049) — PK part 1
+      - name: product_name
+        type: string
+        nullable: false
+        comment: >
+          Product the notice names, as FDA wrote it (brand name for a drug or biologic, device name for a device) — PK part 2
+      - name: publication_date
+        type: date
+        nullable: false
+        comment: >
+          Date the notice was published in the Federal Register
+      - name: notice_type
+        type: string
+        nullable: false
+        comment: >
+          DETERMINATION (the original notice, with the dates) or CORRECTION (a later notice restating only the lengths of the review period; ind_effective_date, submission_date and approval_date are NULL on it)
+      - name: product_type
+        type: string
+        nullable: true
+        comment: >
+          HUMAN_DRUG, HUMAN_BIOLOGIC, MEDICAL_DEVICE, ANIMAL_DRUG, FOOD_ADDITIVE or COLOR_ADDITIVE, read from the wording of the submission date item; NULL when the item names none
+      - name: application_type
+        type: string
+        nullable: true
+        comment: >
+          NDA, BLA, PMA, ANDA, NADA, ANADA or HDE, the application the notice names for the approval; NULL when it names none
+      - name: application_number
+        type: string
+        nullable: true
+        comment: >
+          NDA, BLA and ANDA numbers in fda_drug_approvals.application_number form (NDA021395, BLA125488), so they join to it; PMA and other device numbers as FDA wrote them (P100010)
+      - name: ind_effective_date
+        type: date
+        nullable: true
+        comment: >
+          Date the clinical testing phase began: the date the investigational new drug exemption became effective for a drug or biologic, the investigational device exemption for a device, the start of the first major health or environmental test for a food or color additive. FDA states its own date where it differs from the sponsor claim. NULL when no exemption was needed (the notice says no IND was submitted), in which case testing_phase_days is 0
+      - name: submission_date
+        type: date
+        nullable: true
+        comment: >
+          Date the marketing application was initially submitted (for a refused-to-file application, the date the complete one was submitted)
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: >
+          Date the marketing application was approved
+      - name: testing_phase_days
+        type: integer
+        nullable: true
+        comment: >
+          Days of the testing phase as the notice states them (from ind_effective_date to submission_date)
+      - name: approval_phase_days
+        type: integer
+        nullable: true
+        comment: >
+          Days of the approval phase as the notice states them (from submission_date to approval_date)
+      - name: total_review_days
+        type: integer
+        nullable: true
+        comment: >
+          Length of the whole regulatory review period as the notice states it: testing_phase_days plus approval_phase_days. A CORRECTION row carries the corrected figures and supersedes the DETERMINATION row of the same product where the two differ
+      - name: parse_status
+        type: string
+        nullable: false
+        comment: >
+          OK; NO_DETERMINATION_TEXT (the notice text names no determination, so only the title product is known); DATES_NOT_FOUND (the determination was read but the submission or approval date was not); MULTIPLE_PRODUCTS_IN_NOTICE (one notice stating several determinations, whose dates are not attributed to a product, so only the lengths are set)
+      - name: notice_url
+        type: string
+        nullable: false
+        comment: >
+          Federal Register raw-text rendition the row was read from
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Publication year of the notice (partition column)
+
+    source:
+      type: http
+      url: "https://www.federalregister.gov/api/v1/documents.json"
+      method: GET
+      response:
+        format: json  # ignored: FdaPatentReviewPeriodsProvider lists and fetches the notices itself
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.FdaPatentReviewPeriodsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        catalogType: hadoop
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ==========================================================================
   # FDA NOVEL DRUG APPROVALS — CDER's own compilation of NME and new-biologic approvals
   # ==========================================================================
   - name: fda_novel_drug_approvals
