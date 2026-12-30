@@ -4971,13 +4971,13 @@ SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
   'STTMINWGCA value on 2026-01-01'
 FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE series = 'STTMINWGCA' AND date = DATE '2026-01-01');
 
--- No state rate is below the federal 5.15 floor or above 30 dollars an hour.
+-- History starts in 1968 (0.75 dollars an hour); no rate is above 30 dollars an hour.
 INSERT INTO dq_results
 SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
   CAST(bad AS VARCHAR), '0',
-  'rows with a minimum wage outside 5.15..30 dollars an hour'
-FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE value < 5.15 OR value > 30);
+  'rows with a minimum wage outside 0.25..30 dollars an hour'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE value < 0.25 OR value > 30);
 
 INSERT INTO dq_results
 SELECT 'econ', 'state_minimum_wage_fred', 'pk_duplicates',
