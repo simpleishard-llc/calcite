@@ -5796,11 +5796,11 @@ partitionedTables:
       - name: stat_citation
         type: string
         nullable: true
-        comment: Statutes at Large citation of the page the law starts on, e.g. 76 Stat. 697; null for a law of the newest volume that GovInfo has not yet given a page
+        comment: Statutes at Large citation of the page the law starts on, e.g. 76 Stat. 697; kept as GovInfo prints it, including a few typos (a trailing period, brackets in volume 88); null for a law of the newest volume that GovInfo has not yet given a page
       - name: stat_page
         type: string
         nullable: true
-        comment: Page the law starts on within its volume; a number, or a letter and number for the private laws in volume 64's appendix (A3)
+        comment: Page the law starts on within its volume; a number, or a letter and number for the private laws in volume 64's appendix (A3); null when stat_citation has no page
       - name: citation_in_volume
         type: boolean
         nullable: true

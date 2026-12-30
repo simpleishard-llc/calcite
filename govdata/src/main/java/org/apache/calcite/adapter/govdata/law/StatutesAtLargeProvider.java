@@ -68,7 +68,9 @@ public class StatutesAtLargeProvider implements DataProvider {
   private static final Set<Integer> TREATY_ONLY_VOLUMES =
       new HashSet<Integer>(Arrays.asList(Integer.valueOf(7), Integer.valueOf(8)));
 
-  private static final Pattern STAT_CITATION = Pattern.compile("^(\\d+)A? Stat\\. ([A-Za-z]?\\d+)");
+  private static final Pattern STAT_VOLUME = Pattern.compile("^\\[?(\\d+)A? Stat\\.");
+
+  private static final Pattern STAT_PAGE = Pattern.compile("Stat\\. ([A-Za-z]?\\d+)");
 
   private static final SupremeCourtSite SITE =
       new SupremeCourtSite(1000L, new long[] {5000L, 15000L, 45000L, 90000L});
@@ -264,11 +266,15 @@ public class StatutesAtLargeProvider implements DataProvider {
     String startPage = null;
     Boolean citationInVolume = null;
     if (statCitation != null) {
-      // GovInfo's citation is kept verbatim, including its typos ("2 Stat. 329.", "4 Stat. 254s")
-      Matcher m = STAT_CITATION.matcher(statCitation);
+      // GovInfo's citation is kept verbatim, including its typos ("2 Stat. 329.",
+      // "4 Stat. 254s", "[88 Stat. 85]", "68 Stat. A")
+      Matcher v = STAT_VOLUME.matcher(statCitation);
+      if (v.find()) {
+        citationInVolume = Boolean.valueOf(Integer.parseInt(v.group(1)) == volume);
+      }
+      Matcher m = STAT_PAGE.matcher(statCitation);
       if (m.find()) {
-        citationInVolume = Boolean.valueOf(Integer.parseInt(m.group(1)) == volume);
-        startPage = m.group(2);
+        startPage = m.group(1);
       }
     }
 

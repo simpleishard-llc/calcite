@@ -4052,8 +4052,8 @@ SELECT 'law', 'statutes_at_large', 'T7_citation_flag',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
       WHERE (stat_citation IS NULL) <> (citation_in_volume IS NULL)
          OR (stat_citation IS NOT NULL
-             AND citation_in_volume <> (stat_citation LIKE CAST(volume AS VARCHAR) || ' Stat. %'
-                                        OR stat_citation LIKE CAST(volume AS VARCHAR) || 'A Stat. %')));
+             AND citation_in_volume <> (ltrim(stat_citation, '[') LIKE CAST(volume AS VARCHAR) || ' Stat. %'
+                                        OR ltrim(stat_citation, '[') LIKE CAST(volume AS VARCHAR) || 'A Stat. %')));
 
 -- T7: most citations are in their own volume (a source error affects a few volumes, not most laws)
 INSERT INTO dq_results
