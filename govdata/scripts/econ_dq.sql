@@ -1748,6 +1748,35 @@ FROM (
       WHERE o.value NOT BETWEEN e.lo AND e.hi) AS bad
 );
 
+-- TNWBSHNO (households and nonprofits) and BOGZ1FL192090005Q (households) net worth, millions of dollars:
+-- quarterly Z.1 levels, must be present, between $1 trillion and $1,000 trillion (observed from 1967:
+-- 3.0e6 to 2.0e8 million), and households alone never above households plus nonprofits for the same quarter.
+-- Row floor scales with the loaded span: a quarter is published about 10 weeks after it ends.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_hn >= min_rows AND n_h >= min_rows AND bad = 0 AND inverted = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_hn AS VARCHAR) || ' TNWBSHNO rows, ' || CAST(n_h AS VARCHAR) || ' BOGZ1FL192090005Q rows, '
+    || CAST(bad AS VARCHAR) || ' out of range, ' || CAST(inverted AS VARCHAR) || ' quarters households > households+nonprofits',
+  '>=' || CAST(min_rows AS VARCHAR) || ' rows each (loaded years ' || CAST(loaded_years AS VARCHAR) || ' - 1, x4, max 40), 0 out of range, 0 inverted',
+  'Z.1 net worth series present with values in [1000000, 1000000000] million'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'TNWBSHNO') AS n_hn,
+         COUNT(*) FILTER (WHERE series = 'BOGZ1FL192090005Q') AS n_h,
+         COUNT(*) FILTER (WHERE series <> 'DFF' AND value NOT BETWEEN 1000000 AND 1000000000) AS bad,
+         COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') AS loaded_years,
+         LEAST(40, GREATEST(1, (COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') - 1) * 4)) AS min_rows
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q', 'DFF')
+) CROSS JOIN (
+  SELECT COUNT(*) AS inverted FROM (
+    SELECT date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+    WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q')
+    GROUP BY date
+    HAVING MAX(value) FILTER (WHERE series = 'BOGZ1FL192090005Q') > MAX(value) FILTER (WHERE series = 'TNWBSHNO')
+  )
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
@@ -4892,6 +4921,25 @@ FROM (VALUES (1891, 'full_year', 46.3, 25.5), (1930, 'jan_jun17', 44.6, 15.8), (
              (1932, 'full_year', 59.1, 19.6), (1987, 'full_year', 5.2, 3.5), (2018, 'full_year', 5.6, 1.8)) AS e(year, period, dutiable, total)
 LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) t ON t.year = e.year AND t.period = e.period
 WHERE t.ave_rate_dutiable_pct IS DISTINCT FROM CAST(e.dutiable AS DOUBLE) OR t.ave_rate_total_pct IS DISTINCT FROM CAST(e.total AS DOUBLE);
+
+-- usitc_tariffs: every loaded year holds all 98 HTS chapters (01-99 without the reserved 77)
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'chapter_coverage', 'fail', 'hts8', '98 HTS chapters in every year',
+  year || ' holds ' || CAST(COUNT(DISTINCT substr(hts8, 1, 2)) AS VARCHAR) || ' chapters'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true)
+GROUP BY year
+HAVING COUNT(DISTINCT substr(hts8, 1, 2)) <> 98;
+
+-- usitc_tariffs: yearly import value (within 1%) and duties (within 3%) agree with USITC Table 1
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'published_totals', 'fail', 'year', 'value within 1%, duties within 3% of usitc_import_duty_history',
+  CAST(h.year AS VARCHAR) || ' value ' || CAST(ROUND(100 * t.value_usd / h.total_value_usd, 2) AS VARCHAR)
+    || '%, duties ' || CAST(ROUND(100 * t.duties_usd / h.duties_collected_usd, 2) AS VARCHAR) || '% of published'
+FROM (SELECT CAST(year AS INTEGER) AS year, SUM(customs_value_usd) AS value_usd, SUM(calculated_duties_usd) AS duties_usd
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true) GROUP BY 1) t
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) h
+  ON h.year = t.year AND h.period = 'full_year'
+WHERE ABS(t.value_usd / h.total_value_usd - 1) > 0.01 OR ABS(t.duties_usd / h.duties_collected_usd - 1) > 0.03;
 
 -- ============================================================================
 -- input_output_accounts (BEA InputOutput Use table 259 + Domestic Supply table 262, summary level)
