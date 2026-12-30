@@ -15,7 +15,7 @@
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures),
 --         exec_fd_filings, exec_fd_assets, exec_fd_transactions (OGE executive disclosures),
 --         clemency_grants, federal_civil_filings (FJC Integrated Database),
---         discharge_petitions, discharge_petition_signatures, sap_statements, nlrb_cases
+--         discharge_petitions, discharge_petition_signatures, sap_statements, statutes_at_large, nlrb_cases
 --         fara_registrants, fara_foreign_principals, fara_short_form_registrants, fara_registrant_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
@@ -3970,6 +3970,117 @@ FROM (SELECT COUNT(*) AS n FROM (
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/sap_statements', allow_moved_paths := true)
         WHERE designation IS NOT NULL
         GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+-- ────────────────────────────────────────────────────────────
+-- TABLE: statutes_at_large
+-- ────────────────────────────────────────────────────────────
+-- Partitioned by volume (Statutes at Large volumes 1-138, one row per act or law).
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true));
+
+-- T2: row_count (one volume of 1962 alone has about 885 laws)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T2_row_count',
+  CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END,
+  n, 400, 'Expected at least 400 laws (one volume)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true));
+
+-- T3: sample
+SELECT volume, stat_citation, document_type, document_number, law_citation, approved_date, congress, bill_reference, LENGTH(law_text) AS text_len
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'volume')
+  )
+);
+
+-- T5: all_same_value (a run limited to a few volumes can have one source_url or congress)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'volume')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL document_type, public_private, title, source_url or law_text rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE document_type IS NULL
+         OR public_private IS NULL OR title IS NULL
+         OR source_url IS NULL OR law_text IS NULL);
+
+-- T6: primary key uniqueness (volume, stat_citation, document_type, document_number, title)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (volume, stat_citation, document_type, document_number, title) keys (volume 18's three Revised Statutes compilations have no number)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT volume, stat_citation, document_type, document_number, title
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+        GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) > 1));
+
+-- T7: the citation's volume is the partition volume and the page range is ordered
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_citation_matches_volume',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose stat_citation is not <volume> Stat. <stat_page> (volume 76 also holds the Canal Zone Code as 76A)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE stat_citation NOT IN (CAST(volume AS VARCHAR) || ' Stat. ' || stat_page,
+                                  CAST(volume AS VARCHAR) || 'A Stat. ' || stat_page));
+
+-- T7: a law has text (an extraction that lost the body fails); the shortest real laws are a sentence
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_text_present',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose law_text is under 40 characters'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE LENGTH(law_text) < 40);
+
+-- T7: a 20th-century Public Law row carries its citation; chapter-numbered rows do not
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_law_citation_matches_type',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Public Law / Private Law rows without law_citation, or Chapter rows with one'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE (document_type IN ('Public Law', 'Private Law') AND law_citation IS NULL)
+         OR (document_type = 'Chapter' AND law_citation IS NOT NULL));
+
+-- T8: when volume 76 is loaded, the Cuba resolution (Public Law 87-733) is there with its text
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T8_pl_87_733',
+  CASE WHEN present = 0 OR (n = 1 AND has_text) THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Public Law 87-733 (76 Stat. 697) has one row and names the Monroe Doctrine'
+FROM (SELECT COUNT(*) AS n, COALESCE(BOOL_AND(law_text LIKE '%Monroe Doctrine%'), FALSE) AS has_text,
+             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true) WHERE volume = 76) AS present
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE stat_citation = '76 Stat. 697' AND document_type = 'Public Law');
 
 -- ────────────────────────────────────────────────────────────
 -- TABLE: scotus_dockets

@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2026 Kenneth Stott
+ *
+ * This source code is licensed under the Business Source License 1.1
+ * found in the LICENSE-BSL.txt file in the root directory of this source tree.
+ *
+ * NOTICE: Use of this software for training artificial intelligence or
+ * machine learning models is strictly prohibited without explicit written
+ * permission from the copyright holder.
+ */
+package org.apache.calcite.adapter.govdata.law;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Reads two laws of volume 76 (1962): Public Law 87-733 and a private law. */
+@Tag("unit")
+class StatutesAtLargeProviderTest {
+
+  private static List<Map<String, Object>> rows(int volume) throws Exception {
+    File xml;
+    try {
+      xml = new File(StatutesAtLargeProviderTest.class.getResource("/law/statute-76-sample.xml")
+          .toURI());
+    } catch (URISyntaxException e) {
+      throw new IllegalStateException(e);
+    }
+    return StatutesAtLargeProvider.parse(xml, volume, "test");
+  }
+
+  @Test void readsCubaResolution() throws Exception {
+    List<Map<String, Object>> rows = rows(76);
+    assertEquals(2, rows.size());
+    Map<String, Object> law = null;
+    for (Map<String, Object> row : rows) {
+      if ("76 Stat. 697".equals(row.get("stat_citation"))) {
+        law = row;
+      }
+    }
+    assertTrue(law != null, "Public Law 87-733 is a row");
+    assertEquals("Public Law", law.get("document_type"));
+    assertEquals("public", law.get("public_private"));
+    assertEquals("Public Law 87\u2013733", law.get("law_citation"));
+    assertEquals("1962-10-03", law.get("approved_date"));
+    assertEquals(Integer.valueOf(87), law.get("congress"));
+    assertEquals(Integer.valueOf(2), law.get("session"));
+    assertEquals("S. J. Res. 230", law.get("bill_reference"));
+    assertEquals("Expressing the determination of the United States with respect to the "
+        + "situation in Cuba.", law.get("official_title"));
+    String text = (String) law.get("law_text");
+    assertTrue(text.contains("Marxist-Leninist"), text);
+    assertTrue(text.contains("Resolved by the Senate and House"), text);
+    assertFalse(text.contains("76 Stat. 697"), "page markers are dropped");
+  }
+
+  @Test void privateLawHasNoBillReferenceRequirement() throws Exception {
+    for (Map<String, Object> row : rows(76)) {
+      if ("Private Law".equals(row.get("document_type"))) {
+        assertEquals("private", row.get("public_private"));
+        assertEquals("76 Stat. 1263", row.get("stat_citation"));
+        assertTrue(((String) row.get("law_text")).contains("Brunken"));
+      }
+    }
+  }
+
+  @Test void volumeMismatchFails() {
+    assertThrows(java.io.IOException.class, () -> rows(75));
+  }
+}

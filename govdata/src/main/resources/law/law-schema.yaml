@@ -174,6 +174,16 @@ column_templates:
       - *partition_type
       - *partition_year
 
+  partition_volume: &partition_volume
+    name: volume
+    type: INTEGER
+
+  statute_volume_partitions: &statute_volume_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_volume
+
   partition_quarter: &partition_quarter
     name: quarter
     type: VARCHAR
@@ -271,6 +281,14 @@ dimension_values:
     minYear: 2021  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
+
+  # United States Statutes at Large, one USLM XML file per volume on GovInfo. Volumes 1-138 exist
+  # (verified live 2026-12-30: 1789 through 2024); GPO adds a volume after a session is compiled,
+  # so raise LAW_STATUTE_LAST_VOLUME when a new one appears under govinfo.gov/bulkdata/STATUTE.
+  statute_volume_range: &statute_volume_range
+    type: range
+    start: 1
+    end: "${LAW_STATUTE_LAST_VOLUME:138}"
 
   # Lobbying filings are fetched one calendar quarter at a time by the date they were POSTED
   # (backfill_period: quarterly supplies period_start/period_end to LdaApiProvider). Past quarters
@@ -5729,6 +5747,129 @@ partitionedTables:
         tableName: sap_statements
         batchPartitionColumns: [year]
         incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: statutes_at_large
+    pattern: "type=statutes_at_large/volume=*/*.parquet"
+    partitions: *statute_volume_partitions
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    comment: >
+      The text of every act, public law and private law printed in the United States Statutes at
+      Large, volumes 1 (1789) through 138 (2024), from GovInfo's bulk XML. One row per law, partitioned by
+      `volume`. `stat_citation` ("76 Stat. 697") is the page the law starts on and `stat_page` that
+      page ("697"; volume 64's private laws are printed in an appendix, "A3"). Volume 76 also
+      carries the Canal Zone Code, Public Law 87-845, whose code text is cited "76A Stat. 1". From 1951 (volume 65) a law has a Public Law or
+      Private Law number: `document_type` is "Public Law" or "Private Law", `document_number` is
+      the number within the Congress ("733"), and `law_citation` gives it with the Congress as
+      printed ("Public Law 87-733"). Before
+      that the Statutes number acts by chapter within a session: `document_type` is "Chapter" and
+      `document_number` the chapter number (a Roman numeral in volume 1), and `law_citation` is
+      null. `public_private` is
+      public or private. `approved_date` is the date the President approved it (the date of
+      enactment printed with the law in the oldest volumes), `congress` and `session` the
+      Congress and session. `bill_reference` is the bill the law was passed as when the volume
+      prints it ("S. J. Res. 230"); it is null for the early volumes, which print none.
+      `law_text` is the full text of the law as printed: enacting clause, sections, amounts and
+      the approval line. Marginal notes (statutory citations, short captions) and page-break
+      markers are left out, and tables are flattened to lines. Use this table for laws before
+      the 93rd Congress (1973), which `bills` does not cover, and for the Statutes at Large
+      citation of a later law. Not included: concurrent resolutions, proclamations, treaties,
+      reorganization plans and constitutional amendments, which the same volumes print.
+      Pre-1973 laws are not codified here: `usc_sections.source_credit` names the Statutes at
+      Large page of a section's enactments, which joins to `stat_citation`.
+
+    dimensions:
+      type:
+        - statutes_at_large
+      volume: *statute_volume_range
+
+    columns:
+      - name: stat_citation
+        type: string
+        nullable: true
+        comment: Statutes at Large citation of the page the law starts on, e.g. 76 Stat. 697; null for a law of the newest volume that GovInfo has not yet given a page
+      - name: stat_page
+        type: string
+        nullable: true
+        comment: Page the law starts on within its volume; a number, or a letter and number for the private laws in volume 64's appendix (A3)
+      - name: document_type
+        type: string
+        nullable: false
+        comment: How the volume numbers the law - Public Law, Private Law (from 1951) or Chapter (before), as GovInfo types it
+      - name: document_number
+        type: string
+        nullable: true
+        comment: Public or Private Law number within its Congress (733 for Public Law 87-733) or the chapter number within the session (a Roman numeral in volume 1); null for the three Revised Statutes compilations in volume 18, which have none
+      - name: public_private
+        type: string
+        nullable: false
+        comment: public or private
+      - name: law_citation
+        type: string
+        nullable: true
+        comment: Public Law or Private Law citation as printed (Public Law 87-733); null for laws numbered by chapter
+      - name: title
+        type: string
+        nullable: false
+        comment: Title GovInfo gives the law - the long title of the act, or for the early volumes the chapter label followed by it
+      - name: official_title
+        type: string
+        nullable: true
+        comment: The long title as the law prints it ("Expressing the determination of the United States with respect to the situation in Cuba."); null when the law prints none
+      - name: approved_date
+        type: string
+        nullable: true
+        comment: Date of approval or enactment (YYYY-MM-DD)
+      - name: congress
+        type: integer
+        nullable: true
+        comment: Congress that passed the law
+      - name: session
+        type: integer
+        nullable: true
+        comment: Session of that Congress
+      - name: bill_reference
+        type: string
+        nullable: true
+        comment: The bill the law was passed as, from the volume's marginal citation (S. J. Res. 230, H.R. 5732); null when the volume prints none
+      - name: source_url
+        type: string
+        nullable: false
+        comment: GovInfo bulk XML file of the volume the law was read from
+      - name: law_text
+        type: string
+        nullable: false
+        comment: Full text of the law as printed, without marginal notes and page markers. Text blob
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://www.govinfo.gov/bulkdata/STATUTE/{volume}/STATUTE-{volume}.xml"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.StatutesAtLargeProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=statutes_at_large/volume=*/"
+      partition:
+        columns: [type, volume]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: statutes_at_large
+        batchPartitionColumns: [volume]
+        incrementalKeys: [volume]
         overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
