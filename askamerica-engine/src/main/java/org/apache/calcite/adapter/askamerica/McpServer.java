@@ -940,7 +940,7 @@ public class McpServer {
             + "sql and reason), `source_url` (the article's URL), a `title` that MUST be the "
             + "headline's subject only (\"The <publication> article's claims about <a>, <b> "
             + "and <c>\", no verdict — the engine completes it from the scores, e.g. \"... are "
-            + "very biased and mostly false.\" or \"... are balanced and accurate.\", and you "
+            + "very biased and mostly false.\" or \"... are accurate.\", and you "
             + "MUST open your answer with that completed headline, unchanged), the `dashboard`, and a summary that "
             + "leads with the honesty and bias result for the author and each speaker and the "
             + "assertion that matters most — a failed causal claim before any accurate figure. The user asked whether the piece can be trusted; "
@@ -965,7 +965,10 @@ public class McpServer {
             + "other source the piece cites as evidence. Its verdict grades whether the source "
             + "was represented accurately: figure, unit, period, population AND the source's "
             + "own finding. Fidelity claims are an audit; they are never scored and earn no "
-            + "credit. A fidelity claim MUST be graded against the cited source itself, "
+            + "credit, but one graded 'partially false' or worse rules out 0 Pinocchios, and "
+            + ClaimScoring.MANY_INACCURATE + " so graded, fidelity and author claims together, "
+            + "rule out less than " + ClaimScoring.MANY_INACCURATE_FLOOR + ". "
+            + "A fidelity claim MUST be graded against the cited source itself, "
             + "fetched from its own publisher. When the address you try for it fails, you "
             + "MUST search for the source by its title and publisher and fetch the address "
             + "the search returns; an address you composed yourself that returns 404 is not "
@@ -2914,7 +2917,7 @@ public class McpServer {
             + "no verdict: \"The <publication> article's claims about <a>, <b> and <c>\", "
             + "naming the publication and the two or three topics its claims are about. The "
             + "engine completes it from the scores (\"... are very biased and mostly false.\", "
-            + "\"... are balanced and accurate.\") and returns the full headline."));
+            + "\"... are accurate.\") and returns the full headline."));
         pubProps.set("subtitle", prop("string",
             "Source, vintage and units the whole report shares."));
         ObjectNode sectionsProp = MAPPER.createObjectNode();
@@ -9405,6 +9408,12 @@ public class McpServer {
             + "archived copy, ").append(archiveUrl(articleUrl)).append(", with a `max_chars` "
             + "large enough for the whole story. When it loads it is the article itself: read all "
             + "of it and name it in `article_copy_url`.");
+        sb.append("\nWhen your own fetch tool reads the article but will not return its full text, "
+            + "the first request to it MUST be for a numbered list, in article order, of every "
+            + "statement the piece makes, one item per sentence and in the tool's own words, "
+            + "with no filter for figures, names or quotations. Then ask for the exact wording "
+            + "of each statement in short pieces. Every item on that list MUST be a graded claim "
+            + "or be named in the answer as ungraded with the reason.");
         sb.append("\nWhatever text the claims come from, the check continues past the article: "
             + "web_fetch the sources the story itself relies on (the agency releases it cites, "
             + "the outlet's own data or methodology page) and grade each claim from them. A "
@@ -10973,8 +10982,9 @@ public class McpServer {
                 groups.append(scoreBanner(ClaimScoring.score(claims, b)));
             } else if (ClaimScoring.GROUP_FIDELITY.equals(b)) {
                 groups.append("<p class=\"note\">Not scored. Relaying a source accurately earns "
-                    + "no credit; these rows only show whether the piece's citations say what "
-                    + "the piece says they do.</p>\n");
+                    + "no credit; these rows show whether the piece's citations say what "
+                    + "the piece says they do. A piece that relays a source wrongly is not "
+                    + "rated fully accurate.</p>\n");
             }
             groups.append(tiles)
                 .append("<table><thead><tr><th>#</th><th>Assertion (verbatim)</th>"

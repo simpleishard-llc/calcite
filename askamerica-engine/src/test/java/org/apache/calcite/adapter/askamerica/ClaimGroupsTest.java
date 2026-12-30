@@ -489,7 +489,7 @@ class ClaimGroupsTest {
         author("Wages rose 3 percent", "true", null),
         author("Vacancy fell", "true", null));
     String headline = headline(subject, good);
-    assertEquals(subject + " are balanced and accurate.", headline);
+    assertEquals(subject + " are accurate.", headline);
     assertEquals(headline, headline(headline, good));
 
     ArrayNode few = claims(author("Rents rose 4 percent", "true", null).put("central", true));
@@ -515,13 +515,13 @@ class ClaimGroupsTest {
         "The Ledger article's claims about rents and wages are largely false",
     };
     for (String title : titles) {
-      String problem = ClaimScoring.headlineProblem(title, "are balanced and accurate");
+      String problem = ClaimScoring.headlineProblem(title, "are accurate");
       assertNotNull(problem, title);
       assertTrue(problem.contains("already states a verdict"), problem);
     }
     assertNull(ClaimScoring.headlineProblem("The Iowa Farm Bureau article's claims about USDA "
         + "corn and soybean yields, state forecasts and market reaction",
-        "are balanced and accurate"));
+        "are accurate"));
   }
 
   @Test void theMiddleVerdictIsPartiallyFalse() {
@@ -698,6 +698,21 @@ class ClaimGroupsTest {
         null, Collections.<ReportPage.Source>emptyList(), null, null,
         Collections.<ReportPage.Filter>emptyList(), null);
     assertFalse(html.contains("class=\"under-review\""));
+  }
+
+  /** Daily eval news q8 (2026-12-29): a few small errors, all leaning one way, made the
+   *  headline of a mostly accurate piece read "very biased and mostly accurate". */
+  @Test void aMostlyAccuratePieceIsNotCalledBiasedInTheHeadline() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 9; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    for (int i = 0; i < 3; i++) {
+      claims.add(author("Overstated " + i, "partially false", "toward_thesis"));
+    }
+    JsonNode score = ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR);
+    assertEquals("very biased", score.path("bias").asText());
+    assertEquals("are mostly accurate", headlineClause(claims));
   }
 
   /** Daily eval q14, run r1 (2026-11-10): two claims graded 'unsupported' and none false
@@ -886,7 +901,9 @@ class ClaimGroupsTest {
     assertEquals(0, pinocchios(claims));
   }
 
-  @Test void enoughAuthorClaimsAreRatedWithoutTheFidelityClaims() {
+  /** The author's claims set the score, but daily eval news q3 (2026-12-29) rated a piece 0
+   *  while grading its reversed export forecast false, because the figure was relayed. */
+  @Test void aSourceRelayedWronglyRulesOutZeroButDoesNotChangeTheScore() {
     ObjectNode central = author("Deaths fell to 16,750", "true", null);
     central.put("central", true);
     ArrayNode claims = claims(central,
@@ -894,7 +911,58 @@ class ClaimGroupsTest {
         author("Q1 deaths fell 5 percent", "true", null),
         claim("NHTSA says the rate is lowest since 2014", "fidelity", "false"));
     assertEquals("author_claims", ClaimScoring.headlineBlock(claims));
+    assertEquals(100, ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR)
+        .path("accuracy_score").asInt());
+    assertEquals(1, pinocchios(claims));
+    assertEquals("are mostly accurate", headlineClause(claims));
+  }
+
+  @Test void sourcesRelayedAccuratelyOrUnconfirmedStillAllowZeroPinocchios() {
+    ArrayNode claims = allTrueAuthorClaims();
+    claims.add(claim("CBO puts the cost at $2 billion", "fidelity", "true"));
+    claims.add(claim("NHTSA says deaths fell 2.5 percent", "fidelity", "mostly true"));
+    claims.add(claim("A survey found 40 percent agreed", "fidelity", "unsupported"));
     assertEquals(0, pinocchios(claims));
+    assertEquals("are accurate; 1 claim in the article could not be confirmed",
+        headlineClause(claims));
+  }
+
+  @Test void aSourceRelayedWronglyNeverImprovesTheRating() {
+    ObjectNode central = author("Wages were suppressed", "mostly false", "toward_thesis");
+    central.put("central", true);
+    assertEquals(3, pinocchios(claims(central,
+        author("Rents rose 9 percent", "mostly false", "toward_thesis"),
+        author("Rents rose in 40 cities", "mostly false", "toward_thesis"),
+        claim("CBO puts the cost at $2 billion", "fidelity", "false"))));
+  }
+
+  /** The accuracy score is a mean, so many true claims dilute the wrong ones: four wrong claims
+   *  earn at least 2 however long the piece is, three do not. */
+  @Test void fourInaccurateClaimsEarnAtLeastTwoPinocchios() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 30; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    for (int i = 0; i < 3; i++) {
+      claims.add(author("Wrong figure " + i, "partially false", "neutral"));
+    }
+    assertEquals(1, pinocchios(claims));
+    claims.add(author("Wrong figure 3", "partially false", "neutral"));
+    assertEquals(2, pinocchios(claims));
+    assertEquals("are mostly accurate", headlineClause(claims));
+  }
+
+  @Test void sourcesRelayedWronglyCountTowardTheFourInaccurateClaims() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 30; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    claims.add(author("Wrong figure 0", "partially false", "neutral"));
+    claims.add(author("Wrong figure 1", "partially false", "neutral"));
+    claims.add(claim("CBO puts the cost at $2 billion", "fidelity", "false"));
+    assertEquals(1, pinocchios(claims));
+    claims.add(claim("NHTSA says deaths fell 2.5 percent", "fidelity", "partially false"));
+    assertEquals(2, pinocchios(claims));
   }
 
   @Test void aMostlyTrueClaimAloneStillAllowsZeroPinocchios() {
@@ -960,18 +1028,18 @@ class ClaimGroupsTest {
 
   /** A piece whose figures each hold up can still mislead by how it presents them: no
    *  verdict records that, so the framing finding sets a floor under the rating and the
-   *  headline stops calling the piece balanced. */
+   *  headline says so. */
   @Test void misleadingFramingFloorsTheRatingAndIsSaidInTheHeadline() {
     ArrayNode claims = allTrueAuthorClaims();
     assertEquals(0, pinocchios(claims));
-    assertEquals("are balanced and accurate", headlineClause(claims));
+    assertEquals("are accurate", headlineClause(claims));
     assertEquals(1, ClaimScoring.pinocchios(claims, framing(false)));
     assertEquals(2, ClaimScoring.pinocchios(claims, framing(true)));
     assertEquals("are accurate, with misleading framing",
         ClaimScoring.headlineClause(claims, framing(true)));
     ObjectNode none = MAPPER.createObjectNode().put("applies", false);
     assertEquals(0, ClaimScoring.pinocchios(claims, none));
-    assertEquals("are balanced and accurate", ClaimScoring.headlineClause(claims, none));
+    assertEquals("are accurate", ClaimScoring.headlineClause(claims, none));
   }
 
   /** A fault in the piece's principal argument counts as central; supporting detail does not. */
