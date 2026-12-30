@@ -1104,7 +1104,7 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_f
         ('48201', 7), ('48113', 4), ('36061', 2), ('01073', 5)));
 
 -- ------------------------------------------------------------
--- TABLE: agricultural_exports (partition cols: type, year, month, chapter; PK: country_code, hs10, year, month)
+-- TABLE: agricultural_exports (partition cols: type, year, month; PK: country_code, hs10, year, month)
 -- Monthly Census HS-10 exports filtered to USDA FAS agricultural codes.
 -- ------------------------------------------------------------
 INSERT INTO dq_results
@@ -1161,7 +1161,7 @@ SELECT 'ag', 'agricultural_exports', 'T8_thailand_2025',
 FROM (SELECT SUM(value_usd) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/agricultural_exports', allow_moved_paths := true) WHERE year = 2025 AND country_name = 'THAILAND' AND geo_level = 'country');
 
 -- ------------------------------------------------------------
--- TABLE: agricultural_imports (partition cols: type, year, month, chapter; PK: country_code, hs10, year, month)
+-- TABLE: agricultural_imports (partition cols: type, year, month; PK: country_code, hs10, year, month)
 -- Monthly Census HS-10 imports filtered to USDA FAS agricultural codes.
 -- ------------------------------------------------------------
 INSERT INTO dq_results
