@@ -1079,6 +1079,65 @@ SELECT 'banking', 'bhc_financials', 'ytd_monotonic',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) d JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/bhc_financials', allow_moved_paths := true) s ON s.rssd_id = d.rssd_id AND s.year = d.year AND s.quarter = 3 WHERE d.quarter = 4 AND d.noninterest_expense_ytd_thousands < s.noninterest_expense_ytd_thousands * 0.95 AND s.noninterest_expense_ytd_thousands > 0);
 
 -- ============================================================================
+-- ncua_auto_loans
+-- ============================================================================
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'existence',
+  CASE WHEN n = 0 THEN 'fail' ELSE 'pass' END,
+  n, 1, 'row count'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+);
+
+-- T5: all_same_value
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'quarter', 'cycle')
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'pk_nulls',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'NULL cycle or cu_number rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true) WHERE cycle IS NULL OR cu_number IS NULL);
+
+-- T6b: pk_dupes
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'pk_dupes',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  n, 0, 'Duplicate (cycle, cu_number) rows'
+FROM (SELECT COUNT(*) AS n FROM (SELECT cycle, cu_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true) GROUP BY cycle, cu_number HAVING COUNT(*) > 1));
+
+-- T7: vehicle balances exist and delinquent balances never exceed the loan balance
+INSERT INTO dq_results
+SELECT 'banking', 'ncua_auto_loans', 'vehicle_balances',
+  CASE WHEN bad > 0 OR pos < 1000 THEN 'fail' ELSE 'pass' END,
+  bad, 0, 'Rows with delinquent_total above the loan balance (value) or fewer than 1,000 rows with a vehicle balance (' || pos || ')'
+FROM (SELECT COUNT(*) FILTER (WHERE new_vehicle_delinquent_total > new_vehicle_loans OR used_vehicle_delinquent_total > used_vehicle_loans) AS bad,
+             COUNT(*) FILTER (WHERE new_vehicle_loans > 0 OR used_vehicle_loans > 0) AS pos
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/banking/ncua_auto_loans', allow_moved_paths := true));
+
+-- ============================================================================
 -- Final results
 -- ============================================================================
 SELECT schema, tbl AS table_name, test, status, value, threshold, detail
