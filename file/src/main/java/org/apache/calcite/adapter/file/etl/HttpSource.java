@@ -14,9 +14,11 @@ package org.apache.calcite.adapter.file.etl;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -100,6 +102,13 @@ public class HttpSource implements DataSource {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(HttpSource.class);
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+  /** Reads a page cache, where one JSON string holds a whole response body. */
+  private static final JsonFactory PAGE_CACHE_FACTORY = JsonFactory.builder()
+      .streamReadConstraints(
+          StreamReadConstraints.builder().maxStringLength(Integer.MAX_VALUE).build())
+      .build();
+  /** Top-level field of a raw cache entry that stores response pages verbatim. */
+  private static final String PAGES_FIELD = "pages";
   private static final String DEFAULT_USER_AGENT =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       + "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -124,6 +133,10 @@ public class HttpSource implements DataSource {
    * {@code GOVDATA_FORCE_DOWNLOAD_TABLES} handling for how this gets set.
    */
   private final boolean bypassRawCache;
+  /** Raw cache entries that count as a miss until this source rewrites them. */
+  private final Set<String> staleRawCachePaths = ConcurrentHashMap.<String>newKeySet();
+  /** Raw cache entries this source has written, which are never stale. */
+  private final Set<String> writtenRawCachePaths = ConcurrentHashMap.<String>newKeySet();
   /**
    * Fetch-time keys of the columns the table declares as textual. Delimited formats carry no
    * types, so {@link #parseValue} otherwise infers one per value — and an all-digit identifier
@@ -502,7 +515,10 @@ public class HttpSource implements DataSource {
           return java.util.Collections.<Map<String, Object>>emptyIterator();
         }
       }
-      if (hasValidRawCache(rawCacheFilePath)) {
+      if (hasValidRawCache(rawCacheFilePath) && isReplayableRawCache(rawCacheFilePath)) {
+        if (cachesVerbatimPages()) {
+          return streamPagesFromRawCache(rawCacheFilePath, url, params, variables);
+        }
         HttpSourceConfig.ResponseConfig respConfig = config.getResponse();
         if ((respConfig.getFormat() == HttpSourceConfig.ResponseFormat.CSV
             || respConfig.getFormat() == HttpSourceConfig.ResponseFormat.TSV)
@@ -532,8 +548,7 @@ public class HttpSource implements DataSource {
           return streamFromRawCache(rawCacheFilePath, url, params, variables,
               (PerRecordResponseTransformer) responseTransformer);
         }
-        // A paginated JSON source's cache holds the merged {"results":[...]} envelope, not any
-        // upstream body. With no transformer to extract the records itself, parseResponse would
+        // This paginated JSON cache holds the merged {"results":[...]} envelope. With no transformer to extract the records itself, parseResponse would
         // see that envelope as one object and emit a single row whose every source column is
         // null — so stream the envelope's array instead.
         if (respConfig.getFormat() == HttpSourceConfig.ResponseFormat.JSON
@@ -654,6 +669,7 @@ public class HttpSource implements DataSource {
     private FileOutputStream tempCacheStream = null;
     private com.fasterxml.jackson.core.JsonGenerator cacheGenerator = null;
     private long cachedRecordCount = 0;
+    private long cachedPageCount = 0;
     private boolean mergedCacheWritten = false;
 
     PaginatedIterator(String url, Map<String, String> baseParams, Map<String, String> variables,
@@ -679,8 +695,13 @@ public class HttpSource implements DataSource {
         return false;
       }
 
-      // Try to fetch next page
-      return fetchNextPage();
+      // Fetch until a page with records: a transform may drop every record of a page
+      while (hasMore && fetchNextPage()) {
+        if (currentPageIterator.hasNext()) {
+          return true;
+        }
+      }
+      return false;
     }
 
     @Override public Map<String, Object> next() {
@@ -736,40 +757,14 @@ public class HttpSource implements DataSource {
       }
 
       try {
-        Map<String, String> pageParams = new LinkedHashMap<String, String>(baseParams);
-
-        switch (pagination.getType()) {
-          case OFFSET:
-            pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            pageParams.put(pagination.getOffsetParam(), String.valueOf(offset));
-            break;
-          case PAGE:
-            int page = (offset / pageSize) + 1;
-            pageParams.put(pagination.getPageParam(), String.valueOf(page));
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case PAGE_ZERO:
-            int pageZero = offset / pageSize;
-            pageParams.put(pagination.getPageParam(), String.valueOf(pageZero));
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case CURSOR:
-            if (cursor != null) {
-              pageParams.put(pagination.getCursorParam(), cursor);
-            }
-            if (pagination.getLimitParam() != null) {
-              pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
-            }
-            break;
-          case CSV_STREAM:
-            return fetchNextCsvBatch();
-          default:
-            hasMore = false;
-            return false;
+        if (pagination.getType() == HttpSourceConfig.PaginationType.CSV_STREAM) {
+          return fetchNextCsvBatch();
+        }
+        Map<String, String> pageParams =
+            pageParams(baseParams, pagination, offset, cursor);
+        if (pageParams == null) {
+          hasMore = false;
+          return false;
         }
 
         String response;
@@ -818,7 +813,14 @@ public class HttpSource implements DataSource {
         response = transformResponse(response, url, pageParams, variables);
         List<Map<String, Object>> pageData = parseResponse(response);
 
-        if (pageData.isEmpty()) {
+        // An empty transformed page ends the crawl unless the source page held records and
+        // the reported total says more pages follow.
+        boolean transformDroppedPage = pageData.isEmpty()
+            && pagination.getType() != HttpSourceConfig.PaginationType.CURSOR
+            && totalCount >= 0
+            && offset + pageSize - pagination.getStartOffset() < totalCount
+            && hasRawRecords(rawResponse);
+        if (pageData.isEmpty() && !transformDroppedPage) {
           hasMore = false;
           writeMergedCache();
           return false;
@@ -1051,11 +1053,27 @@ public class HttpSource implements DataSource {
       }
     }
 
+    /** Whether the untransformed page carries at least one record at the data path. */
+    private boolean hasRawRecords(String rawResponse) throws IOException {
+      JsonNode node = rawRecords(OBJECT_MAPPER.readTree(rawResponse));
+      return node != null && node.isArray() && node.size() > 0;
+    }
+
+    private JsonNode rawRecords(JsonNode root) {
+      String configuredDataPath = config.getResponse() == null
+          ? null : config.getResponse().getDataPath();
+      if (configuredDataPath != null && !configuredDataPath.isEmpty()) {
+        return navigateToPath(root, configuredDataPath);
+      }
+      return root.has("results") ? root.get("results") : root;
+    }
+
     private void accumulateRawPage(String rawResponse) {
       if (rawCacheFilePath == null) {
         return;
       }
       try {
+        boolean verbatim = cachesVerbatimPages();
         if (cacheGenerator == null) {
           tempCacheFile = tempFile("http-raw-cache-", ".json");
           tempCacheFile.deleteOnExit();
@@ -1063,24 +1081,28 @@ public class HttpSource implements DataSource {
           cacheGenerator =
               OBJECT_MAPPER.getFactory().createGenerator(tempCacheStream, com.fasterxml.jackson.core.JsonEncoding.UTF8);
           cacheGenerator.writeStartObject();
-          cacheGenerator.writeArrayFieldStart("results");
+          cacheGenerator.writeArrayFieldStart(verbatim ? PAGES_FIELD : "results");
+        }
+        if (verbatim) {
+          cacheGenerator.writeString(rawResponse);
+          cachedPageCount++;
+          return;
         }
         com.fasterxml.jackson.databind.JsonNode root = OBJECT_MAPPER.readTree(rawResponse);
-        com.fasterxml.jackson.databind.JsonNode resultsNode;
+        com.fasterxml.jackson.databind.JsonNode resultsNode = rawRecords(root);
         String configuredDataPath = config.getResponse() == null
             ? null : config.getResponse().getDataPath();
-        if (configuredDataPath != null && !configuredDataPath.isEmpty()) {
-          resultsNode = navigateToPath(root, configuredDataPath);
-        } else if (root.has("results")) {
-          resultsNode = root.get("results");
-        } else {
-          resultsNode = root;
-        }
         if (resultsNode != null && resultsNode.isArray()) {
           for (com.fasterxml.jackson.databind.JsonNode record : resultsNode) {
             OBJECT_MAPPER.writeTree(cacheGenerator, record);
             cachedRecordCount++;
           }
+        } else if ((configuredDataPath == null || configuredDataPath.isEmpty())
+            && !(root.isObject() && root.size() == 0)) {
+          // An empty object is a source's "no records". Any other body without a record array
+          // would be cached as zero records and replayed as an empty source.
+          throw new IllegalStateException("Cannot cache page of " + rawCacheFilePath
+              + ": no record array found; declare response.dataPath");
         }
       } catch (IOException e) {
         // A cache missing this page would be replayed by later runs as the whole response.
@@ -1103,10 +1125,16 @@ public class HttpSource implements DataSource {
         storageProvider.createDirectories(parentPath);
         try (java.io.InputStream in = new FileInputStream(tempCacheFile)) {
           storageProvider.writeFile(rawCacheFilePath, in);
+          writtenRawCachePaths.add(rawCacheFilePath);
         }
         mergedCacheWritten = true;
-        LOGGER.info("Wrote streaming merged cache: {} ({} records)",
-            rawCacheFilePath, cachedRecordCount);
+        if (cachesVerbatimPages()) {
+          LOGGER.info("Wrote streaming page cache: {} ({} pages)",
+              rawCacheFilePath, cachedPageCount);
+        } else {
+          LOGGER.info("Wrote streaming merged cache: {} ({} records)",
+              rawCacheFilePath, cachedRecordCount);
+        }
       } catch (Exception e) {
         LOGGER.warn("Failed to write merged cache: {}", SecretRedaction.redact(e.getMessage()));
       } finally {
@@ -1233,6 +1261,7 @@ public class HttpSource implements DataSource {
       storageProvider.createDirectories(parentPath);
       try (InputStream in = new FileInputStream(tempFile)) {
         storageProvider.writeFile(rawCacheFilePath, in);
+        writtenRawCachePaths.add(rawCacheFilePath);
       }
       LOGGER.info("CSV_STREAM cached full response to raw: {} ({} bytes)",
           rawCacheFilePath, tempFile.length());
@@ -1912,6 +1941,7 @@ public class HttpSource implements DataSource {
     String parentPath = parentOf(cachePath);
     storageProvider.createDirectories(parentPath);
     storageProvider.writeFile(cachePath, input);
+    writtenRawCachePaths.add(cachePath);
     LOGGER.info("Cached response: {}", cachePath);
     return cachePath;
   }
@@ -1938,6 +1968,7 @@ public class HttpSource implements DataSource {
       }
       try (InputStream is = new java.io.FileInputStream(tmpCache)) {
         storageProvider.writeFile(cachePath, is);
+        writtenRawCachePaths.add(cachePath);
       }
     } finally {
       tmpCache.delete();
@@ -2120,6 +2151,7 @@ public class HttpSource implements DataSource {
       String parentPath = parentOf(cachePath);
       storageProvider.createDirectories(parentPath);
       storageProvider.writeFile(cachePath, fis);
+      writtenRawCachePaths.add(cachePath);
     }
     tempFile.delete();
     LOGGER.info("Cached {} MB: {}", totalBytes / (1024 * 1024), cachePath);
@@ -2191,6 +2223,7 @@ public class HttpSource implements DataSource {
         String parentPath = parentOf(cachePath);
         storageProvider.createDirectories(parentPath);
         storageProvider.writeFile(cachePath, fis);
+        writtenRawCachePaths.add(cachePath);
       }
       LOGGER.info("Cached {} MB: {}", totalBytes / (1024 * 1024), cachePath);
     } finally {
@@ -3876,6 +3909,19 @@ public class HttpSource implements DataSource {
   // --- Freshness Probe ---
 
   /**
+   * Makes this batch's fetch read the source: an existing raw cache entry counts as a miss until
+   * this source has rewritten it. The entry stays in storage until the new response replaces it, so
+   * a failed fetch leaves it in place, and batches resolving to the same entry download it once.
+   *
+   * @param variables the batch's dimension values
+   */
+  public void requireFreshRawCache(Map<String, String> variables) {
+    if (isRawCacheEnabled()) {
+      staleRawCachePaths.add(buildRawCachePath(variables));
+    }
+  }
+
+  /**
    * Result of a freshness probe: HTTP response headers plus an optional small body.
    *
    * <p>Headers are captured for {@code ETag}, {@code Last-Modified}, {@code Content-Length},
@@ -4300,6 +4346,10 @@ public class HttpSource implements DataSource {
       LOGGER.debug("Raw cache bypassed (force-download): {}", cachePath);
       return false;
     }
+    if (staleRawCachePaths.contains(cachePath) && !writtenRawCachePaths.contains(cachePath)) {
+      LOGGER.info("Source changed — not reading raw cache entry {}", cachePath);
+      return false;
+    }
     try {
       // Immutable data - if cache exists, it's valid
       // Staleness is determined by IncrementalTracker, not by TTL
@@ -4365,6 +4415,149 @@ public class HttpSource implements DataSource {
         Map<String, Object> row = base.next();
         transformer.transformRecord(row, context);
         return row;
+      }
+    };
+  }
+
+  /**
+   * The query parameters of the page at {@code offset} (or at {@code cursor}), or null for a
+   * pagination type that has no query-parameter pages.
+   */
+  private static Map<String, String> pageParams(Map<String, String> baseParams,
+      HttpSourceConfig.PaginationConfig pagination, int offset, String cursor) {
+    Map<String, String> pageParams = new LinkedHashMap<String, String>(baseParams);
+    int pageSize = pagination.getPageSize();
+    switch (pagination.getType()) {
+      case OFFSET:
+        pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
+        pageParams.put(pagination.getOffsetParam(), String.valueOf(offset));
+        return pageParams;
+      case PAGE:
+        pageParams.put(pagination.getPageParam(), String.valueOf((offset / pageSize) + 1));
+        break;
+      case PAGE_ZERO:
+        pageParams.put(pagination.getPageParam(), String.valueOf(offset / pageSize));
+        break;
+      case CURSOR:
+        if (cursor != null) {
+          pageParams.put(pagination.getCursorParam(), cursor);
+        }
+        break;
+      default:
+        return null;
+    }
+    if (pagination.getLimitParam() != null) {
+      pageParams.put(pagination.getLimitParam(), String.valueOf(pageSize));
+    }
+    return pageParams;
+  }
+
+  /**
+   * Whether this source's raw cache holds each page's response body as received, rather than the
+   * merged record array. That is the case for a paginated JSON source whose transformer reads
+   * upstream bodies: one that is neither per-record nor a
+   * {@link MergedEnvelopeResponseTransformer}.
+   */
+  private boolean cachesVerbatimPages() {
+    return isPaginatedJson()
+        && responseTransformer != null
+        && !(responseTransformer instanceof PerRecordResponseTransformer)
+        && !(responseTransformer instanceof MergedEnvelopeResponseTransformer);
+  }
+
+  private boolean isPaginatedJson() {
+    HttpSourceConfig.PaginationType type = config.getResponse().getPagination().getType();
+    return config.getResponse().getFormat() == HttpSourceConfig.ResponseFormat.JSON
+        && type != HttpSourceConfig.PaginationType.NONE
+        && type != HttpSourceConfig.PaginationType.CSV_STREAM;
+  }
+
+  /**
+   * Whether an existing paginated cache entry is in the layout this source's transformer reads. An
+   * entry in the other layout cannot reproduce the fetch, so it counts as a miss and is replaced.
+   */
+  private boolean isReplayableRawCache(String cachePath) throws IOException {
+    if (!isPaginatedJson()) {
+      return true;
+    }
+    boolean holdsPages;
+    try (InputStream is = storageProvider.openInputStream(cachePath);
+         JsonParser parser = PAGE_CACHE_FACTORY.createParser(is)) {
+      holdsPages = parser.nextToken() == JsonToken.START_OBJECT
+          && parser.nextToken() == JsonToken.FIELD_NAME
+          && PAGES_FIELD.equals(parser.currentName());
+    }
+    if (holdsPages != cachesVerbatimPages()) {
+      LOGGER.info("Raw cache {} holds {}, which this source cannot replay; fetching", cachePath,
+          holdsPages ? "response pages" : "merged records");
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Replays a page cache: each stored body goes through the transformer and parser as it did when
+   * fetched, with that page's request parameters, one page in memory at a time.
+   */
+  private Iterator<Map<String, Object>> streamPagesFromRawCache(final String cachePath,
+      final String url, final Map<String, String> params, final Map<String, String> variables)
+      throws IOException {
+
+    final InputStream is = storageProvider.openInputStream(cachePath);
+    final JsonParser parser = PAGE_CACHE_FACTORY.createParser(is);
+    // START_OBJECT, the "pages" field name and START_ARRAY, as isReplayableRawCache verified
+    parser.nextToken();
+    parser.nextToken();
+    if (parser.nextToken() != JsonToken.START_ARRAY) {
+      parser.close();
+      throw new IOException("Malformed raw cache for " + cachePath + ": 'pages' is not an array");
+    }
+
+    LOGGER.info("Streaming response pages from raw cache: {}", cachePath);
+
+    return new Iterator<Map<String, Object>>() {
+      private Iterator<Map<String, Object>> page =
+          Collections.<Map<String, Object>>emptyList().iterator();
+      private boolean exhausted;
+      private final HttpSourceConfig.PaginationConfig pagination =
+          config.getResponse().getPagination();
+      private int offset = pagination.getStartOffset();
+      private String cursor;
+
+      @Override public boolean hasNext() {
+        while (!page.hasNext() && !exhausted) {
+          try {
+            JsonToken token = parser.nextToken();
+            if (token == JsonToken.VALUE_STRING) {
+              String raw = parser.getText();
+              boolean bodyCursor = pagination.getType() == HttpSourceConfig.PaginationType.CURSOR
+                  && pagination.isCursorInBody();
+              String body = transformResponse(raw, url,
+                  bodyCursor ? params : pageParams(params, pagination, offset, cursor),
+                  variables);
+              page = normalizeRecords(parseResponse(body), variables).iterator();
+              offset += pagination.getPageSize();
+              if (pagination.getType() == HttpSourceConfig.PaginationType.CURSOR && !bodyCursor) {
+                cursor = OBJECT_MAPPER.readTree(raw).path(pagination.getCursorPath()).asText(null);
+              }
+            } else if (token == JsonToken.END_ARRAY) {
+              exhausted = true;
+              parser.close();
+            } else {
+              throw new IOException("Malformed raw cache: unexpected token " + token);
+            }
+          } catch (IOException e) {
+            throw new UncheckedIOException("Error reading raw cache " + cachePath, e);
+          }
+        }
+        return page.hasNext();
+      }
+
+      @Override public Map<String, Object> next() {
+        if (!hasNext()) {
+          throw new NoSuchElementException();
+        }
+        return page.next();
       }
     };
   }
@@ -4582,6 +4775,7 @@ public class HttpSource implements DataSource {
 
       // Write content
       storageProvider.writeFile(cachePath, content.getBytes(StandardCharsets.UTF_8));
+      writtenRawCachePaths.add(cachePath);
       LOGGER.info("Raw cache written: {} ({} bytes)", cachePath, content.length());
     } catch (IOException e) {
       LOGGER.warn("Failed to write raw cache: {} - {}", cachePath, SecretRedaction.redact(e.getMessage()));

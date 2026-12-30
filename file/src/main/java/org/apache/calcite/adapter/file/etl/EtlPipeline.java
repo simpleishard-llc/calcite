@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -106,13 +107,28 @@ public class EtlPipeline {
   private final Object writeLock = new Object();
 
   /**
-   * True when per-period freshness gating is active for this run. Set in {@link #execute()} once
+   * True when per-unit freshness probing is active for this run. Set in {@link #execute()} once
    * the data source and freshness config are known. When true, {@link #processSingleBatch} probes
-   * each fetch unit's templated source and skips the fetch+write for units whose source is
-   * unchanged since the last clean commit — the per-period analogue of the pipeline-level
-   * freshness gate, which can only probe a single non-templated URL.
+   * each fetch unit's templated source — the per-period analogue of the pipeline-level freshness
+   * gate, which can only probe a single non-templated URL. A unit the probe cannot prove unchanged
+   * re-reads the source instead of its raw cache entry.
    */
-  private boolean perUnitFreshnessEnabled;
+  private boolean perUnitProbeEnabled;
+
+  /**
+   * True when a unit the probe reports unchanged may also skip its fetch and write, which requires
+   * the partition key to be a function of the fetch unit (see {@link PerUnitSkipSafety}).
+   */
+  private boolean perUnitSkipSafe;
+
+  /**
+   * Set only when the pipeline-level freshness probe ran AND reported the source CHANGED. A
+   * declared freshness config is not the same thing: the probe is skipped for a templated URL, a
+   * non-HttpSource, or a HASH-type gate, and an UNCHANGED verdict returns from the pipeline before
+   * any unit is processed. Read in {@link #processSingleBatch} so each unit's fetch bypasses its
+   * raw cache entry.
+   */
+  private boolean sourceFreshnessChanged;
 
   /**
    * True when a freshness match is allowed to actually SKIP a write (vs only probe/hash and
@@ -134,15 +150,24 @@ public class EtlPipeline {
   private String deltaBoundValue;
 
   /**
-   * Per-unit freshness tokens for units SUCCESSFULLY written this run, keyed by
-   * {@code pipeline::unitKey}. A unit's token is added only after its write returns (see
+   * Freshness tokens for units SUCCESSFULLY written this run: per-unit tokens keyed by
+   * {@code pipeline::unitKey}, pipeline-scoped hash tokens keyed by the pipeline name, and the
+   * computed_delta high-water marks (see {@link #computedDeltaHwmKey}). A token is added only after its unit's write returns (see
    * {@link #processSingleBatch}), so a unit that throws never records one. Persisted to the
    * tracker after {@code writer.commit()} succeeds — independent of whether other units in a
    * fan-out failed — so one failing unit cannot discard the tokens of the units that committed
-   * cleanly (which would force those units to re-materialize every run).
+   * cleanly (which would force those units to re-materialize every run). Later units of the same
+   * run read a hash token shared across units through {@link #latestFreshnessToken}.
    */
-  private final Map<String, String> pendingUnitFreshnessTokens =
+  private final Map<String, String> pendingFreshnessTokens =
       new ConcurrentHashMap<String, String>();
+
+  /**
+   * Keys the target table of a {@code computed_delta} pipeline with {@code incremental.keyFields}
+   * holds, plus those emitted this run. Read from the table by the first unit that needs it.
+   * Guarded by {@code writeLock}.
+   */
+  private DeltaKeyIndex deltaKeys;
 
   /**
    * Period-completion keys of the periods the lookback reopened this run. Populated by
@@ -178,7 +203,7 @@ public class EtlPipeline {
   /**
    * Per-combo completion marks for combos SUCCESSFULLY written this run, captured by
    * {@link #markCombosProcessed} but not applied to the tracker until {@code writer.commit()}
-   * succeeds — same reasoning as {@link #pendingUnitFreshnessTokens} above, applied to the more
+   * succeeds — same reasoning as {@link #pendingFreshnessTokens} above, applied to the more
    * consequential marker. A combo whose rows were only buffered, not yet durably committed, must
    * not be recorded {@code state=complete}: found live, fec.committee_contributions was marked
    * complete for 3 combos (2022/2024/2026, ~1.45M rows) even though every retry of the single
@@ -195,6 +220,13 @@ public class EtlPipeline {
    * never saw them, so its commit cannot account for them.
    */
   private final AtomicLong standardWriterRows = new AtomicLong();
+
+  /**
+   * Set while a run publishes each partition as soon as every fetch unit feeding it is written
+   * ({@code options.commitPerPartition} on a table whose partitions are fed by several units);
+   * null otherwise.
+   */
+  private PartitionCompletion partitionCompletion;
 
   /** One deferred {@link #markCombosProcessed} call, held until the pipeline's commit succeeds. */
   private static final class PendingComboMark {
@@ -338,6 +370,10 @@ public class EtlPipeline {
     LOGGER.info("Starting ETL pipeline: {}", pipelineName);
     long startTime = System.currentTimeMillis();
     standardWriterRows.set(0);
+    // Deferred marks belong to one run's commit; a run that never committed must not hand them on.
+    pendingFreshnessTokens.clear();
+    pendingComboMarks.clear();
+    deltaKeys = null;
 
     // Release-window gate: a table-root `releaseWindow:` block restricts which calendar
     // months, days of week, and/or year parity this table's ETL is allowed to run in (e.g.
@@ -411,11 +447,7 @@ public class EtlPipeline {
       // Read once, early: used both by the trailing-window force-reopen (Phase 2, below) and by
       // the freshness skip-gates (Phase 3b / processSingleBatch).
       FreshnessConfig freshnessConfig = config.getFreshness();
-      // Set only when the pipeline-level freshness probe actually ran AND reported the source
-      // CHANGED. A declared freshnessConfig is not the same thing: the probe is skipped for a
-      // templated URL, a non-HttpSource, or a HASH-type gate, and an UNCHANGED verdict returns
-      // from the pipeline before any of the skip paths below are reached.
-      boolean sourceFreshnessChanged = false;
+      sourceFreshnessChanged = false;
 
       // Completion markers are a *period* concept — a marker means "done for time period T".
       // A non-period table has no T, so completion / self-heal / per-period filtering does not
@@ -821,13 +853,14 @@ public class EtlPipeline {
           && dataSource instanceof HttpSource
           && !sourceUrlIsTemplated) {
         HttpSource httpSource = (HttpSource) dataSource;
+        // Read outside the probe's handler: a tracker that cannot be read fails the run.
+        String previousToken =
+            incrementalTracker.getFreshnessToken(freshnessConfig.tokenKey(pipelineName));
         try {
           HttpSource.ProbeResult probeResult =
               httpSource.probe(freshnessConfig, Collections.<String, String>emptyMap());
           String currentToken = FreshnessCheck.token(
               freshnessConfig, probeResult.getHeaders(), probeResult.getBody(), null);
-          String previousToken =
-              incrementalTracker.getFreshnessToken(freshnessConfig.tokenKey(pipelineName));
           // Only skip when the source is unchanged AND there is a committed table to preserve.
           // forceReprocessAll is set above when there's no Iceberg data (or the marker was
           // cleared/stale): in that case we must re-fetch and re-materialize even if the token
@@ -906,19 +939,19 @@ public class EtlPipeline {
           && config.getLookbackPeriods() == null;
       // Per-unit skipping is only safe when the partition key is a function of the fetch unit;
       // otherwise a run that wrote some units would replace the partition with a subset and drop
-      // the rest. Falling back to all-or-nothing removes an optimization without changing what is
-      // written, and is what these tables did before per-unit skipping was extended to them.
+      // the rest. Without it every unit is fetched and written; the probe still runs, so a unit
+      // whose source changed re-reads it while an unchanged one replays its raw cache entry.
       Set<String> unsafeDims = PerUnitSkipSafety.unsafeDimensions(config);
       if (!unsafeDims.isEmpty()) {
-        LOGGER.warn("Per-unit freshness DISABLED for '{}': fetch dimension(s) {} are not in the "
-            + "partition key, so a per-unit skip could replace the partition with a subset. "
-            + "Falling back to all-or-nothing. Add them to the partition to restore skipping.",
+        LOGGER.warn("Per-unit freshness skip DISABLED for '{}': fetch dimension(s) {} are not in "
+            + "the partition key, so a per-unit skip could replace the partition with a subset. "
+            + "Every unit is written. Add them to the partition to restore skipping.",
             pipelineName, unsafeDims);
       }
-      perUnitFreshnessEnabled = (hasPeriod || templatedMultiUnitFetch)
+      perUnitSkipSafe = unsafeDims.isEmpty();
+      perUnitProbeEnabled = (hasPeriod || templatedMultiUnitFetch)
           && freshnessConfig != null
           && !hashPreDownloadExcluded
-          && unsafeDims.isEmpty()
           && dataSource instanceof HttpSource;
       // Probe+capture always runs (to seed the token on a cold run); only the skip is gated on
       // having committed data, exactly like the pipeline-level gate above.
@@ -1552,6 +1585,9 @@ public class EtlPipeline {
         LOGGER.info("Dispatch: {} fetch units from {} unprocessed combos (backfill_period={})",
             unitCount, neededCount, config.getBackfillPeriod());
 
+        partitionCompletion = PartitionCompletion.applies(config, writer)
+            ? new PartitionCompletion(config, fetchUnits) : null;
+
         if (threadCount > 1 && unitCount > 1) {
           // Parallel mode: fetch data concurrently, writes are serialized via writeLock
           LOGGER.info("Using {} parallel threads for {} fetch units", threadCount, unitCount);
@@ -2016,19 +2052,21 @@ public class EtlPipeline {
               pipelineName, probedFreshnessToken);
         }
       }
-      // Persist per-unit freshness tokens for the units actually written this run, independent of
-      // whether OTHER units in a fan-out failed. Each token here was recorded only after that
-      // unit's write returned (see processSingleBatch), and reaching this point means writer.commit()
-      // above succeeded — so those writes are durable. NOT gated on the whole-table clean commit:
-      // a single failing unit (e.g. one FIA state's HEAD timeout) must not discard the tokens of the
-      // ~50 states that committed cleanly, which otherwise forces a full re-materialize of every
-      // state on the next run.
-      if (!pendingUnitFreshnessTokens.isEmpty()) {
-        for (Map.Entry<String, String> entry : pendingUnitFreshnessTokens.entrySet()) {
+      // Persist the deferred freshness tokens for the units actually written this run,
+      // independent of whether OTHER units in a fan-out failed. Each token here was recorded only
+      // after that unit's write returned (see processSingleBatch), and reaching this point means
+      // writer.commit() above succeeded — so those writes are durable. NOT gated on the
+      // whole-table clean commit: a single failing unit (e.g. one FIA state's HEAD timeout) must
+      // not discard the tokens of the ~50 states that committed cleanly, which otherwise forces a
+      // full re-materialize of every state on the next run.
+      if (!pendingFreshnessTokens.isEmpty()) {
+        for (Map.Entry<String, String> entry : pendingFreshnessTokens.entrySet()) {
           incrementalTracker.putFreshnessToken(entry.getKey(), entry.getValue());
+          LOGGER.debug("Pipeline '{}': persisted freshness token {}={}",
+              pipelineName, entry.getKey(), entry.getValue());
         }
-        LOGGER.info("Pipeline '{}': persisted {} per-unit freshness tokens (committed units)",
-            pipelineName, pendingUnitFreshnessTokens.size());
+        LOGGER.info("Pipeline '{}': persisted {} freshness tokens (committed units)",
+            pipelineName, pendingFreshnessTokens.size());
       }
       if (freshnessConfig != null && failedBatches == 0 && errors.isEmpty()) {
         recordSkippedCombos(pipelineName);
@@ -2445,7 +2483,7 @@ public class EtlPipeline {
     Map<String, String> variables = fetchUnit.getFetchVariables();
 
     // Freshness token captured for THIS unit by the gate below. Published to
-    // pendingUnitFreshnessTokens only at this method's successful return (after the write), so a
+    // pendingFreshnessTokens only at this method's successful return (after the write), so a
     // unit whose fetch/transform/write throws never records a token — it re-processes next run
     // rather than skipping unwritten data.
     String capturedFreshnessUnitKey = null;
@@ -2453,39 +2491,55 @@ public class EtlPipeline {
 
     boolean closedUnit = isClosedUnit(fetchUnit);
 
-    // Per-period freshness gate: probe this unit's templated source and skip the fetch+write when
-    // it is unchanged since the last clean commit. Returning 0 leaves the unit's existing Iceberg
+    // Set when this unit's fetch has to see what the source serves now: a changed per-unit token,
+    // a hash gate, or a lookback reopen. It reaches both raw caches: HttpSource's entry is dropped
+    // here, and a CachingDataProvider's handle bypasses its entries (see rawCacheForBatch).
+    boolean refetchUnit = false;
+
+    // Per-period freshness gate: probe this unit's templated source. Where a skip is safe, an
+    // unchanged unit skips its fetch+write: returning 0 leaves the unit's existing Iceberg
     // partition untouched (replacePartitions only rewrites the partitions we actually fetch), so
-    // unchanged periods are preserved without re-download or re-materialization. Only fires when a
-    // previous token exists (a prior clean run committed this unit's data) and the source is
-    // unchanged; otherwise the new token is captured for persistence after a clean commit.
-    if (!closedUnit && perUnitFreshnessEnabled && dataSource instanceof HttpSource) {
+    // unchanged periods are preserved without re-download or re-materialization. A skip only fires
+    // when a previous token exists (a prior clean run committed this unit's data). A unit that is
+    // processed captures its token for persistence after a clean commit.
+    if (!closedUnit && perUnitProbeEnabled && dataSource instanceof HttpSource) {
       FreshnessConfig freshnessConfig = config.getFreshness();
       String unitKey =
           freshnessConfig.tokenKey(pipelineName) + "::" + freshnessUnitKey(variables);
+      // Read outside the probe's handler: a tracker that cannot be read fails the unit.
+      String previousToken = incrementalTracker.getFreshnessToken(unitKey);
       try {
         HttpSource.ProbeResult probeResult =
             ((HttpSource) dataSource).probe(freshnessConfig, variables);
         String currentToken = FreshnessCheck.token(
             freshnessConfig, probeResult.getHeaders(), probeResult.getBody(), null);
-        String previousToken = incrementalTracker.getFreshnessToken(unitKey);
-        if (freshnessSkipAllowed
-            && previousToken != null
-            && !FreshnessCheck.changed(previousToken, currentToken)) {
+        boolean changed = FreshnessCheck.changed(previousToken, currentToken);
+        if (perUnitSkipSafe && freshnessSkipAllowed && !changed) {
           LOGGER.info("Pipeline '{}': per-period freshness UNCHANGED for unit {} (token={}) — "
               + "skipping fetch and write", pipelineName, variables, currentToken);
           return 0;
         }
-        if (currentToken != null) {
-          // Reaching here means the probe did not match, so the upstream content changed (or was
-          // never seen). Drop this unit's raw cache entry before fetching: entries are validated by
-          // existence alone, so otherwise the fetch is handed the very bytes the probe just called
-          // out of date, writes them, and records the new token -- burying the revision and making
-          // sure no later run looks again. This is what makes a lookback able to see a restatement
-          // on a table that caches.
-          if (previousToken != null && !isCacheReparsed(pipelineName)) {
+        // Raw cache entries are validated by existence alone, so a unit the probe cannot prove
+        // unchanged (a different token, no stored token, or none from the source) reads the
+        // source. Otherwise the fetch is handed bytes of unknown age, writes them, and records
+        // the current token against them, and no later run looks again. A token that differs
+        // drops the entry; without two tokens to compare, the entry stays until the new response
+        // replaces it. A HASH gate computes its token from the body and refetches on its own,
+        // below.
+        if (changed && freshnessConfig.getType() != FreshnessConfig.Type.HASH
+            && !isCacheReparsed(pipelineName)) {
+          LOGGER.info("Pipeline '{}': unit {} not proven unchanged at source (prev={}, cur={}) — "
+              + "re-reading it", pipelineName, variables,
+              previousToken == null ? "<none>" : previousToken,
+              currentToken == null ? "<null>" : currentToken);
+          if (perUnitSkipSafe && previousToken != null && currentToken != null) {
             ((HttpSource) dataSource).invalidateRawCache(variables);
+          } else {
+            ((HttpSource) dataSource).requireFreshRawCache(variables);
           }
+          refetchUnit = true;
+        }
+        if (currentToken != null) {
           // Defer recording until the write succeeds (see the successful return below).
           capturedFreshnessUnitKey = unitKey;
           capturedFreshnessToken = currentToken;
@@ -2494,6 +2548,14 @@ public class EtlPipeline {
         LOGGER.warn("Pipeline '{}': per-period freshness probe failed for unit {} ({}), "
             + "proceeding with full fetch", pipelineName, variables, e.getMessage());
       }
+    }
+
+    // The pipeline-level gate reported CHANGED, so every unit this run processes has to see what
+    // the source serves now. This covers the units no per-unit probe runs for, and those whose
+    // probe fails.
+    if (sourceFreshnessChanged && !isCacheReparsed(pipelineName)) {
+      ((HttpSource) dataSource).requireFreshRawCache(variables);
+      refetchUnit = true;
     }
 
     // Document sources use dataWriter directly — serialize writes
@@ -2523,14 +2585,15 @@ public class EtlPipeline {
     // validated by existence alone, so on a table whose cache key does not change between runs the
     // gate would hash the bytes the cache just handed back and match its own stored token forever:
     // the table frozen at its first fetch, reporting "unchanged" every day while the source moves.
-    // Drop this unit's entry first so the hash sees the source. The drain below repopulates it, and
-    // the write re-fetch then reads that warm entry, so the body is still downloaded only once.
+    // Drop or bypass this unit's entry so the hash sees the source. The drain below repopulates it,
+    // and the write re-fetch then reads that warm entry, so the body is still downloaded only once.
     FreshnessConfig freshnessConfigForHash = config.getFreshness();
     boolean hashFreshnessActive = !closedUnit && freshnessConfigForHash != null
         && freshnessConfigForHash.getType() == FreshnessConfig.Type.HASH
         && dataSource instanceof HttpSource;
     if (hashFreshnessActive && !isCacheReparsed(pipelineName)) {
       ((HttpSource) dataSource).invalidateRawCache(variables);
+      refetchUnit = true;
     }
 
     // A lookback-reopened unit must reach the source for the same reason: the raw cache is
@@ -2546,6 +2609,7 @@ public class EtlPipeline {
             && lookbackReopenedPeriodKeys.contains(
                 IncrementalTracker.periodCompletionKey(pipelineName, combo))) {
           ((HttpSource) dataSource).invalidateRawCache(variables);
+          refetchUnit = true;
           break;
         }
       }
@@ -2559,7 +2623,8 @@ public class EtlPipeline {
     // a SUSPECT empty (scanned > 0 — a transform/filter dropped every row).
     final long[] scannedRows = {0L};
     Iterator<Map<String, Object>> data =
-        fetchDataChain(config, dataSource, variables, pipelineName, processedCount, scannedRows);
+        fetchDataChain(config, dataSource, variables, pipelineName, processedCount, refetchUnit,
+            scannedRows);
     // Hold the source-chain head so its underlying stream is released after the write even when
     // dqRowLimit stops iteration before EOF (otherwise the S3 InputStream leaks one connection per
     // fetch-unit). The hash/computed_delta branches below fully drain it first (self-close).
@@ -2591,7 +2656,7 @@ public class EtlPipeline {
       // Stream the chain once through a multiset hash — O(1) memory, order-independent.
       String currentHash = hashRowsStreaming(data);
       closeQuietly(data);
-      String previousHash = incrementalTracker.getFreshnessToken(hashTokenKey);
+      String previousHash = latestFreshnessToken(hashTokenKey);
       // Only skip when committed data exists to preserve. Under forceReprocessAll (no Iceberg data /
       // purged / cleared marker) we still capture+persist the hash below, but must WRITE this run —
       // otherwise an unchanged source after a purge would skip forever and leave the table empty.
@@ -2623,26 +2688,44 @@ public class EtlPipeline {
       // is cached after the first pull, so this re-parses from the warm cache (no second download).
       // Reset the scanned counter so it reflects the chain actually written (not the hash pass).
       scannedRows[0] = 0L;
-      data = fetchDataChain(config, dataSource, variables, pipelineName, processedCount, scannedRows);
+      data = fetchDataChain(config, dataSource, variables, pipelineName, processedCount,
+          refetchUnit, scannedRows);
     }
 
     // computed_delta: STREAM the pull, emitting only rows whose modifiedField advanced past the
     // stored high-water mark and tracking the new max(modifiedField) as a side effect. O(1)
     // memory — the full dump is never materialised (a 3M+ row snapshot like GLEIF would OOM).
-    // The new HWM and the seen/changed counts are only final once the write has drained the
-    // iterator, so they are read back and persisted AFTER the write (mirrors the hash gate above).
-    final String computedDeltaHwmKey = pipelineName + COMPUTED_DELTA_HWM_SUFFIX;
-    final String[] computedDeltaHwm = {null};      // max(modifiedField) once `data` is drained
+    // Each unit filters against and advances only its own combos' marks, so a mark never covers
+    // rows of a unit that failed or has not run. The new max and the seen/changed counts are only
+    // final once the write has drained the iterator, so they are read back after the write and,
+    // like the hash token, persisted only after the writer commits.
+    final Map<String, String> priorHwmByKey = new LinkedHashMap<String, String>();
+    final String[] computedDeltaMax = {null};      // max(modifiedField) once `data` is drained
     final long[] computedDeltaCounts = {0L, 0L};   // [seen, emitted]
     boolean computedDeltaStreaming = false;
-    if ("computed_delta".equals(config.getDatasetType())) {
+    DeltaKeyFilter keyFilter = null;
+    if ("computed_delta".equals(config.getDatasetType())
+        && !config.getDeltaKeyFields().isEmpty()) {
+      synchronized (writeLock) {
+        if (deltaKeys == null) {
+          deltaKeys = DeltaKeyFilter.load(pipelineName, config.getDeltaKeyFields(), writer);
+        }
+      }
+      keyFilter = new DeltaKeyFilter(pipelineName, config, deltaKeys, data);
+      data = keyFilter;
+    } else if ("computed_delta".equals(config.getDatasetType())) {
       final String modifiedField = config.getModifiedField();
-      final String prevHwm = incrementalTracker.getFreshnessToken(computedDeltaHwmKey);
+      for (Map<String, String> combo : fetchUnit.getCombosToMark()) {
+        String key = computedDeltaHwmKey(config, pipelineName, combo);
+        priorHwmByKey.put(key, incrementalTracker.getFreshnessToken(key));
+      }
+      // A coalesced unit covers several combos in one fetch: filter against the oldest of their
+      // marks, and against none when any combo has no mark yet.
+      final String prevHwm = oldestMark(priorHwmByKey.values());
       LOGGER.info("computed_delta: modifiedField={}, prevHwm={}", modifiedField, prevHwm);
 
       if (modifiedField != null && !modifiedField.isEmpty()) {
         computedDeltaStreaming = true;
-        computedDeltaHwm[0] = prevHwm;
         // Fetched rows are keyed by SOURCE field name; `columns:` renames happen later, during
         // materialization. Resolve the configured name to the fetch-time key so the YAML may
         // spell it either way. Falls back to the configured name when nothing is declared.
@@ -2655,7 +2738,7 @@ public class EtlPipeline {
               modifiedField, resolvedField);
         }
         final Iterator<Map<String, Object>> upstream = data;
-        // Look-ahead filter: advances past unchanged rows (updating the HWM for every row it sees)
+        // Look-ahead filter: advances past unchanged rows (updating the max for every row it sees)
         // until it finds one to emit, so the write pulls only changed rows without buffering.
         data = new Iterator<Map<String, Object>>() {
           private Map<String, Object> nextRow;
@@ -2686,10 +2769,7 @@ public class EtlPipeline {
               Object modVal = row.get(resolvedField);
               String modStr = modVal == null ? null : String.valueOf(modVal);
               // Track max(modifiedField) over EVERY row (type-aware), even ones we drop.
-              if (modStr != null && (computedDeltaHwm[0] == null
-                  || compareModifiedValues(modStr, computedDeltaHwm[0]) > 0)) {
-                computedDeltaHwm[0] = modStr;
-              }
+              computedDeltaMax[0] = newerMark(computedDeltaMax[0], modStr);
               // Emit on first run (no prior HWM), when the row carries no modified value, or when
               // it advanced past the prior HWM.
               if (prevHwm == null || modStr == null
@@ -2724,8 +2804,8 @@ public class EtlPipeline {
     // Serialize all writer and tracker operations to prevent concurrent DuckDB access.
     // Data is streamed directly — no pre-buffering; writeWithResponsePartitioning filters lazily.
     final boolean finalComputedDeltaStreaming = computedDeltaStreaming;
+    final DeltaKeyFilter finalKeyFilter = keyFilter;
     final String finalHashFreshnessToken = hashFreshnessToken;
-    final boolean finalHashTokenPerUnit = hashTokenPerUnit;
     final String finalHashTokenKey = hashTokenKey;
     // The write consumes `data`, which on a hash-CHANGED run is the re-fetched chain (not
     // sourceChain). Close that chain after the write; sourceChain is closed too (idempotent,
@@ -2737,7 +2817,15 @@ public class EtlPipeline {
         boolean hasResponsePartitioning = sourceConfig != null
             && sourceConfig.hasResponsePartitioning();
 
+        if (partitionCompletion != null) {
+          // Keys left behind by a unit that failed after writing belong to no later unit.
+          ((IcebergMaterializationWriter) writer).drainWrittenPartitionKeys();
+        }
+
         long batchRows;
+        // A unit a custom DataWriter takes never reaches the standard writer, so its partition
+        // is not known to be complete.
+        boolean writtenByDataWriter = false;
         if (hasResponsePartitioning) {
           batchRows =
               writeWithResponsePartitioning(data, variables,
@@ -2747,6 +2835,7 @@ public class EtlPipeline {
           if (dataWriter != null) {
             batchRows = dataWriter.write(config, data, variables);
             if (batchRows >= 0) {
+              writtenByDataWriter = true;
               LOGGER.debug("Used custom DataWriter for batch {}: {} rows", processedCount, batchRows);
             } else {
               batchRows = writer.writeBatch(data, variables);
@@ -2756,12 +2845,15 @@ public class EtlPipeline {
             batchRows = writer.writeBatch(data, variables);
             standardWriterRows.addAndGet(batchRows);
           }
-          // Zero rows written: distinguish a GENUINE empty (source returned nothing — scanned == 0;
-          // e.g. a period not yet published) from a SUSPECT empty (source returned rows but a
-          // transform/filter dropped every one — scanned > 0). The genuine case is marked 'empty'
-          // (not terminal 'complete') so later runs re-fetch until the period appears; the suspect
-          // case is flagged so it surfaces as a design/coding error rather than silently swallowed.
-          if (batchRows == 0) {
+          // Zero rows written has three causes. An UNCHANGED computed_delta pull — rows reached
+          // the high-water filter and it emitted none — is a normal completion. A GENUINE empty
+          // (source returned nothing — scanned == 0; e.g. a period not yet published) is marked
+          // 'empty' (not terminal 'complete') so later runs re-fetch until the period appears. A
+          // SUSPECT empty (source returned rows but a transform/filter dropped every one —
+          // scanned > 0) is flagged so it surfaces as a design/coding error.
+          boolean unchangedDelta = finalComputedDeltaStreaming
+              && computedDeltaCounts[0] > 0 && computedDeltaCounts[1] == 0;
+          if (batchRows == 0 && !unchangedDelta) {
             if (scannedRows[0] > 0) {
               LOGGER.warn("Pipeline '{}' batch {}: SUSPECT empty — source returned {} rows but 0 "
                   + "were written (a row transformer or filter dropped every row)",
@@ -2774,39 +2866,38 @@ public class EtlPipeline {
           } else {
             markCombosProcessed(fetchUnit, config, pipelineName, batchRows);
           }
-          // Persist computed_delta HWM after a successful write. The streaming filter has now
-          // drained `data`, so the holder carries max(modifiedField) over the whole pull.
+          // Record the computed_delta marks and the hash token for the post-commit persist. The
+          // streaming filter has now drained `data`, so the holder carries max(modifiedField)
+          // over the whole pull. Persisting either before writer.commit() succeeds would let the
+          // next run skip rows that never reached the table.
           if (finalComputedDeltaStreaming) {
             LOGGER.info("computed_delta: {} of {} rows changed (maxModified={})",
-                computedDeltaCounts[1], computedDeltaCounts[0], computedDeltaHwm[0]);
-            if (computedDeltaHwm[0] != null) {
-              incrementalTracker.putFreshnessToken(computedDeltaHwmKey, computedDeltaHwm[0]);
-              LOGGER.info("computed_delta: persisted HWM={} for pipeline '{}'",
-                  computedDeltaHwm[0], pipelineName);
+                computedDeltaCounts[1], computedDeltaCounts[0], computedDeltaMax[0]);
+            for (Map.Entry<String, String> prior : priorHwmByKey.entrySet()) {
+              String mark = newerMark(prior.getValue(), computedDeltaMax[0]);
+              if (mark != null) {
+                pendingFreshnessTokens.put(prior.getKey(), mark);
+              }
             }
           }
-          // Persist hash freshness token after a successful write. Per-unit (lookback)
-          // tokens are deferred to pendingUnitFreshnessTokens — published only after the
-          // whole-pipeline writer.commit() succeeds, same as the ETAG/LAST_MODIFIED per-unit gate
-          // above — so a later commit failure can't leave a token recorded for data that was
-          // never actually made durable. Pipeline-scoped (non-trailing-window) HASH tables keep
-          // the prior immediate-write behavior unchanged.
+          if (finalKeyFilter != null) {
+            LOGGER.info("computed_delta: {} of {} rows new to the table",
+                finalKeyFilter.emitted(), finalKeyFilter.seen());
+          }
           if (finalHashFreshnessToken != null) {
-            if (finalHashTokenPerUnit) {
-              pendingUnitFreshnessTokens.put(finalHashTokenKey, finalHashFreshnessToken);
-            } else {
-              incrementalTracker.putFreshnessToken(finalHashTokenKey, finalHashFreshnessToken);
-              LOGGER.info("hash freshness: persisted token={} for pipeline '{}'",
-                  finalHashFreshnessToken, pipelineName);
-            }
+            pendingFreshnessTokens.put(finalHashTokenKey, finalHashFreshnessToken);
           }
+        }
+
+        if (partitionCompletion != null && !writtenByDataWriter) {
+          publishIfComplete(fetchUnit, (IcebergMaterializationWriter) writer, pipelineName);
         }
 
         // The write for this unit succeeded. Record its freshness token so the post-commit
         // persist can skip this unit next run. Only reached on success — a throwing unit never
         // records a token, and the whole-table commit below makes this write durable.
         if (capturedFreshnessToken != null) {
-          pendingUnitFreshnessTokens.put(capturedFreshnessUnitKey, capturedFreshnessToken);
+          pendingFreshnessTokens.put(capturedFreshnessUnitKey, capturedFreshnessToken);
         }
 
         LOGGER.debug("Wrote {} rows for batch {}", batchRows, processedCount);
@@ -2821,6 +2912,52 @@ public class EtlPipeline {
   }
 
   /**
+   * The tracker key of the computed_delta high-water mark covering one dimension combination. The
+   * combination is identified by its multi-valued dimensions, so a pipeline that can only ever
+   * have one combination keys its mark by pipeline name alone.
+   */
+  static String computedDeltaHwmKey(EtlPipelineConfig config, String pipelineName,
+      Map<String, String> combo) {
+    Map<String, String> identity = new LinkedHashMap<String, String>();
+    for (String dimension : PerUnitSkipSafety.multiValuedDimensions(config)) {
+      identity.put(dimension, combo.get(dimension));
+    }
+    String key = pipelineName + COMPUTED_DELTA_HWM_SUFFIX;
+    return identity.isEmpty() ? key : key + "::" + freshnessUnitKey(identity);
+  }
+
+  /** The newer of two modified-field values, either of which may be null (no value). */
+  private static String newerMark(String left, String right) {
+    if (left == null) {
+      return right;
+    }
+    return right == null || compareModifiedValues(left, right) >= 0 ? left : right;
+  }
+
+  /** The oldest of the marks, or null when any of them is absent. */
+  private static String oldestMark(Collection<String> marks) {
+    String oldest = null;
+    for (String mark : marks) {
+      if (mark == null) {
+        return null;
+      }
+      if (oldest == null || compareModifiedValues(mark, oldest) < 0) {
+        oldest = mark;
+      }
+    }
+    return oldest;
+  }
+
+  /**
+   * The token the next unit must compare against: the one an earlier unit of this run recorded
+   * and has not yet committed, otherwise the persisted one.
+   */
+  private String latestFreshnessToken(String key) {
+    String pending = pendingFreshnessTokens.get(key);
+    return pending != null ? pending : incrementalTracker.getFreshnessToken(key);
+  }
+
+  /**
    * Builds the (re-runnable) fetch + transform + dq-cap chain for one batch. Called once up
    * front and again by the hash-freshness branch to re-read the (now warm-cached) source after
    * the first chain was drained to compute the content hash.
@@ -2831,13 +2968,18 @@ public class EtlPipeline {
    *
    * <p>Returns a handle that always downloads when the table has {@code rawCache.enabled: false},
    * when no raw-cache storage is configured, or when this run is bypassing the cache — the same
-   * conditions under which {@code HttpSource} would skip it.
+   * conditions under which {@code HttpSource} would skip it. A unit that has to be re-fetched
+   * bypasses too, unless the provider keys its entries by revision, in which case an existing
+   * entry is already the content the source serves now.
    *
    * @param config the pipeline config
    * @param variables the batch's dimension values
+   * @param provider the provider the handle is for
+   * @param refetchUnit whether this unit's fetch has to see what the source serves now
    * @return a cache handle; never null
    */
-  private RawCache rawCacheForBatch(EtlPipelineConfig config, Map<String, String> variables) {
+  private RawCache rawCacheForBatch(EtlPipelineConfig config, Map<String, String> variables,
+      CachingDataProvider provider, boolean refetchUnit) {
     HttpSourceConfig source = config.getSource();
     HttpSourceConfig.RawCacheConfig rawCacheConfig =
         source != null ? source.getRawCache() : null;
@@ -2851,15 +2993,17 @@ public class EtlPipeline {
     // condition createDataSource applies to HttpSource: a run that concluded it holds no reliable
     // committed state must re-fetch rather than replay an entry whose existence is its only
     // validity check.
+    boolean mustRefetch = !freshnessSkipAllowed
+        || (refetchUnit && !provider.isCacheKeyedByRevision());
     boolean bypass = isTableForceDownloaded(config.getName())
-        || (!freshnessSkipAllowed && !isCacheReparsed(config.getName()));
+        || (mustRefetch && !isCacheReparsed(config.getName()));
     return StorageRawCache.forBatch(config, variables, sourceStorageProvider, rawCachePath, bypass,
         workDirectory());
   }
 
   private Iterator<Map<String, Object>> fetchDataChain(EtlPipelineConfig config,
       DataSource dataSource, Map<String, String> variables, String pipelineName,
-      int processedCount, long[] scannedOut) throws IOException {
+      int processedCount, boolean refetchUnit, long[] scannedOut) throws IOException {
     Iterator<Map<String, Object>> data = null;
     if (dataProvider != null) {
       // A CachingDataProvider gets the same raw cache HttpSource would have used: it is here to
@@ -2870,7 +3014,8 @@ public class EtlPipeline {
       // from one would read here as "declined the batch" and fall through to HttpSource.
       data = dataProvider instanceof CachingDataProvider
           ? ((CachingDataProvider) dataProvider).fetch(config, variables,
-              rawCacheForBatch(config, variables))
+              rawCacheForBatch(config, variables, (CachingDataProvider) dataProvider,
+                  refetchUnit))
           : dataProvider.fetch(config, variables);
       if (data != null) {
         LOGGER.debug("Using custom DataProvider for batch {}", processedCount);
@@ -3138,6 +3283,35 @@ public class EtlPipeline {
       LOGGER.info("Pipeline '{}': {} source-skipped combo(s) in loaded year(s) outside the "
           + "lookback recorded complete", pipelineName, recorded);
     }
+  }
+
+  /**
+   * Records a written unit and, when it was the last one feeding its partition, commits that
+   * partition and applies its deferred completion marks, so an interrupted run keeps it. Must be
+   * called under {@code writeLock}.
+   */
+  private void publishIfComplete(FetchUnit fetchUnit, IcebergMaterializationWriter writer,
+      String pipelineName) throws IOException {
+    Map<String, String> group = partitionCompletion.groupOf(fetchUnit.getFetchVariables());
+    Set<String> partitionKeys =
+        partitionCompletion.unitWritten(group, writer.drainWrittenPartitionKeys());
+    if (partitionKeys == null) {
+      return;
+    }
+    writer.publishPartitions(partitionKeys);
+    List<Map<String, String>> published = new ArrayList<Map<String, String>>();
+    for (Iterator<PendingComboMark> it = pendingComboMarks.iterator(); it.hasNext();) {
+      PendingComboMark mark = it.next();
+      if (group.equals(partitionCompletion.groupOf(mark.markKey))) {
+        incrementalTracker.markProcessedWithRowCount(
+            mark.pipelineName, mark.pipelineName, mark.markKey, null, mark.rowCount);
+        published.add(mark.markKey);
+        it.remove();
+      }
+    }
+    incrementalTracker.flushPending();
+    LOGGER.info("Pipeline '{}': partition {} complete — committed and marked {} combo(s)",
+        pipelineName, group, published.size());
   }
 
   private void markCombosProcessed(FetchUnit fetchUnit, EtlPipelineConfig config,
