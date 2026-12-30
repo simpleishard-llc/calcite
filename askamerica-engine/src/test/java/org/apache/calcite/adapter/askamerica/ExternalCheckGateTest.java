@@ -1214,4 +1214,19 @@ class ExternalCheckGateTest {
         assertNotNull(refusal);
         assertTrue(refusal.contains("crosses the threshold"), refusal);
     }
+
+  /** Daily eval news q9 (2026-12-30): the article gave one rainfall deficit for the state and a
+   *  city, and the claim kept only the city, where it is right. */
+  @Test void aClaimThatDropsAPlaceSharingItsFigureIsFound() {
+    String text = "She said drought conditions are keeping a tight grip on **Texas** and Houston, "
+        + "where rainfall levels are roughly 7.5 inches below average.\n\nRent rose 4 percent. "
+        + "Dallas rose 6 percent. New York and\nBoston added 900 jobs.";
+    assertEquals("Texas", McpServer.droppedCoSubject(
+        "Houston, where rainfall levels are roughly 7.5 inches below average.", text));
+    assertEquals("New York", McpServer.droppedCoSubject("\u201cBoston added 900 jobs.\u201d", text));
+    assertNull(McpServer.droppedCoSubject("Dallas rose 6 percent.", text));
+    assertNull(McpServer.droppedCoSubject("Texas and Houston, where rainfall levels are roughly "
+        + "7.5 inches below average.", text));
+    assertNull(McpServer.droppedCoSubject("Houston lost 30 jobs.", text));
+  }
 }
