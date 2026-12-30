@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.energy;
 // storage-provider-guard:ignore-file - audited: the only filesystem use is a local temp file that holds the downloaded Parquet for DuckDB.
 
+import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.RawCache;
@@ -23,7 +24,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -95,7 +95,7 @@ public class PudlFerc1Provider implements CachingDataProvider {
       this.file = file;
       this.url = url;
       try {
-        this.conn = DriverManager.getConnection("jdbc:duckdb:");
+        this.conn = DuckDbSpill.openInMemory();
         this.stmt = conn.prepareStatement("SELECT * FROM read_parquet(?)");
         stmt.setString(1, file.getAbsolutePath());
         this.rs = stmt.executeQuery();
