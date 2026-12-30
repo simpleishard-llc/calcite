@@ -787,8 +787,8 @@ partitionedTables:
 
   # ==========================================================================
   # NAEP ACHIEVEMENT LEVELS — proficiency distribution from ALD stattype calls
-  # Source: api.nationsreportcard.gov GetAdhocData, stattype=ALD:BA/BC/PR/AD
-  # Same key structure as naep_scores; one row per key × level (4 levels each)
+  # Source: api.nationsreportcard.gov GetAdhocData, stattype=ALD:BB/BA/PR/AD
+  # Same key structure as naep_scores; one row per key × level (4 levels each: BB below_basic, BA basic, PR proficient, AD advanced)
   # Joins to naep_scores via (jurisdiction, year, subject, grade, variable_type, subgroup_name)
   # ==========================================================================
   - name: naep_achievement_levels
@@ -865,6 +865,10 @@ partitionedTables:
       url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
       method: GET
       urlRules:
+        - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BB&Year={year}"
+          variableMatch:
+            subscale: MRPCM
+            level: BB
         - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=MAT&grade={grade}&subscale=MRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
           variableMatch:
             subscale: MRPCM
@@ -877,6 +881,10 @@ partitionedTables:
           variableMatch:
             subscale: MRPCM
             level: AD
+        - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=RED&grade={grade}&subscale=RRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BB&Year={year}"
+          variableMatch:
+            subscale: RRPCM
+            level: BB
         - url: "https://www.nationsreportcard.gov/Dataservice/GetAdhocData.aspx?type=data&subject=RED&grade={grade}&subscale=RRPCM&variable={variable}&jurisdiction=NP,AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY&stattype=ALD:BA&Year={year}"
           variableMatch:
             subscale: RRPCM
@@ -924,6 +932,7 @@ partitionedTables:
         - MRPCM
         - RRPCM
       level:
+        - BB
         - BA
         - PR
         - AD
@@ -985,8 +994,9 @@ partitionedTables:
     dqRowLimit: 5000
 
     comment: >
-      CRDC school-level civil-rights/equity data consolidated from four Urban Institute
-      sub-endpoints, selected via the crdc_topic dimension: directory (charter/magnet/
+      CRDC school-level civil-rights/equity data in four topics (2023-24, year = 2023, comes
+      from the OCR public-use files and has no chronic-absenteeism rows; earlier years come from
+      the Urban Institute API), selected via the crdc_topic dimension: directory (charter/magnet/
       alternative-school flags), chronic-absenteeism (chronically-absent student counts by
       race/sex/disability/LEP subgroup), offenses (firearm, homicide, rape, and assault
       incident counts), and teachers-staff (FTE teachers/certified-vs-uncertified/counselors/
@@ -1016,7 +1026,10 @@ partitionedTables:
       - name: ncessch
         type: string
         nullable: true
-        comment: NCES school ID — FK to ccd_schools.ncessch; null for ~1,800 non-NCES schools
+        comment: >
+          NCES school ID — FK to ccd_schools.ncessch; null for non-NCES schools. For 2023 it is
+          the CRDC school key itself (null for placeholder IDs), with no NCES crosswalk applied
+          (on 2021 this rule differs from Urban's ncessch for about 2% of schools).
       - name: leaid
         type: string
         nullable: true
@@ -1028,7 +1041,7 @@ partitionedTables:
       - name: year
         type: int
         nullable: false
-        comment: Survey year (2011, 2013, 2015, 2017) — PK component
+        comment: School year's starting calendar year (2023 = 2023-24) — PK component
       - name: crdc_topic
         type: string
         nullable: false
@@ -1104,7 +1117,7 @@ partitionedTables:
       - name: teachers_fte_crdc
         type: double
         nullable: true
-        comment: Total FTE teachers per CRDC report
+        comment: Total FTE teachers per CRDC report (whole numbers before 2023, two decimals in 2023)
       - name: teachers_certified_fte
         type: double
         nullable: true
@@ -1168,6 +1181,8 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.edu.CrdcSchoolsResponseTransformer"
+      # 2023-24 is not in the Urban API: read from the CRDC public-use zip.
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.CrdcSchoolsProvider"
 
     dimensions:
       year:
@@ -1175,7 +1190,7 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013
-        maxYear: 2022         # latest CRDC collection (2020-21 cycle, published as year 2022); bump when a newer cycle publishes. Without this the Urban API HANGS (Read timed out, ~6min/topic) on non-existent 2023-2026.
+        maxYear: 2023         # latest CRDC collection (2023-24, read by CrdcSchoolsProvider); bump when a newer one publishes. Without this the Urban API HANGS (Read timed out, ~6min/topic) on non-existent years.
       crdc_topic:
         - directory
         - chronic-absenteeism
@@ -3472,6 +3487,217 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # PRIVATE SCHOOLS — NCES Private School Universe Survey (PSS), biennial
+  # ==========================================================================
+  - name: private_schools
+    pattern: "year=*"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      NCES Private School Universe Survey (PSS) public-use file — one row per private K-12
+      school per biennial survey (survey year = school year ending in it: 2014, 2016, ...,
+      2024). Private-school enrollment, teachers and student demographics by school, with
+      state, county and lat/long, religious affiliation (RELIG: Catholic, other religious,
+      nonsectarian), school level (elementary/secondary/combined), size and lowest/highest
+      grade offered. enrollment (NUMSTUDS) is total students enrolled in the school; the
+      public-use file carries no per-grade counts, so enrollment by grade level is available
+      only through level_code and the grade-span codes. This is the private counterpart to
+      the public-school ccd_schools/ccd_districts tables. Survey years are every second year
+      (no 2015, 2017, ...) — odd years are not published and are not requested. Negative PSS
+      codes (missing / not applicable) are null. Source: nces.ed.gov/surveys/pss/pssdata.asp.
+      Rows are RESPONDING schools only: for national or state estimates weight every total by
+      school_weight — SUM(school_weight) is the number of schools, SUM(enrollment *
+      school_weight) the students (4.7M in 2022), SUM(teachers_fte * school_weight) the
+      teachers. An unweighted SUM(enrollment) understates private enrollment by about a quarter.
+    dqRowLimit: 30000
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: "Survey year = the school year ending in it (2022 = 2021-22) — PK component"
+      - name: pin
+        type: string
+        nullable: false
+        comment: "PPIN, NCES private-school ID (8 digits) — PK component"
+      - name: school_weight
+        type: double
+        nullable: true
+        comment: "PFNLWT, final interview weight (adjusts for nonresponse); multiply counts by it before summing to get NCES published estimates"
+      - name: school_name
+        type: string
+        nullable: true
+        comment: "PINST"
+      - name: address
+        type: string
+        nullable: true
+        comment: "PADDRS, physical street address"
+      - name: city
+        type: string
+        nullable: true
+        comment: "PCITY"
+      - name: state
+        type: string
+        nullable: true
+        comment: "PSTABB, 2-letter USPS state code (FK to geo.state_ref)"
+      - name: zip_code
+        type: string
+        nullable: true
+        comment: "PZIP"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: "5-digit county FIPS = PSTANSI (state) + PCNTY (county) (FK to geo.counties)"
+      - name: county_name
+        type: string
+        nullable: true
+        comment: "PCNTNM"
+      - name: locale_code
+        type: int
+        nullable: true
+        comment: "ULOCALE{yy}, NCES urban-centric locale (11-13 city, 21-23 suburb, 31-33 town, 41-43 rural)"
+      - name: latitude
+        type: double
+        nullable: true
+        comment: "LATITUDE{yy}"
+      - name: longitude
+        type: double
+        nullable: true
+        comment: "LONGITUDE{yy}"
+      - name: lowest_grade_code
+        type: int
+        nullable: true
+        comment: "LOGR{yyyy}, NCES grade code of the lowest grade offered (PSS codebook)"
+      - name: highest_grade_code
+        type: int
+        nullable: true
+        comment: "HIGR{yyyy}, NCES grade code of the highest grade offered (PSS codebook)"
+      - name: typology_code
+        type: int
+        nullable: true
+        comment: "TYPOLOGY, NCES school-type classification (PSS codebook)"
+      - name: religious_affiliation_code
+        type: int
+        nullable: true
+        comment: "RELIG: 1=Catholic, 2=Other religious, 3=Nonsectarian"
+      - name: religious_orientation_code
+        type: int
+        nullable: true
+        comment: "ORIENT, detailed religious orientation (PSS codebook)"
+      - name: diocese
+        type: string
+        nullable: true
+        comment: "DIOCESE, Catholic diocese code where applicable"
+      - name: level_code
+        type: int
+        nullable: true
+        comment: "LEVEL: 1=Elementary, 2=Secondary, 3=Combined"
+      - name: enrollment
+        type: long
+        nullable: true
+        comment: "NUMSTUDS, total students enrolled (PreK-12) — the private K-12 enrollment measure"
+      - name: size_code
+        type: int
+        nullable: true
+        comment: "SIZE, enrollment size category (PSS codebook)"
+      - name: teachers_fte
+        type: double
+        nullable: true
+        comment: "NUMTEACH, full-time-equivalent teachers"
+      - name: community_type_code
+        type: int
+        nullable: true
+        comment: "UCOMMTYP, community type (PSS codebook)"
+      - name: male_students
+        type: long
+        nullable: true
+        comment: "MALES"
+      - name: kindergarten_students
+        type: long
+        nullable: true
+        comment: "S_KG, kindergarten enrollment"
+      - name: pct_american_indian
+        type: double
+        nullable: true
+        comment: "P_INDIAN, percent of students (0-100)"
+      - name: pct_asian
+        type: double
+        nullable: true
+        comment: "P_ASIAN, percent of students (0-100)"
+      - name: pct_pacific_islander
+        type: double
+        nullable: true
+        comment: "P_PACIFIC, percent of students (0-100)"
+      - name: pct_hispanic
+        type: double
+        nullable: true
+        comment: "P_HISP, percent of students (0-100)"
+      - name: pct_white
+        type: double
+        nullable: true
+        comment: "P_WHITE, percent of students (0-100)"
+      - name: pct_black
+        type: double
+        nullable: true
+        comment: "P_BLACK, percent of students (0-100)"
+      - name: pct_two_or_more_races
+        type: double
+        nullable: true
+        comment: "P_TR, percent of students (0-100)"
+      - name: student_teacher_ratio
+        type: double
+        nullable: true
+        comment: "STTCH_RT, students per FTE teacher"
+
+    source:
+      type: http
+      # Landing page listing every vintage's ZIP; PrivateSchoolsTransformer picks the
+      # pss{YY-1}{YY}_pu_csv.zip link for the year, downloads it and parses the CSV.
+      url: "https://nces.ed.gov/surveys/pss/pssdata.asp"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.edu.PrivateSchoolsTransformer"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2014
+        maxYear: 2024         # latest published PSS (2023-24); bump when the next survey publishes
+        excludeYears: [2015, 2017, 2019, 2021, 2023]  # PSS is biennial (even survey-end years only)
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # F-33 DISTRICT FINANCE — Census Bureau Annual Survey of School System
   # Finances, individual-unit file. One row per LEA per fiscal year.
   # ~14,000 LEAs per year; real dollar revenue/expenditure figures (the only
@@ -4018,7 +4244,7 @@ partitionedTables:
     comment: >
       English learner (EL) enrollment by school district (LEA) — U.S. Department of Education
       Office for Civil Rights, Civil Rights Data Collection (CRDC), one row per LEA per collection
-      (year = school year's start: 2020 = 2020-21, 2021 = 2021-22; about 17,700 LEAs each). The
+      (year = school year's start: 2020 = 2020-21, 2021 = 2021-22, 2023 = 2023-24). The
       CRDC publishes no LEA-level EL file, so each figure is the sum of the LEA's school rows in the
       school-level Enrollment file, grouped by LEAID. el_enrollment is the English learner count,
       split by sex (el_male, el_female, el_nonbinary) and by race (el_hispanic through
@@ -4029,7 +4255,7 @@ partitionedTables:
       negative non-reported codes are dropped, so sums cover only the schools that reported:
       schools_reporting_el against schools shows the coverage, and a district where no school
       reported has null counts. A CRDC collection is a census of public schools in a single school
-      year, not an annual series: the next collection is added when published (2023-24 is not yet).
+      year, not an annual series.
       Verified 2026-11-15: Texas 2021-22 has 8,924 school rows in 1,203 LEAs summing to 1,107,116 EL
       students. Source: one zip per collection at
       https://civilrightsdata.ed.gov/assets/ocr/docs/{yyyy}-{yy}-crdc-data.zip, of which the
@@ -4161,7 +4387,193 @@ partitionedTables:
         start: "${GOVDATA_START_YEAR:2020}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2020
-        maxYear: 2021         # latest CRDC collection (2021-22); bump when 2023-24 publishes. The next collection's zip URL serves an HTML page, not a 404, so a year without a collection must not be requested.
+        maxYear: 2023         # latest CRDC collection (2023-24). A year without a collection serves an HTML page, not a 404, so it must not be requested.
+        excludeYears: [2022]
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "year=*/"
+      partition:
+        columns: [year]
+        valueSource:
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # CRDC DISCIPLINE — U.S. Department of Education, Office for Civil Rights,
+  # school-level public-use files (Suspensions, Expulsions, Referrals and Arrests,
+  # Preschool, Enrollment)
+  # ==========================================================================
+  - name: crdc_discipline
+    pattern: "year={year}"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: year
+          type: INTEGER
+          storedDigits: 4
+
+    comment: >
+      School discipline by school from the Civil Rights Data Collection (CRDC), U.S. Department of
+      Education Office for Civil Rights: in-school and out-of-school suspensions, expulsions,
+      referrals to law enforcement, school-related arrests and days missed, for preschool and
+      K-12 separately, by sex, race/ethnicity, disability (IDEA, Section 504) and English learner
+      status. One row per school x level ('preschool' | 'k12') x student_group. Collections loaded:
+      2017-18, 2020-21, 2021-22 and 2023-24 (year = 2017, 2020, 2021, 2023; biennial census of
+      public schools, not an annual series; 2020-21 was a pandemic year).
+      K-12 2023-24: about 2.53 million students suspended out of school and 2.33 million in school. Values are student counts
+      except oos_days_missed (days) and oos_instances (events). State or national figures: filter
+      to one level and one student_group, then SUM, e.g. WHERE level = 'preschool' AND
+      student_group = 'total' GROUP BY state_abbr, year. K-12 total, sex and race discipline rows
+      count students without disabilities plus IDEA students, as OCR's published national figures
+      do; students served only under Section 504 are NOT in them (for all students add the
+      section_504 row). Preschool rows and enrollment cover all children.
+      The CRDC's negative codes (not applicable, suppressed, not reported) are null, so sums cover
+      only reporting schools, and the public file perturbs small counts for privacy. Verified
+      2026-12-18: preschool children suspended out of school 2,665 (2021-22) and 4,467 (2023-24).
+      School characteristics are in ccd_schools (combokey = ncessch); chronic absenteeism and
+      offenses are in crdc_schools.
+
+    columns:
+      - name: year
+        type: int
+        nullable: false
+        comment: >
+          School year's starting calendar year (2023 = 2023-24; loaded: 2017, 2020, 2021, 2023) — PK component.
+      - name: combokey
+        type: string
+        nullable: false
+        comment: >
+          12-character CRDC school key (LEAID + SCHID), equal to ccd_schools.ncessch for NCES schools — PK component.
+      - name: leaid
+        type: string
+        nullable: false
+        comment: >
+          NCES LEA ID; joins ccd_districts.leaid.
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: >
+          2-letter state abbreviation.
+      - name: state_name
+        type: string
+        nullable: false
+        comment: >
+          State name in capitals.
+      - name: lea_name
+        type: string
+        nullable: true
+        comment: >
+          District name as reported to the CRDC.
+      - name: school_name
+        type: string
+        nullable: true
+        comment: >
+          School name as reported to the CRDC.
+      - name: level
+        type: string
+        nullable: false
+        comment: >
+          'preschool' or 'k12' — PK component. Never add the two.
+      - name: student_group
+        type: string
+        nullable: false
+        comment: >
+          'total', 'male', 'female', 'nonbinary', 'hispanic', 'american_indian', 'asian', 'pacific_islander', 'black', 'white', 'two_or_more', 'english_learner', 'idea', 'section_504' or 'without_disabilities' — PK component. Groups overlap: filter to one group (or one dimension) before summing.
+      - name: enrollment
+        type: int
+        nullable: true
+        comment: >
+          Students enrolled in this group (the rate denominator). Null for without_disabilities.
+      - name: in_school_suspensions
+        type: int
+        nullable: true
+        comment: >
+          K-12 students who received one or more in-school suspensions. Null for preschool.
+      - name: oos_suspensions_single
+        type: int
+        nullable: true
+        comment: >
+          Students who received exactly one out-of-school suspension. Null for 2020 preschool.
+      - name: oos_suspensions_multiple
+        type: int
+        nullable: true
+        comment: >
+          Students who received more than one out-of-school suspension. Null for 2020 preschool.
+      - name: students_suspended_oos
+        type: int
+        nullable: true
+        comment: >
+          Students who received one or more out-of-school suspensions.
+      - name: expulsions_with_services
+        type: int
+        nullable: true
+        comment: >
+          K-12 students expelled with educational services. Null for preschool.
+      - name: expulsions_without_services
+        type: int
+        nullable: true
+        comment: >
+          K-12 students expelled without educational services. Null for preschool.
+      - name: expulsions_zero_tolerance
+        type: int
+        nullable: true
+        comment: >
+          K-12 students expelled under zero-tolerance policies; a subset of the expulsions, not an addition. Null for preschool.
+      - name: students_expelled
+        type: int
+        nullable: true
+        comment: >
+          Students expelled (K-12: with plus without services).
+      - name: referrals_law_enforcement
+        type: int
+        nullable: true
+        comment: >
+          K-12 students referred to a law enforcement agency. Null for preschool.
+      - name: school_arrests
+        type: int
+        nullable: true
+        comment: >
+          K-12 students with a school-related arrest. Null for preschool.
+      - name: oos_days_missed
+        type: int
+        nullable: true
+        comment: >
+          K-12 school days missed to out-of-school suspension. Null for preschool.
+      - name: oos_instances
+        type: int
+        nullable: true
+        comment: >
+          Count of out-of-school suspensions (events, not students). Only on total, idea, section_504 and without_disabilities rows.
+
+    source:
+      type: http
+      # Nominal source; CrdcDisciplineProvider reads the school-level CSVs out of each
+      # collection's zip by HTTP range request.
+      url: "https://civilrightsdata.ed.gov/assets/ocr/docs/{year}-crdc-data.zip"
+      method: GET
+      response:
+        format: text
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.CrdcDisciplineProvider"
+
+    dimensions:
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2017}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2017
+        maxYear: 2023               # latest CRDC collection (2023-24); bump when the next publishes
+        excludeYears: [2018, 2019, 2022]  # no collection (the zip URL serves an HTML page)
 
     materialize:
       enabled: true
