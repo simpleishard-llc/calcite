@@ -2658,6 +2658,9 @@ SELECT
 FROM (
   SELECT series_id, frequency, period FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_natural_gas_sector_prices', allow_moved_paths := true)
   GROUP BY series_id, frequency, period HAVING COUNT(*) > 1
+) t;
+
+-- ============================================================
 -- eia_petroleum_exports
 -- ============================================================
 
