@@ -5798,10 +5798,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "None of the 14 Democrats on the Senate Appropriations Committee in December 2026 appears on the published lists of African American, Hispanic American, or Asian and Pacific Islander American members, and CRS identifies the one American Indian senator of the 119th Congress as a Republican. The new members, including Duckworth, Padilla and Colom, join in the next Congress.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT m.committee_id, m.bioguide_id, c.name, m.* FROM officials.committee_membership m LEFT JOIN officials.committees c ON c.committee_id = m.committee_id WHERE m.committee_id = 'SSAP' ORDER BY m.bioguide_id"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/29/senate-democrats-make-history-with-appropriations-finance-picks"
+    },
+    {
+     "label": "Senate.gov Appropriations membership",
+     "url": "https://www.senate.gov/general/committee_membership/committee_memberships_SSAP.htm"
+    },
+    {
+     "label": "Senate Appropriations Committee members page",
+     "url": "https://www.appropriations.senate.gov/about/members"
+    },
+    {
+     "label": "Senate Historical Office African American senators",
+     "url": "https://www.senate.gov/senators/african-american-senators.htm"
+    },
+    {
+     "label": "Senate Historical Office Hispanic American senators",
+     "url": "https://www.senate.gov/senators/hispanic-american-senators.htm"
+    },
+    {
+     "label": "House Historian Asian and Pacific Islander American members by Congress",
+     "url": "https://history.house.gov/Exhibitions-and-Publications/APA/Historical-Data/By-Congress/"
+    },
+    {
+     "label": "CRS R48535, Membership of the 119th Congress (everycrsreport.com mirror)",
+     "url": "https://www.everycrsreport.com/reports/R48535.html"
+    }
+   ],
+   "check_run": "q236/askamerica/2026-12-30"
   },
   {
    "id": 112,
