@@ -160,7 +160,7 @@ worker-dq-run.sh edu --etl-resume   # run unfinished ETL partitions, then DQ
 worker-dq-run.sh edu --rebuild      # purge the schema in the DQ bucket, re-run ETL, then DQ
 ```
 
-A run that passes closes the schema's open `[DQ] <schema>:` issue in `kenstott/calcite`. A `--tables` run checks only the listed tables: it comments on that issue and leaves it open.
+Only a run that checks production data (`GOVDATA_DQ_BUCKET` not ending in `-dq`) posts issues, and only to the repository named by `GOVDATA_DQ_ISSUE_REPO` (set it in the launch environment; there is no default, and when it is unset the verdict is logged with "no issue posted"). FAIL and ERROR open one issue per schema and table set, titled `[DQ] <schema>:` (`[DQ] <schema> [tables a,b]:` for a `--tables` run), or comment on the open one; WARN posts nothing; a whole-schema PASS closes it. A `--tables` run comments on its issue and leaves it open. A run against a DQ bucket posts nothing anywhere: the verdict stays in the log and the results parquet in the tracker bucket.
 
 ### Viewing results
 
