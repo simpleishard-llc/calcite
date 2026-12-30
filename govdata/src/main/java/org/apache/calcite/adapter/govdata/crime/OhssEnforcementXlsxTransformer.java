@@ -35,6 +35,14 @@ public abstract class OhssEnforcementXlsxTransformer extends OhssXlsxTransformer
   /** Parses the workbook's sheets into rows. */
   protected abstract String parseWorkbook(XSSFWorkbook workbook) throws Exception;
 
+  /**
+   * Parses the workbook that was downloaded from {@code workbookUrl}. Tables that record which
+   * edition a row came from override this; the default ignores the URL.
+   */
+  protected String parseWorkbook(XSSFWorkbook workbook, String workbookUrl) throws Exception {
+    return parseWorkbook(workbook);
+  }
+
   @Override public String transform(String response, RequestContext context) {
     String indexUrl = context.getUrl();
     try {
@@ -42,7 +50,7 @@ public abstract class OhssEnforcementXlsxTransformer extends OhssXlsxTransformer
       LOGGER.info("OHSS enforcement workbook: {}", workbookUrl);
       XSSFWorkbook workbook = openWorkbook(workbookUrl);
       try {
-        return parseWorkbook(workbook);
+        return parseWorkbook(workbook, workbookUrl);
       } finally {
         workbook.close();
       }
