@@ -5759,9 +5759,12 @@ partitionedTables:
       type: hash
     comment: >
       The text of every act, public law and private law printed in the United States Statutes at
-      Large, volumes 1 (1789) through 138 (2024), from GovInfo's bulk XML. One row per law, partitioned by
+      Large, volumes 1 (1789) through 138 (2024), from GovInfo's bulk XML (volumes 7 and 8 hold only treaties and have no rows). One row per law, partitioned by
       `volume`. `stat_citation` ("76 Stat. 697") is the page the law starts on and `stat_page` that
-      page ("697"; volume 64's private laws are printed in an appendix, "A3"). Volume 76 also
+      page ("697"; volume 64's private laws are printed in an appendix, "A3"). The citation is
+      GovInfo's own: for some laws of a dozen volumes (12, 17, 36, 44, 53, 68, 108, 119, 122, 124 and others) it names another volume
+      or page than the one the law is printed in, flagged by `citation_in_volume` = false; `volume`
+      is always where the text is. Volume 76 also
       carries the Canal Zone Code, Public Law 87-845, whose code text is cited "76A Stat. 1". From 1951 (volume 65) a law has a Public Law or
       Private Law number: `document_type` is "Public Law" or "Private Law", `document_number` is
       the number within the Congress ("733"), and `law_citation` gives it with the Congress as
@@ -5796,6 +5799,10 @@ partitionedTables:
         type: string
         nullable: true
         comment: Page the law starts on within its volume; a number, or a letter and number for the private laws in volume 64's appendix (A3)
+      - name: citation_in_volume
+        type: boolean
+        nullable: true
+        comment: True when the volume in stat_citation is the volume the law is printed in (the volume partition); false when GovInfo's citation names another volume, which it does for some laws of a dozen volumes (12, 17, 36, 44, 53, 68, 108, 119, 122, 124 and others) and means the citation's page is not reliable either; null when stat_citation is null
       - name: document_type
         type: string
         nullable: false

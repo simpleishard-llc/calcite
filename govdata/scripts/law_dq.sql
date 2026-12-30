@@ -4046,14 +4046,25 @@ FROM (SELECT COUNT(*) AS n FROM (
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
         GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) > 1));
 
--- T7: the citation's volume is the partition volume and the page range is ordered
+-- T7: citation_in_volume agrees with stat_citation, and is null exactly when there is no citation
 INSERT INTO dq_results
-SELECT 'law', 'statutes_at_large', 'T7_citation_matches_volume',
+SELECT 'law', 'statutes_at_large', 'T7_citation_flag',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'Rows whose stat_citation is not <volume> Stat. <stat_page> (volume 76 also holds the Canal Zone Code as 76A)'
+  n, 0, 'Rows whose citation_in_volume disagrees with stat_citation (volume 76 also holds the Canal Zone Code as 76A)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
-      WHERE stat_citation NOT IN (CAST(volume AS VARCHAR) || ' Stat. ' || stat_page,
-                                  CAST(volume AS VARCHAR) || 'A Stat. ' || stat_page));
+      WHERE (stat_citation IS NULL) <> (citation_in_volume IS NULL)
+         OR (stat_citation IS NOT NULL
+             AND citation_in_volume <> (stat_citation LIKE CAST(volume AS VARCHAR) || ' Stat. %'
+                                        OR stat_citation LIKE CAST(volume AS VARCHAR) || 'A Stat. %')));
+
+-- T7: most citations are in their own volume (a source error affects a few volumes, not most laws)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_citation_in_volume_share',
+  CASE WHEN bad <= 0.02 * total THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'Rows whose citation names another volume, of ' || CAST(total AS VARCHAR) || ' with a citation'
+FROM (SELECT COUNT(*) FILTER (WHERE NOT citation_in_volume) AS bad, COUNT(*) AS total
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE stat_citation IS NOT NULL);
 
 -- T7: a law has text (an extraction that lost the body fails); the shortest real laws are a sentence
 INSERT INTO dq_results

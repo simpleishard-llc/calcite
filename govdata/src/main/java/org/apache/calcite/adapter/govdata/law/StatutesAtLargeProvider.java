@@ -25,10 +25,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,7 +48,9 @@ import javax.xml.stream.XMLStreamReader;
  * {@code https://www.govinfo.gov/bulkdata/STATUTE/<volume>/STATUTE-<volume>.xml}, in which every
  * law is a {@code pLaw} element carrying its metadata and its text. The file is streamed, so one
  * law at a time is held. Concurrent resolutions, proclamations, treaties and the volume's tables
- * are other element types and are not rows.
+ * are other element types and are not rows. A law's citation is GovInfo's own; in some volumes it
+ * names another volume or page than the one the law is printed in, so the row records whether
+ * the citation's volume is the file's.
  */
 public class StatutesAtLargeProvider implements DataProvider {
 
@@ -55,6 +60,13 @@ public class StatutesAtLargeProvider implements DataProvider {
 
   static final String VOLUME_URL =
       "https://www.govinfo.gov/bulkdata/STATUTE/%d/STATUTE-%d.xml";
+
+  /**
+   * Volumes 7 and 8 hold only treaties (Indian treaties, and treaties with foreign nations); they
+   * contain no law, so reading no {@code pLaw} from them is the correct result.
+   */
+  private static final Set<Integer> TREATY_ONLY_VOLUMES =
+      new HashSet<Integer>(Arrays.asList(Integer.valueOf(7), Integer.valueOf(8)));
 
   private static final Pattern STAT_CITATION = Pattern.compile("^(\\d+)A? Stat\\. ([A-Za-z]?\\d+)$");
 
@@ -105,7 +117,7 @@ public class StatutesAtLargeProvider implements DataProvider {
     } catch (XMLStreamException e) {
       throw new IOException(url + ": " + e.getMessage(), e);
     }
-    if (rows.isEmpty()) {
+    if (rows.isEmpty() && !TREATY_ONLY_VOLUMES.contains(Integer.valueOf(volume))) {
       throw new IOException(url + " has no pLaw elements");
     }
     return rows;
@@ -245,12 +257,11 @@ public class StatutesAtLargeProvider implements DataProvider {
     }
 
     String startPage = null;
+    boolean citationInVolume = false;
     if (statCitation != null) {
       Matcher m = STAT_CITATION.matcher(statCitation);
       m.matches();
-      if (Integer.parseInt(m.group(1)) != volume) {
-        throw new IOException(url + ": " + statCitation + " is not in volume " + volume);
-      }
+      citationInVolume = Integer.parseInt(m.group(1)) == volume;
       startPage = m.group(2);
     }
 
@@ -258,6 +269,7 @@ public class StatutesAtLargeProvider implements DataProvider {
     if (statCitation != null) {
       row.put("stat_citation", statCitation);
       row.put("stat_page", startPage);
+      row.put("citation_in_volume", Boolean.valueOf(citationInVolume));
     }
     row.put("document_type", docType);
     if (docNumber != null && !docNumber.isEmpty()) {

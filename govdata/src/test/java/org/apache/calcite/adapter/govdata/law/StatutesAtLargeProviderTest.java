@@ -20,8 +20,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Reads two laws of volume 76 (1962): Public Law 87-733 and a private law. */
@@ -74,7 +72,12 @@ class StatutesAtLargeProviderTest {
     }
   }
 
-  @Test void volumeMismatchFails() {
-    assertThrows(java.io.IOException.class, () -> rows(75));
+  @Test void citationOutsideTheVolumeIsFlagged() throws Exception {
+    for (Map<String, Object> row : rows(75)) {
+      assertEquals(Boolean.FALSE, row.get("citation_in_volume"));
+    }
+    for (Map<String, Object> row : rows(76)) {
+      assertEquals(Boolean.TRUE, row.get("citation_in_volume"));
+    }
   }
 }
