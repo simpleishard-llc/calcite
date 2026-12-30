@@ -2,8 +2,10 @@
  "date": "2026-12-30",
  "selection_rule": "Every statement by an in-scope officeholder (current or former president or vice president, current Supreme Court justice, current governor, current cabinet secretary, current member of Congress) quoted in a story published on Dec. 29 or Dec. 30, 2026 in the politics feeds of NPR, PBS NewsHour, CBS News, Fox News, Roll Call, The Guardian and the Christian Science Monitor, as read at 6:07 a.m. ET on Dec. 30, less the stories earlier pages already used. Some stories quoted statements made earlier; the context line gives the date where it is known. Interview and speech transcripts of the seven days to Dec. 30, and a published transcript of the Dec. 28 news conference on Cuba, were used only to confirm quotes. PBS NewsHour carries Associated Press reporting. Six pages (five from NPR, one from The Guardian) could not be read and were not used. Statements by people outside the offices in scope (including the ambassador to the United Nations, agency heads below cabinet rank, White House staff, members-elect of Congress, foreign officials and commentators) were left out. A letter or statement signed by several senators or members is listed under the first in-scope signer the story named. Statements are worded as the outlet reported them; an opinion or promise a speaker repeated on one subject is shown once, with the other wordings listed beneath it.",
  "lede": [
-  "Most of the day's statements were again about the U.S. military strikes on Cuba early on Dec. 28. President Trump, Secretary of State Marco Rubio and Defense Secretary Pete Hegseth described the threat they said Cuba posed and the talks that followed. Members of Congress in both parties spoke about whether the threat was imminent and whether the strikes needed Congress's approval.",
-  "Other statements covered cuts to food assistance, donations to President Trump's library foundation, committee seats in the new Senate, the record number of LGBTQ members elected to Congress, and Representative Don Bacon's career as he leaves the House."
+  "Most of the day's statements were again about the U.S. military strikes on Cuba early on Dec. 28. President Trump, Secretary of State Marco Rubio and Defense Secretary Pete Hegseth described the threat they said Cuba posed and the talks that followed. Members of Congress in both parties spoke about whether the threat was imminent and whether the strikes needed Congress's approval. Other statements covered cuts to food assistance, donations to President Trump's library foundation, committee seats in the new Senate, the record number of LGBTQ members elected to Congress, and Representative Don Bacon's career as he leaves the House.",
+  "More than half of the checked statements could not be settled. The intelligence on Cuba is classified and officials who have seen it disagree in public, experts differ on how far Cuba's drones could fly, and no court ruling was found on whether a president may order strikes like these without Congress.",
+  "Three statements were contradicted by documents. President Trump said China, Russia and Iran are \"gone\" from Cuba; the president's own January 2026 executive order describes a large Russian signals facility there, though the order predates the strikes. Representative Carlos Gimenez said the embargo has never covered food, medicine or basic necessities; a 1964 notice and the 1998 export rules show commercial food sales were barred for years. Senator Elizabeth Warren wrote that every president since the 1930s set up a library after leaving office; National Archives records show Franklin Roosevelt's was dedicated in 1941, during Roosevelt's presidency.",
+  "One statement was false on the official record. Senator Richard Durbin said that Durbin and Representative Steny Hoyer were in the same House freshman class of 1982; House records show Hoyer took office in May 1981, one Congress earlier. For two statements, one by President Trump about Cuban spending on protests in Minnesota and one by Bacon about a school memory, no evidence was found either way."
  ],
  "stories": [
   {
@@ -7678,10 +7680,51 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The FEC candidate database, read Dec. 30, 2026, lists no presidential candidacy for Don Bacon. November and December news reports describe him as weighing, or inclined toward, a 2028 run that he had not announced.",
+   "evidence": [
+    {
+     "label": "fec.candidates (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#candidates-table",
+     "askamerica": true,
+     "sql": "SELECT candidate_id, candidate_name, party, office, state, district, \"year\", election_year, candidate_status, principal_committee_id FROM fec.candidates WHERE candidate_name LIKE 'BACON,%' ORDER BY \"year\", candidate_id"
+    },
+    {
+     "label": "fec.committees (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fec/#committees-table",
+     "askamerica": true,
+     "sql": "SELECT committee_id, committee_name, committee_type, designation, \"year\", candidate_id FROM fec.committees WHERE (committee_name LIKE '%BACON%') AND \"year\" >= 2024 ORDER BY \"year\", committee_id"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/29/don-bacon-not-done-with-politics"
+    },
+    {
+     "label": "FEC API presidential candidate search for \"bacon\"",
+     "url": "https://api.open.fec.gov/v1/candidates/?q=bacon&office=P&api_key=DEMO_KEY"
+    },
+    {
+     "label": "WOWT, Nov. 19, 2026",
+     "url": "https://www.wowt.com/2026/11/19/nebraska-rep-don-bacon-weighing-presidential-run-plans-take-message-iowa-new-hampshire/"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/trump-gop-critic-eyes-2028-run-call-return-reagan-conservatism"
+    },
+    {
+     "label": "WLT Report, Dec. 20, 2026",
+     "url": "https://wltreport.com/2026/12/20/rep-don-bacon-is-now-eyeing-possible-presidential-bid/"
+    },
+    {
+     "label": "Nebraska Public Media, Sept. 12, 2026",
+     "url": "https://nebraskapublicmedia.org/en/news/news-articles/nebraska-rep-don-bacon-considering-2028-presidential-run/"
+    },
+    {
+     "label": "The Hill (Wayback copy)",
+     "url": "https://web.archive.org/web/2026/https://thehill.com/homenews/campaign/6085724-don-bacon-considers-2028-presidency/"
+    }
+   ],
+   "check_run": "q246/askamerica/2026-12-30"
   },
   {
    "id": 146,
