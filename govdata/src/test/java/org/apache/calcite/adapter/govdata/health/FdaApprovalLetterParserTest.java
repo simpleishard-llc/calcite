@@ -120,4 +120,47 @@ class FdaApprovalLetterParserTest {
     assertFalse(r.originalReceiptMissing());
     assertEquals(1, r.dates.size());
   }
+
+  @Test void originalReceiptKeptWhenTheOldLetterIsNamedWithOfOrDated() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "Please refer to your new drug application (NDA) dated November 20, 2003, received"
+        + " November 21, 2003, submitted under section 505(b) for Abilify. We acknowledge receipt"
+        + " of your submission of October 18, 2004, which constituted a complete response to our"
+        + " action letter of September 3, 2004. This new drug application provides for a solution."
+        + " We have completed our review.");
+    assertNotNull(r);
+    assertFalse(r.originalReceiptMissing());
+    assertEquals(LocalDate.of(2003, 11, 21), r.first());
+    assertEquals(LocalDate.of(2004, 10, 18), r.last());
+  }
+
+  @Test void originalReceiptKeptWhenTheOldLetterIsAnApprovableLetter() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "Please refer to your New Drug Application dated April 15, and received April 16, 1998,"
+        + " submitted pursuant to section 505(b) for Zoloft. We acknowledge receipt of your"
+        + " submission dated June 4, 1999. This submission constituted a complete response to our"
+        + " April 15, 1999 approvable letter. We have completed our review.");
+    assertNotNull(r);
+    assertFalse(r.originalReceiptMissing());
+    assertEquals(LocalDate.of(1998, 4, 16), r.first());
+    assertEquals(LocalDate.of(1999, 6, 4), r.last());
+  }
+
+  @Test void lastDateBeforeTheCompleteResponseSentenceIsTheResubmission() {
+    FdaApprovalLetterParser.Receipts r = FdaApprovalLetterParser.parse(
+        "Please refer to your new drug application (NDA) received October 22, 2023, and your"
+        + " amendments, submitted under section 505(b). We acknowledge receipt of your amendments"
+        + " dated December 2, 2024, and June 13, 2025, which constituted a complete response to"
+        + " our March 27, 2025, action letter. We have completed our review.");
+    assertNotNull(r);
+    assertEquals(LocalDate.of(2023, 10, 22), r.first());
+    assertEquals(LocalDate.of(2025, 6, 13), r.last());
+  }
+
+  @Test void receiptThatIsItselfTheCompleteResponseStillHasNoOriginal() {
+    assertTrue(FdaApprovalLetterParser.parse(
+        "Please refer to your new drug application (NDA) dated September 29, 2000, received"
+        + " October 3, 2000. Your submission of September 29, 2000, constituted a complete"
+        + " response to our action letter. We have completed our review.").originalReceiptMissing());
+  }
 }
