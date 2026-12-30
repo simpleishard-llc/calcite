@@ -3061,19 +3061,21 @@ public class McpServer {
             + "evidence and none was found. Use 'not checkable here' only for an opinion or a personal attack, and "
             + "'stale vintage' when the article cites a release newer than the loaded window — "
             + "that is a freshness gap, not a falsehood. If any claim was scored with the "
-            + "score_claim tool, it's cross-checked against Jev's independent verdict "
-            + "automatically -- no field needed. `score_claim_ref` is an optional override: set "
-            + "it to a specific score_claim call's returned id when the automatic ordering "
-            + "would pair the wrong claim with the wrong call. `score_claim_override_reason` is "
-            + "a separate override for a Jev disagreement or low-confidence result you have "
+            + "score_claim tool, it's cross-checked against Jev's independent verdict. "
+            + "`score_claim_ref` is REQUIRED on every graded claim once score_claim has been "
+            + "called: copy the id that score_claim call returned for that claim. A score is "
+            + "paired only with the claim that names it; a missing, unknown or reused ref is "
+            + "refused. `score_claim_override_reason` is "
+            + "an override for a Jev disagreement or low-confidence result you have "
             + "concrete grounds to set aside — e.g. the claim concerns an event or figure dated "
             + "after Jev's own training data could plausibly cover, and you have independently "
             + "verified it against a primary source Jev cannot be expected to know about. State "
             + "that primary source in the reason; a bare 'I trust my own evidence more' does not "
             + "qualify and the claim will still be refused. Without this field, low confidence or "
-            + "disagreement blocks the publish exactly as before. Renders as a tallied "
-            + "claim-by-claim table directly under the summary, with any override reason shown "
-            + "alongside its claim so a reader can judge it themselves. A publish whose claims "
+            + "disagreement blocks the publish exactly as before. Override reasons "
+            + "are kept in the engine log only and never appear on the page or in the saved "
+            + "report. Renders as a tallied claim-by-claim table directly under the summary. "
+            + "A publish whose claims "
             + "rest on your own warehouse analysis (any warehouse_value or sql) MUST also carry a "
             + "`dashboard` or follow a render_chart/compose_dashboard call; it is refused "
             + "otherwise. Claims graded purely from publications need no chart."));
@@ -3192,12 +3194,11 @@ public class McpServer {
                 + "this scores a claim, it does not gather evidence for one. The report "
                 + "tools automatically cross-check each graded claim (anything other than 'not "
                 + "checkable here'/'stale vintage') against your most recent score_claim calls "
-                + "for this session, in the order you called them and the order the claims are "
-                + "listed -- no extra field needed, just call this once per claim, in the same "
-                + "order you'll list them, right before publishing. Refuses on disagreement or "
-                + "low confidence. (An explicit `score_claim_ref` on a `claims[]` entry, copied "
-                + "from this call's result, overrides the automatic ordering if you want an "
-                + "unambiguous link instead.)",
+                + "for this session. Call this once per claim, right before publishing, and "
+                + "copy the `score_claim_ref` it returns into that claim's `claims[]` entry: "
+                + "a score is paired only with the claim that names it, and a graded claim "
+                + "without a ref, with an unknown ref, or with a ref another claim already "
+                + "uses is refused. Refuses on disagreement or low confidence.",
                 schema(scoreClaimProps,
                     new String[]{"assertion", "evidence", "candidate_verdicts"})));
         }
@@ -4040,7 +4041,6 @@ public class McpServer {
                         assertion, evidence, candidateVerdicts);
                     String ref = "sc-" + SCORE_CLAIM_SEQ.incrementAndGet();
                     SCORE_CLAIM_RESULTS.put(ref, r);
-                    SCORE_CLAIM_LOG.add(r);
                     ObjectNode out = MAPPER.createObjectNode();
                     out.put("score_claim_ref", ref);
                     out.put("verdict", r.verdict);
@@ -4959,7 +4959,8 @@ public class McpServer {
                             fn.has("note") ? fn.get("note").asText(null) : null));
                     }
                     java.util.List<String> gateProblems = new java.util.ArrayList<>();
-                    JsonNode claims = args.path("claims");
+                    JsonNode submittedClaims = args.path("claims");
+                    JsonNode claims = withoutInternalNotes(submittedClaims);
                     JsonNode framing = args.path(ClaimScoring.FRAMING_FIELD);
                     ReportPage.Section renderedClaims = null;
                     if (claims.isArray() && claims.size() > 0) {
@@ -4994,7 +4995,7 @@ public class McpServer {
                         addIfPresent(gateProblems, enforceArticleFiguresClaimed(claims,
                             args.path("source_url").asText(null), args.path("unclaimed"),
                             args.path("article_client_text").asText(null)));
-                        addIfPresent(gateProblems, enforceScoreClaimAgreement(claims));
+                        addIfPresent(gateProblems, enforceScoreClaimAgreement(submittedClaims));
                         addIfPresent(gateProblems, enforceValidationChart(boardSvg, claims));
                         String claimsProblem = ClaimScoring.enforce(claims);
                         addIfPresent(gateProblems, claimsProblem);
@@ -5105,8 +5106,14 @@ public class McpServer {
                         hasClaims ? args.path("source_url").asText(null) : null);
                     LAST_REPORT = new LastReport(rTitle, coverage.path("question").asText(null),
                         html);
+                    JsonNode savedReport = args;
+                    if (claims.isArray() && args.isObject()) {
+                        ObjectNode publishedArgs = ((ObjectNode) args).deepCopy();
+                        publishedArgs.set("claims", claims);
+                        savedReport = publishedArgs;
+                    }
                     ReportStore.Saved saved = ReportStore.save(name, rTitle,
-                        coverage.path("question").asText(null), args, html);
+                        coverage.path("question").asText(null), savedReport, html);
                     String evalReportNote = "";
                     if (EVAL_MODE && args.has("run_subpath")) {
                         // The http://127.0.0.1/... link below is only reachable while this
@@ -7134,33 +7141,10 @@ public class McpServer {
     private static final double SCORE_CLAIM_CONFIDENCE_THRESHOLD = 0.6;
 
     /** Every {@code score_claim} result this session, keyed by the {@code ref} id returned
-     *  from that call. When a {@code claims[]} entry carries a {@code score_claim_ref}, this
-     *  is the authoritative lookup {@link #enforceScoreClaimAgreement} uses to cross-check it.
-     *  Measured live (q136, 2026-09-20, twice in a row): first an exact-assertion-text match
-     *  failed because the calling model reliably paraphrases the assertion between the
-     *  {@code score_claim} call and the {@code claims[]} entry it ends up publishing (dropped
-     *  quote marks, an inserted "as a group", a trimmed clause); switching to an id fixed the
-     *  matching itself, but a third run showed the model calls {@code score_claim} anyway and
-     *  then never copies the id into `claims[]` at all -- it treats the call as research, not
-     *  as a field to wire through. {@code score_claim_ref} stays available for a caller that
-     *  does supply it, but {@link #SCORE_CLAIM_LOG} below is what actually gets used in
-     *  practice. */
+     *  from that call. A graded claim is paired with a score only through the ref it names,
+     *  looked up here by {@link #enforceScoreClaimAgreement}. */
     private static final java.util.Map<String, JevClient.ScoreResult> SCORE_CLAIM_RESULTS =
         new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** Every {@code score_claim} result this session, in call order, for the recency-based
-     *  fallback match in {@link #enforceScoreClaimAgreement} when a claim carries no explicit
-     *  {@code score_claim_ref}: the last N calls (N = the number of still-unmatched graded
-     *  claims) are paired positionally, in order, with those claims as listed in {@code
-     *  claims[]}. Verified against the one real multi-claim run available (q136, 2026-09-20):
-     *  the model's most recent score_claim call for each claim landed in the same relative
-     *  order as the claims it went on to publish, even though earlier retry attempts had left
-     *  stale calls for the same claims earlier in this list -- taking the last N, not the
-     *  first N, is what makes that alignment work. A heuristic, not a guarantee; the refusal
-     *  message it produces says so, so a genuine mismatch can be explained away rather than
-     *  silently trusted. */
-    private static final java.util.List<JevClient.ScoreResult> SCORE_CLAIM_LOG =
-        java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     private static final java.util.concurrent.atomic.AtomicInteger SCORE_CLAIM_SEQ =
         new java.util.concurrent.atomic.AtomicInteger(0);
@@ -9742,37 +9726,56 @@ public class McpServer {
         return host.toLowerCase(java.util.Locale.ROOT) + path;
     }
 
+    /** Claim fields that are working notes for the engine log, not report content. */
+    private static final String[] INTERNAL_CLAIM_NOTES = {"score_claim_override_reason"};
+
+    /**
+     * A copy of {@code claims} without the internal notes in {@link #INTERNAL_CLAIM_NOTES}, so
+     * none reaches the page, the saved report, the claims file or the claims store. Each
+     * removed note is written to the log.
+     */
+    static JsonNode withoutInternalNotes(JsonNode claims) {
+        if (!claims.isArray()) {
+            return claims;
+        }
+        com.fasterxml.jackson.databind.node.ArrayNode out = MAPPER.createArrayNode();
+        for (JsonNode c : claims) {
+            if (!c.isObject()) {
+                out.add(c);
+                continue;
+            }
+            ObjectNode copy = ((ObjectNode) c).deepCopy();
+            for (String note : INTERNAL_CLAIM_NOTES) {
+                JsonNode removed = copy.remove(note);
+                if (removed != null && !removed.asText("").trim().isEmpty()) {
+                    log.println("[askamerica-mcp] " + note + " for \""
+                        + c.path("assertion").asText("").trim() + "\": "
+                        + removed.asText().trim());
+                }
+            }
+            out.add(copy);
+        }
+        return out;
+    }
+
     private static boolean nonBlank(JsonNode c, String key) {
         return c.hasNonNull(key) && !c.get(key).asText().trim().isEmpty();
     }
 
     /**
      * Cross-checks each graded claim (excluding "not checkable here"/"stale vintage", which
-     * need no scoring) against a {@code score_claim} result this session. Two ways a claim gets
-     * matched to a result, tried in order:
-     * <ol>
-     *   <li>An explicit {@code score_claim_ref} on the claim, resolved against {@link
-     *   #SCORE_CLAIM_RESULTS} -- authoritative when present. A ref that doesn't resolve is a
-     *   copy error, refused rather than silently dropped.</li>
-     *   <li>Recency-positional fallback, from {@link #SCORE_CLAIM_LOG}: the claims left
-     *   unmatched by step 1, in {@code claims[]} order, are paired with the LAST that-many
-     *   entries of the session's score_claim call log, in call order. Exists because the
-     *   explicit-ref path measured live as unused in practice (q136, 2026-09-20) -- the model
-     *   calls score_claim but doesn't wire the id through -- while the positional pairing
-     *   still lines results up correctly, because a model scoring several claims in one pass
-     *   tends to call score_claim for each in roughly the order it lists them, and taking the
-     *   LAST N calls (not the first N) discards stale calls left over from an earlier,
-     *   since-revised preview_report attempt.</li>
-     * </ol>
-     * A heuristic match says so in its refusal message, so a genuine false pairing can be
-     * explained away in the claim's own text rather than silently trusted either way.
+     * need no scoring) against the {@code score_claim} result it names. A score is paired only
+     * with the claim whose {@code score_claim_ref} carries that score's id, never by call
+     * order. A claim with no ref, a ref that matches no call this session, or a ref another
+     * claim already names is refused with the step to take. Does nothing when no
+     * {@code score_claim} call was made this session.
      */
     private static String enforceScoreClaimAgreement(JsonNode claims) {
         if (SCORE_CLAIM_RESULTS.isEmpty()) {
             return null;
         }
         java.util.List<String> problems = new java.util.ArrayList<>();
-        java.util.List<JsonNode> unmatched = new java.util.ArrayList<>();
+        java.util.Map<String, String> refOwners = new java.util.HashMap<>();
         for (JsonNode c : claims) {
             String verdict = c.path("verdict").asText("").trim().toLowerCase(
                 java.util.Locale.ROOT);
@@ -9780,31 +9783,31 @@ public class McpServer {
                     || ClaimScoring.VERDICT_UNSUPPORTED.equals(verdict)) {
                 continue;
             }
+            String assertion = c.path("assertion").asText("").trim();
             String ref = c.path("score_claim_ref").asText("").trim();
             if (ref.isEmpty()) {
-                unmatched.add(c);
+                problems.add("the assertion \"" + assertion + "\" has no score_claim_ref. "
+                    + "score_claim has been called this session, so every graded claim must "
+                    + "carry the score_claim_ref returned by the call that scored it; copy it "
+                    + "into this claim, or call score_claim for this claim first.");
                 continue;
             }
             JevClient.ScoreResult scored = SCORE_CLAIM_RESULTS.get(ref);
             if (scored == null) {
-                problems.add("the assertion \"" + c.path("assertion").asText("").trim()
+                problems.add("the assertion \"" + assertion
                     + "\" carries score_claim_ref \"" + ref + "\", which does not match any "
-                    + "score_claim call made this session -- check for a typo, or drop the "
-                    + "field if this claim was never scored.");
+                    + "score_claim call made this session -- check for a typo, or call "
+                    + "score_claim for this claim and use the ref it returns.");
                 continue;
             }
-            checkScoreClaimAgreement(c, scored, false, problems);
-        }
-        int n = Math.min(unmatched.size(), SCORE_CLAIM_LOG.size());
-        if (n > 0) {
-            java.util.List<JevClient.ScoreResult> recent;
-            synchronized (SCORE_CLAIM_LOG) {
-                recent = new java.util.ArrayList<>(
-                    SCORE_CLAIM_LOG.subList(SCORE_CLAIM_LOG.size() - n, SCORE_CLAIM_LOG.size()));
+            String owner = refOwners.putIfAbsent(ref, assertion);
+            if (owner != null) {
+                problems.add("the assertion \"" + assertion + "\" carries score_claim_ref \""
+                    + ref + "\", which already scores \"" + owner + "\". Each score belongs to "
+                    + "one claim: call score_claim for this claim and use the ref it returns.");
+                continue;
             }
-            for (int i = 0; i < n; i++) {
-                checkScoreClaimAgreement(unmatched.get(i), recent.get(i), true, problems);
-            }
+            checkScoreClaimAgreement(c, scored, problems);
         }
         if (problems.isEmpty()) {
             return null;
@@ -9813,23 +9816,13 @@ public class McpServer {
     }
 
     private static void checkScoreClaimAgreement(JsonNode c, JevClient.ScoreResult scored,
-        boolean positional, java.util.List<String> problems) {
+        java.util.List<String> problems) {
         String assertion = c.path("assertion").asText("").trim();
         String submittedVerdict = c.path("verdict").asText("").trim().toLowerCase(
             java.util.Locale.ROOT);
-        String basis = positional
-            ? "score_claim's independent check (matched by call order, not an explicit ref)"
-            : "score_claim's independent check";
-        // score_claim_override_reason is the escape hatch this gate previously promised in its
-        // own tool description ("explain... why the independent score is wrong") but never
-        // actually implemented -- both branches below added to `problems` unconditionally,
-        // with no way past either short of matching Jev's verdict outright. Confirmed live
-        // 2026-09-27: four separate news-check runs in one day independently hit the
-        // low-confidence branch on claims about 2026 events they had already verified against
-        // primary sources -- Jev (a separate, externally-hosted model) plausibly predates those
-        // events and is correctly reporting low confidence about something it cannot know, not
-        // wrongly grading a claim it understands. A blank reason does not count -- require an
-        // actual justification, so this cannot become a silent bypass.
+        String basis = "score_claim's independent check";
+        // A non-blank override reason lets a low-confidence or disagreeing score through; it is
+        // logged by withoutInternalNotes and never published.
         String override = c.path("score_claim_override_reason").asText("").trim();
         boolean lowConfidence = scored.verdictConfidence < SCORE_CLAIM_CONFIDENCE_THRESHOLD
             || scored.pinocchiosConfidence < SCORE_CLAIM_CONFIDENCE_THRESHOLD;
@@ -9843,9 +9836,8 @@ public class McpServer {
                 + "here' with a reason instead, or set score_claim_override_reason if you have "
                 + "concrete grounds Jev lacks (e.g. the claim is about an event dated after Jev's "
                 + "own training data could cover, and you've independently verified it against a "
-                + "named primary source). If this pairing looks wrong (a positional match, not an "
-                + "explicit score_claim_ref), say so instead of gathering more evidence for the "
-                + "wrong claim.");
+                + "named primary source). The override reason is kept in the log only; it is "
+                + "not published.");
             return;
         }
         if (!submittedVerdict.equals(scored.verdict.toLowerCase(java.util.Locale.ROOT))) {
@@ -9857,8 +9849,8 @@ public class McpServer {
                 + "' (confidence " + scored.verdictConfidence + "). Resolve the disagreement "
                 + "-- recheck the evidence, set score_claim_override_reason with a concrete "
                 + "justification for why the independent score is wrong, or grade it the way "
-                + "score_claim did -- before resubmitting. If this pairing looks wrong (a "
-                + "positional match, not an explicit score_claim_ref), say so instead.");
+                + "score_claim did -- before resubmitting. The override reason is kept in the "
+                + "log only; it is not published.");
         }
     }
 
@@ -10985,8 +10977,6 @@ public class McpServer {
                 }
                 appendDetailRow(details, "Web searches run", String.join("; ", qs));
             }
-            appendDetailRow(details, "Overrode Jev's score because",
-                c.path("score_claim_override_reason").asText(""));
             details.append("</dl>\n");
             if (c.hasNonNull("sql") && !c.get("sql").asText().isEmpty()) {
                 details.append("<details class=\"sqltoggle\"><summary>Show SQL</summary><pre><code>")
