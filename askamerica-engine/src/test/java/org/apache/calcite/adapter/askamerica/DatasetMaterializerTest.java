@@ -87,4 +87,30 @@ class DatasetMaterializerTest {
     assertEquals("WITH panel AS (SELECT 9 AS a) SELECT * FROM panel",
         r.expand("SELECT * FROM panel"));
   }
+
+  /** A DOUBLE column mixing ordinary and exponent-range values must run on Calcite, the
+   *  engine that executes the expanded dataset CTE. */
+  @Test void doubleColumnMixingExponentAndPlainValuesRunsOnCalcite() throws Exception {
+    String select;
+    try (Connection c = DriverManager.getConnection("jdbc:duckdb:");
+         Statement s = c.createStatement();
+         ResultSet rs = s.executeQuery("SELECT CAST(i * 1e-9 AS DOUBLE) AS tiny, "
+             + "CAST(i * 1e12 AS DOUBLE) AS huge, CAST(i * 1.5 AS DOUBLE) AS plain "
+             + "FROM range(5) t(i)")) {
+      select = DatasetMaterializer.toValuesSelect("panel", rs, 10);
+    }
+    DatasetRegistry r = new DatasetRegistry();
+    r.define("panel", "SELECT 1 AS a", (n, q) -> select);
+    try (Connection c = DriverManager.getConnection("jdbc:calcite:", new java.util.Properties());
+         Statement s = c.createStatement();
+         ResultSet rs = s.executeQuery(
+             r.expand("SELECT count(*), sum(\"tiny\"), sum(\"huge\"), sum(\"plain\") "
+                 + "FROM panel"))) {
+      assertTrue(rs.next());
+      assertEquals(5, rs.getInt(1));
+      assertEquals(1.0E-8, rs.getDouble(2), 1e-15);
+      assertEquals(1.0E13, rs.getDouble(3), 1.0);
+      assertEquals(15.0, rs.getDouble(4), 1e-9);
+    }
+  }
 }
