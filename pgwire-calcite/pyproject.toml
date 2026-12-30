@@ -12,7 +12,7 @@ dependencies = [
     "buenavista",
     "sqlglot",
     "python-dateutil",
-    "duckdb",
+    "duckdb==1.5.*",  # 2.x is untested here; its new database files are unreadable by 1.5
     "jpype1",
     "pyarrow>=26.0.1",  # older wheels bundle a vulnerable Brotli decoder (CVE-2026-111497)
 ]
