@@ -4,7 +4,8 @@
 -- Tables: members, nominations, federal_judges, legislator_terms, committees, committee_membership,
 -- electoral_college_votes, presidential_election_results, house_election_results,
 -- senate_election_results, presidential_state_returns, federal_workforce_by_agency,
--- federal_workforce_flows, white_house_staff, state_legislators
+-- federal_workforce_flows, white_house_staff, state_legislators, military_casualties_by_category,
+-- military_casualties_monthly, federal_workforce_by_occupation
 -- All tables are Iceberg; reads via iceberg_scan.
 -- No `year` dimension anywhere in this schema — members/nominations partition by
 -- `congress` (bounded by GOVDATA_START_CONGRESS/GOVDATA_END_CONGRESS, default 117-119,
@@ -57,6 +58,12 @@ FROM (
   SELECT 'federal_workforce_by_agency', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency')
   UNION ALL
   SELECT 'federal_workforce_flows', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_flows')
+  UNION ALL
+  SELECT 'military_casualties_by_category', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category')
+  UNION ALL
+  SELECT 'military_casualties_monthly', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly')
+  UNION ALL
+  SELECT 'federal_workforce_by_occupation', COUNT(*) FROM iceberg_snapshots('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation')
 );
 
 -- ─────────────────────────────────────────────────────────────
@@ -1467,6 +1474,141 @@ FROM (SELECT COUNT(*) AS n FROM senate_race_results WHERE year = 2020 AND state_
 
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: military_casualties_by_category (Defense Casualty Analysis System)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Table has rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T2_row_count',
+  CASE WHEN n >= 300 THEN 'pass' ELSE 'fail' END,
+  n, 300, 'Seven conflicts by five services'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, COALESCE(cols, 'none')
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'data_as_of')  -- one extraction date per snapshot
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, COALESCE(cols, 'none')
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'data_as_of')  -- one extraction date per snapshot
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No null PK component'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true)
+      WHERE conflict_code IS NULL OR casualty_group IS NULL OR casualty_category IS NULL OR service IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'OIF deaths 4400-4500, OEF deaths 2300-2400, Epic Fury deaths >= 13 and wounded >= 400, all counts non-negative'
+FROM (SELECT
+    (CASE WHEN SUM(casualties) FILTER (WHERE conflict_code = 'OIF' AND casualty_group <> 'Wounded in action') BETWEEN 4400 AND 4500 THEN 0 ELSE 1 END)
+  + (CASE WHEN SUM(casualties) FILTER (WHERE conflict_code = 'OEF' AND casualty_group <> 'Wounded in action') BETWEEN 2300 AND 2400 THEN 0 ELSE 1 END)
+  + (CASE WHEN SUM(casualties) FILTER (WHERE conflict_code = 'OEFU' AND casualty_group <> 'Wounded in action') >= 13 THEN 0 ELSE 1 END)
+  + (CASE WHEN SUM(casualties) FILTER (WHERE conflict_code = 'OEFU' AND casualty_group = 'Wounded in action') >= 400 THEN 0 ELSE 1 END)
+  + (CASE WHEN MIN(casualties) >= 0 THEN 0 ELSE 1 END)
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true)) x(n);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_by_category', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No duplicate primary key'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true) GROUP BY conflict_code, casualty_group, casualty_category, service HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: military_casualties_monthly (Defense Casualty Analysis System)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Table has rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END,
+  n, 1000, 'Seven conflicts by five services'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, COALESCE(cols, 'none')
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'data_as_of')  -- one extraction date per snapshot
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0, COALESCE(cols, 'none')
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type', 'data_as_of')  -- one extraction date per snapshot
+);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No null PK component'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true)
+      WHERE conflict_code IS NULL OR service IS NULL);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T7_expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Per conflict, monthly deaths and wounded add to the by-category table, and total = hostile + non-hostile'
+FROM (SELECT
+    (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true) WHERE total_deaths <> hostile_deaths + non_hostile_deaths)
+  + (SELECT COUNT(*) FROM
+      (SELECT conflict_code, SUM(total_deaths) AS d, SUM(wounded_in_action) AS w FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true) GROUP BY 1) a
+      FULL JOIN
+      (SELECT conflict_code,
+         SUM(casualties) FILTER (WHERE casualty_group <> 'Wounded in action') AS d,
+         SUM(casualties) FILTER (WHERE casualty_group = 'Wounded in action') AS w
+       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_by_category', allow_moved_paths := true) GROUP BY 1) b USING (conflict_code)
+      WHERE a.d IS DISTINCT FROM b.d OR a.w IS DISTINCT FROM b.w)) x(n);
+
+INSERT INTO dq_results
+SELECT 'officials', 'military_casualties_monthly', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'No duplicate primary key'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/military_casualties_monthly', allow_moved_paths := true) GROUP BY conflict_code, month, service HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: state_legislators (Open States current rosters, 50 states)
 -- ─────────────────────────────────────────────────────────────
 
@@ -1802,6 +1944,109 @@ SELECT schema, tbl, test, status, value, threshold, detail
 FROM dq_results
 ORDER BY schema, tbl, test;
 
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: federal_workforce_by_occupation (OPM Federal Workforce Data, Status snapshot by occupational series)
+-- Grain: snapshot_month x agency_code x agency_subelement_code x agency_subelement x occupational_series_code.
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true));
+
+-- T2: row_count (one month aggregates to about 25,000 rows)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T2_row_count',
+  CASE WHEN n >= 10000 THEN 'pass' ELSE 'fail' END,
+  n, 10000, 'Expected at least 10000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T5: all_same_value (year is single-valued when the DQ run covers one year)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND null_percentage < 100.0
+      AND column_name NOT IN ('type', 'year')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL snapshot_month, agency_code or headcount rows, or rows with neither sub-element code nor name'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+      WHERE snapshot_month IS NULL OR agency_code IS NULL OR headcount IS NULL
+         OR (agency_subelement_code IS NULL AND agency_subelement IS NULL));
+
+-- T6: pk_duplicates
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T6_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicated grain keys (NULL codes compare equal)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+        GROUP BY snapshot_month, agency_code, agency_subelement_code, agency_subelement,
+                 occupational_series_code
+        HAVING COUNT(*) > 1));
+
+-- T7: headcount_positive
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_headcount_positive',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with headcount below 1'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) WHERE headcount < 1);
+
+-- T7: totals_match_agency_table (per snapshot_month, occupation totals equal federal_workforce_by_agency totals)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_totals_match_agency',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Snapshot months whose total headcount differs from federal_workforce_by_agency'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT snapshot_month, SUM(headcount) AS h
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true) GROUP BY snapshot_month) o
+      JOIN (
+        SELECT snapshot_month, SUM(headcount) AS h
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_agency', allow_moved_paths := true) GROUP BY snapshot_month) a
+        USING (snapshot_month)
+      WHERE o.h <> a.h);
+
+-- T7: vets_present (APHIS veterinarians series 0701 are reported in the issue's source article)
+INSERT INTO dq_results
+SELECT 'officials', 'federal_workforce_by_occupation', 'T7_aphis_veterinarians',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'warn' END,
+  n, 1, 'APHIS series 0701 rows (only meaningful when the DQ run covers 2025)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/officials/federal_workforce_by_occupation', allow_moved_paths := true)
+      WHERE occupational_series_code = '0701' AND agency_subelement LIKE '%ANIMAL AND PLANT%');
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: governor_election_results
 -- ─────────────────────────────────────────────────────────────
