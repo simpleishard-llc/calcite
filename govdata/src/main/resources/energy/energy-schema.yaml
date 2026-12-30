@@ -4295,6 +4295,7 @@ partitionedTables:
       type: http
       url: "https://api.eia.gov/v2/petroleum/move/expc/data/?frequency=monthly&start={year}-01&end={year}-12&data[0]=value&sort[0][column]=period&sort[0][direction]=asc&sort[1][column]=series&sort[1][direction]=asc"
       method: GET
+      headers: *eia_headers
       parameters:
         api_key: "${ENERGY_EIA_API_KEY:}"
         length: "5000"
