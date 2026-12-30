@@ -31,6 +31,8 @@ import java.util.regex.Pattern;
  * nothing, so a piece cannot look better by citing sources its own assertions contradict or
  * stretch ("citejacking"): each scored claim names the claims it rests on and how well that
  * evidence carries it, and evidence that does not carry it costs the claim its credit.
+ * Relaying a source wrongly is still the piece's own error: it earns no score, but it rules
+ * out a 0 rating and a headline of "accurate".
  *
  * <p>Both scores are computed here from the graded claims, never chosen by the caller, so a
  * score cannot disagree with the verdicts under it. Honesty is how much of what a party
@@ -102,6 +104,13 @@ final class ClaimScoring {
 
     /** The least a piece is rated when the misleading framing is of its central claim. */
     static final int FRAMING_CENTRAL_FLOOR = 2;
+
+    /** A piece with this many claims graded partially false or worse, sources it relayed wrongly
+     *  included, is rated at least {@link #MANY_INACCURATE_FLOOR}: the accuracy score is a mean,
+     *  so a long piece could otherwise dilute any number of wrong claims down to a 1. */
+    static final int MANY_INACCURATE = 4;
+    /** The least a piece with {@link #MANY_INACCURATE} inaccurate claims is rated. */
+    static final int MANY_INACCURATE_FLOOR = 2;
 
     private static final String SUBJECT_PREFIX = GROUP_SUBJECT + ":";
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -431,8 +440,9 @@ final class ClaimScoring {
 
     /**
      * The headline's verdict on a block's claims — "are very biased and mostly false", "are
-     * balanced and accurate" — from that block's scores. Bias is left out when the errors are
-     * too few to show a lean. Accuracy is judged on the claims checked against evidence; an
+     * accurate" — from that block's scores. Bias is left out when the claims are mostly
+     * accurate or better, or the errors are too few to show a lean: the bias score measures
+     * which way the errors lean, not how many or how serious they are. Accuracy is judged on the claims checked against evidence; an
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
      */
     static String verdictClause(JsonNode score, JsonNode framing, int unsupportedInPiece) {
@@ -442,16 +452,13 @@ final class ClaimScoring {
             return "are too few to rate" + framingNote + unsupportedNote(score, unsupportedInPiece);
         }
         int checked = score.path("accuracy_score").asInt();
-        boolean inaccurate = score.path("inaccurate").asInt() > 0;
+        boolean inaccurate = hasInaccuracy(score);
         String accuracy = checked >= 90 && !inaccurate ? "accurate"
             : checked >= 75 ? "mostly accurate"
             : checked >= 50 ? "partly false"
             : checked >= 25 ? "mostly false" : "false";
-        int errors = score.path("errors").asInt();
         String clause;
-        if (errors == 0) {
-            clause = framed ? "are " + accuracy : "are balanced and " + accuracy;
-        } else if (errors < MIN_FOR_LABEL) {
+        if (checked >= 75 || score.path("errors").asInt() < MIN_FOR_LABEL) {
             clause = "are " + accuracy;
         } else {
             int bias = score.path("bias_score").asInt();
@@ -467,23 +474,26 @@ final class ClaimScoring {
      * The Washington Post Fact Checker rating the headline's block earns, 0-4, from the same
      * accuracy score as the headline's verdict: accurate 0, mostly accurate 1, partly false 2,
      * mostly false 3, false 4. A block with any checked claim graded partially false or worse
-     * is never rated 0: 0 means no inaccuracy at all. A {@code framing} finding that applies
-     * sets a floor under the rating. -1 when no single party speaks for the piece or its
-     * checked claims are too few to rate.
+     * is never rated 0: 0 means no inaccuracy at all, a source relayed wrongly included. One
+     * with {@link #MANY_INACCURATE} of them is never rated below {@link #MANY_INACCURATE_FLOOR}. A
+     * {@code framing} finding that applies sets a floor under the rating. -1 when no single
+     * party speaks for the piece or its checked claims are too few to rate.
      */
     static int pinocchios(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
         if (block == null) {
             return -1;
         }
-        JsonNode score = score(claims, block);
+        JsonNode score = headlineScore(claims, block);
         if (score.path("checked").asInt() < MIN_FOR_LABEL) {
             return -1;
         }
         int a = score.path("accuracy_score").asInt();
-        boolean inaccurate = score.path("inaccurate").asInt() > 0;
+        int inaccuracies = inaccuracies(score);
+        boolean inaccurate = inaccuracies > 0;
         int fromClaims = a >= 90 && !inaccurate ? 0 : a >= 75 ? 1 : a >= 50 ? 2 : a >= 25 ? 3 : 4;
-        return Math.max(fromClaims, framingFloor(framing));
+        int countFloor = inaccuracies >= MANY_INACCURATE ? MANY_INACCURATE_FLOOR : 0;
+        return Math.max(Math.max(fromClaims, countFloor), framingFloor(framing));
     }
 
     /** The least rating the framing finding allows; 0 when it does not apply or is absent. */
@@ -657,7 +667,31 @@ final class ClaimScoring {
      *  piece. Call only on claims {@link #enforce} accepted. */
     static String headlineClause(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
-        return block == null ? null : verdictClause(score(claims, block), framing, unsupportedCount(claims));
+        return block == null ? null
+            : verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims));
+    }
+
+    /** The headline block's score, with the count of sources the piece relayed wrongly when
+     *  that block does not already hold the fidelity claims. */
+    private static ObjectNode headlineScore(JsonNode claims, String block) {
+        ObjectNode score = score(claims, block);
+        if (!BLOCK_AUTHOR_WITH_FIDELITY.equals(block)) {
+            score.put("relayed_inaccurate",
+                score(claims, GROUP_FIDELITY).path("inaccurate").asInt());
+        }
+        return score;
+    }
+
+    /** Whether a claim behind the headline, or a source the piece relayed, was graded
+     *  partially false or worse. */
+    private static boolean hasInaccuracy(JsonNode score) {
+        return inaccuracies(score) > 0;
+    }
+
+    /** How many claims behind the headline, and sources the piece relayed, were graded
+     *  partially false or worse. */
+    private static int inaccuracies(JsonNode score) {
+        return score.path("inaccurate").asInt() + score.path("relayed_inaccurate").asInt();
     }
 
     /**
