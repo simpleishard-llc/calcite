@@ -227,10 +227,11 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
           "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops)");
 
       // The bulk suffix read returns source_key and state from this index alone, so a year's keys
-      // are read without touching the 5 GB heap.
+      // are read without touching the 5 GB heap. Built only while the table is empty: on a
+      // populated tracker the build takes minutes and blocks writers, so it is a separate step.
       createIndexIfMissing(stmt, "idx_pipeline_tracker_year_cover",
           "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops) "
-          + "INCLUDE (source_key, state)");
+          + "INCLUDE (source_key, state)", true);
 
       LOGGER.info("Initialized PostgreSQL pipeline tracker schema");
     }
@@ -255,11 +256,31 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
    */
   private void createIndexIfMissing(Statement stmt, String name, String onClause)
       throws SQLException {
+    createIndexIfMissing(stmt, name, onClause, false);
+  }
+
+  /**
+   * As above; with {@code onlyWhenEmpty} a missing index on a table that already has rows is not
+   * built. The error names the index and the statement that creates it, and the queries that
+   * would use it still run, through a slower plan.
+   */
+  private void createIndexIfMissing(Statement stmt, String name, String onClause,
+      boolean onlyWhenEmpty) throws SQLException {
     try (PreparedStatement check = connection.prepareStatement(
         "SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = ?")) {
       check.setString(1, name);
       try (ResultSet rs = check.executeQuery()) {
         if (rs.next()) {
+          return;
+        }
+      }
+    }
+    if (onlyWhenEmpty) {
+      try (ResultSet rs = stmt.executeQuery("SELECT 1 FROM pipeline_tracker LIMIT 1")) {
+        if (rs.next()) {
+          LOGGER.error("Index {} is missing on a populated pipeline_tracker and is not built at "
+              + "start-up; bulk reads that use it fall back to a slower plan. Build it as a "
+              + "separate step: CREATE INDEX CONCURRENTLY {} ON {}", name, name, onClause);
           return;
         }
       }
