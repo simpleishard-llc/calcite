@@ -4077,7 +4077,6 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true) LIMIT 3;
 
--- numerator/denominator are not published by CHR for these three measures.
 INSERT INTO dq_results
 SELECT 'health', 'chr_county_quality_measures', 'T4_all_null_cols',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
@@ -4085,9 +4084,8 @@ SELECT 'health', 'chr_county_quality_measures', 'T4_all_null_cols',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, null_percentage
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true))
-    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'numerator', 'denominator')));
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
 
--- T5: trend_break_flag and differ_flag are coded '1' or NULL, so legitimately single-valued.
 INSERT INTO dq_results
 SELECT 'health', 'chr_county_quality_measures', 'T5_all_same_value',
   CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
@@ -4095,7 +4093,7 @@ SELECT 'health', 'chr_county_quality_measures', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'trend_break_flag', 'differ_flag', 'numerator', 'denominator')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
 
 INSERT INTO dq_results
 SELECT 'health', 'chr_county_quality_measures', 'T6_pk_nulls',
@@ -4131,11 +4129,11 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 INSERT INTO dq_results
 SELECT 'health', 'chr_county_quality_measures', 'T7_value_plausible',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with value outside [0, 1] for the two percentage measures, or outside (0, 100000] for preventable stays'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with value outside [0, 1] for the two percentage measures, or outside [0, 100000] for preventable stays (0 is a real value for tiny counties)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true)
       WHERE value IS NOT NULL
         AND ((measure_name IN ('Flu vaccinations', 'Mammography screening') AND (value < 0 OR value > 1))
-          OR (measure_name = 'Preventable hospital stays' AND (value <= 0 OR value > 100000))));
+          OR (measure_name = 'Preventable hospital stays' AND (value < 0 OR value > 100000))));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: aca_qhp_county_premiums (new 7 Nov 2026)

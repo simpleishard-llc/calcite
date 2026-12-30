@@ -1464,7 +1464,8 @@ partitionedTables:
       only); this table is scoped to measureid 5, 50 and 155 via source.rowFilter, and the
       file's other measures (uninsured, primary care physicians, dentists, unemployment,
       children in poverty, STIs, air pollution and others) are not ingested here. CHR publishes
-      no numerator or denominator for these measures, so those columns are null. geo_level
+      no numerator, denominator, confidence interval or data flags for these three measures,
+      so none are carried. geo_level
       distinguishes nation/state/county rows sharing this one table — filter to
       geo_level='county' rather than summing across levels. Joins to geo.counties via
       fips_code (county rows only).
@@ -1525,39 +1526,11 @@ partitionedTables:
         nullable: true
         expression: 'TRY_CAST(REPLACE(src."rawvalue", '','', '''') AS DOUBLE)'
         comment: "Measure value. Flu vaccinations and Mammography screening are fractions (0.69 = 69%); Preventable hospital stays is per 100,000 Medicare enrollees"
-      - name: numerator
-        type: double
-        nullable: true
-        expression: 'TRY_CAST(REPLACE(src."numerator", '','', '''') AS DOUBLE)'
-        comment: Numerator when CHR publishes one (null for these measures)
-      - name: denominator
-        type: double
-        nullable: true
-        expression: 'TRY_CAST(REPLACE(src."denominator", '','', '''') AS DOUBLE)'
-        comment: Denominator when CHR publishes one (null for these measures)
-      - name: ci_low
-        type: double
-        nullable: true
-        expression: 'TRY_CAST(REPLACE(src."cilow", '','', '''') AS DOUBLE)'
-      - name: ci_high
-        type: double
-        nullable: true
-        expression: 'TRY_CAST(REPLACE(src."cihigh", '','', '''') AS DOUBLE)'
       - name: chr_release_year
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."chrreleaseyear" AS INTEGER)'
         comment: CHR release year that last restated this yearspan's value; null when never restated after first publication
-      - name: trend_break_flag
-        type: integer
-        nullable: true
-        expression: 'TRY_CAST(src."trendbreak" AS INTEGER)'
-        comment: CHR's own flag marking a methodology break at this yearspan (non-null only where CHR flagged one)
-      - name: differ_flag
-        type: string
-        nullable: true
-        source: differflag
-        comment: CHR's own data-differs annotation, verbatim (sparse)
 
     source:
       type: http
