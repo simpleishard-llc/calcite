@@ -6276,10 +6276,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The House-passed bills H.R. 28, 498, 2616 and 3492 did not become law, but the enacted FY2026 defense act (P.L. 119-60) bars males from women's athletics at the service academies (sec. 559A) and bars Defense Department affinity groups based on, among other traits, sexual orientation or gender identity (sec. 901). Whether these amount to \"major anti-gay legislation\" depends on how \"major\" and \"anti-gay\" are defined.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT law_number, bill_type, bill_number, title FROM law.bills WHERE congress = 119 AND law_type = 'Public Law' ORDER BY CAST(SPLIT_PART(law_number,'-',2) AS INTEGER)"
+    },
+    {
+     "label": "law.bill_actions (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_date, \"text\" FROM law.bill_actions WHERE congress = 119 AND bill_type = 'hr' AND bill_number IN (28, 498, 2616, 3492) AND (LOWER(\"text\") LIKE '%passed%') ORDER BY bill_number, action_date"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/30/lgbtq-democrats-congress-record-class"
+    },
+    {
+     "label": "FY2026 NDAA, P.L. 119-60 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1071enr/html/BILLS-119s1071enr.htm"
+    },
+    {
+     "label": "Consolidated Appropriations Act 2026, P.L. 119-75",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7148enr/html/BILLS-119hr7148enr.htm"
+    },
+    {
+     "label": "Reconciliation act, P.L. 119-21",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm"
+    },
+    {
+     "label": "P.L. 119-4",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1968enr/html/BILLS-119hr1968enr.htm"
+    },
+    {
+     "label": "P.L. 119-37",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5371enr/html/BILLS-119hr5371enr.htm"
+    },
+    {
+     "label": "P.L. 119-74",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6938enr/html/BILLS-119hr6938enr.htm"
+    },
+    {
+     "label": "P.L. 119-86",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7147enr/html/BILLS-119hr7147enr.htm"
+    },
+    {
+     "label": "P.L. 119-103",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6500enr/html/BILLS-119hr6500enr.htm"
+    },
+    {
+     "label": "P.L. 119-163",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q239/askamerica/2026-12-30"
   },
   {
    "id": 122,
