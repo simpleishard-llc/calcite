@@ -10,11 +10,15 @@
  */
 package org.apache.calcite.adapter.govdata.etl;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Connection;
@@ -33,13 +37,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /**
  * The duplicate-key count must see the rows as stored, on a connection where the key being tested
  * is declared to Calcite as unique.
+ *
+ * <p>The schema keeps its DuckDB database open after the connection closes, and Windows does not
+ * delete an open file, so JUnit must not clean up the temporary directories. The Gradle test task
+ * deletes them with the rest of the test JVM's java.io.tmpdir.
  */
 @Tag("unit")
 public class DuplicateKeyCheckTest {
 
   private static final List<String> KEY = Arrays.asList("type", "date_key");
 
-  @Test void duplicatesUnderADeclaredKeyAreCounted(@TempDir File dir) throws Exception {
+  @Test void duplicatesUnderADeclaredKeyAreCounted(
+      @TempDir(cleanup = CleanupMode.NEVER) File dir) throws Exception {
     try (Connection conn = calendar(dir, "SELECT * FROM (VALUES ('day',1),('day',1),('day',1),"
         + "('day',2),('day',2),('day',2)) AS t(\"type\", date_key)")) {
       // The premise: planned through Calcite, the declared key makes the DISTINCT a no-op.
@@ -57,7 +66,8 @@ public class DuplicateKeyCheckTest {
     }
   }
 
-  @Test void aSingleDuplicateAmongManyKeysIsCounted(@TempDir File dir) throws Exception {
+  @Test void aSingleDuplicateAmongManyKeysIsCounted(
+      @TempDir(cleanup = CleanupMode.NEVER) File dir) throws Exception {
     // 1,000 distinct keys, one of them stored twice, and one row with a null key column.
     try (Connection conn = calendar(dir, "SELECT 'day' AS \"type\", i AS date_key "
         + "FROM range(1000) AS r(i) UNION ALL SELECT 'day', 7 UNION ALL SELECT 'day', NULL")) {
@@ -71,7 +81,8 @@ public class DuplicateKeyCheckTest {
     }
   }
 
-  @Test void aUniqueKeyCountsAsManyKeysAsRows(@TempDir File dir) throws Exception {
+  @Test void aUniqueKeyCountsAsManyKeysAsRows(
+      @TempDir(cleanup = CleanupMode.NEVER) File dir) throws Exception {
     try (Connection conn = calendar(dir,
         "SELECT 'day' AS \"type\", i AS date_key FROM range(1000) AS r(i)")) {
       DataSource duckDb =
@@ -81,7 +92,8 @@ public class DuplicateKeyCheckTest {
     }
   }
 
-  @Test void aTableWithNoFullyKeyedRowIsUnverified(@TempDir File dir) throws Exception {
+  @Test void aTableWithNoFullyKeyedRowIsUnverified(
+      @TempDir(cleanup = CleanupMode.NEVER) File dir) throws Exception {
     try (Connection conn = calendar(dir, "SELECT 'day' AS \"type\", "
         + "CAST(NULL AS INTEGER) AS date_key FROM range(3) AS r(i)")) {
       DataSource duckDb =
@@ -109,14 +121,15 @@ public class DuplicateKeyCheckTest {
     try (Connection duck = DriverManager.getConnection("jdbc:duckdb:");
          Statement st = duck.createStatement()) {
       st.execute("COPY (" + rows + ") TO '"
-          + new File(tableDir, "part.parquet").getAbsolutePath() + "' (FORMAT PARQUET)");
+          + new File(tableDir, "part.parquet").getAbsolutePath().replace("'", "''")
+          + "' (FORMAT PARQUET)");
     }
     File model = new File(dir, "model.json");
     Files.write(model.toPath(), ("{\"version\":\"1.0\",\"defaultSchema\":\"ref\",\"schemas\":[{"
         + "\"name\":\"ref\",\"type\":\"custom\","
         + "\"factory\":\"org.apache.calcite.adapter.file.FileSchemaFactory\",\"operand\":{"
-        + "\"directory\":\"" + data.getAbsolutePath() + "\","
-        + "\"baseDirectory\":\"" + new File(dir, "work").getAbsolutePath() + "\","
+        + "\"directory\":" + json(data) + ","
+        + "\"baseDirectory\":" + json(new File(dir, "work")) + ","
         + "\"executionEngine\":\"duckdb\",\"ephemeralCache\":true,"
         + "\"partitionedTables\":[{\"name\":\"calendar\",\"pattern\":\"calendar/*.parquet\"}],"
         + "\"tableConstraints\":{\"calendar\":{\"primaryKey\":[\"type\",\"date_key\"]}}"
@@ -127,5 +140,10 @@ public class DuplicateKeyCheckTest {
     props.setProperty("unquotedCasing", "TO_LOWER");
     props.setProperty("model", model.getAbsolutePath());
     return DriverManager.getConnection("jdbc:calcite:", props);
+  }
+
+  /** The path as a JSON string literal; the separator of a Windows path has to be escaped. */
+  private static String json(File file) throws IOException {
+    return new ObjectMapper().writeValueAsString(file.getAbsolutePath());
   }
 }
