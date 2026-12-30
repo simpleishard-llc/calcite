@@ -972,7 +972,12 @@ public class IcebergTableWriter {
     final Set<DataFile> added = new HashSet<DataFile>(written);
     underCommitLock(() -> {
       RewriteFiles rewrite = table.newRewrite();
-      rewrite.rewriteFiles(removed, added);
+      for (DataFile f : removed) {
+        rewrite.deleteFile(f);
+      }
+      for (DataFile f : added) {
+        rewrite.addFile(f);
+      }
       rewrite.commit();
     });
     table.refresh();
