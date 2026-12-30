@@ -1,0 +1,75 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to you under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# macOS (JDK 21) on pushes to main and release, apart from main.yml (CI).
+# The account has few macOS runner slots, so this job can wait in the queue for hours and be
+# cancelled without ever starting (#2532). In its own workflow, that outcome turns only this
+# workflow red; the CI run for the commit, which the release gate reads, no longer depends on it.
+# Pull requests and other branches do not run it, as before.
+
+name: CI macOS
+
+on:
+  push:
+    paths-ignore:
+      - 'site/**'
+      - 'said-and-checked-results/**'
+      - 'news-check-results/**'
+    branches:
+      - main
+      - release
+
+concurrency:
+  # One run per ref; a newer push waits for the run in progress rather than cancelling it.
+  group: ${{ format('ci-macos-{0}', github.ref) }}
+  cancel-in-progress: false
+
+env:
+  _JAVA_OPTIONS: '-XX:GCTimeLimit=90 -XX:GCHeapFreeLimit=35'
+  DEVELOCITY_ACCESS_KEY: ${{ secrets.DEVELOCITY_ACCESS_KEY }}
+  GUAVA: '21.0' # most jobs test against oldest Guava version
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: 'ghcr.io/simpleishard-llc/calcite/ci-hub/'
+
+jobs:
+  mac:
+    name: 'macOS (JDK 21)'
+    timeout-minutes: 85
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - name: 'Set up JDK 21'
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: 'zulu'
+      - name: 'Warm Gradle plugins'
+        uses: ./.github/actions/warm-gradle-plugins
+      - uses: burrunan/gradle-cache-action@v1
+        name: Test
+        with:
+          job-id: jdk21
+          remote-build-cache-proxy-enabled: false
+          arguments: --scan --no-parallel --no-daemon build javadoc
+      - name: 'sqlline and sqllsh'
+        run: |
+          ./sqlline -e '!quit'
+          echo
+          echo Sqlline example/csv
+          ./example/csv/sqlline --verbose -u jdbc:calcite:model=example/csv/src/test/resources/model.json -n admin -p admin -f example/csv/src/test/resources/smoke_test.sql
+          echo
+          echo sqlsh
+          ./sqlsh -o headers "select count(*) commits, author from (select substring(author, 1, position(' <' in author)-1) author from git_commits) group by author order by count(*) desc, author limit 20"

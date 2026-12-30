@@ -69,7 +69,7 @@ jobs:
     #  - push to main or release: full_matrix=true, every job runs, tasks=build (nothing is scoped).
     #  - pull request or branch push: the PR matrix runs (Linux JDK 21, Windows JDK 21, ErrorProne,
     #    plus CheckerFramework/Druid/Splunk when scope is full). The matrix-only jobs (other JDKs,
-    #    Guava, timezones, macOS) are skipped.
+    #    Guava, timezones) are skipped. macOS runs in its own workflow, macos.yml.
     # scope: none     only *.md / docs/ / LICENSE / NOTICE: no build job runs
     #        askamerica only askamerica-engine/ (and docs): :askamerica-engine:build
     #        govdata    only govdata/ and askamerica-engine/ (askamerica-engine tests use govdata):
@@ -450,39 +450,6 @@ jobs:
           job-id: jdk${{ matrix.jdk }}
           remote-build-cache-proxy-enabled: false
           arguments: --scan --no-parallel --no-daemon -Pguava.version=${{ env.GUAVA }} ${{ needs.changes.outputs.tasks }}
-
-  mac:
-    needs: changes
-    if: github.event.action != 'labeled' && needs.changes.outputs.full_matrix == 'true'
-    name: 'macOS (JDK 21)'
-    timeout-minutes: 85
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 50
-      - name: 'Set up JDK 21'
-        uses: actions/setup-java@v5
-        with:
-          java-version: 21
-          distribution: 'zulu'
-      - name: 'Warm Gradle plugins'
-        uses: ./.github/actions/warm-gradle-plugins
-      - uses: burrunan/gradle-cache-action@v1
-        name: Test
-        with:
-          job-id: jdk21
-          remote-build-cache-proxy-enabled: false
-          arguments: --scan --no-parallel --no-daemon build javadoc
-      - name: 'sqlline and sqllsh'
-        run: |
-          ./sqlline -e '!quit'
-          echo
-          echo Sqlline example/csv
-          ./example/csv/sqlline --verbose -u jdbc:calcite:model=example/csv/src/test/resources/model.json -n admin -p admin -f example/csv/src/test/resources/smoke_test.sql
-          echo
-          echo sqlsh
-          ./sqlsh -o headers "select count(*) commits, author from (select substring(author, 1, position(' <' in author)-1) author from git_commits) group by author order by count(*) desc, author limit 20"
 
   errorprone-guava-latest:
     needs: changes
