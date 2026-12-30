@@ -1438,6 +1438,135 @@ partitionedTables:
         snapshotRetentionDays: 7
         runCompaction: true
 
+  - name: chr_county_quality_measures
+    timeColumn: period_end_year  # observation time; this table has no column named 'year'
+    # Same CHR "Trends" file as chr_premature_death_trends, so the same content-hash gate.
+    freshness:
+      type: hash
+    pattern: "type=chr_county_quality_measures"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      County Health Rankings & Roadmaps clinical-care quality measures by county, one row per
+      (geography, measure, year): Flu vaccinations, Mammography screening and Preventable
+      hospital stays, 2012 through 2022 (single calendar years), at nation/state/county grain.
+      Long format: measure_name selects the measure and value carries it, so always filter on
+      measure_name (the three measures have different units). Flu vaccinations: share of fee-for-
+      service Medicare enrollees who had an annual flu vaccination, as a fraction (0.69 = 69%).
+      Mammography screening: share of female Medicare enrollees ages 65-74 who had an annual
+      mammogram, as a fraction. Preventable hospital stays: ambulatory-care-sensitive-condition
+      hospitalizations per 100,000 Medicare enrollees (a rate, not a fraction). Source is the
+      "Trends" CSV that also feeds chr_premature_death_trends (that table holds Premature Death
+      only); this table is scoped to measureid 5, 50 and 155 via source.rowFilter, and the
+      file's other measures (uninsured, primary care physicians, dentists, unemployment,
+      children in poverty, STIs, air pollution and others) are not ingested here. CHR publishes
+      no numerator, denominator, confidence interval or data flags for these three measures,
+      so none are carried. geo_level
+      distinguishes nation/state/county rows sharing this one table — filter to
+      geo_level='county' rather than summing across levels. Joins to geo.counties via
+      fips_code (county rows only).
+
+    columns:
+      - name: geo_level
+        type: string
+        nullable: false
+        expression: "CASE WHEN src.\"statecode\" = '00' THEN 'nation' WHEN src.\"countycode\" = '000' THEN 'state' ELSE 'county' END"
+        comment: "'nation', 'state', or 'county' — filter, don't sum across levels"
+      - name: state_fips
+        type: string
+        nullable: true
+        source: statecode
+        comment: 2-digit state FIPS ('00' for the national row)
+      - name: county_fips
+        type: string
+        nullable: true
+        source: countycode
+        comment: 3-digit county FIPS ('000' for state/nation rows)
+      - name: fips_code
+        type: string
+        nullable: true
+        expression: 'src."statecode" || src."countycode"'
+        comment: 5-digit combined FIPS code
+      - name: state_abbr
+        type: string
+        nullable: true
+        source: state
+        comment: FK to geo.state_ref.state_abbr (nation row carries 'US')
+      - name: name
+        type: string
+        nullable: true
+        source: county
+        comment: County, state, or "United States" name
+      - name: measure_id
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."measureid" AS INTEGER)'
+        comment: CHR measure id (5 = Preventable hospital stays, 50 = Mammography screening, 155 = Flu vaccinations)
+      - name: measure_name
+        type: string
+        nullable: false
+        source: measurename
+        comment: "CHR measure name: 'Flu vaccinations', 'Mammography screening' or 'Preventable hospital stays' — always filter on this, the units differ"
+      - name: yearspan
+        type: string
+        nullable: true
+        source: yearspan
+        comment: Raw CHR yearspan as published (a single calendar year for these measures)
+      - name: period_end_year
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(RIGHT(src."yearspan", 4) AS INTEGER)'
+        comment: Last year of yearspan — for time-ordering and joins
+      - name: value
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(REPLACE(src."rawvalue", '','', '''') AS DOUBLE)'
+        comment: "Measure value. Flu vaccinations and Mammography screening are fractions (0.69 = 69%); Preventable hospital stays is per 100,000 Medicare enrollees"
+      - name: chr_release_year
+        type: integer
+        nullable: true
+        expression: 'TRY_CAST(src."chrreleaseyear" AS INTEGER)'
+        comment: CHR release year that last restated this yearspan's value; null when never restated after first publication
+
+    source:
+      type: http
+      url: "https://www.countyhealthrankings.org/sites/default/files/media/document/chr_trends_csv_2025.csv"
+      method: GET
+      rowFilter:
+        column: measurename
+        pattern: "^(Flu vaccinations|Mammography screening|Preventable hospital stays)$"
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - chr_county_quality_measures
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
   # ==========================================================================
   # FDA ADVERSE EVENTS — FAERS reports, bulk partition ZIPs (download.open.fda.gov)
   # Full snapshot: each reload loads every partition in download.json from 2010 onward

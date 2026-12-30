@@ -7,7 +7,7 @@
 --         cms_hospital_quality, medicaid_drug_utilization, cdc_mortality, cdc_brfss,
 --         cms_open_payments, rxnorm_drugs, who_gho_indicators, cms_pos_facilities,
 --         ahrf_physician_supply, cms_pos_termination_history, hospital_cost_report_financials,
---         chr_premature_death_trends
+--         chr_premature_death_trends, chr_county_quality_measures
 -- All tables are Iceberg; reads via iceberg_scan.
 -- Partition columns per table:
 --   Most tables: 'type'
@@ -4061,6 +4061,79 @@ SELECT 'health', 'chr_premature_death_trends', 'T7_rate_plausible',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_premature_death_trends', allow_moved_paths := true)
       WHERE geo_level = 'county' AND premature_death_rate IS NOT NULL
         AND (premature_death_rate <= 0 OR premature_death_rate > 100000));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: chr_county_quality_measures (CHR trends file, 3 clinical-care measures; partition col: type)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T2_row_count',
+  CASE WHEN n >= 100000 THEN 'pass' ELSE 'fail' END, n, 100000, 'Expected >=100000 rows (3 measures x ~35,000 geography-years)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL fips_code, measure_name or yearspan rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true)
+      WHERE fips_code IS NULL OR measure_name IS NULL OR yearspan IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (fips_code, measure_id, yearspan) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT fips_code, measure_id, yearspan, COUNT(*) AS c
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true)
+  GROUP BY fips_code, measure_id, yearspan HAVING COUNT(*) > 1
+));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T7_measure_values',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'fail' END, n, 3, 'Distinct measure_name values (expect the 3 filtered measures)'
+FROM (SELECT COUNT(DISTINCT measure_name) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T7_geo_level_values',
+  CASE WHEN n = 3 THEN 'pass' ELSE 'warn' END, n, 3, 'Distinct geo_level values (expect nation, state, county)'
+FROM (SELECT COUNT(DISTINCT geo_level) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T7_period_end_year_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with period_end_year outside [2010, current year]'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true)
+      WHERE period_end_year IS NOT NULL
+        AND (period_end_year < 2010 OR period_end_year > YEAR(CURRENT_DATE)));
+
+INSERT INTO dq_results
+SELECT 'health', 'chr_county_quality_measures', 'T7_value_plausible',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with value outside [0, 1] for the two percentage measures, or outside [0, 100000] for preventable stays (0 is a real value for tiny counties)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_county_quality_measures', allow_moved_paths := true)
+      WHERE value IS NOT NULL
+        AND ((measure_name IN ('Flu vaccinations', 'Mammography screening') AND (value < 0 OR value > 1))
+          OR (measure_name = 'Preventable hospital stays' AND (value < 0 OR value > 100000))));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: aca_qhp_county_premiums (new 7 Nov 2026)

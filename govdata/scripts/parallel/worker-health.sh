@@ -265,7 +265,7 @@ DAILY_ONLY_GROUPS=(
   "health-cdc-geo|cdc_county_overdose_deaths,cdc_county_injury_mortality,cdc_state_injury_mortality,cdc_state_vital_provisional,cdc_maternal_mortality_provisional,cdc_teen_birth_rates_county,cdc_yrbss_mental_health,nchs_state_preterm_births,nchs_state_low_birthweight,cdc_places_county,cdc_state_drug_overdose_deaths,cdc_drug_overdose_deaths_by_drug,cdc_opioid_dispensing_rates_state,cdc_opioid_dispensing_rates_county,cdc_ari_activity_state,cdc_ili_activity_state_archive,cdc_resp_net_rates,cdc_nis_child_vaccination_coverage,cdc_covid_death_rates_state,cdc_covid_deaths_weekly_state"
   # County Health Rankings' 13MB annual CSV, isolated so its one long download cannot stall the
   # Socrata group above.
-  "health-chr|chr_premature_death,chr_premature_death_trends"
+  "health-chr|chr_premature_death,chr_premature_death_trends,chr_county_quality_measures"
   # CDC WONDER XML API tables — isolated from health-cdc-geo because WONDER enforces a strict
   # 15-second minimum between requests (HTTP 429 otherwise), unlike data.cdc.gov Socrata.
   "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_cancer_incidence_by_site,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers"
