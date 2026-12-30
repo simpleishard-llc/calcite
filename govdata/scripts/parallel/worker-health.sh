@@ -226,6 +226,9 @@ ONCE_MODE_GROUPS=(
   # Wayback Machine captures of FDA's drug shortage export (web.archive.org, 1 request/sec) — own
   # group: a distinct provider from openFDA, over a fixed capture list.
   "health-fda-shortage-history|fda_drug_shortages_history"
+  # CDC NCHHSTP AtlasPlus STI surveillance — own group: one source, ~225 paced POSTs per monthly
+  # full re-read (county requests take ~12s each), no year dimension.
+  "health-cdc-atlas|cdc_sti_surveillance"
   # CMS Payroll-Based Journal daily nurse staffing — own group, listed last: every quarterly release
   # since 2017 in one multi-GB pass, with no year dimension to narrow it.
   "health-pbj|cms_pbj_nurse_staffing"
@@ -268,7 +271,7 @@ DAILY_ONLY_GROUPS=(
   "health-chr|chr_premature_death,chr_premature_death_trends"
   # CDC WONDER XML API tables — isolated from health-cdc-geo because WONDER enforces a strict
   # 15-second minimum between requests (HTTP 429 otherwise), unlike data.cdc.gov Socrata.
-  "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers"
+  "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers,cdc_wonder_deaths_by_icd10_code,cdc_wonder_deaths_by_113_cause,cdc_wonder_deaths_by_pregnancy_category"
   # HIFLD ArcGIS VA facility roster — single static snapshot, own group since it's a distinct
   # provider (ArcGIS FeatureServer) from every group above.
   "health-va|va_medical_facilities"
