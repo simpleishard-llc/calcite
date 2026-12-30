@@ -134,14 +134,16 @@ public class EtlPipeline {
   private String deltaBoundValue;
 
   /**
-   * Per-unit freshness tokens for units SUCCESSFULLY written this run, keyed by
-   * {@code pipeline::unitKey}. A unit's token is added only after its write returns (see
+   * Freshness tokens for units SUCCESSFULLY written this run: per-unit tokens keyed by
+   * {@code pipeline::unitKey}, pipeline-scoped hash tokens keyed by the pipeline name, and the
+   * computed_delta high-water mark. A token is added only after its unit's write returns (see
    * {@link #processSingleBatch}), so a unit that throws never records one. Persisted to the
    * tracker after {@code writer.commit()} succeeds — independent of whether other units in a
    * fan-out failed — so one failing unit cannot discard the tokens of the units that committed
-   * cleanly (which would force those units to re-materialize every run).
+   * cleanly (which would force those units to re-materialize every run). Later units of the same
+   * run read a key shared across units through {@link #latestFreshnessToken}.
    */
-  private final Map<String, String> pendingUnitFreshnessTokens =
+  private final Map<String, String> pendingFreshnessTokens =
       new ConcurrentHashMap<String, String>();
 
   /**
@@ -178,7 +180,7 @@ public class EtlPipeline {
   /**
    * Per-combo completion marks for combos SUCCESSFULLY written this run, captured by
    * {@link #markCombosProcessed} but not applied to the tracker until {@code writer.commit()}
-   * succeeds — same reasoning as {@link #pendingUnitFreshnessTokens} above, applied to the more
+   * succeeds — same reasoning as {@link #pendingFreshnessTokens} above, applied to the more
    * consequential marker. A combo whose rows were only buffered, not yet durably committed, must
    * not be recorded {@code state=complete}: found live, fec.committee_contributions was marked
    * complete for 3 combos (2022/2024/2026, ~1.45M rows) even though every retry of the single
@@ -195,6 +197,13 @@ public class EtlPipeline {
    * never saw them, so its commit cannot account for them.
    */
   private final AtomicLong standardWriterRows = new AtomicLong();
+
+  /**
+   * Set while a run publishes each partition as soon as every fetch unit feeding it is written
+   * ({@code options.commitPerPartition} on a table whose partitions are fed by several units);
+   * null otherwise.
+   */
+  private PartitionCompletion partitionCompletion;
 
   /** One deferred {@link #markCombosProcessed} call, held until the pipeline's commit succeeds. */
   private static final class PendingComboMark {
@@ -338,6 +347,9 @@ public class EtlPipeline {
     LOGGER.info("Starting ETL pipeline: {}", pipelineName);
     long startTime = System.currentTimeMillis();
     standardWriterRows.set(0);
+    // Deferred marks belong to one run's commit; a run that never committed must not hand them on.
+    pendingFreshnessTokens.clear();
+    pendingComboMarks.clear();
 
     // Release-window gate: a table-root `releaseWindow:` block restricts which calendar
     // months, days of week, and/or year parity this table's ETL is allowed to run in (e.g.
@@ -1552,6 +1564,9 @@ public class EtlPipeline {
         LOGGER.info("Dispatch: {} fetch units from {} unprocessed combos (backfill_period={})",
             unitCount, neededCount, config.getBackfillPeriod());
 
+        partitionCompletion = PartitionCompletion.applies(config, writer)
+            ? new PartitionCompletion(config, fetchUnits) : null;
+
         if (threadCount > 1 && unitCount > 1) {
           // Parallel mode: fetch data concurrently, writes are serialized via writeLock
           LOGGER.info("Using {} parallel threads for {} fetch units", threadCount, unitCount);
@@ -2016,19 +2031,21 @@ public class EtlPipeline {
               pipelineName, probedFreshnessToken);
         }
       }
-      // Persist per-unit freshness tokens for the units actually written this run, independent of
-      // whether OTHER units in a fan-out failed. Each token here was recorded only after that
-      // unit's write returned (see processSingleBatch), and reaching this point means writer.commit()
-      // above succeeded — so those writes are durable. NOT gated on the whole-table clean commit:
-      // a single failing unit (e.g. one FIA state's HEAD timeout) must not discard the tokens of the
-      // ~50 states that committed cleanly, which otherwise forces a full re-materialize of every
-      // state on the next run.
-      if (!pendingUnitFreshnessTokens.isEmpty()) {
-        for (Map.Entry<String, String> entry : pendingUnitFreshnessTokens.entrySet()) {
+      // Persist the deferred freshness tokens for the units actually written this run,
+      // independent of whether OTHER units in a fan-out failed. Each token here was recorded only
+      // after that unit's write returned (see processSingleBatch), and reaching this point means
+      // writer.commit() above succeeded — so those writes are durable. NOT gated on the
+      // whole-table clean commit: a single failing unit (e.g. one FIA state's HEAD timeout) must
+      // not discard the tokens of the ~50 states that committed cleanly, which otherwise forces a
+      // full re-materialize of every state on the next run.
+      if (!pendingFreshnessTokens.isEmpty()) {
+        for (Map.Entry<String, String> entry : pendingFreshnessTokens.entrySet()) {
           incrementalTracker.putFreshnessToken(entry.getKey(), entry.getValue());
+          LOGGER.debug("Pipeline '{}': persisted freshness token {}={}",
+              pipelineName, entry.getKey(), entry.getValue());
         }
-        LOGGER.info("Pipeline '{}': persisted {} per-unit freshness tokens (committed units)",
-            pipelineName, pendingUnitFreshnessTokens.size());
+        LOGGER.info("Pipeline '{}': persisted {} freshness tokens (committed units)",
+            pipelineName, pendingFreshnessTokens.size());
       }
       if (freshnessConfig != null && failedBatches == 0 && errors.isEmpty()) {
         recordSkippedCombos(pipelineName);
@@ -2445,7 +2462,7 @@ public class EtlPipeline {
     Map<String, String> variables = fetchUnit.getFetchVariables();
 
     // Freshness token captured for THIS unit by the gate below. Published to
-    // pendingUnitFreshnessTokens only at this method's successful return (after the write), so a
+    // pendingFreshnessTokens only at this method's successful return (after the write), so a
     // unit whose fetch/transform/write throws never records a token — it re-processes next run
     // rather than skipping unwritten data.
     String capturedFreshnessUnitKey = null;
@@ -2591,7 +2608,7 @@ public class EtlPipeline {
       // Stream the chain once through a multiset hash — O(1) memory, order-independent.
       String currentHash = hashRowsStreaming(data);
       closeQuietly(data);
-      String previousHash = incrementalTracker.getFreshnessToken(hashTokenKey);
+      String previousHash = latestFreshnessToken(hashTokenKey);
       // Only skip when committed data exists to preserve. Under forceReprocessAll (no Iceberg data /
       // purged / cleared marker) we still capture+persist the hash below, but must WRITE this run —
       // otherwise an unchanged source after a purge would skip forever and leave the table empty.
@@ -2630,14 +2647,15 @@ public class EtlPipeline {
     // stored high-water mark and tracking the new max(modifiedField) as a side effect. O(1)
     // memory — the full dump is never materialised (a 3M+ row snapshot like GLEIF would OOM).
     // The new HWM and the seen/changed counts are only final once the write has drained the
-    // iterator, so they are read back and persisted AFTER the write (mirrors the hash gate above).
+    // iterator, so they are read back after the write and, like the hash token, persisted only
+    // after the writer commits.
     final String computedDeltaHwmKey = pipelineName + COMPUTED_DELTA_HWM_SUFFIX;
     final String[] computedDeltaHwm = {null};      // max(modifiedField) once `data` is drained
     final long[] computedDeltaCounts = {0L, 0L};   // [seen, emitted]
     boolean computedDeltaStreaming = false;
     if ("computed_delta".equals(config.getDatasetType())) {
       final String modifiedField = config.getModifiedField();
-      final String prevHwm = incrementalTracker.getFreshnessToken(computedDeltaHwmKey);
+      final String prevHwm = latestFreshnessToken(computedDeltaHwmKey);
       LOGGER.info("computed_delta: modifiedField={}, prevHwm={}", modifiedField, prevHwm);
 
       if (modifiedField != null && !modifiedField.isEmpty()) {
@@ -2725,7 +2743,6 @@ public class EtlPipeline {
     // Data is streamed directly — no pre-buffering; writeWithResponsePartitioning filters lazily.
     final boolean finalComputedDeltaStreaming = computedDeltaStreaming;
     final String finalHashFreshnessToken = hashFreshnessToken;
-    final boolean finalHashTokenPerUnit = hashTokenPerUnit;
     final String finalHashTokenKey = hashTokenKey;
     // The write consumes `data`, which on a hash-CHANGED run is the re-fetched chain (not
     // sourceChain). Close that chain after the write; sourceChain is closed too (idempotent,
@@ -2737,7 +2754,15 @@ public class EtlPipeline {
         boolean hasResponsePartitioning = sourceConfig != null
             && sourceConfig.hasResponsePartitioning();
 
+        if (partitionCompletion != null) {
+          // Keys left behind by a unit that failed after writing belong to no later unit.
+          ((IcebergMaterializationWriter) writer).drainWrittenPartitionKeys();
+        }
+
         long batchRows;
+        // A unit a custom DataWriter takes never reaches the standard writer, so its partition
+        // is not known to be complete.
+        boolean writtenByDataWriter = false;
         if (hasResponsePartitioning) {
           batchRows =
               writeWithResponsePartitioning(data, variables,
@@ -2747,6 +2772,7 @@ public class EtlPipeline {
           if (dataWriter != null) {
             batchRows = dataWriter.write(config, data, variables);
             if (batchRows >= 0) {
+              writtenByDataWriter = true;
               LOGGER.debug("Used custom DataWriter for batch {}: {} rows", processedCount, batchRows);
             } else {
               batchRows = writer.writeBatch(data, variables);
@@ -2774,39 +2800,31 @@ public class EtlPipeline {
           } else {
             markCombosProcessed(fetchUnit, config, pipelineName, batchRows);
           }
-          // Persist computed_delta HWM after a successful write. The streaming filter has now
-          // drained `data`, so the holder carries max(modifiedField) over the whole pull.
+          // Record the computed_delta HWM and the hash token for the post-commit persist. The
+          // streaming filter has now drained `data`, so the holder carries max(modifiedField)
+          // over the whole pull. Persisting either before writer.commit() succeeds would let the
+          // next run skip rows that never reached the table.
           if (finalComputedDeltaStreaming) {
             LOGGER.info("computed_delta: {} of {} rows changed (maxModified={})",
                 computedDeltaCounts[1], computedDeltaCounts[0], computedDeltaHwm[0]);
             if (computedDeltaHwm[0] != null) {
-              incrementalTracker.putFreshnessToken(computedDeltaHwmKey, computedDeltaHwm[0]);
-              LOGGER.info("computed_delta: persisted HWM={} for pipeline '{}'",
-                  computedDeltaHwm[0], pipelineName);
+              pendingFreshnessTokens.put(computedDeltaHwmKey, computedDeltaHwm[0]);
             }
           }
-          // Persist hash freshness token after a successful write. Per-unit (lookback)
-          // tokens are deferred to pendingUnitFreshnessTokens — published only after the
-          // whole-pipeline writer.commit() succeeds, same as the ETAG/LAST_MODIFIED per-unit gate
-          // above — so a later commit failure can't leave a token recorded for data that was
-          // never actually made durable. Pipeline-scoped (non-trailing-window) HASH tables keep
-          // the prior immediate-write behavior unchanged.
           if (finalHashFreshnessToken != null) {
-            if (finalHashTokenPerUnit) {
-              pendingUnitFreshnessTokens.put(finalHashTokenKey, finalHashFreshnessToken);
-            } else {
-              incrementalTracker.putFreshnessToken(finalHashTokenKey, finalHashFreshnessToken);
-              LOGGER.info("hash freshness: persisted token={} for pipeline '{}'",
-                  finalHashFreshnessToken, pipelineName);
-            }
+            pendingFreshnessTokens.put(finalHashTokenKey, finalHashFreshnessToken);
           }
+        }
+
+        if (partitionCompletion != null && !writtenByDataWriter) {
+          publishIfComplete(fetchUnit, (IcebergMaterializationWriter) writer, pipelineName);
         }
 
         // The write for this unit succeeded. Record its freshness token so the post-commit
         // persist can skip this unit next run. Only reached on success — a throwing unit never
         // records a token, and the whole-table commit below makes this write durable.
         if (capturedFreshnessToken != null) {
-          pendingUnitFreshnessTokens.put(capturedFreshnessUnitKey, capturedFreshnessToken);
+          pendingFreshnessTokens.put(capturedFreshnessUnitKey, capturedFreshnessToken);
         }
 
         LOGGER.debug("Wrote {} rows for batch {}", batchRows, processedCount);
@@ -2818,6 +2836,15 @@ public class EtlPipeline {
         closeQuietly(sourceChain);
       }
     }
+  }
+
+  /**
+   * The token the next unit must compare against: the one an earlier unit of this run recorded
+   * and has not yet committed, otherwise the persisted one.
+   */
+  private String latestFreshnessToken(String key) {
+    String pending = pendingFreshnessTokens.get(key);
+    return pending != null ? pending : incrementalTracker.getFreshnessToken(key);
   }
 
   /**
@@ -3138,6 +3165,35 @@ public class EtlPipeline {
       LOGGER.info("Pipeline '{}': {} source-skipped combo(s) in loaded year(s) outside the "
           + "lookback recorded complete", pipelineName, recorded);
     }
+  }
+
+  /**
+   * Records a written unit and, when it was the last one feeding its partition, commits that
+   * partition and applies its deferred completion marks, so an interrupted run keeps it. Must be
+   * called under {@code writeLock}.
+   */
+  private void publishIfComplete(FetchUnit fetchUnit, IcebergMaterializationWriter writer,
+      String pipelineName) throws IOException {
+    Map<String, String> group = partitionCompletion.groupOf(fetchUnit.getFetchVariables());
+    Set<String> partitionKeys =
+        partitionCompletion.unitWritten(group, writer.drainWrittenPartitionKeys());
+    if (partitionKeys == null) {
+      return;
+    }
+    writer.publishPartitions(partitionKeys);
+    List<Map<String, String>> published = new ArrayList<Map<String, String>>();
+    for (Iterator<PendingComboMark> it = pendingComboMarks.iterator(); it.hasNext();) {
+      PendingComboMark mark = it.next();
+      if (group.equals(partitionCompletion.groupOf(mark.markKey))) {
+        incrementalTracker.markProcessedWithRowCount(
+            mark.pipelineName, mark.pipelineName, mark.markKey, null, mark.rowCount);
+        published.add(mark.markKey);
+        it.remove();
+      }
+    }
+    incrementalTracker.flushPending();
+    LOGGER.info("Pipeline '{}': partition {} complete — committed and marked {} combo(s)",
+        pipelineName, group, published.size());
   }
 
   private void markCombosProcessed(FetchUnit fetchUnit, EtlPipelineConfig config,
