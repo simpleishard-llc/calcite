@@ -2520,6 +2520,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2013  # EFFY2011 (year - dataLag) is the first vintage with one race category set.
         # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
         dataLag: 2
@@ -2716,6 +2717,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2025  # EFFY2023_HS (year - dataLag) is the first dual-enrollment file.
         # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
         dataLag: 2
@@ -2814,6 +2816,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2022  # EFFY2020_DIST (year - dataLag) is the first distance-education file.
         # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
         dataLag: 2
@@ -2924,6 +2927,7 @@ partitionedTables:
       year:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         minYear: 2012  # EFIA2010 (year - dataLag) is the first vintage loaded.
         # EFFY2024 is the latest published vintage and EFFY2025 returns 404 (probed 2026-11-26).
         dataLag: 2
