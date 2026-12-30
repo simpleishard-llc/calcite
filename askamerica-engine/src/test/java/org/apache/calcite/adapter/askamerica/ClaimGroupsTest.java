@@ -741,7 +741,9 @@ class ClaimGroupsTest {
       claims.add(author("Overstated " + i, "partially false", "toward_thesis"));
     }
     JsonNode score = ClaimScoring.score(claims, ClaimScoring.GROUP_AUTHOR);
-    assertEquals("very biased", score.path("bias").asText());
+    // The score is weighed by severity (3 small errors over 12 checked claims), so it no
+    // longer reaches a bias label at all; the headline carries no bias word either way.
+    assertEquals("no consistent lean", score.path("bias").asText());
     assertEquals("are mostly accurate", headlineClause(claims));
   }
 
