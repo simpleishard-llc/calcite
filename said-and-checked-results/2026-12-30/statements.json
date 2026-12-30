@@ -2588,10 +2588,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "CDC records count 24,808 deaths in 2024 with malnutrition (E40-E46) as the underlying cause, but that category does not separate lack of food from illness. No count specific to lack of food (X53, T73.0) could be read, so the data neither shows nor rules out that people died of starvation.",
+   "evidence": [
+    {
+     "label": "health.cdc_wonder_cause_of_death_2018_2024 (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_wonder_cause_of_death_2018_2024-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", icd_subchapter, icd_subchapter_code, deaths, crude_rate FROM health.cdc_wonder_cause_of_death_2018_2024 WHERE icd_subchapter_code LIKE 'E4%' OR icd_subchapter ILIKE '%nutrition%' ORDER BY icd_subchapter_code, \"year\""
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/30/nx-s1-6065802/snap-medicaid-trump-safety-net"
+    },
+    {
+     "label": "ASPEN summary of Washington Post malnutrition-death analysis",
+     "url": "https://nutritioncare.org/wp-content/uploads/2026/01/WaPo-Malnutrition-Death-Abstract.pdf"
+    },
+    {
+     "label": "Peer-reviewed malnutrition mortality study, 1999-2023",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12542810/"
+    },
+    {
+     "label": "Substack post on T73 codes (unverified, secondary)",
+     "url": "https://chatters.substack.com/p/do-americans-starve-to-death"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-30"
   },
   {
    "id": 49,
@@ -2620,10 +2643,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "USDA SNAP benefit costs fell from $95.72 billion in fiscal 2025 to $85.22 billion in fiscal 2026 (preliminary), down $10.50 billion or about 11%, and Treasury net outlays fell from $106.33 billion to $95.39 billion. The spending data does not test whether the money is going to those who need it.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", COUNT(*) AS rows_n, COUNT(month) AS month_rows, SUM(CASE WHEN month IS NULL THEN total_benefits_usd END) AS fy_total_rows_usd, SUM(CASE WHEN month IS NOT NULL THEN total_benefits_usd END) AS monthly_sum_usd FROM fiscal.snap_benefits_by_geography WHERE \"year\" >= 2023 GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "econ.mts_outlays_by_agency (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#mts_outlays_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT record_date, agency_name, classification_desc, data_type_cd, line_code_nbr, current_month_net_outly_amt, current_fytd_net_outly_amt, prior_fytd_net_outly_amt FROM econ.mts_outlays_by_agency WHERE classification_desc ILIKE '%Supplemental Nutrition%' AND record_date >= DATE '2025-09-01' ORDER BY record_date, classification_desc"
+    },
+    {
+     "label": "USDA FNA monthly SNAP summary, data as of December 11, 2026",
+     "url": "https://www.fna.usda.gov/sites/default/files/resource-files/snap-4fymonthly-12.pdf"
+    },
+    {
+     "label": "USDA SNAP data tables page",
+     "url": "https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-30"
   },
   {
    "id": 50,
@@ -2652,10 +2696,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Participation fell from 41.6 million in July 2025 to 35.6 million in September 2026, but no national data found breaks down why people left, and \"many\" is loose. Louisiana's records show 75.3% of 322,048 case closures (August 2025 to July 2026) were procedural, which does not show whether those households were eligible, with none coded as failed citizenship or intentional program violation.",
+   "evidence": [
+    {
+     "label": "fiscal.snap_benefits_by_geography (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#snap_benefits_by_geography-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", month, COUNT(DISTINCT state_fips) AS states, SUM(total_benefits_usd) AS benefits_usd, SUM(persons_participating) AS persons FROM fiscal.snap_benefits_by_geography WHERE \"year\" >= 2025 AND month IS NOT NULL GROUP BY \"year\", month ORDER BY \"year\", month"
+    },
+    {
+     "label": "Louisiana Department of Health SNAP closures by reason",
+     "url": "https://ldh.la.gov/assets/docs/searchable/OFS/Statistics/Stats25-26/SNAP/fy2026_FS_Closures.pdf"
+    },
+    {
+     "label": "USDA FY2024 SNAP household characteristics report",
+     "url": "https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/resource-files/snap-fy2024householdcharacteristics-report.pdf"
+    },
+    {
+     "label": "FactCheck.org on the reasons for the SNAP decline",
+     "url": "https://www.factcheck.org/2026/12/rollins-claims-about-why-snap-enrollment-is-falling-lack-support/"
+    },
+    {
+     "label": "NPR August 2026 SNAP explainer",
+     "url": "https://www.npr.org/2026/08/03/nx-s1-5906797/snap-food-stamp-federal-changes-what-to-know"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/30/nx-s1-6065802/snap-medicaid-trump-safety-net"
+    }
+   ],
+   "check_run": "q212/askamerica/2026-12-30"
   },
   {
    "id": 51,
