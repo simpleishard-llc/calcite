@@ -185,7 +185,7 @@ public class EtlPipelineDeepCoverageTest3 {
     m.setAccessible(true);
     Object r =
         m.invoke(pipeline, new IOException("HTTP 500 Internal Server Error"), EtlPipelineConfig.ErrorHandlingConfig.defaults());
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP, r);
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN, r);
   }
 
   @Test void testDetermineErrorAction_nullMessage() throws Exception {

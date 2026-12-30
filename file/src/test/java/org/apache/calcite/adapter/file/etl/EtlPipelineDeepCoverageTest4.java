@@ -651,6 +651,17 @@ public class EtlPipelineDeepCoverageTest4 {
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN, result);
   }
 
+  @Test void testDetermineErrorAction_http524AfterRetriesIsFailedByDefault() throws Exception {
+    StorageProvider sp = mockStorage();
+    EtlPipelineConfig config = createHttpConfig("tbl", singleRangeDimension("y", 2020, 2020));
+    EtlPipeline pipeline = new EtlPipeline(config, sp, tempDir.toString());
+    Object result =
+        invokePrivate(pipeline, "determineErrorAction", new Class[]{Throwable.class, EtlPipelineConfig.ErrorHandlingConfig.class},
+        new IOException("HTTP 524 from https://example.test/x"),
+        EtlPipelineConfig.ErrorHandlingConfig.defaults());
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN, result);
+  }
+
   @Test void testDetermineErrorAction_nullMessageUsesApiAction() throws Exception {
     StorageProvider sp = mockStorage();
     EtlPipelineConfig config = createHttpConfig("tbl", singleRangeDimension("y", 2020, 2020));
@@ -1998,7 +2009,7 @@ public class EtlPipelineDeepCoverageTest4 {
         eh.getTransientErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
         eh.getNotFoundAction());
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN,
         eh.getApiErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.FAIL,
         eh.getAuthErrorAction());
