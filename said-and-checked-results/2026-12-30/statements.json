@@ -5721,10 +5721,55 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Six Black Democrats serve in the Senate or were elected to serve from January 2027: Warnock, Booker, Alsobrooks and Blunt Rochester now, plus Senators-elect Stratton and Colom. None of them was among the 14 Democrats on Appropriations; the report that he had raised this with the leader was not independently confirmed.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, name_last_first, party_name, state_name, congress, current_member FROM officials.members WHERE congress = 119 AND district IS NULL AND bioguide_id IN (SELECT bioguide_id FROM officials.members WHERE name_last_first LIKE 'Warnock%' OR name_last_first LIKE 'Booker, Cory%' OR name_last_first LIKE 'Blunt Rochester%' OR name_last_first LIKE 'Alsobrooks%' OR name_last_first LIKE 'Scott, Tim%' OR name_last_first LIKE 'Stratton%' OR name_last_first LIKE 'Colom%') ORDER BY name_last_first"
+    },
+    {
+     "label": "officials.committee_membership (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT m.bioguide_id, m.name_last_first, m.party_name, cm.party AS side, cm.member_name FROM officials.committee_membership cm JOIN officials.members m ON m.bioguide_id = cm.bioguide_id AND m.congress = 119 WHERE cm.committee_id = 'SSAP' AND cm.party = 'minority' ORDER BY m.name_last_first"
+    },
+    {
+     "label": "Roll Call, committee picks",
+     "url": "https://rollcall.com/2026/12/29/senate-democrats-make-history-with-appropriations-finance-picks"
+    },
+    {
+     "label": "Senate Appropriations members",
+     "url": "https://www.appropriations.senate.gov/about/members"
+    },
+    {
+     "label": "Senate Historical Office, African American Senators",
+     "url": "https://www.senate.gov/senators/african-american-senators.htm"
+    },
+    {
+     "label": "Reuters via US News",
+     "url": "https://www.usnews.com/news/politics/articles/2026-11-21/most-new-black-democrats-in-decades-to-join-us-congress-set-to-sway-policy-party"
+    },
+    {
+     "label": "Al Jazeera, Colom",
+     "url": "https://www.aljazeera.com/news/2026/11/12/who-is-scott-colom-mississippis-first-black-senator-in-150-years"
+    },
+    {
+     "label": "Gray DC via Cleveland19",
+     "url": "https://www.cleveland19.com/2026/11/12/democrat-scott-colom-wins-senate-seat-mississippi/"
+    },
+    {
+     "label": "The Community Voice",
+     "url": "https://www.communityvoiceks.com/2026/11/05/black-senators-stratton-colom-historic-seven/"
+    },
+    {
+     "label": "Roll Call, freshman assignments",
+     "url": "https://rollcall.com/2026/12/29/committee-assignments-reflect-freshmen-senators-backgrounds-political-needs"
+    }
+   ],
+   "check_run": "q235/askamerica/2026-12-30"
   },
   {
    "id": 111,
