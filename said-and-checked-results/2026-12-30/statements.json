@@ -921,11 +921,15 @@
     }
    ],
    "result": "unsettled",
-   "finding": "Sheltering U.S. fugitives, and training and funding guerrilla groups and individual terrorists abroad, are documented in the State Department's 2020 terrorism report. Cuban funding or direction of groups inside the U.S. appears only secondhand in what I read (a 1999 news account quoting an FBI memo on the Puerto Rican Macheteros, and news summaries of State's 2026 report), mostly about events decades ago.",
+   "finding": "Sheltering U.S. fugitives and training or funding armed groups abroad are documented in the State Department's 2020 terrorism report. For groups inside the United States, the State Department's July 2026 report says Cuba financed a New York committee in 1960, but what was found about later decades is mostly secondhand.",
    "evidence": [
     {
      "label": "State Department Country Report on Terrorism 2020, Cuba (ecoi.net copy)",
      "url": "https://www.ecoi.net/en/document/2065390.html"
+    },
+    {
+     "label": "State Department July 2026 report, Spanish translation (archived)",
+     "url": "https://web.archive.org/web/20261221184642if_/https://www.state.gov/wp-content/uploads/2026/07/Cuba-Report-PDF-Spanish.pdf"
     },
     {
      "label": "House report on FALN and Macheteros clemency",
@@ -980,13 +984,17 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "unsupported",
-   "finding": "I found no evidence that Cuba's government spent money in Minnesota or on Black Lives Matter; CBS and MPR report that State's July 2026 report mentions both but does not show Cuban funding. I searched news, the warehouse's foreign-agent registrations and web results, but could not open the report itself and did not directly search court records.",
+   "finding": "No evidence was found that Cuba's government spent money in Minnesota or on Black Lives Matter. The State Department's July 2026 report on Cuba, read in its official Spanish translation, discusses Black Lives Matter activists' praise for Cuba and protests in Minnesota but does not say Cuba paid for them; news coverage and foreign-agent registrations were also searched, court records were not.",
    "evidence": [
     {
      "label": "law.fara_foreign_principals (queried Dec. 30, 2026)",
      "url": "https://askamerica.ai/catalog/schemas/law/#fara_foreign_principals-table",
      "askamerica": true,
      "sql": "SELECT registrant_name, foreign_principal, country, principal_registration_date, principal_termination_date FROM law.fara_foreign_principals WHERE country = 'CUBA' ORDER BY principal_registration_date DESC FETCH FIRST 40 ROWS ONLY"
+    },
+    {
+     "label": "State Department July 2026 report, Spanish translation (archived)",
+     "url": "https://web.archive.org/web/20261221184642if_/https://www.state.gov/wp-content/uploads/2026/07/Cuba-Report-PDF-Spanish.pdf"
     },
     {
      "label": "MPR News",
@@ -2016,10 +2024,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Justice Department unsealed an indictment on May 20, 2026 charging Raúl Castro over the February 24, 1996 shootdown, and both the ICAO investigation (about 9-10 nautical miles outside Cuban airspace, endorsed by the UN Security Council) and a 1996 congressional finding place it outside Cuban airspace. That Castro \"ordered\" it is an unproven allegation (the release says the jets were under a chain of command he oversaw), and Cuban radar data put the shootdown inside Cuban airspace, which differed from the U.S. data.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, release_point, section_text FROM law.usc_sections WHERE title_number = '22' AND section_number IN ('6046','6045')"
+    },
+    {
+     "label": "Justice Department release",
+     "url": "https://www.justice.gov/opa/pr/united-states-unseals-superseding-indictment-charging-raul-castro-and-five-castro-regime-co"
+    },
+    {
+     "label": "UN press release SC/6247 (ICAO findings, Resolution 1067)",
+     "url": "https://press.un.org/en/1996/19960727.sc6247.html"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/politics/drones-and-monroe-doctrine-among-reasons-trump-and-officials-give-to-justify-cuban-airstrikes"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-30"
   },
   {
    "id": 37,
@@ -2048,10 +2075,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The leaflet flight is confirmed, but it was on December 4, 24 days before the remarks. Cuba said it would not tolerate impunity, had the \"means to prevent\" a repeat and would confront any attempt, but I found no statement that it would shoot the plane down. Cuba also says it contacted Washington directly, and I could not see what was said there.",
+   "evidence": [
+    {
+     "label": "Cuban Foreign Ministry statement of Dec. 8, in Cubadebate",
+     "url": "http://www.cubadebate.cu/noticias/2026/12/08/declaracion-del-minrex-no-se-tolerara-la-impunidad-ante-la-violacion-del-espacio-aereo-cubano/"
+    },
+    {
+     "label": "Infobae on that statement",
+     "url": "https://www.infobae.com/cuba/2026/12/08/el-regimen-cubano-advierte-que-impedira-nuevas-incursiones-tras-el-sobrevuelo-no-autorizado-sobre-la-habana/"
+    },
+    {
+     "label": "Infobae on the armed forces statement",
+     "url": "https://www.infobae.com/cuba/2026/12/05/regimen-cubano-califico-de-extrema-gravedad-el-sobrevuelo-en-la-habana-y-justifico-su-falta-de-respuesta-aerea/"
+    },
+    {
+     "label": "Directorio Cubano",
+     "url": "https://www.directoriocubano.info/cuba/avioneta-la-habana-minfar-advierte-piloto-actualizacion-20261205/"
+    },
+    {
+     "label": "GSM Global, Reuters-sourced account of the flight",
+     "url": "https://gsmglobalnews.com/article/d20261204-havanaleaflet1.html"
+    },
+    {
+     "label": "MS NOW commentary, which repeats the threat without its own source",
+     "url": "https://ms.now/rachel-maddow-show/maddowblog/trump-rubio-cuba-military-strike-havana-dangerous-national-security-threat"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-30"
   },
   {
    "id": 38,
@@ -2118,10 +2170,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The July report does say this in substance, though not in Fox's words: it describes a decades-long Cuban regime network, says one U.S. coalition is willing to act as a \"fifth column\", and says Democratic Socialists of America is not controlled by Cuban agents. A 1973 CIA document names a Cuban intelligence officer as responsible for one group, the Venceremos Brigade, which does not establish that a U.S. far-left network as a whole acted as proxies for decades; I found no official finding ruling it out.",
+   "evidence": [
+    {
+     "label": "State Department report, Spanish translation (pp. 5-6, 72-76, 91-94)",
+     "url": "https://web.archive.org/web/20261221184642if_/https://www.state.gov/wp-content/uploads/2026/07/Cuba-Report-PDF-Spanish.pdf"
+    },
+    {
+     "label": "CIA reading room document",
+     "url": "https://www.cia.gov/readingroom/docs/CUBA%20TRAVEL%5B16428519%5D.pdf"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/asra-nomani-protest-inc-changes-flags-influence-network-cuba-mobilizes-nationwide"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-30"
   },
   {
    "id": 40,
@@ -2150,10 +2215,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The July report names Democratic Socialists of America and documents its joining a Cuba coalition, official delegations since 2022 and a 2023 meeting with President Díaz-Canel, and DSA's own page confirms a 40-member delegation in October 2025 that met a deputy foreign minister and thanked Cuba's friendship institute (ICAP) as a partner. The report also says Cuba does not control DSA, which DSA's response stresses; it names CodePink, the People's Forum and the Party for Socialism and Liberation too, but it predates the Monday protest.",
+   "evidence": [
+    {
+     "label": "State Department report, Spanish translation (pp. 74, 80, 91-94)",
+     "url": "https://web.archive.org/web/20261221184642if_/https://www.state.gov/wp-content/uploads/2026/07/Cuba-Report-PDF-Spanish.pdf"
+    },
+    {
+     "label": "DSA 2025 Cuba delegation page",
+     "url": "https://web.archive.org/web/2026/https://international.dsausa.org/cuba-solidarity/2025-dsa-cuba-delegation/"
+    },
+    {
+     "label": "DSA statement on the report",
+     "url": "https://web.archive.org/web/2026/https://www.dsausa.org/statements/dsa-statement-on-the-new-state-department-report-on-cuba/"
+    },
+    {
+     "label": "Metro DC DSA statement",
+     "url": "https://mdcdsa.org/2026/07/24/statement-on-state-department-report-cuba-the-capital-of-21st-century-communism/"
+    },
+    {
+     "label": "Foreign Policy",
+     "url": "https://foreignpolicy.com/2026/07/20/state-department-cuba-report-left-wing-terrorism-rubio-trump/"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/asra-nomani-protest-inc-changes-flags-influence-network-cuba-mobilizes-nationwide"
+    }
+   ],
+   "check_run": "q210/askamerica/2026-12-30"
   },
   {
    "id": 41,
