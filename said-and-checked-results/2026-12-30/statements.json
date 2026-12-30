@@ -5389,10 +5389,39 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "NARA records show Franklin Roosevelt's library was accepted by Congress in 1939 and dedicated on June 30, 1941, while he was still in office, so not every president since the 1930s established one after his term ended. The narrower point that presidents from Hoover through Biden each have a library in NARA's system does match NARA's list of 16.",
+   "evidence": [
+    {
+     "label": "NARA library history",
+     "url": "https://www.archives.gov/presidential-libraries/about/history"
+    },
+    {
+     "label": "NARA library FAQ",
+     "url": "https://www.archives.gov/presidential-libraries/about/frequently-asked-questions"
+    },
+    {
+     "label": "NARA about libraries",
+     "url": "https://www.archives.gov/presidential-libraries/about"
+    },
+    {
+     "label": "NARA library list",
+     "url": "https://www.archives.gov/presidential-libraries"
+    },
+    {
+     "label": "NARA Prologue on the Nixon library",
+     "url": "https://www.archives.gov/publications/prologue/2007/fall/nixon-lib.html"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/29/nx-s1-6093904/trump-presidential-library-foundation-donations-scrutiny"
+    },
+    {
+     "label": "Warren 2025 report",
+     "url": "https://www.warren.senate.gov/wp-content/uploads/media/doc/warren_-_presidential_libraries_report.pdf"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-30"
   },
   {
    "id": 104,
@@ -5459,10 +5488,47 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "SoftBank's U.S. arm reported a $50 million gift to the foundation dated January 8, 2026, while lobbying the federal government on AI, and the Energy Department announced in March 2026 a federal land lease to an SB Energy-affiliated entity under a partnership with SoftBank. The foundation's 2025 tax return, for a tax year starting May 23, 2025, also lists $100,000 from Plaid, which lobbied in 2025 on a Consumer Financial Protection Bureau open-banking rule.",
+   "evidence": [
+    {
+     "label": "law.lobbying_contribution_items (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_contribution_items-table",
+     "askamerica": true,
+     "sql": "SELECT i.contribution_date, i.contribution_type, i.contributor_name, i.payee_name, i.honoree_name, i.amount, r.registrant_name, r.filer_type, r.filing_year, r.filing_period, r.filing_document_url FROM law.lobbying_contribution_items i JOIN law.lobbying_contribution_reports r ON r.filing_uuid = i.filing_uuid WHERE i.year IN (2025,2026) AND (i.contribution_type = 'ple' OR UPPER(i.payee_name) LIKE '%LIBRAR%') AND (UPPER(i.payee_name) LIKE '%TRUMP%' OR UPPER(i.honoree_name) LIKE '%TRUMP%') ORDER BY i.amount DESC, i.contribution_date, r.registrant_name"
+    },
+    {
+     "label": "law.lobbying_filings (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+     "askamerica": true,
+     "sql": "SELECT f.client_name, f.registrant_name, f.filing_year, f.filing_period, a.general_issue_code, SUBSTRING(a.description, 1, 300) AS description, f.filing_document_url FROM law.lobbying_filings f JOIN law.lobbying_activities a ON a.filing_uuid = f.filing_uuid WHERE f.year IN (2025,2026) AND f.filing_year IN (2025,2026) AND (UPPER(f.client_name) LIKE 'PLAID%' OR UPPER(f.client_name) LIKE 'SB GROUP US%' OR UPPER(f.client_name) LIKE 'SOFTBANK%' OR UPPER(f.client_name) LIKE 'PRATT INDUSTRIES%') ORDER BY f.client_name, f.filing_year, f.filing_period, f.registrant_name, f.filing_document_url, a.general_issue_code"
+    },
+    {
+     "label": "SoftBank LD-203 report",
+     "url": "https://lda.gov/filings/public/contribution/69ca4e2f-9cb8-4285-ad5b-5ec7130edcea/print/"
+    },
+    {
+     "label": "Foundation 2025 Form 990 (copy hosted by Public Citizen)",
+     "url": "https://www.citizen.org/wp-content/uploads/TrumpPresidentialLibraryFoundation_Form990_2025.pdf"
+    },
+    {
+     "label": "Energy Department fact sheet",
+     "url": "https://www.energy.gov/articles/fact-sheet-department-energy-ensuring-affordable-energy-access-ohio-while-powering-future"
+    },
+    {
+     "label": "Plaid 2026 lobbying report",
+     "url": "https://lda.gov/filings/public/filing/44542345-d57b-4847-9e92-0412bb1df33b/print/"
+    },
+    {
+     "label": "Public Citizen donor list",
+     "url": "https://www.citizen.org/article/trumps-slushy-library-fund/"
+    },
+    {
+     "label": "NPR story",
+     "url": "https://www.npr.org/2026/12/29/nx-s1-6093904/trump-presidential-library-foundation-donations-scrutiny"
+    }
+   ],
+   "check_run": "q233/askamerica/2026-12-30"
   },
   {
    "id": 106,
