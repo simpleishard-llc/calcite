@@ -5793,6 +5793,7 @@ partitionedTables:
       volume: *statute_volume_range
 
     columns:
+      - <<: *partition_volume
       - name: stat_citation
         type: string
         nullable: true
@@ -10990,3 +10991,9 @@ constraints:
       - columns: [package_id]
         targetTable: committee_hearings
         targetColumns: [package_id]
+
+  statutes_at_large:
+    # No single column identifies a law: volume 18's three Revised Statutes compilations have no
+    # number, and three laws printed twice in one volume differ only in text. This is the key the
+    # DQ uniqueness check (T6_pk_unique) verifies, with the text standing in as its md5.
+    primaryKey: [volume, stat_citation, document_type, document_number, title, law_text]

@@ -155,7 +155,6 @@ public class StatutesAtLargeProvider implements DataProvider {
     StringBuilder metaText = new StringBuilder();
     StringBuilder titleText = null;
     StringBuilder refText = null;
-    boolean refIsBill = false;
     boolean refInLongTitle = false;
 
     while (r.hasNext() && depth > 0) {
