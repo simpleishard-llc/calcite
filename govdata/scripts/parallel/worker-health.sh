@@ -199,13 +199,17 @@ YEAR_MODE_GROUPS=(
   # FDA tobacco retailer compliance-check inspections (timp-ccid.fda.gov fiscal-year zips) — own group: a
   # distinct source (fda.gov), one request per fiscal year, ongoing (the current fiscal year is rewritten).
   "health-fda-tobacco|fda_tobacco_retailer_inspections"
+  # CMS Open Payments detail (download.cms.gov, one CSV per program year). Its `year` dimension is a
+  # yearRange (dataLag 1), so it belongs here: a ONCE group never runs for a year-range worker, and a
+  # force-reprocess by year range reported success without touching it (govdata-ops#2581).
+  "health-cms-open-payments|cms_open_payments"
 )
 
 ONCE_MODE_GROUPS=(
   "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_submissions,fda_approval_review_times,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
   "health-trials|clinical_trials,clinical_trial_conditions,clinical_trial_interventions"
   "health-cdc-once|cdc_covid_vaccinations"
-  "health-cms-medicaid|cms_hospital_quality,cms_open_payments,cms_open_payments_provider_profiles,cms_open_payments_profile_id_mapping,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"
+  "health-cms-medicaid|cms_hospital_quality,cms_open_payments_provider_profiles,cms_open_payments_profile_id_mapping,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"
   "health-rxnorm|rxnorm_drugs"
   "health-hrsa|ahrf_physician_supply,ahrf_physician_specialty,hrsa_hpsa_designations"
   "health-nhe|nhe_national,nhe_summary"
@@ -230,6 +234,27 @@ ONCE_MODE_GROUPS=(
   # since 2017 in one multi-GB pass, with no year dimension to narrow it.
   "health-pbj|cms_pbj_nurse_staffing"
 )
+
+# A requested table (GOVDATA_TABLES, set by force-reprocess.sh --tables) that this script assigns to a group
+# the current MODE does not run would otherwise be skipped silently and the pool would report success
+# (govdata-ops#2581: cms_open_payments sat in a ONCE group and a year-range reprocess did nothing).
+# Fail instead. Args: MODE label, then the group entries this MODE does NOT run.
+require_requested_tables_reachable() {
+  local mode="$1"; shift
+  [ -n "${GOVDATA_TABLES:-}" ] || return 0
+  local tbl entry bad=0
+  for tbl in ${GOVDATA_TABLES//,/ }; do
+    for entry in "$@"; do
+      case ",${entry#*|}," in
+        *",${tbl},"*)
+          log_info "$WORKER_ID: ERROR — requested table $tbl belongs to group ${entry%%|*}, which mode '$mode' does not run"
+          bad=1
+          ;;
+      esac
+    done
+  done
+  [ "$bad" -eq 0 ] || exit 2
+}
 
 run_year_health_tables() {
   local entry
@@ -335,6 +360,7 @@ case "$MODE" in
     INCREMENTAL_YEAR=$(( ${MODE#*-} + 1 ))
     export GOVDATA_UNTIL_DATE="$((INCREMENTAL_YEAR - 1))-12-31"
     export GOVDATA_END_YEAR=$((INCREMENTAL_YEAR - 1))
+    require_requested_tables_reachable "$MODE" "${ONCE_MODE_GROUPS[@]}" "${DAILY_ONLY_GROUPS[@]}"
     run_year_health_tables
     # Only year-addressable strays here: a snapshot table has nothing for a backfill to do, and
     # daily picks it up below on its own pass.
@@ -344,6 +370,7 @@ case "$MODE" in
   once)
     # ONCE_MODE_GROUPS only — the historical sweep's single non-year-scoped pass. Matches
     # ag/disasters/housing/transport/environment/fiscal/census/banking's own `:once` slot.
+    require_requested_tables_reachable once "${YEAR_MODE_GROUPS[@]}" "${DAILY_ONLY_GROUPS[@]}"
     run_once_health_tables
     ;;
 
