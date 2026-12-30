@@ -138,17 +138,20 @@ run_ungrouped_edu_tables() {
   unassigned="$(unassigned_schema_tables edu all \
     "k12|ccd_districts,ccd_schools,ccd_school_enrollment_race" \
     "assessments|naep_scores,naep_achievement_levels,crdc_schools,district_assessments" \
-    "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions" \
+    "ipeds|ipeds_institutions,ipeds_completions,ipeds_financials,ipeds_financial_aid,ipeds_net_price_by_income,ipeds_tuition,ipeds_fall_enrollment,ipeds_retention,ipeds_admissions" \
     "libraries|library_outlets" \
+    "pss|private_schools" \
     "f33|f33_district_finance" \
     "idea|district_special_ed_counts" \
     "crdc-el|district_el_enrollment" \
+    "crdc-discipline|crdc_discipline" \
     "edfacts-ca|edfacts_chronic_absenteeism" \
     "scorecard|college_scorecard,college_scorecard_programs,college_scorecard_latest" \
     "fsa|fsa_pslf_discharge_summary,fsa_loan_portfolio_status,fsa_loan_delinquency,fsa_repayment_plan_portfolio,fsa_nonpayment_rates" \
     "sevis|sevis_student_counts" \
     "college-going|state_college_going_rates,immediate_college_enrollment" \
-    "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators")" || return 1
+    "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators" \
+    "teacher-salaries|teacher_salaries")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -181,10 +184,13 @@ run_historical_cadence() {
     '"naep_scores", "naep_achievement_levels", "crdc_schools", "district_assessments"' "$START" "$END"
 
   run_edu_model "edu-initial-ipeds" \
-    '"ipeds_institutions", "ipeds_completions", "ipeds_financials", "ipeds_financial_aid", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions"' "$START" "$END"
+    '"ipeds_institutions", "ipeds_completions", "ipeds_financials", "ipeds_financial_aid", "ipeds_net_price_by_income", "ipeds_tuition", "ipeds_fall_enrollment", "ipeds_retention", "ipeds_admissions"' "$START" "$END"
 
   run_edu_model "edu-initial-libraries" \
     '"library_outlets"' "$START" "$END"
+
+  run_edu_model "edu-initial-pss" \
+    '"private_schools"' "$START" "$END"
 
   run_edu_model "edu-initial-f33" \
     '"f33_district_finance"' "$START" "$END"
@@ -193,6 +199,8 @@ run_historical_cadence() {
     '"district_special_ed_counts"' "$START" "$END"
   run_edu_model "edu-initial-crdc-el" \
     '"district_el_enrollment"' "$START" "$END"
+  run_edu_model "edu-initial-crdc-discipline" \
+    '"crdc_discipline"' "$START" "$END"
   run_edu_model "edu-initial-edfacts-ca" \
     '"edfacts_chronic_absenteeism"' "$START" "$END"
 
@@ -219,6 +227,10 @@ run_historical_cadence() {
   # is a snapshot (start/end unused for it).
   run_edu_model "edu-initial-teacher-staffing" \
     '"teacher_shortage_areas", "spp_staffing_indicators"' "$START" "$END"
+
+  # teacher_salaries: NCES Digest table 211.60 editions 2017-2022, a frozen snapshot with no year
+  # dimension (NCES stopped publishing the table after the 2022 edition).
+  run_edu_model "edu-initial-teacher-salaries" '"teacher_salaries"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -264,7 +276,7 @@ run_annual_cadence() {
 
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "ipeds_financial_aid"; then
     run_edu_model "edu-annual-ipeds-financial-aid" \
-      '"ipeds_financial_aid"' "$START"
+      '"ipeds_financial_aid", "ipeds_net_price_by_income"' "$START"
   fi
 
   # library_outlets' year dimension is a plain bounded range on GOVDATA_START_YEAR/END_YEAR
@@ -312,6 +324,12 @@ run_annual_cadence() {
       '"fsa_loan_portfolio_status","fsa_loan_delinquency","fsa_repayment_plan_portfolio","fsa_nonpayment_rates"' "$START"
   fi
 
+  # teacher_salaries: frozen snapshot (last NCES edition is 2022); freshness: etag skips it
+  # once loaded.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "teacher_salaries"; then
+    run_edu_model "edu-annual-teacher-salaries" '"teacher_salaries"' "$START"
+  fi
+
   # sevis_student_counts: DHS republishes the feed monthly; freshness: etag skips an unchanged
   # page and the daily cadence picks up the new month.
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "sevis_student_counts"; then
@@ -338,11 +356,17 @@ run_biennial_cadence() {
       '"district_assessments"' "$BIENNIAL_START"
   fi
 
-  # district_el_enrollment: CRDC collections (yearRange capped at maxYear:2021 in
-  # edu-schema.yaml; bump the cap when the next collection publishes).
+  # CRDC file tables: a collection publishes about two years after its school year, so the
+  # start reaches back to the newest one (yearRange capped at maxYear in edu-schema.yaml).
+  # It is set in the environment because the YAML's ${GOVDATA_START_YEAR} wins over the model.
+  local CRDC_START=$(( INCREMENTAL_YEAR - 3 ))
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "district_el_enrollment"; then
-    run_edu_model "edu-biennial-crdc-el" \
-      '"district_el_enrollment"' "$BIENNIAL_START"
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-el" \
+      '"district_el_enrollment"' "$CRDC_START"
+  fi
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_discipline"; then
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc-discipline" \
+      '"crdc_discipline"' "$CRDC_START"
   fi
 
   # state_college_going_rates: even falls only, dataLag:2. immediate_college_enrollment: a
@@ -352,9 +376,16 @@ run_biennial_cadence() {
       '"state_college_going_rates", "immediate_college_enrollment"' "$BIENNIAL_START"
   fi
 
+  # private_schools: PSS is biennial (yearRange capped at maxYear:2024 in edu-schema.yaml;
+  # bump the cap when the next survey publishes).
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "private_schools"; then
+    run_edu_model "edu-biennial-pss" \
+      '"private_schools"' "$BIENNIAL_START"
+  fi
+
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "crdc_schools"; then
-    run_edu_model "edu-biennial-crdc" \
-      '"crdc_schools"' "$BIENNIAL_START"
+    GOVDATA_START_YEAR="$CRDC_START" run_edu_model "edu-biennial-crdc" \
+      '"crdc_schools"' "$CRDC_START"
   fi
 }
 
