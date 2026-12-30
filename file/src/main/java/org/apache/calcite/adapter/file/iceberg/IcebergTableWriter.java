@@ -28,6 +28,7 @@ import org.apache.iceberg.StructLike;
 import org.apache.iceberg.Table;
 import org.apache.iceberg.TableProperties;
 import org.apache.iceberg.data.GenericRecord;
+import org.apache.iceberg.data.InternalRecordWrapper;
 import org.apache.iceberg.data.Record;
 import org.apache.iceberg.data.parquet.GenericParquetWriter;
 import org.apache.iceberg.exceptions.CommitStateUnknownException;
@@ -866,13 +867,16 @@ public class IcebergTableWriter {
     Map<PartitionKey, Long> counts = new java.util.LinkedHashMap<PartitionKey, Long>();
     for (DataFile f : report.sourceFiles) {
       PartitionKey scratch = new PartitionKey(spec, schema);
+      InternalRecordWrapper wrapper = new InternalRecordWrapper(schema.asStruct());
       try (CloseableIterable<Record> records = readFile(f, schema)) {
         for (Record record : records) {
           if (record.getField(column) == null) {
             throw new IllegalStateException("Column " + column + " is null in a row of "
                 + f.path() + "; the rows cannot be placed");
           }
-          scratch.partition(record);
+          // Records carry LocalDate/LocalDateTime/...; partition keys hold Iceberg's internal form
+          // (day number, micros), which the wrapper converts.
+          scratch.partition(wrapper.wrap(record));
           PartitionKey key = scratch.copy();
           Long n = counts.get(key);
           counts.put(key, n == null ? 1L : n + 1L);
@@ -922,10 +926,11 @@ public class IcebergTableWriter {
     List<DataFile> written = new ArrayList<DataFile>();
     try {
       PartitionKey scratch = new PartitionKey(spec, schema);
+      InternalRecordWrapper wrapper = new InternalRecordWrapper(schema.asStruct());
       for (DataFile f : report.sourceFiles) {
         try (CloseableIterable<Record> records = readFile(f, schema)) {
           for (Record record : records) {
-            scratch.partition(record);
+            scratch.partition(wrapper.wrap(record));
             PartitionKey key = scratch.copy();
             DataWriter<Record> w = writers.get(key);
             if (w == null) {
