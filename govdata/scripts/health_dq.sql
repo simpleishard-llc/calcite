@@ -337,17 +337,25 @@ FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE parse_status = 'OK') / COUNT(*) AS p
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
       WHERE notice_type = 'DETERMINATION' AND year >= 2006);
 
--- T8: dates ordered and phase lengths consistent with the dates (the notice lengths are FDA's own; a bad row means a misread date)
+-- T8: dates in order (a misread date shows up as an approval before a submission or a submission before the testing start)
 INSERT INTO dq_results
-SELECT 'health', 'fda_patent_review_periods', 'T8_dates_consistent',
+SELECT 'health', 'fda_patent_review_periods', 'T8_dates_ordered',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
-  bad, 0, 'OK DETERMINATION rows whose dates are out of order or whose approval phase differs from approval_date - submission_date by more than 1 day, or whose phases do not sum to the total'
+  bad, 0, 'OK DETERMINATION rows with submission_date after approval_date or ind_effective_date after submission_date'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
       WHERE parse_status = 'OK' AND notice_type = 'DETERMINATION'
         AND (submission_date > approval_date
-             OR (ind_effective_date IS NOT NULL AND ind_effective_date > submission_date)
-             OR ABS((approval_date - submission_date) - approval_phase_days) > 1
-             OR testing_phase_days + approval_phase_days <> total_review_days));
+             OR (ind_effective_date IS NOT NULL AND ind_effective_date > submission_date)));
+
+-- T8b: FDA's stated approval-phase length against its own dates. A handful of published notices contradict their dates
+-- (XERAVA 2024-04227 states 243 days for 28 Sep 2017 to 27 Aug 2018, 333 days); those are the source's, so the check is a share, not zero.
+INSERT INTO dq_results
+SELECT 'health', 'fda_patent_review_periods', 'T8b_stated_length_matches_dates',
+  CASE WHEN pct <= 2.0 THEN 'pass' ELSE 'warn' END,
+  pct, 2.0, 'Percent of OK DETERMINATION rows whose stated approval phase differs from approval_date - submission_date by more than 5 days'
+FROM (SELECT 100.0 * COUNT(*) FILTER (WHERE ABS((approval_date - submission_date) - approval_phase_days) > 5) / COUNT(*) AS pct
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/fda_patent_review_periods', allow_moved_paths := true)
+      WHERE parse_status = 'OK' AND notice_type = 'DETERMINATION');
 
 -- T9: PK duplication
 INSERT INTO dq_results

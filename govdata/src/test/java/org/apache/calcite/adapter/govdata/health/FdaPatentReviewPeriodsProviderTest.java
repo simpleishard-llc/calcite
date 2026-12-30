@@ -137,4 +137,20 @@ class FdaPatentReviewPeriodsProviderTest {
     assertEquals("NO_DETERMINATION_TEXT", rows.get(0).get("parse_status"));
     assertNull(rows.get(0).get("total_review_days"));
   }
+
+  @Test void summarySentenceNamingTheProductIsNotTakenAsTheProduct() {
+    String body = "SUMMARY: The Food and Drug Administration has determined the regulatory review "
+        + "period for AIMOVIG and is publishing this notice of that determination as required "
+        + "by law. FDA has made the determination because of the submission of an application. "
+        + "II. Determination of Regulatory Review Period FDA has determined that the applicable "
+        + "regulatory review period for AIMOVIG is 2,000 days. Of this time, 1,500 days occurred "
+        + "during the testing phase of the regulatory review period, while 500 days occurred "
+        + "during the approval phase. 1. The date an exemption became effective: January 1, "
+        + "2010. 2. The date the application was initially submitted with respect to the human "
+        + "biological product under section 351: May 15, 2014 (BLA 761077). 3. The date the "
+        + "application was approved: September 29, 2015.";
+    Map<String, Object> r = parse(TITLE + "AIMOVIG", body).get(0);
+    assertEquals("AIMOVIG", r.get("product_name"));
+    assertEquals("OK", r.get("parse_status"));
+  }
 }

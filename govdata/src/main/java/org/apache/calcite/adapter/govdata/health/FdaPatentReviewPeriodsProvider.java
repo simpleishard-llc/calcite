@@ -63,7 +63,11 @@ public class FdaPatentReviewPeriodsProvider implements DataProvider {
       + "Patent Extension";
   private static final int MAX_ATTEMPTS = 6;
   private static final long INITIAL_BACKOFF_MS = 2000;
-  private static final long REQUEST_INTERVAL_MS = 400;
+  // The Federal Register answers HTTP 429 when two pipeline threads fetch at once, so the pacing
+  // is shared by every provider instance in the process.
+  private static final long REQUEST_INTERVAL_MS = 1000;
+  private static final Object PACE = new Object();
+  private static long lastRequestMs;
   private static final DateTimeFormatter LONG_DATE =
       DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
 
@@ -71,7 +75,8 @@ public class FdaPatentReviewPeriodsProvider implements DataProvider {
       + "September|October|November|December)";
   private static final String DATE = "(" + MONTHS + " \\d{1,2}, \\d{4})";
   private static final Pattern DETERMINATION = Pattern.compile(
-      "regulatory review period for (.+?) is ([\\d,]+) days\\.? Of this time, ([\\d,]+) days "
+      "regulatory review period for ((?:(?!regulatory review period for ).)+?) is ([\\d,]+) days"
+          + "\\.? Of this time, ([\\d,]+) days "
           + "(?:occurred )?during the testing phase of the regulatory review period, while "
           + "([\\d,]+) days (?:occurred )?during the approval phase");
   private static final Pattern DATE_ITEM = Pattern.compile(
@@ -84,7 +89,6 @@ public class FdaPatentReviewPeriodsProvider implements DataProvider {
 
   private final HttpClient client = HttpClient.newBuilder()
       .connectTimeout(Duration.ofSeconds(30)).followRedirects(HttpClient.Redirect.NORMAL).build();
-  private long lastRequestMs;
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables) throws IOException {
@@ -267,11 +271,13 @@ public class FdaPatentReviewPeriodsProvider implements DataProvider {
     long backoff = INITIAL_BACKOFF_MS;
     IOException last = null;
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      long wait = lastRequestMs + REQUEST_INTERVAL_MS - System.currentTimeMillis();
-      if (wait > 0) {
-        sleep(wait);
+      synchronized (PACE) {
+        long wait = lastRequestMs + REQUEST_INTERVAL_MS - System.currentTimeMillis();
+        if (wait > 0) {
+          sleep(wait);
+        }
+        lastRequestMs = System.currentTimeMillis();
       }
-      lastRequestMs = System.currentTimeMillis();
       try {
         HttpResponse<String> response = client.send(
             HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(2)).GET().build(),

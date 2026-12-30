@@ -652,7 +652,8 @@ partitionedTables:
       patent term extension (a few dozen a year, mostly new molecular entities, new biologics and
       PMA devices), so it is not every approval. A notice FDA later corrected has a second row of
       notice_type CORRECTION with the corrected lengths and no dates; where the two differ the
-      CORRECTION row is the right length. Notices published since 2000 (the earlier notices use a
+      CORRECTION row is the right length. The lengths are FDA's own figures; a few notices state a
+      length that contradicts their own dates, so compute from the dates when it matters. Notices published since 2000 (the earlier notices use a
       different wording). parse_status says whether the dates were read.
 
     dimensions:
