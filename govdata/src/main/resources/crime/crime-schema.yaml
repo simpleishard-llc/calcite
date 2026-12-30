@@ -34,6 +34,8 @@ comment: >
   household victimization, and NCVS population data. Immigration enforcement tables cover ICE
   detention population and DHS removals and repatriations. DHS OHSS lawful permanent resident
   (green card) tables cover new grants by year, class of admission, country, state and quarter. Join state-level CDE tables with
+  EOIR tables cover immigration-court asylum applications, decisions and decisions by nationality
+  (civil proceedings).
   geo.state_ref via state_abbr.
 
 # ============================================================================
@@ -254,10 +256,62 @@ dimension_values:
     - 'motor-vehicle-theft'
     - 'arson'
 
-  # Arrest offense categories - numeric codes from /LATEST/lookup/offenses?type=arrest
-  # Use 'all' for all offenses combined
+  # cde_arrests asks for 'all' offenses combined; that response already counts each offense
   arrest_offenses: &arrest_offenses
     - 'all'
+
+  # One request per arrest offense code, for the per-offense demographic table: every code of
+  # /LATEST/lookup/offenses?type=arrest plus 320 (Suspicion), which the arrest endpoint serves
+  # but the lookup omits. Names live in crime/arrest_offense_codes.json.
+  arrest_offense_codes: &arrest_offense_codes
+    - '11'
+    - '12'
+    - '20'
+    - '23'
+    - '30'
+    - '50'
+    - '55'
+    - '60'
+    - '70'
+    - '90'
+    - '101'
+    - '102'
+    - '110'
+    - '140'
+    - '141'
+    - '142'
+    - '143'
+    - '150'
+    - '151'
+    - '152'
+    - '153'
+    - '154'
+    - '155'
+    - '156'
+    - '157'
+    - '158'
+    - '159'
+    - '160'
+    - '170'
+    - '171'
+    - '172'
+    - '173'
+    - '180'
+    - '190'
+    - '200'
+    - '210'
+    - '220'
+    - '230'
+    - '240'
+    - '250'
+    - '260'
+    - '270'
+    - '280'
+    - '290'
+    - '300'
+    - '310'
+    - '320'
+    - '330'
 
   # Year range for FBI CDE data. Start floor 2010; the factory-set GOVDATA_START_YEAR
   # system property overrides it for all schemas. minYear holds every table on this range at
@@ -2194,6 +2248,98 @@ partitionedTables:
         incrementalKeys: [year]
 
   # ---------------------------------------------------------------------------
+  # CDE ARRESTS BY OFFENSE - race, sex and age of arrestees within each offense
+  # ---------------------------------------------------------------------------
+  - name: cde_arrests_by_offense
+    pattern: "type=arrest_offense/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      FBI CDE arrests by offense with arrestee demographics, by state and calendar year:
+      race, sex, and age by sex of people arrested for vagrancy, marijuana possession,
+      marijuana sale/manufacturing, other drug possession and sale, driving under the
+      influence, larceny, assault, disorderly conduct and every other UCR arrest offense
+      code. Answers questions such as the Black share of marijuana possession arrests.
+      Filter exactly one section ('Arrestee Race', 'Arrestee Sex', 'Male Arrests By Age'
+      or 'Female Arrests By Age'): each re-counts the same arrests. All drug arrests are
+      offense_group = 'Drug Abuse Crimes'; all marijuana arrests are offense IN ('Drug
+      Possession - Marijuana', 'Drug Sale/Manufacturing - Marijuana'). Counts cover only
+      agencies that reported arrests for the period, and the current year is partial.
+      Race and sex totals of one offense can differ by a few arrests. National figures
+      are the sum over states. One row per state + year + offense + section + label.
+
+    dimensions:
+      type:
+        - arrest_offense
+      year: *crime_year_range
+      # Daily runs pass the current month, so the current year is re-fetched monthly.
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      state_abbr: *all_state_abbrs
+      offense_code: *arrest_offense_codes
+
+    columns:
+      - <<: *state_abbr_column
+      - <<: *year_column
+      - name: offense_code
+        type: string
+        nullable: false
+        comment: FBI CDE arrest offense code (e.g., '158' = Drug Possession - Marijuana, '300' = Vagrancy)
+      - name: offense
+        type: string
+        nullable: false
+        comment: Offense name, equal to the 'Offense Breakdown' label in cde_arrests
+      - name: offense_group
+        type: string
+        nullable: false
+        comment: FBI offense group (e.g., 'Drug Abuse Crimes', 'Society Crimes', 'Property Crimes')
+      - name: section
+        type: string
+        nullable: false
+        comment: Demographic breakdown (Arrestee Race, Arrestee Sex, Male Arrests By Age, Female Arrests By Age)
+      - name: label
+        type: string
+        nullable: false
+        comment: Value within the section (e.g., 'Black or African American', 'Female', '18')
+      - name: count
+        type: long
+        nullable: false
+        comment: Arrest count
+
+    source:
+      type: http
+      url: "https://cde.ucr.cjis.gov/LATEST/arrest/state/{state_abbr}/{offense_code}?from=01-{year}&to={month}-{year}&type=totals"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 10.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.CdeArrestOffenseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=arrest_offense/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: cde_arrests_by_offense
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+
+  # ---------------------------------------------------------------------------
   # CDE SHR - Supplementary Homicide Reports
   # ---------------------------------------------------------------------------
   - name: cde_shr
@@ -3130,8 +3276,9 @@ partitionedTables:
     comment: >
       DHS removals (deportations) by known criminal status and region or country of nationality,
       from the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration
-      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2015
-      onward (the newest workbook published covers FY2024). "Criminal" is the known-criminal-conviction flag recorded at removal;
+      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2014
+      onward (FY2015-FY2024 from the 2026-12-23 workbook, FY2014 carried from the 2026-08-06 one;
+      source_edition names the workbook of each row). "Criminal" is the known-criminal-conviction flag recorded at removal;
       "non-criminal" are removals with no known conviction. Removals only - returns and Title 42
       expulsions are not in this table (see dhs_repatriations_by_year for the all-years totals).
       geo_level is 'total' (all nationalities, one row per year), 'region' (Africa, Asia, Europe,
@@ -3170,6 +3317,13 @@ partitionedTables:
         type: long
         nullable: true
         comment: Removals of people with no known criminal conviction
+
+      - name: source_edition
+        type: string
+        nullable: false
+        comment: >
+          OHSS workbook file the row was read from. FY2014 is not in the 2026-12-23 workbook, so
+          its rows carry the 2026_0806_ohss_yearbook_enforcement_fy2023.xlsx edition.
 
     source:
       type: http
@@ -3850,6 +4004,318 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # IMMIGRATION COURT ASYLUM STATISTICS - EOIR Adjudication Statistics PDFs
+  # ---------------------------------------------------------------------------
+  - name: eoir_asylum_applications_by_year
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table: the PDF holds every published fiscal year, so each fetch replaces the table.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=eoir_asylum_applications/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      U.S. immigration-court asylum applications filed and pending by fiscal year, from the Executive
+      Office for Immigration Review (EOIR, Department of Justice) Adjudication Statistics "Total Asylum
+      Applications": affirmative, defensive and total asylum applications filed, and applications still
+      pending, in removal, deportation, exclusion and asylum-only proceedings. Covers FY2016 onward (the
+      years in EOIR's current edition). The newest fiscal year may be partial: check quarters_reported.
+      pending is the number pending for that year as of the date the figures were generated. These are
+      immigration-court cases only: affirmative applications decided by USCIS asylum officers, credible
+      fear screenings and refugee admissions are not included. Grants and denials are in
+      eoir_asylum_decisions_by_year; by-nationality decisions are in
+      eoir_asylum_decisions_by_nationality. One row per fiscal year.
+
+    dimensions:
+      type:
+        - eoir_asylum_applications
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September)
+      - name: quarters_reported
+        type: integer
+        nullable: false
+        comment: "Quarters of the fiscal year covered: 4 for a completed year; 1-3 for the unfinished year, whose counts are year-to-date"
+      - name: affirmative_filed
+        type: long
+        nullable: false
+        comment: Affirmative asylum applications filed (first filed with USCIS, then in immigration court)
+      - name: defensive_filed
+        type: long
+        nullable: false
+        comment: Defensive asylum applications filed as a defense against removal
+      - name: total_filed
+        type: long
+        nullable: false
+        comment: Affirmative plus defensive applications filed
+      - name: pending
+        type: long
+        nullable: false
+        comment: Asylum applications remaining pending for the fiscal year, as of data_generated
+      - name: data_generated
+        type: date
+        nullable: false
+        comment: Date EOIR generated the figures; EOIR restates earlier years in each new edition
+
+    source:
+      type: http
+      url: "https://www.justice.gov/eoir/workload-and-adjudication-statistics"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.EoirAsylumApplicationsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eoir_asylum_applications/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: eoir_asylum_applications_by_year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: eoir_asylum_decisions_by_year
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table, same source page and refresh behaviour as eoir_asylum_applications_by_year.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=eoir_asylum_decisions/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      U.S. immigration-court asylum decisions by outcome and fiscal year, from the Executive Office for
+      Immigration Review (EOIR, Department of Justice) Adjudication Statistics "Asylum Decisions":
+      grants, denials, abandonment, not adjudicated, withdrawn and administrative closure, with the
+      total. Covers affirmative and defensive applications in completed removal, deportation, exclusion
+      and asylum-only proceedings, or in proceedings administratively closed; initial case completions
+      only. Covers FY2016 onward (the years in EOIR's current edition). The newest fiscal year may be
+      partial: check quarters_reported. A grant rate depends on the denominator: grants / total_decisions
+      counts every outcome, grants / (grants + denials) counts merits decisions only. USCIS asylum
+      officer decisions are not included. Applications filed and pending are in
+      eoir_asylum_applications_by_year. One row per fiscal year.
+
+    dimensions:
+      type:
+        - eoir_asylum_decisions
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September)
+      - name: quarters_reported
+        type: integer
+        nullable: false
+        comment: "Quarters of the fiscal year covered: 4 for a completed year; 1-3 for the unfinished year, whose counts are year-to-date"
+      - name: grants
+        type: long
+        nullable: false
+        comment: Asylum granted
+      - name: denials
+        type: long
+        nullable: false
+        comment: Asylum denied
+      - name: abandonment
+        type: long
+        nullable: false
+        comment: Applications deemed abandoned
+      - name: not_adjudicated
+        type: long
+        nullable: false
+        comment: Applications not adjudicated in the completed case
+      - name: withdrawn
+        type: long
+        nullable: false
+        comment: Applications withdrawn
+      - name: admin_closure
+        type: long
+        nullable: false
+        comment: Administrative closures not placed back on the docket
+      - name: total_decisions
+        type: long
+        nullable: false
+        comment: Sum of the six outcomes
+      - name: data_generated
+        type: date
+        nullable: false
+        comment: Date EOIR generated the figures; EOIR restates earlier years in each new edition
+
+    source:
+      type: http
+      url: "https://www.justice.gov/eoir/workload-and-adjudication-statistics"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.EoirAsylumDecisionsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eoir_asylum_decisions/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: eoir_asylum_decisions_by_year
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: eoir_asylum_decisions_by_nationality
+    timeColumn: fiscal_year  # observation time; this table has no column named 'year'
+    # Snapshot table built from two EOIR documents: the compilation of superseded statistics pages
+    # (the configured URL) and the FY2024 nationality table named in the transformer.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=eoir_asylum_nationality/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      U.S. immigration-court asylum decisions by the applicant's nationality and fiscal year, from the
+      Executive Office for Immigration Review (EOIR, Department of Justice) Adjudication Statistics
+      "Asylum Decision Rates by Nationality" and "Asylum Decisions by Nationality". Completed fiscal
+      years only: FY2018, FY2019, FY2021, FY2022, FY2023 and FY2024. FY2020 is absent (only a part-year
+      edition is available), and nationality tables for FY2025 onward are not loaded. Each year is the
+      edition generated just after it ended, so national sums differ slightly from the later restated
+      figures in eoir_asylum_decisions_by_year, and suppressed cells (NULL, published as "*": EOIR
+      withholds small counts) make sums undercount. Published columns differ by year: FY2018-FY2023 give
+      grants, denials, other_outcomes (abandonment, not adjudicated, other and withdrawn combined) and
+      total_decisions; FY2018 also gives admin_closure; FY2024 gives abandonment, not_adjudicated, other
+      and withdrawn separately, with no total and no combined column. Initial case completions in
+      removal, deportation, exclusion and asylum-only proceedings. Nationality names are as EOIR prints
+      them, including historical and variant spellings (UZEBEKISTAN and UZBEKISTAN), upper-cased. One row
+      per fiscal year and nationality.
+
+    dimensions:
+      type:
+        - eoir_asylum_nationality
+
+    columns:
+      - name: fiscal_year
+        type: integer
+        nullable: false
+        comment: Federal fiscal year (October-September)
+      - name: nationality
+        type: string
+        nullable: false
+        comment: Nationality as printed by EOIR, upper case
+      - name: grants
+        type: long
+        nullable: true
+        comment: Asylum granted; NULL when suppressed
+      - name: denials
+        type: long
+        nullable: true
+        comment: Asylum denied; NULL when suppressed
+      - name: other_outcomes
+        type: long
+        nullable: true
+        comment: "FY2018-FY2023 only: abandonment, not adjudicated, other and withdrawn combined; NULL when suppressed"
+      - name: abandonment
+        type: long
+        nullable: true
+        comment: "FY2024 only: applications deemed abandoned; NULL when suppressed"
+      - name: not_adjudicated
+        type: long
+        nullable: true
+        comment: "FY2024 only: applications not adjudicated; NULL when suppressed"
+      - name: other
+        type: long
+        nullable: true
+        comment: "FY2024 only: other outcome (code deactivated May 2019); NULL when suppressed"
+      - name: withdrawn
+        type: long
+        nullable: true
+        comment: "FY2024 only: applications withdrawn; NULL when suppressed"
+      - name: admin_closure
+        type: long
+        nullable: true
+        comment: "FY2018 only: administrative closures; NULL when suppressed"
+      - name: total_decisions
+        type: long
+        nullable: true
+        comment: "FY2018-FY2023 only: published total of decisions; NULL when suppressed"
+      - name: data_generated
+        type: date
+        nullable: false
+        comment: Date EOIR generated the figures; EOIR restates earlier years in each new edition
+
+    source:
+      type: http
+      url: "https://www.justice.gov/eoir/media/1345076/dl"
+      method: GET
+      response:
+        format: TEXT
+      # The responseTransformer downloads both PDFs itself.
+      skipResponseBody: true
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.EoirAsylumNationalityTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=eoir_asylum_nationality/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: eoir_asylum_decisions_by_nationality
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ---------------------------------------------------------------------------
   # CDE SUPPLEMENTAL - Stolen and recovered property values
   # ---------------------------------------------------------------------------
@@ -5633,11 +6099,222 @@ partitionedTables:
         incrementalKeys: [type]
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # NYPD SUBWAY COMPLAINTS - NYC Open Data (Historic + Current Year-To-Date)
+  # ---------------------------------------------------------------------------
+  - name: nypd_subway_complaints
+    pattern: "type=nypd_subway/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      New York City subway crime: NYPD complaint records for subway premises, one row per
+      complaint report from 2006 onward, with offense, law category (felony, misdemeanor,
+      violation), report and occurrence dates, transit district, station and coordinates.
+      Holds premises 'TRANSIT - NYC SUBWAY' plus NYPD Transit Police records whose premises
+      NYPD withholds (that is where subway murders are). It covers New York City only and
+      no other part of the city: buses, streets and other premises are excluded. Data comes
+      from NYC Open Data, NYPD Complaint Data Historic (qgea-i56i) for complete report years
+      and Current Year-To-Date (5uac-w243), published quarterly, for the newest. Counts are
+      complaint records as currently published and can differ slightly from NYPD CompStat
+      releases. Enforcement activity (for example theft of services) moves total counts
+      independently of victim crime, so compare by offense category. Suspect and victim
+      demographics are not loaded. Murder counts are small and come only from records filed
+      under Transit Police jurisdiction, so they can differ from NYPD's published subway
+      murder totals. For rates per million rides, join by month to subway
+      ridership in transport.mta_monthly_ridership (agency 'Subway', 2018 onward).
+
+    dimensions:
+      type:
+        - nypd_subway
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2006}"
+        minYear: 2006
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+      # Cache-buster only (not in the URL): NYPD revises both datasets between releases.
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      # The one dataset that holds this report year (see NypdComplaintFeedResolver).
+      complaint_feed:
+        type: custom
+        properties:
+          metadataBaseUrl: "https://data.cityofnewyork.us/api/views"
+          historicDataset: "qgea-i56i"
+          currentDataset: "5uac-w243"
+
+    columns:
+      - name: complaint_id
+        type: string
+        nullable: false
+        expression: 'CAST(src."cmplnt_num" AS VARCHAR)'
+        comment: >
+          NYPD complaint number (CMPLNT_NUM). A few complaints appear on two source rows that differ only in map coordinates, so count distinct values.
+      - name: report_date
+        type: date
+        nullable: false
+        expression: 'CAST(CAST(src."rpt_dt" AS TIMESTAMP) AS DATE)'
+        comment: >
+          Date the complaint was reported to police; NYPD period counts use this date and the year partition follows it
+      - name: occurrence_date
+        type: date
+        nullable: true
+        expression: 'CAST(CAST(src."cmplnt_fr_dt" AS TIMESTAMP) AS DATE)'
+        comment: >
+          Date the incident occurred, or began. Can precede the report date by years, and the source holds a few implausible values such as years before 1900
+      - name: occurrence_time
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."cmplnt_fr_tm" AS VARCHAR), ''(null)'')'
+        comment: >
+          Time of day the incident occurred, or began (HH:MM:SS)
+      - name: offense_key_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."ky_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD three-digit offense classification key (KY_CD). 101 murder and non-negligent manslaughter, 104 rape, 105 robbery, 106 felony assault, 107 burglary, 109 grand larceny, 110 grand larceny of a motor vehicle, 344 third-degree (misdemeanor) assault and related offenses
+      - name: offense_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."ofns_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Offense category text for offense_key_code (OFNS_DESC). NULL on some source rows that still carry the key code
+      - name: police_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."pd_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD internal offense code, finer than offense_key_code (PD_CD)
+      - name: police_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."pd_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Text for police_code (PD_DESC)
+      - name: law_category
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."law_cat_cd" AS VARCHAR), ''(null)'')'
+        comment: >
+          Level of offense: FELONY, MISDEMEANOR or VIOLATION
+      - name: attempt_status
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."crm_atpt_cptd_cd" AS VARCHAR), ''(null)'')'
+        comment: >
+          COMPLETED or ATTEMPTED
+      - name: premises_type
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."prem_typ_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Premises description (PREM_TYP_DESC): TRANSIT - NYC SUBWAY, or NULL for Transit Police records whose location detail NYPD withholds, including every murder
+      - name: jurisdiction_code
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."jurisdiction_code" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          Jurisdiction responsible for the incident: 0 NYPD patrol, 1 NYPD Transit Police, 2 NYPD Housing Police
+      - name: jurisdiction_description
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."juris_desc" AS VARCHAR), ''(null)'')'
+        comment: >
+          Text for jurisdiction_code
+      - name: transit_district
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."transit_district" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD transit district number. NULL where NYPD records none, including every murder
+      - name: station_name
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."station_name" AS VARCHAR), ''(null)'')'
+        comment: >
+          Subway station name. NULL where NYPD withholds it, including every murder
+      - name: precinct
+        type: integer
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."addr_pct_cd" AS VARCHAR), ''(null)'') AS INTEGER)'
+        comment: >
+          NYPD precinct of the incident
+      - name: borough
+        type: string
+        nullable: true
+        expression: 'NULLIF(CAST(src."boro_nm" AS VARCHAR), ''(null)'')'
+        comment: >
+          Borough name
+      - name: latitude
+        type: double
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."latitude" AS VARCHAR), ''(null)'') AS DOUBLE)'
+        comment: >
+          Latitude (WGS84) of the geocoded location, normally the station
+      - name: longitude
+        type: double
+        nullable: true
+        expression: 'CAST(NULLIF(CAST(src."longitude" AS VARCHAR), ''(null)'') AS DOUBLE)'
+        comment: >
+          Longitude (WGS84) of the geocoded location, normally the station
+
+    source:
+      type: http
+      url: "https://data.cityofnewyork.us/resource/{complaint_feed}.json?$where=(prem_typ_desc%3D%27TRANSIT%20-%20NYC%20SUBWAY%27%20OR%20(jurisdiction_code%3D1%20AND%20prem_typ_desc%3D%27(null)%27))%20AND%20rpt_dt%20between%20%27{year}-01-01T00%3A00%3A00%27%20and%20%27{year}-12-31T23%3A59%3A59%27&$order=:id"
+      method: GET
+      response:
+        format: json
+        # SODA caps a single request at 50k rows; page through $offset in row-id order.
+        pagination:
+          type: OFFSET
+          limitParam: "$limit"
+          offsetParam: "$offset"
+          pageSize: 50000
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 500, 502, 503]
+        maxRetries: 3
+        readTimeoutMs: 600000
+      rawCache:
+        enabled: true
+        keyVars: [complaint_feed, year, month]
+
+    hooks:
+      dimensionResolver: "org.apache.calcite.adapter.govdata.crime.NypdComplaintFeedResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=nypd_subway/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: nypd_subway_complaints
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
 
 constraints:
+  eoir_asylum_applications_by_year:
+    primaryKey: [fiscal_year]
+
+  eoir_asylum_decisions_by_year:
+    primaryKey: [fiscal_year]
+
+  eoir_asylum_decisions_by_nationality:
+    primaryKey: [fiscal_year, nationality]
+
   cde_agencies:
     primaryKey: [ori]
     foreignKeys:
@@ -5710,6 +6387,14 @@ constraints:
 
   cde_arrests:
     primaryKey: [state_abbr, year, section, category, label]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: geo
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+
+  cde_arrests_by_offense:
+    primaryKey: [state_abbr, year, offense_code, section, label]
     foreignKeys:
       - columns: [state_abbr]
         targetSchema: geo
@@ -5815,3 +6500,23 @@ views:
       GROUP BY o.state_abbr, gs.state_name, gs.state_fips, o.year, o.offense_code,
                pe.officers_per_1000, pe.male_officers, pe.female_officers
 
+  - name: nypd_subway_complaints_monthly
+    comment: >
+      Monthly New York City subway crime counts from NYPD complaint records, 2006 onward: one
+      row per report month, offense and law category, with the count of distinct complaints and
+      a flag for the seven major felony categories (murder, rape, robbery, felony assault,
+      burglary, grand larceny, grand larceny of a motor vehicle). Months follow the report date.
+      Divide by subway ridership (transport.mta_monthly_ridership, agency 'Subway', 2018
+      onward) for crimes per million rides.
+    sql: >
+      SELECT
+        CAST(EXTRACT(YEAR FROM report_date) AS INTEGER)    AS report_year,
+        CAST(EXTRACT(MONTH FROM report_date) AS INTEGER)   AS report_month,
+        offense_key_code,
+        offense_description,
+        law_category,
+        offense_key_code IN (101, 104, 105, 106, 107, 109, 110) AS is_major_felony,
+        COUNT(DISTINCT complaint_id)                       AS complaint_count
+      FROM nypd_subway_complaints
+      GROUP BY EXTRACT(YEAR FROM report_date), EXTRACT(MONTH FROM report_date),
+               offense_key_code, offense_description, law_category
