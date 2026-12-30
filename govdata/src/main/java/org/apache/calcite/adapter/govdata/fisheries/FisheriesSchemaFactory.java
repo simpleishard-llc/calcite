@@ -29,6 +29,8 @@ import java.util.Map;
  * <ul>
  *   <li>{@code noaa_commercial_landings} — pounds and dollars landed by state, species and
  *       year, 1950 onward</li>
+ *   <li>{@code noaa_port_landings} — pounds and dollars landed at major ports by year, 1998
+ *       onward</li>
  * </ul>
  *
  * <p>Example model configuration:
