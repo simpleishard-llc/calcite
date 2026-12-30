@@ -143,6 +143,19 @@ class DataCoverageAndInflationTest {
             "an unmeasured table must not report every declared year as missing");
     }
 
+    @Test void aTableWithNoTimeAxisIsNotProbedForAYearColumn() throws Exception {
+        java.lang.reflect.Method m = McpServer.class.getDeclaredMethod("hasNoTimeAxis",
+            com.fasterxml.jackson.databind.JsonNode.class);
+        m.setAccessible(true);
+        com.fasterxml.jackson.databind.ObjectMapper om =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+        assertEquals(Boolean.TRUE, m.invoke(null, om.readTree("{\"form\":\"none\"}")));
+        assertEquals(Boolean.FALSE, m.invoke(null,
+            om.readTree("{\"form\":\"yearRange\",\"column\":\"year\"}")));
+        assertEquals(Boolean.FALSE, m.invoke(null,
+            om.readTree("{\"form\":\"columnOnly\",\"column\":\"year\"}")));
+    }
+
     // ── per_capita ────────────────────────────────────────────────────────────
 
     @Test void fipsCodesArePaddedToTheWidthTheirGeographyUses() {

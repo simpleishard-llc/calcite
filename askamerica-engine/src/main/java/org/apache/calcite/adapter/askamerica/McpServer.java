@@ -6649,9 +6649,13 @@ public class McpServer {
             }
         }
         if (cov != null) {
-            ObjectNode obs = IngestedYears.observed(s, t, cov.path("column").asText("year"));
-            if (obs != null) {
-                cov.set("observed", obs);
+            // A table the catalog marks as having no time axis has no year column to scan, so
+            // probing one would only report a scan failure for a table that is not broken.
+            if (!hasNoTimeAxis(cov)) {
+                ObjectNode obs = IngestedYears.observed(s, t, cov.path("column").asText("year"));
+                if (obs != null) {
+                    cov.set("observed", obs);
+                }
             }
             out.set("coverage", cov);
         }
@@ -6721,8 +6725,8 @@ public class McpServer {
         out.put("table", t);
 
         ObjectNode declared = Catalog.coverage(s, t);
-        String yearCol = declared != null
-            ? declared.path("column").asText("year") : yearColumnOf(s, t);
+        String yearCol = declared == null ? yearColumnOf(s, t)
+            : hasNoTimeAxis(declared) ? null : declared.path("column").asText("year");
         if (yearCol == null) {
             out.put("status", "no_year_column");
             out.put("note", "This table has no year column to scan, so it has no year "
@@ -6824,6 +6828,11 @@ public class McpServer {
 
     private static Integer intOrNull(ObjectNode n, String field) {
         return n.hasNonNull(field) ? Integer.valueOf(n.get(field).asInt()) : null;
+    }
+
+    /** Whether the catalog's coverage node says the table carries no year or other time axis. */
+    private static boolean hasNoTimeAxis(JsonNode coverage) {
+        return "none".equals(coverage.path("form").asText(null));
     }
 
     /**
