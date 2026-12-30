@@ -5972,6 +5972,280 @@ SELECT 'health', 'cdc_wonder_deaths_by_113_cause', 'T7_tuberculosis_2014_anchor'
 FROM (SELECT SUM(deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause', allow_moved_paths := true) WHERE year = 2014 AND icd_codes = 'A16-A19');
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_wonder_deaths_by_race_sex
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T2_row_count',
+  CASE WHEN n >= 40000 THEN 'pass' ELSE 'fail' END,
+  n, 40000, 'Expected at least 40000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T4_all_null_cols',
+
+-- TABLE: cdc_wonder_deaths_by_113_cause_age
+-- (NCHS 113 Selected Causes of Death by ten-year age group, year by cause by age)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T2_row_count',
+  CASE WHEN n >= 30000 THEN 'pass' ELSE 'fail' END,
+  n, 30000, 'Expected at least 30000 rows (about 36500 as of 2024)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T5_all_same_value',
+
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL key or required values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE year IS NULL OR hispanic_origin IS NULL OR race IS NULL OR sex IS NULL OR cause_113 IS NULL OR hierarchy_level IS NULL OR is_suppressed IS NULL OR race_classification IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, hispanic_origin, race, sex, cause_113, icd_codes)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, hispanic_origin, race, sex, cause_113, icd_codes FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_year_range',
+  CASE WHEN lo = 1999 AND hi >= 2024 AND k = hi - lo + 1 THEN 'pass' ELSE 'fail' END,
+  k, 26, 'Years 1999 through at least 2024 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS k FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_suppression_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'deaths must be NULL exactly when suppressed'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE is_suppressed <> (deaths IS NULL));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_database_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years through 2017 are D76 bridged, 2018 onward D158 single'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE (year < 2018) <> (wonder_database = 'D76') OR (year < 2018) <> (race_classification = 'bridged'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_population_by_origin',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'population is NULL exactly when Hispanic origin is Not Stated'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE (hispanic_origin = 'Not Stated') <> (population IS NULL));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_core_groups_present',
+  CASE WHEN k = 26 * 2 * 3 AND rated = k THEN 'pass' ELSE 'fail' END,
+  rated, 156, 'All-cause age-adjusted rate for Black and White, both sexes and each sex, every year 1999-2024'
+FROM (SELECT COUNT(*) AS k, COUNT(age_adjusted_rate) AS rated FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE year <= 2024 AND cause_113 = 'All causes' AND hispanic_origin = 'All origins' AND race IN ('Black or African American', 'White'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_origin_parts_sum',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'All-cause deaths by Hispanic origin must add up to All origins (groups with no suppressed part)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, race, sex FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE cause_113 = 'All causes' GROUP BY year, race, sex HAVING COUNT(*) FILTER (WHERE is_suppressed) = 0 AND SUM(deaths) FILTER (WHERE hispanic_origin = 'All origins') <> SUM(deaths) FILTER (WHERE hispanic_origin <> 'All origins')));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_rate_range',
+  CASE WHEN lo > 0 AND hi < 3000 THEN 'pass' ELSE 'fail' END,
+  hi, 3000, 'All-cause age-adjusted rates between 0 and 3000 per 100,000'
+FROM (SELECT MIN(age_adjusted_rate) AS lo, MAX(age_adjusted_rate) AS hi FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE cause_113 = 'All causes');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_black_male_1999_anchor',
+  CASE WHEN v = 1449.4 THEN 'pass' ELSE 'fail' END,
+  v, 1449.4, 'Age-adjusted rate, non-Hispanic Black males 1999, as CDC WONDER publishes it'
+FROM (SELECT MAX(age_adjusted_rate) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE year = 1999 AND cause_113 = 'All causes' AND hispanic_origin = 'Not Hispanic or Latino' AND race = 'Black or African American' AND sex = 'Male');
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_race_sex', 'T7_causes_per_year',
+  CASE WHEN lo >= 100 THEN 'pass' ELSE 'fail' END,
+  lo, 100, 'Each year carries at least 100 causes for White females, all origins'
+FROM (SELECT MIN(k) AS lo FROM (SELECT year, COUNT(*) AS k FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_race_sex', allow_moved_paths := true) WHERE race = 'White' AND sex = 'Female' AND hispanic_origin = 'All origins' GROUP BY year));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: nchs_death_rates_life_expectancy
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T2_row_count',
+  CASE WHEN n >= 1071 THEN 'pass' ELSE 'fail' END,
+  n, 1071, 'Expected at least 1071 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    AND column_name NOT IN ('type')
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL key values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) WHERE year IS NULL OR race IS NULL OR sex IS NULL);
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, race, sex)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, race, sex FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T7_year_range',
+  CASE WHEN lo = 1900 AND hi = 2018 AND k = 119 THEN 'pass' ELSE 'fail' END,
+  k, 119, 'Closed series 1900-2018 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS k FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T7_all_races_2018_anchor',
+  CASE WHEN v = 723.6 THEN 'pass' ELSE 'fail' END,
+  v, 723.6, '2018 all-race, both-sex age-adjusted death rate published by NCHS'
+FROM (SELECT MAX(age_adjusted_death_rate) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) WHERE year = 2018 AND race = 'All Races' AND sex = 'Both Sexes');
+
+INSERT INTO dq_results
+SELECT 'health', 'nchs_death_rates_life_expectancy', 'T7_black_male_1993_anchor',
+  CASE WHEN v = 1631.1 THEN 'pass' ELSE 'fail' END,
+  v, 1631.1, '1993 Black male age-adjusted death rate as published'
+FROM (SELECT MAX(age_adjusted_death_rate) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/nchs_death_rates_life_expectancy', allow_moved_paths := true) WHERE year = 1993 AND race = 'Black' AND sex = 'Male');
+
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL key or required values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE year IS NULL OR cause_113 IS NULL OR age_group IS NULL OR (icd_codes IS NULL AND cause_113 <> 'All other diseases (Residual)') OR hierarchy_level IS NULL OR is_rankable IS NULL OR is_suppressed IS NULL OR (population IS NULL AND age_group <> 'Not Stated'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, cause_113, icd_codes, age_group)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, cause_113, icd_codes, age_group FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_year_range',
+  CASE WHEN lo = 1999 AND hi >= 2024 AND k = hi - lo + 1 THEN 'pass' ELSE 'fail' END,
+  k, 26, 'Years 1999 through at least 2024 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS k FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_suppression_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'deaths must be NULL exactly when suppressed'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE is_suppressed <> (deaths IS NULL));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_database_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years through 2017 from D76/D77, 2018 onward from D158/D157'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE (year < 2018) <> (wonder_database IN ('D76', 'D77')));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_age_groups_present',
+  CASE WHEN k >= 10 AND young > 0 AND old > 0 THEN 'pass' ELSE 'fail' END,
+  k, 11, 'Ten-year age groups including infants and 85+'
+FROM (SELECT COUNT(DISTINCT age_group) AS k, COUNT(*) FILTER (WHERE age_group LIKE '< 1%') AS young, COUNT(*) FILTER (WHERE age_group LIKE '85+%') AS old FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_age_sum_within_total',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Sum of age-group deaths must not exceed the all-age total of cdc_wonder_deaths_by_113_cause'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT a.year, a.icd_codes, SUM(a.deaths) AS s FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) a GROUP BY a.year, a.cause_113, a.icd_codes) x
+  JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause', allow_moved_paths := true) t ON t.year = x.year AND t.icd_codes = x.icd_codes AND t.deaths IS NOT NULL
+  WHERE x.s > t.deaths);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_deaths_by_113_cause_age', 'T7_drowning_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Accidental drowning and submersion (W65-W74) has age-specific deaths in 2020'
+FROM (SELECT SUM(deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_113_cause_age', allow_moved_paths := true) WHERE year = 2020 AND icd_codes = 'W65-W74');
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_wonder_deaths_by_pregnancy_category
 -- (categories O00-O07, underlying and any-mention counts)
 -- ─────────────────────────────────────────────────────────────
@@ -6069,3 +6343,101 @@ SELECT 'health', 'cdc_wonder_deaths_by_pregnancy_category', 'T7_underlying_withi
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
   n, 0, 'Category-years where underlying deaths exceed any-mention deaths'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_pregnancy_category', allow_moved_paths := true) u JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_deaths_by_pregnancy_category', allow_moved_paths := true) a ON u.year = a.year AND u.icd_category = a.icd_category AND u.cause_basis = 'underlying' AND a.cause_basis = 'any_mention' WHERE u.deaths > a.deaths);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: cdc_wonder_drug_overdose_deaths_by_drug_class
+-- (9 drug classes per year, 1999 onward)
+-- ─────────────────────────────────────────────────────────────
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T2_row_count',
+  CASE WHEN n >= 234 THEN 'pass' ELSE 'fail' END,
+  n, 234, 'At least 9 classes x 26 years'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) ORDER BY year, drug_class LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL key or required values'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) WHERE year IS NULL OR drug_class IS NULL OR deaths IS NULL OR population IS NULL OR age_adjusted_rate IS NULL OR (icd_codes IS NULL) <> (drug_class = 'All drug overdose deaths'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (year, drug_class)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, drug_class FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_year_range',
+  CASE WHEN lo = 1999 AND hi >= 2024 AND k = hi - lo + 1 THEN 'pass' ELSE 'fail' END,
+  k, 26, 'Years 1999 through at least 2024 with no gap'
+FROM (SELECT MIN(year) AS lo, MAX(year) AS hi, COUNT(DISTINCT year) AS k FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_classes_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years without all 9 drug classes'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) GROUP BY year HAVING COUNT(DISTINCT drug_class) <> 9));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_database_by_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Years through 2017 from D77, 2018 onward from D157'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) WHERE (year < 2018) <> (wonder_database = 'D77'));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_class_within_total',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Drug-class rows not below that year total of overdose deaths'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) c JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) t ON c.year = t.year AND t.drug_class = 'All drug overdose deaths' AND c.drug_class <> t.drug_class WHERE c.deaths >= t.deaths);
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_t404_anchor',
+  CASE WHEN n = 71331 THEN 'pass' ELSE 'fail' END,
+  n, 71331, 'T40.4 overdose deaths, 1999 (730) plus 2021 (70,601), as published by NCHS'
+FROM (SELECT SUM(deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) WHERE drug_class = 'Synthetic opioids other than methadone' AND year IN (1999, 2021));
+
+INSERT INTO dq_results
+SELECT 'health', 'cdc_wonder_drug_overdose_deaths_by_drug_class', 'T7_total_anchor',
+  CASE WHEN n = 123548 THEN 'pass' ELSE 'fail' END,
+  n, 123548, 'All drug overdose deaths, 1999 (16,849) plus 2021 (106,699), as published by NCHS'
+FROM (SELECT SUM(deaths) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_wonder_drug_overdose_deaths_by_drug_class', allow_moved_paths := true) WHERE drug_class = 'All drug overdose deaths' AND year IN (1999, 2021));

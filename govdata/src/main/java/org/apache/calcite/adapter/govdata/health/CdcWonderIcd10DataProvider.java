@@ -80,14 +80,15 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
 
   static final String BY_CODE = "cdc_wonder_deaths_by_icd10_code";
   static final String BY_113_CAUSE = "cdc_wonder_deaths_by_113_cause";
+  static final String BY_113_CAUSE_AGE = "cdc_wonder_deaths_by_113_cause_age";
   static final String BY_PREGNANCY_CATEGORY = "cdc_wonder_deaths_by_pregnancy_category";
 
   /** First year taken from the single-race databases (D158, D157). */
-  private static final int FIRST_SINGLE_RACE_YEAR = 2018;
+  static final int FIRST_SINGLE_RACE_YEAR = 2018;
   /** First year of the bridged-race databases (D76, D77). */
-  private static final int FIRST_YEAR = 1999;
+  static final int FIRST_YEAR = 1999;
   /** Raw-cache version for the bridged-race databases, which no longer change. */
-  private static final String CLOSED_DATABASE = "closed-1999-2020";
+  static final String CLOSED_DATABASE = "closed-1999-2020";
 
   /**
    * WONDER requires at least 15 seconds between consecutive API requests, and also blocks an
@@ -160,6 +161,8 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
       rows = byCode(t);
     } else if (BY_113_CAUSE.equals(table)) {
       rows = by113Cause(t);
+    } else if (BY_113_CAUSE_AGE.equals(table)) {
+      rows = by113CauseAge(t);
     } else if (BY_PREGNANCY_CATEGORY.equals(table)) {
       rows = byPregnancyCategory(t);
     } else {
@@ -189,12 +192,12 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   }
 
   /** The years a single-race database currently publishes; always asked live. */
-  private static TreeSet<Integer> singleRaceYears(Source t, String db) throws IOException {
+  static TreeSet<Integer> singleRaceYears(Source t, String db) throws IOException {
     String xml = template(db);
     xml = setParameter(xml, "B_2", "*None*");
     xml = setParameter(xml, "O_show_totals", "false");
     TreeSet<Integer> years = new TreeSet<>();
-    for (JsonNode r : query(t, db, null, xml, new Levels(new String[] {"year"}, null))) {
+    for (JsonNode r : query(t, db, null, xml, new Levels(new String[] {"year"}, (String) null))) {
       years.add(parseYear(r));
     }
     if (years.isEmpty() || years.first() != FIRST_SINGLE_RACE_YEAR) {
@@ -205,7 +208,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   }
 
   /** Raw-cache version of a single-race database's responses. */
-  private static String vintage(TreeSet<Integer> publishedYears) {
+  static String vintage(TreeSet<Integer> publishedYears) {
     return "through-" + publishedYears.last();
   }
 
@@ -247,31 +250,77 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
       }
       String version = "D76".equals(db) ? CLOSED_DATABASE : vintage(singleRaceYears(t, db));
       List<JsonNode> result = query(t, db, version, xml,
-          new Levels(new String[] {"year", "cause"}, null));
+          new Levels(new String[] {"year", "cause"}, (String) null));
       if (result.isEmpty()) {
         throw new IOException("CDC WONDER " + db + ": no 113 Cause List rows");
       }
       for (JsonNode r : result) {
-        String label = requireText(r, "cause");
-        boolean rankable = label.startsWith("#");
-        String name = (rankable ? label.substring(1) : label).trim();
-        Matcher m = ICD_RANGE.matcher(name);
-        // The list's residual cause is the one entry published without a code range.
-        boolean residual = name.equals(RESIDUAL_CAUSE);
-        if (!residual && !m.matches()) {
-          throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
-        }
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("year", parseYear(r));
-        row.put("cause_113", residual ? name : m.group(1));
-        row.put("icd_codes", residual ? null : m.group(2));
-        row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
-        row.put("is_rankable", rankable);
+        putCause(row, r, db);
         putMeasures(row, r, db);
         rows.add(row);
       }
     }
     return rows;
+  }
+
+  /** The 113 Cause List columns of one row, from its label and hierarchy depth. */
+  static void putCause(Map<String, Object> row, JsonNode r, String db) throws IOException {
+    String label = requireText(r, "cause");
+    boolean rankable = label.startsWith("#");
+    String name = (rankable ? label.substring(1) : label).trim();
+    Matcher m = ICD_RANGE.matcher(name);
+    // The list's residual cause is the one entry published without a code range.
+    boolean residual = name.equals(RESIDUAL_CAUSE);
+    if (!residual && !m.matches()) {
+      throw new IOException("CDC WONDER " + db + ": 113 cause without ICD codes: " + label);
+    }
+    row.put("cause_113", residual ? name : m.group(1));
+    row.put("icd_codes", residual ? null : m.group(2));
+    row.put("hierarchy_level", Integer.parseInt(requireText(r, "hierarchy_level")));
+    row.put("is_rankable", rankable);
+  }
+
+  /**
+   * Year x 113 cause x ten-year age group. One request per year keeps each result under
+   * WONDER's row limit with suppressed rows shown.
+   */
+  private static List<Map<String, Object>> by113CauseAge(Source t) throws IOException {
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (int year = FIRST_YEAR; year < FIRST_SINGLE_RACE_YEAR; year++) {
+      cause113AgeYear(t, "D76", CLOSED_DATABASE, year, rows);
+    }
+    TreeSet<Integer> published = singleRaceYears(t, "D158");
+    for (int year : published) {
+      cause113AgeYear(t, "D158", vintage(published), year, rows);
+    }
+    return rows;
+  }
+
+  private static void cause113AgeYear(Source t, String db, String version, int year,
+      List<Map<String, Object>> rows) throws IOException {
+    String xml = template(db);
+    xml = setParameter(xml, "B_2", db + ".V4");
+    xml = setParameter(xml, "B_3", db + ".V5");
+    xml = setParameter(xml, "O_ucd", db + ".V4");
+    xml = setParameter(xml, "F_" + db + ".V1", String.valueOf(year));
+    xml = setParameter(xml, "O_show_suppressed", "true");
+    xml = setParameter(xml, "O_show_totals", "false");
+    List<JsonNode> result = query(t, db, version, xml,
+        new Levels(new String[] {"year", "cause", "age_group"}, (String) null));
+    if (result.isEmpty()) {
+      throw new IOException("CDC WONDER " + db + ": no 113 cause by age rows for year " + year);
+    }
+    for (JsonNode r : result) {
+      Map<String, Object> row = new LinkedHashMap<>();
+      requireYear(db, year, parseYear(r));
+      row.put("year", parseYear(r));
+      putCause(row, r, db);
+      row.put("age_group", requireText(r, "age_group").trim());
+      putMeasures(row, r, db);
+      rows.add(row);
+    }
   }
 
   private static List<Map<String, Object>> byPregnancyCategory(Source t) throws IOException {
@@ -295,7 +344,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
         xml = setParameter(xml, "O_show_totals", "false");
         // A category with no deaths in any year legitimately returns an empty table.
         for (JsonNode r : query(t, db, version, xml,
-            new Levels(new String[] {"year"}, null))) {
+            new Levels(new String[] {"year"}, (String) null))) {
           int year = parseYear(r);
           if (bridged && year >= FIRST_SINGLE_RACE_YEAR) {
             continue;
@@ -325,9 +374,10 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   // ---------------------------------------------------------------------
 
   /** Group-level layout of one response: label columns, plus the innermost level's code. */
-  private static final class Levels extends AbstractCdcWonderResponseTransformer {
+  static final class Levels extends AbstractCdcWonderResponseTransformer {
     private final GroupLevel[] levels;
     private final boolean causeList;
+    private final String[] measures;
 
     Levels(String[] labels, String innermostCodeColumn) {
       levels = new GroupLevel[labels.length];
@@ -336,6 +386,17 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
             ? new GroupLevel(labels[i], innermostCodeColumn) : new GroupLevel(labels[i]);
       }
       causeList = labels.length > 1 && innermostCodeColumn == null;
+      measures = new String[] {"deaths", "population", "crude_rate"};
+    }
+
+    /** Layout with a caller-chosen measure list; the "cause" level carries its depth. */
+    Levels(String[] labels, List<String> measures) {
+      levels = new GroupLevel[labels.length];
+      for (int i = 0; i < labels.length; i++) {
+        levels[i] = new GroupLevel(labels[i]);
+      }
+      causeList = Arrays.asList(labels).indexOf("cause") == 1;
+      this.measures = measures.toArray(new String[0]);
     }
 
     @Override protected GroupLevel[] groupLevels() {
@@ -343,7 +404,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     }
 
     @Override protected String[] measureColumns() {
-      return new String[] {"deaths", "population", "crude_rate"};
+      return measures.clone();
     }
 
     @Override protected String extraColumnName(int level) {
@@ -355,7 +416,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     }
   }
 
-  private static List<JsonNode> query(Source source, String db, String version,
+  static List<JsonNode> query(Source source, String db, String version,
       String requestXml, Levels levels) throws IOException {
     String response = source.fetch(db, version, requestXml);
     List<JsonNode> rows = new ArrayList<>();
@@ -423,7 +484,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
   }
 
   /** Some WONDER year labels carry trailing padding, e.g. "2024 ". */
-  private static int parseYear(JsonNode row) throws IOException {
+  static int parseYear(JsonNode row) throws IOException {
     String year = requireText(row, "year").trim();
     if (!year.matches("\\d{4}")) {
       throw new IOException("CDC WONDER: unrecognized year label '" + year + "'");
@@ -431,14 +492,14 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     return Integer.parseInt(year);
   }
 
-  private static void requireYear(String db, int requested, int returned) throws IOException {
+  static void requireYear(String db, int requested, int returned) throws IOException {
     if (requested != returned) {
       throw new IOException("CDC WONDER " + db + ": asked for year " + requested
           + " but received " + returned + "; the year filter was not applied");
     }
   }
 
-  private static String requireText(JsonNode row, String field) throws IOException {
+  static String requireText(JsonNode row, String field) throws IOException {
     JsonNode v = row.get(field);
     if (v == null || v.isNull() || v.asText().isEmpty()) {
       throw new IOException("CDC WONDER: row without " + field + ": " + row);
@@ -452,12 +513,19 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     boolean suppressed = "Suppressed".equals(deaths);
     row.put("deaths", suppressed ? null : parseCount(deaths));
     row.put("is_suppressed", suppressed);
-    row.put("population", parseCount(requireText(r, "population")));
+    String population = requireText(r, "population");
+    row.put("population", NOT_APPLICABLE.equals(population) ? null : parseCount(population));
     row.put("crude_rate", parseRate(requireText(r, "crude_rate")));
     row.put("wonder_database", db);
   }
 
-  private static Long parseCount(String value) throws IOException {
+  /**
+   * WONDER's value for a measure with no denominator: deaths of unknown age ("Not Stated") carry
+   * no population and no rate. Only tables that can return such rows declare population nullable.
+   */
+  private static final String NOT_APPLICABLE = "Not Applicable";
+
+  static Long parseCount(String value) throws IOException {
     if (!value.matches("\\d+")) {
       throw new IOException("CDC WONDER: unrecognized count '" + value + "'");
     }
@@ -468,8 +536,8 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
    * A crude rate, or null for the two non-numeric values WONDER publishes: "Suppressed" and
    * "Unreliable" (fewer than 20 deaths).
    */
-  private static Double parseRate(String value) throws IOException {
-    if ("Suppressed".equals(value) || "Unreliable".equals(value)) {
+  static Double parseRate(String value) throws IOException {
+    if ("Suppressed".equals(value) || "Unreliable".equals(value) || NOT_APPLICABLE.equals(value)) {
       return null;
     }
     if (!value.matches("\\d+(\\.\\d+)?")) {
@@ -507,7 +575,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     return stripped.substring(0, end) + p + stripped.substring(end);
   }
 
-  private static String[] years(int first, int last) {
+  static String[] years(int first, int last) {
     String[] years = new String[last - first + 1];
     Arrays.setAll(years, i -> String.valueOf(first + i));
     return years;
@@ -522,7 +590,7 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
    * sends the Java runtime's own User-Agent; WONDER's edge answers 403 to
    * {@code java.net.http.HttpClient}'s default one, hence {@link HttpURLConnection}.
    */
-  private static final class WonderTransport implements Transport {
+  static final class WonderTransport implements Transport {
     private static long lastRequestAt;
 
     private final String baseUrl;
