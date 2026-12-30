@@ -2608,10 +2608,6 @@
     {
      "label": "Peer-reviewed malnutrition mortality study, 1999-2023",
      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12542810/"
-    },
-    {
-     "label": "Substack post on T73 codes (unverified, secondary)",
-     "url": "https://chatters.substack.com/p/do-americans-starve-to-death"
     }
    ],
    "check_run": "q212/askamerica/2026-12-30"
@@ -2787,10 +2783,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NBC News' tally of reported results shows Democrats winning the House 260 to 175 and the Senate 56 to 44 in November 2026. Republicans held both chambers before the election; they won 220 House seats in 2024.",
+   "evidence": [
+    {
+     "label": "officials.election_seats_won (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#election_seats_won-view",
+     "askamerica": true,
+     "sql": "SELECT chamber, special, winner_party_major, seats FROM officials.election_seats_won WHERE cycle_year = 2024 ORDER BY chamber, special, winner_party_major"
+    },
+    {
+     "label": "Guardian story (source of the quote)",
+     "url": "https://www.theguardian.com/us-news/2026/dec/29/jd-vance-trump-cuba-attack"
+    },
+    {
+     "label": "NPR story via OPB",
+     "url": "https://www.opb.org/article/2026/11/04/2026-midterms-democrats-win-the-senate/"
+    },
+    {
+     "label": "NBC House results",
+     "url": "https://www.nbcnews.com/politics/2026-elections/house-results"
+    },
+    {
+     "label": "NBC Senate results",
+     "url": "https://www.nbcnews.com/politics/2026-elections/senate-results"
+    },
+    {
+     "label": "NBC House majority story",
+     "url": "https://www.nbcnews.com/politics/congress/house-democrats-win-largest-house-majority-hubbard-north-carolina-rcna610708"
+    },
+    {
+     "label": "Alaska Public Media certification story",
+     "url": "https://alaskapublic.org/news/politics/elections/2026-11-23/alaska-certifies-midterm-election-starting-the-clock-for-challenges-and-recounts"
+    }
+   ],
+   "check_run": "q213/askamerica/2026-12-30"
   },
   {
    "id": 53,
