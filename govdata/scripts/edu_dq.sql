@@ -59,6 +59,7 @@ INSERT INTO dq_existence_counts SELECT 'fsa_loan_portfolio_status', COUNT(*) FRO
 INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_nonpayment_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'teacher_salaries', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
@@ -119,6 +120,7 @@ INSERT INTO dq_row_count_counts SELECT 'fsa_loan_portfolio_status',            C
 INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_loan_delinquency', allow_moved_paths=true);  -- 3 portfolios x ~45 quarters x 6 buckets
 INSERT INTO dq_row_count_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*), 800 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true);  -- 3 portfolios x ~44-53 quarters x 8-13 plans, dash/NA cells dropped
 INSERT INTO dq_row_count_counts SELECT 'fsa_nonpayment_rates', COUNT(*), 5000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true);  -- one row per OPE ID, 5,704 verified live 2026-12-29
+INSERT INTO dq_row_count_counts SELECT 'teacher_salaries',                    COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true);  -- 52 jurisdictions x 12 school years = 624 rows verified in DQ 2026-12-02
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
 INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
@@ -129,7 +131,7 @@ INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_repayment_plan_portfolio','fsa_nonpayment_rates','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_repayment_plan_portfolio','fsa_nonpayment_rates','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators','teacher_salaries') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
