@@ -61,7 +61,11 @@
 #
 # Usage:
 #   force-reprocess.sh --schema <schema> --tables <t1,t2,...> \
-#       [--start YYYY] [--end YYYY] [--skip-historical] [--skip-daily] [--dry-run]
+#       [--start YYYY] [--end YYYY] [--skip-historical] [--skip-daily] [--once] [--dry-run]
+#   --once runs the schema's <schema>:once slot in place of a year range, for a table in a schema's once
+#   group (worker-health.sh ONCE_MODE_GROUPS, e.g. health.cms_open_payments): a year-range slot never
+#   runs it and daily rewrites only the current year. The once slot covers the table's whole configured
+#   year range. Implies --skip-daily.
 #   Exit codes: 0 ok; 1 bad arguments or a table whose as_of did not move; 2 no PG namespace for the schema;
 #   3 REFUSED -- another run already holds this schema+years for the same target bucket (one remediation run
 #   per schema+years; DQ runs never conflict with prod).
@@ -87,6 +91,7 @@ SKIP_HISTORICAL=false
 SKIP_DAILY=false
 DRY_RUN=false
 FORCE_DOWNLOAD=false
+ONCE_SLOT=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -98,6 +103,7 @@ while [[ $# -gt 0 ]]; do
     --skip-daily)      SKIP_DAILY=true; shift ;;
     --dry-run)         DRY_RUN=true;    shift ;;
     --force-download)  FORCE_DOWNLOAD=true; shift ;;
+    --once)            ONCE_SLOT=true; SKIP_DAILY=true; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac
 done
@@ -198,7 +204,9 @@ done
 echo ""
 
 # ── Determine the historical range: [oldest existing year marker for this schema, end year] ──
-if ! $SKIP_HISTORICAL; then
+if ! $SKIP_HISTORICAL && $ONCE_SLOT; then
+  echo "  Once slot: the table's whole configured year range (--start/--end do not apply)"
+elif ! $SKIP_HISTORICAL; then
   if [[ -z "$START_YEAR" ]]; then
     # sec's historical alias enqueues sec_primary/sec_secondary/sec_13f (each with its own
     # marker file), never bare "sec" — so a plain ${SCHEMA}.done never exists for it. Union the
@@ -340,7 +348,7 @@ RUN_START_MARK="$(mktemp)"
 if ! $DRY_RUN && ! { $SKIP_HISTORICAL && $SKIP_DAILY; }; then
   _claim_start=$START_YEAR
   _claim_end=$END_YEAR
-  if ! $SKIP_DAILY; then _claim_start=0; _claim_end=9999; fi   # a daily run spans every year
+  if ! $SKIP_DAILY || $ONCE_SLOT; then _claim_start=0; _claim_end=9999; fi   # daily and once span every year
   CLAIM_DIR="$(shared_claim_dir)"
   if ! claim_schema_years "$CLAIM_DIR" "$$" "${GOVDATA_PARQUET_DIR:-s3://govdata-parquet-v1}" \
         "$SCHEMA" "$_claim_start" "$_claim_end" "$TABLES"; then
@@ -358,7 +366,18 @@ if ! $DRY_RUN && ! { $SKIP_HISTORICAL && $SKIP_DAILY; }; then
   fi
 fi
 
-if ! $SKIP_HISTORICAL; then
+if ! $SKIP_HISTORICAL && $ONCE_SLOT; then
+  SLOT="${SCHEMA}:once"
+  echo "── Once: ${SLOT} (GOVDATA_FORCE_REPROCESS_TABLES=${TABLES}) ──"
+  if $DRY_RUN; then
+    echo "  [DRY RUN] Would run: $RUN_POOL $SLOT"
+  else
+    HIST_RC=0
+    bash "$RUN_POOL" "$SLOT" || HIST_RC=$?
+    [[ "$HIST_RC" -eq 0 ]] || POOL_RC=$HIST_RC
+  fi
+  echo ""
+elif ! $SKIP_HISTORICAL; then
   # SEC schemas (sec_primary/sec_secondary/sec_13f) require one worker.sh invocation per
   # single 4-digit year — worker.sh's own validation rejects a range as mode. Every other
   # schema's EtlRunner accepts a startYear/endYear range in one invocation.
