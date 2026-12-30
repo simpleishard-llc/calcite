@@ -134,4 +134,79 @@ public class IcebergPartitionMoveTest {
     writer.movePartitionlessFiles("as_of", true, true);
     assertEquals(12, rows(Expressions.equal("as_of", "2026-11-23")));
   }
+
+  private Table typedTable(String name, Types.NestedField column) {
+    Schema schema = new Schema(
+        Types.NestedField.optional(1, "id", Types.IntegerType.get()),
+        Types.NestedField.optional(2, "type", Types.StringType.get()),
+        column);
+    Map<String, Object> cfg = new HashMap<>();
+    cfg.put("catalogType", "hadoop");
+    cfg.put("warehousePath", tempDir.resolve("warehouse").toString());
+    return IcebergCatalogManager.createTable(cfg, name, schema,
+        PartitionSpec.builderFor(schema).identity("type").identity(column.name()).build());
+  }
+
+  /** Moves a partitionless file of one row per value; returns the report of the execute run. */
+  private IcebergTableWriter.PartitionMoveReport moveTyped(Table t, String column,
+      Object... values) throws Exception {
+    IcebergTableWriter w = new IcebergTableWriter(t, new LocalFileStorageProvider());
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (int i = 0; i < values.length; i++) {
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("id", i);
+      row.put("type", "t");
+      row.put(column, values[i]);
+      rows.add(row);
+    }
+    Map<String, String> partition = new LinkedHashMap<>();
+    partition.put("type", "t");
+    w.replacePartitionsDataFiles(Arrays.asList(w.writeRecords(rows, partition)));
+    assertEquals(1, w.filesWithNullPartition(column).size());
+    IcebergTableWriter.PartitionMoveReport dry = w.movePartitionlessFiles(column, false, false);
+    assertEquals(values.length, dry.sourceRows);
+    IcebergTableWriter.PartitionMoveReport done = w.movePartitionlessFiles(column, true, false);
+    assertNotNull(done.committedSnapshotId);
+    assertEquals(0, w.filesWithNullPartition(column).size());
+    assertTrue(w.movePartitionlessFiles(column, false, false).sourceFiles.isEmpty());
+    return dry;
+  }
+
+  @Test void movesRowsOfADatePartition() throws Exception {
+    Table t = typedTable("move_date",
+        Types.NestedField.optional(3, "as_of", Types.DateType.get()));
+    IcebergTableWriter.PartitionMoveReport r = moveTyped(t, "as_of",
+        java.time.LocalDate.of(2026, 11, 23), java.time.LocalDate.of(2026, 11, 23),
+        java.time.LocalDate.of(2026, 11, 24));
+    assertEquals(Long.valueOf(2), r.rowsByTargetPartition.get("type=t/as_of=2026-11-23"));
+    assertEquals(Long.valueOf(1), r.rowsByTargetPartition.get("type=t/as_of=2026-11-24"));
+    t.refresh();
+    long onDay = 0;
+    try (CloseableIterable<FileScanTask> tasks = t.newScan()
+        .filter(Expressions.equal("as_of", "2026-11-23")).planFiles()) {
+      for (FileScanTask task : tasks) {
+        onDay += task.file().recordCount();
+      }
+    }
+    assertEquals(2, onDay);
+  }
+
+  @Test void movesRowsOfATimestampPartition() throws Exception {
+    Table t = typedTable("move_ts",
+        Types.NestedField.optional(3, "at", Types.TimestampType.withoutZone()));
+    IcebergTableWriter.PartitionMoveReport r = moveTyped(t, "at",
+        java.time.LocalDateTime.of(2026, 11, 23, 1, 2, 3),
+        java.time.LocalDateTime.of(2026, 11, 23, 1, 2, 3));
+    assertEquals(1, r.rowsByTargetPartition.size());
+  }
+
+  @Test void movesRowsOfADecimalPartition() throws Exception {
+    Table t = typedTable("move_dec",
+        Types.NestedField.optional(3, "amt", Types.DecimalType.of(10, 2)));
+    IcebergTableWriter.PartitionMoveReport r = moveTyped(t, "amt",
+        new java.math.BigDecimal("12.50"), new java.math.BigDecimal("12.50"),
+        new java.math.BigDecimal("3.00"));
+    assertEquals(2, r.rowsByTargetPartition.size());
+    assertEquals(Long.valueOf(2), r.rowsByTargetPartition.get("type=t/amt=12.50"));
+  }
 }

@@ -71,6 +71,7 @@ INSERT INTO dq_existence_counts SELECT 'social_security_retirement_applications'
 INSERT INTO dq_existence_counts SELECT 'usgs_mineral_commodity_stats', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usgs_mineral_commodity_stats', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'occupation_projections', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'medicare_part_b_premiums', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'household_wealth_distribution', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1) t);
@@ -157,6 +158,7 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_retirement_applications'
 INSERT INTO dq_row_count_counts SELECT 'usgs_mineral_commodity_stats', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usgs_mineral_commodity_stats', allow_moved_paths := true)), 8000;  -- one MCS release is ~8,900 rows
 INSERT INTO dq_row_count_counts SELECT 'export_control_restricted_parties', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true)), 20000;  -- CSL carries ~26,000 listings
 INSERT INTO dq_row_count_counts SELECT 'warn_notices', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true)), 1000;  -- Virginia list carries ~1,145 notices since 2010
+INSERT INTO dq_row_count_counts SELECT 'occupation_projections', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)), 30000;  -- ~36,000 long-term rows (US + 50 states + DC + PR x ~700 SOC codes) plus short-term
 INSERT INTO dq_row_count_counts SELECT 'medicare_part_b_premiums',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true)), 20;  -- one row per year 2005-2026
 INSERT INTO dq_row_count_counts SELECT 'fomc_meetings', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fomc_meetings', allow_moved_paths := true)), 900;  -- meetings and calls since 1936
 INSERT INTO dq_row_count_counts SELECT 'commerce_control_list', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true)), 600;  -- ~637 ECCN entries in Supplement No. 1 to Part 774
@@ -249,6 +251,7 @@ SELECT 'social_security_cola'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_B
 SELECT 'social_security_retirement_applications' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_retirement_applications', allow_moved_paths := true) LIMIT 1;
 SELECT 'export_control_restricted_parties' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) LIMIT 1;
 SELECT 'warn_notices' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/warn_notices', allow_moved_paths := true) LIMIT 1;
+SELECT 'occupation_projections' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) LIMIT 1;
 SELECT 'medicare_part_b_premiums'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/medicare_part_b_premiums', allow_moved_paths := true) LIMIT 1;
 SELECT 'commerce_control_list' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/commerce_control_list', allow_moved_paths := true) LIMIT 1;
 SELECT 'household_wealth_distribution' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/household_wealth_distribution', allow_moved_paths := true) LIMIT 1;
@@ -1748,6 +1751,35 @@ FROM (
       WHERE o.value NOT BETWEEN e.lo AND e.hi) AS bad
 );
 
+-- TNWBSHNO (households and nonprofits) and BOGZ1FL192090005Q (households) net worth, millions of dollars:
+-- quarterly Z.1 levels, must be present, between $1 trillion and $1,000 trillion (observed from 1967:
+-- 3.0e6 to 2.0e8 million), and households alone never above households plus nonprofits for the same quarter.
+-- Row floor scales with the loaded span: a quarter is published about 10 weeks after it ends.
+INSERT INTO dq_results
+SELECT
+  'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN n_hn >= min_rows AND n_h >= min_rows AND bad = 0 AND inverted = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_hn AS VARCHAR) || ' TNWBSHNO rows, ' || CAST(n_h AS VARCHAR) || ' BOGZ1FL192090005Q rows, '
+    || CAST(bad AS VARCHAR) || ' out of range, ' || CAST(inverted AS VARCHAR) || ' quarters households > households+nonprofits',
+  '>=' || CAST(min_rows AS VARCHAR) || ' rows each (loaded years ' || CAST(loaded_years AS VARCHAR) || ' - 1, x4, max 40), 0 out of range, 0 inverted',
+  'Z.1 net worth series present with values in [1000000, 1000000000] million'
+FROM (
+  SELECT COUNT(*) FILTER (WHERE series = 'TNWBSHNO') AS n_hn,
+         COUNT(*) FILTER (WHERE series = 'BOGZ1FL192090005Q') AS n_h,
+         COUNT(*) FILTER (WHERE series <> 'DFF' AND value NOT BETWEEN 1000000 AND 1000000000) AS bad,
+         COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') AS loaded_years,
+         LEAST(40, GREATEST(1, (COUNT(DISTINCT year(date)) FILTER (WHERE series = 'DFF') - 1) * 4)) AS min_rows
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q', 'DFF')
+) CROSS JOIN (
+  SELECT COUNT(*) AS inverted FROM (
+    SELECT date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+    WHERE series IN ('TNWBSHNO', 'BOGZ1FL192090005Q')
+    GROUP BY date
+    HAVING MAX(value) FILTER (WHERE series = 'BOGZ1FL192090005Q') > MAX(value) FILTER (WHERE series = 'TNWBSHNO')
+  )
+);
+
 -- employment_statistics: CPS rate/ratio series values in [0, 100]
 -- Headline unemployment rate and LFPR plus the by-educational-attainment breakouts
 -- (unemployment rate LNS140276xx, LFPR LNS113276xx, emp-pop ratio LNS123276xx).
@@ -1953,9 +1985,9 @@ FROM (
 INSERT INTO dq_results
 SELECT
   'econ', 'inflation_metrics', 'expected_values',
-  CASE WHEN n_series = 19 AND bad = 0 THEN 'pass' ELSE 'fail' END,
-  CAST(n_series AS VARCHAR) || '/' || CAST(bad AS VARCHAR), '19/0',
-  'shelter/medical/childcare CPI: distinct series present / rows with value <= 0'
+  CASE WHEN n_series = 25 AND bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n_series AS VARCHAR) || '/' || CAST(bad AS VARCHAR), '25/0',
+  'shelter/medical/childcare/energy-services CPI: distinct series present / rows with value <= 0'
 FROM (
   SELECT
     COUNT(DISTINCT series) AS n_series,
@@ -1965,7 +1997,9 @@ FROM (
       'CUUR0000SAH1', 'CUUR0000SEHA', 'CUUR0000SEHC', 'CUUR0000SAM', 'CUUR0000SAM1',
       'CUUR0000SAM2', 'CUUR0000SEMC', 'CUUR0000SEMD', 'CUUR0000SEME', 'CUUR0000SEEB',
       'CUUR0000SEEB01', 'CUUR0000SEEB03', 'CUSR0000SAH1', 'CUSR0000SEHA', 'CUSR0000SEHC',
-      'CUSR0000SAM', 'CUSR0000SAM1', 'CUSR0000SAM2', 'CUSR0000SEEB03')
+      'CUSR0000SAM', 'CUSR0000SAM1', 'CUSR0000SAM2', 'CUSR0000SEEB03',
+      'CUUR0000SEHF', 'CUUR0000SEHF01', 'CUUR0000SEHF02', 'CUSR0000SEHF', 'CUSR0000SEHF01',
+      'CUSR0000SEHF02')
 );
 
 -- inflation_metrics: one row per (series, year, period)
@@ -4180,6 +4214,91 @@ SELECT 'econ', 'consumer_expenditures', 'pk_duplication',
   '(series, year) pairs appearing more than once'
 FROM (SELECT COUNT(*) AS bad FROM (SELECT series, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/consumer_expenditures', allow_moved_paths := true) GROUP BY series, year HAVING COUNT(*) > 1));
 
+-- ============================================================================
+-- union_membership (BLS Union Members, CPS)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) LIMIT 1));
+
+-- 805 series; the 2000+ series carry about 25 years each, the 1983+ ones 43
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'row_count',
+  CASE WHEN n >= 15000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '15000',
+  'row count meets minimum'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('footnotes');
+
+-- footnotes is NULL unless BLS flags an estimate; the rest are real constants of this release
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+-- Published BLS rates: national union membership rate 1983 = 20.1 and 2024 = 9.9 percent
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '2',
+  'national membership rate matches the published 1983 and 2024 figures'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE series = 'LUU0204899600' AND ((year = 1983 AND value = 20.1) OR (year = 2024 AND value = 9.9)));
+
+-- BLS Table 5 (2024): Alabama 6.6 and California 14.5 percent of employed are union members
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '2',
+  'state membership rates match the published 2024 Alabama and California figures'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE year = 2024 AND unit = 'percent' AND union_status = 'member' AND worker_class_code = '16' AND grouping = 'state' AND ((state_name = 'Alabama' AND value = 6.6) OR (state_name = 'California' AND value = 14.5)));
+
+-- every state, DC and the U.S. total has a membership rate in every year from 2000
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'years from 2000 where fewer than 51 states (incl. DC) have an all-worker membership rate'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, COUNT(DISTINCT state_fips) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE grouping = 'state' AND unit = 'percent' AND union_status = 'member' AND value IS NOT NULL GROUP BY year HAVING COUNT(DISTINCT state_fips) <> 51));
+
+-- a rate is a percent: between 0 and 100, and members never exceed represented workers
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'percent rows outside 0-100'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE unit = 'percent' AND (value < 0 OR value > 100));
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'national all-worker years where members exceed represented workers'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT year, MAX(value) FILTER (WHERE union_status = 'member') AS m, MAX(value) FILTER (WHERE union_status = 'represented') AS r FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) WHERE grouping = 'national' AND worker_class_code = '16' AND work_schedule = '20' AND unit = 'thousands' GROUP BY year) WHERE m > r);
+
+INSERT INTO dq_results
+SELECT 'econ', 'union_membership', 'pk_duplication',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  '(series, year) pairs appearing more than once'
+FROM (SELECT COUNT(*) AS bad FROM (SELECT series, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/union_membership', allow_moved_paths := true) GROUP BY series, year HAVING COUNT(*) > 1));
+
 SELECT
   'econ'                                                          AS schema_name,
   SUM(CASE WHEN status = 'fail' THEN 1 ELSE 0 END)               AS total_fails,
@@ -4892,6 +5011,25 @@ FROM (VALUES (1891, 'full_year', 46.3, 25.5), (1930, 'jan_jun17', 44.6, 15.8), (
              (1932, 'full_year', 59.1, 19.6), (1987, 'full_year', 5.2, 3.5), (2018, 'full_year', 5.6, 1.8)) AS e(year, period, dutiable, total)
 LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) t ON t.year = e.year AND t.period = e.period
 WHERE t.ave_rate_dutiable_pct IS DISTINCT FROM CAST(e.dutiable AS DOUBLE) OR t.ave_rate_total_pct IS DISTINCT FROM CAST(e.total AS DOUBLE);
+
+-- usitc_tariffs: every loaded year holds all 98 HTS chapters (01-99 without the reserved 77)
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'chapter_coverage', 'fail', 'hts8', '98 HTS chapters in every year',
+  year || ' holds ' || CAST(COUNT(DISTINCT substr(hts8, 1, 2)) AS VARCHAR) || ' chapters'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true)
+GROUP BY year
+HAVING COUNT(DISTINCT substr(hts8, 1, 2)) <> 98;
+
+-- usitc_tariffs: yearly import value (within 1%) and duties (within 3%) agree with USITC Table 1
+INSERT INTO dq_results
+SELECT 'econ', 'usitc_tariffs', 'published_totals', 'fail', 'year', 'value within 1%, duties within 3% of usitc_import_duty_history',
+  CAST(h.year AS VARCHAR) || ' value ' || CAST(ROUND(100 * t.value_usd / h.total_value_usd, 2) AS VARCHAR)
+    || '%, duties ' || CAST(ROUND(100 * t.duties_usd / h.duties_collected_usd, 2) AS VARCHAR) || '% of published'
+FROM (SELECT CAST(year AS INTEGER) AS year, SUM(customs_value_usd) AS value_usd, SUM(calculated_duties_usd) AS duties_usd
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariffs', allow_moved_paths := true) GROUP BY 1) t
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_import_duty_history', allow_moved_paths := true) h
+  ON h.year = t.year AND h.period = 'full_year'
+WHERE ABS(t.value_usd / h.total_value_usd - 1) > 0.01 OR ABS(t.duties_usd / h.duties_collected_usd - 1) > 0.03;
 
 -- ============================================================================
 -- input_output_accounts (BEA InputOutput Use table 259 + Domestic Supply table 262, summary level)
@@ -5866,8 +6004,7 @@ SELECT 'econ', 'pce_price_indexes', 'core_services_line', 'fail', 'IA001260', 'p
 FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/pce_price_indexes', allow_moved_paths := true) WHERE series_code = 'IA001260' AND table_id = 'T20804' AND year = 2017 AND value > 0)
 HAVING COUNT(*) <> 12;
 
--- ============================================================================
--- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
+-- =====================================================================-- iip_positions (BEA IIP): frequencies, period format, grain, annual/quarterly agreement
 -- ============================================================================
 -- QNSA is published from 2006Q1 and QSA from 2022Q4.
 INSERT INTO dq_results
@@ -6095,6 +6232,40 @@ FROM (
   SELECT period, industry_code, line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/qfr_bank_loans_by_industry', allow_moved_paths := true)
   GROUP BY period, industry_code, line_code HAVING COUNT(*) > 1
 )
+=======
+-- occupation_projections
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- occupation_projections PK uniqueness (horizon, state_fips, soc_code, base_year, proj_year)
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'pk_duplicates', 'fail', 'horizon,state_fips,soc_code,base_year,proj_year', '0 duplicates', COUNT(*) || ' duplicated keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) GROUP BY horizon, state_fips, soc_code, base_year, proj_year HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- occupation_projections coverage: national series plus at least 50 state-level areas in the long-term horizon
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'coverage', 'fail', 'LongTerm areas', 'US (state_fips 0) and >= 50 other areas', n_areas || ' areas, ' || n_us || ' national rows'
+FROM (SELECT COUNT(DISTINCT state_fips) AS n_areas, COUNT(*) FILTER (WHERE state_fips = 0) AS n_us FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true) WHERE horizon = 'LongTerm')
+WHERE n_us = 0 OR n_areas < 51;
+
+-- occupation_projections known value: Colorado Wind Turbine Service Technicians (49-9081) is a fast-growing occupation (> 30 percent) with openings, ten-year horizon
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'known_value', 'fail', 'CO 49-9081 LongTerm', '1 row, percent_change > 30, openings > 0', n || ' matching rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)
+      WHERE horizon = 'LongTerm' AND state_fips = 8 AND soc_code = '49-9081' AND percent_change > 30 AND avg_annual_openings > 0)
+WHERE n <> 1;
+
+-- occupation_projections values: SOC format, projected - base = change, proj_year after base_year, non-negative employment
+INSERT INTO dq_results
+SELECT 'econ', 'occupation_projections', 'value_range', 'fail', 'soc_code/employment', 'SOC ddd-dddd, proj_year > base_year, employment >= 0', COUNT(*) || ' bad rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/occupation_projections', allow_moved_paths := true)
+WHERE soc_code NOT SIMILAR TO '[0-9]{2}-[0-9]{4}'
+   OR proj_year <= base_year
+   OR base_employment < 0 OR projected_employment < 0 OR avg_annual_openings < 0
 HAVING COUNT(*) > 0;
 
 -- ============================================================================

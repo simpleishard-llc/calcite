@@ -73,6 +73,7 @@ INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SE
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'immediate_college_enrollment', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'teacher_shortage_areas', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'co_licensed_child_care', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/co_licensed_child_care', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'spp_staffing_indicators', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true) LIMIT 1);
 
 INSERT INTO dq_results
@@ -143,6 +144,7 @@ INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 C
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
 INSERT INTO dq_row_count_counts SELECT 'immediate_college_enrollment', COUNT(*), 190 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true);  -- 3 sexes x 65 years (1960-2024)
 INSERT INTO dq_row_count_counts SELECT 'teacher_shortage_areas', COUNT(*), 5000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_shortage_areas', allow_moved_paths=true);  -- ~235 rows 1990-91 to ~940 rows 2025-26 per school year, 36+ years (verified live 2026-12-20)
+INSERT INTO dq_row_count_counts SELECT 'co_licensed_child_care', COUNT(*), 3000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/co_licensed_child_care', allow_moved_paths=true);   -- ~4,500 facilities (verified live 2026-12-28)
 INSERT INTO dq_row_count_counts SELECT 'spp_staffing_indicators', COUNT(*), 20000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/spp_staffing_indicators', allow_moved_paths=true);  -- StaffVac+Staffing, 8 sheets x months (verified live 2026-12-20)
 
 INSERT INTO dq_results

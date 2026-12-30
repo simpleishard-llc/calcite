@@ -36,7 +36,14 @@ import java.util.regex.Pattern;
  */
 public class NclimdivReleaseDimensionResolver implements DimensionResolver {
 
-  private static final String INDEX_URL = "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/";
+  private static final String INDEX_URL =
+      "https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/";
+
+  /** How long a fetched index listing is reused; one listing serves all four elements. */
+  private static final long INDEX_TTL_MS = 10 * 60 * 1000L;
+
+  private static String cachedIndex;
+  private static long cachedAtMs;
 
   @Override public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {
@@ -50,7 +57,7 @@ public class NclimdivReleaseDimensionResolver implements DimensionResolver {
     Pattern p = Pattern.compile("href=\"(climdiv-" + Pattern.quote(element)
         + "st-v[0-9.]+-[0-9]{8})\"");
     String best = null;
-    Matcher m = p.matcher(fetch(INDEX_URL));
+    Matcher m = p.matcher(index());
     while (m.find()) {
       // names share a prefix and end in the build date, so the lexicographic maximum is newest
       if (best == null || m.group(1).compareTo(best) > 0) {
@@ -62,6 +69,16 @@ public class NclimdivReleaseDimensionResolver implements DimensionResolver {
           + INDEX_URL);
     }
     return Collections.singletonList(best);
+  }
+
+  /** Returns the index listing, fetching it at most once per TTL (a failed fetch is not cached). */
+  private static synchronized String index() {
+    long now = System.currentTimeMillis();
+    if (cachedIndex == null || now - cachedAtMs > INDEX_TTL_MS) {
+      cachedIndex = fetch(INDEX_URL);
+      cachedAtMs = now;
+    }
+    return cachedIndex;
   }
 
   private static String fetch(String url) {

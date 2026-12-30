@@ -558,6 +558,9 @@ dimension_values:
     - "OEHRENWBSHNO"      # Z.1 households owners' equity in real estate, quarterly, $M, NSA
     - "HOEREPHRE"         # Z.1 owners' equity as percent of household real estate, quarterly, percent, NSA
     - "DRSFRMACBS"        # Delinquency rate on single-family residential mortgages, all commercial banks, quarterly, percent, SA
+    # Household balance sheet (Federal Reserve Z.1 Financial Accounts via FRED)
+    - "TNWBSHNO"           # Households and nonprofit organizations net worth, quarterly level, millions of dollars
+    - "BOGZ1FL192090005Q"  # Households (excluding nonprofits) net worth, quarterly level, millions of dollars, from 1987 Q4
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -1337,8 +1340,9 @@ partitionedTables:
       National monthly CPI-U (all items, core less food and energy, shelter, rent, owners'
       equivalent rent, medical care, health insurance, day care and preschool, tuition, and
       water/sewerage maintenance), CPI-W (all items, NSA and SA; basis of the Social Security
-      COLA), the services and core-goods aggregates, plus PPI final demand finished goods —
-      33 index series, national level only, not rates. Shelter is SAH1, rent SEHA, owners' equivalent rent SEHC, medical care SAM (with
+      COLA), the services and core-goods aggregates, plus PPI final demand finished goods,
+      and the electricity, utility gas and energy services CPI — 39 index series, national level only, not
+      rates. Electricity is SEHF01, utility (piped) gas SEHF02, energy services SEHF. Shelter is SAH1, rent SEHA, owners' equivalent rent SEHC, medical care SAM (with
       commodities SAM1 and services SAM2), professional medical services SEMC, hospital
       services SEMD, health insurance SEME, tuition and childcare SEEB, college tuition SEEB01
       and day care and preschool SEEB03 (series ids are CUUR0000 + item code, not seasonally
@@ -1346,7 +1350,7 @@ partitionedTables:
       and SEEB03). The aggregates are services SAS, services less energy services SASLE ("core
       services"), commodities less food and energy SACL1E ("core goods") and services less
       rent of shelter SASL2RS, each NSA (CUUR0000) and seasonally adjusted (CUSR0000);
-      published year-over-year inflation rates use the NSA series. There are no stored annual-average rows: the annual average of a series is
+      published year-over-year inflation rates use the NSA series; SEHF, SEHF01 and SEHF02 are also stored in both forms. There are no stored annual-average rows: the annual average of a series is
       AVG(value) over its twelve months of a year (value is NULL for October 2025, which BLS
       did not publish because of the lapse in appropriations). Base periods differ by series, so compare
       changes within one series, not levels across series; the health insurance index is
@@ -1367,7 +1371,7 @@ partitionedTables:
         nullable: true
         comment: >
           BLS series identifier. This table is long-format: one row per (series, period), and it
-          mixes CPI with PPI, so ALWAYS filter on series. The 33 series loaded are:
+          mixes CPI with PPI, so ALWAYS filter on series. The 39 series loaded are:
           CUUR0000SA0 CPI-U, U.S. city average, all items, not seasonally adjusted (1982-84=100);
           CUUR0000SA0L1E CPI-U core, all items less food and energy, not seasonally adjusted;
           CUUR0000SEHG02 CPI-U Water and sewerage maintenance, U.S. city average, NSA;
@@ -1403,7 +1407,11 @@ partitionedTables:
           CUSR0000SAS CPI-U Services, seasonally adjusted;
           CUSR0000SASLE CPI-U Services less energy services (core services), seasonally adjusted;
           CUSR0000SACL1E CPI-U Commodities less food and energy (core goods), seasonally adjusted;
-          CUSR0000SASL2RS CPI-U Services less rent of shelter, seasonally adjusted.
+          CUSR0000SASL2RS CPI-U Services less rent of shelter, seasonally adjusted;
+          CUUR0000SEHF CPI-U Energy services (electricity plus utility gas), NSA;
+          CUUR0000SEHF01 CPI-U Electricity, NSA (the "electricity prices" index press coverage cites);
+          CUUR0000SEHF02 CPI-U Utility (piped) gas service, NSA;
+          CUSR0000SEHF, CUSR0000SEHF01 and CUSR0000SEHF02 the same three seasonally adjusted.
           All are index levels, not rates — compute inflation as a period-over-period change.
           The series do not share one start date at the source: CUUR0000SA0 (the series
           adjust_inflation uses) reaches back to 1913, others start decades later (shelter and
@@ -1488,6 +1496,12 @@ partitionedTables:
         - "CUSR0000SASLE"
         - "CUSR0000SACL1E"
         - "CUSR0000SASL2RS"
+        - "CUUR0000SEHF"
+        - "CUUR0000SEHF01"
+        - "CUUR0000SEHF02"
+        - "CUSR0000SEHF"
+        - "CUSR0000SEHF01"
+        - "CUSR0000SEHF02"
       rateLimit:  # BLS API limits: 500 daily queries, 25/series per query
         minIntervalMs: 1100  # Wait time between requests
         maxRetries: 3
@@ -1511,7 +1525,7 @@ partitionedTables:
           - "CUUR0000SEHG02"  # CPI Water and sewerage maintenance (U.S. city average, NSA)
           - "CWUR0000SA0"     # CPI-W all items, NSA (the index the Social Security COLA is computed from)
           - "CWSR0000SA0"     # CPI-W all items, seasonally adjusted
-          # 33 series in total: the BLS API allows 50 per request with a registration key.
+          # 39 series in total: the BLS API allows 50 per request with a registration key.
           - "CUUR0000SAH1"     # CPI Shelter, NSA
           - "CUUR0000SEHA"     # CPI Rent of primary residence, NSA
           - "CUUR0000SEHC"     # CPI Owners' equivalent rent of residences, NSA
@@ -1539,6 +1553,12 @@ partitionedTables:
           - "CUSR0000SASLE"      # CPI Services less energy services (core services), seasonally adjusted
           - "CUSR0000SACL1E"     # CPI Commodities less food and energy (core goods), seasonally adjusted
           - "CUSR0000SASL2RS"    # CPI Services less rent of shelter, seasonally adjusted
+          - "CUUR0000SEHF"     # CPI Energy services (electricity + utility gas), NSA
+          - "CUUR0000SEHF01"   # CPI Electricity, NSA
+          - "CUUR0000SEHF02"   # CPI Utility (piped) gas service, NSA
+          - "CUSR0000SEHF"     # CPI Energy services, seasonally adjusted
+          - "CUSR0000SEHF01"   # CPI Electricity, seasonally adjusted
+          - "CUSR0000SEHF02"   # CPI Utility (piped) gas service, seasonally adjusted
         startyear: "{year}"
         endyear: "{year}"
         registrationkey: "{env:BLS_API_KEY}"
@@ -3665,6 +3685,151 @@ partitionedTables:
         warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
         catalogType: hadoop
         targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  # --- OCCUPATIONAL EMPLOYMENT PROJECTIONS (BLS EP national + state agencies via Projections Central) ---
+  - name: occupation_projections
+    # Source: Projections Central public JSON API (keyless), confirmed live 2026-12-22. One request
+    # series per horizon, paged 100 rows at a time (page is 0-based; pager.total_items is the
+    # termination count, because an out-of-range page repeats the last page). Area "United States"
+    # (STFIPS 0) is the BLS Employment Projections national series; every other area is a state
+    # agency's own projection, so state rows do not sum to the national row.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=occupation_projections/horizon=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: horizon
+          type: string
+    comment: >
+      Occupational employment projections by SOC code: base-year and projected-year employment,
+      numeric and percent change, and average annual openings (growth plus separations and
+      exits). One row per (area, SOC occupation, horizon). horizon 'LongTerm' is the ten-year
+      projection (base 2024 to projected 2034 for the national series; each state publishes its
+      own base and projected years, see base_year and proj_year) and 'ShortTerm' the two-year
+      projection. Areas are the United States (BLS Employment Projections, state_fips 0), the 50
+      states, DC and Puerto Rico, from Projections Central (state labor market agencies,
+      coordinated by the Department of Labor); not every state publishes a short-term series.
+      Use for fastest-growing occupations and annual openings (for example Wind Turbine Service
+      Technicians, 49-9081: Colorado 660 to 1,070 over 2024-2034, 61.1 percent growth, 110
+      openings a year). Join soc_code to the OEWS tables (state_occupation_employment,
+      industry_occupation_employment) for wages and current employment, and state_fips to geo.
+      Employment is in jobs; percent_change is a percent, not a fraction. State methods differ,
+      so compare growth rates across states with care.
+
+    dimensions:
+      type:
+        - occupation_projections
+      horizon:
+        - LongTerm
+        - ShortTerm
+
+    columns:
+      - name: area
+        type: string
+        nullable: false
+        comment: Area name ('United States', a state, 'District of Columbia' or 'Puerto Rico')
+      - name: state_fips
+        type: integer
+        source: STFIPS
+        nullable: false
+        comment: State FIPS code; 0 is the United States national series (PK part)
+      - name: soc_code
+        type: string
+        source: OccCode
+        nullable: false
+        comment: Standard Occupational Classification code, for example 49-9081 (PK part)
+      - name: occupation
+        type: string
+        source: Title
+        nullable: false
+        comment: Occupation title
+      - name: base_year
+        type: integer
+        source: BaseYear
+        nullable: false
+        comment: Base year of the projection (PK part; a state may differ from the national base)
+      - name: proj_year
+        type: integer
+        source: ProjYear
+        nullable: false
+        comment: Projected year
+      - name: base_employment
+        type: bigint
+        source: Base
+        nullable: true
+        comment: Employment in the base year, in jobs
+      - name: projected_employment
+        type: bigint
+        source: Projected
+        nullable: true
+        comment: Projected employment in proj_year, in jobs
+      - name: employment_change
+        type: bigint
+        source: Change
+        nullable: true
+        comment: Projected minus base employment, in jobs
+      - name: percent_change
+        type: double
+        source: PercentChange
+        nullable: true
+        comment: Percent change in employment between base_year and proj_year (7.4 means 7.4 percent)
+      - name: avg_annual_openings
+        type: bigint
+        source: AvgAnnualOpenings
+        nullable: true
+        comment: Average annual job openings from growth plus labor force exits and occupational transfers
+      - name: state_url
+        type: string
+        source: StateURL
+        nullable: true
+        comment: Web page of the agency that publishes the area's projections
+
+    source:
+      type: http
+      url: "https://public.projectionscentral.org/Projections/{horizon}RestJson/all"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      response:
+        format: json
+        dataPath: "rows"
+        pagination:
+          type: page_zero
+          pageParam: page
+          pageSize: 100
+          countPath: "pager.total_items"
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=occupation_projections/horizon=*/"
+      partition:
+        columns: [type, horizon]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [horizon]
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -12113,7 +12278,14 @@ partitionedTables:
           usual weekly earnings, full-time workers 25 and over with some college or an associate
           degree, quarterly, current dollars, not seasonally adjusted, from 2000; LEU0252918500Q =
           median usual weekly earnings, full-time workers 25 and over with a bachelor's degree or
-          higher, quarterly, current dollars, not seasonally adjusted, from 2000.
+          higher, quarterly, current dollars, not seasonally adjusted, from 2000;
+          TNWBSHNO = net
+          worth of households and nonprofit organizations (U.S. household net worth, household wealth,
+          Federal Reserve Z.1 Financial Accounts table B.101), quarterly, end-of-period level dated the
+          first day of the quarter, millions of dollars, not seasonally adjusted; BOGZ1FL192090005Q =
+          net worth of households excluding nonprofit organizations (Federal Reserve Z.1 Financial
+          Accounts), quarterly, end-of-period level, millions of dollars, not seasonally adjusted,
+          from 1987 Q4.
       - *date_column
       - name: value
         type: double
@@ -12277,6 +12449,9 @@ partitionedTables:
         - "OEHRENWBSHNO"  # Households owners' equity in real estate (Z.1)
         - "HOEREPHRE"     # Owners' equity as percent of household real estate (Z.1)
         - "DRSFRMACBS"    # Single-family mortgage delinquency rate, commercial banks
+        # Household balance sheet (Fed Z.1)
+        - "TNWBSHNO"          # Households and nonprofit organizations net worth, level
+        - "BOGZ1FL192090005Q" # Households net worth, level
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5
@@ -17802,6 +17977,165 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=consumer_expenditures/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 100000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # --- BLS Union Members (CPS) -------------------------------------------------
+  # Fetched whole by org.apache.calcite.adapter.govdata.econ.UnionMembershipProvider.
+  - name: union_membership
+    dataset_type: snapshot
+    # One-request probe of the newest published year; the full pull (about 50 API requests) runs
+    # only when BLS publishes a new year (annual "Union Members" release, January).
+    freshness:
+      type: version
+      probe_url: "https://api.bls.gov/publicAPI/v2/timeseries/data/LUU0204899600?latest=true"
+      version_field: "Results.series[0].data[0].year"
+    pattern: "type=union_membership/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Union membership of employed wage and salary workers from the BLS Current Population Survey
+      (LABSTAT survey LU, the annual "Union Members" release): number of union members and of
+      workers represented by a union (thousands of workers), and each as a percent of employed
+      wage and salary workers (the union membership rate and the union coverage rate). Annual.
+      National all-worker totals start in 1983 (members, represented, and by sex); state,
+      industry, occupation, age, race and Hispanic-origin breakdowns start in 2000. Breakdowns
+      carried: national, 50 states plus DC (grouping = state), private-sector industry (grouping =
+      industry), occupation, and age, sex, race and Hispanic origin (grouping = demographic), plus
+      government workers (federal, state, local) and private-sector workers as worker classes.
+      Excluded: self-employed workers (the survey counts wage and salary workers only; incorporated
+      self-employed are left out of the private and all-worker classes) and the BLS usual weekly
+      earnings series (union versus non-union median pay). Use for the union membership rate over
+      time ('is union membership falling'), which states and industries are most unionized, and
+      the public versus private sector gap. Long format: one row per (series, year); a count and
+      a percent are different rows, so ALWAYS filter on unit and union_status, and on grouping
+      (a national total is grouping = national with worker_class_code 16 and all other dimension
+      columns at their all-group value). The 2025 figures are 11-month averages that exclude
+      October 2025 (federal government shutdown). Source:
+      https://api.bls.gov/publicAPI/v2/timeseries/data/ (https://www.bls.gov/cps/union-membership.htm).
+      Cross-check history: unionstats.com (Hirsch and Macpherson) carries state and industry rates
+      back to 1983.
+    dimensions:
+      type:
+        - union_membership
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: BLS LU series identifier (LU + U unadjusted + survey codes); PK with year
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the annual average (2025 is an 11-month average, October excluded)
+      - name: grouping
+        type: string
+        nullable: false
+        comment: >
+          Which dimension the series breaks the national total down by: national, state, industry,
+          occupation or demographic (age, sex, race, Hispanic origin, alone or combined)
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: Two-digit state FIPS code, with leading zero; 00 = U.S. total. Joins geo.states
+      - name: state_name
+        type: string
+        nullable: false
+        comment: State name, 'District of Columbia', or 'U.S. Total'
+      - name: worker_class_code
+        type: string
+        nullable: false
+        comment: >
+          BLS class-of-worker code: 16 = all wage and salary workers (excluding incorporated
+          self-employed), 17 = private-sector wage and salary workers, 03 = government, 04 = federal,
+          05 = state, 06 = local government
+      - name: worker_class
+        type: string
+        nullable: false
+        comment: BLS label of the class of worker
+      - name: industry_code
+        type: string
+        nullable: false
+        comment: BLS industry code; 0000 = all industries. Industry series cover private-sector workers only
+      - name: industry
+        type: string
+        nullable: false
+        comment: BLS industry label, e.g. 'Construction', 'Utilities', 'Health care and social assistance'; 'All Industries' for non-industry series
+      - name: occupation_code
+        type: string
+        nullable: false
+        comment: BLS occupation code; 0000 = all occupations
+      - name: occupation
+        type: string
+        nullable: false
+        comment: BLS occupation label; 'All Occupations' for non-occupation series
+      - name: age_group
+        type: string
+        nullable: false
+        comment: Age band, e.g. '16 to 24 years', '25 to 34 years', '65 years and over'; '16 years and over' for all ages
+      - name: race
+        type: string
+        nullable: false
+        comment: 'White, Black or African American, Asian, or All Races'
+      - name: hispanic
+        type: boolean
+        nullable: false
+        comment: TRUE for the Hispanic or Latino series; FALSE otherwise (not 'non-Hispanic')
+      - name: sex
+        type: string
+        nullable: false
+        comment: 'Men, Women or Both Sexes'
+      - name: work_schedule
+        type: string
+        nullable: false
+        comment: BLS labor-force-status code; 20 = employed (all), 25 = employed full time, 26 = employed part time
+      - name: union_status
+        type: string
+        nullable: false
+        comment: >
+          member = members of unions; represented = represented by unions (members plus nonmembers
+          covered by a union contract); all = all employed wage and salary workers in the group
+          (the denominator; counts only)
+      - name: unit
+        type: string
+        nullable: false
+        comment: thousands = thousands of workers; percent = percent of employed wage and salary workers in the group
+      - name: value
+        type: double
+        nullable: true
+        comment: Thousands of workers or percent, per unit. NULL where BLS prints "-"
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: BLS footnote codes, comma separated
+    source:
+      type: http
+      url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+      method: POST
+      parameters:
+        registrationKey: "{env:BLS_API_KEY}"
+        firstYear: "1983"
+      response:
+        format: json
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.econ.UnionMembershipProvider"
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=union_membership/"
       partition:
         columns: [type]
       options:
