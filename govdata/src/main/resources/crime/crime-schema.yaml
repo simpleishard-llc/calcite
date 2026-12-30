@@ -3130,8 +3130,9 @@ partitionedTables:
     comment: >
       DHS removals (deportations) by known criminal status and region or country of nationality,
       from the DHS Office of Homeland Security Statistics (OHSS) Yearbook of Immigration
-      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2015
-      onward (the newest workbook published covers FY2024). "Criminal" is the known-criminal-conviction flag recorded at removal;
+      Statistics, the enforcement workbook's removals-by-known-criminal-status sheet, FY2014
+      onward (FY2015-FY2024 from the 2026-12-23 workbook, FY2014 carried from the 2026-08-06 one;
+      source_edition names the workbook of each row). "Criminal" is the known-criminal-conviction flag recorded at removal;
       "non-criminal" are removals with no known conviction. Removals only - returns and Title 42
       expulsions are not in this table (see dhs_repatriations_by_year for the all-years totals).
       geo_level is 'total' (all nationalities, one row per year), 'region' (Africa, Asia, Europe,
@@ -3170,6 +3171,13 @@ partitionedTables:
         type: long
         nullable: true
         comment: Removals of people with no known criminal conviction
+
+      - name: source_edition
+        type: string
+        nullable: false
+        comment: >
+          OHSS workbook file the row was read from. FY2014 is not in the 2026-12-23 workbook, so
+          its rows carry the 2026_0806_ohss_yearbook_enforcement_fy2023.xlsx edition.
 
     source:
       type: http
