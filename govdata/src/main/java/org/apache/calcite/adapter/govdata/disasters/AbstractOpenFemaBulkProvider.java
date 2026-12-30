@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.disasters;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.ParquetCodecGuard;
 import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
@@ -169,6 +170,7 @@ public abstract class AbstractOpenFemaBulkProvider implements CachingDataProvide
           init.execute("PRAGMA memory_limit='2GB'");
           init.execute("SET preserve_insertion_order=false");
         }
+        ParquetCodecGuard.rejectBrotli(connection, parquet.getAbsolutePath());
         this.statement = connection.prepareStatement(provider.yearSql());
         statement.setString(1, parquet.getAbsolutePath());
         provider.bindYear(statement, year);

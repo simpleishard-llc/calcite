@@ -1511,58 +1511,37 @@ public class DuckDBJdbcSchemaFactory {
    * which works with VARCHAR inputs directly via string_split.
    */
   private static void registerSimilarityFunctions(Connection conn) {
-    try {
-      LOGGER.info("Registering similarity functions using DuckDB's native array functions");
+    // Casting each split element avoids the DOUBLE[] vs DOUBLE[ANY] type inference issue.
+    // "lambda x:" because DuckDB 2.0 rejects the "x ->" form by default and 2.1 removes it.
+    String vector1 = "list_transform(string_split(vector1, ','), lambda x: CAST(x AS DOUBLE))";
+    String vector2 = "list_transform(string_split(vector2, ','), lambda x: CAST(x AS DOUBLE))";
 
-      // Cast each element of the split string arrays to DOUBLE
-      // Using list_transform avoids the DOUBLE[] vs DOUBLE[ANY] type inference issue
-      String cosineSimilarityMacro =
-        "CREATE OR REPLACE MACRO COSINE_SIMILARITY(vector1, vector2) AS " +
-        "list_cosine_similarity(" +
-        "  list_transform(string_split(vector1, ','), x -> CAST(x AS DOUBLE)), " +
-        "  list_transform(string_split(vector2, ','), x -> CAST(x AS DOUBLE))" +
-        ")";
+    // JARO_WINKLER over DuckDB's own implementation. Registered as a macro so entity-name
+    // scoring evaluates inside DuckDB during the scan; the Calcite-side Java UDF of the same
+    // name exists to satisfy validation and to serve non-DuckDB paths, and would otherwise
+    // pull every candidate row into the JVM one at a time.
+    registerMacro(conn, "JARO_WINKLER(s1, s2)", "jaro_winkler_similarity(s1, s2)");
+    registerMacro(conn, "JARO_WINKLER_SIMILARITY(s1, s2)", "jaro_winkler_similarity(s1, s2)");
+    registerMacro(conn, "COSINE_SIMILARITY(vector1, vector2)",
+        "list_cosine_similarity(" + vector1 + ", " + vector2 + ")");
+    registerMacro(conn, "COSINE_DISTANCE(vector1, vector2)",
+        "list_cosine_distance(" + vector1 + ", " + vector2 + ")");
+    // For embeddings stored as arrays. The cast resolves the FLOAT[] / DOUBLE[] overloads.
+    registerMacro(conn, "ARRAY_COSINE_SIMILARITY(arr1, arr2)",
+        "list_cosine_similarity(CAST(arr1 AS DOUBLE[]), CAST(arr2 AS DOUBLE[]))");
+  }
 
-      // JARO_WINKLER over DuckDB's own implementation. Registered as a macro so entity-name
-      // scoring evaluates inside DuckDB during the scan; the Calcite-side Java UDF of the same
-      // name exists to satisfy validation and to serve non-DuckDB paths, and would otherwise
-      // pull every candidate row into the JVM one at a time.
-      conn.createStatement().execute(
-          "CREATE OR REPLACE MACRO JARO_WINKLER(s1, s2) AS jaro_winkler_similarity(s1, s2)");
-      conn.createStatement().execute(
-          "CREATE OR REPLACE MACRO JARO_WINKLER_SIMILARITY(s1, s2) AS "
-          + "jaro_winkler_similarity(s1, s2)");
-
-      conn.createStatement().execute(cosineSimilarityMacro);
-      LOGGER.info("Successfully registered COSINE_SIMILARITY macro using DuckDB's " +
-                 "list_cosine_similarity");
-
-      // Create COSINE_DISTANCE macro using DuckDB's list function
-      String cosineDistanceMacro =
-        "CREATE OR REPLACE MACRO COSINE_DISTANCE(vector1, vector2) AS " +
-        "list_cosine_distance(" +
-        "  list_transform(string_split(vector1, ','), x -> CAST(x AS DOUBLE)), " +
-        "  list_transform(string_split(vector2, ','), x -> CAST(x AS DOUBLE))" +
-        ")";
-
-      conn.createStatement().execute(cosineDistanceMacro);
-      LOGGER.info("Successfully registered COSINE_DISTANCE macro using DuckDB's " +
-                 "list_cosine_distance");
-
-      // Also create macro for arrays directly (for when embeddings are stored as arrays)
-      // Cast to DOUBLE[] to resolve ambiguity between FLOAT[] and DOUBLE[] overloads
-      String arrayCosineSimilarityMacro =
-        "CREATE OR REPLACE MACRO ARRAY_COSINE_SIMILARITY(arr1, arr2) AS " +
-        "list_cosine_similarity(CAST(arr1 AS DOUBLE[]), CAST(arr2 AS DOUBLE[]))";
-
-      conn.createStatement().execute(arrayCosineSimilarityMacro);
-      LOGGER.info("Successfully registered ARRAY_COSINE_SIMILARITY macro");
-
-    } catch (Exception e) {
-      LOGGER.warn("Failed to register similarity functions as DuckDB macros: " +
-                 e.getMessage());
-      LOGGER.debug("Error details: ", e);
-      // This is not fatal - queries will fall back to Calcite function resolution
+  /**
+   * Creates one macro. A failure is logged as an error and does not stop the schema from opening
+   * or the other macros from being created; queries that need this one then fall back to Calcite's
+   * function resolution.
+   */
+  private static void registerMacro(Connection conn, String signature, String body) {
+    try (Statement stmt = conn.createStatement()) {
+      stmt.execute("CREATE OR REPLACE MACRO " + signature + " AS " + body);
+      LOGGER.debug("Registered DuckDB macro {}", signature);
+    } catch (SQLException e) {
+      LOGGER.error("Failed to register DuckDB macro {}", signature, e);
     }
   }
 
