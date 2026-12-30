@@ -465,6 +465,14 @@ Discrepancies from original plan:
 
 ---
 
+#### `crdc_discipline`
+
+School discipline (in-school and out-of-school suspensions, expulsions, law-enforcement referrals,
+arrests, days missed), preschool and K-12, from the OCR Civil Rights Data Collection public-use
+files (`https://civilrightsdata.ed.gov/assets/ocr/docs/{yyyy}-{yy}-crdc-data.zip`), for the
+2017-18, 2020-21, 2021-22 and 2023-24 collections. One row per school x level x student_group.
+**Primary key:** `(combokey, year, level, student_group)`; `combokey = ccd_schools.ncessch`.
+
 #### `crdc_schools`
 Civil Rights Data Collection — equity and access metrics by school. Biennial.
 The CRDC is split across multiple Urban Institute API sub-endpoints; the schema
