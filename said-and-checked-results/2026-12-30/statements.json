@@ -7542,10 +7542,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "CBO's January 2026 projection shows the population shrinking after 2056 and the Census Bureau's 2023 main series shows decline after 2080, but Census's low-immigration series peaks around 2043 and its high-immigration series shows no decline through 2100. On Census estimates, the resident population fell by 60,000 in 1918, while the total including Armed Forces overseas rose that year.",
+   "evidence": [
+    {
+     "label": "census.pep_population_estimates (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#pep_population_estimates-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", vintage, SUM(population) AS pop, COUNT(*) AS n FROM census.pep_population_estimates WHERE geography = 'state' GROUP BY \"year\", vintage ORDER BY \"year\""
+    },
+    {
+     "label": "Roll Call interview",
+     "url": "https://rollcall.com/2026/12/29/don-bacon-not-done-with-politics"
+    },
+    {
+     "label": "CBO, The Demographic Outlook: 2026 to 2056 (archived copy)",
+     "url": "https://web.archive.org/web/2026/https://www.cbo.gov/publication/61994"
+    },
+    {
+     "label": "Census 2023 National Population Projections release",
+     "url": "https://www.census.gov/newsroom/press-releases/2023/population-projections.html"
+    },
+    {
+     "label": "Census Population Projections page",
+     "url": "https://www.census.gov/programs-surveys/popproj.html"
+    },
+    {
+     "label": "Census, What's Driving U.S. Population Slowdown (December 17, 2026)",
+     "url": "https://www.census.gov/library/stories/2026/12/whats-driving-population.html"
+    },
+    {
+     "label": "Census Historical National Population Estimates, 1900-1999",
+     "url": "https://www2.census.gov/programs-surveys/popest/tables/1900-1980/national/totals/popclockest.txt"
+    }
+   ],
+   "check_run": "q245/askamerica/2026-12-30"
   },
   {
    "id": 143,
