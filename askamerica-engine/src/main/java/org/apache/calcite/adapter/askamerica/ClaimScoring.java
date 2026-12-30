@@ -63,6 +63,12 @@ final class ClaimScoring {
      *  one or two claims are not grounds for calling anyone dishonest or biased. */
     static final int MIN_FOR_LABEL = 3;
 
+    /** Honesty must be below this for the headline to say "biased" or "very biased". */
+    static final int BIASED_HONESTY_CEILING = 75;
+
+    /** Honesty must be below this for the headline to say "somewhat biased". */
+    static final int SOMEWHAT_BIASED_HONESTY_CEILING = 90;
+
     static final String KIND_CAUSAL = "causal";
     static final String KIND_ATTACK = "attack";
     static final String KIND_OPINION = "opinion";
@@ -427,10 +433,12 @@ final class ClaimScoring {
         }
         out.put("errors", errors);
         if (errors > 0) {
-            int bias = (int) Math.round(100 * lean / errorWeight);
+            int bias = checked > 0
+                ? (int) Math.max(-100, Math.min(100, Math.round(100 * lean / checked))) : 0;
             out.put("bias_score", bias);
             out.put("bias", errors < MIN_FOR_LABEL
-                ? "too few errors to characterize" : biasLabel(bias));
+                ? "too few errors to characterize"
+                : biasLabel(bias, checked > 0 ? out.path("honesty_score").asInt() : 0));
         } else {
             out.put("bias", "no errors to lean either way");
         }
@@ -464,8 +472,7 @@ final class ClaimScoring {
             int bias = score.path("bias_score").asInt();
             clause = bias <= -25 ? "are " + accuracy + " and cut against its own case"
                 : bias < 25 && framed ? "are " + accuracy
-                : "are " + (bias >= 75 ? "very biased" : bias >= 50 ? "biased"
-                    : bias >= 25 ? "somewhat biased" : "balanced") + " and " + accuracy;
+                : biasWord(bias, score.path("honesty_score").asInt(), accuracy);
         }
         return clause + framingNote + unsupportedNote(score, unsupportedInPiece);
     }
@@ -747,10 +754,18 @@ final class ClaimScoring {
             : score >= 25 ? "dishonest" : "very dishonest";
     }
 
-    static String biasLabel(int score) {
-        return score >= 75 ? "very biased"
-            : score >= 50 ? "biased"
-            : score >= 25 ? "somewhat biased"
+    /** The headline clause for a lean: a bias word only when the honesty lost earns it. */
+    private static String biasWord(int bias, int honesty, String accuracy) {
+        String label = biasLabel(bias, honesty);
+        return label.endsWith("biased") ? "are " + label + " and " + accuracy
+            : bias >= 25 ? "are " + accuracy : "are balanced and " + accuracy;
+    }
+
+    static String biasLabel(int score, int honesty) {
+        boolean strong = honesty < BIASED_HONESTY_CEILING;
+        return score >= 75 && strong ? "very biased"
+            : score >= 50 && strong ? "biased"
+            : score >= 25 && honesty < SOMEWHAT_BIASED_HONESTY_CEILING ? "somewhat biased"
             : score > -25 ? "no consistent lean" : "errs against their own case";
     }
 
