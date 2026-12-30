@@ -67,7 +67,78 @@ R2_DONE_RE = re.compile(r"R2 sync (complete|FAILED)\b")
 # the backstop path is invisible to this tool: it looks like nothing is happening post-ETL.
 XSCHEMA_TRIGGER_RE = re.compile(
     r"running x-schema\.sh explicitly|x-schema: sweeping every registered source")
+# "[backlog-...] coded 220000/653312 (65/sec, 3395s)" progress of the chunk sweep.
+PROGRESS_RE = re.compile(r"\b(\d+)/(\d+)\b")
 WINDOW_COMPLETE_RE = re.compile(r"===\s+\S+\s+window complete\s+===\s*$")
+
+
+def live_pids(needle, runs_dir=None):
+    """Pids of this user's processes whose command line contains ``needle``.
+
+    Read from the scheduler's own /proc view when one exists (see _scheduler_view), so a terminal
+    started before the data disk was mounted still sees the live processes."""
+    me = os.getuid()
+    found = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == os.getpid():
+            continue
+        try:
+            if os.stat("/proc/%s" % pid).st_uid != me:
+                continue
+            with open("/proc/%s/cmdline" % pid, "rb") as fh:
+                cmd = fh.read()
+        except OSError:
+            continue
+        if needle.encode() in cmd and b"pool_status.py" not in cmd:
+            found.append(int(pid))
+    return found
+
+
+def _proc_env(pid):
+    try:
+        with open("/proc/%s/environ" % pid, "rb") as fh:
+            raw = fh.read()
+    except OSError:
+        return {}
+    env = {}
+    for item in raw.split(b"\0"):
+        k, sep, v = item.partition(b"=")
+        if sep:
+            env[k.decode("utf-8", "replace")] = v.decode("utf-8", "replace")
+    return env
+
+
+def pool_origin(path):
+    """What started the pool writing ``path``: a reload job or the scheduled phase.
+
+    A live process holding the pool log open is the pool; its CLAUDE_ISSUE and GOVDATA_TABLES
+    name the reload. Without one the log came from the scheduler, whose phase is in the name of
+    the scheduled-*.log beside it."""
+    target = os.path.realpath(path)
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            fds = os.listdir("/proc/%s/fd" % pid)
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                if os.path.realpath("/proc/%s/fd/%s" % (pid, fd)) != target:
+                    continue
+            except OSError:
+                continue
+            env = _proc_env(pid)
+            issue, tables = env.get("CLAUDE_ISSUE"), env.get("GOVDATA_TABLES")
+            if issue and tables:
+                return "reload #%s · tables %s" % (issue, tables)
+    runs_dir = os.path.dirname(os.path.abspath(path))
+    sched = glob.glob(os.path.join(runs_dir, "scheduled-*.log"))
+    if sched:
+        m = re.match(r"scheduled-([a-z0-9]+)-", os.path.basename(max(sched, key=os.path.getmtime)))
+        if m:
+            return "scheduled %s" % m.group(1)
+    return None
 
 
 class C:
@@ -320,7 +391,7 @@ def r2_panel(runs_dir):
     if not lines:
         return []
     done = bool(R2_DONE_RE.search(lines[-1]))
-    active = (not done) and age < 300
+    active = (not done) and bool(live_pids("sync-to-r2.sh"))
     if active:
         out = [f"\n{C.BOLD}R2 SYNC — {C.CYAN}running (last output {_fmt_age(age)} ago){C.RESET}"]
         for ln in lines:
@@ -328,8 +399,10 @@ def r2_panel(runs_dir):
                 ln = ln[:113] + "..."
             out.append(f"  {C.GREY}{ln}{C.RESET}")
         return out
-    tag = "idle" if done else "no update"
-    return [f"\n{C.GREY}R2 SYNC — {tag} (last activity {_fmt_age(age)} ago) · {lines[-1][:90]}{C.RESET}"]
+    if done:
+        return [f"\n{C.GREY}R2 SYNC — idle (last activity {_fmt_age(age)} ago) · {lines[-1][:90]}{C.RESET}"]
+    return [f"\n{C.GREY}R2 SYNC — {C.YELLOW}stopped{C.GREY} {_fmt_age(age)} ago, not finished"
+            f" · {lines[-1][:90]}{C.RESET}"]
 
 
 def x_schema_status(runs_dir):
@@ -370,6 +443,16 @@ def x_schema_panel(runs_dir):
     if info["done"]:
         return [f"\n{C.GREY}X-SCHEMA — complete "
                 f"(from {os.path.basename(info['path'])}, {_fmt_age(age)} ago){C.RESET}"]
+    if not live_pids("x-schema.sh"):
+        progress = ""
+        for ln in reversed(info["lines"]):
+            m = PROGRESS_RE.search(ln)
+            if m:
+                progress = f", reached {m.group(1)}/{m.group(2)}"
+                break
+        return [f"\n{C.BOLD}X-SCHEMA (entity-bridge sweep) — {C.YELLOW}stopped{C.RESET}"
+                f" {_fmt_age(age)} ago{progress} (process not running, "
+                f"from {os.path.basename(info['path'])})"]
     out = [f"\n{C.BOLD}X-SCHEMA (entity-bridge sweep) — "
            f"{C.CYAN}running (last output {_fmt_age(age)} ago){C.RESET}"]
     for ln in info["lines"]:
@@ -402,6 +485,9 @@ def render(path, color):
                    f"{C.GREY}updated {int(age)}s ago{stale}{C.RESET}")
     if elapsed:
         out.append(f"  {C.BOLD}Elapsed {elapsed}{C.RESET}")
+    origin = pool_origin(path)
+    if origin:
+        out.append(f"  {C.GREY}Started by: {origin}{C.RESET}")
 
     if not last_status:
         out.append(f"{C.YELLOW}No status line parsed yet — pool may be starting up.{C.RESET}")
