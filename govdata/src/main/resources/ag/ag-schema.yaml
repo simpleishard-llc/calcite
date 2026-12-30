@@ -370,6 +370,17 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # The annual Land Values and Cash Rents surveys publish in the data year itself (late July and
+  # August of the year they describe), so the axis reaches the current year with no lag: the 2026
+  # Land Values Summary of 2026-07-31 is year=2026 in QuickStats. Years whose COUNTY or STATE
+  # grain QuickStats does not hold answer HTTP 400 and are skipped.
+  nass_land_year_range: &nass_land_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1994
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # NASS livestock slaughter reaches back to 1925 at NATIONAL grain (confirmed live 2026-12-20,
   # CATTLE SLAUGHTERED, 1925 returns annual + monthly head and dressed weights). One request
   # per year, so a full backfill is ~100 calls; the 2010 default start keeps scheduled runs to
@@ -1685,7 +1696,14 @@ partitionedTables:
       checkedAt: "2026-12-29T17:23:01Z"
     partitions: *nass_partitions
     comment: >
-      USDA NASS QuickStats agricultural land value and tenure statistics. The
+      USDA NASS QuickStats agricultural land value, cash rent and tenure statistics, at
+      COUNTY, STATE and NATIONAL grain (national rows have agg_level_desc='NATIONAL',
+      state_alpha='US'). Cash rent per acre is commodity_desc='RENT' with statisticcat_desc
+      'EXPENSE' and unit_desc '$ / ACRE' (short_desc 'RENT, CASH, CROPLAND' / 'CROPLAND,
+      IRRIGATED' / 'CROPLAND, NON-IRRIGATED' / 'PASTURELAND'); commodity_desc='RENT' also
+      carries the NASS Prices Paid rent index (group_desc='PRICES PAID'). The Land Values
+      and Cash Rents surveys publish in the data year itself, so the current year is
+      held once NASS releases it (Land Values 2026: 2026-07-31). The
       farm-consolidation-vs-land-value question this table exists for: filter
       source_desc='SURVEY' + statisticcat_desc='ASSET VALUE' + unit_desc='$ / ACRE'
       for the annual per-acre land value series (class_desc breaks it out by
@@ -1703,9 +1721,12 @@ partitionedTables:
     dimensions:
       type:
         - nass_land_values
-      agg_level_desc: *nass_agg_levels
-      state_alpha: *nass_states
-      year: *nass_year_range
+      commodity_desc:
+        type: list
+        values: ["AG LAND", "RENT"]
+      agg_level_desc: *nass_crop_agg_levels
+      state_alpha: *nass_crop_states
+      year: *nass_land_year_range
 
     columns: *nass_columns
 
@@ -1717,8 +1738,7 @@ partitionedTables:
         key: "${AGR_NASS_API_KEY}"
         format: "JSON"
         sector_desc: "ECONOMICS"
-        group_desc: "FARMS & LAND & ASSETS"
-        commodity_desc: "AG LAND"
+        commodity_desc: "{commodity_desc}"
         agg_level_desc: "{agg_level_desc}"
         state_alpha: "{state_alpha}"
         year: "{effective_year}"

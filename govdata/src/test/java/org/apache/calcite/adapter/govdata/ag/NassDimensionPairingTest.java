@@ -49,7 +49,8 @@ class NassDimensionPairingTest {
     expected.put("nass_livestock_inventory", 50 + 53);
     expected.put("nass_farm_operations", 50 + 53);
     expected.put("nass_producer_demographics", 50 + 53);
-    expected.put("nass_land_values", 50 + 53);
+    // AG LAND and RENT, each requested at COUNTY, STATE and NATIONAL grain.
+    expected.put("nass_land_values", 2 * (50 + 53 + 1));
 
     int checked = 0;
     for (Object t : (List<Object>) schema.get("partitionedTables")) {
