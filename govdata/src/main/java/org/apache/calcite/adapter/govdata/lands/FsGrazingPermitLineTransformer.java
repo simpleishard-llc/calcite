@@ -23,7 +23,11 @@ import java.util.Map;
 public class FsGrazingPermitLineTransformer extends AbstractGrazingTransformer {
 
   @Override protected String recordKey(Map<String, Object> row) {
-    return row.get("allotment_cn") + "|" + row.get("permit_cn") + "|" + row.get("line_number");
+    // The source lists one permit line under each managing unit that shares the allotment
+    // (e.g. a Bighorn NF and an Alaska Region copy of the same allotment/permit/line), so the
+    // managing unit is part of the key.
+    return row.get("allotment_cn") + "|" + row.get("permit_cn") + "|" + row.get("line_number")
+        + "|" + row.get("managing_org_id");
   }
 
   @Override protected Map<String, Object> mapAttributes(JsonNode a) {

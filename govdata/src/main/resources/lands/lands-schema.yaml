@@ -3175,7 +3175,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/6/query?where=1%3D1&outFields=allot_cn,permit_cn,line_nbr,allot_id,allot_name,allot_status,forest_name,district_name,managing_org_id,permit_type,issue_date,line_status,line_type,livestock_kind,livestock_class,livestock_nbr,from_date,to_date,head_months,au_factor,aum&returnGeometry=false&orderByFields=allot_cn,permit_cn,line_nbr,objectid&resultRecordCount=500&f=json"
+      url: "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RangeManagement_01/MapServer/6/query?where=1%3D1&outFields=allot_cn,permit_cn,line_nbr,allot_id,allot_name,allot_status,forest_name,district_name,managing_org_id,permit_type,issue_date,line_status,line_type,livestock_kind,livestock_class,livestock_nbr,from_date,to_date,head_months,au_factor,aum&returnGeometry=false&orderByFields=allot_cn,permit_cn,line_nbr,managing_org_id,objectid&resultRecordCount=500&f=json"
       method: GET
       response:
         format: json
@@ -3443,7 +3443,7 @@ constraints:
     primaryKey: [allotment_cn]
 
   fs_grazing_permit_lines:
-    primaryKey: [allotment_cn, permit_cn, line_number]
+    primaryKey: [allotment_cn, permit_cn, line_number, managing_org_id]
     foreignKeys:
       - columns: [allotment_cn]
         targetTable: fs_grazing_allotments

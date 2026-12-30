@@ -99,6 +99,17 @@ class GrazingTransformerTest {
     assertEquals("2023-12-13", rows.get(0).get("issue_date"));
   }
 
+  @Test void keepsPermitLineOfEachManagingUnit() throws IOException {
+    String line = "{\"attributes\":{\"allot_cn\":\"1.1\",\"permit_cn\":\"7\",\"line_nbr\":1,"
+        + "\"forest_name\":\"BIGHORN NATIONAL FOREST\",\"managing_org_id\":\"020201\"}}";
+    String other = line.replace("BIGHORN NATIONAL FOREST", "R10, ALASKA REGION")
+        .replace("020201", "10");
+    List<Map<String, Object>> rows = run(new FsGrazingPermitLineTransformer(), line, line, other);
+    assertEquals(2, rows.size());
+    assertEquals("020201", rows.get(0).get("managing_org_id"));
+    assertEquals("10", rows.get(1).get("managing_org_id"));
+  }
+
   @Test void keepsEveryBlmPolygon() throws IOException {
     String polygon = "{\"attributes\":{\"GlobalID\":\"{A}\",\"ST_ALLOT\":\"AZ00000\","
         + "\"LAST_EDITED_EPOCH_TIME\":1790008897762}" + SHAPE + "}";

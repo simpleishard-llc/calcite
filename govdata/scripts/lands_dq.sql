@@ -1604,7 +1604,7 @@ INSERT INTO dq_results
 SELECT 'lands', 'fs_grazing_permit_lines', 'T8_no_pk_duplication',
   CASE WHEN total_rows = distinct_pk_rows THEN 'pass' ELSE 'fail' END,
   total_rows, distinct_pk_rows, 'Rows must equal distinct primary keys'
-FROM (SELECT COUNT(*) AS total_rows, COUNT(DISTINCT (allotment_cn, permit_cn, line_number)) AS distinct_pk_rows FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true));
+FROM (SELECT COUNT(*) AS total_rows, COUNT(DISTINCT (allotment_cn, permit_cn, line_number, managing_org_id)) AS distinct_pk_rows FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/lands/fs_grazing_permit_lines', allow_moved_paths := true));
 
 INSERT INTO dq_results
 SELECT 'lands', 'fs_grazing_permit_lines', 'T7_negative_use',
