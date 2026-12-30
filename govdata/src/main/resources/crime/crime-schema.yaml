@@ -617,7 +617,12 @@ partitionedTables:
     dimensions:
       type:
         - pe_by_agency
-      year: *crime_long_year_range
+      year:
+        <<: *crime_long_year_range
+        # CDE publishes this year's per-agency PE only after the year closes; until then every
+        # ORI returns an all-null envelope, so dispatching the open year costs one call per
+        # agency (~19k) for zero rows.
+        dataLag: 1
       state_abbr: *all_state_abbrs
 
     columns:
