@@ -5147,11 +5147,17 @@ SELECT 'law', 'clemency_grants', 'T1_existence',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true));
 
 -- T2: the five DOJ pages list 669 rows (Trump 2017-21: 144 pardons + 94 commutations; Biden: 76 + 183;
--- Trump 2025-present: 172). Floor sits below that to allow for page edits.
+-- Trump 2025-present: 172). Floor sits below that to allow for page edits. A run scoped to later
+-- years (--start-year) loads only those years' rows, so the 600 floor applies only when the table
+-- reaches back to 2017; a scoped run needs at least 50 rows (2025 and 2026 alone held 256).
 INSERT INTO dq_results
 SELECT 'law', 'clemency_grants', 'T2_row_count',
-  CASE WHEN n >= 600 THEN 'pass' ELSE 'fail' END, n, 600, 'Expected at least 600 rows across 2017-present'
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true));
+  CASE WHEN n >= floor_n THEN 'pass' ELSE 'fail' END, n, floor_n,
+  CASE WHEN floor_n = 600 THEN 'Expected at least 600 rows across 2017-present'
+       ELSE 'Expected at least 50 rows in a run scoped to ' || min_year || '-present' END
+FROM (SELECT COUNT(*) AS n, MIN(year) AS min_year,
+             CASE WHEN MIN(year) <= 2017 THEN 600 ELSE 50 END AS floor_n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/clemency_grants', allow_moved_paths := true));
 
 -- T3: sample
 SELECT year, grant_date, president, clemency_type, recipient_name, recipient_count, district, sentence, offense, warrant_url
