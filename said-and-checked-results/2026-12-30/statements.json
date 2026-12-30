@@ -5897,10 +5897,47 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "false",
+   "finding": "Hoyer first won his House seat in a May 19, 1981 special election and was sworn in on June 3, 1981, in the 97th Congress. Durbin first won in 1982 and began serving on January 3, 1983, in the 98th Congress, so they were not in the same freshman class.",
+   "evidence": [
+    {
+     "label": "officials.house_election_results (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#house_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_name, district, special, runoff, stage, candidate, party_published, candidate_votes, total_votes, \"source\" FROM officials.house_election_results WHERE \"year\" BETWEEN 1976 AND 1984 AND (UPPER(candidate) LIKE '%HOYER%' OR UPPER(candidate) LIKE '%DURBIN%') ORDER BY \"year\", state_name, district, candidate"
+    },
+    {
+     "label": "officials.members (queried Dec. 30, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, name_last_first, congress, state_name, district, terms_json FROM officials.members WHERE bioguide_id IN ('H000874','D000563') ORDER BY bioguide_id, congress"
+    },
+    {
+     "label": "House History, Art & Archives: Hoyer",
+     "url": "https://history.house.gov/People/Listing/H/HOYER,-Steny-Hamilton-(H000874)/"
+    },
+    {
+     "label": "House History, Art & Archives: Durbin (matching excerpts)",
+     "url": "https://history.house.gov/People/Listing/D/DURBIN,-Richard-Joseph-(D000563)/"
+    },
+    {
+     "label": "Hoyer House press release, June 4, 2007 (sworn in June 3, 1981)",
+     "url": "https://hoyer.house.gov/content/hoyer-becomes-longest-serving-maryland-member-us-house"
+    },
+    {
+     "label": "Hoyer House biography",
+     "url": "https://hoyer.house.gov/about"
+    },
+    {
+     "label": "Roll Call, 2005, on the 1981 special election",
+     "url": "https://rollcall.com/2005/01/03/1981-hoyers-first-win-a-somber-election/"
+    },
+    {
+     "label": "Roll Call, December 29, 2026, the statement",
+     "url": "https://rollcall.com/2026/12/29/generational-change-congress-is-about-to-lose-decades-of-institutional-knowledge"
+    }
+   ],
+   "check_run": "q237/askamerica/2026-12-30"
   },
   {
    "id": 114,
