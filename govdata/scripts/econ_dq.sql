@@ -4933,6 +4933,60 @@ FROM (SELECT COUNT(*) AS dup FROM (
         GROUP BY 1,2,3 HAVING COUNT(*) > 1));
 
 -- ============================================================================
+-- state_minimum_wage_fred (FRED STTMINWG<state> annual state minimum wage, 49 series)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  CASE WHEN n > 0 THEN 'table is readable' ELSE 'table returned 0 rows — may not yet be ingested' END
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) LIMIT 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'row_count',
+  CASE WHEN n >= 1500 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1500',
+  CASE WHEN n >= 1500 THEN 'row count meets minimum' ELSE 'row count below minimum — ingestion may be incomplete or failed' END
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN n = 49 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '49',
+  'distinct STTMINWG series loaded'
+FROM (SELECT COUNT(DISTINCT series) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true));
+
+-- California is a state with a rate above the federal one and a published 2026 value.
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN v = 16.9 THEN 'pass' ELSE 'fail' END,
+  CAST(v AS VARCHAR), '16.9',
+  'STTMINWGCA value on 2026-01-01'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE series = 'STTMINWGCA' AND date = DATE '2026-01-01');
+
+-- No state rate is below the federal 5.15 floor or above 30 dollars an hour.
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'expected_values',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows with a minimum wage outside 5.15..30 dollars an hour'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) WHERE value < 5.15 OR value > 30);
+
+INSERT INTO dq_results
+SELECT 'econ', 'state_minimum_wage_fred', 'pk_duplicates',
+  CASE WHEN dup = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(dup AS VARCHAR), '0',
+  'duplicate (series, date) keys'
+FROM (SELECT COUNT(*) AS dup FROM (SELECT series, date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/state_minimum_wage_fred', allow_moved_paths := true) GROUP BY 1,2 HAVING COUNT(*) > 1));
+
+-- ============================================================================
 -- employment_cost_index (BLS ECI, quarterly, 8 series, 2001 onward)
 -- ============================================================================
 

@@ -10743,6 +10743,146 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # --- STATE MINIMUM WAGE (FRED) ---
+  - name: state_minimum_wage_fred
+    timeColumn: date  # January 1 of the rate year; this table has no column named 'year'
+    pattern: "type=state_minimum_wage_fred/series=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: series
+          type: VARCHAR
+    # One request per series returns its whole history (under 70 rows); rates change at most
+    # once a year, so the hash check skips the write on every other day.
+    freshness:
+      type: hash
+    comment: >
+      State minimum wage by year from FRED (series STTMINWG + the two-letter postal code, e.g.
+      STTMINWGCA, which FRED sources from the U.S. Department of Labor). Annual, one row per
+      (series, date): `date` is January 1 of the rate year and `value` is the state's minimum
+      hourly wage in dollars on that date. Use it for 2025 and later rates. The series run to
+      2026 and answer 'what is the minimum wage in a state this year' and 'which states raised it
+      on January 1'. 49 series: 45 states, the District of Columbia (STTMINWGDC), Puerto Rico
+      (PR), Guam (GU) and the U.S. Virgin Islands (VI). The state is the last two letters of
+      `series`. This is not the same measure as fiscal.state_minimum_wage_history (DOL's own
+      published history, 1968 to 2024, which stops at 2024 because DOL has not published a
+      later column): for 2020 to 2024, 213 of 234 comparable state-year values match, and the
+      rest differ. A state with no state minimum wage law, or a state rate below the federal
+      one, shows the federal $7.25 here (Georgia and Wyoming read 7.25 where DOL's table shows
+      the state's own 5.15), and some state-years differ by a dollar (Connecticut 2023: 14.00
+      here, 15.00 in DOL's table). Do not splice the two tables into one series, because a
+      year-over-year change across the join would be wrong for those states. No series exists
+      for Alabama, Louisiana, Mississippi, South Carolina or Tennessee (no state minimum wage
+      law, so the federal rate applies) or for the nation: there is no federal row. The
+      Georgia (GA) and Wyoming (WY) series stop at 2023, with no 2025 or 2026 value.
+    dimensions:
+      type:
+        - state_minimum_wage_fred
+      series:
+        - STTMINWGAK
+        - STTMINWGAZ
+        - STTMINWGAR
+        - STTMINWGCA
+        - STTMINWGCO
+        - STTMINWGCT
+        - STTMINWGDE
+        - STTMINWGDC
+        - STTMINWGFL
+        - STTMINWGGA
+        - STTMINWGHI
+        - STTMINWGID
+        - STTMINWGIL
+        - STTMINWGIN
+        - STTMINWGIA
+        - STTMINWGKS
+        - STTMINWGKY
+        - STTMINWGME
+        - STTMINWGMD
+        - STTMINWGMA
+        - STTMINWGMI
+        - STTMINWGMN
+        - STTMINWGMO
+        - STTMINWGMT
+        - STTMINWGNE
+        - STTMINWGNV
+        - STTMINWGNH
+        - STTMINWGNJ
+        - STTMINWGNM
+        - STTMINWGNY
+        - STTMINWGNC
+        - STTMINWGND
+        - STTMINWGOH
+        - STTMINWGOK
+        - STTMINWGOR
+        - STTMINWGPA
+        - STTMINWGRI
+        - STTMINWGSD
+        - STTMINWGTX
+        - STTMINWGUT
+        - STTMINWGVT
+        - STTMINWGVA
+        - STTMINWGWA
+        - STTMINWGWV
+        - STTMINWGWI
+        - STTMINWGWY
+        - STTMINWGPR
+        - STTMINWGGU
+        - STTMINWGVI
+
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: >
+          FRED series id (partition column): STTMINWG + the jurisdiction's two-letter postal
+          code, e.g. STTMINWGNY = New York. Filter on it to pick a state.
+      - *date_column
+      - name: value
+        type: double
+        nullable: true
+        comment: State minimum hourly wage in U.S. dollars on January 1 of `date`'s year
+
+    source:
+      type: http
+      url: "https://api.stlouisfed.org/fred/series/observations"
+      method: GET
+      parameters:
+        api_key: "{env:FRED_API_KEY}"
+        file_type: "json"
+        series_id: "{series}"
+        limit: "100000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        hostWide: true
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 5
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.FredResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=state_minimum_wage_fred/series=*/"
+      partition:
+        columns: [type, series]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: state_minimum_wage_fred
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   # --- WORLD INDICATORS ---
   - name: world_indicators
     timeColumn: date  # observation time; this table has no column named 'year'
