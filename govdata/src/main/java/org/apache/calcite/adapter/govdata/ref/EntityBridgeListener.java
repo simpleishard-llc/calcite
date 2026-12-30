@@ -45,13 +45,16 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * Builds the cross-schema entity-resolution bridge described in {@code entity-resolution-plan.md}
@@ -927,13 +930,42 @@ public class EntityBridgeListener implements TableLifecycleListener {
     String ta = "person_stage_" + i;
     String tb = "person_stage_" + j;
     String sql =
-        "WITH exact AS ("
+        "WITH names_a AS ("
+        + "  SELECT last_name, first_name, count(*) AS n FROM " + ta
+        + "  GROUP BY last_name, first_name"
+        + "), names_b AS ("
+        + "  SELECT last_name, first_name, count(*) AS n FROM " + tb
+        + "  GROUP BY last_name, first_name"
+        // Same last and first name, and no contradiction: when both sides carry a middle name
+        // its first letter must agree. A contradiction is not a lead and is not written.
+        + "), name_pairs AS ("
         + "  SELECT a.source_key AS a_key, a.name_raw AS a_name, "
         + "         b.source_key AS b_key, b.name_raw AS b_name, "
-        + "         'exact_normalized' AS match_method, 'high' AS match_confidence, "
-        + "         1.0 AS match_score "
+        + "         (a.middle_name <> '' AND b.middle_name <> '') AS middle_agrees, "
+        + "         na.n AS a_name_n, nb.n AS b_name_n "
         + "  FROM " + ta + " a JOIN " + tb + " b "
-        + "    ON a.last_name = b.last_name AND a.first_name = b.first_name"
+        + "    ON a.last_name = b.last_name AND a.first_name = b.first_name "
+        + "  JOIN names_a na ON na.last_name = a.last_name AND na.first_name = a.first_name "
+        + "  JOIN names_b nb ON nb.last_name = b.last_name AND nb.first_name = b.first_name "
+        + "  WHERE a.middle_name = '' OR b.middle_name = '' "
+        + "     OR left(a.middle_name, 1) = left(b.middle_name, 1)"
+        + "), name_pairs_counted AS ("
+        + "  SELECT *, count(*) OVER (PARTITION BY a_key) AS a_links, "
+        + "         count(*) OVER (PARTITION BY b_key) AS b_links FROM name_pairs"
+        // A link is confirmed only when it is the single candidate for both IDs. An agreeing
+        // middle name is the second signal for 'high'; with none, the name must also be the
+        // only one of its kind in both sources ('medium'). Anything else is an unmerged lead.
+        + "), exact AS ("
+        + "  SELECT a_key, a_name, b_key, b_name, "
+        + "         CASE WHEN a_links = 1 AND b_links = 1 AND (middle_agrees "
+        + "                   OR (a_name_n = 1 AND b_name_n = 1)) "
+        + "              THEN 'exact_normalized' ELSE 'exact_normalized_ambiguous' END "
+        + "              AS match_method, "
+        + "         CASE WHEN a_links = 1 AND b_links = 1 AND middle_agrees THEN 'high' "
+        + "              WHEN a_links = 1 AND b_links = 1 AND a_name_n = 1 AND b_name_n = 1 "
+        + "              THEN 'medium' ELSE 'low' END AS match_confidence, "
+        + "         1.0 AS match_score "
+        + "  FROM name_pairs_counted"
         + "), block_sizes_a AS ("
         + "  SELECT last_name, count(*) AS n FROM " + ta + " GROUP BY last_name"
         + "), block_sizes_b AS ("
@@ -977,7 +1009,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
    * both simultaneously was enough to exhaust this worker's remaining ~1.5GB free heap once the
    * person-type registry grew to 7 sources.
    */
-  private CloseableRowIterator pivotPerson(Connection conn,
+  CloseableRowIterator pivotPerson(Connection conn,
       List<Map<String, Object>> personBridgeRows, List<Integer> materializedPersonIdx)
       throws SQLException {
     UnionFind uf = new UnionFind();
@@ -1000,12 +1032,55 @@ public class EntityBridgeListener implements TableLifecycleListener {
       }
     }
 
+    // Only confirmed links merge; 'low' rows stay in entity_person_bridge as leads. Strongest
+    // links first, then by key, so which of two competing links wins does not depend on row order.
+    List<Map<String, Object>> confirmed = new ArrayList<Map<String, Object>>();
     for (Map<String, Object> row : personBridgeRows) {
+      String confidence = (String) row.get("match_confidence");
+      if ("high".equals(confidence) || "medium".equals(confidence)) {
+        confirmed.add(row);
+      }
+    }
+    Collections.sort(confirmed, new Comparator<Map<String, Object>>() {
+      @Override public int compare(Map<String, Object> x, Map<String, Object> y) {
+        int c = ((String) x.get("match_confidence")).compareTo((String) y.get("match_confidence"));
+        if (c != 0) {
+          return c;
+        }
+        c = personLinkKey(x).compareTo(personLinkKey(y));
+        return c;
+      }
+    });
+
+    // The source columns already in each group, by root: a group never takes a second ID from a
+    // source, so every ID keeps a row of its own and none is overwritten when the row is built.
+    Map<String, Set<String>> groupColumns = new HashMap<String, Set<String>>();
+    for (Map<String, Object> row : confirmed) {
       String nodeA = nodeId((String) row.get("source_a_schema"), (String) row.get("source_a_table"),
           (String) row.get("source_a_key"));
       String nodeB = nodeId((String) row.get("source_b_schema"), (String) row.get("source_b_table"),
           (String) row.get("source_b_key"));
+      String rootA = uf.find(nodeA);
+      String rootB = uf.find(nodeB);
+      if (rootA.equals(rootB)) {
+        continue;
+      }
+      Set<String> columnsA = groupColumns.get(rootA);
+      if (columnsA == null) {
+        columnsA = new HashSet<String>(Collections.singleton(mentionCanonicalColumn.get(rootA)));
+      }
+      Set<String> columnsB = groupColumns.get(rootB);
+      if (columnsB == null) {
+        columnsB = new HashSet<String>(Collections.singleton(mentionCanonicalColumn.get(rootB)));
+      }
+      if (!Collections.disjoint(columnsA, columnsB)) {
+        continue;
+      }
       uf.union(nodeA, nodeB);
+      columnsA.addAll(columnsB);
+      groupColumns.remove(rootA);
+      groupColumns.remove(rootB);
+      groupColumns.put(uf.find(nodeA), columnsA);
       String confidence = (String) row.get("match_confidence");
       updateBest(bestConfidence, nodeA, confidence);
       updateBest(bestConfidence, nodeB, confidence);
@@ -1076,6 +1151,13 @@ public class EntityBridgeListener implements TableLifecycleListener {
     @Override public void close() {
       // No JDBC resources held directly; nothing to release.
     }
+  }
+
+  private static String personLinkKey(Map<String, Object> row) {
+    return nodeId((String) row.get("source_a_schema"), (String) row.get("source_a_table"),
+        (String) row.get("source_a_key")) + "|"
+        + nodeId((String) row.get("source_b_schema"), (String) row.get("source_b_table"),
+            (String) row.get("source_b_key"));
   }
 
   private static void updateBest(Map<String, String> map, String node, String confidence) {
@@ -1753,7 +1835,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
   /** Common contract for {@code writeTableStreaming}'s two row sources — a raw ResultSet
    *  stream and a Java-side reduce over one (see {@link ResultSetIterator}, {@link
    *  PivotOrgIterator}). No checked exceptions on close(): neither implementation throws one. */
-  private interface CloseableRowIterator extends Iterator<Map<String, Object>>, AutoCloseable {
+  interface CloseableRowIterator extends Iterator<Map<String, Object>>, AutoCloseable {
     long count();
 
     @Override void close();
