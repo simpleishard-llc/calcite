@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -89,7 +90,15 @@ public class DuckDbExtensionInstaller {
           LOGGER.warn("Extension resource not found: {}", resourcePath);
           continue;
         }
-        Files.copy(is, target);
+        // Extract beside the target and move into place atomically: another JVM sharing
+        // ~/.duckdb must never see (and LOAD) a half-written extension at the final path.
+        Path part = Files.createTempFile(target.getParent(), ext + ".", ".part");
+        try {
+          Files.copy(is, part, StandardCopyOption.REPLACE_EXISTING);
+          Files.move(part, target, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+          Files.deleteIfExists(part);
+        }
         extracted++;
         LOGGER.debug("Extracted DuckDB extension: {} to {}", ext, target);
       } catch (IOException e) {
