@@ -813,6 +813,13 @@ partitionedTables:
       published under any CDE signed-URL key). Includes officers per 1,000
       population, male/female officer and civilian counts, and population coverage.
 
+      **Known FBI source error**: Oregon 2011 is wrong at the source. The state row is the FBI's
+      own aggregate (10,491 male and 11,618 female officers, 8.05 per 1,000, against about 2.6
+      in 2010 and 2012) and includes round-number agency submissions that are implausible:
+      Mount Angel PD OR0240800 (5,000 male officers), Woodburn PD OR0240500 (9,000 female
+      officers) and Silverton PD OR0240300 (2,000 female officers). The state row is kept as the
+      FBI publishes it; the three agency rows are NULL in cde_police_employment_by_agency.
+
     dimensions:
       type:
         - pe
@@ -952,6 +959,8 @@ partitionedTables:
       Kendall PD WI0420400 2024 (186 male officers). For these rows the four employee counts and
       officers_per_1000 are NULL and participated_population is kept. The list is
       source.suppressedAgencyYears.
+      The state-grain cde_police_employment row for Oregon 2011 still includes these three
+      submissions, so its counts will not equal the sum of this table for that state and year.
 
     dimensions:
       type:
