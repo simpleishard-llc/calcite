@@ -21,6 +21,8 @@ import org.apache.calcite.adapter.govdata.DuckDbExtensionInstaller;
 import org.apache.calcite.adapter.govdata.GovDataException;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -106,7 +108,13 @@ final class PublishedTables {
   Connection open() throws SQLException {
     Connection conn = AbstractGovDataDownloader.getDuckDBConnection(storageProvider);
     try (Statement stmt = conn.createStatement()) {
-      stmt.execute("LOAD '" + DuckDbExtensionInstaller.getLocalExtensionPath("iceberg") + "'");
+      String extension = DuckDbExtensionInstaller.getLocalExtensionPath("iceberg");
+      if (!Files.exists(Paths.get(extension))) {
+        // Nothing bundles iceberg into the jar: DuckDB's own INSTALL provisions it into the
+        // directory LOAD reads, so a host that has never installed it must do so first.
+        stmt.execute("INSTALL iceberg");
+      }
+      stmt.execute("LOAD '" + extension + "'");
     } catch (SQLException e) {
       conn.close();
       throw e;
