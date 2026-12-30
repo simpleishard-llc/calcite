@@ -28,6 +28,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -52,6 +55,20 @@ class FileSourceTest {
   @BeforeEach
   void setUp() {
     storageProvider = new LocalFileStorageProvider();
+  }
+
+  @Test void testBrotliParquetIsRefused() throws Exception {
+    Path file = tempDir.resolve("b.parquet");
+    try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
+         Statement st = conn.createStatement()) {
+      st.execute("COPY (SELECT 1 AS a) TO '" + file + "' (FORMAT PARQUET, CODEC 'BROTLI')");
+    }
+    FileSource source =
+        new FileSource(FileSourceConfig.builder().path(file.toString()).format("parquet").build(),
+            storageProvider);
+    IOException e =
+        assertThrows(IOException.class, () -> source.fetch(new HashMap<String, String>()));
+    assertTrue(e.getMessage().contains("CVE-2026-111497"), e.getMessage());
   }
 
   @Test void testReadExcelFile() throws IOException {

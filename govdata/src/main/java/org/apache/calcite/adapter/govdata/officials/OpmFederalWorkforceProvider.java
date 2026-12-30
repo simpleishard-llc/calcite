@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.officials;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.ParquetCodecGuard;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.RawCache;
@@ -194,6 +195,7 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
     try (Connection conn = DuckDbSpill.openInMemory();
          Statement init = conn.createStatement()) {
       init.execute("PRAGMA memory_limit='2GB'");
+      ParquetCodecGuard.rejectBrotli(conn, parquet.getAbsolutePath());
       try (PreparedStatement ps = conn.prepareStatement(AGGREGATE_SQL)) {
         ps.setString(1, parquet.getAbsolutePath());
         try (ResultSet rs = ps.executeQuery()) {

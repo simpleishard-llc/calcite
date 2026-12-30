@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.disasters;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.ParquetCodecGuard;
 import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
@@ -223,6 +224,7 @@ public class FemaIhpRegistrationsProvider implements CachingDataProvider {
     try (Connection conn = DuckDbSpill.openInMemory();
          Statement init = conn.createStatement()) {
       init.execute("PRAGMA memory_limit='4GB'");
+      ParquetCodecGuard.rejectBrotli(conn, parquet.getAbsolutePath());
       init.execute("CREATE TEMP TABLE declared (disaster_number INTEGER, state_abbr VARCHAR, "
           + "county VARCHAR, code VARCHAR)");
       loadDeclaredCodes(conn, parquet, lookup);

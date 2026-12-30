@@ -14,7 +14,7 @@ dependencies = [
     "python-dateutil",
     "duckdb",
     "jpype1",
-    "pyarrow",
+    "pyarrow>=26.0.1",  # older wheels bundle a vulnerable Brotli decoder (CVE-2026-111497)
 ]
 
 [project.optional-dependencies]

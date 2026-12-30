@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.etl;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.ParquetCodecGuard;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 
@@ -30,6 +31,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -204,15 +206,26 @@ public class FileSource implements DataSource {
    */
   private Iterator<Map<String, Object>> readParquet(String path) throws IOException {
     String sql = String.format("SELECT * FROM read_parquet('%s')", escapePath(path));
-    return executeDuckDbQuery(sql);
+    return executeDuckDbQuery(sql, path);
   }
 
   /**
    * Executes DuckDB query and returns results as iterator.
    */
   private Iterator<Map<String, Object>> executeDuckDbQuery(String sql) throws IOException {
+    return executeDuckDbQuery(sql, null);
+  }
+
+  /**
+   * As {@link #executeDuckDbQuery(String)}; a non-null {@code parquetPath} is checked by
+   * {@link ParquetCodecGuard} before the query runs.
+   */
+  private Iterator<Map<String, Object>> executeDuckDbQuery(String sql, String parquetPath)
+      throws IOException {
+    Connection conn = null;
+    boolean opened = false;
     try {
-      Connection conn = DuckDbSpill.openInMemory();
+      conn = DuckDbSpill.openInMemory();
       Statement stmt = conn.createStatement();
 
       // Install and load httpfs for S3 support
@@ -222,10 +235,24 @@ public class FileSource implements DataSource {
       // Configure S3 credentials if available
       configureS3Credentials(stmt);
 
+      if (parquetPath != null) {
+        ParquetCodecGuard.rejectBrotli(conn, parquetPath);
+      }
+
       ResultSet rs = stmt.executeQuery(sql);
-      return new ResultSetIterator(conn, stmt, rs);
+      Iterator<Map<String, Object>> rows = new ResultSetIterator(conn, stmt, rs);
+      opened = true;
+      return rows;
     } catch (Exception e) {
       throw new IOException("Failed to read file via DuckDB: " + e.getMessage(), e);
+    } finally {
+      if (!opened && conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) {
+          LOGGER.warn("Failed to close DuckDB connection: {}", e.getMessage());
+        }
+      }
     }
   }
 

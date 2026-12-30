@@ -2148,10 +2148,10 @@ SELECT 'law', 'scotus_reports_cases', 'T7_text_not_letter_spaced',
 FROM (
   SELECT COUNT(*) AS n FROM (
     SELECT granule_id,
-           list_filter(string_split(regexp_replace(substr(opinion_text, 1, 2000), '\s+', ' ', 'g'), ' '), x -> x <> '') AS toks
+           list_filter(string_split(regexp_replace(substr(opinion_text, 1, 2000), '\s+', ' ', 'g'), ' '), lambda x: x <> '') AS toks
     FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/scotus_reports_cases', allow_moved_paths := true)
     WHERE opinion_text IS NOT NULL)
-  WHERE len(toks) >= 20 AND len(list_filter(toks, x -> len(x) = 1)) > 0.4 * len(toks)
+  WHERE len(toks) >= 20 AND len(list_filter(toks, lambda x: len(x) = 1)) > 0.4 * len(toks)
 );
 
 -- ────────────────────────────────────────────────────────────

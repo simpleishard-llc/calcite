@@ -318,6 +318,22 @@ class DuckDBJdbcSchemaFactoryDeepCoverageTest5 {
     m.invoke(null, conn);
   }
 
+  @Test void testOneFailedMacroDoesNotStopTheOthers() throws Exception {
+    Method m =
+        DuckDBJdbcSchemaFactory.class.getDeclaredMethod("registerSimilarityFunctions", Connection.class);
+    m.setAccessible(true);
+
+    Connection conn = mock(Connection.class);
+    Statement stmt = mock(Statement.class);
+    when(conn.createStatement()).thenReturn(stmt);
+    when(stmt.execute(contains("MACRO COSINE_SIMILARITY")))
+        .thenThrow(new SQLException("Binder Error"));
+
+    m.invoke(null, conn);
+    verify(stmt).execute(contains("MACRO COSINE_DISTANCE"));
+    verify(stmt).execute(contains("MACRO ARRAY_COSINE_SIMILARITY"));
+  }
+
   // ========== loadQueryExtensions ==========
 
   @Test void testLoadQueryExtensionsSuccess() throws Exception {
