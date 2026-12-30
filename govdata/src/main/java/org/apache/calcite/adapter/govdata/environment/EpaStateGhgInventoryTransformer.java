@@ -192,7 +192,6 @@ public class EpaStateGhgInventoryTransformer implements ResponseTransformer {
     private final ReadOnlySharedStringsTable strings;
     private final Map<String, double[]> sums = new LinkedHashMap<>();
     private final Map<String, String[]> keys = new HashMap<>();
-    private final Map<Integer, String> headers = new HashMap<>();
     private final Map<Integer, Integer> yearCols = new HashMap<>();
     private final Map<String, Integer> dimCols = new HashMap<>();
     private Map<Integer, String> rowCells = new HashMap<>();
