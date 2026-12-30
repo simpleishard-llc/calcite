@@ -9258,6 +9258,20 @@ constraints:
     # referenced: recipients are free-text names.
     foreignKeys: []
 
+  discharge_petitions:
+    # No foreign key to officials.members: sponsor_bioguide_id is read from the petition page and
+    # is null when the page names no member, so it is not a reliable reference.
+    primaryKey: [congress, petition_number]
+
+  discharge_petition_signatures:
+    # No foreign key to officials.members: bioguide_id is read from the Clerk's signature table and
+    # is not present on every row.
+    primaryKey: [congress, petition_number, signature_number]
+    foreignKeys:
+      - columns: [congress, petition_number]
+        targetTable: discharge_petitions
+        targetColumns: [congress, petition_number]
+
   member_roll_call_votes:
     # No primaryKey and no foreign key: older House files carry no bioguide_id, so a member is not
     # identified by one column across the whole table, and bill_recorded_votes declares no primary
