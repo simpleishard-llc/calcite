@@ -11040,8 +11040,11 @@ public class McpServer {
             + "and one resting on evidence that contradicts it counts for nothing. Honesty "
             + "cannot exceed the credit of the party's central claim by more than "
             + ClaimScoring.CENTRAL_CAP_MARGIN + " points. Bias is the "
-            + "net share of a party's error that favours their own case (+100 every error "
-            + "helps it, 0 no lean, negative errors cut against it). Both describe this "
+            + "credit lost to errors that favour a party's own case, net of those that cut "
+            + "against it, as a share of all its checked claims (+100 every claim lost all "
+            + "its credit in the party's favour, 0 no lean). A biased label also needs "
+            + "honesty below " + ClaimScoring.BIASED_HONESTY_CEILING + " (somewhat biased: "
+            + ClaimScoring.SOMEWHAT_BIASED_HONESTY_CEILING + "). Both describe this "
             + "article only, are not characterized below " + ClaimScoring.MIN_FOR_LABEL
             + " claims or errors, and do not measure what the piece left out.</p>\n"
             + "<h3>Claim detail</h3>\n" + details;

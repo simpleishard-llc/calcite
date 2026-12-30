@@ -336,8 +336,8 @@ final class ClaimScoring {
      * One scored block's result: how many claims were graded and how many could not be, the
      * honesty score (0-100, the mean credit of the claims checked against evidence, capped by
      * the central claim; an 'unsupported' claim was never shown false, so it is left out of
-     * honesty, accuracy and bias and counted beside them) with its characterization, the bias score (-100 to 100, the net share of the
-     * error that favours the party's own case) with its characterization, how many of the
+     * honesty, accuracy and bias and counted beside them) with its characterization, the bias score (-100 to 100, the net credit lost to
+     * errors that favour the party's own case, as a share of all claims checked) with its characterization, how many of the
      * claims are personal attacks, and the numbers of the citejacked claims.
      */
     static ObjectNode score(JsonNode claims, String block) {
