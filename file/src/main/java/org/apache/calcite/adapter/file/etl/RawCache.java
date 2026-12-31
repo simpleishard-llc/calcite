@@ -79,6 +79,31 @@ public interface RawCache {
    */
   InputStream openStream(String key, ContentSupplier onMiss) throws IOException;
 
+  /**
+   * Reads what a provider stored under {@code key} with {@link #store}, for a provider that keeps
+   * an answer set it revises between runs rather than a download that is either present or not.
+   *
+   * @param key stable identity for the content within this batch
+   * @return a stream over the content, which the caller closes; null when nothing is stored, or
+   *     when the run is bypassing the cache and has not itself stored the entry
+   * @throws IOException if the storage cannot be read
+   */
+  default InputStream openStored(String key) throws IOException {
+    throw new UnsupportedOperationException("this RawCache does not keep provider state");
+  }
+
+  /**
+   * Stores {@code content} under {@code key}, replacing any earlier entry. A handle that has no
+   * storage to write keeps nothing.
+   *
+   * @param key stable identity for the content within this batch
+   * @param content the whole entry
+   * @throws IOException if the entry cannot be written
+   */
+  default void store(String key, byte[] content) throws IOException {
+    throw new UnsupportedOperationException("this RawCache does not keep provider state");
+  }
+
   /** Produces content for a cache miss. */
   @FunctionalInterface
   interface ContentSupplier {
@@ -112,6 +137,13 @@ public interface RawCache {
       @Override public InputStream openStream(String key, ContentSupplier onMiss)
           throws IOException {
         return onMiss.open();
+      }
+
+      @Override public InputStream openStored(String key) {
+        return null;
+      }
+
+      @Override public void store(String key, byte[] content) {
       }
 
       @Override public boolean isEnabled() {

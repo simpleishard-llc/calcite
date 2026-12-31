@@ -30,6 +30,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -89,6 +90,36 @@ public class StorageRawCacheTest {
     Map<String, String> v = new LinkedHashMap<String, String>();
     v.put("year", year);
     return v;
+  }
+
+  /** Stored provider state is replaced by a later store and read back by a later handle. */
+  @Test void storedStateIsReplacedAndReadBack(@TempDir Path tmp) throws Exception {
+    StorageProvider sp = new LocalFileStorageProvider();
+    String base = tmp.resolve("raw").toString() + "/shapes";
+
+    RawCache first = StorageRawCache.forBatch(config(true), batch("2024"), sp, base, false,
+        tmp.toFile());
+    assertNull(first.openStored("answers"));
+    first.store("answers", "one".getBytes(StandardCharsets.UTF_8));
+    first.store("answers", "two".getBytes(StandardCharsets.UTF_8));
+
+    RawCache later = StorageRawCache.forBatch(config(true), batch("2024"), sp, base, false,
+        tmp.toFile());
+    assertEquals("two", new String(drain(later.openStored("answers")), StandardCharsets.UTF_8));
+  }
+
+  /** A bypassing run does not see state an earlier run left, only what it stored itself. */
+  @Test void bypassingHandleIgnoresStateItDidNotStore(@TempDir Path tmp) throws Exception {
+    StorageProvider sp = new LocalFileStorageProvider();
+    String base = tmp.resolve("raw").toString() + "/shapes";
+    StorageRawCache.forBatch(config(true), batch("2024"), sp, base, false, tmp.toFile())
+        .store("answers", "old".getBytes(StandardCharsets.UTF_8));
+
+    RawCache bypass = StorageRawCache.forBatch(config(true), batch("2024"), sp, base, true,
+        tmp.toFile());
+    assertNull(bypass.openStored("answers"));
+    bypass.store("answers", "new".getBytes(StandardCharsets.UTF_8));
+    assertEquals("new", new String(drain(bypass.openStored("answers")), StandardCharsets.UTF_8));
   }
 
   /** A miss downloads, stores the bytes, and serves them; the entry then exists on disk. */

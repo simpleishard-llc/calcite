@@ -1895,9 +1895,11 @@ partitionedTables:
       areas only where mapped) and NULL, with every zone column NULL, where no NFHL polygon
       covers the point: FEMA has not published a digital flood map there (unmapped, not
       "no flood risk") or the NBI coordinate is missing or off the map. Always count NULL
-      separately from false. The coordinate is the NBI latitude/longitude (the bridge midpoint),
+      separately from false. A bridge's answer is kept and looked up again when FEMA records a
+      Letter of Map Revision or a new FIRM panel over its location, or its coordinate changes.
+      The coordinate is the NBI latitude/longitude (the bridge midpoint),
       so a bridge spanning a floodway edge is classified by that one point. Snapshot of the
-      current NFHL at load time; the layer is republished in place as map revisions take effect
+      current NFHL; the layer is republished in place as map revisions take effect
       and carries no history, so this table does not show how exposure changed over map updates
       (see fema_nfhl_lomrs and fema_firm_panels for revision dates). Source: FEMA NFHL MapServer
       layer 28 at hazards.fema.gov, keyless; bridge coordinates from the BTS NTAD layer behind
@@ -1955,7 +1957,8 @@ partitionedTables:
       parallel: 1
       response:
         format: json
-      # One call per bridge; the provider reads the state's bridges from the BTS layer first.
+      # One call per bridge that has no stored answer or lies in a revised area; the provider
+      # reads the state's bridges from the BTS layer first.
       rateLimit:
         requestsPerSecond: 3
       rawCache:

@@ -16,6 +16,7 @@ import org.apache.calcite.adapter.file.util.LocalPaths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -187,6 +188,30 @@ final class StorageRawCache implements RawCache {
       if (temp.exists() && !temp.delete()) {
         LOGGER.debug("Could not delete temp file {}", temp);
       }
+    }
+  }
+
+  @Override public InputStream openStored(String key) throws IOException {
+    if (storageProvider == null || cacheDir == null) {
+      return null;
+    }
+    String entry = entryFor(key);
+    // An unreadable store fails the batch: reading it as "nothing stored" would discard the state.
+    if ((enabled || WRITTEN_THIS_RUN.contains(entry)) && storageProvider.exists(entry)) {
+      return storageProvider.openInputStream(entry);
+    }
+    return null;
+  }
+
+  @Override public void store(String key, byte[] content) throws IOException {
+    if (storageProvider == null || cacheDir == null) {
+      return;
+    }
+    String entry = entryFor(key);
+    storageProvider.createDirectories(cacheDir);
+    storageProvider.writeFile(entry, new ByteArrayInputStream(content));
+    if (!enabled) {
+      WRITTEN_THIS_RUN.add(entry);
     }
   }
 

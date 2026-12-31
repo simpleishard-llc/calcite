@@ -17,13 +17,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -35,27 +37,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BridgeNfhlFloodZoneProviderTest {
 
   private final Map<String, byte[]> cache = new ConcurrentHashMap<String, byte[]>();
+  private final List<String> asked = new CopyOnWriteArrayList<String>();
+  private LocalDate today = LocalDate.of(2026, 3, 1);
 
   private final RawCache rawCache = new RawCache() {
     @Override public InputStream openStream(String url) {
       throw new UnsupportedOperationException();
     }
 
-    @Override public InputStream openStream(String key, ContentSupplier onMiss)
-        throws IOException {
+    @Override public InputStream openStream(String key, ContentSupplier onMiss) {
+      throw new UnsupportedOperationException();
+    }
+
+    @Override public InputStream openStored(String key) {
       byte[] hit = cache.get(key);
-      if (hit == null) {
-        try (InputStream in = onMiss.open()) {
-          ByteArrayOutputStream out = new ByteArrayOutputStream();
-          int b;
-          while ((b = in.read()) != -1) {
-            out.write(b);
-          }
-          hit = out.toByteArray();
-        }
-        cache.put(key, hit);
-      }
-      return new ByteArrayInputStream(hit);
+      return hit == null ? null : new ByteArrayInputStream(hit);
+    }
+
+    @Override public void store(String key, byte[] content) {
+      cache.put(key, content);
     }
 
     @Override public boolean isEnabled() {
@@ -89,7 +89,12 @@ class BridgeNfhlFloodZoneProviderTest {
     table.put("materialize", materialize);
     Map<String, String> variables = new HashMap<String, String>();
     variables.put("state_code", "22");
-    Iterator<Map<String, Object>> rows = new BridgeNfhlFloodZoneProvider(fetcher, 0L)
+    BridgeNfhlFloodZoneProvider.Fetcher recording = url -> {
+      asked.add(url);
+      return fetcher.fetch(url);
+    };
+    Iterator<Map<String, Object>> rows =
+        new BridgeNfhlFloodZoneProvider(recording, 0L, () -> today)
         .fetch(EtlPipelineConfig.fromMap(table), variables, rawCache);
     Map<String, Map<String, Object>> out = new HashMap<String, Map<String, Object>>();
     while (rows.hasNext()) {
@@ -129,6 +134,90 @@ class BridgeNfhlFloodZoneProviderTest {
     IOException e = assertThrows(IOException.class, () -> run(url ->
         url.contains("FeatureServer") ? BRIDGES : "{\"error\":{\"code\":400}}"));
     assertTrue(e.getMessage().contains("ArcGIS error"));
+  }
+
+  /** A 0.01-degree square LOMR around bridge A. */
+  private static final String REVISED_AROUND_A = "{\"features\":[{\"geometry\":{\"rings\":"
+      + "[[[-90.005,29.995],[-89.995,29.995],[-89.995,30.005],[-90.005,29.995]]]}}]}";
+  private static final String NO_FEATURES = "{\"features\":[]}";
+
+  /** A source with the given bridge list, point answer and LOMR layer; no FIRM panels. */
+  private static BridgeNfhlFloodZoneProvider.Fetcher source(String bridges, String point,
+      String lomrs) {
+    return url -> {
+      if (url.contains("FeatureServer")) {
+        return bridges;
+      }
+      if (url.contains("MapServer/28/")) {
+        return point;
+      }
+      return url.contains("MapServer/1/") ? lomrs : NO_FEATURES;
+    };
+  }
+
+  private long pointLookups() {
+    return asked.stream().filter(u -> u.contains("MapServer/28/")).count();
+  }
+
+  @Test void storedAnswersServeARunWithNoRevisions() throws IOException {
+    run(source(BRIDGES, zone("AE", "T", 12.0), NO_FEATURES));
+    asked.clear();
+    today = LocalDate.of(2026, 3, 2);
+    Map<String, Map<String, Object>> rows =
+        run(source(BRIDGES, zone("X", "F", -9999.0), NO_FEATURES));
+    assertEquals(0L, pointLookups());
+    assertEquals("AE", rows.get("A").get("flood_zone"));
+    // Revisions are asked for from the lookback before the previous run, over the state's bridges.
+    assertTrue(asked.stream().anyMatch(u -> u.contains("MapServer/1/")
+        && u.contains("DATE%272026-01-30%27")
+        && u.contains("geometry=-91.000000,30.000000,-90.000000,31.000000")), asked.toString());
+    assertTrue(asked.stream().anyMatch(u -> u.contains("MapServer/3/")), asked.toString());
+  }
+
+  @Test void onlyBridgesInARevisedAreaAreAskedAgain() throws IOException {
+    run(source(BRIDGES, zone("AE", "T", 12.0), NO_FEATURES));
+    asked.clear();
+    Map<String, Map<String, Object>> rows =
+        run(source(BRIDGES, zone("X", "F", -9999.0), REVISED_AROUND_A));
+    assertEquals(1L, pointLookups());
+    assertEquals("X", rows.get("A").get("flood_zone"));
+    assertEquals("AE", rows.get("B").get("flood_zone"));
+  }
+
+  @Test void movedBridgeIsAskedAgain() throws IOException {
+    run(source(BRIDGES, zone("AE", "T", 12.0), NO_FEATURES));
+    asked.clear();
+    String moved = BRIDGES.replace("31.0", "31.5");
+    Map<String, Map<String, Object>> rows =
+        run(source(moved, zone("X", "F", -9999.0), NO_FEATURES));
+    assertEquals(1L, pointLookups());
+    assertEquals("X", rows.get("B").get("flood_zone"));
+  }
+
+  @Test void failedBatchKeepsTheRevisionDateItHadApplied() throws IOException {
+    run(source(BRIDGES, zone("AE", "T", 12.0), NO_FEATURES));
+    today = LocalDate.of(2026, 6, 1);
+    assertThrows(IOException.class,
+        () -> run(source(BRIDGES, "{\"error\":{\"code\":400}}", REVISED_AROUND_A)));
+    asked.clear();
+    Map<String, Map<String, Object>> rows =
+        run(source(BRIDGES, zone("X", "F", -9999.0), REVISED_AROUND_A));
+    assertEquals("X", rows.get("A").get("flood_zone"));
+    assertTrue(asked.stream().anyMatch(u -> u.contains("DATE%272026-01-30%27")),
+        asked.toString());
+  }
+
+  @Test void revisionLayerIsReadToItsLastPage() throws IOException {
+    run(source(BRIDGES, zone("AE", "T", 12.0), NO_FEATURES));
+    asked.clear();
+    String firstPage = "{\"exceededTransferLimit\":true,\"features\":[{\"geometry\":{}}]}";
+    Map<String, Map<String, Object>> rows = run(url -> {
+      if (url.contains("MapServer/1/")) {
+        return url.contains("resultOffset=0&") ? firstPage : REVISED_AROUND_A;
+      }
+      return source(BRIDGES, zone("X", "F", -9999.0), NO_FEATURES).fetch(url);
+    });
+    assertEquals("X", rows.get("A").get("flood_zone"));
   }
 
   @Test void overlappingPolygonsPreferSfha() throws Exception {
