@@ -13,8 +13,10 @@
 # Use a large local disk outside the ETL raw cache and the Iceberg warehouse, so the dump is never
 # part of a bucket sync.
 #
-# Wikimedia asks for no more than 2-3 concurrent connections; this uses 2 byte-range segments
-# (about 6 MB/s together). An HTTP 403 or 429 stops the run at once.
+# Wikimedia asks for no more than 2-3 concurrent connections; this uses 2 byte-range segments.
+# Each is capped at WIKIDATA_DUMP_LIMIT_RATE (curl --limit-rate, default 2M bytes/s), so the two
+# together leave the rest of the link to the ETL and finish a dump in about 11 hours. An HTTP 403
+# or 429 stops the run at once.
 set -euo pipefail
 
 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
@@ -26,6 +28,7 @@ DATE="${2:-}"
 BASE_URL="${WIKIDATA_DUMP_BASE_URL:-https://dumps.wikimedia.org/wikidatawiki/entities}"
 UA="${WIKIDATA_USER_AGENT:-govdata-etl/1.0}"
 SEGMENTS=2
+LIMIT_RATE="${WIKIDATA_DUMP_LIMIT_RATE:-2M}"
 KEEP="${WIKIDATA_DUMP_KEEP:-2}"
 MAX_RETRIES="${MAX_RETRIES:-100}"
 RETRY_DELAY="${RETRY_DELAY:-60}"
@@ -115,6 +118,7 @@ fetch_segment() {
     rc=0
     : >"$work/hdr$i"
     curl -fsS -A "$UA" --connect-timeout 30 --speed-limit 10000 --speed-time 300 \
+      --limit-rate "$LIMIT_RATE" \
       -r "$(( from + have ))-$to" -D "$work/hdr$i" "$url" >>"$part" || rc=$?
     code="$(awk '/^HTTP/ {c = $2} END {print c}' "$work/hdr$i")"
     if [ "$code" != 206 ]; then
