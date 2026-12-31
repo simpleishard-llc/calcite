@@ -3562,15 +3562,13 @@ public class IcebergMaterializer {
     int yearWildcardIdx = globPattern.indexOf("year=*");
     boolean yearScoped = yearWildcardIdx > 0 && startYear > 0 && endYear >= startYear;
 
-    // Extract the non-wildcard prefix to use as the S3 listing base path
+    // The literal text before the first wildcard is the S3 key prefix of the LIST. It may end in
+    // a partial directory name (".../sec/listing=" for "listing=*/*.parquet"): the store then
+    // returns only that partition tree, not every object under the parent directory.
     String basePath = globPattern;
     int wildcardIdx = basePath.indexOf('*');
     if (wildcardIdx >= 0) {
       basePath = basePath.substring(0, wildcardIdx);
-      int lastSlash = LocalPaths.lastSeparator(basePath);
-      if (lastSlash >= 0) {
-        basePath = basePath.substring(0, lastSlash + 1);
-      }
     }
     // The tracker records every source write with a source_as_of timestamp, so it already holds the
     // watermark this method otherwise recovers by listing tens of thousands of objects. Ask it

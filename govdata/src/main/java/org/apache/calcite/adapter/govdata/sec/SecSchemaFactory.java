@@ -1304,6 +1304,13 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
         continue;
       }
 
+      // An HTTP-sourced table is written by its own pipeline and never has staged parquet here,
+      // so the staged-file watermark has nothing to find for it.
+      if (isHttpSourced(tableConfig)) {
+        LOGGER.info("Skipping table '{}' - HTTP source, loaded by its own pipeline", tableName);
+        continue;
+      }
+
       // Skip tables whose filing_type dimensions don't overlap with the job's filing types
       if (!isTableRelevantForFilingTypes(tableConfig, jobFilingTypes)) {
         LOGGER.info("Skipping table '{}' - not relevant for filing types {}",
@@ -2343,6 +2350,12 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
           tableDefinition.put("materialize", materializeObj);
         }
 
+        // The source type tells the materialization step which tables have no staged files
+        Object sourceObj = tableConfig.get("source");
+        if (sourceObj instanceof Map) {
+          tableDefinition.put("source", sourceObj);
+        }
+
         // Process dimensions if present (needed for form-type filtering)
         Object dimensionsObj = tableConfig.get("dimensions");
         if (dimensionsObj instanceof Map) {
@@ -2490,6 +2503,13 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       return Boolean.parseBoolean(enabledStr);
     }
     return true; // Default to enabled for unexpected types
+  }
+
+  /** True when the table config declares {@code source.type: http}. */
+  @SuppressWarnings("unchecked")
+  static boolean isHttpSourced(Map<String, Object> tableConfig) {
+    Object source = tableConfig.get("source");
+    return source instanceof Map && "http".equals(((Map<String, Object>) source).get("type"));
   }
 
   /**

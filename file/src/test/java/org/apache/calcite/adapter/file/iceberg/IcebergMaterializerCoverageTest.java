@@ -2020,7 +2020,7 @@ public class IcebergMaterializerCoverageTest {
     assertEquals(Arrays.asList("s3://bucket/sec/year=2025/", "s3://bucket/sec/year=2026/"), listed);
   }
 
-  @Test void testS3WatermarkWithoutYearRangeListsWholePrefix() throws Exception {
+  @Test void testS3WatermarkWithoutYearRangeListsYearPartitionPrefix() throws Exception {
     List<String> listed = stubYearPartitionLayout();
     IcebergMaterializer materializer =
         new IcebergMaterializer(tempDir.toString(), mockStorageProvider, mockTracker);
@@ -2028,7 +2028,7 @@ public class IcebergMaterializerCoverageTest {
     materializer.getSourceFileWatermark("s3://bucket/sec/year=*/*_facts.parquet",
         IcebergMaterializer.SourceFormat.PARQUET);
 
-    assertEquals(Collections.singletonList("s3://bucket/sec/"), listed);
+    assertEquals(Collections.singletonList("s3://bucket/sec/year="), listed);
   }
 
   @Test void testYearPartitionListingSharedWithSourceAccessions() throws Exception {
