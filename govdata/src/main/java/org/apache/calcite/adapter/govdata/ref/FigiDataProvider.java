@@ -151,8 +151,8 @@ public class FigiDataProvider implements DataProvider {
    * Returns the OpenFIGI ticker symbol of an SEC ticker, or null when there is none.
    *
    * <p>Share classes ({@code BRK-B} to {@code BRK/B}), warrants ({@code -WT} to {@code /WS},
-   * {@code -WTA} to {@code /WS/A}), units ({@code -UN} to {@code /U}) and rights ({@code -RI} to
-   * {@code -R}) have one. Preferred series ({@code -P}, {@code -PA}) do not: OpenFIGI names a
+   * {@code -WTA} to {@code /WS/A}), units ({@code -UN} to {@code /U}), rights ({@code -RI} to
+   * {@code -R}) and when-issued stock ({@code -WI} to {@code -W}) have one. Preferred series ({@code -P}, {@code -PA}) do not: OpenFIGI names a
    * preferred by coupon and maturity, which the SEC symbol does not carry.
    */
   static String openFigiSymbol(String secTicker) {
@@ -180,6 +180,9 @@ public class FigiDataProvider implements DataProvider {
     }
     if ("RI".equals(suffix)) {
       return base + "-R";
+    }
+    if ("WI".equals(suffix)) {
+      return base + "-W";
     }
     throw new IllegalArgumentException("no OpenFIGI symbol rule for the suffix of SEC ticker "
         + secTicker);
