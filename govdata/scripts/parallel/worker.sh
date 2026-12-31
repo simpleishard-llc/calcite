@@ -97,7 +97,7 @@ if ! target_is_dq_bucket && _lock_h=$(schema_lock_holder "$(schema_lock_dir "$PI
   log_info "${WORKER_ID}: NOT STARTING -- schema '${SCHEMA}' is write-locked by remediation pass pid ${_lock_h%% *} ($(echo "$_lock_h" | cut -d' ' -f2)); leaving for a later attempt"
   exit "$SCHEMA_LOCK_EXIT"
 fi
-INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
 
 # sec.gov refused this host and the cool-down marker is active: sec work is deferred, not failed.
 # No request is made; the pool reports exit $SEC_COOLDOWN_EXIT as deferred and the tracker resumes
@@ -228,7 +228,7 @@ case "$SCHEMA" in
     case "$MODE" in
       historical) SEC1_START="${GOVDATA_START_YEAR:-2010}"; SEC1_END=$((INCREMENTAL_YEAR - 1)); SEC1_DQ=1 ;;
       daily)      SEC1_START="$INCREMENTAL_YEAR";           SEC1_END="$INCREMENTAL_YEAR";       SEC1_DQ=1 ;;
-      current)              SEC1_START=$(date +%Y); SEC1_END="$SEC1_START"; SEC1_DQ=0 ;;
+      current)              SEC1_START=$(pipeline_date %Y); SEC1_END="$SEC1_START"; SEC1_DQ=0 ;;
       [0-9][0-9][0-9][0-9]) SEC1_START="$MODE";     SEC1_END="$MODE";       SEC1_DQ=0 ;;
       *) echo "sec_primary: mode must be daily|historical (DQ) or a 4-digit year|current (prod)" >&2; exit 1 ;;
     esac
@@ -262,7 +262,7 @@ case "$SCHEMA" in
     case "$MODE" in
       historical) SEC2_START="${GOVDATA_START_YEAR:-2010}"; SEC2_END=$((INCREMENTAL_YEAR - 1)); SEC2_DQ=1 ;;
       daily)      SEC2_START="$INCREMENTAL_YEAR";           SEC2_END="$INCREMENTAL_YEAR";       SEC2_DQ=1 ;;
-      current)              SEC2_START=$(date +%Y); SEC2_END="$SEC2_START"; SEC2_DQ=0 ;;
+      current)              SEC2_START=$(pipeline_date %Y); SEC2_END="$SEC2_START"; SEC2_DQ=0 ;;
       [0-9][0-9][0-9][0-9]) SEC2_START="$MODE";     SEC2_END="$MODE";       SEC2_DQ=0 ;;
       *) echo "sec_secondary: mode must be daily|historical (DQ) or a 4-digit year|current (prod)" >&2; exit 1 ;;
     esac
@@ -296,7 +296,7 @@ case "$SCHEMA" in
     case "$MODE" in
       historical) SEC13F_START="${GOVDATA_START_YEAR:-2010}"; SEC13F_END=$((INCREMENTAL_YEAR - 1)); SEC13F_DQ=1 ;;
       daily)      SEC13F_START="$INCREMENTAL_YEAR";           SEC13F_END="$INCREMENTAL_YEAR";       SEC13F_DQ=1 ;;
-      current)              SEC13F_START=$(date +%Y); SEC13F_END="$SEC13F_START"; SEC13F_DQ=0 ;;
+      current)              SEC13F_START=$(pipeline_date %Y); SEC13F_END="$SEC13F_START"; SEC13F_DQ=0 ;;
       [0-9][0-9][0-9][0-9]) SEC13F_START="$MODE";     SEC13F_END="$MODE";         SEC13F_DQ=0 ;;
       *) echo "sec_13f: mode must be daily|historical (DQ) or a 4-digit year|current (prod)" >&2; exit 1 ;;
     esac
@@ -418,7 +418,7 @@ case "$SCHEMA" in
       daily)
         export GOVDATA_START_YEAR="$INCREMENTAL_YEAR"
         export GOVDATA_END_YEAR=""
-        CURRENT_MONTH=$(date +%m)
+        CURRENT_MONTH=$(pipeline_date %m)
         EXTRA="\"currentMonth\":\"${CURRENT_MONTH}\""
         ;;
       [0-9][0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9])
@@ -502,7 +502,7 @@ case "$SCHEMA" in
       daily)
         export GOVDATA_START_YEAR="$INCREMENTAL_YEAR"
         export GOVDATA_END_YEAR=""
-        CURRENT_MONTH=$(date +%m)
+        CURRENT_MONTH=$(pipeline_date %m)
         EXTRA="\"currentMonth\":\"${CURRENT_MONTH}\""
         ;;
       [0-9][0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9])
@@ -723,7 +723,7 @@ PY
       daily)
         export GOVDATA_START_YEAR="$INCREMENTAL_YEAR"
         export GOVDATA_END_YEAR=""
-        EXTRA="\"currentMonth\":\"$(date +%m)\""
+        EXTRA="\"currentMonth\":\"$(pipeline_date %m)\""
         ;;
       [0-9][0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9])
         export GOVDATA_START_YEAR="${MODE%-*}"

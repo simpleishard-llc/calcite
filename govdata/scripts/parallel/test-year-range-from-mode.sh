@@ -5,7 +5,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/common.sh" >/dev/null 2>&1
 fail=0
-cy=$(date +%Y); py=$((cy - 1))
+cy=$(pipeline_date %Y); py=$((cy - 1))
 
 expect() {
   local got

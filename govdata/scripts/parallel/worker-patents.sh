@@ -149,7 +149,7 @@ run_ungrouped_patents_tables() {
 
 # ── modes ─────────────────────────────────────────────────────────────────────
 
-INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
 
 require_requested_tables_exist patents || exit 1
 

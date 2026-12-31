@@ -227,7 +227,7 @@ if ! $SKIP_HISTORICAL; then
     fi
   fi
   if [[ -z "$END_YEAR" ]]; then
-    END_YEAR=$(date +%Y)
+    END_YEAR=$(pipeline_date %Y)
   fi
   echo "  Historical range: ${START_YEAR}-${END_YEAR}"
 fi
@@ -274,7 +274,7 @@ if [[ "$SCHEMA" == "sec" || "$SCHEMA" == "sec_prices" || "$SCHEMA" == "sec_prima
     if ! $SKIP_HISTORICAL; then
       PURGE_YEAR_RANGE="${START_YEAR},${END_YEAR}"
     elif ! $SKIP_DAILY; then
-      PURGE_YEAR_RANGE="$(date +%Y),$(date +%Y)"
+      PURGE_YEAR_RANGE="$(pipeline_date %Y),$(pipeline_date %Y)"
     else
       PURGE_YEAR_RANGE=""
     fi

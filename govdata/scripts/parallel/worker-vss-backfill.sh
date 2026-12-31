@@ -26,7 +26,7 @@ MODEL_DIR="$SCRIPT_DIR/runs/$WORKER_ID/models"
 mkdir -p "$MODEL_DIR"
 
 START_YEAR="${1:-2010}"
-END_YEAR="${2:-$(date +%Y)}"
+END_YEAR="${2:-$(pipeline_date %Y)}"
 
 log_info "$WORKER_ID starting chunks backfill for years $START_YEAR-$END_YEAR"
 

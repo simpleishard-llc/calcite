@@ -500,7 +500,7 @@ fi  # end iceberg/data teardown (only when --rebuild)
   # produces. Resumption is governed by the tracker + source freshness only (no force/fresh).
   # load_env preserves the caller-exported GOVDATA_PARQUET_DIR.
   export GOVDATA_PARQUET_DIR="s3://${GOVDATA_DQ_BUCKET}"
-  export GOVDATA_INCREMENTAL_START_YEAR="$(date +%Y)"
+  export GOVDATA_INCREMENTAL_START_YEAR="$(pipeline_date %Y)"
   # DQ sample mode: activates per-table dqRowLimit caps in EtlPipeline so huge tables
   # (e.g. cms_open_payments) ingest a bounded per-period sample. Prod never sets this.
   export GOVDATA_DQ=true

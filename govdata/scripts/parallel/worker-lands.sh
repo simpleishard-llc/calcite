@@ -150,7 +150,7 @@ run_ungrouped_lands_tables() {
 
 # ── modes ─────────────────────────────────────────────────────────────────────
 
-INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
 
 require_requested_tables_exist lands || exit 1
 

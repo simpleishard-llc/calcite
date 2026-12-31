@@ -50,7 +50,10 @@ def check(schema_yaml: str, table_name: str, force: bool) -> int:
     if not window:
         return 0  # No window defined: always proceed
 
-    today = datetime.date.today()
+    # Year and month are the pipeline's calendar (UTC, as in PipelineClock). Day-of-week is the
+    # host's: it says which scheduled run a table rides.
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    local_today = datetime.date.today()
 
     # Year-parity check
     parity = window.get("yearParity")
@@ -71,7 +74,7 @@ def check(schema_yaml: str, table_name: str, force: bool) -> int:
     dow = window.get("dow")
     if dow:
         # Python: isoweekday() 1=Mon..7=Sun; convert to 0=Sun..6=Sat
-        today_dow = 0 if today.isoweekday() == 7 else today.isoweekday()
+        today_dow = 0 if local_today.isoweekday() == 7 else local_today.isoweekday()
         if today_dow not in dow:
             print(f"[release-window] skipping {table_name} — not a run day (days={dow}, today DOW={today_dow})")
             return 1

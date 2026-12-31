@@ -183,8 +183,8 @@ case "$MODE" in
     # end year must be the current year: an earlier end would rewrite years past it.
     if [ "$MODE" != "historical" ]; then
       _slot_end="${MODE#*-}"
-      if should_run "cyber_vuln" && [ "$_slot_end" -ne "$(date +%Y)" ]; then
-        echo "Cannot run mode $MODE: cyber_vuln history has no end bound and always runs through the current year ($(date +%Y)); use an end year of $(date +%Y)." >&2
+      if should_run "cyber_vuln" && [ "$_slot_end" -ne "$(pipeline_date %Y)" ]; then
+        echo "Cannot run mode $MODE: cyber_vuln history has no end bound and always runs through the current year ($(pipeline_date %Y)); use an end year of $(pipeline_date %Y)." >&2
         exit 1
       fi
       export GOVDATA_START_YEAR="${MODE%-*}"

@@ -773,7 +773,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       if (fetchStockPrices) {
         List<String> ciks = getCiksFromConfig(operand);
         int startYear = (Integer) operand.getOrDefault("startYear", 2020);
-        int endYear = (Integer) operand.getOrDefault("endYear", PipelineClock.currentYear());
+        int endYear = (Integer) operand.getOrDefault("endYear", 2023);
         downloadStockPrices(this.secCacheDirectory, ciks, startYear, endYear);
       }
 

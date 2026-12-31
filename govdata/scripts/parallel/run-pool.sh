@@ -166,7 +166,7 @@ queue=()
 # the two never collide on the same year demarcation.
 _add_sec_primary_years() {
   local cy
-  cy=$(date +%Y)
+  cy=$(pipeline_date %Y)
   local y=$((cy - 1))
   while [ "$y" -ge 2010 ]; do
     queue+=("sec_primary:${y}")
@@ -177,7 +177,7 @@ _add_sec_primary_years() {
 # Helper: append historical SEC secondary year slots (current year - 1 down to 2010).
 _add_sec_secondary_years() {
   local cy
-  cy=$(date +%Y)
+  cy=$(pipeline_date %Y)
   local y=$((cy - 1))
   while [ "$y" -ge 2010 ]; do
     queue+=("sec_secondary:${y}")
@@ -188,7 +188,7 @@ _add_sec_secondary_years() {
 # Helper: append historical SEC 13F year slots (separate parse-heavy slot; current year - 1 down to 2010).
 _add_sec_13f_years() {
   local cy
-  cy=$(date +%Y)
+  cy=$(pipeline_date %Y)
   local y=$((cy - 1))
   while [ "$y" -ge 2010 ]; do
     queue+=("sec_13f:${y}")
@@ -238,7 +238,7 @@ for arg in "$@"; do
       # newest completed year down to 2010, before moving to the older year — so a full
       # year's data lands together instead of one schema's whole range at a time.
       export GOVDATA_RUN_MODE="historical"
-      _cy=$(date +%Y)
+      _cy=$(pipeline_date %Y)
       # Specialty schemas that don't partition by calendar year — run once.
       # Daily-only schemas are intentionally NOT here — they run only in the daily window:
       #   • ref, econ_reference — current-snapshot reference; no point-in-time history to backfill,
@@ -361,7 +361,7 @@ for arg in "$@"; do
     daily)
       # Recurring workers — run every day on the production server.
       export GOVDATA_RUN_MODE="daily"
-      _cy=$(date +%Y)
+      _cy=$(pipeline_date %Y)
       # Longest-running schemas first. Admission is capped at -j 8 concurrent, so this is a
       # makespan problem: a slow schema queued late starts late and the whole window waits on
       # it (2026-10-09: housing:daily was queued near the end, started ~09:41 and ran 226m, so

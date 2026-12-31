@@ -166,7 +166,7 @@ run_ungrouped_edu_tables() {
 
 # ── modes ─────────────────────────────────────────────────────────────────────
 
-INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
 
 # Edu's only modes are the universal historical/daily that the pool and run-all-dq
 # drive every schema with. Edu has no true daily source, so it maps that vocabulary

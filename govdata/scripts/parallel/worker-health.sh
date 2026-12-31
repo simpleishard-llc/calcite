@@ -156,7 +156,7 @@ run_health_group() {
 # engine's `ignoreReleaseWindow` operand unconditionally (see run_health_model above), so a
 # launch always runs regardless of day-of-week; freshness: hash-skip still applies.
 
-INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
 
 # Groups are declared as data, not as a sequence of calls, so the coverage check below can read
 # the exact membership this script assigns without a second list to drift out of step. Grouping

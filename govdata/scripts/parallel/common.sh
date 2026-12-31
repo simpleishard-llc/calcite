@@ -157,6 +157,14 @@ if [ -n "$GOVDATA_WORKER_TRUSTSTORE" ]; then
   GOVDATA_JAVA_OPTS="$GOVDATA_JAVA_OPTS -Djavax.net.ssl.trustStore=$GOVDATA_WORKER_TRUSTSTORE -Djavax.net.ssl.trustStorePassword=changeit"
 fi
 
+# The pipeline's calendar is UTC, the clock PipelineClock reads on the Java side. Every year,
+# month or quarter that selects what a run ingests comes from here; log and file timestamps
+# stay in the host's zone.
+# Usage: pipeline_date <date format without the leading +>
+pipeline_date() {
+  date -u "+$1"
+}
+
 # Load base credentials from govdata/.env.prod, then parallel overrides.
 # Caller-exported variables take precedence: if GOVDATA_START_YEAR or
 # GOVDATA_CACHE_DIR are already set in the calling environment, .env.prod
@@ -259,7 +267,7 @@ load_env() {
   # yearRange returns empty list when start > end, so tables with no data in the
   # incremental window are skipped cleanly rather than processing all historical years.
   if [ "${GOVDATA_RUN_MODE:-}" = "daily" ]; then
-    export GOVDATA_START_YEAR="${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}"
+    export GOVDATA_START_YEAR="${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}"
   fi
 
   refuse_tmp_dirs GOVDATA_TMPDIR ETL_LOCAL_RAW_CACHE ETL_RAW_CACHE_DIR GOVDATA_HEAP_DUMP_DIR VSS_TEMP_DIR
@@ -1430,15 +1438,15 @@ generate_single_schema_model() {
   local schema_name=$1 output_file=$2
   local operand_body
 
-  local _INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+  local _INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
   local _START_YEAR=${GOVDATA_START_YEAR:-2010}
 
   # Current calendar context — emitted in BOTH modes so transformers always have a
   # quarter token for quarterly cache busting (e.g. patents full-dump filenames).
   local _CURRENT_MONTH _CURRENT_YEAR _CURRENT_QUARTER
-  _CURRENT_MONTH=$(date +%m)
-  _CURRENT_YEAR=$(date +%Y)
-  _CURRENT_QUARTER=$(( ($(date +%-m) - 1) / 3 + 1 ))
+  _CURRENT_MONTH=$(pipeline_date %m)
+  _CURRENT_YEAR=$(pipeline_date %Y)
+  _CURRENT_QUARTER=$(( ($(pipeline_date %-m) - 1) / 3 + 1 ))
 
   # historical mode: cap at INCREMENTAL_YEAR-1; daily mode: start from INCREMENTAL_YEAR
   local _YEAR_RANGE
@@ -1718,8 +1726,8 @@ within_release_window() {
   local label=$1 months=$2 year_parity="${3:-any}"
 
   local current_month current_year
-  current_month=$(date +%-m)
-  current_year=$(date +%Y)
+  current_month=$(pipeline_date %-m)
+  current_year=$(pipeline_date %Y)
 
   if [ "$year_parity" = "odd" ] && [ $(( current_year % 2 )) -eq 0 ]; then
     log_info "$(basename "$0"): skipping $label — odd-year source, current year $current_year is even"
@@ -1874,15 +1882,15 @@ get_heap_config() {
 get_dq_start_year() {
   local schema=$1
   case "$schema" in
-    sec_secondary) echo $(( $(date +%Y) - 2 )) ;;  # current-2: 13F-HR extends to current year, but SC 13D/G (beneficial_ownership) collapsed after the SEC Schedule 13G rule change (eff. 2024-09-30) and now concentrate in <=2024. current-2 pulls 2024 into scope so BlackRock/Berkshire SC 13D/G filings land and beneficial_ownership is non-empty.
-    energy)   echo $(( $(date +%Y) - 4 )) ;;  # dataLag=2 tables map year=effective+dataLag, so a current-2 start emits only the current year. Need current-2-dataLag = current-4 to land historical generation years (T8 wants MIN<=current-2).
+    sec_secondary) echo $(( $(pipeline_date %Y) - 2 )) ;;  # current-2: 13F-HR extends to current year, but SC 13D/G (beneficial_ownership) collapsed after the SEC Schedule 13G rule change (eff. 2024-09-30) and now concentrate in <=2024. current-2 pulls 2024 into scope so BlackRock/Berkshire SC 13D/G filings land and beneficial_ownership is non-empty.
+    energy)   echo $(( $(pipeline_date %Y) - 4 )) ;;  # dataLag=2 tables map year=effective+dataLag, so a current-2 start emits only the current year. Need current-2-dataLag = current-4 to land historical generation years (T8 wants MIN<=current-2).
     edu)      echo 2020 ;;  # fixed floor, not a lookback: district_assessments ends at maxYear 2020 (Urban EDFacts endpoint), so a window starting later never creates it. Every other edu table's latest published cycle is later (ipeds_tuition 2023, crdc_schools 2022, naep 2024); per-table maxYear/dataLag caps trim the rest.
-    lands)    echo $(( $(date +%Y) - 3 )) ;;  # forest inventory biennial: ≥2-yr span to guarantee one published cycle
-    census)   echo $(( $(date +%Y) - 3 )) ;;  # ACS 5-year: dataLag=2 + releaseMonth=12 → effective end current−3 before December
-    patents)  echo $(( $(date +%Y) - 4 )) ;;  # USPTO TRCFECO2 trademark snapshot {year+1} settles slowly; window must reach the last published filing year
-    fisheries) echo $(( $(date +%Y) - 6 )) ;;  # dataLag=2 (FOSS publishes through current-2): current-6 maps to effective_year current-8, giving ~6 landing years incl. the salmon-trend window
-    crime)    echo $(( $(date +%Y) - 4 )) ;;  # BJS NCVS publication lag: $where year='{year}' returns 0 rows for current−2; need current−4 so bjs_ncvs_* land a published survey year
-    *)        echo $(( $(date +%Y) - 2 )) ;;  # annual/sub-annual: N−2 safe default (covers dataLag≤2)
+    lands)    echo $(( $(pipeline_date %Y) - 3 )) ;;  # forest inventory biennial: ≥2-yr span to guarantee one published cycle
+    census)   echo $(( $(pipeline_date %Y) - 3 )) ;;  # ACS 5-year: dataLag=2 + releaseMonth=12 → effective end current−3 before December
+    patents)  echo $(( $(pipeline_date %Y) - 4 )) ;;  # USPTO TRCFECO2 trademark snapshot {year+1} settles slowly; window must reach the last published filing year
+    fisheries) echo $(( $(pipeline_date %Y) - 6 )) ;;  # dataLag=2 (FOSS publishes through current-2): current-6 maps to effective_year current-8, giving ~6 landing years incl. the salmon-trend window
+    crime)    echo $(( $(pipeline_date %Y) - 4 )) ;;  # BJS NCVS publication lag: $where year='{year}' returns 0 rows for current−2; need current−4 so bjs_ncvs_* land a published survey year
+    *)        echo $(( $(pipeline_date %Y) - 2 )) ;;  # annual/sub-annual: N−2 safe default (covers dataLag≤2)
   esac
 }
 
@@ -1988,7 +1996,7 @@ build_inline_model() {
   local schema_name=$1
   local extra_operand=${2:-}
 
-  local _INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(date +%Y)}
+  local _INCREMENTAL_YEAR=${GOVDATA_INCREMENTAL_START_YEAR:-$(pipeline_date %Y)}
   local _START_YEAR=${GOVDATA_START_YEAR:-}
   local _END_YEAR=${GOVDATA_END_YEAR:-}
 
@@ -2488,7 +2496,7 @@ _year_range_from_mode() {
   fi
   case "$_schema" in
     sec|sec_*) ;;
-    *) if (( _end >= $(date +%Y) )); then _start=0; fi ;;
+    *) if (( _end >= $(pipeline_date %Y) )); then _start=0; fi ;;
   esac
   echo "$_start $_end"
 }
