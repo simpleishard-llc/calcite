@@ -1,5 +1,7 @@
 # The WKYT article's claims about Kentucky's 2026 traffic deaths, long-run rank and safety campaigns are accurate; 1 claim could not be confirmed.
 
+**Note, December 31, 2026:** The 2026 count is preliminary, and late reports usually raise it. The 663 deaths shown for the same date in 2025 is a revised figure, not what the state reported at the time. For three dates in late 2025 where the first-reported count is known, later reports added 13 to 28 deaths. The 2026 margin below the next-lowest year is 16, so "fewest since 2013" is right on today's count but could change. The article does not say this. The rating is unchanged.
+
 **Rating: 0 Pinocchios.** No materially misleading framing found.
 
 Article: https://www.wkyt.com/2026/12/30/kentucky-track-fewest-traffic-deaths-since-2013/ (fetched directly; no substitute copy needed). Checked 2026-12-31.

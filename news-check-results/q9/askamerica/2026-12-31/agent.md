@@ -1,6 +1,6 @@
-# The Inside Climate News article's claims about dengue spraying, Florida honeybees and honey production are mostly accurate, with misleading framing; 7 claims in the article could not be confirmed.
+# The Inside Climate News article's claims about dengue spraying, Florida honeybees and honey production are mostly accurate, with misleading framing; 6 claims in the article could not be confirmed.
 
-**Correction, December 31, 2026:** An earlier version said no total in the state's records equals the article's 342,000 acres for the year before. Adding every ground-spraying column in the state file does give about 342,000, but that counts mixed products more than once and leaves out spraying from aircraft. The correct total is about 474,000 acres, so a rise to one million is a little over 110%, not almost 200%. That claim should read mostly false, not unsupported. A county official's "over a million" acres for 2026 has been published by Bay News 9. The article also does not say that Jamie Ellis, whom it quotes, helped write both studies it relies on, and the laboratory study found naled products the most toxic of those tested. The rating shown was calculated before this correction.
+**Correction, December 31, 2026:** An earlier version said no total in the state's records equals the article's 342,000 acres for the year before. Adding every ground-spraying column in the state file does give about 342,000, but that counts mixed products more than once and leaves out spraying from aircraft. The correct total is about 474,000 acres, so a rise to one million is a little over 110%, not almost 200%. That claim should read mostly false, not unsupported. A county official's "over a million" acres for 2026 has been published by Bay News 9. The article also does not say that Jamie Ellis, whom it quotes, helped write both studies it relies on, and the laboratory study found naled products the most toxic of those tested. We recalculated the rating with that grade and it is unchanged; six claims, not seven, could not be confirmed.
 
 **Rating: 1 Pinocchio** (Washington Post 0-4 scale)
 
@@ -34,7 +34,7 @@ Article: https://insideclimatenews.org/news/26122026/florida-dengue-fever-contro
 | 13 | Sprays scheduled when people are not outside | True | Hillsborough FAQ |
 | 14 | Survey quote on hazard classes | True | PMC8401384 |
 | 15 | Naled applied by aircraft | True | County release |
-| 16 | Almost 200% jump from 342,000 acres | Unsupported | State files give 299,766 / 361,535 / about 474,000 (2024-25) depending on what is counted; none is 342,000 |
+| 16 | Almost 200% jump from 342,000 acres | Mostly false (corrected) | State files give 299,766 / 361,535 / about 474,000 (2024-25) depending on what is counted; none is 342,000 |
 | 17 | Annual budget gone in one month | Unsupported | A podcast quotes a DNYUZ report that the $7M budget was used up (original not read); no source gives the one-month timing |
 | 18 | Outside aircraft and contractors | True | Florida Politics, Pasco district |
 | 19 | No opt-out, only alerts | Mostly true | Both counties offer alerts and describe no opt-out; neither says it is impossible |

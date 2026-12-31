@@ -1,5 +1,7 @@
 **The Yahoo Finance / 24/7 Wall St. article's claims about the national debt, the debt ceiling and interest costs are partly false, with misleading framing.**
 
+**Correction, December 31, 2026:** An earlier version said Peter Schiff made his $50 trillion forecast only in March 2026. He repeated it in a post on November 5, 2026, tied to a recession. We still did not find the article's exact wording. Debt figures here run to December 24; Treasury has since published December 29, when about $409 billion of room was left under the debt limit. The rating is unchanged.
+
 **Rating: 2 Pinocchios.** The headline and most debt, interest, inflation, GDP and yield figures hold. The article is badly wrong on what it calls "the number to watch", the room left under the debt ceiling.
 
 Article: https://finance.yahoo.com/economy/policy/articles/america-national-debt-grew-8-170949423.html (Rich Duprey, Dec. 28, 2026). The page loaded directly.

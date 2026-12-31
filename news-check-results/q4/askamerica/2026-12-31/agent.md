@@ -1,6 +1,6 @@
 # The Canary Media article's claims about clean-power milestones, power-plant construction and clean-technology markets are partly false, with misleading framing.
 
-**Correction, December 31, 2026:** An earlier version measured the heat pump forecast against 2024. The best year in the industry's full series is 2022, when 4.33 million units shipped, so the forecast falls short of a record by about 880,000 units, not 670,000. The 888 miles of new high-voltage line is the 2024 figure; the 2025 figure is 435 miles. The statement that fire is "the biggest concern many people have" about batteries rests on one news report and should read unsupported. The rating is unchanged.
+**Correction, December 31, 2026:** An earlier version measured the heat pump forecast against 2024. The best year in the industry's full series is 2022, when 4.33 million units shipped. Shipments through October 2026 were 3.45 million, so November and December would need about 880,000 more to match the record, not 670,000. The 888 miles of new high-voltage line is the 2024 figure; the 2025 figure is 435 miles. The statement that fire is "the biggest concern many people have" about batteries rests on one news report and should read unsupported. We recalculated the rating with that grade and it is unchanged.
 
 **Rating: 2 Pinocchios** (Washington Post 0-4 scale)
 
