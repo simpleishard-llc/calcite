@@ -4699,10 +4699,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The senators' September 13, 2026 letter cites reports that Freedom 250 had raised over $50 million from more than 20 corporate sponsors, and coverage published before it carried both figures. The Wall Street Journal report behind the total could be read only as other outlets quoted it. Lobbying disclosure filings list $9.1 million in payments to Freedom 250 in 2026, a partial record that neither confirms nor rules out the total.",
+   "evidence": [
+    {
+     "label": "law.lobbying_contribution_items (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_contribution_items-table",
+     "askamerica": true,
+     "sql": "SELECT i.\"year\", i.\"quarter\", i.contributor_name, i.payee_name, i.honoree_name, i.amount, i.contribution_date, i.contribution_type, r.filing_uuid FROM law.lobbying_contribution_items i JOIN law.lobbying_contribution_reports r ON r.filing_uuid = i.filing_uuid WHERE i.\"year\" = 2026 AND (UPPER(i.payee_name) LIKE '%FREEDOM 250%' OR UPPER(i.payee_name) LIKE '%FREEDOM250%' OR UPPER(i.honoree_name) LIKE '%FREEDOM 250%' OR UPPER(i.payee_name) LIKE '%NATIONAL PARK FOUNDATION%') ORDER BY i.contribution_date, i.filing_uuid, i.item_seq"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/30/a-plea-for-national-harmony-as-americas-250th-closes"
+    },
+    {
+     "label": "Senators' letter of September 13, 2026",
+     "url": "https://www.warren.senate.gov/wp-content/uploads/2026/09/Letter-from-Senators-Warren-and-Schiff-Freedom-250-on-Corporate-Donations-and-Potential-Pay-to-Play.pdf"
+    },
+    {
+     "label": "Padilla release",
+     "url": "https://www.padilla.senate.gov/newsroom/press-releases/padilla-warren-schiff-blumenthal-demand-freedom-250-disclose-donations-amid-concerns-over-trump-corruption-pay-to-play-politics/"
+    },
+    {
+     "label": "Warren release",
+     "url": "https://www.warren.senate.gov/newsroom/press-releases/warren-schiff-padilla-blumenthal-demand-freedom-250-disclose-donations-raise-concerns-over-whether-organization-was-a-slush-fund-for-trump-corruption-pay-to-play-politics/"
+    },
+    {
+     "label": "NOTUS, August 5, 2026",
+     "url": "https://www.notus.org/money/freedom-250-corporate-contributions-donald-trump"
+    },
+    {
+     "label": "Joe.My.God quoting Politico, July 31, 2026",
+     "url": "https://www.joemygod.com/2026/07/disclosures-corporations-gave-freedom-250-millions/"
+    }
+   ],
+   "check_run": "q230/askamerica/2026-12-31"
   },
   {
    "id": 90,
