@@ -3425,10 +3425,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Castro's government took power in 1959 and openly proclaimed socialism in April 1961, about 68 and 66 years before the end of 2026, and Cuba remains a one-party Communist state; a 1996 U.S. statute likewise counted \"36 years of communist tyranny\". Counting only from the Communist Party's formal monopoly in the mid-1960s gives about 61 years.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, release_point, STRPOS(section_text, '36 years of communist tyranny') AS pos, SUBSTRING(section_text FROM 1 FOR 500) AS start_text FROM law.usc_sections WHERE title_number = '22' AND section_number = '6021'"
+    },
+    {
+     "label": "CBS News story (quote only)",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-2028-potential-presidential-candidates/"
+    },
+    {
+     "label": "Office of the Historian, Cuba country page",
+     "url": "https://history.state.gov/countries/cuba"
+    },
+    {
+     "label": "Office of the Historian, Bay of Pigs",
+     "url": "https://history.state.gov/milestones/1961-1968/bay-of-pigs"
+    },
+    {
+     "label": "22 U.S.C. § 6021 findings",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap69A-sec6021.htm"
+    },
+    {
+     "label": "Freedom House, Freedom in the World 2025, Cuba",
+     "url": "https://freedomhouse.org/country/cuba/freedom-world/2025"
+    },
+    {
+     "label": "Cuba 2019 Constitution",
+     "url": "https://www.constituteproject.org/constitution/Cuba_2019"
+    },
+    {
+     "label": "State Department 2023 human rights report, archived copy",
+     "url": "https://web.archive.org/web/2025/https://www.state.gov/reports/2023-country-reports-on-human-rights-practices/cuba/"
+    }
+   ],
+   "check_run": "q221/askamerica/2026-12-31"
   },
   {
    "id": 67,
