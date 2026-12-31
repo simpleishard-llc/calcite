@@ -85,6 +85,8 @@ INSERT INTO dq_existence_counts SELECT 'social_security_trustees_projections', (
 INSERT INTO dq_existence_counts SELECT 'social_security_trust_fund_operations', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'regional_employment',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',  allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'treasury_yields',      (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields',      allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'debt_subject_to_limit', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'operating_cash_balance', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'federal_debt',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt',         allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'world_indicators',     (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',     allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'imf_weo_indicators',  (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true) LIMIT 1) t);
@@ -173,6 +175,8 @@ INSERT INTO dq_row_count_counts SELECT 'social_security_trustees_projections',  
 INSERT INTO dq_row_count_counts SELECT 'social_security_trust_fund_operations',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true)), 220;  -- OASI 1937-2025 (89) + DI 1957-2025 (69) + OASDI (69) = 227
 INSERT INTO dq_row_count_counts SELECT 'regional_employment',   (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',   allow_moved_paths := true)), 200;
 INSERT INTO dq_row_count_counts SELECT 'treasury_yields',       (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields',       allow_moved_paths := true)), 300;
+INSERT INTO dq_row_count_counts SELECT 'debt_subject_to_limit', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true)), 3000;  -- 7 lines per business day
+INSERT INTO dq_row_count_counts SELECT 'operating_cash_balance', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true)), 1500;  -- 4 rows per business day
 INSERT INTO dq_row_count_counts SELECT 'federal_debt',          (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt',          allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'world_indicators',      (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',      allow_moved_paths := true)), 400;
 INSERT INTO dq_row_count_counts SELECT 'imf_weo_indicators',  (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/imf_weo_indicators', allow_moved_paths := true)), 30000;
@@ -267,6 +271,8 @@ SELECT 'social_security_trustees_projections'   AS tbl, * FROM iceberg_scan('s3:
 SELECT 'social_security_trust_fund_operations'   AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/social_security_trust_fund_operations', allow_moved_paths := true) LIMIT 1;
 SELECT 'regional_employment'    AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment',    allow_moved_paths := true) LIMIT 1;
 SELECT 'treasury_yields'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields',        allow_moved_paths := true) LIMIT 1;
+SELECT 'debt_subject_to_limit' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true) LIMIT 1;
+SELECT 'operating_cash_balance' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true) LIMIT 1;
 SELECT 'federal_debt'           AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt',           allow_moved_paths := true) LIMIT 1;
 SELECT 'world_indicators'       AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/world_indicators',       allow_moved_paths := true) LIMIT 1;
 SELECT 'fred_indicators'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators',        allow_moved_paths := true) LIMIT 1;
@@ -853,6 +859,20 @@ SELECT 'econ', 'treasury_yields', 'all_null_cols', 'fail',
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treasury_yields', allow_moved_paths := true))
 WHERE null_percentage = 100.0;
 
+-- debt_subject_to_limit
+INSERT INTO dq_results
+SELECT 'econ', 'debt_subject_to_limit', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
+-- operating_cash_balance
+INSERT INTO dq_results
+SELECT 'econ', 'operating_cash_balance', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true))
+WHERE null_percentage = 100.0;
+
 -- federal_debt
 INSERT INTO dq_results
 SELECT 'econ', 'federal_debt', 'all_null_cols', 'fail',
@@ -1398,6 +1418,20 @@ FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/treas
 WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type'
   AND column_name NOT IN ('type', 'frequency', 'year', 'latest', 'table_name',
                           'industry_classification', 'src_line_nbr', 'unit_mult');
+
+-- debt_subject_to_limit
+INSERT INTO dq_results
+SELECT 'econ', 'debt_subject_to_limit', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has one value across the table'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'frequency');
+
+-- operating_cash_balance
+INSERT INTO dq_results
+SELECT 'econ', 'operating_cash_balance', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has one value across the table'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'frequency');
 
 -- federal_debt
 INSERT INTO dq_results
@@ -2154,6 +2188,45 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/jolts_regional', allow_moved_paths := true)
   WHERE region_code IS NOT NULL AND region_code NOT IN ('00','NE','MW','SO','WE')
 );
+
+-- debt_subject_to_limit: one row per (record_date, line_code)
+INSERT INTO dq_results
+SELECT 'econ', 'debt_subject_to_limit', 'pk_duplicates', 'fail', 'record_date,line_code', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT record_date, line_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- operating_cash_balance: one row per (record_date, account_code)
+INSERT INTO dq_results
+SELECT 'econ', 'operating_cash_balance', 'pk_duplicates', 'fail', 'record_date,account_code', '0 duplicates',
+  CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
+FROM (SELECT record_date, account_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1)
+HAVING COUNT(*) > 0;
+
+-- debt_subject_to_limit: debt held by the public plus intragovernmental holdings is total public
+-- debt, so it must agree with federal_debt (dollars) on the same day to within 1 billion
+INSERT INTO dq_results
+SELECT 'econ', 'debt_subject_to_limit', 'expected_values',
+  CASE WHEN COUNT(*) > 200 AND COUNT(*) FILTER (WHERE ABS(d.total - f.tot_pub_debt_out_amt / 1e6) > 1000) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) FILTER (WHERE ABS(d.total - f.tot_pub_debt_out_amt / 1e6) > 1000) AS VARCHAR) || ' of ' || CAST(COUNT(*) AS VARCHAR),
+  '0 of > 200', 'public + intragovernmental debt disagrees with federal_debt total public debt'
+FROM (SELECT record_date, SUM(close_today_bal_usd_million) AS total FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/debt_subject_to_limit', allow_moved_paths := true)
+      WHERE line_code IN ('DEBT_HELD_BY_PUBLIC', 'INTRAGOVERNMENTAL_HOLDINGS') GROUP BY record_date) d
+JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_debt', allow_moved_paths := true) f ON f.record_date = d.record_date;
+
+-- operating_cash_balance: from 2022-04-18, opening + deposits - withdrawals = closing (2 million rounding)
+INSERT INTO dq_results
+SELECT 'econ', 'operating_cash_balance', 'expected_values',
+  CASE WHEN COUNT(*) > 200 AND COUNT(*) FILTER (WHERE diff IS NULL OR ABS(diff) > 2) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) FILTER (WHERE diff IS NULL OR ABS(diff) > 2) AS VARCHAR) || ' of ' || CAST(COUNT(*) AS VARCHAR),
+  '0 of > 200', 'TGA opening + deposits - withdrawals does not equal closing'
+FROM (SELECT record_date,
+        SUM(CASE account_code WHEN 'TGA_OPENING_BALANCE' THEN open_today_bal_usd_million
+              WHEN 'TGA_DEPOSITS' THEN open_today_bal_usd_million
+              ELSE -open_today_bal_usd_million END) AS diff
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true)
+      WHERE account_code IN ('TGA_OPENING_BALANCE', 'TGA_DEPOSITS', 'TGA_WITHDRAWALS', 'TGA_CLOSING_BALANCE')
+      GROUP BY record_date);
 
 -- federal_debt: total public debt outstanding must be > 0
 INSERT INTO dq_results

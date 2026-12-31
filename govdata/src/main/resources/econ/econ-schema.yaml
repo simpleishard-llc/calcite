@@ -9547,6 +9547,249 @@ partitionedTables:
         compactionTargetFileSizeBytes: 134217728
         compactionMinFiles: 5
 
+  # --- DAILY TREASURY STATEMENT: DEBT LIMIT AND CASH ---
+  - name: debt_subject_to_limit
+    pattern: "type=debt_subject_to_limit/frequency=daily/year=*/debt_subject_to_limit.parquet"
+    # The DTS is published each business day; reopen the two most recent years so late
+    # December statements and restatements are picked up after the new year starts.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    partitions: *standard_partitions
+    comment: >
+      U.S. debt subject to the statutory limit (debt ceiling), every business day since
+      October 2005, from Table III-C of the Daily Treasury Statement (Fiscal Data, keyless).
+      One row per (record_date, line_code): debt held by the public, intragovernmental holdings,
+      the adjustments for debt not subject to the limit (unamortized discount, Federal Financing
+      Bank, other debt), guaranteed agency debt, and the statutory limit itself. Amounts are in
+      MILLIONS of dollars. The source has no total line: use the debt_limit_headroom view for
+      debt subject to limit and the room left under the ceiling. It differs from total public debt
+      (econ.federal_debt, in dollars) by the excluded items. While the limit is suspended Treasury
+      reports the limit line as empty or zero, and omits it on some dates.
+
+    columns:
+      - name: record_date
+        type: date
+        nullable: true
+        comment: "Business day of the Daily Treasury Statement"
+      - name: line_code
+        type: string
+        nullable: true
+        comment: "Stable code of the line: DEBT_HELD_BY_PUBLIC, INTRAGOVERNMENTAL_HOLDINGS, STATUTORY_DEBT_LIMIT, OTHER_SUBJECT_GUARANTEED_AGENCY_DEBT (added to the debt), or a NOT_SUBJECT_ line (subtracted: OTHER_DEBT, UNAMORTIZED_DISCOUNT, FEDERAL_FINANCING_BANK, REPURCHASE_AGREEMENTS, HOPE_BONDS)"
+      - name: debt_catg
+        type: string
+        nullable: true
+        comment: "Treasury's category label, verbatim (wording changed on 2022-09-12; filter on line_code)"
+      - name: debt_catg_desc
+        type: string
+        nullable: true
+        comment: "Treasury's description under the category, verbatim; null where the category has none"
+      - name: close_today_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the close of record_date, in millions of dollars"
+      - name: open_today_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the opening of record_date, in millions of dollars"
+      - name: open_month_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the opening of the month, in millions of dollars"
+      - name: open_fiscal_year_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the opening of the federal fiscal year (1 October), in millions of dollars"
+      - name: src_line_nbr
+        type: integer
+        nullable: true
+        comment: "Line position in the printed table"
+      - name: record_fiscal_year
+        type: integer
+        nullable: true
+        comment: "Federal fiscal year (Oct-Sep)"
+      - name: record_fiscal_quarter
+        type: integer
+        nullable: true
+        comment: "Federal fiscal quarter (1-4)"
+
+    # One calendar year is at most about 2,100 rows, inside the API's 10,000-row page; the
+    # transformer fails the fetch if the API ever splits it.
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date,src_line_nbr"
+        page[size]: "10000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.DtsDebtSubjectToLimitTransformer"
+
+    dimensions:
+      type:
+        - debt_subject_to_limit
+      frequency:
+        - daily
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2005  # first record_date the source serves is 2005-10-03
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        releaseMonth: 1  # current year has partial-year data all year
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=debt_subject_to_limit/frequency=daily/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: operating_cash_balance
+    pattern: "type=operating_cash_balance/frequency=daily/year=*/operating_cash_balance.parquet"
+    # The DTS is published each business day; reopen the two most recent years so late
+    # December statements and restatements are picked up after the new year starts.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    partitions: *standard_partitions
+    comment: >
+      U.S. Treasury operating cash balance, including the Treasury General Account (TGA), every
+      business day since October 2005, from Table I of the Daily Treasury Statement (Fiscal Data,
+      keyless). One row per (record_date, account_code), in MILLIONS of dollars. The layout of the
+      table changed over time, so use the treasury_cash_balance view for one closing balance per
+      day. From 2022-04-18 the rows are TGA opening balance, deposits, withdrawals and closing
+      balance, and Treasury publishes each row's value in open_today_bal_usd_million with
+      close_today_bal_usd_million empty: the closing balance is open_today_bal_usd_million of the
+      TGA_CLOSING_BALANCE row. Before that, each row is an account (Federal Reserve Account, then
+      TGA from 2021-10-01, plus tax and loan, supplementary financing and similar accounts).
+
+    columns:
+      - name: record_date
+        type: date
+        nullable: true
+        comment: "Business day of the Daily Treasury Statement"
+      - name: account_code
+        type: string
+        nullable: true
+        comment: "Stable code of the row: TGA_OPENING_BALANCE, TGA_DEPOSITS, TGA_WITHDRAWALS, TGA_CLOSING_BALANCE (from 2022-04-18), TGA, FEDERAL_RESERVE_ACCOUNT, TAX_AND_LOAN_NOTE_ACCOUNTS, SUPPLEMENTARY_FINANCING_PROGRAM, FINANCIAL_INSTITUTION_ACCOUNT, SHORT_TERM_CASH_INVESTMENTS"
+      - name: account_type
+        type: string
+        nullable: true
+        comment: "Treasury's account label, verbatim (spelling varies over time; filter on account_code)"
+      - name: close_today_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the close of record_date, in millions of dollars; empty from 2022-04-18, when the value moved to open_today_bal_usd_million"
+      - name: open_today_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Balance at the opening of record_date, in millions of dollars; from 2022-04-18 the row's own value (opening balance, deposits, withdrawals or closing balance)"
+      - name: open_month_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Month opening balance, or month-to-date total on the deposit and withdrawal rows, in millions of dollars; on the TGA_CLOSING_BALANCE row it repeats that day's closing balance"
+      - name: open_fiscal_year_bal_usd_million
+        type: double
+        nullable: true
+        comment: "Fiscal year opening balance, or fiscal-year-to-date total on the deposit and withdrawal rows, in millions of dollars; on the TGA_CLOSING_BALANCE row it repeats that day's closing balance"
+      - name: src_line_nbr
+        type: integer
+        nullable: true
+        comment: "Line position in the printed table"
+      - name: record_fiscal_year
+        type: integer
+        nullable: true
+        comment: "Federal fiscal year (Oct-Sep)"
+      - name: record_fiscal_quarter
+        type: integer
+        nullable: true
+        comment: "Federal fiscal quarter (1-4)"
+
+    # One calendar year is at most about 2,100 rows, inside the API's 10,000-row page; the
+    # transformer fails the fetch if the API ever splits it.
+    source:
+      type: http
+      url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance"
+      method: GET
+      parameters:
+        filter: "record_date:gte:{year}-01-01,record_date:lte:{year}-12-31"
+        sort: "record_date,src_line_nbr"
+        page[size]: "10000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.DtsOperatingCashBalanceTransformer"
+
+    dimensions:
+      type:
+        - operating_cash_balance
+      frequency:
+        - daily
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2005  # first record_date the source serves is 2005-10-03
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+        releaseMonth: 1  # current year has partial-year data all year
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=operating_cash_balance/frequency=daily/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- TIC FOREIGN HOLDINGS OF U.S. TREASURY SECURITIES ---
   - name: treasury_foreign_holdings
     dataset_type: snapshot
@@ -19557,6 +19800,12 @@ constraints:
     primaryKey:
       - record_date
 
+  debt_subject_to_limit:
+    primaryKey: [record_date, line_code]
+
+  operating_cash_balance:
+    primaryKey: [record_date, account_code]
+
   treasury_foreign_holdings:
     primaryKey: [year, month, holder]
 
@@ -19821,6 +20070,25 @@ constraints:
       - column_code
 
 tables:
+  - name: debt_limit_headroom
+    type: view
+    sql: "SELECT record_date, SUM(CASE WHEN line_code IN ('DEBT_HELD_BY_PUBLIC', 'INTRAGOVERNMENTAL_HOLDINGS', 'OTHER_SUBJECT_GUARANTEED_AGENCY_DEBT') THEN close_today_bal_usd_million WHEN line_code LIKE 'NOT_SUBJECT_%' THEN -close_today_bal_usd_million END) AS debt_subject_to_limit_usd_million, MAX(CASE WHEN line_code = 'STATUTORY_DEBT_LIMIT' AND close_today_bal_usd_million > 0 THEN close_today_bal_usd_million END) AS statutory_debt_limit_usd_million, MAX(CASE WHEN line_code = 'STATUTORY_DEBT_LIMIT' AND close_today_bal_usd_million > 0 THEN close_today_bal_usd_million END) - SUM(CASE WHEN line_code IN ('DEBT_HELD_BY_PUBLIC', 'INTRAGOVERNMENTAL_HOLDINGS', 'OTHER_SUBJECT_GUARANTEED_AGENCY_DEBT') THEN close_today_bal_usd_million WHEN line_code LIKE 'NOT_SUBJECT_%' THEN -close_today_bal_usd_million END) AS headroom_usd_million FROM ${ECON_SCHEMA_NAME:econ}.debt_subject_to_limit GROUP BY record_date"
+    comment: >
+      Room left under the federal debt ceiling, one row per business day since October 2005:
+      debt_subject_to_limit_usd_million (computed from the Daily Treasury Statement lines),
+      statutory_debt_limit_usd_million and headroom_usd_million (limit minus debt). Millions
+      of dollars. The limit and headroom are empty while the limit is suspended.
+
+  - name: treasury_cash_balance
+    type: view
+    sql: "SELECT record_date, MAX(CASE WHEN account_code = 'TGA_CLOSING_BALANCE' THEN open_today_bal_usd_million WHEN account_code IN ('TGA', 'FEDERAL_RESERVE_ACCOUNT') THEN close_today_bal_usd_million END) AS tga_closing_balance_usd_million, SUM(CASE WHEN account_code = 'TGA_CLOSING_BALANCE' THEN open_today_bal_usd_million ELSE close_today_bal_usd_million END) AS operating_cash_balance_usd_million, MAX(CASE WHEN account_code = 'TGA_DEPOSITS' THEN open_today_bal_usd_million END) AS tga_deposits_usd_million, MAX(CASE WHEN account_code = 'TGA_WITHDRAWALS' THEN open_today_bal_usd_million END) AS tga_withdrawals_usd_million FROM ${ECON_SCHEMA_NAME:econ}.operating_cash_balance GROUP BY record_date"
+    comment: >
+      Treasury cash on hand, one row per business day since October 2005, in millions of
+      dollars: tga_closing_balance_usd_million (the Treasury General Account at the Federal
+      Reserve), operating_cash_balance_usd_million (all operating cash accounts, which differs
+      from the TGA only before 2021-10-01), and daily TGA deposits and withdrawals (from
+      2022-04-18, empty before).
+
   - name: fred_indicators_enriched
     type: view
     sql: "SELECT i.series, i.date, i.value, c.title AS series_name, c.units, c.frequency, c.seasonal_adjustment, c.last_updated, c.observation_start, c.observation_end, c.popularity FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators i JOIN ${ECON_REFERENCE_SCHEMA_NAME:econ_reference}.fred_curated_series c ON i.series = c.series"

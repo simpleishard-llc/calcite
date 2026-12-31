@@ -85,6 +85,8 @@ public class EconSchemaTableExposureTest {
     expectedTables.add("regional_employment");
     expectedTables.add("treasury_yields");
     expectedTables.add("federal_debt");
+    expectedTables.add("debt_subject_to_limit");
+    expectedTables.add("operating_cash_balance");
     expectedTables.add("world_indicators");
     expectedTables.add("fred_indicators");
     expectedTables.add("national_accounts");

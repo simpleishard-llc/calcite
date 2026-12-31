@@ -54,7 +54,8 @@ public class EconSchemaFactory implements GovDataSubSchemaFactory {
       "county_unemployment", "metro_unemployment", "laus_areas"));
 
   private static final Set<String> TREASURY_TABLES =
-      new HashSet<>(Arrays.asList("treasury_yields", "federal_debt"));
+      new HashSet<>(Arrays.asList("treasury_yields", "federal_debt",
+          "debt_subject_to_limit", "operating_cash_balance"));
 
   private static final Set<String> WORLDBANK_TABLES =
       new HashSet<>(Arrays.asList("world_indicators"));
