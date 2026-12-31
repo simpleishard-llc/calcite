@@ -640,6 +640,17 @@ FROM (
   WHERE prcp_mm IS NOT NULL
 );
 
+-- ghcnd_daily: no negative peak gust
+INSERT INTO dq_results
+SELECT 'weather', 'ghcnd_daily', 'negative_gust',
+  CASE WHEN n > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(n AS VARCHAR), '0', NULL
+FROM (
+  SELECT COUNT(*) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/weather/ghcnd_daily', allow_moved_paths=true)
+  WHERE wsf5_ms < 0 OR wsf2_ms < 0
+);
+
 -- ghcnd_daily: month must be '01'–'12'
 INSERT INTO dq_results
 SELECT 'weather', 'ghcnd_daily', 'month_values',

@@ -57,7 +57,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * </pre>
  *
  * <p>Units: TMAX/TMIN/TAVG in tenths of °C, PRCP in tenths of mm,
- * AWND in tenths of m/s. SNOW/SNWD are in mm (no conversion needed).
+ * AWND/WSF2/WSF5 in tenths of m/s. SNOW/SNWD are in mm (no conversion needed).
  *
  * <p>The NCEI file is sorted by (date, station_id), not by station_id first. The
  * single-pass station accumulator ({@link BulkIterator}) needs each station's rows
@@ -256,7 +256,7 @@ public class GhcndBulkDataProvider implements DataProvider {
         + "COALESCE(column4, '') AS mf "
         + "FROM read_csv('" + gzPath + "', header=false, all_varchar=true, ignore_errors=true) "
         + "WHERE column0 LIKE 'US%' "
-        + "AND column2 IN ('TMAX','TMIN','TAVG','PRCP','SNOW','SNWD','AWND') "
+        + "AND column2 IN ('TMAX','TMIN','TAVG','PRCP','SNOW','SNWD','AWND','WSF2','WSF5') "
         + "AND COALESCE(column5, '') = '' "
         + "AND column3 IS NOT NULL AND column3 <> '' AND column3 <> '-9999'"
         + "), ranked AS ("
@@ -523,6 +523,8 @@ public class GhcndBulkDataProvider implements DataProvider {
         row.put("tmax_flag", rec.tmaxFlag);
         row.put("tmin_flag", rec.tminFlag);
         row.put("prcp_flag", rec.prcpFlag);
+        row.put("wsf5_ms", rec.wsf5Ms);
+        row.put("wsf2_ms", rec.wsf2Ms);
         outputQueue.add(row);
         rowsEmitted++;
       }
@@ -532,14 +534,14 @@ public class GhcndBulkDataProvider implements DataProvider {
     static boolean isRelevantElement(String element) {
       return "TMAX".equals(element) || "TMIN".equals(element) || "TAVG".equals(element)
           || "PRCP".equals(element) || "SNOW".equals(element) || "SNWD".equals(element)
-          || "AWND".equals(element);
+          || "AWND".equals(element) || "WSF2".equals(element) || "WSF5".equals(element);
     }
 
     private static void applyElement(StationDayRecord rec, String element,
         double raw, String mFlag) {
       // TMAX/TMIN/TAVG: tenths of °C → °C
       // PRCP: tenths of mm → mm
-      // AWND: tenths of m/s → m/s
+      // AWND/WSF2/WSF5: tenths of m/s → m/s
       // SNOW/SNWD: mm (no conversion)
       if ("TMAX".equals(element)) {
         rec.tmaxC = raw / 10.0;
@@ -558,6 +560,10 @@ public class GhcndBulkDataProvider implements DataProvider {
         rec.snwdMm = raw;
       } else if ("AWND".equals(element)) {
         rec.awndMs = raw / 10.0;
+      } else if ("WSF2".equals(element)) {
+        rec.wsf2Ms = raw / 10.0;
+      } else if ("WSF5".equals(element)) {
+        rec.wsf5Ms = raw / 10.0;
       }
     }
   }
@@ -574,6 +580,8 @@ public class GhcndBulkDataProvider implements DataProvider {
     Double snowMm;
     Double snwdMm;
     Double awndMs;
+    Double wsf2Ms;
+    Double wsf5Ms;
     String tmaxFlag;
     String tminFlag;
     String prcpFlag;
