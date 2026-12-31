@@ -28,7 +28,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -84,8 +83,7 @@ public class WatershedDataProvider implements StorageAwareDataProvider {
     // Determine which HUC level to extract
     String hucLevel = getHucLevelFromTableName(tableName);
     if (hucLevel == null) {
-      LOGGER.warn("Unknown watershed table: {}", tableName);
-      return Collections.emptyIterator();
+      throw new IOException("Unknown watershed table: " + tableName);
     }
 
     // Check JVM-lifetime parsed cache first (avoids re-parsing within same run)
@@ -97,7 +95,8 @@ public class WatershedDataProvider implements StorageAwareDataProvider {
       }
     }
 
-    // Download (or restore from StorageProvider cache) and parse
+    // Download (or restore from StorageProvider cache) and parse. A load that cannot produce rows
+    // is thrown, so the pipeline records a failed batch rather than a completed empty one.
     Exception lastError = null;
     for (int attempt = 1; attempt <= 3; attempt++) {
       try {
@@ -105,21 +104,16 @@ public class WatershedDataProvider implements StorageAwareDataProvider {
         parsedCache = allData;
         parsedCacheTimestamp = System.currentTimeMillis();
         List<Map<String, Object>> data = allData.get(hucLevel);
-        if (data != null) {
-          LOGGER.info("Extracted {} HUC{} watershed records", data.size(), hucLevel);
-          return data.iterator();
-        }
-        break;
+        LOGGER.info("Extracted {} HUC{} watershed records", data.size(), hucLevel);
+        return data.iterator();
       } catch (Exception e) {
         lastError = e;
         LOGGER.warn("WBD download/extract attempt {}/3 failed: {}", attempt, e.getMessage());
       }
     }
 
-    if (lastError != null) {
-      LOGGER.error("Failed to download/extract WBD data after 3 attempts: {}", lastError.getMessage());
-    }
-    return Collections.emptyIterator();
+    throw new IOException("Failed to download/extract WBD data for " + tableName
+        + " after 3 attempts: " + lastError.getMessage(), lastError);
   }
 
   private String getHucLevelFromTableName(String tableName) {
@@ -165,8 +159,7 @@ public class WatershedDataProvider implements StorageAwareDataProvider {
     // Find .gdb directory in the already-extracted temp dir
     Path gdbDir = findGdbDir(tempDir);
     if (gdbDir == null) {
-      LOGGER.error("No .gdb directory found in extracted WBD — cannot parse watershed data");
-      return;
+      throw new IOException("No .gdb directory found in extracted WBD under " + tempDir);
     }
     LOGGER.info("Extracted GDB to: {}", gdbDir);
 
@@ -287,24 +280,30 @@ public class WatershedDataProvider implements StorageAwareDataProvider {
 
   /** The release of the {@code duckdb} command-line tool on the PATH, e.g. "1.5.5". */
   private static String cliDuckDbVersion() throws IOException {
-    ProcessBuilder pb = new ProcessBuilder("duckdb", "-noheader", "-list", "-c",
+    // -no-init: a ~/.duckdbrc prints a "Loading resources" banner ahead of the query result.
+    ProcessBuilder pb = new ProcessBuilder("duckdb", "-no-init", "-noheader", "-list", "-c",
         "SELECT library_version FROM pragma_version()");
     pb.redirectErrorStream(true);
     Process proc = pb.start();
-    String out;
+    // Read to the end: closing the pipe early kills the tool with SIGPIPE.
+    StringBuilder out = new StringBuilder();
     try (BufferedReader br = new BufferedReader(
         new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
-      out = br.readLine();
+      String line;
+      while ((line = br.readLine()) != null) {
+        out.append(line).append('\n');
+      }
     }
     try {
-      if (proc.waitFor() != 0) {
-        throw new IOException("duckdb --version query failed: " + out);
+      int exitCode = proc.waitFor();
+      if (exitCode != 0) {
+        throw new IOException("duckdb version query failed (exit " + exitCode + "): " + out);
       }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new IOException("Interrupted while asking duckdb for its version", e);
     }
-    return parseDuckDbVersion(out);
+    return parseDuckDbVersion(out.toString());
   }
 
   /** "v1.5.5" (what pragma_version() prints) to "1.5.5". */

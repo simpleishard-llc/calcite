@@ -16,10 +16,19 @@
  */
 package org.apache.calcite.adapter.govdata.geo;
 
+import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
+import org.apache.calcite.adapter.file.etl.MaterializeConfig;
+import org.apache.calcite.adapter.file.etl.MaterializeOutputConfig;
+import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.govdata.DuckDbExtensionInstaller;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.lang.reflect.Proxy;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,5 +61,28 @@ class WatershedDataProviderTest {
     assertTrue(s155.contains("/v1.5.5/") && s155.endsWith("spatial.duckdb_extension"), p155);
     assertTrue(s156.contains("/v1.5.6/"), p156);
     assertEquals(p156, DuckDbExtensionInstaller.getLocalExtensionPath("spatial"));
+  }
+
+  @Test void aLoadThatFailsIsAnErrorNotAnEmptyResult() {
+    StorageProvider storage = (StorageProvider) Proxy.newProxyInstance(
+        StorageProvider.class.getClassLoader(), new Class<?>[] {StorageProvider.class},
+        (proxy, method, args) -> {
+          throw new IllegalStateException("no cache");
+        });
+    WatershedDataProvider provider = new WatershedDataProvider();
+    provider.setStorageProvider(storage, "cache");
+    EtlPipelineConfig config = EtlPipelineConfig.builder()
+        .name("watersheds_huc8")
+        .source(HttpSourceConfig.builder().url("https://example.invalid/wbd.zip").build())
+        .materialize(MaterializeConfig.builder()
+            .output(MaterializeOutputConfig.builder().pattern("type=watershed/").build())
+            .build())
+        .build();
+
+    IOException e = assertThrows(IOException.class,
+        () -> provider.fetch(config, Collections.<String, String>emptyMap()));
+
+    assertTrue(e.getMessage().contains("watersheds_huc8"), e.getMessage());
+    assertEquals("no cache", e.getCause().getMessage());
   }
 }
