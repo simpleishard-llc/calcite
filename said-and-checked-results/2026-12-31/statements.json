@@ -2644,10 +2644,55 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Sen. Schumer, who was on the call, said no one could point to any imminent threat, and CNN's two sources say officials argued in the briefing that there was none. The intelligence itself is unpublished, and the House Intelligence chair, Rep. Crawford, described the strike as eliminating an \"imminent threat\".",
+   "evidence": [
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/30/cuba-strike-adds-to-crowded-agenda-for-new-congress"
+    },
+    {
+     "label": "FCNP, full joint statement",
+     "url": "https://www.fcnp.com/2026/12/28/warner-himes-question-justification-for-u-s-military-strikes-against-cuba/"
+    },
+    {
+     "label": "CNN, briefing account",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "AP via ABC News",
+     "url": "https://abcnews.com/US/wireStory/democrats-vow-quickly-restrain-trump-cuba-power-congress-139218879"
+    },
+    {
+     "label": "CNBC, Trump news conference",
+     "url": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html"
+    },
+    {
+     "label": "Nextgov",
+     "url": "https://www.nextgov.com/defense/2026/12/us-intelligence-flagged-cubas-drone-program-havana-strike-dni-says/417999/"
+    },
+    {
+     "label": "NBC News, Waltz",
+     "url": "https://www.nbcnews.com/politics/trump-administration/mike-waltz-declines-say-cuba-posed-imminent-threat-us-rcna616970"
+    },
+    {
+     "label": "CNN, CIA assessment",
+     "url": "https://www.cnn.com/2026/12/30/politics/cia-assessment-cuba-drones-trump"
+    },
+    {
+     "label": "CBS News, congressional reactions",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "CBS News, live updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/"
+    },
+    {
+     "label": "KTLO, Arkansas delegation",
+     "url": "https://www.ktlo.com/2026/12/28/arkansas-congressional-delegation-defends-u-s-military-strikes-against-cuba/"
+    }
+   ],
+   "check_run": "q216/askamerica/2026-12-31"
   },
   {
    "id": 51,
@@ -2678,10 +2723,53 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "None of the 10 bills and resolutions with Cuba in the title in this Congress was enacted or authorizes force, so the lack of congressional approval is confirmed. Whether the Constitution required it depends on legal interpretation: the Justice Department's Office of Legal Counsel holds that limited strikes need no prior approval, others disagree, and no settled court ruling was found.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, introduced_date, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND (title ILIKE '%Cuba%' OR title ILIKE '%Cuban%') ORDER BY introduced_date DESC"
+    },
+    {
+     "label": "CBS News report",
+     "url": "https://www.cbsnews.com/news/trump-cuba-strikes-drone-development-and-storage-congress-notification/"
+    },
+    {
+     "label": "Constitution transcript, National Archives",
+     "url": "https://www.archives.gov/founding-docs/constitution-transcript"
+    },
+    {
+     "label": "War Powers Resolution, 50 U.S.C. ch. 33",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title50/html/USCODE-2024-title50-chap33.htm"
+    },
+    {
+     "label": "OLC 2018 Syria airstrikes opinion",
+     "url": "https://www.justice.gov/olc/opinion/file/1067551/dl?inline"
+    },
+    {
+     "label": "Lawfare on the Cuba strikes",
+     "url": "https://www.lawfaremedia.org/article/the-law-and-limits-of-trump-s-strikes-on-cuba"
+    },
+    {
+     "label": "FactCheck.org on authorization",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "P.L. 87-733 (1962)",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    },
+    {
+     "label": "P.L. 119-60",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ60/html/PLAW-119publ60.htm"
+    },
+    {
+     "label": "H.R. 1520 enrolled",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q217/askamerica/2026-12-31"
   },
   {
    "id": 52,
