@@ -69,6 +69,15 @@ class AphisInspectionReportsProviderTest {
     assertNull(rows.get(0).get("inspection_id"));
   }
 
+  @Test void readsPlaceholderLinkAsNoReportAndRejectsOtherText() throws IOException {
+    String seed = "1970-01-01 00:00:00+00:00";
+    Map<String, Object> row = parse(HEADER + record("1", "0", "placeholder", "", seed)).get(0);
+    assertNull(row.get("report_url"));
+    assertNull(row.get("inspection_id"));
+    assertThrows(IOException.class,
+        () -> parse(HEADER + record("1", "0", "pending", "", seed)));
+  }
+
   @Test void keepsEveryRowWithoutHashId() throws IOException {
     String row = record("1", "0", "", "", "1970-01-01 00:00:00+00:00");
     assertEquals(2, parse(HEADER + row + row).size());

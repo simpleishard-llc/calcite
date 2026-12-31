@@ -69,6 +69,8 @@ public class AphisInspectionReportsProvider implements CachingDataProvider {
   private static final Pattern REPORT_ID = Pattern.compile("[?&]ids=([^&]+)");
   /** The project's marker for reports already published when it began tracking. */
   private static final String SEED_DISCOVERY = "1970-01-01";
+  /** What the file holds in place of a link for a report that has no PDF yet. */
+  private static final String LINK_PLACEHOLDER = "placeholder";
 
   /** Output column to source column, for the text columns copied through. */
   private static final String[][] TEXT_COLUMNS = {
@@ -79,8 +81,7 @@ public class AphisInspectionReportsProvider implements CachingDataProvider {
       {"site_name", "web_siteName"},
       {"city", "web_city"},
       {"state", "web_state"},
-      {"zip", "web_zip"},
-      {"report_url", "web_reportLink"}};
+      {"zip", "web_zip"}};
   private static final String[][] COUNT_COLUMNS = {
       {"critical", "web_critical"},
       {"non_critical", "web_nonCritical"},
@@ -184,6 +185,9 @@ public class AphisInspectionReportsProvider implements CachingDataProvider {
     row.put("year", Integer.valueOf(date.substring(0, 4)));
     row.put("record_id", value(fields, columns, "hash_id"));
     String link = value(fields, columns, "web_reportLink");
+    if (LINK_PLACEHOLDER.equals(link)) {
+      link = null;
+    }
     String id = null;
     if (link != null) {
       Matcher m = REPORT_ID.matcher(link);
@@ -197,6 +201,7 @@ public class AphisInspectionReportsProvider implements CachingDataProvider {
     for (String[] column : TEXT_COLUMNS) {
       row.put(column[0], value(fields, columns, column[1]));
     }
+    row.put("report_url", link);
     for (String[] column : COUNT_COLUMNS) {
       String count = value(fields, columns, column[1]);
       if (count == null) {
