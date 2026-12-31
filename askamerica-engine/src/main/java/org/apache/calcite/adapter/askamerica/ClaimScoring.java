@@ -452,6 +452,9 @@ final class ClaimScoring {
      * accurate or better, or the errors are too few to show a lean: the bias score measures
      * which way the errors lean, not how many or how serious they are. Accuracy is judged on the claims checked against evidence; an
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
+     * With {@link #MANY_INACCURATE} inaccurate claims the verdict is "partly false" at best,
+     * the word for the rating {@link #MANY_INACCURATE_FLOOR} sets: the score is a mean, and
+     * many true background claims hid the failed ones the headline names.
      */
     static String verdictClause(JsonNode score, JsonNode framing, int unsupportedInPiece) {
         boolean framed = framingFloor(framing) > 0;
@@ -462,7 +465,7 @@ final class ClaimScoring {
         int checked = score.path("accuracy_score").asInt();
         boolean inaccurate = hasInaccuracy(score);
         String accuracy = checked >= 90 && !inaccurate ? "accurate"
-            : checked >= 75 ? "mostly accurate"
+            : checked >= 75 && inaccuracies(score) < MANY_INACCURATE ? "mostly accurate"
             : checked >= 50 ? "partly false"
             : checked >= 25 ? "mostly false" : "false";
         String clause;
@@ -689,12 +692,14 @@ final class ClaimScoring {
      * States how many quoted people's claims were graded partially false or worse when the
      * headline speaks only for the author. Daily eval news q9 (2026-12-30): the author's own
      * claims held up, so the headline called a drought piece "accurate" on the two topics its
-     * quoted forecaster got wrong.
+     * quoted forecaster got wrong. The count reads the verdict alone: a claim graded "mostly
+     * true" whose evidence overreaches loses credit in the score, but the page shows it as
+     * mostly true, so the headline must not call it false (news q10, 2026-12-31).
      */
     private static String quotedInaccuracyNote(JsonNode claims, String block) {
         int n = 0;
         for (JsonNode c : claims) {
-            double credit = credit(c);
+            double credit = verdictCredit(c);
             if (GROUP_SUBJECT.equals(group(c)) && !inBlock(c, block) && credit >= 0
                     && credit <= 0.5
                     && !VERDICT_UNSUPPORTED.equals(verdict(c))) {

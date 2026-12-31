@@ -976,6 +976,24 @@ class ClaimGroupsTest {
     assertNull(ClaimScoring.headlineProblem(headline(subject, claims), clause));
   }
 
+  /** Daily eval news q10 (2026-12-31): the headline said a quoted claim was "partially false
+   *  or worse" when the page graded none that low; the one it counted was "mostly true" with
+   *  evidence that overreached. */
+  @Test void theHeadlineCountsQuotedClaimsByVerdictNotByCredit() {
+    ArrayNode claims = allTrueAuthorClaims();
+    ObjectNode reached = restingOn(
+        claim("The share proves borrowers are active", "subject_claims", "mostly true"),
+        1, "overreach");
+    reached.put("speaker", "A lender");
+    claims.add(reached);
+    assertEquals(0.5, ClaimScoring.credit(reached));
+    String clause = headlineClause(claims);
+    assertFalse(clause.contains("quoted claim"), clause);
+    reached.put("verdict", "partially false");
+    clause = headlineClause(claims);
+    assertTrue(clause.endsWith("; 1 quoted claim is partially false or worse"), clause);
+  }
+
   @Test void sourcesRelayedAccuratelyOrUnconfirmedStillAllowZeroPinocchios() {
     ArrayNode claims = allTrueAuthorClaims();
     claims.add(claim("CBO puts the cost at $2 billion", "fidelity", "true"));
@@ -1006,9 +1024,13 @@ class ClaimGroupsTest {
       claims.add(author("Wrong figure " + i, "partially false", "neutral"));
     }
     assertEquals(1, pinocchios(claims));
+    assertEquals("are mostly accurate", headlineClause(claims));
     claims.add(author("Wrong figure 3", "partially false", "neutral"));
     assertEquals(2, pinocchios(claims));
-    assertEquals("are mostly accurate", headlineClause(claims));
+    String subject = "The Ledger article's claims about rents and wages";
+    assertTrue(headline(subject, claims).startsWith(subject + " are partly false"),
+        headline(subject, claims));
+    assertEquals("are partly false", headlineClause(claims));
   }
 
   @Test void sourcesRelayedWronglyCountTowardTheFourInaccurateClaims() {
