@@ -212,7 +212,7 @@ FROM (SELECT COUNT(*) AS years, COUNT(*) FILTER (WHERE share IS NULL OR share NO
 INSERT INTO dq_results
 SELECT 'transport', 'fatal_crashes', 'T8_decoded_by_year',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
-  'Years with an unpopulated decoded column (city_name may be null for up to 5% of rows): ' || COALESCE(years, 'none')
+  'Years with an unpopulated decoded column (no roadway_function before 1981; county_name may be null for up to 0.2% of rows before 2001, city_name for up to 5%): ' || COALESCE(years, 'none')
 FROM (SELECT COUNT(*) AS bad, STRING_AGG(year, ', ' ORDER BY year) AS years
   FROM (SELECT CAST(year AS VARCHAR) AS year
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true)
@@ -220,8 +220,9 @@ FROM (SELECT COUNT(*) AS bad, STRING_AGG(year, ', ' ORDER BY year) AS years
         HAVING COUNT(state_name) < COUNT(*) OR COUNT(day_of_week) < COUNT(*)
             OR COUNT(weather) < COUNT(*) OR COUNT(light_condition) < COUNT(*)
             OR COUNT(harmful_event) < COUNT(*) OR COUNT(manner_of_collision) < COUNT(*)
-            OR COUNT(roadway_function) < COUNT(*)
-            OR COUNT(county_name) < 0.999 * COUNT(*) OR COUNT(city_name) < 0.95 * COUNT(*)));
+            OR (CAST(year AS INTEGER) >= 1981 AND COUNT(roadway_function) < COUNT(*))
+            OR COUNT(county_name) < CASE WHEN CAST(year AS INTEGER) < 2001 THEN 0.998 ELSE 0.999 END * COUNT(*)
+            OR COUNT(city_name) < 0.95 * COUNT(*)));
 
 INSERT INTO dq_results
 SELECT 'transport', 'fatal_crashes', 'T9_county_fips_sentinel',
@@ -229,6 +230,26 @@ SELECT 'transport', 'fatal_crashes', 'T9_county_fips_sentinel',
   'county_fips built from a not-applicable/unknown county code (000, 997-999)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true)
       WHERE substr(county_fips, 3) IN ('000', '997', '998', '999'));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crashes', 'T10_published_totals',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0,
+  'Loaded years whose national death count differs from the NHTSA published total; years compared=' || years
+FROM (SELECT COUNT(*) AS years, COUNT(*) FILTER (WHERE l.deaths <> p.deaths) AS bad
+      FROM (VALUES (1975, 44525), (1980, 51091), (1990, 44599), (2000, 41945), (2005, 43510)) p(y, deaths)
+      JOIN (SELECT CAST(year AS INTEGER) AS y, SUM(fatalities) AS deaths
+            FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true) GROUP BY 1) l ON l.y = p.y);
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crashes', 'T11_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, st_case) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, st_case FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true) GROUP BY year, st_case HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'transport', 'fatal_crashes', 'T12_crash_date_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'crash_date outside its data year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/fatal_crashes', allow_moved_paths := true)
+      WHERE year(crash_date) <> CAST(year AS INTEGER));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: fatal_crash_vehicles (FARS vehicle.csv; partition cols: type, year)

@@ -651,10 +651,11 @@ partitionedTables:
       (accident.csv, grain ST_CASE) for the given data year, with fatality,
       person, vehicle, and pedestrian counts, crash date/hour/minute/day-of-week,
       lat/lon, and decoded conditions (weather, light, manner of collision,
-      roadway function). The 2008-2014 files carry codes only (county and city
-      names are also absent in 2015); those names are decoded from NHTSA's code
-      lists, and some condition and road-class wording differs by era (see the
-      column comments). Delta by year: past years immutable, newest complete
+      roadway function). Data years from 1975. The 1975-2014 files carry codes only
+      (county and city names are also absent in 2015); those names are decoded
+      from NHTSA's code lists, and some condition and road-class wording differs
+      by era. Before 1981 there is no roadway function, before 1991 no pedestrian
+      count, and before 2001 no coordinates (see the column comments). Delta by year: past years immutable, newest complete
       year (effective_year = year - 2) re-fetched. Joins to geo.counties via
       county_fips; see fatal_crashes_by_state_year for the state x year rollup and
       fatal_crash_alcohol for driver blood alcohol (drunk driving).
@@ -677,24 +678,29 @@ partitionedTables:
         type: string
         nullable: true
         expression: 'src."STATENAME"'
-        comment: 'State name (decoded from the state code for 2008-2014)'
+        comment: 'State name (decoded from the state code for 1975-2014)'
       - <<: *county_fips_column
+        comment: >
+          5-digit county FIPS code (FK to geo.counties). Built from the FARS county code, which
+          follows the GSA geographic codes; Dade County, Florida is recorded as Miami-Dade
+          (12086). A few county codes retired before 2001, mostly in Alaska and Virginia,
+          have no geo.counties row.
         expression: 'CASE WHEN TRY_CAST(src."COUNTY" AS INTEGER) IS NULL OR TRY_CAST(src."COUNTY" AS INTEGER) NOT BETWEEN 1 AND 996 THEN NULL ELSE lpad(CAST(TRY_CAST(src."STATE" AS INTEGER) AS VARCHAR), 2, ''0'') || lpad(CAST(TRY_CAST(src."COUNTY" AS INTEGER) AS VARCHAR), 3, ''0'') END'
       - name: county_name
         type: string
         nullable: true
         expression: 'src."COUNTYNAME"'
-        comment: 'County name followed by its county code in parentheses (casing and punctuation as published by FARS); for 2008-2015 taken from the county code as named in later FARS files, null for the few retired codes no later file publishes'
+        comment: 'County name followed by its county code in parentheses (casing and punctuation as published by FARS); for 1975-2015 taken from the county code as named in later FARS files, null for the few retired codes no later file publishes'
       - name: city_name
         type: string
         nullable: true
         expression: 'src."CITYNAME"'
-        comment: 'City name as published by FARS; NOT APPLICABLE when the crash was outside a city. For 2008-2015 taken from the city code as named in later FARS files, null (about 2% of rows) for codes no later file publishes'
+        comment: 'City name as published by FARS; NOT APPLICABLE when the crash was outside a city. For 1975-2015 taken from the city code as named in later FARS files, null (about 2-4% of rows) for codes no later file publishes'
       - name: crash_date
         type: date
         nullable: true
         expression: 'TRY(make_date(TRY_CAST(src."YEAR" AS INTEGER), TRY_CAST(src."MONTH" AS INTEGER), TRY_CAST(src."DAY" AS INTEGER)))'
-        comment: Crash date (from YEAR/MONTH/DAY); null when the day or month is an unknown-value code (e.g. DAY=99) or not a real calendar date
+        comment: Crash date (from data year, MONTH and DAY); null when the day or month is an unknown-value code (e.g. DAY=99) or not a real calendar date
       - name: day_of_week
         type: string
         nullable: true
@@ -714,37 +720,37 @@ partitionedTables:
         type: double
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."LATITUDE" AS DOUBLE) >= 77.0 THEN NULL ELSE TRY_CAST(src."LATITUDE" AS DOUBLE) END'
-        comment: Crash latitude (77.7777+ sentinel mapped to null)
+        comment: Crash latitude (77.7777+ sentinel mapped to null); null before 2001
       - name: longitude
         type: double
         nullable: true
         expression: 'CASE WHEN TRY_CAST(src."LONGITUD" AS DOUBLE) <= -998.0 THEN NULL ELSE TRY_CAST(src."LONGITUD" AS DOUBLE) END'
-        comment: Crash longitude (-999.x sentinel mapped to null)
+        comment: Crash longitude (-999.x sentinel mapped to null); null before 2001
       - name: harmful_event
         type: string
         nullable: true
         expression: 'src."HARM_EVNAME"'
-        comment: 'First harmful event (decoded; a few categories were split or reworded between years, and 2008-2009 keep their own wording for those codes)'
+        comment: 'First harmful event (decoded; a few categories were split or reworded between years, and 1975-2009 keep their own wording for those codes; 1975-1981 use a shorter list, for example Guardrail and Bridge or Overpass)'
       - name: manner_of_collision
         type: string
         nullable: true
         expression: 'src."MAN_COLLNAME"'
-        comment: 'Manner of collision (decoded). 2008-2009 split angle crashes into Front-to-Side values; 2010 on report Angle. The wording of the not-a-collision value changes in 2019'
+        comment: 'Manner of collision (decoded). 1975-2001 and 2010 on report Angle; 2002-2009 split angle crashes into Front-to-Side values. Sideswipe direction is not recorded for 1975-1977. The wording of the not-a-collision value changes in 2019'
       - name: light_condition
         type: string
         nullable: true
         expression: 'src."LGT_CONDNAME"'
-        comment: 'Light condition (decoded). 2008 has a single Dark value for unlighted darkness; Dark - Not Lighted starts in 2009'
+        comment: 'Light condition (decoded). 1975-2008 have a single Dark value for unlighted darkness; Dark - Not Lighted starts in 2009. 1975-1979 combine dawn and dusk as Dawn or Dusk'
       - name: weather
         type: string
         nullable: true
         expression: 'src."WEATHERNAME"'
-        comment: 'Atmospheric conditions (decoded). 2008-2009 report Clear/Cloudy as one value; Clear and Cloudy are separate from 2010. Freezing Rain or Drizzle is separate from Sleet or Hail from 2013'
+        comment: 'Atmospheric conditions (decoded). Clear and Cloudy are separate for 1975-1979 and from 2010, and one Clear/Cloudy value in 1980-2009. 1982-2006 have Rain and Fog and Sleet and Fog values. Freezing Rain or Drizzle is separate from Sleet or Hail from 2013'
       - name: roadway_function
         type: string
         nullable: true
         expression: 'src."FUNC_SYSNAME"'
-        comment: 'Roadway functional classification (decoded). 2008-2014 use the older rural/urban classes (for example Rural-Minor Arterial, Urban-Collector); 2015 on use the FHWA functional system names (for example Interstate, Minor Arterial, Major Collector)'
+        comment: 'Roadway functional classification (decoded). Null before 1981; 1981-1986 use the Principal Arterial classes without a rural/urban split; 1987-2014 use the older rural/urban classes (for example Rural-Minor Arterial, Urban-Collector); 2015 on use the FHWA functional system names (for example Interstate, Minor Arterial, Major Collector)'
       - name: persons_count
         type: integer
         nullable: true
@@ -754,7 +760,7 @@ partitionedTables:
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."VE_TOTAL" AS INTEGER)'
-        comment: Number of vehicles (contact + non-contact)
+        comment: Number of vehicles (contact + non-contact); before 2005 the number of vehicle forms (VE_FORMS)
       - name: fatalities
         type: integer
         nullable: true
@@ -764,7 +770,7 @@ partitionedTables:
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."PEDS" AS INTEGER)'
-        comment: Number of pedestrians/non-motorists involved
+        comment: Number of pedestrians/non-motorists involved; null before 1991
 
     source:
       type: http

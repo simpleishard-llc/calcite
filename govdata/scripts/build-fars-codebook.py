@@ -7,6 +7,9 @@ Usage: python3 -I build-fars-codebook.py <download-dir> <output.tsv>
   FARS{year}NationalSAS.zip for 2008-2014 (the SAS value formats are the per-year code lists)
   FARS{year}NationalCSV.zip for 2015 on (state names; county and city names from 2016)
 
+The code lists for 1975-2007 are written out below from NHTSA's FARS Analytical User's Manual,
+1975 on (DOT HS 813 706), by the eras in which each code list was in force.
+
 Rows are year<TAB>variable<TAB>key<TAB>label; year "*" applies to every year. Where NHTSA
 only reworded a code in 2010, the 2008-2009 code is given the later wording so that values
 group across years; codes whose meaning differs keep their own label.
@@ -48,6 +51,46 @@ HARMFUL_2008_2009_OWN = {
 HARMFUL_SHARED = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21,
                   24, 25, 31, 32, 33, 34, 38, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50,
                   51, 52, 53, 55, 57, 99)
+
+EARLY_YEARS = range(1975, 2008)
+
+DAYS = {1: "Sunday", 2: "Monday", 3: "Tuesday", 4: "Wednesday", 5: "Thursday", 6: "Friday",
+        7: "Saturday", 9: "Unknown"}
+# 1975-1979 and 1980-2006; 2007 uses the 2008-2009 list.
+WEATHER_1975_1979 = {
+    1: "Clear", 2: "Rain", 3: "Sleet", 4: "Snow", 7: "Cloudy", 5: "Fog", 8: "Other",
+    9: "Unknown"}
+WEATHER_1980_1981 = {
+    1: "Clear/Cloudy", 2: "Rain", 3: "Sleet", 4: "Snow", 5: "Fog", 8: "Other", 9: "Unknown"}
+WEATHER_1982_2006 = {
+    1: "Clear/Cloudy", 2: "Rain", 3: "Sleet or Hail", 4: "Snow", 5: "Fog",
+    6: "Rain and Fog", 7: "Sleet and Fog", 8: "Other", 9: "Unknown"}
+LIGHT_1975_1979 = {
+    1: "Daylight", 2: "Dark", 3: "Dark - Lighted", 6: "Dawn or Dusk", 9: "Unknown"}
+COLLISION_1975_2001 = {
+    0: "Not a Collision with Motor Vehicle In-Transport", 1: "Front-to-Rear",
+    2: "Front-to-Front", 3: "Rear-to-Rear", 4: "Angle", 5: "Sideswipe - Same Direction",
+    6: "Sideswipe - Opposite Direction", 7: "Sideswipe - Direction Not Specified",
+    9: "Unknown"}
+HARMFUL_1975_1981 = {
+    1: "Rollover/Overturn", 2: "Fire/Explosion", 3: "Immersion", 4: "Gas Inhalation",
+    5: "Fell/Jumped from Vehicle", 6: "Injured In Vehicle (Non-Collision)",
+    7: "Other Non-Collision", 8: "Pedestrian", 9: "Pedalcyclist", 10: "Railway Vehicle",
+    11: "Live Animal", 12: "Motor Vehicle In-Transport",
+    13: "Motor Vehicle In-Transport on Other Roadway", 14: "Parked Motor Vehicle",
+    15: "Other Type Non-Motorist", 16: "Other Object", 17: "Bridge or Overpass",
+    18: "Building", 19: "Culvert", 20: "Curb or Wall", 21: "Divider", 22: "Embankment",
+    23: "Fence", 24: "Guardrail", 25: "Light Support", 26: "Sign Post",
+    27: "Tree/Shrubbery", 28: "Utility Pole", 29: "Other Pole or Support",
+    30: "Impact Attenuator/Crash Cushion", 31: "Other Fixed Object",
+    32: "Bridge or Overpass (Passing Under)", 33: "Bridge or Overpass (Passing Over)",
+    99: "Unknown"}
+FUNCTION_1981_1986 = {
+    1: "Principal Arterial - Interstate",
+    2: "Principal Arterial - Other Urban Freeways and Expressways",
+    3: "Principal Arterial - Other", 4: "Minor Arterial", 5: "Urban Collector",
+    6: "Major Rural Collector", 7: "Minor Rural Collector", 8: "Local Road or Street",
+    9: "Unknown"}
 
 SENTINELS = {
     "COUNTY": {0: "NOT APPLICABLE (000)", 997: "OTHER (997)", 998: "Not Reported",
@@ -118,6 +161,40 @@ def year_codes(download_dir):
     return out
 
 
+def early_year_codes(harmful_2010, function_2010):
+    out = []
+    for year in EARLY_YEARS:
+        if year < 1980:
+            weather, light = WEATHER_1975_1979, LIGHT_1975_1979
+        elif year < 1982:
+            weather, light = WEATHER_1980_1981, LIGHT_2008
+        elif year < 2007:
+            weather, light = WEATHER_1982_2006, LIGHT_2008
+        else:
+            weather, light = WEATHER_2008_2009, LIGHT_2008
+        collision = COLLISION_1975_2001 if year < 2002 else COLLISION_2008_2009
+        if year < 1982:
+            harmful = HARMFUL_1975_1981
+        else:
+            harmful = {c: harmful_2010[c] for c in HARMFUL_SHARED if c in harmful_2010}
+            harmful.update(HARMFUL_2008_2009_OWN)
+            if year < 2004:
+                harmful[15] = "Other Type Non-Motorist"
+                harmful[45] = "Transport Device Used as Equipment"
+            if 2005 <= year <= 2007:
+                harmful[55] = "Other Not In-Transport Motor Vehicle"
+        lists = [("DAY_WEEK", DAYS), ("WEATHER", weather), ("LGT_COND", light),
+                 ("MAN_COLL", collision), ("HARM_EV", harmful)]
+        # The road function element is in the 1975-1980 files but was never filled in.
+        if year >= 1987:
+            lists.append(("ROAD_FNC", function_2010))
+        elif year >= 1981:
+            lists.append(("ROAD_FNC", FUNCTION_1981_1986))
+        for variable, values in lists:
+            out.extend((str(year), variable, str(c), values[c]) for c in sorted(values))
+    return out
+
+
 def geography(download_dir):
     states = {}
     for row in accident_rows(download_dir / "FARS2015NationalCSV.zip"):
@@ -153,7 +230,9 @@ def geography(download_dir):
 
 def main():
     download_dir, target = Path(sys.argv[1]), Path(sys.argv[2])
-    rows = year_codes(download_dir) + geography(download_dir)
+    formats_2010 = sas_formats(download_dir / "FARS2010NationalSAS.zip")
+    rows = (early_year_codes(formats_2010["FHE10F"], formats_2010["RFUN10F"])
+            + year_codes(download_dir) + geography(download_dir))
     with open(target, "w", encoding="utf-8", newline="\n") as handle:
         for row in rows:
             handle.write("\t".join(row) + "\n")

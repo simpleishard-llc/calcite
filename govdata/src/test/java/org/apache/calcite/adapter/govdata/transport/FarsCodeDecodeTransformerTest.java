@@ -120,4 +120,49 @@ class FarsCodeDecodeTransformerTest {
     row.remove("ROAD_FNC");
     assertThrows(IllegalStateException.class, () -> transform(row, "2012"));
   }
+
+  private static Map<String, Object> earlyRow(String state, String county) {
+    Map<String, Object> row = codedRow("1", "2", "5");
+    row.put("STATE", state);
+    row.put("COUNTY", county);
+    row.put("CITY", "0");
+    row.put("HARM_EV", "17");
+    row.put("ROAD_FNC", "");
+    row.put("VE_FORMS", "3");
+    return row;
+  }
+
+  @Test void normalizesPreRoadFunctionYear() {
+    Map<String, Object> row = earlyRow("1", "73");
+    row.put("YEAR", "75");
+    Map<String, Object> out = transform(row, "1975");
+    assertEquals("1975", out.get("YEAR"));
+    assertEquals("3", out.get("VE_TOTAL"));
+    assertNull(out.get("PEDS"));
+    assertNull(out.get("LATITUDE"));
+    assertNull(out.get("LONGITUD"));
+    assertNull(out.get("FUNC_SYSNAME"));
+    assertEquals("Bridge or Overpass", out.get("HARM_EVNAME"));
+    assertEquals("Dark", out.get("LGT_CONDNAME"));
+    assertEquals("Sideswipe - Same Direction", out.get("MAN_COLLNAME"));
+  }
+
+  @Test void dropsNotAvailableCoordinatesAndKeepsCountedPedestrians() {
+    Map<String, Object> row = earlyRow("1", "73");
+    row.put("ROAD_FNC", "1");
+    row.put("HARM_EV", "1");
+    row.put("PEDS", "1");
+    row.put("LATITUDE", "88888888");
+    row.put("LONGITUD", "888888888");
+    Map<String, Object> out = transform(row, "2000");
+    assertEquals("1", out.get("PEDS"));
+    assertNull(out.get("LATITUDE"));
+    assertNull(out.get("LONGITUD"));
+  }
+
+  @Test void recordsDadeCountyAsMiamiDade() {
+    Map<String, Object> out = transform(earlyRow("12", "25"), "1975");
+    assertEquals("86", out.get("COUNTY"));
+    assertEquals("MIAMI-DADE (86)", out.get("COUNTYNAME"));
+  }
 }
