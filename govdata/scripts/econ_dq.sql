@@ -4153,6 +4153,31 @@ FROM (SELECT COUNT(*) AS bad FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/federal_outlays_by_agency', allow_moved_paths := true)
   GROUP BY year) WHERE ABS(s - t) > 50);
 
+-- U.S. trade (FT-900): the nine balance-of-payments series are published together, so every loaded month
+-- has all nine, exports minus imports equals the balance, and goods plus services equals the total
+-- (within rounding of seasonally adjusted millions).
+INSERT INTO dq_results
+SELECT 'econ', 'fred_indicators', 'expected_values',
+  CASE WHEN COUNT(*) >= 12 AND COUNT(*) FILTER (WHERE n <> 9
+         OR abs(gs - (gsx - gsm)) > 2 OR abs(g - (gx - gm)) > 2 OR abs(s - (sx - sm)) > 2
+         OR abs(gs - (g + s)) > 2) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR) || ' months, ' || CAST(COUNT(*) FILTER (WHERE n <> 9
+         OR abs(gs - (gsx - gsm)) > 2 OR abs(g - (gx - gm)) > 2 OR abs(s - (sx - sm)) > 2
+         OR abs(gs - (g + s)) > 2) AS VARCHAR) || ' inconsistent',
+  '>=12 months, 0 inconsistent',
+  'FT-900 trade series complete per month and balance = exports - imports = goods + services'
+FROM (
+  SELECT date, COUNT(value) AS n,
+         MAX(value) FILTER (WHERE series = 'BOPGSTB') AS gs, MAX(value) FILTER (WHERE series = 'BOPGTB') AS g,
+         MAX(value) FILTER (WHERE series = 'BOPSTB') AS s,
+         MAX(value) FILTER (WHERE series = 'BOPTEXP') AS gsx, MAX(value) FILTER (WHERE series = 'BOPTIMP') AS gsm,
+         MAX(value) FILTER (WHERE series = 'BOPGEXP') AS gx, MAX(value) FILTER (WHERE series = 'BOPGIMP') AS gm,
+         MAX(value) FILTER (WHERE series = 'BOPSEXP') AS sx, MAX(value) FILTER (WHERE series = 'BOPSIMP') AS sm
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
+  WHERE series IN ('BOPGSTB','BOPGTB','BOPSTB','BOPTEXP','BOPTIMP','BOPGEXP','BOPGIMP','BOPSEXP','BOPSIMP')
+  GROUP BY date
+);
+
 SELECT * FROM dq_results ORDER BY tbl, test;
 
 -- Per-table summary
@@ -6511,28 +6536,3 @@ SELECT 'econ', 'regional_employment', 'value_range', 'fail', 'value (ratio measu
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/regional_employment', allow_moved_paths := true)
 WHERE measure IN ('employment_population_ratio', 'labor_force_participation_rate') AND value IS NOT NULL AND (value <= 0 OR value > 100)
 HAVING COUNT(*) > 0;
-
--- U.S. trade (FT-900): the nine balance-of-payments series are published together, so every loaded month
--- has all nine, exports minus imports equals the balance, and goods plus services equals the total
--- (within rounding of seasonally adjusted millions).
-INSERT INTO dq_results
-SELECT 'econ', 'fred_indicators', 'expected_values',
-  CASE WHEN COUNT(*) >= 12 AND COUNT(*) FILTER (WHERE n <> 9
-         OR abs(gs - (gsx - gsm)) > 2 OR abs(g - (gx - gm)) > 2 OR abs(s - (sx - sm)) > 2
-         OR abs(gs - (g + s)) > 2) = 0 THEN 'pass' ELSE 'fail' END,
-  CAST(COUNT(*) AS VARCHAR) || ' months, ' || CAST(COUNT(*) FILTER (WHERE n <> 9
-         OR abs(gs - (gsx - gsm)) > 2 OR abs(g - (gx - gm)) > 2 OR abs(s - (sx - sm)) > 2
-         OR abs(gs - (g + s)) > 2) AS VARCHAR) || ' inconsistent',
-  '>=12 months, 0 inconsistent',
-  'FT-900 trade series complete per month and balance = exports - imports = goods + services'
-FROM (
-  SELECT date, COUNT(value) AS n,
-         MAX(value) FILTER (WHERE series = 'BOPGSTB') AS gs, MAX(value) FILTER (WHERE series = 'BOPGTB') AS g,
-         MAX(value) FILTER (WHERE series = 'BOPSTB') AS s,
-         MAX(value) FILTER (WHERE series = 'BOPTEXP') AS gsx, MAX(value) FILTER (WHERE series = 'BOPTIMP') AS gsm,
-         MAX(value) FILTER (WHERE series = 'BOPGEXP') AS gx, MAX(value) FILTER (WHERE series = 'BOPGIMP') AS gm,
-         MAX(value) FILTER (WHERE series = 'BOPSEXP') AS sx, MAX(value) FILTER (WHERE series = 'BOPSIMP') AS sm
-  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/fred_indicators', allow_moved_paths := true)
-  WHERE series IN ('BOPGSTB','BOPGTB','BOPSTB','BOPTEXP','BOPTIMP','BOPGEXP','BOPGIMP','BOPSEXP','BOPSIMP')
-  GROUP BY date
-);
