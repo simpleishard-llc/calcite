@@ -142,6 +142,17 @@ public interface IncrementalTracker {
   Set<Map<String, String>> getProcessedKeyValues(String alternateName);
 
   /**
+   * Gets the key value combinations that have a result: processed, or recorded empty by a tracker
+   * that keeps the two apart.
+   *
+   * @param alternateName The alternate partition name
+   * @return Set of key value maps, or empty set if none
+   */
+  default Set<Map<String, String>> getResultKeyValues(String alternateName) {
+    return getProcessedKeyValues(alternateName);
+  }
+
+  /**
    * Gets processed key value combinations for an alternate partition scoped to a specific year.
    *
    * <p>Implementations should override this to use year-partitioned storage for efficiency.

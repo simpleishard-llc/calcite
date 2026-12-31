@@ -4213,7 +4213,7 @@ public class EtlPipeline {
 
   /**
    * Removes from {@code unprocessedIndices} any combination whose period is already
-   * marked complete (authoritative per-period skip). Periods are deduplicated so each
+   * marked complete and that the marker stands for (see {@link PeriodMarkerScope}). Periods are deduplicated so each
    * distinct period key is checked once even when many combos share it.
    *
    * @param pipelineName       the pipeline name
@@ -4228,8 +4228,11 @@ public class EtlPipeline {
     // Cache the per-period decision so duplicate periods (e.g. many combos in one year)
     // trigger a single tracker check.
     Map<String, Boolean> periodDecision = new HashMap<String, Boolean>();
+    PeriodMarkerScope scope = new PeriodMarkerScope(combinations,
+        incrementalTracker.getResultKeyValues(pipelineName));
     Iterator<Integer> it = unprocessedIndices.iterator();
     int removed = 0;
+    int uncovered = 0;
     while (it.hasNext()) {
       int idx = it.next();
       Map<String, String> combo = combinations.get(idx);
@@ -4245,9 +4248,17 @@ public class EtlPipeline {
         periodDecision.put(periodKey, complete);
       }
       if (complete) {
-        it.remove();
-        removed++;
+        if (scope.covers(combo)) {
+          it.remove();
+          removed++;
+        } else {
+          uncovered++;
+        }
       }
+    }
+    if (uncovered > 0) {
+      LOGGER.info("Per-period skip: keeping {} combos of completed periods that have no result "
+          + "of their own for '{}'", uncovered, pipelineName);
     }
     if (removed > 0) {
       LOGGER.info("Per-period skip: dropped {} of {} combos already marked complete for '{}'",

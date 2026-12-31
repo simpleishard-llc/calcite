@@ -957,6 +957,12 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
     return result;
   }
 
+  @Override public Set<Map<String, String>> getResultKeyValues(String alternateName) {
+    Set<Map<String, String>> result = getProcessedKeyValues(alternateName);
+    result.addAll(getEmptyKeyValues(alternateName));
+    return result;
+  }
+
   // The IncrementalTracker default for this overload fetches every row via the 1-arg method
   // above and filters by year in Java afterward — for a table with years of accumulated history
   // (e.g. vectorized_chunks across all SEC filers since 2010) that materializes millions of rows,

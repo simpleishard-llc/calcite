@@ -377,6 +377,27 @@ public class ClosedYearFreshnessTest {
     return pipeline.execute();
   }
 
+  @Test void aDimensionValueAddedLaterIsLoadedIntoClosedYears() throws IOException {
+    run(stateTable(2020, 2026, "A", "B"));
+    seen.clear();
+
+    run(stateTable(2020, 2026, "A", "B", "C"));
+
+    for (String year : years(2020, 2026)) {
+      assertTrue(seen.writtenUnits.contains(year + "/C"), year + "/C is loaded");
+    }
+    assertTrue(!seen.fetchedUnits.contains("2020/A"), "loaded units of a closed year stay closed");
+  }
+
+  @Test void aRestampedDimensionDoesNotReopenClosedYears() throws IOException {
+    run(stampedTable("2026-11", 2020, 2026));
+    seen.clear();
+
+    run(stampedTable("2026-12", 2020, 2026));
+
+    assertEquals(years(2026, 2026), seen.fetched);
+  }
+
   private static Set<String> years(int from, int to) {
     Set<String> years = new TreeSet<String>();
     for (int y = from; y <= to; y++) {
@@ -415,10 +436,22 @@ public class ClosedYearFreshnessTest {
 
   /** Two states per year, both in the year's partition. */
   private EtlPipelineConfig stateTable(int from, int to) {
+    return stateTable(from, to, "A", "B");
+  }
+
+  private EtlPipelineConfig stateTable(int from, int to, String... states) {
     Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
-    dims.put("state", listDimension("state", "A", "B"));
+    dims.put("state", listDimension("state", states));
     dims.put("year", yearDimension(from, to));
     return config("hash", "https://example.invalid/{state}/{year}", dims, "year", null);
+  }
+
+  /** A year table carrying a one-valued cache-buster dimension. */
+  private EtlPipelineConfig stampedTable(String stamp, int from, int to) {
+    Map<String, DimensionConfig> dims = new LinkedHashMap<String, DimensionConfig>();
+    dims.put("refresh_month", listDimension("refresh_month", stamp));
+    dims.put("year", yearDimension(from, to));
+    return config("hash", "https://example.invalid/{year}?m={refresh_month}", dims, "year", null);
   }
 
   private EtlPipelineConfig config(String type, String url, Map<String, DimensionConfig> dims,
