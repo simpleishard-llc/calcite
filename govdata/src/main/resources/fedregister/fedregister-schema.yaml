@@ -142,7 +142,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493088
-      checkedAt: "2026-12-29T18:02:24Z"
+      checkedAt: "2026-12-31T13:38:40Z"
     partitions: *year_month_partitions
     comment: >
       All Federal Register documents partitioned by publication year and month.
@@ -257,7 +257,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493088
-      checkedAt: "2026-12-29T18:02:40Z"
+      checkedAt: "2026-12-31T13:38:53Z"
     partitions: *year_month_partitions
     comment: >
       Text of each Federal Register document, one row per document_number (joins to
@@ -347,7 +347,7 @@ partitionedTables:
       distinctYears: 17
       contiguous: true
       rowCount: 493508
-      checkedAt: "2026-12-29T18:02:49Z"
+      checkedAt: "2026-12-31T13:38:58Z"
     partitions:
       style: hive
       columnDefinitions:
@@ -472,8 +472,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 180995
-      checkedAt: "2026-12-29T18:03:02Z"
+      rowCount: 181106
+      checkedAt: "2026-12-31T13:39:16Z"
     # Counts keep moving while comment periods are open: re-read recently published months and
     # commit only when the response changed.
     lookbackPeriods: 18
@@ -600,8 +600,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 2
       contiguous: true
-      rowCount: 5171062
-      checkedAt: "2026-12-29T18:03:06Z"
+      rowCount: 5202288
+      checkedAt: "2026-12-31T13:39:18Z"
     # The newest month and the one before it: the last comments of a month are posted after the final
     # run of that month. A published day costs about one request, not one per 250 comments.
     lookbackPeriods: 2
@@ -721,7 +721,7 @@ partitionedTables:
       distinctYears: 2
       contiguous: true
       rowCount: 15299
-      checkedAt: "2026-12-29T18:03:10Z"
+      checkedAt: "2026-12-31T13:39:19Z"
     # Two years of published months. A month is rewritten whole, but only documents whose docket had a
     # comment since they were counted cost Regulations.gov requests (RegulationsPostedCountsProvider).
     lookbackPeriods: 24
@@ -837,8 +837,8 @@ partitionedTables:
       maxYear: 2026
       distinctYears: 17
       contiguous: true
-      rowCount: 15839
-      checkedAt: "2026-12-29T18:03:29Z"
+      rowCount: 15902
+      checkedAt: "2026-12-31T13:39:32Z"
     # GPO posts each document weeks after the event, under the event's own date, so a month that
     # was built earlier gains rows later. Reopen the current month and the three before it.
     lookbackPeriods: 4
