@@ -17,6 +17,8 @@ import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -132,10 +134,11 @@ class DeferredFreshnessTokenCommitTest {
     assertNull(tracker.tokens.get(HWM_2024));
   }
 
+  @ResourceLock(value = PipelineClockTest.CLOCK_LOCK, mode = ResourceAccessMode.READ)
   @Test void pipelineHashTokenIsNotPersistedWhenTheCommitFails() throws Exception {
     TokenTracker tracker = new TokenTracker();
     // The current year is never closed, so the second run reaches its freshness gate and commit.
-    int openYear = java.time.Year.now().getValue();
+    int openYear = PipelineClock.currentYear();
     EtlResult seeded = run(config("snapshot", hashFreshness(), openYear, openYear), tracker,
         rowsModified("2023-01-01"));
     assertTrue(!seeded.isFailed(), String.valueOf(seeded.getFailureMessage()));

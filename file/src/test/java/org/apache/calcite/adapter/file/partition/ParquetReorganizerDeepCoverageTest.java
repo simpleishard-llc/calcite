@@ -10,12 +10,17 @@
  */
 package org.apache.calcite.adapter.file.partition;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+import org.apache.calcite.adapter.file.etl.PipelineClockTest;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.lang.reflect.Method;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -205,6 +210,7 @@ class ParquetReorganizerDeepCoverageTest {
 
   // ===== isCurrentYear via Reflection =====
 
+  @ResourceLock(PipelineClockTest.CLOCK_LOCK)
   @Test void testIsCurrentYearViaReflection() throws Exception {
     org.apache.calcite.adapter.file.storage.StorageProvider mockProvider =
         org.mockito.Mockito.mock(org.apache.calcite.adapter.file.storage.StorageProvider.class);
@@ -213,15 +219,19 @@ class ParquetReorganizerDeepCoverageTest {
     Method isCurrentYear = ParquetReorganizer.class.getDeclaredMethod("isCurrentYear", Map.class);
     isCurrentYear.setAccessible(true);
 
-    int currentYear = java.time.Year.now().getValue();
+    Map<String, String> year2030 = Collections.singletonMap("year", "2030");
+    Map<String, String> year2031 = Collections.singletonMap("year", "2031");
+    try {
+      PipelineClock.setOverrideForTest(LocalDate.of(2030, 12, 31));
+      assertTrue((Boolean) isCurrentYear.invoke(reorganizer, year2030));
+      assertFalse((Boolean) isCurrentYear.invoke(reorganizer, year2031));
 
-    Map<String, String> currentYearMap = new HashMap<String, String>();
-    currentYearMap.put("year", String.valueOf(currentYear));
-    assertTrue((Boolean) isCurrentYear.invoke(reorganizer, currentYearMap));
-
-    Map<String, String> pastYearMap = new HashMap<String, String>();
-    pastYearMap.put("year", "2020");
-    assertFalse((Boolean) isCurrentYear.invoke(reorganizer, pastYearMap));
+      PipelineClock.setOverrideForTest(LocalDate.of(2031, 1, 1));
+      assertFalse((Boolean) isCurrentYear.invoke(reorganizer, year2030));
+      assertTrue((Boolean) isCurrentYear.invoke(reorganizer, year2031));
+    } finally {
+      PipelineClock.clearOverride();
+    }
 
     Map<String, String> noYearMap = new HashMap<String, String>();
     noYearMap.put("geo", "US");

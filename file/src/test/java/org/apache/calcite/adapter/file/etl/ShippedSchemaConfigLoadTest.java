@@ -98,7 +98,7 @@ public class ShippedSchemaConfigLoadTest {
    * representative of production.
    */
   private static void seedCalendarContext() {
-    java.time.LocalDate today = java.time.LocalDate.now();
+    java.time.LocalDate today = PipelineClock.today();
     setIfAbsent("GOVDATA_CURRENT_YEAR", String.valueOf(today.getYear()));
     setIfAbsent("GOVDATA_CURRENT_MONTH", String.format("%02d", today.getMonthValue()));
     setIfAbsent("GOVDATA_CURRENT_QUARTER", String.valueOf((today.getMonthValue() - 1) / 3 + 1));

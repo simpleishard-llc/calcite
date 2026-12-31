@@ -14,6 +14,7 @@ package org.apache.calcite.adapter.govdata;
 
 import org.apache.calcite.adapter.file.ModelLifecycleProcessor;
 import org.apache.calcite.adapter.file.SubSchemaFactory;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.partition.IncrementalTracker;
 import org.apache.calcite.adapter.file.partition.PipelineTracker;
 import org.apache.calcite.adapter.file.partition.PipelineTrackerFactory;
@@ -62,7 +63,6 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 
 import java.io.File;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -874,7 +874,7 @@ public class GovDataSchemaFactory implements ConstraintCapableSchemaFactory {
     // Calendar context is a single universal value derived from today's date — identical for
     // every schema and every worker. The factory computes it here so no model/worker has to
     // thread it through; an explicit operand still wins (lets tests pin a specific quarter).
-    LocalDate today = LocalDate.now(ZoneId.systemDefault());
+    LocalDate today = PipelineClock.today();
     Object currentMonthObj = operand.get("currentMonth");
     String currentMonth = currentMonthObj != null
         ? String.valueOf(currentMonthObj) : String.format("%02d", today.getMonthValue());

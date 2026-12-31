@@ -16,6 +16,7 @@ import org.apache.calcite.adapter.file.converters.FileConverter;
 import org.apache.calcite.adapter.file.etl.CompleteBody;
 import org.apache.calcite.adapter.file.etl.IncompleteFetchException;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.metadata.ConversionMetadata;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
@@ -507,7 +508,7 @@ public class XbrlToParquetConverter implements FileConverter {
       if (periodEndDate.length() >= 4) {
         try {
           int year = Integer.parseInt(periodEndDate.substring(0, 4));
-          if (year < 1934 || year > java.time.Year.now().getValue()) {
+          if (year < 1934 || year > PipelineClock.currentYear()) {
             throw unidentifiedFiling("XBRL",
                 "invalid year " + year + " in period end date " + periodEndDate, sourceFilePath,
                 hintCikForError, filingType, hintFilingDate, hintAccessionForError, cik, accession);
@@ -961,7 +962,7 @@ public class XbrlToParquetConverter implements FileConverter {
     // Try to extract from XBRL contexts - check both xbrli:context and context elements.
     // Cap at current year to avoid picking up forward-looking dates from XBRL contexts
     // (e.g., lease/debt maturities extending years into the future).
-    int maxYear = java.time.Year.now().getValue();
+    int maxYear = PipelineClock.currentYear();
     List<Element> contexts = elementsByLocalName(doc, "context");
 
     // Look for the latest valid period end date in contexts, capped at current year
@@ -4861,7 +4862,7 @@ public class XbrlToParquetConverter implements FileConverter {
     String hintFilingDate = metadata != null ? metadata.getHint("filingDate") : null;
     String actualFilingDate = (hintFilingDate != null) ? hintFilingDate : periodEndDate;
     if (actualFilingDate == null) {
-      actualFilingDate = String.valueOf(java.time.Year.now().getValue()) + "-01-01";
+      actualFilingDate = String.valueOf(PipelineClock.currentYear()) + "-01-01";
     }
     LOGGER.info("Processing insider form {} CIK={} period={} accession={}",
         filingType, cik, periodEndDate, accession);
@@ -4883,13 +4884,13 @@ public class XbrlToParquetConverter implements FileConverter {
       try {
         year = Integer.parseInt(filingDate.substring(0, 4));
         // Sanity check - SEC filings shouldn't be from before 1934 or in the future
-        if (year < 1934 || year > java.time.Year.now().getValue()) {
+        if (year < 1934 || year > PipelineClock.currentYear()) {
           LOGGER.warn("Invalid year " + year + " for filing date " + filingDate + ", using current year");
-          year = java.time.Year.now().getValue();
+          year = PipelineClock.currentYear();
         }
       } catch (Exception e) {
         LOGGER.warn("Failed to parse year from filing date: " + filingDate + ", using current year");
-        year = java.time.Year.now().getValue();
+        year = PipelineClock.currentYear();
       }
 
       // Year-only partitioning for optimal 128MB file sizes
@@ -6165,13 +6166,13 @@ public class XbrlToParquetConverter implements FileConverter {
       int year;
       try {
         year = Integer.parseInt(filingDate.substring(0, 4));
-        if (year < 1934 || year > java.time.Year.now().getValue()) {
+        if (year < 1934 || year > PipelineClock.currentYear()) {
           LOGGER.warn("Invalid year " + year + " for filing date " + filingDate);
-          year = java.time.Year.now().getValue();
+          year = PipelineClock.currentYear();
         }
       } catch (Exception e) {
         LOGGER.warn("Failed to parse year from filing date: " + filingDate);
-        year = java.time.Year.now().getValue();
+        year = PipelineClock.currentYear();
       }
 
       String partitionYear = filingDate.substring(0, 4);
@@ -7514,7 +7515,7 @@ public class XbrlToParquetConverter implements FileConverter {
       }
 
       // 2. Collect all endDate values, dedup, pick latest where year <= current year
-      int maxYear = java.time.Year.now().getValue();
+      int maxYear = PipelineClock.currentYear();
       Set<String> allDates = new HashSet<>();
 
       // Try multiple tag name variants
@@ -7607,11 +7608,11 @@ public class XbrlToParquetConverter implements FileConverter {
       int year;
       try {
         year = Integer.parseInt(filingDate.substring(0, 4));
-        if (year < 1934 || year > java.time.Year.now().getValue()) {
-          year = java.time.Year.now().getValue();
+        if (year < 1934 || year > PipelineClock.currentYear()) {
+          year = PipelineClock.currentYear();
         }
       } catch (Exception e) {
-        year = java.time.Year.now().getValue();
+        year = PipelineClock.currentYear();
       }
 
       String partitionYear = filingDate.substring(0, 4);
@@ -8128,11 +8129,11 @@ public class XbrlToParquetConverter implements FileConverter {
       int year;
       try {
         year = Integer.parseInt(filingDate.substring(0, 4));
-        if (year < 1934 || year > java.time.Year.now().getValue()) {
-          year = java.time.Year.now().getValue();
+        if (year < 1934 || year > PipelineClock.currentYear()) {
+          year = PipelineClock.currentYear();
         }
       } catch (Exception e) {
-        year = java.time.Year.now().getValue();
+        year = PipelineClock.currentYear();
       }
 
       String partitionYear = filingDate.substring(0, 4);

@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.sec;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -169,7 +171,7 @@ public class TextNormalizer {
    * Creates a TextNormalizer with default context (current date).
    */
   public TextNormalizer() {
-    java.time.LocalDate now = java.time.LocalDate.now();
+    java.time.LocalDate now = PipelineClock.today();
     this.filingYear = now.getYear();
     this.filingQuarter = monthToQuarter(now.getMonthValue());
     this.periodEnd = now.toString();
@@ -472,7 +474,7 @@ public class TextNormalizer {
 
   private int[] parseDate(String date) {
     if (date == null || date.isEmpty()) {
-      return new int[]{java.time.LocalDate.now().getYear(), 1};
+      return new int[]{PipelineClock.currentYear(), 1};
     }
     // The only caller (SecTextVectorizer) picks this path specifically when it HAS a filing date
     // (falling back to the no-arg "current date" constructor itself when it doesn't) — so a
