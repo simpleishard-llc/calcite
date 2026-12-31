@@ -659,7 +659,7 @@ final class QuestionDiagnostics {
         "nm", "ny", "nc", "nd", "oh", "ok", "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt",
         "va", "wa", "wv", "wi", "wy", "dc"));
 
-    private static final Set<String> STATE_NAMES = new HashSet<>(Arrays.asList(
+    static final Set<String> STATE_NAMES = new HashSet<>(Arrays.asList(
         "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
         "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
         "kansas", "kentucky", "louisiana", "maine", "maryland", "massachusetts", "michigan",

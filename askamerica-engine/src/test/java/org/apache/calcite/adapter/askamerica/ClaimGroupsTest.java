@@ -965,6 +965,7 @@ class ClaimGroupsTest {
     unconfirmed.put("speaker", "A forecaster");
     claims.add(unconfirmed);
     String clause = headlineClause(claims);
+    assertTrue(clause.startsWith("are accurate in the article's own voice"), clause);
     assertTrue(clause.endsWith("; 1 quoted claim is partially false or worse"), clause);
     ObjectNode second = claim("No county has a ban", "subject_claims", "false");
     second.put("speaker", "A forecaster");
