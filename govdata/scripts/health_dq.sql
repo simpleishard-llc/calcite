@@ -4425,11 +4425,11 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/c
 
 INSERT INTO dq_results
 SELECT 'health', 'chr_medicare_preventive_care_trends', 'T7_value_plausible',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with value outside [0,1] for the two screening measures or outside (0, 20000] per 100k for preventable stays'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END, n, 0, 'Rows with value outside [0,1] for the two screening measures or outside [0, 50000] per 100k for preventable stays (CHR publishes 0 and values up to 40000 verbatim for very small counties)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/chr_medicare_preventive_care_trends', allow_moved_paths := true)
       WHERE value IS NOT NULL
         AND ((value_unit = 'proportion' AND (value < 0 OR value > 1))
-          OR (value_unit = 'per_100000_enrollees' AND (value <= 0 OR value > 20000))));
+          OR (value_unit = 'per_100000_enrollees' AND (value < 0 OR value > 50000))));
 
 -- Known value: Story County IA 2022 flu vaccinations 0.69 (CHR 2025 trends file)
 INSERT INTO dq_results
