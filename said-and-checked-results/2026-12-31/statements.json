@@ -3053,10 +3053,55 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "None of the bills and resolutions on Cuba in the last two Congresses was enacted as an authorization of force, and the President's notification, as quoted in news reports, relied on his constitutional authority. The 1962 Cuba resolution cited by some lacks the express authorization that 50 U.S.C. 1547(a)(1) requires, and a 1982 law restating it says it is not one.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress IN (118,119) AND (LOWER(title) LIKE '%cuba%') ORDER BY congress, latest_action_date DESC"
+    },
+    {
+     "label": "law.usc_sections (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, release_point, section_text FROM law.usc_sections WHERE title_number = '50' AND section_number IN ('1541','1547')"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-2028-potential-presidential-candidates/"
+    },
+    {
+     "label": "Public Law 87-733",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg697.pdf"
+    },
+    {
+     "label": "P.L. 97-257",
+     "url": "https://www.govinfo.gov/content/pkg/STATUTE-96/pdf/STATUTE-96-Pg818.pdf"
+    },
+    {
+     "label": "Just Security (Glennon) on the 1962 resolution",
+     "url": "https://www.justsecurity.org/180800/the-irrelevant-1962-cuba-resolution/"
+    },
+    {
+     "label": "FactCheck.org",
+     "url": "https://www.factcheck.org/2026/12/did-trump-need-congressional-authorization-for-military-strike-on-cuba/"
+    },
+    {
+     "label": "Townhall on Salazar's citation",
+     "url": "https://townhall.com/news/mattvespa/2026/12/29/the-law-some-argue-allowed-trump-to-bomb-cuba-n2688831"
+    },
+    {
+     "label": "ABC7 on the War Powers notification",
+     "url": "https://abc7chicago.com/story/white-house-sends-war-powers-notification-cuba-congress/20209045/"
+    },
+    {
+     "label": "Just the News on the notification",
+     "url": "https://justthenews.com/politics-policy/all-things-trump/trump-lawfully-notifies-congress-precision-strike-cuba-under-war"
+    }
+   ],
+   "check_run": "q219/askamerica/2026-12-31"
   },
   {
    "id": 59,
