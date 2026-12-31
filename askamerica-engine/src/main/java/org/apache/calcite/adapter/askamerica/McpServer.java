@@ -4983,6 +4983,10 @@ public class McpServer {
                             args.path("article_unavailable").asBoolean(false), rTitle,
                             args.path("article_client_text").asText(null),
                             args.path("article_client_headline").asText(null)));
+                        addIfPresent(gateProblems, enforcePlacesKept(claims,
+                            args.path("source_url").asText(null),
+                            args.path("article_copy_url").asText(null),
+                            args.path("article_client_text").asText(null)));
                         addIfPresent(gateProblems, enforceFiguresAccountedFor(claims,
                             args.path("source_url").asText(null)));
                         addIfPresent(gateProblems, enforceMeasureSearched(claims));
@@ -8726,6 +8730,136 @@ public class McpServer {
         String problem = copyTextProblem(claims, articleUrl, copyUrl,
             String.join("\n", FETCHED_TEXT.get(copy)));
         return problem == null ? null : problem + clientReadExit(articleUrl);
+    }
+
+    /** Refuses assertions cut so that they no longer cover every place the article's sentence
+     *  gives a figure for ({@link #droppedCoSubject}), and ones that keep both places on
+     *  evidence for one ({@link #untestedPlace}). */
+    private static String enforcePlacesKept(JsonNode claims, String articleUrl, String copyUrl,
+            String clientText) {
+        String text = clientText;
+        for (String u : new String[] {copyUrl, articleUrl}) {
+            if (u != null && !u.trim().isEmpty() && pageLoaded(normalizeUrlForMatch(u))) {
+                text = String.join("\n", FETCHED_TEXT.get(normalizeUrlForMatch(u)));
+            }
+        }
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        java.util.List<String> problems = new java.util.ArrayList<>();
+        for (JsonNode c : claims) {
+            String assertion = c.path("assertion").asText("");
+            String dropped = droppedCoSubject(assertion, text);
+            if (dropped != null && !coveredElsewhere(claims, dropped, assertion)) {
+                problems.add("\"" + assertion.trim() + "\" leaves out \"" + dropped + "\", which "
+                    + "the article's sentence gives the same figure for");
+            }
+            String untested = untestedPlace(c);
+            if (untested != null) {
+                problems.add("\"" + assertion.trim() + "\" gives one figure for two places, and "
+                    + "the claim's evidence never names " + untested);
+            }
+        }
+        return problems.isEmpty() ? null : "validation refused: " + String.join("; ", problems)
+            + ". Write one claim per name, each with the same figure, and grade each on evidence "
+            + "for that name.";
+    }
+
+    private static final java.util.regex.Pattern TWO_PLACES = java.util.regex.Pattern.compile(
+        "(\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,2}),? (?:and|or) "
+        + "(\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,2})");
+
+    /**
+     * The place a claim's evidence never names, when the claim is graded true or mostly true,
+     * gives a figure for a state and another place together, and its evidence names only the
+     * other of the two; null otherwise. Daily eval news q9 (2026-12-30): "Texas and Houston,
+     * where rainfall levels are roughly 7.5 inches below average" was graded true on one
+     * Houston gauge, and the state was 2.3 inches below.
+     */
+    static String untestedPlace(JsonNode c) {
+        String assertion = plainQuotes(c.path("assertion").asText(""));
+        String verdict = ClaimScoring.verdict(c);
+        if (!assertion.matches("(?s).*\\d.*")
+                || !("true".equals(verdict) || "mostly true".equals(verdict))) {
+            return null;
+        }
+        StringBuilder evidence = new StringBuilder();
+        for (String field : new String[] {"independent_value", "warehouse_value", "reason",
+            "inaccuracy", "sql", "windows_tested", "sources"}) {
+            JsonNode v = c.path(field);
+            evidence.append(v.isTextual() ? v.asText() : v.toString()).append(' ');
+        }
+        java.util.regex.Matcher m = TWO_PLACES.matcher(assertion);
+        while (m.find()) {
+            String a = m.group(1);
+            String b = m.group(2);
+            if (!isState(a) && !isState(b)) {
+                continue;
+            }
+            boolean hasA = evidence.indexOf(a) >= 0;
+            boolean hasB = evidence.indexOf(b) >= 0;
+            if (hasA != hasB) {
+                return hasA ? b : a;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isState(String name) {
+        return QuestionDiagnostics.STATE_NAMES.contains(name.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** One or more capitalized words joined by "and" or "or" to what follows. */
+    private static final java.util.regex.Pattern CO_SUBJECT = java.util.regex.Pattern.compile(
+        "(\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,3}),? (?:and|or) $");
+
+    /**
+     * The name the article joins with "and" to the start of a verbatim assertion that carries a
+     * figure, or null. "Texas and Houston, where rainfall levels are roughly 7.5 inches below
+     * average" asserts the figure of both; an assertion that begins at "Houston" tests one.
+     */
+    static String droppedCoSubject(String assertion, String articleText) {
+        String a = plainQuotes(assertion).replaceAll("^[\"' ]+|[\"' ]+$", "");
+        if (a.isEmpty() || !Character.isUpperCase(a.charAt(0))
+                || !a.matches("(?s).*\\d.*")) {
+            return null;
+        }
+        String text = plainQuotes(articleText);
+        int at = text.indexOf(a);
+        if (at <= 0) {
+            return null;
+        }
+        java.util.regex.Matcher m =
+            CO_SUBJECT.matcher(text.substring(Math.max(0, at - 120), at));
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** Whether another claim carries both the dropped name and one of the assertion's figures. */
+    private static boolean coveredElsewhere(JsonNode claims, String name, String assertion) {
+        java.util.regex.Matcher m =
+            java.util.regex.Pattern.compile("\\d[\\d,.]*\\d|\\d").matcher(assertion);
+        java.util.List<String> figures = new java.util.ArrayList<>();
+        while (m.find()) {
+            figures.add(m.group());
+        }
+        for (JsonNode c : claims) {
+            String other = c.path("assertion").asText("");
+            if (!other.equals(assertion) && other.contains(name)) {
+                for (String f : figures) {
+                    if (other.contains(f)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The text on one line with straight quotation marks and no markdown emphasis or links. */
+    private static String plainQuotes(String s) {
+        return s.replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1").replaceAll("[*_]", "")
+            .replaceAll("[\u201c\u201d]", "\"").replaceAll("[\u2018\u2019]", "'")
+            .replaceAll("\\s+", " ").trim();
     }
 
     /** What to do when no copy the engine can load carries the article. */

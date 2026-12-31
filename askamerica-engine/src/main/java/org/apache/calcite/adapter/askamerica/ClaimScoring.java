@@ -203,7 +203,7 @@ final class ClaimScoring {
             + " — what they assert, as the piece reports it";
     }
 
-    private static String verdict(JsonNode c) {
+    static String verdict(JsonNode c) {
         return c.path("verdict").asText("").trim().toLowerCase(Locale.ROOT);
     }
 
@@ -674,8 +674,36 @@ final class ClaimScoring {
      *  piece. Call only on claims {@link #enforce} accepted. */
     static String headlineClause(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
-        return block == null ? null
-            : verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims));
+        if (block == null) {
+            return null;
+        }
+        String clause =
+            verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims));
+        String quoted = quotedInaccuracyNote(claims, block);
+        return quoted.isEmpty() ? clause
+            : clause.replaceFirst("^are accurate\\b", "are accurate in the article's own voice")
+                + quoted;
+    }
+
+    /**
+     * States how many quoted people's claims were graded partially false or worse when the
+     * headline speaks only for the author. Daily eval news q9 (2026-12-30): the author's own
+     * claims held up, so the headline called a drought piece "accurate" on the two topics its
+     * quoted forecaster got wrong.
+     */
+    private static String quotedInaccuracyNote(JsonNode claims, String block) {
+        int n = 0;
+        for (JsonNode c : claims) {
+            double credit = credit(c);
+            if (GROUP_SUBJECT.equals(group(c)) && !inBlock(c, block) && credit >= 0
+                    && credit <= 0.5
+                    && !VERDICT_UNSUPPORTED.equals(verdict(c))) {
+                n++;
+            }
+        }
+        return n == 0 ? ""
+            : "; " + n + (n == 1 ? " quoted claim is" : " quoted claims are")
+                + " partially false or worse";
     }
 
     /** The headline block's score, with the count of sources the piece relayed wrongly when
@@ -862,7 +890,9 @@ final class ClaimScoring {
                 + "`inaccuracy` MUST say what the claim gets wrong (\"the claim says X; the "
                 + "evidence says Y\"). An estimate, projection, preliminary, revised or "
                 + "secondary-source figure, or one the warehouse does not hold, MUST NOT be "
-                + "graded below 'true' on that ground. " + fix;
+                + "graded below 'true' on that ground. " + fix + ". When the figure is right "
+                + "and an unusual base year or an omitted fact makes it mislead, grade the "
+                + "figure on its evidence and state that in `" + FRAMING_FIELD + "`";
         }
         return null;
     }
