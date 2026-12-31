@@ -940,6 +940,64 @@ SELECT 'ag', 'ers_farm_income_forecast_history', 'T8_pk_duplicates',
 FROM (SELECT COUNT(*) AS n FROM (SELECT year, release_year, release_month, item FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_income_forecast_history', allow_moved_paths := true) GROUP BY year, release_year, release_month, item HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: aphis_inspection_reports (partition col: type; third-party file, record_id identifies a report where set)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T2_row_count',
+  CASE WHEN n >= 115000 THEN 'pass' ELSE 'fail' END, n, 115000, 'Expected >=115000 rows (about 122,000 in December 2026)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) WHERE inspection_date IS NULL OR year IS NULL OR critical IS NULL OR non_critical IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T7_year_matches_date',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose year differs from the inspection_date year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) WHERE CAST(year AS VARCHAR) <> SUBSTR(inspection_date, 1, 4));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T7_date_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Inspection dates before 2014 or after today'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) WHERE inspection_date < '2014-01-01' OR inspection_date > CAST(CURRENT_DATE AS VARCHAR));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T7_known_report',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Report 068SJ00000Y41ut is the 2025-05-13 inspection of cert 58-B-0709 (International Herpetology Center)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) WHERE inspection_id = '068SJ00000Y41ut' AND inspection_date = '2025-05-13' AND cert_number = '58-B-0709' AND state = 'Florida');
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate record_id values'
+FROM (SELECT COUNT(*) AS n FROM (SELECT record_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true) WHERE record_id IS NOT NULL GROUP BY record_id HAVING COUNT(*) > 1));
+-- The source is a third party that could stop updating while the file stays downloadable.
+-- Both checks measure days since the newest entry: what the project last captured, and the
+-- last inspection it holds (APHIS posts a report some weeks after the inspection).
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T7_source_stale_capture',
+  CASE WHEN age <= 60 THEN 'pass' ELSE 'fail' END, age, 60, 'Days since the Data Liberation Project last captured a new report'
+FROM (SELECT DATE_DIFF('day', CAST(MAX(first_seen_date) AS DATE), CURRENT_DATE) AS age FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'aphis_inspection_reports', 'T7_source_stale_inspection',
+  CASE WHEN age <= 120 THEN 'pass' ELSE 'fail' END, age, 120, 'Days since the newest inspection date'
+FROM (SELECT DATE_DIFF('day', CAST(MAX(inspection_date) AS DATE), CURRENT_DATE) AS age FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/aphis_inspection_reports', allow_moved_paths := true));
+
+-- ------------------------------------------------------------
 -- TABLE: ers_commodity_costs_returns (partition cols: type, commodity; PK id col: item)
 -- country and size are excluded from T5: ERS publishes no non-US rows for this
 -- product ('United States' is a genuine constant), and this product carries no

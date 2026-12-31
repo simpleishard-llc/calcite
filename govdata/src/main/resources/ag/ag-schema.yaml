@@ -3397,6 +3397,166 @@ partitionedTables:
         overwritePartitions: true
 
   # ---------------------------------------------------------------------------
+  # APHIS_INSPECTION_REPORTS — USDA APHIS Animal Care inspection reports
+  # ---------------------------------------------------------------------------
+  # APHIS has no bulk download, so the list comes from the Data Liberation Project's
+  # compilation of the APHIS Public Search Tool: one GET of one CSV per run. The hash gate
+  # skips re-materialising an unchanged file. The file is replaced whole, so the shrink guard
+  # below rejects a smaller one.
+  # Enforcement actions (warnings, settlements, penalties) are not here: APHIS publishes
+  # them only as one fiscal year of prose and charts on mission/enforcement-summaries.
+  - name: aphis_inspection_reports
+    freshness:
+      type: hash
+    pattern: "type=aphis_inspection_reports/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      USDA APHIS Animal Care inspection reports for facilities licensed or registered under
+      the Animal Welfare Act (breeders, dealers, exhibitors, research facilities, carriers,
+      intermediate handlers), one row per inspection report from 2014 to present. Origin of
+      the records is USDA APHIS; this table is loaded from a third party, the Data Liberation
+      Project's compilation of the APHIS Public Search Tool, not from USDA directly.
+      Carries the inspection date, certificate number and class, facility name and address, and
+      the number of critical, non-critical, direct and teachable-moment items cited on the
+      report, plus the link to the report PDF (absent on some inspections). Names and customer
+      numbers are as published when the report was captured, and reports APHIS has since
+      withdrawn or reissued remain. Citation text and species counts are not here. The latest
+      weeks are incomplete. year is the inspection year. Enforcement actions and penalties are
+      not in this table.
+
+    dimensions:
+      type:
+        - aphis_inspection_reports
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: Calendar year of the inspection
+      - name: record_id
+        type: string
+        source: record_id
+        nullable: true
+        comment: Data Liberation Project identifier of the report (hash_id); null on a few early inspections
+      - name: inspection_id
+        type: string
+        source: inspection_id
+        nullable: true
+        comment: APHIS document id of the report PDF (ids= in the report link); null on early inspections that have no report PDF
+      - name: inspection_date
+        type: string
+        source: inspection_date
+        nullable: false
+        comment: Date of the inspection, YYYY-MM-DD
+      - name: cert_number
+        type: string
+        source: cert_number
+        nullable: true
+        comment: License or registration certificate number (for example 58-B-0709)
+      - name: cert_type
+        type: string
+        source: cert_type
+        nullable: true
+        comment: Certificate class, for example Class A - Breeder or Class C - Exhibitor
+      - name: customer_number
+        type: string
+        source: customer_number
+        nullable: true
+        comment: APHIS customer number of the licensee; blank on many older reports
+      - name: legal_name
+        type: string
+        source: legal_name
+        nullable: true
+        comment: Legal name of the licensee or registrant as published when the report was captured
+      - name: site_name
+        type: string
+        source: site_name
+        nullable: true
+        comment: Name of the inspected site
+      - name: city
+        type: string
+        source: city
+        nullable: true
+        comment: City of the inspected site
+      - name: state
+        type: string
+        source: state
+        nullable: true
+        comment: State or territory name of the inspected site
+      - name: zip
+        type: string
+        source: zip
+        nullable: true
+        comment: ZIP code of the inspected site
+      - name: critical
+        type: int
+        source: critical
+        nullable: false
+        comment: Number of critical noncompliant items on the report
+      - name: non_critical
+        type: int
+        source: non_critical
+        nullable: false
+        comment: Number of non-critical noncompliant items on the report
+      - name: direct
+        type: int
+        source: direct
+        nullable: false
+        comment: Number of direct noncompliant items on the report
+      - name: teachable_moments
+        type: int
+        source: teachable_moments
+        nullable: false
+        comment: Number of teachable-moment items on the report (not counted as noncompliance)
+      - name: report_url
+        type: string
+        source: report_url
+        nullable: true
+        comment: Link to the inspection report PDF on APHIS file storage; null where APHIS posts no PDF
+      - name: first_seen_date
+        type: string
+        source: first_seen_date
+        nullable: true
+        comment: Date the Data Liberation Project first captured the report, YYYY-MM-DD; null for reports already published when it began tracking in 2023
+
+    source:
+      type: http
+      url: "https://raw.githubusercontent.com/data-liberation-project/aphis-inspection-reports/main/data/combined/inspections.csv"
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.AphisInspectionReportsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=aphis_inspection_reports/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        # Each load replaces the whole list from one file, which only grows.
+        failOnPartitionShrink: true
+        maxPartitionShrinkFraction: 0.02
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
   # FSA_COMMODITY_PAYMENTS — FSA program/conservation payments by county
   # ---------------------------------------------------------------------------
   # FSA EFOIA Name-and-Address xlsx, ~6 state-range files per disbursement-year

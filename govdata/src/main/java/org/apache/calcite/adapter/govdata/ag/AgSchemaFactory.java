@@ -38,6 +38,7 @@ import java.util.Set;
  *   <li>{@code fsa} — FSA program/conservation payments</li>
  *   <li>{@code fas} — FAS Export Sales Reporting (weekly export sales) and agricultural
  *       exports/imports by country (Census HS-10, FAS product definition)</li>
+ *   <li>{@code aphis} — APHIS Animal Care inspection reports</li>
  * </ul>
  */
 public class AgSchemaFactory implements GovDataSubSchemaFactory {
@@ -79,6 +80,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> FSA_TABLES = new HashSet<>(Arrays.asList(
       "fsa_commodity_payments"
+  ));
+
+  private static final Set<String> APHIS_TABLES = new HashSet<>(Arrays.asList(
+      "aphis_inspection_reports"
   ));
 
   private static final Set<String> FAS_TABLES = new HashSet<>(Arrays.asList(
@@ -130,6 +135,10 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
     for (final String tableName : FAS_TABLES) {
       builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "fas", enabledSources));
+    }
+
+    for (final String tableName : APHIS_TABLES) {
+      builder.isEnabled(tableName, ctx -> isTableEnabled(tableName, "aphis", enabledSources));
     }
 
     LOGGER.debug("Configured AG schema hooks: enabledSources={}",
