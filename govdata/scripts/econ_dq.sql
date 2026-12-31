@@ -3445,6 +3445,82 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts
     AND prior_fytd_net_outly_amt BETWEEN 6.4e11 AND 6.9e11);
 
 -- ============================================================================
+-- mts_receipts_by_source (Treasury Monthly Treasury Statement Table 4)
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'table is readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true) LIMIT 1));
+
+-- ~660 rows per calendar year; the floor allows a DQ run scoped to recent years
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1000',
+  'row count floor'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'all_null_cols', 'fail',
+  column_name, '< 100% null', 'column is entirely NULL'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true))
+WHERE null_percentage = 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'all_same_value', 'warn',
+  column_name, '> 1 distinct value', 'column has only 1 distinct value'
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true))
+WHERE approx_unique <= 1 AND null_percentage < 100.0
+  AND column_name NOT IN ('type');
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'pk_duplicates',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'duplicate (record_date, src_line_nbr) keys'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT record_date, src_line_nbr
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true)
+  GROUP BY record_date, src_line_nbr HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'pk_nulls',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows missing record_date, src_line_nbr, source_category or classification_desc'
+FROM (SELECT COUNT(*) AS bad FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true)
+  WHERE record_date IS NULL OR src_line_nbr IS NULL OR source_category IS NULL
+    OR classification_desc IS NULL));
+
+-- gross collections less refunds is the net Treasury prints
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'net_identity',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(bad AS VARCHAR), '0',
+  'rows where gross - refunds differs from net by more than $1'
+FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true)
+  WHERE ABS(current_fytd_gross_rcpt_amt - COALESCE(current_fytd_refund_amt, 0)
+    - current_fytd_net_rcpt_amt) > 1);
+
+-- FY2026 customs duties, confirmed against the source 2026-12-31: $317.8B gross, $144.6B refunds
+INSERT INTO dq_results
+SELECT 'econ', 'mts_receipts_by_source', 'expected_values',
+  CASE WHEN n = 1 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '1',
+  'FY2026 Customs Duties row at 2026-09-30'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/mts_receipts_by_source', allow_moved_paths := true)
+  WHERE record_date = DATE '2026-09-30' AND line_code_nbr = '405'
+    AND source_category = 'Customs Duties'
+    AND current_fytd_gross_rcpt_amt BETWEEN 3.0e11 AND 3.4e11
+    AND current_fytd_refund_amt BETWEEN 1.3e11 AND 1.6e11
+    AND current_fytd_net_rcpt_amt BETWEEN 1.6e11 AND 1.9e11);
+
+-- ============================================================================
 -- treasury_interest_expense (Treasury Fiscal Data interest_expense, new 14 Nov 2026)
 -- ============================================================================
 
