@@ -460,8 +460,8 @@ SELECT 'fec', 'individual_contributions', 'T8_transaction_type_documented',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fec/individual_contributions', allow_moved_paths := true)
 WHERE transaction_type IS NOT NULL
   AND transaction_type NOT IN (
-    '15','15C','15E','22Y','10','11','21Y','20Y','24I','24T','19',
-    '30','30E','30T','31','31E','31T','32','32E','32T','41Y','42Y'
+    '15','15C','15E','15T','22Y','10','11','21Y','20Y','24I','24T','19',
+    '30','30E','30T','31','31E','31T','32','32E','32T','40Y','41Y','41T','42Y'
   );
 
 -- ─────────────────────────────────────────────────────────────

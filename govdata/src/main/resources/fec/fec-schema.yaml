@@ -1144,7 +1144,8 @@ partitionedTables:
         comment: >
           FEC transaction type code (source: FEC transaction-type-code-descriptions).
           15=contribution (individual/partnership/LLC), 15C=contribution from candidate,
-          15E=earmarked contribution, 22Y=contribution refund, 10=contribution to
+          15E=earmarked contribution, 15T=earmarked contribution into an intermediary's
+          treasury, 22Y=contribution refund, 10=contribution to
           Super PAC/Hybrid PAC/nonfederal soft-money account (uncapped, no 15/15E individual
           limit — usually the largest single code by dollar volume, e.g. $6.2B vs $3.6B for
           15 in 2024), 11=Native American Tribe contribution, 21Y=Native American Tribe
@@ -1154,7 +1155,8 @@ partitionedTables:
           30/30E/30T=Convention Account receipt (individual/earmarked/tribe),
           31/31E/31T=Headquarters Account receipt (individual/earmarked/tribe),
           32/32E/32T=Recount Account receipt (individual/earmarked/tribe),
-          41Y=Headquarters Account refund, 42Y=Recount Account refund.
+          40Y=Convention Account refund, 41Y=Headquarters Account refund,
+          41T=Headquarters Account refund (tribe), 42Y=Recount Account refund.
         source: TRANSACTION_TP
       - name: entity_type
         type: string
