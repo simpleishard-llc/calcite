@@ -361,7 +361,10 @@ partitionedTables:
       construction authorized by building permits, county annual totals. One
       row per county per year with buildings/units/valuation for 1-unit,
       2-unit, 3-4-unit, and 5-plus-unit structures (imputed totals). Leading
-      indicator of housing supply. Joins to geo.counties via county_fips.
+      indicator of housing supply, and the series to use for any full-year
+      figure: it is tabulated at annual processing and does not equal the
+      December year-to-date row of building_permits_monthly.
+      Joins to geo.counties via county_fips.
       Source: www2.census.gov/econ/bps/County/co{year}a.txt.
 
     dimensions:
@@ -492,11 +495,17 @@ partitionedTables:
       Census Building Permits Survey — county permits by MONTH, the within-year counterpart of the
       annual building_permits table. One row per county per survey month per basis: basis 'month'
       is that single month's permits (coYYMMc.txt) and basis 'ytd' is the year-to-date cumulative
-      through that month (coYYMMy.txt); the 'ytd' row for December equals the annual total. Use
-      basis = 'ytd' for "January through October versus the same period last year" and basis =
-      'month' for a single month; never sum 'ytd' rows across months. Buildings, units and
-      construction valuation (USD) for 1-unit, 2-unit, 3-4-unit and 5-plus-unit structures
-      (imputed totals). Coverage runs from the first month of the start year to the newest month
+      through that month (coYYMMy.txt). Use basis = 'ytd' for "January through October versus the
+      same period last year" and basis = 'month' for a single month; never sum 'ytd' rows across
+      months. The December 'ytd' row is NOT the annual total: use building_permits for full-year
+      figures. Census does not revise these county files after release, while the annual file
+      takes in later reports and corrections, so the two differ, for some counties by more than
+      half. 'ytd' also carries late reports for earlier months, so it need not equal the sum of
+      the 'month' rows. SURVEY YEARS BEFORE 2022 ARE INCOMPLETE: a county total then summed only
+      the places asked to report monthly, so most counties have no row and many of those present
+      are partial (a zero can mean no reporting place). Do not compare a pre-2022 figure with a
+      2022-or-later one, or read it as a county total. Buildings, units and construction
+      valuation (USD) for 1-unit, 2-unit, 3-4-unit and 5-plus-unit structures. Coverage runs from the first month of the start year to the newest month
       Census has posted, which is about two months behind the calendar (October 2026 was posted
       2026-11-25). survey_year and survey_month are the data period; period_code is the YYMM URL
       code (2610 = October 2026), not a year. Joins to geo.counties via county_fips.
@@ -526,7 +535,7 @@ partitionedTables:
       - name: basis
         type: string
         nullable: true
-        comment: "'month' = that single month's permits; 'ytd' = year-to-date cumulative through survey_month"
+        comment: "'month' = that single month's permits; 'ytd' = year-to-date cumulative through survey_month (December 'ytd' is not the annual total; see building_permits)"
       - <<: *state_fips_column
       - <<: *county_fips_column
       - name: county_name
