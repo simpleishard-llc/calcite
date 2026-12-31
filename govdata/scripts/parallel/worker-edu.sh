@@ -152,7 +152,8 @@ run_ungrouped_edu_tables() {
     "sevis|sevis_student_counts" \
     "college-going|state_college_going_rates,immediate_college_enrollment" \
     "teacher-staffing|teacher_shortage_areas,spp_staffing_indicators" \
-    "teacher-salaries|teacher_salaries")" || return 1
+    "teacher-salaries|teacher_salaries" \
+    "wage-index|district_wage_index")" || return 1
 
   [ -n "$unassigned" ] || return 0
   IFS=',' read -ra _un <<< "$unassigned"
@@ -235,6 +236,9 @@ run_historical_cadence() {
   # teacher_salaries: NCES Digest table 211.60 editions 2017-2022, a frozen snapshot with no year
   # dimension (NCES stopped publishing the table after the 2022 edition).
   run_edu_model "edu-initial-teacher-salaries" '"teacher_salaries"' "$START" "$END"
+
+  # district_wage_index: NCES CWIFT 2015-2022, a frozen snapshot (the index ended with 2022).
+  run_edu_model "edu-initial-wage-index" '"district_wage_index"' "$START" "$END"
 
   run_ungrouped_edu_tables "$START" "$END"
 }
@@ -337,6 +341,12 @@ run_annual_cadence() {
   # once loaded.
   if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "teacher_salaries"; then
     run_edu_model "edu-annual-teacher-salaries" '"teacher_salaries"' "$START"
+  fi
+
+  # district_wage_index: frozen snapshot (the index ended with 2022); freshness: etag skips it
+  # once loaded.
+  if $FORCE || table_in_window "$EDU_SCHEMA_YAML" "district_wage_index"; then
+    run_edu_model "edu-annual-wage-index" '"district_wage_index"' "$START"
   fi
 
   # fsa_title_iv_loan_volume: quarterly workbooks; lookbackPeriods widens back over the quarters

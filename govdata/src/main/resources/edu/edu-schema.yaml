@@ -7684,6 +7684,111 @@ partitionedTables:
 # ============================================================================
 # Views
 # ============================================================================
+  # ==========================================================================
+  # DISTRICT WAGE INDEX — NCES Comparable Wage Index for Teachers (CWIFT), EDGE programme
+  # ==========================================================================
+  - name: district_wage_index
+    dataset_type: snapshot
+    freshness:
+      type: etag
+    pattern: "type=district_wage_index/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      School-district cost-of-labor index: the NCES Comparable Wage Index for Teachers (CWIFT),
+      one row per school district (LEA) per index year, with its standard error. Use it to
+      adjust per-pupil spending or other district dollars for local wage levels (geographic cost
+      adjustment, cost of living of school staff, real versus nominal spending across places).
+      cwift is the local wage level of college graduates who are not PK-12 educators relative to
+      the national average (1.0): adjusted dollars = nominal dollars / cwift. A district spanning
+      several counties has the school-age-population weighted average of its counties. Index
+      years are 2015, 2016, 2017, 2018, 2019, 2021 and 2022; NCES calculated none for 2020 and
+      ended this experimental index with 2022, so there is nothing for 2023 onward. Each index is
+      estimated from three years of American Community Survey data ending in the index year
+      (2021 and 2022 skip 2020). Join f33_district_finance on leaid and
+      f33_district_finance.year = district_wage_index.year (that finance year is the fiscal year,
+      which ends in that calendar year). lea_boundary_year is the school year of the district
+      boundaries NCES used, which joins ccd_districts.year. 50 states and the District of
+      Columbia. District level only; no county or state index here.
+
+    columns:
+      - name: leaid
+        type: string
+        nullable: false
+        comment: >-
+          NCES LEA ID (7-digit string) — PK component. Joins ccd_districts.leaid and f33_district_finance.leaid.
+      - name: year
+        type: int
+        nullable: false
+        comment: >-
+          CWIFT index year, the last year of the American Community Survey sample — PK component. Join f33_district_finance.year to this.
+      - name: lea_name
+        type: string
+        nullable: false
+        comment: >-
+          District name as printed in the CWIFT file
+      - name: state_name
+        type: string
+        nullable: false
+        comment: >-
+          State name, full (e.g. Texas)
+      - name: lea_boundary_year
+        type: int
+        nullable: false
+        comment: >-
+          Starting calendar year of the school year whose district boundaries the file uses (2022 = 2022-23), as ccd_districts.year counts it. The 2015 index uses 2013-14 boundaries.
+      - name: cwift
+        type: double
+        nullable: false
+        comment: >-
+          Comparable Wage Index for Teachers, national average = 1.0 (1.2 = comparable wages 20 percent above average). Divide district dollars by it.
+      - name: cwift_se
+        type: double
+        nullable: false
+        comment: >-
+          Standard error of cwift
+
+    source:
+      type: http
+      # The newest zip; CwiftDistrictWageIndexProvider reads it and the earlier years beside it.
+      url: "https://nces.ed.gov/programs/edge/data/EDGE_ACS_CWIFT2022.zip"
+      method: GET
+      response:
+        format: text
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+        retryOn: [429, 500, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.edu.CwiftDistrictWageIndexProvider"
+
+    dimensions:
+      type:
+        - district_wage_index
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=district_wage_index/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/edu"
+        tableName: district_wage_index
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
 
 views:
 
@@ -8217,6 +8322,9 @@ views:
 # ============================================================================
 
 constraints:
+
+  district_wage_index:
+    primaryKey: [leaid, year]
 
   ccd_districts:
     primaryKey: [year, leaid]

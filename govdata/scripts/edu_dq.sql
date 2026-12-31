@@ -68,6 +68,7 @@ INSERT INTO dq_existence_counts SELECT 'fsa_loan_delinquency', COUNT(*) FROM (SE
 INSERT INTO dq_existence_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_nonpayment_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'teacher_salaries', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true) LIMIT 1);
+INSERT INTO dq_existence_counts SELECT 'district_wage_index', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'fsa_title_iv_loan_volume', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'sevis_student_counts', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true) LIMIT 1);
 INSERT INTO dq_existence_counts SELECT 'state_college_going_rates', COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1);
@@ -139,6 +140,7 @@ INSERT INTO dq_row_count_counts SELECT 'fsa_loan_delinquency',                 C
 INSERT INTO dq_row_count_counts SELECT 'fsa_repayment_plan_portfolio', COUNT(*), 800 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_repayment_plan_portfolio', allow_moved_paths=true);  -- 3 portfolios x ~44-53 quarters x 8-13 plans, dash/NA cells dropped
 INSERT INTO dq_row_count_counts SELECT 'fsa_nonpayment_rates', COUNT(*), 5000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_nonpayment_rates', allow_moved_paths=true);  -- one row per OPE ID, 5,704 verified live 2026-12-29
 INSERT INTO dq_row_count_counts SELECT 'teacher_salaries',                    COUNT(*),   300       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/teacher_salaries', allow_moved_paths=true);  -- 52 jurisdictions x 12 school years = 624 rows verified in DQ 2026-12-02
+INSERT INTO dq_row_count_counts SELECT 'district_wage_index', COUNT(*), 92000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true);  -- 7 index years x ~13,200 districts = 92,657 rows in the source files
 INSERT INTO dq_row_count_counts SELECT 'fsa_title_iv_loan_volume', COUNT(*), 300000 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/fsa_title_iv_loan_volume', allow_moved_paths=true);  -- ~4-5k schools x 4-6 loan types x 25+ quarters in the DQ window (2020-21 on)
 INSERT INTO dq_row_count_counts SELECT 'sevis_student_counts',                 COUNT(*), 500000       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/sevis_student_counts', allow_moved_paths=true);  -- ~72 months x ~229 countries x non-zero breakdown cells; ~844k rows verified 2026-11-16 (all non-zero cells of the feed)
 INSERT INTO dq_row_count_counts SELECT 'state_college_going_rates', COUNT(*), 51 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true);  -- 51 per even fall year
@@ -151,7 +153,7 @@ INSERT INTO dq_results
 SELECT 'edu', tbl, 'row_count',
   CASE
     WHEN n >= thresh                     THEN 'pass'
-    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_repayment_plan_portfolio','fsa_nonpayment_rates','fsa_title_iv_loan_volume','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators','teacher_salaries') THEN 'fail'
+    WHEN tbl IN ('ccd_schools','ccd_school_enrollment_race','college_scorecard','college_scorecard_programs','college_scorecard_latest','ipeds_institutions','fsa_pslf_discharge_summary','fsa_loan_portfolio_status','fsa_loan_delinquency','fsa_repayment_plan_portfolio','fsa_nonpayment_rates','fsa_title_iv_loan_volume','sevis_student_counts','state_college_going_rates','immediate_college_enrollment','teacher_shortage_areas','spp_staffing_indicators','teacher_salaries','district_wage_index') THEN 'fail'
     ELSE 'warn'
   END,
   CAST(n AS VARCHAR), CAST(thresh AS VARCHAR), NULL
@@ -195,6 +197,7 @@ SELECT 'homeless_students' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET
 SELECT 'district_assessments'     AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_assessments',    allow_moved_paths=true) LIMIT 1;
 SELECT 'state_college_going_rates' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/state_college_going_rates', allow_moved_paths=true) LIMIT 1;
 SELECT 'immediate_college_enrollment' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/immediate_college_enrollment', allow_moved_paths=true) LIMIT 1;
+SELECT 'district_wage_index' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true) LIMIT 1;
 
 -- ============================================================
 -- T4: ALL-NULL COLUMNS
@@ -2579,6 +2582,60 @@ WHERE college_going_rate NOT BETWEEN 20 AND 95 OR in_state_college_going_rate > 
     OR recent_grads_enrolled_in_state > recent_grads_enrolled_any_state
     OR hs_graduates_total <> hs_graduates_public + hs_graduates_private
     OR year % 2 <> 0 OR hs_graduates_status NOT IN ('reported','partly_projected','projected');
+
+-- district_wage_index: PK (leaid, year)
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'all_null_cols',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true))
+WHERE null_percentage = 100;
+
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'all_same_value',
+  CASE WHEN COUNT(*) > 0 THEN 'warn' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', STRING_AGG(column_name, ', ')
+FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true))
+WHERE approx_unique <= 1 AND column_name <> 'type';
+
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'pk_nulls',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true)
+WHERE leaid IS NULL OR year IS NULL;
+
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'pk_duplicates',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (SELECT leaid, year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true) GROUP BY leaid, year HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'value_ranges',
+  CASE WHEN COUNT(*) > 0 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true)
+WHERE cwift NOT BETWEEN 0.5 AND 1.6 OR cwift_se <= 0 OR cwift_se > 0.3 OR LENGTH(leaid) <> 7
+  OR cwift IS NULL OR cwift_se IS NULL;
+
+-- district_wage_index: the seven published index years, each nationwide
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'year_coverage',
+  CASE WHEN COUNT(*) <> 7 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true)
+  WHERE year IN (2015, 2016, 2017, 2018, 2019, 2021, 2022)
+  GROUP BY year HAVING COUNT(*) >= 13000 AND COUNT(DISTINCT state_name) = 51);
+
+-- district_wage_index: anchor values from the NCES 2022 district file
+INSERT INTO dq_results
+SELECT 'edu', 'district_wage_index', 'anchor_values',
+  CASE WHEN COUNT(*) <> 1 THEN 'fail' ELSE 'pass' END,
+  CAST(COUNT(*) AS VARCHAR), '0', NULL
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/edu/district_wage_index', allow_moved_paths=true)
+WHERE leaid = '0100005' AND year = 2022 AND cwift = 0.814 AND cwift_se = 0.039
+  AND lea_boundary_year = 2022;
 
 -- immediate_college_enrollment: PK year, sex
 -- digest_edition is one value by construction: every row is read from the newest Digest.
