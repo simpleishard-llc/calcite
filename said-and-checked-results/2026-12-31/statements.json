@@ -3629,12 +3629,6 @@
    "finding": "The CIA assessment that Cuban-made drones could not reach the mainland is unpublished, and officials with access to the intelligence disagree on the threat. Schiff's own statement and a letter Schiff co-signed are narrower than the story's wording: they say Cuba posed no imminent threat and no direct threat warranting military action.",
    "evidence": [
     {
-     "label": "fedregister.fr_documents (queried Dec. 31, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
-     "askamerica": true,
-     "sql": "SELECT doc_type, publication_date, signing_date, document_number, title FROM fedregister.fr_documents WHERE title LIKE '%Cuba%' AND doc_type = 'PRESDOC' AND \"year\" = 2026 ORDER BY publication_date, document_number"
-    },
-    {
      "label": "Fox News story",
      "url": "https://www.foxnews.com/politics/florida-readies-pardon-proof-raul-castro-case-brought-us-probes-dsa-cuba-ties"
     },
@@ -3733,12 +3727,6 @@
    "result": "unsettled",
    "finding": "The CIA assessment that Cuban-made drones could not reach the mainland is unpublished, and officials with access to the intelligence disagree on the threat. Cassidy's posts, as quoted by CBS and others, are narrower than the story's wording: they say there was no credible evidence that Cuba was planning an immediate attack.",
    "evidence": [
-    {
-     "label": "fedregister.fr_documents (queried Dec. 31, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
-     "askamerica": true,
-     "sql": "SELECT doc_type, publication_date, signing_date, document_number, title FROM fedregister.fr_documents WHERE title LIKE '%Cuba%' AND doc_type = 'PRESDOC' AND \"year\" = 2026 ORDER BY publication_date, document_number"
-    },
     {
      "label": "Fox News story",
      "url": "https://www.foxnews.com/politics/florida-readies-pardon-proof-raul-castro-case-brought-us-probes-dsa-cuba-ties"
@@ -3839,12 +3827,6 @@
    "finding": "The CIA assessment that Cuban-made drones could not reach the mainland is unpublished, and officials with access to the intelligence disagree on the threat. Jayapal's own statement, as quoted by the Seattle Times, said Cuba \"poses absolutely no threat to the U.S.\"",
    "evidence": [
     {
-     "label": "fedregister.fr_documents (queried Dec. 31, 2026)",
-     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
-     "askamerica": true,
-     "sql": "SELECT doc_type, publication_date, signing_date, document_number, title FROM fedregister.fr_documents WHERE title LIKE '%Cuba%' AND doc_type = 'PRESDOC' AND \"year\" = 2026 ORDER BY publication_date, document_number"
-    },
-    {
      "label": "Fox News story",
      "url": "https://www.foxnews.com/politics/florida-readies-pardon-proof-raul-castro-case-brought-us-probes-dsa-cuba-ties"
     },
@@ -3938,10 +3920,57 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "GAESA is on Treasury's sanctions list, reporting and U.S. notices tie it to Cuba's military, and leaked accounts show it held billions of dollars (about $18 billion in current assets excluding one subsidiary in March 2024). Whether \"true power\" lies there rather than in the formal government is a judgment that no record read decides.",
+   "evidence": [
+    {
+     "label": "econ.export_control_restricted_parties (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#export_control_restricted_parties-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM econ.export_control_restricted_parties WHERE UPPER(name) LIKE '%GAESA%' OR UPPER(name) LIKE '%GRUPO DE ADMINISTRACION EMPRESARIAL%' OR UPPER(CAST(alt_names AS VARCHAR)) LIKE '%GAESA%' FETCH FIRST 30 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story, 2026-12-30",
+     "url": "https://www.foxnews.com/politics/florida-readies-pardon-proof-raul-castro-case-brought-us-probes-dsa-cuba-ties"
+    },
+    {
+     "label": "Fox News on GAESA's finances",
+     "url": "https://www.foxnews.com/world/inside-financial-empire-behind-cubas-communist-regime"
+    },
+    {
+     "label": "Fox News, Gimenez interview",
+     "url": "https://www.foxnews.com/politics/havana-regime-suspense-after-castro-indictment-trump-pressure-on-says-cuban-born-gop-rep"
+    },
+    {
+     "label": "Miami Herald investigation (Yahoo copy)",
+     "url": "https://finance.yahoo.com/news/where-cuba-money-secret-records-093000858.html"
+    },
+    {
+     "label": "EFE, Comptroller interview",
+     "url": "https://efe.com/mundo/2024-05-21/contraloria-de-cuba-habla-sobre-el-caso-de-corrupcion-de-un-exministro/"
+    },
+    {
+     "label": "Reuters via CP24, Cuba defends GAESA",
+     "url": "https://www.cp24.com/news/world/2026/06/02/cuba-defends-military-run-gaesa-as-us-sanctions-prompt-hotel-exodus/"
+    },
+    {
+     "label": "Columbia Horizonte Cubano analysis",
+     "url": "https://horizontecubano.law.columbia.edu/news/gaesa-invisible-elephant-cubas-macroeconomic-stabilization"
+    },
+    {
+     "label": "Cuba Restricted List, Federal Register 2025-02282",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2025-02-06/html/2025-02282.htm"
+    },
+    {
+     "label": "Cuba 2019 Constitution",
+     "url": "https://www.constituteproject.org/constitution/Cuba_2019?lang=en"
+    },
+    {
+     "label": "Yahoo story on added Cuba sanctions",
+     "url": "https://www.yahoo.com/news/politics/articles/rubio-places-additional-sanctions-cuba-015306041.html"
+    }
+   ],
+   "check_run": "q224/askamerica/2026-12-31"
   },
   {
    "id": 74,
