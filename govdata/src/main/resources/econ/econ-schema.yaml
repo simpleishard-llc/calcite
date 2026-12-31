@@ -561,6 +561,17 @@ dimension_values:
     # Household balance sheet (Federal Reserve Z.1 Financial Accounts via FRED)
     - "TNWBSHNO"           # Households and nonprofit organizations net worth, quarterly level, millions of dollars
     - "BOGZ1FL192090005Q"  # Households (excluding nonprofits) net worth, quarterly level, millions of dollars, from 1987 Q4
+    # U.S. international trade, monthly, millions of dollars, SA (Census/BEA FT-900 via FRED)
+    - "BOPGSTB"  # Trade balance, goods and services (BOP basis)
+    - "BOPGTB"  # Trade balance, goods (BOP basis)
+    - "BOPSTB"  # Trade balance, services
+    - "BOPTEXP"  # Exports, goods and services
+    - "BOPTIMP"  # Imports, goods and services
+    - "BOPGEXP"  # Exports, goods
+    - "BOPGIMP"  # Imports, goods
+    - "BOPSEXP"  # Exports, services
+    - "BOPSIMP"  # Imports, services
+    - "AITGCBS"  # Advance goods trade balance (Census basis, latest month only)
 
 # ============================================================================
 # BULK DOWNLOADS
@@ -12216,6 +12227,8 @@ partitionedTables:
       Money markets and short-term funding: SOFR, 6-month Treasury bill rate (DTB6, TB6MS),
       money market fund assets (MMMFFAQ027S, WRMFNS, WIMFNS) and time deposits / CDs (STDSL,
       LTDACBW027SBOG).
+      U.S. international trade, monthly (FT-900): trade deficit in goods and services (BOPGSTB),
+      goods only (BOPGTB) and services (BOPSTB), with exports and imports (BOPTEXP, BOPTIMP).
       Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
       the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
       accounts assessed interest (finance charges over the balances charged), which runs higher.
@@ -12411,7 +12424,20 @@ partitionedTables:
           first day of the quarter, millions of dollars, not seasonally adjusted; BOGZ1FL192090005Q =
           net worth of households excluding nonprofit organizations (Federal Reserve Z.1 Financial
           Accounts), quarterly, end-of-period level, millions of dollars, not seasonally adjusted,
-          from 1987 Q4.
+          from 1987 Q4;
+          BOPGSTB = U.S. trade balance in goods AND services (the headline monthly trade deficit,
+          Census/BEA FT-900 Exhibit 1, balance of payments basis), monthly, millions of dollars,
+          seasonally adjusted, negative = deficit, from 1992; BOPGTB = trade balance in goods only
+          (goods deficit, balance of payments basis), same units and start; BOPSTB = trade balance in
+          services only (normally a surplus), same units and start; BOPTEXP = exports of goods and
+          services, monthly, millions of dollars, seasonally adjusted, balance of payments basis, from
+          1992; BOPTIMP = imports of goods and services, same; BOPGEXP = exports of goods, same;
+          BOPGIMP = imports of goods, same; BOPSEXP = exports of services, same; BOPSIMP = imports of
+          services, same; AITGCBS = ADVANCE goods-only trade balance (Census Advance Economic
+          Indicators, Census basis, not balance of payments, so it differs from BOPGTB), monthly,
+          millions of dollars, seasonally adjusted, published about ten days before the FT-900; FRED
+          serves only the latest advance month, and it is goods only, never the goods-and-services
+          deficit.
       - *date_column
       - name: value
         type: double
@@ -12578,6 +12604,17 @@ partitionedTables:
         # Household balance sheet (Fed Z.1)
         - "TNWBSHNO"          # Households and nonprofit organizations net worth, level
         - "BOGZ1FL192090005Q" # Households net worth, level
+        # U.S. international trade (FT-900)
+        - "BOPGSTB"  # Trade balance, goods and services (BOP basis)
+        - "BOPGTB"  # Trade balance, goods (BOP basis)
+        - "BOPSTB"  # Trade balance, services
+        - "BOPTEXP"  # Exports, goods and services
+        - "BOPTIMP"  # Imports, goods and services
+        - "BOPGEXP"  # Exports, goods
+        - "BOPGIMP"  # Imports, goods
+        - "BOPSEXP"  # Exports, services
+        - "BOPSIMP"  # Imports, services
+        - "AITGCBS"  # Advance goods trade balance (Census basis, latest month only)
       rateLimit:  # API rate limiting
         minIntervalMs: 500  # Milliseconds between requests
         maxRetries: 5
