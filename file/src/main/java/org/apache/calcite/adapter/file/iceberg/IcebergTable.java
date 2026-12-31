@@ -159,18 +159,12 @@ public class IcebergTable extends AbstractTable
     return icebergTable;
   }
 
-  /** The S3 credential map, present only for object-store-backed tables. */
-  @SuppressWarnings("unchecked")
-  private @Nullable Map<String, String> s3Config() {
-    return (Map<String, String>) config.get("hadoopConfig");
-  }
-
   /**
    * Returns this table's entry in the bundled schema cache, or null on a miss.
    *
    * <p>Consulted at most once: a miss is remembered so a large catalog does not re-probe per
-   * accessor. The cache itself reports a miss for every table until it has proven it holds the
-   * published bytes, so null here always means "read it live", never "the schema is empty".
+   * accessor. The cache itself reports a miss for every table until the
+   * bundled cache has been installed.
    */
   private IcebergSchemaCache.@Nullable TableSchema schemaCacheEntry() {
     if (!schemaCacheConsulted) {
