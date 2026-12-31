@@ -3556,10 +3556,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A munitions drawdown is documented: a Pentagon office told the Inspector General that spending down munitions in the Iran operation caused \"strategic inventory shortfalls\", and the budget request for Army missiles rises from $6.0 billion in fiscal 2025 to $30.9 billion in 2027. The Navy's top admiral testified the operation was \"straining\" the force but that he was confident it could continue, so \"overstretched\" is not settled.",
+   "evidence": [
+    {
+     "label": "fiscal.omb_budget_by_account (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#omb_budget_by_account-table",
+     "askamerica": true,
+     "sql": "SELECT account_name, fiscal_year, is_estimate, ROUND(SUM(amount_thousands)/1e6,2) AS budget_authority_bn FROM fiscal.omb_budget_by_account WHERE \"year\" = 2026 AND measure = 'budget_authority' AND (account_name ILIKE '%ammunition%' OR account_name ILIKE '%missile procurement%' OR account_name ILIKE '%weapons procurement%') AND fiscal_year BETWEEN 2023 AND 2027 GROUP BY account_name, fiscal_year, is_estimate ORDER BY account_name, fiscal_year"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-2028-potential-presidential-candidates/"
+    },
+    {
+     "label": "Lead IG report on Operation Epic Fury, April-June 2026",
+     "url": "https://media.defense.gov/2026/Sep/09/2003993626/-1/-1/1/OEF%5FQ3%5FJUN2026%5FFINAL%5F508%2520SECURE.PDF"
+    },
+    {
+     "label": "Senate Armed Services hearing transcript, May 19, 2026",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/05-19-2026_full-transcript.pdf"
+    },
+    {
+     "label": "GAO-27-109420 product page",
+     "url": "https://www.gao.gov/products/gao-27-109420"
+    },
+    {
+     "label": "GAO-27-109420 full report (searched by term)",
+     "url": "https://www.gao.gov/assets/gao-27-109420.pdf"
+    },
+    {
+     "label": "Al Jazeera on official denials",
+     "url": "https://www.aljazeera.com/news/2026/8/5/us-officials-push-back-on-reports-of-dangerously-low-munitions-supplies"
+    },
+    {
+     "label": "Washington Post story via Spokesman-Review (secondary)",
+     "url": "https://www.spokesman.com/stories/2026/aug/30/military-leaders-warn-hegseth-against-extending-ir/"
+    }
+   ],
+   "check_run": "q222/askamerica/2026-12-31"
   },
   {
    "id": 70,
