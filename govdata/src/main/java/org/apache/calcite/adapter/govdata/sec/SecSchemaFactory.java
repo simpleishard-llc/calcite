@@ -2257,7 +2257,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
    * @return List of table configurations
    */
   @SuppressWarnings("unchecked")
-  private List<Map<String, Object>> loadPartitionedTablesFromYaml() {
+  List<Map<String, Object>> loadPartitionedTablesFromYaml() {
     List<Map<String, Object>> partitionedTables = new ArrayList<Map<String, Object>>();
 
     try (InputStream is = getClass().getResourceAsStream("/sec/sec-schema.yaml")) {

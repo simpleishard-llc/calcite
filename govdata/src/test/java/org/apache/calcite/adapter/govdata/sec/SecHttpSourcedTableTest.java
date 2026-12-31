@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,5 +42,25 @@ class SecHttpSourcedTableTest {
   @Test void documentSourceAndNoSourceAreMaterialized() {
     assertFalse(SecSchemaFactory.isHttpSourced(table("document")));
     assertFalse(SecSchemaFactory.isHttpSourced(table(null)));
+  }
+
+  /**
+   * The materialization loop lists a table's staged source files, so the tables it lets through
+   * decide which storage listings happen. In the real SEC schema the HTTP-sourced tables must all
+   * be excluded and every filing table must still pass.
+   */
+  @Test void realSchemaListsOnlyStagedTables() {
+    List<String> listed = new ArrayList<String>();
+    List<String> skipped = new ArrayList<String>();
+    for (Map<String, Object> table : new SecSchemaFactory().loadPartitionedTablesFromYaml()) {
+      String name = (String) table.get("name");
+      (SecSchemaFactory.isHttpSourced(table) ? skipped : listed).add(name);
+    }
+    assertTrue(skipped.contains("enforcement_actions"), "skipped: " + skipped);
+    assertTrue(skipped.contains("enforcement_annual_results"), "skipped: " + skipped);
+    assertFalse(listed.contains("enforcement_actions"));
+    assertFalse(listed.contains("enforcement_annual_results"));
+    assertTrue(listed.contains("stock_prices"), "listed: " + listed);
+    assertTrue(listed.contains("filing_metadata"), "listed: " + listed);
   }
 }
