@@ -1108,8 +1108,10 @@ partitionedTables:
       NOAA GHCN-Daily station observations from NCEI annual bulk files
       (https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/YYYY.csv.gz).
       One row per station per day (station-level grain): tmax_c, tmin_c,
-      tavg_c, prcp_mm, snow_mm, snwd_mm, and awnd_ms, in metric units
-      (°C, mm, m/s). Q_FLAG-filtered (only rows that passed all NCEI quality
+      tavg_c, prcp_mm, snow_mm, snwd_mm, awnd_ms (average daily wind speed),
+      and the daily peak gusts wsf5_ms (fastest 5-second) and wsf2_ms (fastest
+      2-minute), in metric units (°C, mm, m/s). Peak gusts are reported mainly
+      by airport (USW) stations, so they are null for most stations. Q_FLAG-filtered (only rows that passed all NCEI quality
       checks are included). Cross-references ghcnd_stations_with_county via
       station_id for county_fips joins; the weather_daily_by_county view
       pre-aggregates this table to county-level daily means for anyone who
@@ -1179,6 +1181,20 @@ partitionedTables:
         type: string
         nullable: true
         comment: Measurement flag for prcp
+      - name: wsf5_ms
+        type: double
+        nullable: true
+        comment: >
+          Daily peak gust: fastest 5-second wind speed in m/s (NCEI WSF5, tenths-of-m/s ÷ 10;
+          multiply by 2.23694 for mph). Mostly airport (USW) stations. A few values that pass
+          NCEI quality checks are physically implausible (above 60 m/s), so confirm an extreme
+          against neighboring stations before citing a maximum.
+      - name: wsf2_ms
+        type: double
+        nullable: true
+        comment: >
+          Fastest 2-minute wind speed of the day in m/s (NCEI WSF2, tenths-of-m/s ÷ 10).
+          Mostly airport (USW) stations. Carries the same implausible-outlier caveat as wsf5_ms.
 
     source:
       type: http
@@ -3703,7 +3719,9 @@ tables:
         AVG(d.tavg_c) AS tavg_c,
         AVG(d.prcp_mm) AS prcp_mm,
         AVG(d.snow_mm) AS snow_mm,
-        COUNT(DISTINCT d.station_id) AS station_count
+        COUNT(DISTINCT d.station_id) AS station_count,
+        MAX(d.wsf5_ms) AS max_wsf5_ms,
+        MAX(d.wsf2_ms) AS max_wsf2_ms
       FROM weather.ghcnd_daily d
       JOIN weather.ghcnd_stations_with_county s
         ON d.station_id = s.station_id
@@ -3712,7 +3730,8 @@ tables:
     comment: >
       Pre-aggregated county-level daily weather derived from ghcnd_daily joined to
       ghcnd_stations_with_county. One row per county per day. Simple mean of all
-      reporting stations in the county. Primary join anchor for cross-schema research:
+      reporting stations in the county; max_wsf5_ms and max_wsf2_ms are instead the
+      highest peak gust at any station in the county that day (m/s). Primary join anchor for cross-schema research:
       join on county_fips + date to correlate with SEC filings, BLS wages, FEC
       contributions, census demographics, and health data.
 
