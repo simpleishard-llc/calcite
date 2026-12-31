@@ -197,7 +197,7 @@ final class ClaimScoring {
             + " — what they assert, as the piece reports it";
     }
 
-    private static String verdict(JsonNode c) {
+    static String verdict(JsonNode c) {
         return c.path("verdict").asText("").trim().toLowerCase(Locale.ROOT);
     }
 
@@ -667,9 +667,15 @@ final class ClaimScoring {
      *  piece. Call only on claims {@link #enforce} accepted. */
     static String headlineClause(JsonNode claims, JsonNode framing) {
         String block = headlineBlock(claims);
-        return block == null ? null
-            : verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims))
-                + quotedInaccuracyNote(claims, block);
+        if (block == null) {
+            return null;
+        }
+        String clause =
+            verdictClause(headlineScore(claims, block), framing, unsupportedCount(claims));
+        String quoted = quotedInaccuracyNote(claims, block);
+        return quoted.isEmpty() ? clause
+            : clause.replaceFirst("^are accurate\\b", "are accurate in the article's own voice")
+                + quoted;
     }
 
     /**

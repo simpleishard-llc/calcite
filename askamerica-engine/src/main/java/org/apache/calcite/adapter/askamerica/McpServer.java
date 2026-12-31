@@ -8749,7 +8749,8 @@ public class McpServer {
     }
 
     /** Refuses assertions cut so that they no longer cover every place the article's sentence
-     *  gives a figure for ({@link #droppedCoSubject}). */
+     *  gives a figure for ({@link #droppedCoSubject}), and ones that keep both places on
+     *  evidence for one ({@link #untestedPlace}). */
     private static String enforcePlacesKept(JsonNode claims, String articleUrl, String copyUrl,
             String clientText) {
         String text = clientText;
@@ -8769,10 +8770,59 @@ public class McpServer {
                 problems.add("\"" + assertion.trim() + "\" leaves out \"" + dropped + "\", which "
                     + "the article's sentence gives the same figure for");
             }
+            String untested = untestedPlace(c);
+            if (untested != null) {
+                problems.add("\"" + assertion.trim() + "\" gives one figure for two places, and "
+                    + "the claim's evidence never names " + untested);
+            }
         }
         return problems.isEmpty() ? null : "validation refused: " + String.join("; ", problems)
-            + ". Add a claim for each name left out, with the same figure, and grade it on "
-            + "evidence for that name.";
+            + ". Write one claim per name, each with the same figure, and grade each on evidence "
+            + "for that name.";
+    }
+
+    private static final java.util.regex.Pattern TWO_PLACES = java.util.regex.Pattern.compile(
+        "(\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,2}),? (?:and|or) "
+        + "(\\p{Lu}[\\p{L}.'-]+(?: \\p{Lu}[\\p{L}.'-]+){0,2})");
+
+    /**
+     * The place a claim's evidence never names, when the claim is graded true or mostly true,
+     * gives a figure for a state and another place together, and its evidence names only the
+     * other of the two; null otherwise. Daily eval news q9 (2026-12-30): "Texas and Houston,
+     * where rainfall levels are roughly 7.5 inches below average" was graded true on one
+     * Houston gauge, and the state was 2.3 inches below.
+     */
+    static String untestedPlace(JsonNode c) {
+        String assertion = plainQuotes(c.path("assertion").asText(""));
+        String verdict = ClaimScoring.verdict(c);
+        if (!assertion.matches("(?s).*\\d.*")
+                || !("true".equals(verdict) || "mostly true".equals(verdict))) {
+            return null;
+        }
+        StringBuilder evidence = new StringBuilder();
+        for (String field : new String[] {"independent_value", "warehouse_value", "reason",
+            "inaccuracy", "sql", "windows_tested", "sources"}) {
+            JsonNode v = c.path(field);
+            evidence.append(v.isTextual() ? v.asText() : v.toString()).append(' ');
+        }
+        java.util.regex.Matcher m = TWO_PLACES.matcher(assertion);
+        while (m.find()) {
+            String a = m.group(1);
+            String b = m.group(2);
+            if (!isState(a) && !isState(b)) {
+                continue;
+            }
+            boolean hasA = evidence.indexOf(a) >= 0;
+            boolean hasB = evidence.indexOf(b) >= 0;
+            if (hasA != hasB) {
+                return hasA ? b : a;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isState(String name) {
+        return QuestionDiagnostics.STATE_NAMES.contains(name.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** One or more capitalized words joined by "and" or "or" to what follows. */

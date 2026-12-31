@@ -1229,4 +1229,17 @@ class ExternalCheckGateTest {
         + "7.5 inches below average.", text));
     assertNull(McpServer.droppedCoSubject("Houston lost 30 jobs.", text));
   }
+
+  @Test void aFigureForTwoPlacesNeedsEvidenceNamingBoth() throws Exception {
+    String claim = "{\"assertion\":\"Texas and Houston, where rainfall levels are roughly 7.5 inches "
+        + "below average.\",\"verdict\":\"%s\",\"independent_value\":\"%s\","
+        + "\"sources\":[{\"title\":\"NWS Houston climate report\",\"url\":\"https://example.gov\"}]}";
+    ObjectMapper mapper = new ObjectMapper();
+    assertEquals("Texas",
+        McpServer.untestedPlace(mapper.readTree(String.format(claim, "true", "7.35 in"))));
+    assertNull(McpServer.untestedPlace(
+        mapper.readTree(String.format(claim, "partially false", "7.35 in"))));
+    assertNull(McpServer.untestedPlace(mapper.readTree(
+        String.format(claim, "mostly true", "Houston 7.35 in; Texas 2.34 in"))));
+  }
 }
