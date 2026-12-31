@@ -871,7 +871,9 @@ INSERT INTO dq_results
 SELECT 'econ', 'operating_cash_balance', 'all_null_cols', 'fail',
   column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true))
-WHERE null_percentage = 100.0;
+WHERE null_percentage = 100.0
+  -- the source publishes no close value from 2022-04-18; the DQ window starts after that
+  AND column_name <> 'close_today_bal_usd_million';
 
 -- federal_debt
 INSERT INTO dq_results
@@ -1431,7 +1433,7 @@ INSERT INTO dq_results
 SELECT 'econ', 'operating_cash_balance', 'all_same_value', 'warn',
   column_name, '> 1 distinct value', 'column has one value across the table'
 FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/operating_cash_balance', allow_moved_paths := true))
-WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'frequency');
+WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'frequency', 'close_today_bal_usd_million');
 
 -- federal_debt
 INSERT INTO dq_results
