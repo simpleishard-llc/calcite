@@ -471,6 +471,31 @@ WHERE p.year NOT IN (
   SELECT DISTINCT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc12', allow_moved_paths := true))
 HAVING COUNT(*) > 0;
 
+-- watersheds: one row per (huc code, year)
+INSERT INTO dq_results
+SELECT 'geo', 'watersheds_huc2', 'pk_duplicates', CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*)::VARCHAR, '0', 'duplicate (huc2, year) keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc2', allow_moved_paths := true)
+      GROUP BY huc2, year HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'geo', 'watersheds_huc4', 'pk_duplicates', CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*)::VARCHAR, '0', 'duplicate (huc4, year) keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc4', allow_moved_paths := true)
+      GROUP BY huc4, year HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'geo', 'watersheds_huc8', 'pk_duplicates', CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*)::VARCHAR, '0', 'duplicate (huc8, year) keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc8', allow_moved_paths := true)
+      GROUP BY huc8, year HAVING COUNT(*) > 1);
+
+INSERT INTO dq_results
+SELECT 'geo', 'watersheds_huc12', 'pk_duplicates', CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*)::VARCHAR, '0', 'duplicate (huc12, year) keys'
+FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc12', allow_moved_paths := true)
+      GROUP BY huc12, year HAVING COUNT(*) > 1);
+
 -- places: each vintage holds all 51 jurisdictions
 INSERT INTO dq_results
 SELECT 'geo', 'places', 'state_coverage', 'fail',
