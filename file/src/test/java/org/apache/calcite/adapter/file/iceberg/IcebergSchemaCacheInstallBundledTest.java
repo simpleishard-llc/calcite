@@ -27,13 +27,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Covers the upgrade path of {@link IcebergSchemaCache#installBundled}: a JAR that ships a newer
- * bundled cache must be able to install it over one an older JAR left behind, while a warehouse
- * sync's own refresh of that file is never clobbered by a re-run of the same bundled copy.
+ * Covers {@link IcebergSchemaCache#installBundled}: the cache a JAR ships is the one served,
+ * whatever an earlier JAR or process left in the cache directory.
  */
 // The cache directory is selected by a system property, so every method here mutates process-wide
 // state that any concurrently-running test would read. Serialize on that resource and keep the
@@ -49,12 +50,14 @@ public class IcebergSchemaCacheInstallBundledTest {
   private File cacheDir;
 
   @BeforeEach void pinCacheDirectory(@TempDir Path tmpDir) {
+    IcebergSchemaCache.invalidate();
     previousCacheDir = System.getProperty(CACHE_DIR_PROPERTY);
     cacheDir = tmpDir.toFile();
     System.setProperty(CACHE_DIR_PROPERTY, cacheDir.getAbsolutePath());
   }
 
   @AfterEach void restoreCacheDirectory() {
+    IcebergSchemaCache.invalidate();
     if (previousCacheDir == null) {
       System.clearProperty(CACHE_DIR_PROPERTY);
     } else {
@@ -66,51 +69,58 @@ public class IcebergSchemaCacheInstallBundledTest {
     return new File(cacheDir, IcebergSchemaCache.FILE_NAME);
   }
 
+  private static final String TABLE = "s3://warehouse/econ/world_indicators";
+
+  private String previousRebuild;
+
   private static byte[] cacheDocument(String marker) {
-    return ("{\"tables\":{\"" + marker + "\":null}}").getBytes(StandardCharsets.UTF_8);
+    return ("{\"tables\":{\"" + TABLE + "\":{\"path\":\"" + TABLE
+        + "\",\"schemaJson\":\"" + marker + "\"}}}").getBytes(StandardCharsets.UTF_8);
+  }
+
+  private static boolean install(byte[] bundled) {
+    return IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled));
+  }
+
+  @BeforeEach void clearRebuildProperty() {
+    previousRebuild = System.clearProperty(IcebergSchemaCache.REBUILD_PROPERTY);
+  }
+
+  @AfterEach void restoreRebuildProperty() {
+    if (previousRebuild != null) {
+      System.setProperty(IcebergSchemaCache.REBUILD_PROPERTY, previousRebuild);
+    } else {
+      System.clearProperty(IcebergSchemaCache.REBUILD_PROPERTY);
+    }
   }
 
   @Test void installsIntoAnEmptyCacheDirectory() throws Exception {
     byte[] bundled = cacheDocument("first");
 
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled)),
-        "a first-ever install has nothing to preserve and must write the bundled cache");
+    assertTrue(install(bundled));
     assertArrayEquals(bundled, Files.readAllBytes(cacheFile().toPath()));
+    assertEquals("first", IcebergSchemaCache.lookup(TABLE).schemaJson);
   }
 
-  @Test void installsANewBundledCacheOverTheOneAPriorJarLeft() throws Exception {
-    byte[] oldJarCache = cacheDocument("old-jar");
-    byte[] newJarCache = cacheDocument("new-jar");
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(oldJarCache)));
+  @Test void replacesWhateverTheCacheDirectoryHolds() throws Exception {
+    Files.write(cacheFile().toPath(), cacheDocument("stale-download"));
 
-    // The upgrade: a different JAR, so a different bundled digest than the marker records.
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(newJarCache)),
-        "an upgraded JAR ships a cache the local file has never seen and must install it");
-    assertArrayEquals(newJarCache, Files.readAllBytes(cacheFile().toPath()),
-        "the regenerated cache must replace the one the previous JAR installed");
+    assertTrue(install(cacheDocument("shipped")));
+    assertEquals("shipped", IcebergSchemaCache.lookup(TABLE).schemaJson,
+        "a file left by an earlier process must not override the cache the JAR ships");
   }
 
-  @Test void leavesAWarehouseRefreshOfTheSameBundledCacheAlone() throws Exception {
-    byte[] bundled = cacheDocument("shipped");
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled)));
+  @Test void servesNothingUntilABundledCacheIsInstalled() throws Exception {
+    Files.write(cacheFile().toPath(), cacheDocument("left-behind"));
 
-    // Stand in for the warehouse sync overwriting the file after install; the bundled artifact
-    // has not changed, so re-running install must not undo it.
-    byte[] refreshed = cacheDocument("downloaded-later");
-    Files.write(cacheFile().toPath(), refreshed);
-
-    assertFalse(IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled)),
-        "the same bundled artifact must not reinstall over a newer local copy");
-    assertArrayEquals(refreshed, Files.readAllBytes(cacheFile().toPath()));
+    assertNull(IcebergSchemaCache.lookup(TABLE));
   }
 
-  @Test void reinstallsAfterTheCacheIsDeletedOutFromUnderTheMarker() throws Exception {
-    byte[] bundled = cacheDocument("shipped");
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled)));
-    Files.delete(cacheFile().toPath());
+  @Test void aSeedRebuildIgnoresTheBundledCache() {
+    System.setProperty(IcebergSchemaCache.REBUILD_PROPERTY, "true");
 
-    assertTrue(IcebergSchemaCache.installBundled(new ByteArrayInputStream(bundled)),
-        "a marker with no cache beside it must not block re-seeding the missing file");
-    assertArrayEquals(bundled, Files.readAllBytes(cacheFile().toPath()));
+    assertFalse(install(cacheDocument("shipped")));
+    assertFalse(cacheFile().exists());
+    assertNull(IcebergSchemaCache.lookup(TABLE));
   }
 }

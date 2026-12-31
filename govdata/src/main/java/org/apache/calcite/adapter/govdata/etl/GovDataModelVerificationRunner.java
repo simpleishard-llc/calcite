@@ -134,7 +134,7 @@ public final class GovDataModelVerificationRunner {
     int dupThreshold = 1;   // minimum duplicate keyed-row count to flag/fail (>=1 → any duplication)
     // Publish the Iceberg schema cache this run materialized. Enumerating every table is exactly
     // what fills that cache, so seed generation reuses this run rather than adding a second pass.
-    boolean publishSchemaCache = false;
+    boolean saveSchemaCache = false;
     // Read every declared base table's columns, so the schema cache holds all of them (seed
     // generation); a table that cannot be read fails the run.
     boolean readAllTables = false;
@@ -448,27 +448,19 @@ public final class GovDataModelVerificationRunner {
       }
       int exit = failures.isEmpty() && readAllOk ? 0 : 1;
 
-      if (cfg.publishSchemaCache) {
-        // Enumerating every table above is what materialized the schema cache, so publishing is
-        // just persisting what this run already read. Only a clean run may publish: a run with
-        // errors read some tables successfully and others not at all, and publishing then would
-        // ship a cache that silently omits whatever failed.
+      if (cfg.saveSchemaCache) {
+        // Enumerating every table above is what materialized the schema cache, so saving is just
+        // persisting what this run already read. Only a clean run may save: a run with errors
+        // would bundle a cache that silently omits whatever failed.
         if (exit != 0) {
-          System.out.println("  schema cache         : NOT published (run exited " + exit + ")");
+          System.out.println("  schema cache         : NOT saved (run exited " + exit + ")");
         } else {
-          int cached = org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.size();
-          boolean anyLiveRead =
-              org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.anyLiveRead();
-          boolean published =
-              org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.publishToWarehouse();
-          System.out.println("  schema cache         : " + cached + " tables, published="
-              + published + (published || anyLiveRead ? "" : " (nothing new — every table this "
-              + "run touched was already served from the published cache)"));
-          // publishToWarehouse() returns false both when nothing needed publishing (every lookup
-          // was a cache hit — expected, not a failure) and when an actual write failed. Only the
-          // second is fatal: !anyLiveRead means the first case, so the run stays green.
-          if (!published && anyLiveRead) {
-            System.out.println("    FAILED schema cache publish: the warehouse write did not succeed");
+          boolean saved = org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.save();
+          System.out.println("  schema cache         : "
+              + org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.size()
+              + " tables, saved=" + saved);
+          if (!saved) {
+            System.out.println("    FAILED schema cache save: the local write did not succeed");
             exit = 1;
           }
         }
@@ -1201,8 +1193,8 @@ public final class GovDataModelVerificationRunner {
         cfg.limit = Integer.parseInt(args[++i]);
       } else if ("--no-dup".equals(a)) {
         cfg.dupCheck = false;
-      } else if ("--publish-schema-cache".equals(a)) {
-        cfg.publishSchemaCache = true;
+      } else if ("--save-schema-cache".equals(a)) {
+        cfg.saveSchemaCache = true;
       } else if ("--read-all-tables".equals(a)) {
         cfg.readAllTables = true;
       } else if ("--unreadable-out".equals(a)) {

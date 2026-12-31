@@ -103,7 +103,7 @@ public class IcebergSchemaCacheCompletenessTest {
     IcebergSchemaCache.recordSnapshotStatistics(a.location(), a);
     // Schema-only entry, as a live schema read that never captured statistics leaves behind.
     IcebergSchemaCache.record(warehouse.resolve("law/lobbying_filings").toString(),
-        a.schema(), null, null);
+        a.schema(), null);
 
     List<String> problems = IcebergSchemaCache.incompleteTables(
         Arrays.asList("law/lobbying_activities", "law/lobbying_filings", "fiscal/absent"));

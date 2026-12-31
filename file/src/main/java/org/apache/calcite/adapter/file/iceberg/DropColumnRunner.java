@@ -91,9 +91,7 @@ public final class DropColumnRunner {
     catalogConfig.put("hadoopConfig", hadoopConfig);
     Table table = IcebergCatalogManager.loadTable(catalogConfig, tableName);
 
-    if (dropEmptyColumn(table, column, execute)) {
-      IcebergSchemaCache.unpublish(table.location(), hadoopConfig);
-    }
+    dropEmptyColumn(table, column, execute);
   }
 
   /**

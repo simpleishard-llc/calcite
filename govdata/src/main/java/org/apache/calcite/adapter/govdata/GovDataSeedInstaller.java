@@ -248,24 +248,20 @@ public final class GovDataSeedInstaller {
   /**
    * Installs the bundled Iceberg schema cache into the Iceberg cache directory.
    *
-   * <p>Deliberately outside the catalog's version gate, because the two artifacts are validated
-   * differently. The catalog is derived from the driver's own model, so a version mismatch means
-   * it would answer wrongly and it must be regenerated. The schema cache is derived from the
-   * warehouse and validated by digest against the published copy, so a mismatch only means it
-   * gets re-downloaded — and a cache miss falls through to the live read regardless. It therefore
-   * needs no version gate, only a place to land before the first connection reads it.
+   * <p>Deliberately outside the catalog's version gate: the schema cache is read from the Iceberg
+   * cache directory, which every connection installs afresh from its own JAR.
    */
   private static void installBundledSchemaCache() {
     try (InputStream in =
              GovDataSeedInstaller.class.getResourceAsStream(SCHEMA_CACHE_RESOURCE)) {
       if (in == null) {
-        LOGGER.debug("No bundled Iceberg schema cache ({}); schemas resolve live or by download",
+        LOGGER.debug("No bundled Iceberg schema cache ({}); schemas resolve live",
             SCHEMA_CACHE_RESOURCE);
         return;
       }
       org.apache.calcite.adapter.file.iceberg.IcebergSchemaCache.installBundled(in);
     } catch (IOException e) {
-      // Purely an accelerator: without it the cache is downloaded, or schemas are read live.
+      // Purely an accelerator: without it schemas are read live.
       LOGGER.warn("Could not install bundled Iceberg schema cache: {}", e.getMessage());
     }
   }

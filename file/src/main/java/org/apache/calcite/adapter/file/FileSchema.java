@@ -2529,7 +2529,7 @@ public class FileSchema extends AbstractSchema implements CommentableSchema, Aut
   }
 
   /**
-   * One declared Iceberg table's entry in the published {@link IcebergSchemaCache}, found without
+   * One declared Iceberg table's entry in the bundled {@link IcebergSchemaCache}, found without
    * resolving the table, or null when the table is not a declared Iceberg table or the cache has
    * no trusted entry for it (the caller must then resolve the table).
    */
@@ -2538,7 +2538,7 @@ public class FileSchema extends AbstractSchema implements CommentableSchema, Aut
     if (path == null) {
       return null;
     }
-    return IcebergSchemaCache.lookup(path, icebergHadoopConfig());
+    return IcebergSchemaCache.lookup(path);
   }
 
   private @Nullable Map<String, Object> findDeclaredTableDef(String tableName) {

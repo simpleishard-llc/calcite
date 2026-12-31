@@ -166,7 +166,7 @@ public class IcebergTable extends AbstractTable
   }
 
   /**
-   * Returns this table's entry in the published schema cache, or null on a miss.
+   * Returns this table's entry in the bundled schema cache, or null on a miss.
    *
    * <p>Consulted at most once: a miss is remembered so a large catalog does not re-probe per
    * accessor. The cache itself reports a miss for every table until it has proven it holds the
@@ -175,7 +175,7 @@ public class IcebergTable extends AbstractTable
   private IcebergSchemaCache.@Nullable TableSchema schemaCacheEntry() {
     if (!schemaCacheConsulted) {
       schemaCacheConsulted = true;
-      schemaCacheEntry = IcebergSchemaCache.lookup(source.path(), s3Config());
+      schemaCacheEntry = IcebergSchemaCache.lookup(source.path());
     }
     return schemaCacheEntry;
   }
@@ -196,7 +196,7 @@ public class IcebergTable extends AbstractTable
   }
 
   /**
-   * Returns the Iceberg schema — from the cache when one is published and current, otherwise by
+   * Returns the Iceberg schema — from the bundled cache when it has this table, otherwise by
    * loading the table from the object store.
    *
    * <p>The cached form is {@code SchemaParser} JSON, which round-trips a schema exactly, so a hit
@@ -220,7 +220,7 @@ public class IcebergTable extends AbstractTable
     }
     Table table = icebergTable();
     resolvedSchema = table.schema();
-    IcebergSchemaCache.record(source.path(), resolvedSchema, table.properties(), s3Config());
+    IcebergSchemaCache.record(source.path(), resolvedSchema, table.properties());
     // The table is loaded already, so its row count (snapshot summary) and published NDV cost
     // nothing more to capture; a runtime must never have to fetch them later.
     try {

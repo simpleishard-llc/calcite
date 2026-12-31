@@ -77,7 +77,7 @@ LIMIT="1"
 SINGLE_CONNECTION=false
 PROBES_ENABLED=true
 DUP_ARGS=()
-PUBLISH_ARGS=()
+SAVE_ARGS=()
 MODE="local"
 
 while [[ $# -gt 0 ]]; do
@@ -91,12 +91,12 @@ while [[ $# -gt 0 ]]; do
         --single-connection) SINGLE_CONNECTION=true; shift ;;
         # Publish the Iceberg schema cache that this run materializes to the warehouse. Only
         # meaningful with --single-connection: the enumeration is what fills the cache, and a
-        # per-schema loop would publish 24 partial caches over the top of each other.
-        --publish-schema-cache) PUBLISH_ARGS+=(--publish-schema-cache); shift ;;
+        # per-schema loop would save 24 partial caches over the top of each other.
+        --save-schema-cache) SAVE_ARGS+=(--save-schema-cache); shift ;;
         # Read every declared base table so the schema cache holds all of them (seed generation).
-        --read-all-tables) PUBLISH_ARGS+=(--read-all-tables); shift ;;
+        --read-all-tables) SAVE_ARGS+=(--read-all-tables); shift ;;
         # Write the declared base tables that could not be read (schema.table<TAB>reason) here.
-        --unreadable-out) PUBLISH_ARGS+=(--unreadable-out "$2"); shift 2 ;;
+        --unreadable-out) SAVE_ARGS+=(--unreadable-out "$2"); shift 2 ;;
         --dup-threshold)  DUP_ARGS+=(--dup-threshold "$2"); shift 2 ;;
         --mode)
             MODE="$2"
@@ -110,10 +110,10 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ ${#PUBLISH_ARGS[@]} -gt 0 && "$SINGLE_CONNECTION" != "true" ]]; then
-    echo "Error: --publish-schema-cache requires --single-connection." >&2
-    echo "       The per-schema loop would publish one partial cache per schema, each" >&2
-    echo "       overwriting the last, leaving only the final schema's tables published." >&2
+if [[ ${#SAVE_ARGS[@]} -gt 0 && "$SINGLE_CONNECTION" != "true" ]]; then
+    echo "Error: --save-schema-cache requires --single-connection." >&2
+    echo "       The per-schema loop would save one partial cache per schema, each" >&2
+    echo "       overwriting the last, leaving only the final schema's tables in it." >&2
     exit 2
 fi
 
@@ -299,7 +299,7 @@ failed_list=""
 if [[ "$SINGLE_CONNECTION" == "true" ]]; then
     joined="$(echo $SELECTED | tr ' ' ',')"
     echo "===== single connection, all schemas mounted: $joined ====="
-    args=(--source "$joined" --limit "$LIMIT" "${DUP_ARGS[@]}" "${PUBLISH_ARGS[@]}")
+    args=(--source "$joined" --limit "$LIMIT" "${DUP_ARGS[@]}" "${SAVE_ARGS[@]}")
     if java $JVM_OPTS -cp "$CLASSPATH" "$RUNNER" "${args[@]}"; then
         echo "  all-schema connection OK"
         exit 0

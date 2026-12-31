@@ -390,7 +390,7 @@ public class DuckDBJdbcSchema extends JdbcSchema
   }
 
   /**
-   * A declared Iceberg table's type and comment straight from the published schema cache, so a
+   * A declared Iceberg table's type and comment straight from the bundled schema cache, so a
    * metadata listing does not resolve (discover, heal, create the view of) every table just to
    * read these two values. Null when the cache has no trusted entry, in which case the caller
    * resolves the table through {@link #getTable}.

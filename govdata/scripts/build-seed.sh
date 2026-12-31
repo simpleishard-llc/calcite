@@ -145,7 +145,7 @@ rm -rf "$STAGING"
 mkdir -p "$STAGING"
 
 UNREADABLE_LIST="$STAGING/unreadable.tsv"
-VERIFY_ARGS=(--no-probes --no-dup --read-all-tables --publish-schema-cache --unreadable-out "$UNREADABLE_LIST")
+VERIFY_ARGS=(--no-probes --no-dup --read-all-tables --save-schema-cache --unreadable-out "$UNREADABLE_LIST")
 if [[ -n "$SOURCE" ]]; then
     VERIFY_ARGS+=(--source "$SOURCE")
     echo "WARNING: --source given; the resulting seed is PARTIAL (missing schemas cold-start normally)."
@@ -168,7 +168,7 @@ fi
 # (~/.aperio/.iceberg_metadata_cache), which for generation would mean reading and rewriting the
 # developer's own cache — so the seed could inherit entries from an unrelated warehouse. Pointing
 # it at the empty staging dir makes the cache this run produces contain exactly the tables this
-# run enumerated, which is what gets published and bundled.
+# run enumerated, which is what gets saved and bundled.
 SCHEMA_CACHE_DIR="$STAGING/.iceberg_metadata_cache"
 
 # DuckDB spills large joins/aggregates (e.g. COUNT(*) over an intra-schema view like
@@ -183,7 +183,7 @@ TMPDIR_STAGING="$STAGING/tmp"
 mkdir -p "$TMPDIR_STAGING"
 # -Dgovdata.seed.build=true: this is the one place a govdata catalog is built by discovery.
 # Without it GovDataDriver refuses to connect from a jar that carries no seed.
-export JVM_OPTS="${JVM_OPTS:--Xmx2g -Xms512m} -Diceberg.metadata.cache.directory=$SCHEMA_CACHE_DIR -Djava.io.tmpdir=$TMPDIR_STAGING -Dcalcite.file.staging.directory=$TMPDIR_STAGING -Dgovdata.seed.build=true -Diceberg.schema.cache.ignorePublished=true"
+export JVM_OPTS="${JVM_OPTS:--Xmx2g -Xms512m} -Diceberg.metadata.cache.directory=$SCHEMA_CACHE_DIR -Djava.io.tmpdir=$TMPDIR_STAGING -Dcalcite.file.staging.directory=$TMPDIR_STAGING -Dgovdata.seed.build=true -Diceberg.schema.cache.rebuild=true"
 
 # GENERATE must build every view fresh from the CURRENT schema YAML. GovDataSeedInstaller
 # (invoked by GovDataDriver on first connect) extracts the classpath jar's OWN bundled seed
@@ -224,7 +224,7 @@ GOVDATA_VERIFY_DATA_DIR="$STAGING" MODEL_VERIFY_JAR="$GENERATE_JAR" \
 SCHEMA_CACHE="$SCHEMA_CACHE_DIR/iceberg-schema-cache.json"
 if [[ ! -f "$SCHEMA_CACHE" ]]; then
     echo "ERROR: generation did not produce $SCHEMA_CACHE — the catalog pull read no Iceberg" >&2
-    echo "       tables live, so there is no schema cache to publish or bundle." >&2
+    echo "       tables live, so there is no schema cache to save or bundle." >&2
     exit 1
 fi
 echo "Schema cache generated: $SCHEMA_CACHE ($(wc -c < "$SCHEMA_CACHE") bytes)"
