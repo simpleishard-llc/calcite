@@ -4836,10 +4836,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "House records show Pelosi serving from June 2, 1987 and Frost from January 3, 1979 to January 3, 2005, an overlap of about 17 years and 7 months. Roll-call records place both members in nine Congresses, the 100th through the 108th.",
+   "evidence": [
+    {
+     "label": "officials.member_ideology (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#member_ideology-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, bioname, chamber, state_abbrev, district_code, MIN(congress) AS first_congress, MAX(congress) AS last_congress, COUNT(DISTINCT congress) AS n_congresses FROM officials.member_ideology WHERE bioguide_id IN ('P000197','F000392') GROUP BY bioguide_id, bioname, chamber, state_abbrev, district_code ORDER BY bioguide_id, district_code"
+    },
+    {
+     "label": "House History, Pelosi biography",
+     "url": "https://history.house.gov/People/Listing/P/PELOSI,-Nancy-(P000197)/"
+    },
+    {
+     "label": "House History, Frost biography",
+     "url": "https://history.house.gov/People/Listing/F/FROST,-Jonas-Martin-(F000392)/"
+    },
+    {
+     "label": "Congressional Directory, 108th Congress, Frost",
+     "url": "https://www.govinfo.gov/content/pkg/CDIR-2003-07-11/html/CDIR-2003-07-11-TX-H-24.htm"
+    },
+    {
+     "label": "Roll Call",
+     "url": "https://rollcall.com/2026/12/30/martin-frost-died-texas-democrat-trailblazer"
+    }
+   ],
+   "check_run": "q231/askamerica/2026-12-31"
   },
   {
    "id": 93,
