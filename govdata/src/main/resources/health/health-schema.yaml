@@ -11529,6 +11529,262 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  - name: hospital_locations
+    # Same HIFLD-hosted ArcGIS FeatureServer pattern as va_medical_facilities: the server
+    # answers a HEAD with an ETag, so the table gates on that.
+    freshness:
+      type: etag
+    pattern: "type=hospital_locations/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      US hospital facility locations with latitude/longitude, one row per facility (PK:
+      hospital_id), from the HIFLD Hospitals layer: name, address, ZIP, county FIPS,
+      hospital_type (GENERAL ACUTE CARE, CRITICAL ACCESS, CHILDREN, PSYCHIATRIC, MILITARY,
+      LONG TERM CARE, REHABILITATION, WOMEN, CHRONIC DISEASE, SPECIAL), open/closed status,
+      beds, trauma level and helipad flag. Covers all 50 states, DC and the US territories.
+      Static snapshot: the whole layer is re-paginated and the partition overwritten each run.
+      cms_hospital_quality carries no coordinates, which is why this table exists; the layer
+      is a federal-data mirror and is not synchronised with CMS facility IDs, so join to
+      hospital_with_geography by ZIP and name, not by id. Closed facilities are kept with
+      status = 'CLOSED'; filter on status = 'OPEN' for current locations.
+
+      The HIFLD layer was last edited by its publisher in 2021 (its own metadata), so recent
+      openings and closures are missing. Source: the individually hosted HIFLD mirror at
+      services.arcgis.com/XG15cJAlne2vxtgt (same accepted mirror pattern as
+      housing.opportunity_zones). Re-verify-if-404s risk: the layer is a public-domain
+      federal dataset that may move. Spot-checked against Cheyenne Regional Medical Center,
+      Cheyenne WY (41.1404, -104.8156), which matches the real campus. beds is NULL where the
+      source reports the -999 missing marker.
+
+    dimensions:
+      type:
+        - hospital_locations
+
+    columns:
+      - name: hospital_id
+        type: string
+        nullable: false
+        comment: HIFLD hospital ID — PK
+      - name: facility_name
+        type: string
+        nullable: true
+        comment: Hospital name (NAME), upper case as published
+      - name: street_address
+        type: string
+        nullable: true
+        comment: Street address (ADDRESS); for some rows the source repeats the facility name
+      - name: city
+        type: string
+        nullable: true
+        comment: City (CITY)
+      - name: state
+        type: string
+        nullable: true
+        comment: 2-letter USPS state or territory code (STATE); FK to geo.state_ref.state_abbr
+      - name: zip
+        type: string
+        nullable: true
+        comment: 5-digit ZIP code (ZIP)
+      - name: county_name
+        type: string
+        nullable: true
+        comment: County name (COUNTY), upper case as published
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: 5-digit county FIPS (COUNTYFIPS); FK to geo.counties.county_fips
+      - name: hospital_type
+        type: string
+        nullable: true
+        comment: >
+          HIFLD category — GENERAL ACUTE CARE, CRITICAL ACCESS, CHILDREN, PSYCHIATRIC,
+          MILITARY, LONG TERM CARE, REHABILITATION, WOMEN, CHRONIC DISEASE or SPECIAL
+      - name: status
+        type: string
+        nullable: true
+        comment: OPEN or CLOSED, as of the layer's last edit
+      - name: beds
+        type: integer
+        nullable: true
+        comment: Licensed beds (BEDS); NULL where the source carries the -999 missing marker
+      - name: trauma_level
+        type: string
+        nullable: true
+        comment: Trauma designation (TRAUMA) such as RTC or LTC, or NOT AVAILABLE when unreported
+      - name: helipad
+        type: string
+        nullable: true
+        comment: Y or N for an on-site helipad (HELIPAD)
+      - name: owner
+        type: string
+        nullable: true
+        comment: Ownership category (OWNER) such as GOVERNMENT - DISTRICT/AUTHORITY
+      - name: telephone
+        type: string
+        nullable: true
+        comment: Main telephone number (TELEPHONE)
+      - name: latitude
+        type: double
+        nullable: false
+        comment: Facility latitude in decimal degrees (WGS84)
+      - name: longitude
+        type: double
+        nullable: false
+        comment: Facility longitude in decimal degrees (WGS84)
+
+    source:
+      type: http
+      url: "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Hospitals_hifld/FeatureServer/0/query?where=1%3D1&outFields=ID,NAME,ADDRESS,CITY,STATE,ZIP,COUNTY,COUNTYFIPS,TYPE,STATUS,BEDS,TRAUMA,HELIPAD,OWNER,TELEPHONE,LATITUDE,LONGITUDE&returnGeometry=false&f=json&resultRecordCount=2000"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 5.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.HifldHospitalsTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hospital_locations/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: hospital_locations
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  - name: hospital_access_by_county
+    # Derived snapshot. The source is the Census file of 2020 tract centers of population; the
+    # provider also reads the HIFLD hospital layer and computes the distances. Both inputs
+    # change rarely, so the hash gate skips the write when the tract file is unchanged.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=hospital_access_by_county/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Straight-line distance from residents to the nearest hospital, one row per county
+      (PK: county_fips), about 3,200 counties including Puerto Rico. DERIVED TABLE, not a
+      published statistic: every 2020 Census tract center of population is measured to the
+      nearest OPEN hospital in the HIFLD Hospitals layer (great-circle miles), and tracts are
+      rolled up to the county weighted by tract population. Two hospital sets are used: any
+      open hospital (mean_miles_to_any_hospital) and general acute care plus critical access
+      hospitals only (the other distance columns), which is the set that offers emergency and
+      inpatient care. Also gives the share of county population living more than 10, 25 and
+      50 miles from an acute hospital.
+
+      Limits: miles are straight-line, a lower bound on road distance, and no drive time is
+      computed. A tract's population is placed at its center of population, so spread inside a
+      tract is not captured. The hospital layer was last edited in 2021, so recent closures
+      and openings are not reflected (see hospital_locations). Join to geo.rural_urban_continuum
+      on county_fips for the urban/rural split, or use hospital_access_by_urban_rural for the
+      weighted national summary by metro/nonmetro.
+
+    dimensions:
+      type:
+        - hospital_access_by_county
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: 2-digit state FIPS; FK to geo.state_ref.state_fips
+      - name: county_fips
+        type: string
+        nullable: false
+        comment: 5-digit county FIPS — PK; FK to geo.counties.county_fips
+      - name: population_2020
+        type: bigint
+        nullable: false
+        comment: 2020 Census population of the tracts counted (tracts with no residents excluded)
+      - name: tract_count
+        type: integer
+        nullable: false
+        comment: Number of populated 2020 tracts rolled up into the county
+      - name: mean_miles_to_any_hospital
+        type: double
+        nullable: false
+        comment: Population-weighted mean straight-line miles to the nearest open hospital of any type
+      - name: mean_miles_to_acute_hospital
+        type: double
+        nullable: false
+        comment: >
+          Population-weighted mean straight-line miles to the nearest open general acute care
+          or critical access hospital
+      - name: median_miles_to_acute_hospital
+        type: double
+        nullable: false
+        comment: Population-weighted median miles to the nearest open general acute care or critical access hospital
+      - name: max_miles_to_acute_hospital
+        type: double
+        nullable: false
+        comment: Largest tract-center distance in the county to an acute or critical access hospital, in miles
+      - name: pct_pop_over_10_miles_from_acute
+        type: double
+        nullable: false
+        comment: Percent of county population in tracts whose center is more than 10 miles from an acute or critical access hospital
+      - name: pct_pop_over_25_miles_from_acute
+        type: double
+        nullable: false
+        comment: Percent of county population in tracts whose center is more than 25 miles from an acute or critical access hospital
+      - name: pct_pop_over_50_miles_from_acute
+        type: double
+        nullable: false
+        comment: Percent of county population in tracts whose center is more than 50 miles from an acute or critical access hospital
+      - name: method
+        type: string
+        nullable: false
+        comment: How the row was derived (inputs, distance measure and weighting)
+
+    source:
+      type: http
+      url: "https://www2.census.gov/geo/docs/reference/cenpop2020/tract/CenPop2020_Mean_TR.txt"
+      method: GET
+      headers:
+        User-Agent: "GovData/1.0"
+      response:
+        format: TEXT
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.HospitalAccessByCountyProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=hospital_access_by_county/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: hospital_access_by_county
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   - name: va_access_to_care_wait_times
     # Freshness gate: the live PWT scheduling-system query has no Last-Modified/ETag, so this
     # hashes the response body post-fetch to skip the materialize/commit when unchanged (fails
@@ -15857,6 +16113,32 @@ views:
       LEFT JOIN "geo"."counties"              c  ON zc.county_fips = c.county_fips
       LEFT JOIN "geo"."state_ref"               gs  ON c.state_fips = gs.state_fips
       GROUP BY c.county_fips, c.county_name, c.state_fips, gs.state_abbr
+
+  - name: hospital_access_by_urban_rural
+    comment: >
+      Population-weighted distance to the nearest hospital by metro/nonmetro status, built from
+      hospital_access_by_county and geo.rural_urban_continuum (2023 RUCC; Metro = codes 1-3,
+      Nonmetro = 4-9). One row per metro_nonmetro class, plus one per state_fips and class —
+      filter state_fips IS NULL for the national split. Distances are straight-line miles from
+      tract centers of population to the nearest open general acute care or critical access
+      hospital; see hospital_access_by_county for the method and its limits.
+    sql: >
+      SELECT
+        a.state_fips,
+        r.metro_nonmetro,
+        COUNT(*)                                                           AS county_count,
+        SUM(a.population_2020)                                             AS population_2020,
+        SUM(a.mean_miles_to_acute_hospital * a.population_2020)
+          / SUM(a.population_2020)                                         AS mean_miles_to_acute_hospital,
+        SUM(a.pct_pop_over_10_miles_from_acute * a.population_2020)
+          / SUM(a.population_2020)                                         AS pct_pop_over_10_miles,
+        SUM(a.pct_pop_over_25_miles_from_acute * a.population_2020)
+          / SUM(a.population_2020)                                         AS pct_pop_over_25_miles,
+        SUM(a.pct_pop_over_50_miles_from_acute * a.population_2020)
+          / SUM(a.population_2020)                                         AS pct_pop_over_50_miles
+      FROM hospital_access_by_county a
+      JOIN "geo"."rural_urban_continuum" r ON a.county_fips = r.county_fips
+      GROUP BY GROUPING SETS ((r.metro_nonmetro), (a.state_fips, r.metro_nonmetro))
 
   - name: drug_spend_trends
     comment: >

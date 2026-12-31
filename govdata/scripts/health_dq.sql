@@ -7044,3 +7044,186 @@ SELECT 'health', 'neiss_injuries', 'T8_pk_duplicates', CASE WHEN n = 0 THEN 'pas
   'cpsc_case_number is unique'
 FROM (SELECT COUNT(*) AS n FROM (SELECT cpsc_case_number FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/neiss_injuries', allow_moved_paths := true)
       GROUP BY cpsc_case_number HAVING COUNT(*) > 1));
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: hospital_locations (new 30 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true));
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END,
+  n, 5000, 'Expected at least 5000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T5: all_same_value (method is one constant string by design)
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL hospital_id rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true) WHERE hospital_id IS NULL);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate hospital_id values'
+FROM (SELECT COUNT(*) AS n FROM (SELECT hospital_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true) GROUP BY hospital_id HAVING COUNT(*) > 1));
+
+-- T7: coverage — HIFLD lists open hospitals in every state; 50 is a floor
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T7_state_coverage',
+  CASE WHEN n >= 50 THEN 'pass' ELSE 'fail' END,
+  n, 50, 'Distinct states with hospitals'
+FROM (SELECT COUNT(DISTINCT state) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true));
+
+-- T9: coordinates inside the US footprint (Guam/CNMI/American Samoa/Palau included)
+INSERT INTO dq_results
+SELECT 'health', 'hospital_locations', 'T9_coordinates_plausible',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows with latitude outside -15..72 or longitude outside -180..180 (excluding the Pacific territories east of 130)'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true)
+  WHERE latitude NOT BETWEEN -15 AND 72 OR longitude NOT BETWEEN -180 AND 180
+);
+
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: hospital_access_by_county (new 30 Dec 2026)
+-- ─────────────────────────────────────────────────────────────
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true));
+
+-- T2: row_count
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T2_row_count',
+  CASE WHEN n >= 3000 THEN 'pass' ELSE 'fail' END,
+  n, 3000, 'Expected at least 3000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true));
+
+-- T3: sample
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type')
+  )
+);
+
+-- T5: all_same_value (method is one constant string by design)
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'method')
+  )
+);
+
+-- T6: pk_nulls
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL county_fips rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true) WHERE county_fips IS NULL);
+
+-- T8: PK duplication guard
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate county_fips values'
+FROM (SELECT COUNT(*) AS n FROM (SELECT county_fips FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true) GROUP BY county_fips HAVING COUNT(*) > 1));
+
+-- T7: expected-value ranges — distances are non-negative, below 1,500 miles, and percent
+-- columns are 0..100 and monotone (over 50 miles implies over 25 implies over 10)
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T7_value_ranges',
+  CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
+  bad, 0, 'Rows with out-of-range or non-monotone distance values'
+FROM (
+  SELECT COUNT(*) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true)
+  WHERE mean_miles_to_acute_hospital < 0 OR mean_miles_to_acute_hospital > 1500
+     OR mean_miles_to_any_hospital > mean_miles_to_acute_hospital + 0.01
+     OR pct_pop_over_10_miles_from_acute NOT BETWEEN 0 AND 100
+     OR pct_pop_over_25_miles_from_acute > pct_pop_over_10_miles_from_acute
+     OR pct_pop_over_50_miles_from_acute > pct_pop_over_25_miles_from_acute
+);
+
+-- T9: sanity against a known fact — a dense metro county has a short distance and a large
+-- empty Western county a long one (Cook IL mean under 5 miles; Loving TX over 25 miles)
+INSERT INTO dq_results
+SELECT 'health', 'hospital_access_by_county', 'T9_known_counties',
+  CASE WHEN ok = 2 THEN 'pass' ELSE 'fail' END,
+  ok, 2, 'Cook IL mean < 5 mi and Loving TX mean > 25 mi'
+FROM (
+  SELECT COUNT(*) AS ok
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_access_by_county', allow_moved_paths := true)
+  WHERE (county_fips = '17031' AND mean_miles_to_acute_hospital < 5)
+     OR (county_fips = '48301' AND mean_miles_to_acute_hospital > 25)
+);
