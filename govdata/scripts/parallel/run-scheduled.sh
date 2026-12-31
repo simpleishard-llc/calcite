@@ -319,9 +319,10 @@ run_orphan_dryrun_check() {
   disown 2>/dev/null || true
 }
 
-# Stages the newest weekly Wikidata JSON dump for the ref wikidata tables. Detached: a download
-# takes hours, resumes where it stopped, and its outcome never delays the window. A fetch still
-# running from an earlier window holds the lock, so no second one starts.
+# Stages the newest weekly Wikidata JSON dump for the ref wikidata tables. Launched once the daily
+# pool has ended, so the download does not take the link from the daily's own downloads. Detached: a
+# download takes hours, resumes where it stopped, and its outcome never delays the window. A fetch
+# still running from an earlier window holds the lock, so no second one starts.
 run_wikidata_dump_fetch() {
   local window_log="$1" dir="$WIKIDATA_DUMP_DIR"
   if [ -z "$dir" ]; then
@@ -494,8 +495,6 @@ run_window() {
     true
   } | tee -a "$window_log"
 
-  [ "$mode" = "daily" ] && run_wikidata_dump_fetch "$window_log"
-
   # Daily windows start on the code merged since the last window: phase 1 pushes, gates on CI and
   # stages the jar (no seed, no release; those are phase 2, run_pre_daily_release_phase2, after the
   # daily work). A failure leaves the previously staged jar in place, and says so.
@@ -560,6 +559,7 @@ run_window() {
           run_x_schema_if_needed "$window_log"
           run_pre_daily_release_phase2 "$window_log"
           clear_daily_busy
+          run_wikidata_dump_fetch "$window_log"
         fi
         current="$fill_mode"
         continue
@@ -619,6 +619,7 @@ run_window() {
     run_x_schema_if_needed "$window_log"
     run_pre_daily_release_phase2 "$window_log"
     clear_daily_busy
+    run_wikidata_dump_fetch "$window_log"
     run_daily_window_embedding "$window_log" "$window_end"
     run_orphan_dryrun_check "$window_log"
   fi

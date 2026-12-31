@@ -60,6 +60,17 @@ run; rc=$?
 check "newest complete dump downloaded and resumed" '[ $rc -eq 0 ] && cmp -s "$src" "$dst"'
 check "work directory removed" '[ ! -d "$work/out/.dl-20260103" ]'
 
+# Every transfer of the dump carries the rate cap; the value is the WIKIDATA_DUMP_LIMIT_RATE setting.
+mkdir -p "$work/bin"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/curl-args"\nexec %s "$@"\n' "$work" "$(command -v curl)" > "$work/bin/curl"
+chmod +x "$work/bin/curl"
+rm -f "$dst"
+PATH="$work/bin:$PATH" run 20260103; rc=$?
+check "segments are capped at 2M by default" '[ $rc -eq 0 ] && [ "$(grep -c -- "-r [0-9]" "$work/curl-args")" -eq 2 ] && [ "$(grep -c -- "--limit-rate 2M .*-r [0-9]" "$work/curl-args")" -eq 2 ]'
+rm -f "$dst" "$work/curl-args"
+WIKIDATA_DUMP_LIMIT_RATE=500k PATH="$work/bin:$PATH" run 20260103; rc=$?
+check "the cap is a setting" '[ $rc -eq 0 ] && [ "$(grep -c -- "--limit-rate 500k .*-r [0-9]" "$work/curl-args")" -eq 2 ]'
+
 rm -f "$dst"; touch "$work/429"
 run 20260103; rc=$?
 check "429 stops with no dump file" '[ $rc -ne 0 ] && [ ! -f "$dst" ] && grep -q "HTTP 429" "$work/log"'
