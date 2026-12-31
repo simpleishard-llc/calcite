@@ -7124,7 +7124,7 @@ FROM (SELECT COUNT(DISTINCT state) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUC
 INSERT INTO dq_results
 SELECT 'health', 'hospital_locations', 'T9_coordinates_plausible',
   CASE WHEN bad = 0 THEN 'pass' ELSE 'fail' END,
-  bad, 0, 'Rows with latitude outside -15..72 or longitude outside -180..180 (excluding the Pacific territories east of 130)'
+  bad, 0, 'Rows with latitude outside -15..72 or longitude outside -180..180'
 FROM (
   SELECT COUNT(*) AS bad
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/hospital_locations', allow_moved_paths := true)

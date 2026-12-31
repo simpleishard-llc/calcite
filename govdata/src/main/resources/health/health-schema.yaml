@@ -16121,7 +16121,8 @@ views:
       Nonmetro = 4-9). One row per metro_nonmetro class, plus one per state_fips and class —
       filter state_fips IS NULL for the national split. Distances are straight-line miles from
       tract centers of population to the nearest open general acute care or critical access
-      hospital; see hospital_access_by_county for the method and its limits.
+      hospital; see hospital_access_by_county for the method and its limits. Counties with no
+      RUCC row (8 of 3,221 when checked 30 Dec 2026) are left out of this view.
     sql: >
       SELECT
         a.state_fips,
