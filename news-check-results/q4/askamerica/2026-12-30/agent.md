@@ -1,6 +1,6 @@
 # The Bridge Michigan article's claims about the Upper Peninsula's aging workforce, population outlook and housing are mostly accurate, with misleading framing; 2 claims could not be confirmed.
 
-**Correction, December 30, 2026:** An earlier version graded the sentence about mine projects offsetting the loss of 55-64 workers as unsupported. The May 2026 presentation we read shows it is wrong as written: slide 42 says major projects offset most of a loss of about 345 jobs in total employment demand, and the decline in workers aged 55-64 is a separate point on slide 41. The rating is unchanged.
+**Correction, December 30, 2026:** An earlier version graded the sentence about mine projects offsetting the loss of 55-64 workers as unsupported. The May 2026 presentation we read shows it is wrong as written: slide 42 says major projects will offset most expected job losses, which leaves total employment demand down by only 345 jobs (about 0.3%) by 2030. The decline in workers aged 55-64 is a separate point on slide 41. The rating is unchanged.
 
 **Rating: 1 Pinocchio.**
 
@@ -11,7 +11,7 @@ The core picture holds. The Upper Peninsula is older, has far fewer prime-age re
 1. **Renters.** "About 50% of renters don't have a high enough income to afford independent housing." The figure is the share of renters paying 30% or more of income on rent (48.9%, ACS 2020-2024, among those with a computed burden). Upjohn's May deck says nearly 50% are cost-burdened, with wages often insufficient for independent housing. The story merges the two.
 2. **Building permits.** "Many counties" issue under 10 a year. Census shows 1 of 15 in 2023 and 2024, and at most 3 in any year from 2019 to 2025. Upjohn's deck says the same as the story, so the story relays it faithfully but the data do not support it.
 3. **April outlooks without later revisions.** The December 30 story says the labor force will stay near 135,000, which matches Upjohn's April release. Upjohn's May deck (labelled preliminary) projects a rise to 140,000 by 2030.
-4. **Mine projects offsetting the loss of 55-64 workers.** In the May deck, major projects (mining, telecom, logistics, professional services) offset most of a fall in total job demand of about 345 jobs, not the loss of older workers. Graded unsupported because the April report was not read.
+4. **Mine projects offsetting the loss of 55-64 workers.** In the May deck, major projects (mining, telecom, logistics, professional services) offset most expected job losses, leaving total job demand down about 345; they do not offset the loss of older workers. Graded unsupported because the April report was not read.
 
 ## Population: the forecasts disagree
 
