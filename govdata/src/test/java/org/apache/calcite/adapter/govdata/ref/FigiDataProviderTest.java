@@ -39,6 +39,7 @@ class FigiDataProviderTest {
     assertEquals("NE/WS/A", FigiDataProvider.openFigiSymbol("NE-WTA"));
     assertEquals("AAC/U", FigiDataProvider.openFigiSymbol("AAC-UN"));
     assertEquals("AIIA-R", FigiDataProvider.openFigiSymbol("AIIA-RI"));
+    assertEquals("KBR-W", FigiDataProvider.openFigiSymbol("KBR-WI"));
   }
 
   @Test void preferredSeriesHaveNoSymbol() {
