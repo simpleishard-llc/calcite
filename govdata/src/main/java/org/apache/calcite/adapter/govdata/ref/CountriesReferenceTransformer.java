@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.ref;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
+import org.apache.calcite.adapter.file.etl.UnusableResponseException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -106,8 +107,8 @@ public class CountriesReferenceTransformer implements ResponseTransformer {
 
   @Override public String transform(String response, RequestContext context) {
     if (response == null || response.isEmpty()) {
-      LOGGER.warn("Countries: empty Census response for {}", context.getUrl());
-      return "[]";
+      throw new UnusableResponseException(
+          "Countries: empty Census response for " + context.getUrl());
     }
 
     JsonNode spine = enrichment();
@@ -152,6 +153,11 @@ public class CountriesReferenceTransformer implements ResponseTransformer {
       row.set("continent", textOrNull(e, "continent"));
 
       out.add(row);
+    }
+
+    if (out.size() == 0) {
+      throw new UnusableResponseException(
+          "Countries: no 'code | name | ISO' rows in the body of " + context.getUrl());
     }
 
     LOGGER.debug("Countries: built {} rows from Census Schedule C", out.size());

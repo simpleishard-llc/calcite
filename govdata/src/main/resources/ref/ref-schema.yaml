@@ -1013,9 +1013,9 @@ partitionedTables:
       headers:
         User-Agent: "govdata-etl kennethstott@gmail.com"
       response:
-        # 'json' describes the CountriesReferenceTransformer OUTPUT; the raw body
-        # is the pipe-delimited Census text, which the transformer parses.
-        format: json
+        # The format of the raw body: pipe-delimited Census text, which
+        # CountriesReferenceTransformer parses into the table rows.
+        format: text
       rateLimit:
         requestsPerSecond: 0.5
         maxRetries: 3
