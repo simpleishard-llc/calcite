@@ -418,6 +418,9 @@ dimension_values:
     # Rates & monetary policy
     - "DFF"
     - "FEDFUNDS"
+    - "DFEDTAR"
+    - "DFEDTARU"
+    - "DFEDTARL"
     - "DGS2"
     - "DGS5"
     - "DGS10"
@@ -456,6 +459,26 @@ dimension_values:
     - "AWHMAN"
     - "JTSJOL"
     - "TEMPHELPS"
+    # Typical-worker pay: BLS CPS usual weekly earnings (LEU/LES series) via FRED
+    - "LES1252881500Q"
+    - "LES1252881600Q"
+    - "LEU0252881500Q"
+    - "LEU0252881600Q"
+    - "LEU0252911200Q"
+    - "LEU0252911300Q"
+    - "LEU0252911400Q"
+    - "LEU0252911500Q"
+    - "LES1252881800Q"
+    - "LES1252881900Q"
+    - "LES1252882700Q"
+    - "LES1252882800Q"
+    - "LEU0252883600Q"
+    - "LEU0252884500Q"
+    - "LEU0252885400Q"
+    - "LEU0252916700Q"
+    - "LEU0252917300Q"
+    - "LEU0254929400Q"
+    - "LEU0252918500Q"
     # Inflation
     - "CPIAUCSL"
     - "CPIAUCNS"      # CPI all items, not seasonally adjusted (FRED id; replaced invalid BLS CUUR0000SA0)
@@ -6416,6 +6439,370 @@ partitionedTables:
         compactionMinFiles: 5
         targetFileSizeBytes: 134217728
 
+  # --- LOCAL AREA UNEMPLOYMENT (BLS LAUS) ---
+  - name: county_unemployment
+    # BLS republishes the bulk flat file, with revisions to prior periods, on each monthly
+    # release; a HEAD probe of Last-Modified re-triggers ingest when the file changes.
+    # The file carries the full history, so there is no year dimension: each row's own
+    # year selects its year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=county_unemployment/frequency=*/year=*/county_unemployment.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly unemployment rate, number unemployed, number employed and labor force for U.S.
+      counties and county equivalents (including Puerto Rico municipios), from BLS Local Area
+      Unemployment Statistics (LAUS), not seasonally adjusted, 1990 onward, with M13 annual
+      averages. Long format: one row per (county, measure, period). For county names join
+      laus_areas on area_code. For metropolitan areas see metro_unemployment; for states see
+      regional_employment.
+    dimensions:
+      type:
+        - county_unemployment
+      frequency: *monthly_frequency
+
+    # BLS LA-program flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    # Series ID layout: LA + seasonal(1) + area code(15) + measure(2).
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS LAUS series identifier, 20 characters: LAU + area code (CN + 5-digit county FIPS +
+          8 zeros) + measure code. E.g. LAUCN150010000000003 is the Hawaii County, HI
+          unemployment rate.
+        source: series_id
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: >
+          BLS period identifier: M01-M12 monthly, M13 annual average. Filter period <> 'M13'
+          for monthly series.
+        source: period
+      - name: period_name
+        type: string
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE src.\"period\" WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE src.\"period\" END"
+      - name: area_code
+        type: string
+        nullable: true
+        comment: 15-character BLS LAUS area code (series_id positions 4-18). Joins to laus_areas.area_code for the area name.
+        expression: "SUBSTRING(src.\"series_id\", 4, 15)"
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: 2-digit state FIPS code (series_id positions 6-7)
+        expression: "SUBSTRING(src.\"series_id\", 6, 2)"
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: 5-digit state + county FIPS code (series_id positions 6-10). Joins to geo.counties.county_fips.
+        expression: "SUBSTRING(src.\"series_id\", 6, 5)"
+      - name: measure_code
+        type: string
+        nullable: true
+        comment: "BLS LAUS measure code: 03 unemployment rate, 04 unemployed, 05 employed, 06 labor force"
+        expression: "SUBSTRING(src.\"series_id\", 19, 2)"
+      - name: measure
+        type: string
+        nullable: true
+        comment: >
+          Measure named from measure_code: unemployment_rate (percent), unemployment (persons),
+          employment (persons), labor_force (persons). ALWAYS filter on measure; values of
+          different measures are never additive.
+        expression: "CASE SUBSTRING(src.\"series_id\", 19, 2) WHEN '03' THEN 'unemployment_rate' WHEN '04' THEN 'unemployment' WHEN '05' THEN 'employment' WHEN '06' THEN 'labor_force' ELSE SUBSTRING(src.\"series_id\", 19, 2) END"
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Percent for measure unemployment_rate, number of persons for the other measures.
+          NULL where BLS publishes no figure (shown as '-' in the source; see footnotes).
+        source: value
+      - name: preliminary
+        type: boolean
+        nullable: true
+        comment: True when BLS marks the data point preliminary (footnote code P); it is revised in a later release.
+        expression: "COALESCE(src.\"footnote_codes\", '') LIKE '%P%'"
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: "BLS footnote codes, e.g. P preliminary, N not available, X unavailable due to the 2025 lapse in appropriations"
+        source: footnote_codes
+
+    # Bulk flat file: no key and no daily request limit. Rows kept are the not-seasonally-adjusted
+    # (LAU) series of the CN area codes.
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/la/la.data.64.County"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      rowFilter:
+        column: series_id
+        pattern: '^LAUCN\d{13}(03|04|05|06)$'
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=county_unemployment/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: metro_unemployment
+    # BLS republishes the bulk flat file, with revisions to prior periods, on each monthly
+    # release; a HEAD probe of Last-Modified re-triggers ingest when the file changes.
+    # The file carries the full history, so there is no year dimension: each row's own
+    # year selects its year partition.
+    freshness:
+      type: last_modified
+    pattern: "type=metro_unemployment/frequency=*/year=*/metro_unemployment.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Monthly unemployment rate, number unemployed, number employed and labor force for U.S.
+      metropolitan statistical areas (including Puerto Rico), from BLS Local Area Unemployment
+      Statistics (LAUS), not seasonally adjusted, 1990 onward, with M13 annual averages. Long
+      format: one row per (metro area, measure, period). For metro names join laus_areas on
+      area_code. For counties see county_unemployment; for states see regional_employment.
+    dimensions:
+      type:
+        - metro_unemployment
+      frequency: *monthly_frequency
+
+    # BLS LA-program flat-file columns (TSV): series_id, year, period, value, footnote_codes.
+    # Series ID layout: LA + seasonal(1) + area code(15) + measure(2).
+    columns:
+      - name: series
+        type: string
+        nullable: true
+        comment: >
+          BLS LAUS series identifier, 20 characters: LAU + area code (MT + state FIPS(2) +
+          CBSA code(5) + 6 zeros) + measure code. E.g. LAUMT154652000000003 is the Urban
+          Honolulu, HI metro area unemployment rate.
+        source: series_id
+      - name: year
+        type: integer
+        nullable: true
+        comment: Data year
+        source: year
+      - name: period
+        type: string
+        nullable: true
+        comment: >
+          BLS period identifier: M01-M12 monthly, M13 annual average. Filter period <> 'M13'
+          for monthly series.
+        source: period
+      - name: period_name
+        type: string
+        nullable: true
+        comment: Human-readable period name derived from period
+        expression: "CASE src.\"period\" WHEN 'M01' THEN 'January' WHEN 'M02' THEN 'February' WHEN 'M03' THEN 'March' WHEN 'M04' THEN 'April' WHEN 'M05' THEN 'May' WHEN 'M06' THEN 'June' WHEN 'M07' THEN 'July' WHEN 'M08' THEN 'August' WHEN 'M09' THEN 'September' WHEN 'M10' THEN 'October' WHEN 'M11' THEN 'November' WHEN 'M12' THEN 'December' WHEN 'M13' THEN 'Annual' ELSE src.\"period\" END"
+      - name: area_code
+        type: string
+        nullable: true
+        comment: 15-character BLS LAUS area code (series_id positions 4-18). Joins to laus_areas.area_code for the area name.
+        expression: "SUBSTRING(src.\"series_id\", 4, 15)"
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: >
+          2-digit FIPS code of the state BLS files the metro area under (series_id positions
+          6-7); a multi-state metro carries only that one state.
+        expression: "SUBSTRING(src.\"series_id\", 6, 2)"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: 5-digit OMB Core Based Statistical Area code (series_id positions 8-12)
+        expression: "SUBSTRING(src.\"series_id\", 8, 5)"
+      - name: measure_code
+        type: string
+        nullable: true
+        comment: "BLS LAUS measure code: 03 unemployment rate, 04 unemployed, 05 employed, 06 labor force"
+        expression: "SUBSTRING(src.\"series_id\", 19, 2)"
+      - name: measure
+        type: string
+        nullable: true
+        comment: >
+          Measure named from measure_code: unemployment_rate (percent), unemployment (persons),
+          employment (persons), labor_force (persons). ALWAYS filter on measure; values of
+          different measures are never additive.
+        expression: "CASE SUBSTRING(src.\"series_id\", 19, 2) WHEN '03' THEN 'unemployment_rate' WHEN '04' THEN 'unemployment' WHEN '05' THEN 'employment' WHEN '06' THEN 'labor_force' ELSE SUBSTRING(src.\"series_id\", 19, 2) END"
+      - name: value
+        type: double
+        nullable: true
+        comment: >
+          Percent for measure unemployment_rate, number of persons for the other measures.
+          NULL where BLS publishes no figure (shown as '-' in the source; see footnotes).
+        source: value
+      - name: preliminary
+        type: boolean
+        nullable: true
+        comment: True when BLS marks the data point preliminary (footnote code P); it is revised in a later release.
+        expression: "COALESCE(src.\"footnote_codes\", '') LIKE '%P%'"
+      - name: footnotes
+        type: string
+        nullable: true
+        comment: "BLS footnote codes, e.g. P preliminary, N not available, X unavailable due to the 2025 lapse in appropriations"
+        source: footnote_codes
+
+    # Bulk flat file: no key and no daily request limit. Rows kept are the not-seasonally-adjusted
+    # (LAU) series of the MT area codes.
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/la/la.data.60.Metro"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      rowFilter:
+        column: series_id
+        pattern: '^LAUMT\d{13}(03|04|05|06)$'
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=metro_unemployment/frequency=*/year=*/"
+      partition:
+        columns: [type, frequency, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  - name: laus_areas
+    freshness:
+      type: last_modified
+    pattern: "type=laus_areas/laus_areas.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      Names of the BLS Local Area Unemployment Statistics (LAUS) counties and metropolitan
+      statistical areas: one row per area. Join on area_code to county_unemployment and
+      metro_unemployment.
+
+    dimensions:
+      type:
+        - laus_areas
+
+    columns:
+      - name: area_code
+        type: string
+        nullable: true
+        comment: 15-character BLS LAUS area code
+        source: area_code
+      - name: area_name
+        type: string
+        nullable: true
+        comment: "BLS area title, e.g. 'Hawaii County, HI' or 'Urban Honolulu, HI Metropolitan Statistical Area'"
+        source: area_text
+      - name: area_type_code
+        type: string
+        nullable: true
+        comment: "BLS area type: F county or equivalent, B metropolitan statistical area"
+        source: area_type_code
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: 5-digit state + county FIPS code for county areas; NULL for metro areas
+        expression: "CASE WHEN src.\"area_type_code\" = 'F' THEN SUBSTRING(src.\"area_code\", 3, 5) END"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: 5-digit CBSA code for metro areas; NULL for counties
+        expression: "CASE WHEN src.\"area_type_code\" = 'B' THEN SUBSTRING(src.\"area_code\", 5, 5) END"
+
+    source:
+      type: http
+      url: "https://download.bls.gov/pub/time.series/la/la.area"
+      method: GET
+      headers:
+        # download.bls.gov 403s fake-browser User-Agents; requires a self-identifying UA
+        User-Agent: "calcite-govdata (+mailto:kennethstott@gmail.com)"
+      response:
+        format: tsv
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+      rawCache:
+        enabled: true
+      rowFilter:
+        column: area_type_code
+        pattern: '^(B|F)$'
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=laus_areas/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728  # 128MB target for optimal read performance
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
   # --- WAGE GROWTH ---
   - name: wage_growth
     # BLS revises the prior 1-2 months on every monthly release and restates the
@@ -8195,6 +8582,119 @@ partitionedTables:
       options:
         compression: snappy
         batchSize: 1000
+        stagingMode: local
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        overwritePartitions: true
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # --- FOMC MEETING CALENDAR ---
+  - name: fomc_meetings
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=fomc_meetings/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+    comment: >
+      Federal Open Market Committee (FOMC, Federal Reserve) meeting calendar, one row per meeting,
+      conference call, unscheduled meeting, cancelled meeting or notation vote, from 1936 through
+      the upcoming meetings the Board has already announced: meeting dates, type, whether a Summary
+      of Economic Projections (SEP / dot plot) accompanied it, policy statement date and link,
+      minutes release date and press conference flag. Use it for Fed meeting dates and event
+      studies around rate decisions. Upcoming meetings have meeting_end_date in the future. For
+      the target rate before and after each decision query econ.fomc_decisions. Not meeting
+      minutes text, votes or projections themselves. Source: Federal Reserve Board FOMC calendars
+      (https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) and the yearly FOMC
+      historical materials pages.
+
+    dimensions:
+      type:
+        - fomc_meetings
+
+    columns:
+      - name: year
+        type: integer
+        nullable: true
+        comment: >
+          Calendar year of the meeting as listed by the Federal Reserve.
+      - name: meeting_start_date
+        type: date
+        nullable: true
+        comment: >
+          First day of the meeting (equals meeting_end_date for a one-day meeting or call). PK with meeting_type.
+      - name: meeting_end_date
+        type: date
+        nullable: true
+        comment: >
+          Last day of the meeting, the day a rate decision is taken. For a row grouping several conference calls (October 1987) it is the last listed call.
+      - name: meeting_type
+        type: string
+        nullable: true
+        comment: >
+          meeting = listed as a meeting with no qualifier (the regular scheduled meetings of recent decades); conference_call = listed as a conference call (used through the 2000s for intermeeting actions); unscheduled = labelled unscheduled (2013 onward, e.g. 2020-03-15); cancelled = a scheduled meeting that did not take place (2020-03-17/18); notation_vote = a vote taken without meeting.
+      - name: meeting_label
+        type: string
+        nullable: true
+        comment: >
+          The Federal Reserve heading for the entry, e.g. 'March 15 (unscheduled) Meeting - 2020'.
+      - name: has_sep
+        type: boolean
+        nullable: true
+        comment: >
+          True when a Summary of Economic Projections (the dot plot from 2012) accompanies the meeting; SEP began with the October 2007 meeting. NULL for a calendar year whose projection meetings the Federal Reserve has not yet marked.
+      - name: statement_date
+        type: date
+        nullable: true
+        comment: >
+          Release date of the post-meeting policy statement, from the statement link. NULL when none is listed: statements start in February 1994, many pre-1999 meetings without a policy change have none, and upcoming meetings have none yet.
+      - name: statement_url
+        type: string
+        nullable: true
+        comment: >
+          Link to the policy statement; NULL when statement_date is NULL.
+      - name: minutes_release_date
+        type: date
+        nullable: true
+        comment: >
+          Date the minutes were released, where the page states it.
+      - name: has_press_conference
+        type: boolean
+        nullable: true
+        comment: >
+          True when a press conference is linked for the meeting (2011 onward).
+      - name: source_url
+        type: string
+        nullable: true
+        comment: >
+          federalreserve.gov page the row was read from.
+
+    source:
+      type: http
+      url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      method: GET
+      response:
+        format: JSON
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.FomcMeetingsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=fomc_meetings/"
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+        batchSize: 5000
         stagingMode: local
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
@@ -10436,6 +10936,249 @@ partitionedTables:
         compactionMinFiles: 3
         overwritePartitions: true
 
+  # --- QUARTERLY GDP FIRST / SECOND / THIRD RELEASE ESTIMATES, Philadelphia Fed ---
+  - name: gdp_release_estimates
+    # The Philadelphia Fed Real-Time Data Set publishes one workbook per variable at
+    # .../data-files/xlsx/<variable_id>_first_second_third.xlsx (keyless, confirmed live
+    # 26 Nov 2026). Each holds the whole history and is refreshed about once a month.
+    timeColumn: date  # observation time (reference quarter, first day)
+    pattern: "type=gdp_release_estimates/variable_id=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: variable_id
+          type: VARCHAR
+    # One workbook per variable; the hash check skips the write on days it has not changed.
+    freshness:
+      type: hash
+    comment: >
+      How U.S. quarterly GDP growth was revised: the ADVANCE (first), SECOND and THIRD release
+      estimate of each quarter beside the latest value, from the Philadelphia Fed Real-Time Data
+      Set (source data BEA), reference quarters from 1965Q3. One row per (variable_id, date), all
+      values quarter-over-quarter percent change at an annual rate. variable_id routput real
+      GNP/GDP growth (the headline GDP number), noutput nominal GNP/GDP, p GNP/GDP price index,
+      rcon real personal consumption (PCE), pconx core PCE price index (from 1995Q4), rinvbf real
+      nonresidential (business) fixed investment, rinvresid real residential investment, rg real
+      government consumption and investment, rex real exports, rimp real imports. The
+      advance-to-second revision in percentage points is second_release - first_release, which
+      ranks revisions across history directly; earlier decades report GNP where BEA's headline
+      measure was GNP. A release the source does not give is NULL, never zero: 2025Q3 and 2025Q4
+      have NULL first, second and third (the federal shutdown replaced the usual release
+      sequence; use gdp_revision_vintages for their dated estimates). The source is refreshed
+      about monthly and can trail BEA's newest release by up to a month (see source_updated);
+      gdp_revision_vintages picks up each BEA release by its date. Does not carry gross private
+      domestic investment in total or gross domestic income (both are in gdp_revision_vintages),
+      or releases after the third. Current, most revised levels are in gdp_statistics and
+      fred_indicators.
+    dimensions:
+      type:
+        - gdp_release_estimates
+      variable_id:
+        - routput
+        - noutput
+        - rcon
+        - rinvbf
+        - rinvresid
+        - rg
+        - rex
+        - rimp
+        - p
+        - pconx
+
+    columns:
+      - name: variable_id
+        type: string
+        nullable: false
+        comment: >
+          Philadelphia Fed variable code (partition column): routput, noutput, p, rcon, pconx,
+          rinvbf, rinvresid, rg, rex, rimp. Always filter on variable_id.
+      - name: measure
+        type: string
+        nullable: false
+        comment: The source workbook's title for the variable, for example Real GNP/GDP (ROUTPUT)
+      - *date_column
+      - name: year
+        type: integer
+        nullable: false
+        comment: Calendar year of the reference quarter
+      - name: quarter
+        type: integer
+        nullable: false
+        comment: Reference calendar quarter 1-4
+      - name: period
+        type: string
+        nullable: false
+        comment: Reference quarter label, for example 2026Q3
+      - name: first_release
+        type: double
+        nullable: true
+        comment: Advance estimate - percent change at annual rate as first published
+      - name: second_release
+        type: double
+        nullable: true
+        comment: Second estimate - percent change at annual rate as of the second release
+      - name: third_release
+        type: double
+        nullable: true
+        comment: Third estimate - percent change at annual rate as of the third release
+      - name: most_recent
+        type: double
+        nullable: true
+        comment: Percent change at annual rate in the latest data as of source_updated, including all annual and comprehensive revisions
+      - name: source_updated
+        type: date
+        nullable: false
+        comment: The workbook's "Last updated on" date
+
+    source:
+      type: http
+      url: "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/real-time-data/data-files/xlsx/{variable_id}_first_second_third.xlsx"
+      method: GET
+      headers:
+        User-Agent: "calcite-govdata"
+      # No rawCache: block - a StreamingResponseTransformer opens its own connection.
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.GdpReleaseEstimatesTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=gdp_release_estimates/variable_id=*/"
+      partition:
+        columns: [type, variable_id]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: gdp_release_estimates
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
+  # --- QUARTERLY GDP VINTAGES, ALFRED (every BEA release, by date) ---
+  - name: gdp_revision_vintages
+    timeColumn: date  # observation time (reference quarter, first day); this table has no column named 'year'
+    pattern: "type=gdp_revision_vintages/series=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+        - name: series
+          type: VARCHAR
+    # Each series' whole real-time history is one request and changes with every BEA release, so
+    # the hash check skips the write on days nothing new was published.
+    freshness:
+      type: hash
+    comment: >
+      Quarterly GDP vintages from ALFRED (the St. Louis Fed's archive of FRED real-time periods),
+      data from BEA's GDP releases: what each dated release published for each reference quarter.
+      Growth series (percent change from preceding quarter, annual rate): A191RL1Q225SBEA real GDP
+      (the headline number), A191RP1Q027SBEA nominal GDP, DPCERL1Q225SBEA real PCE,
+      A006RL1Q225SBEA real gross private domestic investment, A261RL1Q225SBEA real gross domestic
+      income, A191RI1Q225SBEA GDP implicit price deflator. Level series: GDPC1 real GDP (billions
+      of chained dollars, base year changes between vintages), GDP nominal GDP (billions of
+      dollars), A261RX1Q020SBEA real gross domestic income (billions of chained dollars). One row
+      per (series, date, realtime_start): value is what ALFRED shows for the quarter starting
+      `date` from the release dated realtime_start until the day before realtime_end
+      (realtime_end 9999-12-31 means still current). Only releases that changed the value get a
+      row, so the ADVANCE (first) print is the row with the smallest realtime_start for that date
+      and the next row is the first release that CHANGED it (not necessarily the second
+      estimate); the value as of any release date D is the row with realtime_start <= D <=
+      realtime_end. Vintage depth differs: the growth series have vintages only from 2014-09-26,
+      so quarters before 2014Q3 appear with that first vintage as their earliest row and are not
+      advance prints - for advance / second / third history back to 1965 use
+      gdp_release_estimates. GDPC1 and GDP vintages start 1991-12-04; A261RX1Q020SBEA starts
+      2013. Level values must not be compared across a base-year or comprehensive revision;
+      compute growth from two quarters taken at the same realtime date. 2025Q3 and 2025Q4 had no
+      standard advance / second / third sequence (federal shutdown); the rows carry the actual
+      release dates. value is NULL where ALFRED publishes no value for that vintage (level
+      series only).
+    dimensions:
+      type:
+        - gdp_revision_vintages
+      series:
+        - A191RL1Q225SBEA
+        - A191RP1Q027SBEA
+        - DPCERL1Q225SBEA
+        - A006RL1Q225SBEA
+        - A261RL1Q225SBEA
+        - A191RI1Q225SBEA
+        - GDPC1
+        - GDP
+        - A261RX1Q020SBEA
+
+    columns:
+      - name: series
+        type: string
+        nullable: false
+        comment: >
+          FRED series id (partition column). Growth at annual rate: A191RL1Q225SBEA real GDP,
+          A191RP1Q027SBEA nominal GDP, DPCERL1Q225SBEA real PCE, A006RL1Q225SBEA real gross private
+          domestic investment, A261RL1Q225SBEA real GDI, A191RI1Q225SBEA GDP price deflator.
+          Levels: GDPC1 real GDP, GDP nominal GDP, A261RX1Q020SBEA real GDI. Always filter on series.
+      - name: realtime_start
+        type: date
+        nullable: false
+        comment: First day this value was the published value for `date` (the BEA release date, or the day ALFRED first recorded it)
+      - name: realtime_end
+        type: date
+        nullable: false
+        comment: Last day this value was the published value; 9999-12-31 means it is still the current value
+      - *date_column
+      - name: value
+        type: double
+        nullable: true
+        comment: Percent change at annual rate for growth series, billions of dollars (chained or current) for level series, as published from realtime_start to realtime_end
+
+    source:
+      type: http
+      url: "https://api.stlouisfed.org/fred/series/observations"
+      method: GET
+      parameters:
+        api_key: "{env:FRED_API_KEY}"
+        file_type: "json"
+        series_id: "{series}"
+        # output_type=1 = observations by real-time period: one row per (date, value interval);
+        # the whole vintage history of a series (<= 9k rows here) fits one page.
+        output_type: "1"
+        realtime_start: "1776-07-04"
+        realtime_end: "9999-12-31"
+        limit: "100000"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 502, 503, 504]
+        maxRetries: 3
+      rawCache:
+        enabled: false
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.FredResponseTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=gdp_revision_vintages/series=*/"
+      partition:
+        columns: [type, series]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        tableName: gdp_revision_vintages
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        overwritePartitions: true
+
   # --- MONTHLY RETAIL SALES VINTAGES, ALFRED (advance print and every later revision) ---
   - name: retail_sales_revision_vintages
     timeColumn: date  # observation time (reference month, first day); this table has no column named 'year'
@@ -11185,6 +11928,11 @@ partitionedTables:
       Credit card interest rates (Fed G.19, quarterly) come as two different series: TERMCBCCALLNS is
       the stated APR averaged across all accounts, TERMCBCCINTNS is the rate actually charged on
       accounts assessed interest (finance charges over the balances charged), which runs higher.
+      Also includes BLS Current
+      Population Survey median, decile and quartile usual weekly earnings of full-time wage and
+      salary workers (the typical or ordinary worker's pay, unlike the CES average earnings in
+      wage_growth and employment tables; series LES1252881500Q current dollars, LES1252881600Q
+      inflation-adjusted, quarterly from 1979, dated the first day of the quarter).
     columns:
       - name: series
         type: string
@@ -11196,7 +11944,10 @@ partitionedTables:
           billions of dollars, thousands of units). The list below is every series this table ingests
           (fred_series_list), one 'CODE = meaning' entry each.
           Codes: DFF = effective federal funds rate (Fed policy interest rate), daily, percent;
-          FEDFUNDS = federal funds effective rate, monthly average, percent; DGS3MO = 3-month Treasury
+          FEDFUNDS = federal funds effective rate, monthly average, percent; DFEDTAR = FOMC federal funds
+          target rate (single point target), daily, percent, 1982-09-27 to 2008-12-15; DFEDTARU = FOMC
+          federal funds target range upper limit, daily, percent, from 2008-12-16; DFEDTARL = FOMC
+          federal funds target range lower limit, daily, percent, from 2008-12-16; DGS3MO = 3-month Treasury
           bill yield, daily, percent; DGS2 = 2-year Treasury yield, daily, percent; DGS5 = 5-year
           Treasury yield, daily, percent; DGS10 = 10-year Treasury yield (long-term interest rate),
           daily, percent; DGS30 = 30-year Treasury yield, daily, percent; T10Y2Y = 10-year minus
@@ -11329,7 +12080,40 @@ partitionedTables:
           percent, end of quarter (Fed Z.1); DRSFRMACBS = delinquency rate on single-family
           residential mortgages at all commercial banks (mortgage delinquency), quarterly, percent,
           seasonally adjusted, from 1991 (Fed charge-off and delinquency release, all loan types
-          combined, not split by fixed vs adjustable rate).
+          combined, not split by fixed vs adjustable rate);
+          LES1252881500Q = median usual weekly earnings, full-time wage and salary workers 16 years
+          and over (typical worker pay), quarterly, current dollars, seasonally adjusted (BLS CPS);
+          LES1252881600Q = median usual weekly real earnings, full-time wage and salary workers 16
+          years and over, quarterly, constant 1982-84 CPI-adjusted dollars, seasonally adjusted;
+          LEU0252881500Q = median usual weekly earnings, full-time workers, quarterly, current
+          dollars, not seasonally adjusted; LEU0252881600Q = median usual weekly real earnings,
+          full-time workers, quarterly, constant 1982-84 dollars, not seasonally adjusted;
+          LEU0252911200Q = first decile (10th percentile) usual weekly earnings, full-time workers,
+          quarterly, current dollars, not seasonally adjusted, from 2000; LEU0252911300Q = first
+          quartile (25th percentile) usual weekly earnings, full-time workers, quarterly, current
+          dollars, not seasonally adjusted, from 2000; LEU0252911400Q = third quartile (75th
+          percentile) usual weekly earnings, full-time workers, quarterly, current dollars, not
+          seasonally adjusted, from 2000; LEU0252911500Q = ninth decile (90th percentile) usual weekly
+          earnings, full-time workers, quarterly, current dollars, not seasonally adjusted, from 2000;
+          LES1252881800Q = median usual weekly earnings, men working full time, quarterly, current
+          dollars, seasonally adjusted; LES1252881900Q = median usual weekly real earnings, men
+          working full time, quarterly, constant 1982-84 dollars, seasonally adjusted; LES1252882700Q
+          = median usual weekly earnings, women working full time, quarterly, current dollars,
+          seasonally adjusted; LES1252882800Q = median usual weekly real earnings, women working full
+          time, quarterly, constant 1982-84 dollars, seasonally adjusted; LEU0252883600Q = median
+          usual weekly earnings, White full-time workers, quarterly, current dollars, not seasonally
+          adjusted, from 2000; LEU0252884500Q = median usual weekly earnings, Black or African
+          American full-time workers, quarterly, current dollars, not seasonally adjusted, from 2000;
+          LEU0252885400Q = median usual weekly earnings, Hispanic or Latino full-time workers,
+          quarterly, current dollars, not seasonally adjusted, from 2000; LEU0252916700Q = median
+          usual weekly earnings, full-time workers 25 and over with less than a high school diploma,
+          quarterly, current dollars, not seasonally adjusted, from 2000; LEU0252917300Q = median
+          usual weekly earnings, full-time workers 25 and over, high school graduates with no college,
+          quarterly, current dollars, not seasonally adjusted, from 2000; LEU0254929400Q = median
+          usual weekly earnings, full-time workers 25 and over with some college or an associate
+          degree, quarterly, current dollars, not seasonally adjusted, from 2000; LEU0252918500Q =
+          median usual weekly earnings, full-time workers 25 and over with a bachelor's degree or
+          higher, quarterly, current dollars, not seasonally adjusted, from 2000.
       - *date_column
       - name: value
         type: double
@@ -11368,7 +12152,10 @@ partitionedTables:
       seriesList:  # Curated FRED series — covers all SQL view dependencies
         # Rates & monetary policy
         - "DFF"          # Federal funds rate (effective)
-        - "FEDFUNDS"     # Federal funds target rate
+        - "FEDFUNDS"     # Federal funds effective rate, monthly
+        - "DFEDTAR"      # Federal funds target rate (through 2008-12-15)
+        - "DFEDTARU"     # Federal funds target range, upper limit
+        - "DFEDTARL"     # Federal funds target range, lower limit
         - "DGS2"         # 2-year Treasury yield
         - "DGS5"         # 5-year Treasury yield
         - "DGS10"        # 10-year Treasury yield
@@ -11406,6 +12193,26 @@ partitionedTables:
         - "AWHMAN"       # Average weekly hours: manufacturing
         - "JTSJOL"       # JOLTS job openings, total nonfarm
         - "TEMPHELPS"    # Employees, temporary help services
+        # Typical-worker pay: BLS CPS usual weekly earnings via FRED
+        - "LES1252881500Q"
+        - "LES1252881600Q"
+        - "LEU0252881500Q"
+        - "LEU0252881600Q"
+        - "LEU0252911200Q"
+        - "LEU0252911300Q"
+        - "LEU0252911400Q"
+        - "LEU0252911500Q"
+        - "LES1252881800Q"
+        - "LES1252881900Q"
+        - "LES1252882700Q"
+        - "LES1252882800Q"
+        - "LEU0252883600Q"
+        - "LEU0252884500Q"
+        - "LEU0252885400Q"
+        - "LEU0252916700Q"
+        - "LEU0252917300Q"
+        - "LEU0254929400Q"
+        - "LEU0252918500Q"
         # Inflation
         - "CPIAUCSL"     # CPI all items (seasonally adjusted)
         - "CPIAUCNS"     # CPI all items, not seasonally adjusted (FRED id; was BLS CUUR0000SA0 — invalid in FRED)
@@ -11540,7 +12347,7 @@ partitionedTables:
         # stale marker, simply never dispatched. Raised to 1986, DCOILWTICO's own real
         # observation_start (confirmed live via FRED's /fred/series metadata endpoint), so
         # WTI crude - the series the reported gap was filed against - gets its actual
-        # history rather than 2026-only. The 60 curated series do not share one start date
+        # history rather than 2026-only. The curated series do not share one start date
         # (DFF reaches 1954, DTWEXBGS only 2006), and a year before a given series' own
         # start simply returns an empty observations array rather than erring (already
         # relied upon by this table's own current-year-in-progress handling above), so
@@ -11603,7 +12410,7 @@ partitionedTables:
     lookbackPeriods: 6
     freshness:
       type: hash
-    pattern: "type=national_accounts/frequency=*/year=*/tablename=*/national_accounts.parquet"
+    pattern: "type=national_accounts/year=*/national_accounts.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
       minYear: 1929
       maxYear: 2026
@@ -11616,15 +12423,11 @@ partitionedTables:
       columnDefinitions:
         - name: type
           type: VARCHAR
-        - name: frequency
-          type: VARCHAR
         - name: year
           type: INTEGER
           storedDigits: 4
-        - name: tablename
-          type: VARCHAR
     comment: >
-      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the description of each table_id): GDP and its real/chained forms (T10101, T10105, T10301, T10303), personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Monthly personal income and its disposition by component (T20600, NIPA Table 2.6, frequency M, 1959 onward, time_period like 2024M01: wages and salaries, proprietors' income, rental income, personal interest and dividend income, transfer receipts, personal current taxes, disposable personal income, outlays, saving) is loaded alongside the annual and quarterly tables. Other NIPA tables are not loaded.
+      National Income and Product Accounts (NIPA) data from BEA for a curated set of 19 tables, listed in the tablename dimension (query national_accounts_tables for the title of each table_id). Units differ between tables and, in T20100, between lines: value is a percent change, an index, dollars, thousands of persons or millions of dollars, so read units and unit_mult before comparing or summing values; T11400 lines 41-43 and T20100 lines 36, 37 and 39 are chained dollars. GDP and gross value added: percent change in real GDP (T10101), current-dollar GDP (T10105), percent change in real gross value added by sector (T10301) and quantity indexes of real gross value added by sector (T10303); real GDP levels in chained dollars (table 1.1.6) are not loaded. Also personal income and consumption (T20100, T20305), government receipts and expenditures (T30100, T30200), foreign transactions (T40100, T40205B), gross domestic income by type of income (T11000: GDI, compensation of employees, taxes on production and imports, net operating surplus, consumption of fixed capital, statistical discrepancy; compensation / GDI is the labor share of GDI), national income by type of income including corporate profits with IVA and CCAdj and profits after tax (T11200), corporate-business gross value added and unit profit (T11400, T11500), corporate profits by industry (T61600D before/after adjustments, T61700D before tax, T61900D after tax, T62100D undistributed) and the NIPA-to-IRS profits reconciliation (T71600). T61700D, T61900D, T62100D and T71600 are annual only (frequency A). History: annual (frequency A) from 1929 and quarterly (frequency Q) from 1947, so shares and ratios such as government social benefits as a percent of personal income (T20100) can be compared across decades; T10101 and T10301 annual begin 1930, T61600D annual 1998 and quarterly 2001, T61700D, T61900D and T62100D 1998, T40205B 1999. Private fixed investment by type (NIPA Section 5, T50xxx, including information processing equipment) is in private_fixed_investment, not here. Monthly personal income and its disposition by component (T20600, NIPA Table 2.6, frequency M, 1959 onward, time_period like 2024M01: wages and salaries, proprietors' income, rental income, personal interest and dividend income, transfer receipts, personal current taxes, disposable personal income, outlays, saving) is loaded alongside the annual and quarterly tables. Other NIPA tables are not loaded.
     columns:
       # Source columns from NationalAccountsTransformer output (snake_case)
       - name: table_name
@@ -11641,7 +12444,7 @@ partitionedTables:
         type: string
         source: line_description
         nullable: true
-        comment: Description of the GDP component
+        comment: Description of the table line (row label as BEA publishes it)
       - name: series_code
         type: string
         source: series_code
@@ -11661,12 +12464,12 @@ partitionedTables:
         type: string
         source: cl_unit
         nullable: true
-        comment: Units of measurement (e.g., 'Millions of Dollars')
+        comment: "BEA measure type: 'Level' or 'Percent change, annual rate'. 'Level' covers dollar amounts, indexes, per-unit and per-capita figures, ratios and counts; unit_mult and the table and line titles say which"
       - name: unit_mult
         type: string
         source: unit_mult
         nullable: true
-        comment: Unit multiplier
+        comment: "Power of ten that scales value: '6' = millions, '3' = thousands, '0' = value is as printed"
       - name: note_ref
         type: string
         source: note_ref
@@ -11675,7 +12478,7 @@ partitionedTables:
       # Computed columns derived from source columns
       - name: table_id
         expression: "table_name"
-        comment: BEA table identifier for GDP components
+        comment: BEA NIPA table identifier (e.g., 'T10105')
       - name: line_number
         type: integer
         expression: "CAST(line_number_raw AS INTEGER)"
@@ -11687,13 +12490,20 @@ partitionedTables:
       - name: value
         type: double
         expression: "CASE WHEN data_value IN ('(NA)', '(D)', '(NM)', '---') THEN NULL ELSE CAST(REPLACE(data_value, ',', '') AS DOUBLE) END"
-        comment: Component value in millions of dollars (NULL for unavailable data)
+        comment: "Published figure for the line and period, in the unit given by units and unit_mult, which differ by table_id and, in T20100, by line_number (NULL for unavailable data)"
       - name: units
         expression: "cl_unit"
-        comment: Units of measurement
+        comment: "Same as cl_unit: 'Level' or 'Percent change, annual rate'; read with unit_mult"
       - name: frequency
         expression: "CASE WHEN time_period LIKE '%Q%' THEN 'Q' WHEN time_period LIKE '%M%' THEN 'M' WHEN LENGTH(time_period) = 4 THEN 'A' ELSE NULL END"
         comment: Data frequency (A=Annual, Q=Quarterly, M=Monthly)
+      # Fetch-dimension column. Not part of the Iceberg partition spec (see materialize.partition
+      # below) — it resolves from the request's dimension values, the same as year already does.
+      - name: tablename
+        type: string
+        source: tablename
+        nullable: true
+        comment: BEA NIPA table identifier requested for this row (e.g., 'T10101'); equals table_name
 
     # API Configuration
     download:
@@ -11772,8 +12582,8 @@ partitionedTables:
         # Section 1: Domestic Product and Income (Core GDP)
         - T10101   # Percent Change From Preceding Period in Real GDP
         - T10105   # Gross Domestic Product
-        - T10301   # Real Gross Domestic Product, Quantity Indexes
-        - T10303   # Real Gross Domestic Product, Chained Dollars
+        - T10301   # Percent Change From Preceding Period in Real Gross Value Added by Sector
+        - T10303   # Real Gross Value Added by Sector, Quantity Indexes
         # Section 2: Personal Income and Outlays
         - T20100   # Personal Income and Its Disposition
         - T20600   # Personal Income and Its Disposition, Monthly (monthly only)
@@ -11782,7 +12592,7 @@ partitionedTables:
         - T30100   # Government Current Receipts and Expenditures (combined federal+state+local)
         - T30200   # Federal Government Current Receipts and Expenditures (federal only)
         # Section 4: Foreign Transactions
-        - T40100   # Foreign Transactions in GDP
+        - T40100   # Foreign Transactions in the National Income and Product Accounts
         - T40205B  # Exports and Imports of Goods and Services
         # Corporate profits and national income by type of income
         - T11000   # Gross Domestic Income by Type of Income (labor share of GDI, statistical discrepancy)
@@ -11811,9 +12621,9 @@ partitionedTables:
       enabled: true
       format: iceberg
       output:
-        pattern: "type=national_accounts/frequency=*/year=*/tablename=*/"
+        pattern: "type=national_accounts/year=*/"
       partition:
-        columns: [type, frequency, year, tablename]
+        columns: [type, year]
         valueSource:
           year: effective_year
       options:
@@ -13603,7 +14413,7 @@ partitionedTables:
     lookbackPeriods: 6
     freshness:
       type: hash
-    pattern: "type=ita_data/frequency=*/year=*/indicator=*/ita_data.parquet"
+    pattern: "type=ita_data/year=*/ita_data.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
       minYear: 1998
       maxYear: 2026
@@ -13616,13 +14426,9 @@ partitionedTables:
       columnDefinitions:
         - name: type
           type: VARCHAR
-        - name: frequency
-          type: VARCHAR
         - name: year
           type: INTEGER
           storedDigits: 4
-        - name: indicator
-          type: VARCHAR
     comment: >
       International Transactions Accounts (ITA) from BEA: national-level balance of
       payments — goods/services trade balances, exports and imports of goods and services,
@@ -13677,6 +14483,13 @@ partitionedTables:
         source: note_ref
         nullable: true
         comment: Reference to explanatory notes
+      # Fetch-dimension column. Not part of the Iceberg partition spec (see materialize.partition
+      # below) — it resolves from the request's dimension values, the same as year already does.
+      - name: indicator
+        type: string
+        source: indicator
+        nullable: true
+        comment: BEA ITA indicator code requested for this row
 
     # API Configuration
     download:
@@ -13788,9 +14601,9 @@ partitionedTables:
       enabled: true
       format: iceberg
       output:
-        pattern: "type=ita_data/frequency=*/year=*/indicator=*/"
+        pattern: "type=ita_data/year=*/"
       partition:
-        columns: [type, frequency, year, indicator]
+        columns: [type, year]
         valueSource:
           year: effective_year
       options:
@@ -13827,7 +14640,7 @@ partitionedTables:
     lookbackPeriods: 6
     freshness:
       type: hash
-    pattern: "type=fdi_direct_investment/direction=*/classification=*/year=*/fdi_direct_investment.parquet"
+    pattern: "type=fdi_direct_investment/year=*/fdi_direct_investment.parquet"
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
       minYear: 2008
       maxYear: 2025
@@ -13837,12 +14650,8 @@ partitionedTables:
       checkedAt: "2026-12-29T17:48:58Z"
     partitions:
       style: hive
-      columnDefinitions: &fdi_partition_columns
+      columnDefinitions:
         - name: type
-          type: VARCHAR
-        - name: direction
-          type: VARCHAR
-        - name: classification
           type: VARCHAR
         - name: year
           type: INTEGER
@@ -13854,7 +14663,7 @@ partitionedTables:
       earnings. Inward (foreign investment in the U.S.) and outward (U.S.
       investment abroad), by partner country or by industry. Tall layout: one
       row per statistic (series_id) x area/industry (row_code) x year.
-    columns: &fdi_columns
+    columns:
       - name: series_id
         type: string
         source: series_id
@@ -13910,6 +14719,18 @@ partitionedTables:
         source: time_period
         nullable: true
         comment: Data year (YYYY)
+      # Fetch-dimension columns. Not part of the Iceberg partition spec (see materialize.partition
+      # below) — they resolve from the request's dimension values, the same as year already does.
+      - name: direction
+        type: string
+        source: direction
+        nullable: true
+        comment: Direction of investment ('inward' or 'outward')
+      - name: classification
+        type: string
+        source: classification
+        nullable: true
+        comment: Partner breakdown requested ('Country' or 'Industry'); row_code is coded in this classification
 
     source:
       type: http
@@ -13953,9 +14774,9 @@ partitionedTables:
       enabled: true
       format: iceberg
       output:
-        pattern: "type=fdi_direct_investment/direction=*/classification=*/year=*/"
+        pattern: "type=fdi_direct_investment/year=*/"
       partition:
-        columns: [type, direction, classification, year]
+        columns: [type, year]
         valueSource:
           year: effective_year
       options:
@@ -13993,7 +14814,16 @@ partitionedTables:
       checkedAt: "2026-12-29T17:49:03Z"
     partitions:
       style: hive
-      columnDefinitions: *fdi_partition_columns
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: direction
+          type: VARCHAR
+        - name: classification
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+          storedDigits: 4
     comment: >
       BEA Activities of Multinational Enterprises (AMNE) statistics from the
       MNE dataset, majority-owned affiliates (bank and nonbank). Operations of
@@ -14002,7 +14832,62 @@ partitionedTables:
       income, capital expenditures, R&D expenditures, and affiliate trade in
       goods. By partner country or by industry. Same tall layout as
       fdi_direct_investment; note table_scale mixes dollars and headcounts.
-    columns: *fdi_columns
+    columns:
+      - name: series_id
+        type: string
+        source: series_id
+        nullable: true
+        comment: >
+          BEA MNE series identifier. The MNE dataset is a long-format cube: one row per
+          (series_id, row_code, column_code, time_period), and each row carries its own label in
+          series_name, so read series_name rather than memorizing codes — there is no separate
+          series reference table. Ingestion requests SeriesID=all, so the loaded domain is whatever
+          BEA publishes for the requested direction and classification; enumerate it with
+          SELECT DISTINCT series_id, series_name. Common values: 30 = U.S. direct investment
+          position abroad, 22 = foreign direct investment position in the U.S.,
+          27 = direct investment income. ALWAYS filter on series_id before aggregating —
+          positions (stocks), income, and financial flows share this column and are not additive.
+          Scale comes from table_scale, not from the raw data_value.
+      - name: series_name
+        type: string
+        source: series_name
+        nullable: true
+        comment: Human-readable statistic name
+      - name: row_code
+        type: string
+        source: row_code
+        nullable: true
+        comment: Country or industry code (matches the classification partition)
+      - name: row_label
+        type: string
+        source: row_label
+        nullable: true
+        comment: Country or industry name
+      - name: column_code
+        type: string
+        source: column_code
+        nullable: true
+        comment: Statistic sub-breakdown code
+      - name: column_label
+        type: string
+        source: column_label
+        nullable: true
+        comment: Statistic sub-breakdown name
+      - name: data_value
+        type: double
+        source: data_value
+        nullable: true
+        comment: Statistic value in the units given by table_scale (null when BEA suppressed the value)
+      - name: table_scale
+        type: string
+        source: table_scale
+        nullable: true
+        comment: Units for data_value (e.g. 'Millions of Dollars', 'Thousands of Employees')
+      - name: time_period
+        type: string
+        source: time_period
+        nullable: true
+        comment: Data year (YYYY)
 
     source:
       type: http
@@ -14246,6 +15131,8 @@ partitionedTables:
       series_code. One line is the percent change in current-dollar GDP, labelled in metric. The
       table holds no dollar levels: for current-dollar GDP levels query national_accounts with
       table_id T10105, and for real GDP in chained dollars the real_gdp_growth view.
+      Each row is the CURRENT (most revised) value; for the advance / second / third release
+      estimates and revision history use gdp_release_estimates and gdp_revision_vintages.
     columns:
       # Map BEA API field names to our column names
       - name: year
@@ -15212,9 +16099,9 @@ partitionedTables:
   # TRADE BY STATE — Census intltrade statehs, HS-6 state exports by destination
   # ---------------------------------------------------------------------------
   # Sub-national export exposure: monthly U.S. goods exports by origin STATE x
-  # HS-6 commodity x destination country. The /statehs timeseries only publishes
-  # exports (there is no state-level import origin), so this is exports-only and
-  # carries no `direction` partition. One fetch per (year, month) returns full
+  # HS-6 commodity x destination country. Exports only (the import counterpart,
+  # intltrade/imports/statehs, is trade_imports_by_state below), so this carries no
+  # `direction` partition. One fetch per (year, month) returns full
   # state x country x commodity detail (~2.1M rows / ~100 MB per month, verified
   # live 2026-07-08) plus roll-up rows: STATE='-' is the U.S. total (stored as 'US')
   # and CTY_CODE='-' the all-countries total ('ALL') — filter both out for detail-grain
@@ -15244,7 +16131,8 @@ partitionedTables:
     comment: >
       Monthly U.S. goods exports by origin state, HS-6 commodity, and
       destination country (Census International Trade timeseries, statehs
-      endpoint). state='US' rows are U.S. totals; country_code='ALL' rows are
+      endpoint); state-level imports are in trade_imports_by_state.
+      state='US' rows are U.S. totals; country_code='ALL' rows are
       all-countries totals. Also interleaves trade-bloc and continental
       aggregate rows on the country axis (see geo_level) — filter
       state <> 'US' AND geo_level = 'country' for true state-by-country detail.
@@ -15374,6 +16262,180 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=trade_by_state/year=*/month=*/"
+      partition:
+        columns: [type, year, month]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/econ"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # TRADE IMPORTS BY STATE — Census intltrade imports/statehs, HS-6 by state of
+  # destination and origin country
+  # ---------------------------------------------------------------------------
+  - name: trade_imports_by_state
+    # No freshness probe: this table streams (StreamingResponseTransformer), and a hash
+    # probe would require a full body download to hash — defeating streaming. Past
+    # (year, month) partitions are skipped by completion markers; the open month re-streams.
+    pattern: "type=trade_imports_by_state/year=*/month=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - *partition_year
+        - name: month
+          type: VARCHAR
+    comment: >
+      Monthly U.S. goods imports by state of destination, HS-6 commodity, and
+      country of origin, from January 2010 (Census International Trade timeseries,
+      imports/statehs endpoint): general imports and imports for consumption in USD,
+      with vessel, air and containerized-vessel values. The state is the state of
+      destination reported on the import entry, which is not necessarily where the
+      goods are finally used. Besides the states and DC the state column carries PR,
+      VI, XX (unidentified) and 'US' (U.S. total roll-up); country_code='ALL' rows
+      are all-countries totals, and trade-bloc and continental aggregate rows are
+      interleaved on the country axis (see geo_level). Filter state <> 'US' AND
+      geo_level = 'country' for state-by-country detail. A month also lists
+      state, commodity and country combinations traded earlier in that year, with
+      zero values. Export counterpart: trade_by_state. Duty rates by HS code:
+      usitc_tariffs (national).
+
+    dimensions:
+      type:
+        - trade_imports_by_state
+      # Period dimension: dynamic yearRange (never hardcoded). publish year is
+      # iterated start->current; effective_year = publish - dataLag is the data
+      # year written to the partition. The imports/statehs timeseries begins in
+      # 2010 (2009 and earlier answer 204); minYear hard-floors the year at 2010.
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        end: "${GOVDATA_END_YEAR:current}"
+        minYear: 2010
+        # Census publishes each month about five weeks after it closes, so the newest
+        # published month is two months back; a whole-year lag would defer the current year.
+        dataMonthLag: 2
+        descending: true
+      # Full monthly cadence: one fetch per (year, month) = one overwrite
+      # partition, so the fetch unit equals the partition granularity.
+      month:
+        type: list
+        values: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+
+    columns:
+      - name: state
+        type: string
+        nullable: true
+        expression: >
+          CASE WHEN src."STATE" = '-' THEN 'US' ELSE src."STATE" END
+        comment: >
+          State of destination (USPS 2-char abbreviation, including DC, PR and VI);
+          'XX' = unidentified; 'US' = U.S. total roll-up over all states
+      - name: country_code
+        type: string
+        nullable: true
+        expression: >
+          CASE WHEN src."CTY_CODE" = '-' THEN 'ALL' ELSE src."CTY_CODE" END
+        comment: Country of origin code (4-char Census); 'ALL' = all-countries roll-up
+      - name: country_name
+        type: string
+        nullable: true
+        expression: 'src."CTY_NAME"'
+        comment: Country of origin name
+      - name: geo_level
+        type: string
+        nullable: false
+        expression: >
+          CASE
+            WHEN src."CTY_CODE" = '-' THEN 'world'
+            WHEN src."CTY_CODE" LIKE '0%' THEN 'bloc'
+            WHEN src."CTY_CODE" LIKE '%XXX' THEN 'continent'
+            ELSE 'country'
+          END
+        comment: >
+          Row granularity on the country axis, from Census's CTY_CODE conventions:
+          'world' for country_code='ALL' (TOTAL FOR ALL COUNTRIES), 'bloc' for the 0xxx
+          trade-organization aggregates, 'continent' for the NXXX regional
+          aggregates, 'country' for individual countries and territories. Combined
+          with the state='US' U.S.-total roll-up, filter both state <> 'US' AND
+          geo_level = 'country' before summing value columns.
+      - name: hs6
+        type: string
+        nullable: true
+        expression: 'src."I_COMMODITY"'
+        comment: HS 6-digit commodity code
+      - name: hs2
+        type: string
+        nullable: true
+        expression: 'LEFT(src."I_COMMODITY", 2)'
+        comment: HS 2-digit chapter (derived from hs6)
+      - name: commodity_desc
+        type: string
+        nullable: true
+        expression: 'src."I_COMMODITY_SDESC"'
+        comment: Short HS commodity description
+      - name: value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."GEN_VAL_MO" AS BIGINT)'
+        comment: General imports customs value for the month, all transport modes (USD)
+      - name: consumption_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."CON_VAL_MO" AS BIGINT)'
+        comment: Imports for consumption customs value for the month (USD)
+      - name: vessel_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."VES_VAL_MO" AS BIGINT)'
+        comment: General import value shipped by vessel for the month (USD)
+      - name: air_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."AIR_VAL_MO" AS BIGINT)'
+        comment: General import value shipped by air for the month (USD)
+      - name: container_value_usd
+        type: long
+        nullable: true
+        expression: 'TRY_CAST(src."CNT_VAL_MO" AS BIGINT)'
+        comment: General import value shipped in containers by vessel for the month (USD)
+
+    source:
+      type: http
+      # Discrete YEAR=/MONTH= predicates, as for exports/statehs. Verified live
+      # 2026-12-01: data year 2026 month 09 -> 200 with ~3.0M HS-6 rows (~390 MB);
+      # state rows sum to the U.S. total (state='-') for every HS-6 code, and the
+      # all-countries total equals /imports/hs to the dollar.
+      url: "https://api.census.gov/data/timeseries/intltrade/imports/statehs?get=STATE,CTY_CODE,CTY_NAME,I_COMMODITY,I_COMMODITY_SDESC,GEN_VAL_MO,CON_VAL_MO,VES_VAL_MO,AIR_VAL_MO,CNT_VAL_MO&COMM_LVL=HS6&YEAR={effective_year}&MONTH={month}&key={env:CENSUS_API_KEY}"
+      method: GET
+      # Serial fetch: ~3.0M HS-6 state-detail rows per month. The response is spooled
+      # to disk and parsed row by row; running months concurrently would still
+      # multiply peak heap and spool space.
+      parallel: 1
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.econ.CensusTradeStreamingTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=trade_imports_by_state/year=*/month=*/"
       partition:
         columns: [type, year, month]
         valueSource:
@@ -17545,6 +18607,28 @@ constraints:
         comment: >
           Destination country (Census code) links to ref.countries for ISO/FIPS/region.
           Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
+  # State-level HS-6 imports (Census intltrade imports/statehs)
+  trade_imports_by_state:
+    primaryKey: [year, month, state, hs6, country_code]
+    foreignKeys:
+      - columns:
+          - state
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: states
+        targetColumns:
+          - state_abbr
+        comment: >
+          State of destination (USPS abbreviation) links to geo.states for state name/FIPS.
+          Metadata only; the state='US' U.S.-total and 'XX' unidentified rows do not resolve.
+      - columns:
+          - country_code
+        targetSchema: "${REF_SCHEMA_NAME:ref}"
+        targetTable: countries
+        targetColumns:
+          - census_cty_code
+        comment: >
+          Origin country (Census code) links to ref.countries for ISO/FIPS/region.
+          Metadata only; the country_code='ALL' all-countries roll-up rows do not resolve.
   # UN Comtrade bilateral trade (int'l feed). Tall grain: one row per reporter x
   # partner x flow x HS-6 commodity x HS vintage x year. Both country codes are ISO
   # alpha-3 -> ref.countries; the 'WLD'/aggregate partner rows (is_aggregate=true) do
@@ -17668,6 +18752,18 @@ constraints:
       - release_month
       - reference_year
       - reference_month
+
+  # GDP release estimates and vintages; source codes, no cross-table FK.
+  gdp_release_estimates:
+    primaryKey:
+      - variable_id
+      - date
+
+  gdp_revision_vintages:
+    primaryKey:
+      - series
+      - date
+      - realtime_start
 
   # ALFRED payroll vintages; FRED ids, no cross-table FK.
   ces_revision_vintages_alfred:
@@ -18237,7 +19333,7 @@ tables:
     type: view
     sql: "SELECT na.table_id, na.line_number, na.line_description, na.series_code, na.year, na.value, na.units, na.frequency, r.description AS table_description FROM ${ECON_SCHEMA_NAME:econ}.national_accounts na LEFT JOIN ${ECON_REFERENCE_SCHEMA_NAME:econ_reference}.nipa_tables r ON na.table_id = r.table_name"
     comment: >
-      National accounts (NIPA) data enriched with table metadata. Columns: table_id (BEA table code), line_number (line within table), line_description (component description), series_code (BEA series code), year, value (millions of dollars), units, frequency (A=Annual/Q=Quarterly), table_description (full table description from BEA). Enables semantic queries without manual joins. (The nipa_tables reference catalog exposes only table_name/description from the BEA API; its former section categorization was never populated — the partition was changed section->type in commit a2c400aaa — so no section column is emitted.) To discover available table_id values, query national_accounts_tables instead of `SELECT DISTINCT table_id FROM national_accounts_enriched` — the latter forces a full scan of the (large) national_accounts fact table plus this join before the DISTINCT can apply.
+      National accounts (NIPA) data enriched with table metadata. Columns: table_id (BEA table code), line_number (line within table), line_description (component description), series_code (BEA series code), year, value (unit differs by table_id and, in T20100, by line: percent change, index, dollars, thousands of persons or millions of dollars), units (BEA measure type, 'Level' or 'Percent change, annual rate'; the power-of-ten multiplier is national_accounts.unit_mult, not carried in this view), frequency (A=Annual/Q=Quarterly), table_description (full table description from BEA). Enables semantic queries without manual joins. (The nipa_tables reference catalog exposes only table_name/description from the BEA API; its former section categorization was never populated — the partition was changed section->type in commit a2c400aaa — so no section column is emitted.) To discover available table_id values, query national_accounts_tables instead of `SELECT DISTINCT table_id FROM national_accounts_enriched` — the latter forces a full scan of the (large) national_accounts fact table plus this join before the DISTINCT can apply.
 
   - name: national_accounts_tables
     type: view
@@ -18257,6 +19353,25 @@ tables:
     sql: "SELECT ri.*, rlc.\"desc\" AS line_code_description FROM ${ECON_SCHEMA_NAME:econ}.regional_income ri LEFT JOIN ${ECON_REFERENCE_SCHEMA_NAME:econ_reference}.regional_linecodes rlc ON ri.tablename = rlc.tablename AND ri.line_code = rlc.key"
     comment: >
       Regional income data enriched with LineCode descriptions from the reference catalog. Columns include all regional_income fields plus line_code_description (what the BEA line code represents). Enables semantic queries without needing to know specific LineCode values. (The regional_linecodes reference catalog exposes only key/desc from the BEA API, so table_prefix/data_category/geography_level/table_frequency are not available.)
+
+  - name: fomc_decisions
+    type: view
+    sql: "SELECT m.year, m.meeting_start_date, m.meeting_end_date, m.meeting_type, m.has_sep, m.statement_date, COALESCE(bu.value, bp.value) AS target_upper_before, COALESCE(bl.value, bp.value) AS target_lower_before, COALESCE(au.value, ap.value) AS target_upper_after, COALESCE(al.value, ap.value) AS target_lower_after, (COALESCE(au.value, ap.value) - COALESCE(bu.value, bp.value)) * 100 AS change_basis_points, CASE WHEN COALESCE(au.value, ap.value) > COALESCE(bu.value, bp.value) THEN 'raise' WHEN COALESCE(au.value, ap.value) < COALESCE(bu.value, bp.value) THEN 'cut' WHEN COALESCE(au.value, ap.value) = COALESCE(bu.value, bp.value) THEN 'hold' END AS decision FROM ${ECON_SCHEMA_NAME:econ}.fomc_meetings m LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTAR') bp ON bp.\"date\" = CAST(m.meeting_start_date - INTERVAL '1' DAY AS DATE) LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTARU') bu ON bu.\"date\" = CAST(m.meeting_start_date - INTERVAL '1' DAY AS DATE) LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTARL') bl ON bl.\"date\" = CAST(m.meeting_start_date - INTERVAL '1' DAY AS DATE) LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTAR') ap ON ap.\"date\" = CAST((CASE WHEN m.statement_date > m.meeting_end_date THEN m.statement_date ELSE m.meeting_end_date END) + INTERVAL '1' DAY AS DATE) LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTARU') au ON au.\"date\" = CAST((CASE WHEN m.statement_date > m.meeting_end_date THEN m.statement_date ELSE m.meeting_end_date END) + INTERVAL '1' DAY AS DATE) LEFT JOIN (SELECT \"date\", value FROM ${ECON_SCHEMA_NAME:econ}.fred_indicators WHERE series = 'DFEDTARL') al ON al.\"date\" = CAST((CASE WHEN m.statement_date > m.meeting_end_date THEN m.statement_date ELSE m.meeting_end_date END) + INTERVAL '1' DAY AS DATE) WHERE m.meeting_type NOT IN ('cancelled', 'notation_vote')"
+    comment: >
+      FOMC rate decisions: one row per fomc_meetings meeting, conference call or unscheduled
+      meeting (cancelled meetings and notation votes excluded) with the federal funds target in
+      effect the day before the meeting began and the day after it ended (or after its statement
+      date, when the statement came later). Columns: year,
+      meeting_start_date, meeting_end_date, meeting_type, has_sep, statement_date,
+      target_upper_before, target_lower_before, target_upper_after, target_lower_after (percent;
+      before 2008-12-16 the target was a single rate, so upper equals lower), change_basis_points
+      (change in the upper limit), decision (raise, cut, hold). The target columns and decision are
+      NULL before 1982-09-27 and for upcoming meetings. A change is attributed to the meeting
+      whose window contains it, so an action taken between meetings appears only on the conference
+      call or unscheduled row that took it; before 1994 many target changes were made between
+      listed meetings and appear on no row, so use fred_indicators DFEDTAR for the full history of
+      changes. Source series: econ.fred_indicators DFEDTAR, DFEDTARU,
+      DFEDTARL joined to econ.fomc_meetings.
 
   - name: interest_rate_spreads
     type: view

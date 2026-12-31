@@ -47,8 +47,11 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
   private static final Set<String> NASS_TABLES = new HashSet<>(Arrays.asList(
       "nass_crop_production",
       "nass_crop_estimates_current",
+      "nass_fats_oils",
       "nass_livestock_inventory",
-      "nass_fertilizer_price_index"
+      "nass_fertilizer_price_index",
+      "census_district_rankings",
+      "nass_cost_of_pollination"
   ));
 
   private static final Set<String> RMA_TABLES = new HashSet<>(Arrays.asList(
@@ -60,6 +63,7 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
       "ers_farm_income",
       "ers_farm_income_releases",
       "ers_farm_income_forecast_history",
+      "ers_agricultural_trade_outlook",
       "food_dollar_series",
       "ers_meat_supply_disappearance",
       "ers_fertilizer_prices"
@@ -79,6 +83,7 @@ public class AgSchemaFactory implements GovDataSubSchemaFactory {
 
   private static final Set<String> FAS_TABLES = new HashSet<>(Arrays.asList(
       "fas_export_sales",
+      "fas_psd",
       "agricultural_exports",
       "agricultural_imports"
   ));

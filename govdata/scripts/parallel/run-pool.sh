@@ -662,6 +662,8 @@ queue_idx=0
 done_count=0
 failed_count=0
 deferred_count=0
+skipped_count=0
+skipped_list=()
 requeue_count=0
 declare -A _conflict_logged=()   # slot -> last schema+year conflict message logged
 _sec_hold_logged=""        # SEC-family running count a hold was last logged for
@@ -1241,6 +1243,10 @@ while [ "${#active_pids[@]}" -gt 0 ] || [ "$queue_idx" -lt "$total" ]; do
         fi
       elif [ "$exit_code" -eq "$SCHEMA_LOCK_EXIT" ]; then
         requeue_refused_worker "$id" "${active_slots[$i]}"
+      elif [ "$exit_code" -eq "$SLOT_NOT_APPLICABLE_EXIT" ]; then
+        ((skipped_count++)) || true
+        skipped_list+=("$id")
+        log_info "$id SKIPPED (${mins}m): this slot runs none of the requested tables (see runs/${id}/launch.log)"
       else
         count_unsuccessful_exit "$id" "$exit_code" "$mins"
       fi
@@ -1351,8 +1357,9 @@ done
 echo ""
 echo ""
 echo "=== Pool Complete ==="
-echo "Total: $total  Done: $done_count  Failed: $failed_count  Deferred: $deferred_count  Restarts: $restart_count"
+echo "Total: $total  Done: $done_count  Failed: $failed_count  Deferred: $deferred_count  Skipped: $skipped_count  Restarts: $restart_count"
 [ "$deferred_count" -eq 0 ] || echo "Deferred by sec.gov cool-down: ${deferred_list[*]}"
+[ "$skipped_count" -eq 0 ] || echo "Skipped (slot runs none of the requested tables): ${skipped_list[*]}"
 if [ "$failed_count" -gt 0 ]; then
   echo "Failed workers: ${failed_list[*]}"
   # Exit 2 == "queue fully drained, but N workers failed after their in-pool

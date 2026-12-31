@@ -197,11 +197,12 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_
 
 -- T7: only the latest vintage lands -- the dated in-season vintages ('YEAR - ... FORECAST' /
 -- 'YEAR - ... ACREAGE') must be dropped by NassQuickStatsTransformer, else vintages stack under
--- one key.
+-- one key. 'MARKETING YEAR' is not a vintage: it is the single published HOPS - PRICE RECEIVED
+-- value for the marketing year (one row per geography, no dated variants), so it is accepted.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_estimates_current', 'T7_latest_vintage_only',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with reference_period_desc <> ''YEAR'''
-FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true) WHERE reference_period_desc <> 'YEAR');
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with a dated reference_period_desc (YEAR - ...)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_crop_estimates_current', allow_moved_paths := true) WHERE reference_period_desc LIKE 'YEAR - %');
 
 INSERT INTO dq_results
 SELECT 'ag', 'nass_crop_estimates_current', 'T8_pk_duplication',
@@ -257,11 +258,23 @@ SELECT 'ag', 'nass_livestock_inventory', 'T5_all_same_value',
 FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
   FROM (SELECT column_name, approx_unique
     FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true))
-    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'sector_desc', 'statisticcat_desc', 'util_practice_desc')));
+-- sector_desc / statisticcat_desc are fixed by the request (ANIMALS & PRODUCTS, INVENTORY) and
+-- util_practice_desc is ALL UTILIZATION PRACTICES for every inventory row: expected constants.
 INSERT INTO dq_results
 SELECT 'ag', 'nass_livestock_inventory', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true) WHERE short_desc IS NULL);
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_livestock_inventory', 'T7_national_cattle_jan1',
+  CASE WHEN n >= 1 AND v BETWEEN 60e6 AND 140e6 THEN 'pass' ELSE 'fail' END, v, 60e6,
+  'National Jan 1 cattle inventory incl calves in the newest year (' || y || '), expected 60M-140M head'
+FROM (SELECT MAX(year) AS y, COUNT(*) AS n, MAX(value) AS v
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true)
+  WHERE agg_level_desc = 'NATIONAL' AND short_desc = 'CATTLE, INCL CALVES - INVENTORY'
+    AND reference_period_desc = 'FIRST OF JAN'
+    AND year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_inventory', allow_moved_paths := true)));
 
 -- ------------------------------------------------------------
 -- TABLE: nass_farm_operations (partition cols: type, year; PK id col: short_desc)
@@ -446,6 +459,59 @@ SELECT 'ag', 'nass_livestock_slaughter', 'T8_pk_duplication',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
 FROM (SELECT COUNT(*) AS n FROM (
   SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_livestock_slaughter', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, location_desc, short_desc, domaincat_desc,
+           freq_desc, reference_period_desc, week_ending
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_dairy_products (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T2_row_count',
+  CASE WHEN n >= 4000 THEN 'pass' ELSE 'fail' END, n, 4000, 'Expected >=4000 rows (one year is ~6,000 and up to ~40,000 in a census year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true) LIMIT 3;
+-- asd_*/county_* are empty outside Census of Agriculture years; cv_pct is not published for
+-- dairy product output; week_ending is null because dairy series have no WEEKLY rows.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'week_ending')));
+-- sector_desc/group_desc are constant by design: the table is scoped to ANIMALS & PRODUCTS,
+-- group DAIRY.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'cv_pct', 'week_ending')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS-published 2024 annual U.S. total cheese production, 14,237,425,000 lb (national, survey).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T7_known_value',
+  CASE WHEN v = 14237425000 THEN 'pass' ELSE 'fail' END, v, 14237425000, 'US 2024 annual total cheese production, lb'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true)
+  WHERE year = 2024 AND agg_level_desc = 'NATIONAL' AND freq_desc = 'ANNUAL'
+    AND short_desc = 'CHEESE - PRODUCTION, MEASURED IN LB');
+
+INSERT INTO dq_results
+SELECT 'ag', 'nass_dairy_products', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_dairy_products', allow_moved_paths := true)
   GROUP BY year, source_desc, agg_level_desc, state_alpha, location_desc, short_desc, domaincat_desc,
            freq_desc, reference_period_desc, week_ending
   HAVING COUNT(*) > 1));
@@ -772,6 +838,61 @@ SELECT 'ag', 'ers_farm_income_releases', 'T8_pk_duplicates',
 FROM (SELECT COUNT(*) AS n FROM (SELECT release_date, year, artificial_key FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_farm_income_releases', allow_moved_paths := true) GROUP BY release_date, year, artificial_key HAVING COUNT(*) > 1));
 
 -- ------------------------------------------------------------
+-- TABLE: ers_agricultural_trade_outlook
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T2_row_count',
+  CASE WHEN n >= 27000 THEN 'pass' ELSE 'fail' END, n, 27000, 'Expected >=27000 rows (27 reports, AES-112 to AES-138)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type')));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL primary key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE release_date IS NULL OR table_no IS NULL OR line_order IS NULL OR measure IS NULL OR column_order IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_release_count',
+  CASE WHEN n >= 27 THEN 'pass' ELSE 'fail' END, n, 27, 'Distinct reports, AES-112 onward (expected >=27)'
+FROM (SELECT COUNT(DISTINCT release_date) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_tables_per_release',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Reports missing any of Tables 1, 3, 4, 5, 6'
+FROM (SELECT COUNT(*) AS n FROM (SELECT release_date FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) GROUP BY release_date HAVING COUNT(DISTINCT table_no) < 5));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_nov_2026_exports',
+  CASE WHEN n = 188.5 THEN 'pass' ELSE 'fail' END, n, 188.5, 'FY2027 export forecast in the 2026-11-24 report equals the published 188.5 billion dollars'
+FROM (SELECT MAX(value) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE release_date = '2026-11-24' AND table_no = 1 AND line_item = 'Exports' AND fiscal_year = 2027 AND forecast_month = 'November');
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_table1_vs_table3_forecasts',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Forecast columns where Table 1 Exports and the Table 3 Total differ by more than 0.15 billion dollars'
+FROM (SELECT COUNT(*) AS n FROM (SELECT a.release_date, a.fiscal_year, a.forecast_month FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) a JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) b ON a.release_date = b.release_date AND a.fiscal_year = b.fiscal_year AND a.forecast_month = b.forecast_month WHERE a.table_no = 1 AND a.line_item = 'Exports' AND b.table_no = 3 AND b.line_item = 'Total' AND b.measure = 'value' AND a.is_forecast AND b.is_forecast AND abs(a.value - b.value) > 0.15));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T7_unit_domain',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows whose unit is not billion_usd, million_metric_tons or percent'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) WHERE unit NOT IN ('billion_usd', 'million_metric_tons', 'percent'));
+INSERT INTO dq_results
+SELECT 'ag', 'ers_agricultural_trade_outlook', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate primary key groups'
+FROM (SELECT COUNT(*) AS n FROM (SELECT release_date, table_no, line_order, measure, column_order FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ers_agricultural_trade_outlook', allow_moved_paths := true) GROUP BY release_date, table_no, line_order, measure, column_order HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
 -- TABLE: ers_farm_income_forecast_history
 -- ------------------------------------------------------------
 INSERT INTO dq_results
@@ -965,6 +1086,67 @@ FROM (SELECT COUNT(DISTINCT commodity_code) AS n
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_export_sales', allow_moved_paths := true)
   WHERE commodity_code IN (107, 401, 801, 1404)
     AND CAST(week_ending_date AS DATE) >= current_date - INTERVAL 28 DAY);
+
+-- ------------------------------------------------------------
+-- TABLE: fas_psd (partition cols: type, year; PK: year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T2_row_count',
+  CASE WHEN n >= 2000 THEN 'pass' ELSE 'fail' END, n, 2000, 'Expected >=2000 rows (scheduled window: three market years of five commodities)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+-- unit_id/unit_name: every dairy attribute is (1000 MT) by PSD design, not an ingestion gap.
+SELECT 'ag', 'fas_psd', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'unit_id', 'unit_name')));
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key column rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+  WHERE commodity_code IS NULL OR country_code IS NULL OR attribute_id IS NULL
+     OR estimate_calendar_year IS NULL OR estimate_month IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'Duplicate (year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month) rows'
+FROM (SELECT COUNT(*) AS n FROM (
+    SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+    GROUP BY year, commodity_code, country_code, attribute_id, estimate_calendar_year, estimate_month
+    HAVING COUNT(*) > 1));
+-- T7: the four dairy products carry US Exports and Ending Stocks (fluid milk has no stock attributes).
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T7_us_exports_stocks_all_commodities',
+  CASE WHEN n = 4 THEN 'pass' ELSE 'fail' END, n, 4,
+  'of 4 dairy products with US Exports and Ending Stocks rows'
+FROM (SELECT COUNT(*) AS n FROM (
+    SELECT commodity_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+    WHERE country_code = 'US' AND attribute_name IN ('Exports', 'Ending Stocks')
+      AND commodity_code <> '0223000'
+    GROUP BY commodity_code HAVING COUNT(DISTINCT attribute_name) = 2));
+-- T8: US cheese 2025 Exports (latest vintage) is plausible: 300-900 thousand MT (USDA reports ~610).
+INSERT INTO dq_results
+SELECT 'ag', 'fas_psd', 'T8_us_cheese_exports_range',
+  CASE WHEN v BETWEEN 300 AND 900 THEN 'pass' ELSE 'fail' END, v, 900,
+  'US cheese 2025 exports (1000 MT), latest vintage'
+FROM (SELECT arg_max(value, estimate_calendar_year * 100 + estimate_month) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/fas_psd', allow_moved_paths := true)
+  WHERE commodity_code = '0240000' AND country_code = 'US' AND attribute_id = 88 AND year = 2025);
 
 -- ============================================================================
 -- T1/T2 — tables previously absent from this file entirely.
@@ -1514,3 +1696,341 @@ SELECT 'ag', 'ams_hog_prices', 'T8_2026_12_29_producer_sold_negotiated',
   CASE WHEN h = 5711 AND b = 34.09 AND nt = 34.42 THEN 'pass' ELSE 'fail' END, h, 5711, 'LM_HG201 2026-12-29: negotiated head 5,711, base 34.09, net 34.42 USD/cwt (loaded only when the run window reaches 2026-12-29)'
 FROM (SELECT MAX(head_count) AS h, MAX(base_price) AS b, MAX(avg_net_price) AS nt FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/ams_hog_prices', allow_moved_paths := true)
   WHERE report_date = DATE '2026-12-29' AND purchase_type = 'Prod. Sold Negotiated');
+
+-- ------------------------------------------------------------
+-- TABLE: census_district_rankings (partition cols: type, year; PK: year, table_no, cd_fips)
+-- Cross-check: Table 19 (cropland harvested) ranks North Dakota At Large first at 21,824,571 acres.
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T2_row_count',
+  CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END, n, 20000, 'Expected >=20000 rows (65 tables x up to 435 districts)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  WHERE table_no IS NULL OR cd_fips IS NULL OR value_label IS NULL OR (rank IS NULL AND value_flag IS NULL));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year,table_no,cd_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT year, table_no, cd_fips, COUNT(*) AS c FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  GROUP BY 1,2,3 HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_all_65_tables',
+  CASE WHEN n = 65 THEN 'pass' ELSE 'fail' END, n, 65, 'Distinct table_no values'
+FROM (SELECT COUNT(DISTINCT table_no) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_harvested_cropland_top',
+  CASE WHEN v = 21824571 AND d = 'At Large' THEN 'pass' ELSE 'fail' END, v, 21824571, 'Table 19 rank 1 acres (North Dakota At Large, published 21,824,571)'
+FROM (SELECT MAX(value) AS v, MAX(congressional_district) AS d FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true)
+  WHERE table_no = 19 AND rank = 1 AND state_name = 'North Dakota');
+INSERT INTO dq_results
+SELECT 'ag', 'census_district_rankings', 'T7_rank_starts_at_one',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Tables whose best rank is not 1'
+FROM (SELECT COUNT(*) AS n FROM (SELECT table_no FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/census_district_rankings', allow_moved_paths := true) GROUP BY table_no HAVING MIN(rank) <> 1));
+
+-- ============================================================================
+-- TABLE: nass_cost_of_pollination (partition cols: type, year = reference year; PK: year, release_date, region, crop)
+-- ============================================================================
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Table readable and non-empty'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Row count (DQ window 2025-2026 = 126, 42 per release; a full load is ~780)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No such columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key or value rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true)
+  WHERE release_date IS NULL OR region IS NULL OR crop IS NULL OR row_type IS NULL
+    OR paid_pollinated_acres IS NULL OR price_per_acre IS NULL OR colonies_used IS NULL
+    OR price_per_colony IS NULL OR total_value_thousand_usd IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T6_pk_dupes',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, release_date, region, crop) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, release_date, region, crop FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true)
+  GROUP BY year, release_date, region, crop HAVING COUNT(*) > 1));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T7_at_most_one_total_per_table',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Region tables with more than one total row (the 2016 report has none)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE totals > 1) AS bad FROM (
+  SELECT year, release_date, region, COUNT(*) FILTER (WHERE row_type = 'total') AS totals
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true) GROUP BY 1, 2, 3));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T7_total_is_sum_of_rows',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Published regional totals differing from the sum of their rows by more than 1% of value (published rounding)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE ABS(tv - sv) > GREATEST(0.01 * tv, 5)) AS bad FROM (
+  SELECT year, release_date, region,
+    MAX(total_value_thousand_usd) FILTER (WHERE row_type = 'total') AS tv,
+    SUM(total_value_thousand_usd) FILTER (WHERE row_type <> 'total') AS sv
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true) GROUP BY 1, 2, 3) WHERE tv IS NOT NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T7_twelve_tables_per_report',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'Reports with other than 6 regions per reference year'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE regions <> 6) AS bad FROM (
+  SELECT year, release_date, COUNT(DISTINCT region) AS regions FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true) GROUP BY 1, 2));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cost_of_pollination', 'T8_almond_6_7_2026',
+  CASE WHEN v = 193.0 THEN 'pass' ELSE 'fail' END, v, 193, 'December 2026 report, regions 6 & 7 almond price per colony, 2026 (dollars)'
+FROM (SELECT MAX(price_per_colony) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cost_of_pollination', allow_moved_paths := true)
+  WHERE release_date = '2026-12-11' AND year = 2026 AND region = '6 & 7' AND crop = 'Almond');
+
+-- ------------------------------------------------------------
+-- TABLE: nass_cattle_on_feed_flows (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 rows (one year is ~980)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true) LIMIT 3;
+-- cv_pct is not published for these items; asd_*/county_* are expected-empty because the
+-- series are national and state only.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct')));
+-- sector_desc/group_desc/commodity_desc/source_desc/domain_desc/domaincat_desc/freq_desc/unit_desc
+-- are constant by design: SURVEY cattle on feed, lots of 1,000 or more head, monthly, in HEAD;
+-- value_flag is never set on these items (all published values are exact).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'domain_desc', 'domaincat_desc', 'freq_desc', 'unit_desc', 'prodn_practice_desc', 'util_practice_desc', 'cv_pct', 'value_flag')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: USDA Cattle on Feed, November 2025 national placements 1,594,000 head (all weights,
+-- lots of 1,000 or more head) and marketings 1,520,000 head.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T7_known_value',
+  CASE WHEN v = 1594000 THEN 'pass' ELSE 'fail' END, v, 1594000, 'US Nov 2025 placements, head'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  WHERE year = 2025 AND agg_level_desc = 'NATIONAL' AND reference_period_desc = 'NOV'
+    AND short_desc = 'CATTLE, ON FEED - PLACEMENTS, MEASURED IN HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T7_known_value_marketings',
+  CASE WHEN v = 1520000 THEN 'pass' ELSE 'fail' END, v, 1520000, 'US Nov 2025 marketings, head'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  WHERE year = 2025 AND agg_level_desc = 'NATIONAL' AND reference_period_desc = 'NOV'
+    AND short_desc = 'CATTLE, ON FEED - SALES FOR SLAUGHTER, MEASURED IN HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cattle_on_feed_flows', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cattle_on_feed_flows', allow_moved_paths := true)
+  GROUP BY year, source_desc, agg_level_desc, state_alpha, short_desc, domaincat_desc, reference_period_desc
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_hogs_and_pigs (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T2_row_count',
+  CASE WHEN n >= 100 THEN 'pass' ELSE 'fail' END, n, 100, 'Expected >=100 rows (one year is ~90)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true) LIMIT 3;
+-- Expected-empty: county/asd/state columns (national grain only), cv_pct and value_flag (no CV and
+-- no withheld values in the national hog series), week_ending (no weekly rows). Constant by design: sector/group/commodity, source SURVEY,
+-- agg_level NATIONAL, prodn_practice, util_practice (ALL UTILIZATION PRACTICES), domain, domaincat.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'cv_pct', 'value_flag', 'week_ending', 'state_fips_code', 'state_ansi')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'sector_desc', 'group_desc', 'commodity_desc', 'source_desc', 'agg_level_desc', 'prodn_practice_desc', 'domain_desc', 'domaincat_desc', 'util_practice_desc', 'cv_pct', 'value_flag', 'week_ending', 'state_fips_code', 'state_ansi', 'state_alpha', 'state_name', 'location_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true) WHERE short_desc IS NULL);
+-- T7: NASS Hogs and Pigs, 1 December 2026 all-hogs inventory published 2026-12-23: 75,797,000 head.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T7_known_value',
+  CASE WHEN v = 75797000 THEN 'pass' ELSE 'fail' END, v, 75797000, 'US 1 Dec 2026 all-hogs inventory'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true)
+  WHERE year = 2026 AND reference_period_desc = 'FIRST OF DEC' AND short_desc = 'HOGS - INVENTORY' AND unit_desc = 'HEAD');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_hogs_and_pigs', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_hogs_and_pigs', allow_moved_paths := true)
+  GROUP BY year, source_desc, short_desc, domaincat_desc, freq_desc, reference_period_desc
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_cold_storage (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T2_row_count',
+  CASE WHEN n >= 1000 THEN 'pass' ELSE 'fail' END, n, 1000, 'Expected >=1000 rows (one year is ~1,344)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true) LIMIT 3;
+-- cv_pct and value_flag are not published for Cold Storage; asd_*/county_*/state_* and week_ending
+-- are expected-empty at national grain.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'cv_pct', 'value_flag', 'week_ending', 'location_desc')));
+-- statisticcat_desc, freq_desc, agg_level_desc, source_desc, unit_desc and the practice/domain
+-- columns are constant by design (STOCKS, POINT IN TIME, NATIONAL, SURVEY, LB).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'asd_code', 'asd_desc', 'county_ansi', 'county_code', 'county_fips', 'county_name', 'state_alpha', 'state_fips_code', 'state_ansi', 'state_name', 'cv_pct', 'value_flag', 'week_ending', 'location_desc', 'statisticcat_desc', 'freq_desc', 'agg_level_desc', 'source_desc', 'unit_desc', 'prodn_practice_desc', 'util_practice_desc', 'domain_desc', 'domaincat_desc')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc or reference_period_desc rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true) WHERE short_desc IS NULL OR reference_period_desc IS NULL);
+-- T7: NASS Cold Storage, total frozen pork, end of December 2025 (386,982,000 lb), read live from
+-- the Quick Stats API on 2026-12-29.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T7_known_value',
+  CASE WHEN v = 386982000 THEN 'pass' ELSE 'fail' END, v, 386982000, 'US frozen pork stocks, end of Dec 2025, lb'
+FROM (SELECT MAX(value) AS v FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true)
+  WHERE year = 2025 AND reference_period_desc = 'END OF DEC'
+    AND short_desc = 'PORK, COLD STORAGE, FROZEN - STOCKS, MEASURED IN LB');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_cold_storage', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_cold_storage', allow_moved_paths := true)
+  GROUP BY year, source_desc, short_desc, domaincat_desc, freq_desc, reference_period_desc
+  HAVING COUNT(*) > 1));
+
+-- ------------------------------------------------------------
+-- TABLE: nass_fats_oils (partition cols: type, year; PK id col: short_desc)
+-- ------------------------------------------------------------
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END, n, 500, 'Expected >=500 rows (about 1,500 per full year)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true));
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) LIMIT 3;
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year', 'value_flag')));
+-- source_desc is pinned to SURVEY by the request; prodn_practice_desc is always
+-- 'ALL PRODUCTION PRACTICES' for processor reporting; value_flag is mostly null.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'source_desc', 'prodn_practice_desc', 'value_flag')));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL short_desc or month rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc IS NULL OR month IS NULL);
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T7_month_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows with month outside 1-12'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE month NOT BETWEEN 1 AND 12);
+-- US soybean crush runs 4 to 9 million short tons a month.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_soybean_crush_range',
+  CASE WHEN n > 0 AND bad = 0 THEN 'pass' ELSE 'fail' END, bad, 0, 'National soybean crush months outside 3-10 million tons (or none present)'
+FROM (SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE value IS NULL OR value NOT BETWEEN 3000000 AND 10000000) AS bad
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc = 'SOYBEANS - CRUSHED, MEASURED IN TONS' AND agg_level_desc = 'NATIONAL');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_soybean_oil_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'National crude soybean oil production rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE short_desc = 'OIL, SOYBEAN, CRUDE - PRODUCTION, MEASURED IN LB' AND agg_level_desc = 'NATIONAL');
+-- Only soybean millfeed belongs to this program; cotton, soybean and canola rows are crush only.
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_other_programs_excluded',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows from other NASS programs'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true) WHERE (commodity_desc IN ('SOYBEANS', 'CANOLA', 'COTTON') AND statisticcat_desc <> 'CRUSHED') OR (commodity_desc = 'MILLFEED' AND class_desc <> 'SOYBEAN'));
+INSERT INTO dq_results
+SELECT 'ag', 'nass_fats_oils', 'T8_pk_duplication',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate natural-key groups'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_fats_oils', allow_moved_paths := true)
+  GROUP BY year, month, short_desc, agg_level_desc, region_desc, domaincat_desc
+  HAVING COUNT(*) > 1));

@@ -509,6 +509,7 @@ pool_pid_dir() {
 # GOVDATA_SCHEMA_LOCK_OWNER=<holder pid> and pass. Production bucket only: a -dq run shares no tables.
 schema_lock_dir() { echo "${GOVDATA_LOCK_DIR:-$1/../locks}"; }
 SCHEMA_LOCK_EXIT=76         # exit status of a worker that did not start because the schema is write-locked
+SLOT_NOT_APPLICABLE_EXIT=77 # exit status of a worker whose mode runs none of the requested GOVDATA_TABLES (another slot owns them)
 
 # schema_lock_holder <lock_dir> <schema> -> prints "<pid> <pattern> <since>" and returns 0 when a live holder
 # other than $GOVDATA_SCHEMA_LOCK_OWNER has the lock; returns 1 otherwise (a stale lock is removed).

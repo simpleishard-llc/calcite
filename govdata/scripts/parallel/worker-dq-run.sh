@@ -203,6 +203,43 @@ if [ -n "${GOVDATA_TABLES:-}" ]; then
   SCOPE_NOTE="Scoped run: only \`${GOVDATA_TABLES}\` checked; the schema's other tables were not."
 fi
 
+# ── Where a verdict is reported ───────────────────────────────────────────────
+# A run against a DQ bucket (name ends in -dq) is a test run and posts no issue anywhere; its verdict
+# and results parquet stay in the log and the tracker bucket. A run that checks production data
+# (data bucket not ending in -dq) posts FAIL and ERROR to the repository named by GOVDATA_DQ_ISSUE_REPO,
+# one open issue per schema and table set. There is no default repository: unset, the verdict is
+# logged and the run carries on.
+ISSUE_KEY="[DQ] ${SCHEMA}"
+if [ -n "${GOVDATA_TABLES:-}" ]; then
+  ISSUE_KEY="${ISSUE_KEY} [tables $(printf '%s' "$GOVDATA_TABLES" | tr ', ' '\n\n' | sed '/^$/d' | LC_ALL=C sort -u | paste -sd, -)]"
+fi
+ISSUE_REPO=""
+# $1 = what would have been posted. Sets ISSUE_REPO and returns 0 only when it may be posted.
+_issue_target() {
+  ISSUE_REPO=""
+  if $DRY_RUN; then
+    log_info "$WORKER_ID: --dry-run — not filing an issue: $1"
+    return 1
+  fi
+  if [[ "$GOVDATA_DQ_BUCKET" == *-dq ]]; then
+    log_info "$WORKER_ID: test run against ${GOVDATA_DQ_BUCKET} — no issue posted: $1"
+    return 1
+  fi
+  if [ -z "${GOVDATA_DQ_ISSUE_REPO:-}" ]; then
+    log_info "$WORKER_ID: GOVDATA_DQ_ISSUE_REPO is not set — no issue posted: $1"
+    return 1
+  fi
+  if ! command -v gh >/dev/null 2>&1; then
+    log_info "$WORKER_ID: gh not found in PATH — no issue posted: $1"
+    return 1
+  fi
+  if [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] && ! gh auth status --hostname github.com >/dev/null 2>&1; then
+    log_info "$WORKER_ID: gh not authenticated — no issue posted: $1"
+    return 1
+  fi
+  ISSUE_REPO="$GOVDATA_DQ_ISSUE_REPO"
+}
+
 # ── error handler + EXIT trap (must be defined before rebuild block) ──────────
 _SCRIPT_COMPLETE=false
 
@@ -237,22 +274,7 @@ _extract_root_cause() {
 _file_script_error_issue() {
   _SCRIPT_COMPLETE=true
   local detail="$1"
-  if $DRY_RUN; then
-    log_info "$WORKER_ID: --dry-run — not filing an issue: ${detail}"
-    return
-  fi
-  if ! command -v gh >/dev/null 2>&1; then
-    log_info "$WORKER_ID: gh not found in PATH ($PATH) — skipping issue filing"
-    return
-  fi
-  if [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]; then
-    if ! gh auth status --hostname github.com >/dev/null 2>&1; then
-      log_info "$WORKER_ID: gh not authenticated (no GH_TOKEN, no stored credential) — skipping issue filing"
-      return
-    fi
-  fi
-  gh label create "dq"      --color "#0075ca" --description "Data quality"    --repo kenstott/calcite 2>/dev/null || true
-  gh label create "dq-fail" --color "#d93f0b" --description "DQ hard failure" --repo kenstott/calcite 2>/dev/null || true
+  _issue_target "ERROR: ${detail}" || return 0
 
   # Locate the ETL log — it lands in runs/worker-<schema>-initial/, not in RUN_DIR
   local latest_etl=""
@@ -284,20 +306,19 @@ _file_script_error_issue() {
     log_sections="${log_sections}$(_collect_log_tail "$LOG_FILE" 30)"
   fi
 
-  local issue_title="[DQ] ${SCHEMA}: ERROR — ${root_cause:0:80}"
+  local issue_title="${ISSUE_KEY}: ERROR — ${root_cause:0:80}"
 
   local open_issue
   open_issue=$(gh issue list \
-    --repo kenstott/calcite \
+    --repo "$ISSUE_REPO" \
     --state open \
-    --label dq \
     --limit 200 \
     --json number,title \
-    --jq ".[] | select(.title | startswith(\"[DQ] ${SCHEMA}:\")) | .number" \
+    --jq ".[] | select(.title | startswith(\"${ISSUE_KEY}:\")) | .number" \
     2>&1 | head -1 || true)
   if [ -n "$open_issue" ] && [[ "$open_issue" =~ ^[0-9]+$ ]]; then
     gh issue comment "$open_issue" \
-      --repo kenstott/calcite \
+      --repo "$ISSUE_REPO" \
       --body "**Script error ${RUN_DATE}** — ${detail}
 ${SCOPE_NOTE:+
 ${SCOPE_NOTE}
@@ -309,10 +330,8 @@ ${log_sections}" \
       || log_info "$WORKER_ID: WARNING: failed to comment on issue #${open_issue}"
   else
     gh issue create \
-      --repo kenstott/calcite \
+      --repo "$ISSUE_REPO" \
       --title "${issue_title}" \
-      --label "dq" \
-      --label "dq-fail" \
       --body "## DQ Script Error: \`${SCHEMA}\`
 
 **Date:** ${RUN_DATE}
@@ -748,35 +767,32 @@ PYEOF
   fi
 fi
 
-# ── GitHub issue filing ───────────────────────────────────────────────────────
-_gh_available() {
-  command -v gh >/dev/null 2>&1 || return 1
-  [ -n "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] && return 0
-  gh auth status --hostname github.com >/dev/null 2>&1
-}
-if ! $DRY_RUN && _gh_available; then
-  # Ensure labels exist (no-op if already present)
-  gh label create "dq"      --color "#0075ca" --description "Data quality"    --repo kenstott/calcite 2>/dev/null || true
-  gh label create "dq-warn" --color "#e4e669" --description "DQ warning"      --repo kenstott/calcite 2>/dev/null || true
-  gh label create "dq-fail" --color "#d93f0b" --description "DQ hard failure" --repo kenstott/calcite 2>/dev/null || true
-
+# ── Issue reporting ───────────────────────────────────────────────────────────
+# See _issue_target: nothing is posted for a test run or when no repository is configured, and WARN
+# never posts. A PASS only retires or comments on an issue that a production run opened.
+_report=false
+if [ "$VERDICT" = "WARN" ]; then
+  log_info "$WORKER_ID: WARN — no issue posted (${FAIL_COUNT} fails, ${WARN_COUNT} warns)"
+elif _issue_target "${VERDICT} (${FAIL_COUNT} fails, ${WARN_COUNT} warns)"; then
+  _report=true
+fi
+if $_report; then
   # Find existing open DQ issue for this schema
   # `… | head -1` can return non-zero under `set -euo pipefail` (gh gets SIGPIPE when head closes
   # the pipe early, or a transient gh API/rate-limit blip) — which under set -e would abort the
   # script AFTER a clean DQ pass and trip the error-issue trap. Guard so a passing run stays passing.
   OPEN_ISSUE=$(gh issue list \
-    --repo kenstott/calcite \
+    --repo "$ISSUE_REPO" \
     --state open \
-    --label dq \
     --limit 200 \
     --json number,title \
-    --jq ".[] | select(.title | startswith(\"[DQ] ${SCHEMA}:\")) | .number" \
+    --jq ".[] | select(.title | startswith(\"${ISSUE_KEY}:\")) | .number" \
     2>/dev/null | head -1 || true)
 
   if [ "$VERDICT" = "PASS" ] && [ -n "$SCOPE_NOTE" ]; then
     if [ -n "$OPEN_ISSUE" ]; then
       gh issue comment "$OPEN_ISSUE" \
-        --repo kenstott/calcite \
+        --repo "$ISSUE_REPO" \
         --body "**Re-run ${RUN_DATE}** (${MODE} mode) — PASS. ${SCOPE_NOTE} Left open." \
         2>/dev/null && log_info "$WORKER_ID: scoped PASS — left DQ issue #${OPEN_ISSUE} open" || \
         log_info "$WORKER_ID: WARNING: failed to comment on DQ issue #${OPEN_ISSUE}"
@@ -784,17 +800,12 @@ if ! $DRY_RUN && _gh_available; then
   elif [ "$VERDICT" = "PASS" ]; then
     if [ -n "$OPEN_ISSUE" ]; then
       gh issue close "$OPEN_ISSUE" \
-        --repo kenstott/calcite \
+        --repo "$ISSUE_REPO" \
         --comment "DQ passed on ${RUN_DATE} (${MODE} mode). Closing." \
         2>/dev/null && log_info "$WORKER_ID: closed DQ issue #${OPEN_ISSUE}" || \
         log_info "$WORKER_ID: WARNING: failed to close DQ issue #${OPEN_ISSUE}"
     fi
   else
-    case "$VERDICT" in
-      FAIL) VERDICT_LABEL="dq-fail" ;;
-      *)    VERDICT_LABEL="dq-warn" ;;
-    esac
-
     # The results parquet names this column table_name; selecting `tbl` made every one of
     # these queries fail with a Binder Error, which 2>/dev/null swallowed, so each DQ issue
     # rendered "(could not read findings)" and named no failing table. The findings were in
@@ -819,7 +830,7 @@ ${FINDINGS_TABLE}"
 
     if [ -n "$OPEN_ISSUE" ]; then
       gh issue comment "$OPEN_ISSUE" \
-        --repo kenstott/calcite \
+        --repo "$ISSUE_REPO" \
         --body "**Re-run ${RUN_DATE}** — ${VERDICT}: ${FAIL_COUNT} fails, ${WARN_COUNT} warns
 ${SCOPE_NOTE:+
 ${SCOPE_NOTE}
@@ -831,10 +842,8 @@ Results: ${RESULTS_LOCATION_NOTE:-\`${S3_RESULT_PATH}\`}" \
         log_info "$WORKER_ID: WARNING: failed to comment on DQ issue #${OPEN_ISSUE}"
     else
       gh issue create \
-        --repo kenstott/calcite \
-        --title "[DQ] ${SCHEMA}: ${VERDICT} — ${FAIL_COUNT} fails, ${WARN_COUNT} warns" \
-        --label "dq" \
-        --label "$VERDICT_LABEL" \
+        --repo "$ISSUE_REPO" \
+        --title "${ISSUE_KEY}: ${VERDICT} — ${FAIL_COUNT} fails, ${WARN_COUNT} warns" \
         --body "## DQ ${VERDICT}: \`${SCHEMA}\`
 
 **Date:** ${RUN_DATE}

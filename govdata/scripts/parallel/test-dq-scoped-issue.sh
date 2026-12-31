@@ -15,8 +15,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# A PASS retires the schema's DQ issue only when the run checked the whole schema: a --tables run
-# comments on it, leaves it open and says what it checked. Runs a copy of worker-dq-run.sh in a temp
+# Issues are posted only by a run that checks production data (data bucket not ending in -dq) and only
+# to GOVDATA_DQ_ISSUE_REPO; a run against a DQ bucket posts nothing, WARN posts nothing, and an unset
+# repository only logs. A PASS retires the schema's DQ issue only when the run checked the whole
+# schema: a --tables run comments on it, leaves it open and says what it checked. Runs a copy of worker-dq-run.sh in a temp
 # tree with the real duckdb and every outward-facing command stubbed; the gh stub records its calls.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,17 +53,20 @@ CREATE TEMP TABLE dq_results (schema VARCHAR, tbl VARCHAR, test VARCHAR, status 
 INSERT INTO dq_results SELECT 'zziss', 'good_one', 'row_count', '$1', '1', '1', 's3://\${GOVDATA_DQ_BUCKET}/zziss/good_one';
 SQL
 }
+REPO=zz/ops-repo  # the launch configuration; individual cases unset it or change BUCKET
 run() { # open-issue-number args... -> output in $out, rc in $rc, gh calls in $CALLS
   echo "$1" > "$T/open"; shift
   : > "$CALLS"
   out=$(env -i HOME="$T" PATH="$T/bin:/usr/bin:/bin" GOVDATA_TMPDIR="$T/tmp" GOVDATA_CLAIM_DIR="$T/claims" \
-    GH_TOKEN=x GOVDATA_DQ_BUCKET=govdata-parquet-v1-dq GOVDATA_DQ_RCLONE_REMOTE=zzremote GOVDATA_DQ_TRACKER_BUCKET=zz-tracker-dq \
+    GH_TOKEN=x GOVDATA_DQ_BUCKET="${BUCKET:-zz-prod-data}" ${REPO:+GOVDATA_DQ_ISSUE_REPO="$REPO"} GOVDATA_DQ_RCLONE_REMOTE=zzremote GOVDATA_DQ_TRACKER_BUCKET=zz-tracker-dq \
     AWS_ENDPOINT_OVERRIDE="http://127.0.0.1:1" AWS_ACCESS_KEY_ID=x AWS_SECRET_ACCESS_KEY=y \
     GOVDATA_CACHE_DIR="s3://zz-raw" timeout 60 bash "$P/worker-dq-run.sh" zziss "$@" 2>&1); rc=$?
 }
 retired() { grep -qE '^gh issue close( |$)' "$CALLS"; }
 commented() { grep -q '^gh issue comment 42 ' "$CALLS"; }
 scope_named() { grep -qF "Scoped run: only \`$1\` checked" "$CALLS"; }
+no_gh_write() { ! grep -qE '^gh issue (close|create|comment)|^gh label' "$CALLS"; }
+only_ops_repo() { ! grep -E '^gh ' "$CALLS" | grep -q 'kenstott/calcite'; }
 
 write_sql pass
 run 42
@@ -75,29 +80,48 @@ commented && scope_named good_one \
   && ok "...and comments what it checked" || bad "scoped pass comment: $(cat "$CALLS")"
 
 run "" --tables good_one
-[ $rc -eq 0 ] && ! grep -qE '^gh issue (close|create|comment)' "$CALLS" \
+[ $rc -eq 0 ] && no_gh_write \
   && ok "a --tables PASS with no open issue writes nothing" || bad "no issue: $(cat "$CALLS") $out"
 
-write_sql warn
+write_sql fail
 run 42 --tables good_one
-! retired && commented && scope_named good_one \
-  && ok "a --tables WARN comment names its scope" || bad "scoped warn: $(cat "$CALLS") $out"
+! retired && commented && scope_named good_one && grep -qF -- '--repo zz/ops-repo' "$CALLS" && only_ops_repo \
+  && ok "a --tables FAIL comment names its scope, in the configured repository" || bad "scoped fail: $(cat "$CALLS") $out"
 
 run "" --tables good_one
-grep -q '^gh issue create ' "$CALLS" && scope_named good_one \
-  && ok "an issue filed by a --tables run names its scope" || bad "scoped create: $(cat "$CALLS") $out"
+grep -q '^gh issue create ' "$CALLS" && scope_named good_one && only_ops_repo \
+  && grep -qF 'good_one]: FAIL' "$CALLS" \
+  && ok "an issue filed by a --tables run names its scope and table set" || bad "scoped create: $(cat "$CALLS") $out"
 
 run 42
 commented && ! grep -q 'Scoped run' "$CALLS" \
-  && ok "a whole-schema comment carries no scope note" || bad "full warn: $(cat "$CALLS") $out"
+  && ok "a whole-schema comment carries no scope note" || bad "full fail: $(cat "$CALLS") $out"
+
+write_sql warn
+run 42
+[ $rc -eq 0 ] && no_gh_write && echo "$out" | grep -q 'WARN — no issue posted' \
+  && ok "WARN posts nothing" || bad "warn: rc=$rc $(cat "$CALLS") $out"
+
+write_sql fail
+BUCKET=govdata-parquet-v1-dq run ""
+[ $rc -eq 1 ] && no_gh_write && echo "$out" | grep -q 'test run against govdata-parquet-v1-dq — no issue posted' \
+  && ok "a FAIL against a DQ bucket posts nothing" || bad "dq bucket fail: rc=$rc $(cat "$CALLS") $out"
+
+REPO= run ""
+[ $rc -eq 1 ] && no_gh_write && echo "$out" | grep -q 'GOVDATA_DQ_ISSUE_REPO is not set — no issue posted' \
+  && ok "with no repository configured the FAIL is logged and the exit is the verdict's alone" || bad "no repo: rc=$rc $(cat "$CALLS") $out"
 
 write_sql pass
 run 42 --tables nothing_checked
-[ $rc -eq 1 ] && ! retired && commented && scope_named nothing_checked \
+[ $rc -eq 1 ] && ! retired && commented && scope_named nothing_checked && only_ops_repo \
   && ok "a scoped script error names its scope" || bad "scoped error: rc=$rc $(cat "$CALLS") $out"
 
 run "" --tables nothing_checked
-[ $rc -eq 1 ] && grep -q '^gh issue create ' "$CALLS" && scope_named nothing_checked \
+[ $rc -eq 1 ] && grep -q '^gh issue create ' "$CALLS" && scope_named nothing_checked && only_ops_repo \
   && ok "a script-error issue filed by a --tables run names its scope" || bad "scoped error create: rc=$rc $(cat "$CALLS") $out"
+
+BUCKET=govdata-parquet-v1-dq run "" --tables nothing_checked
+[ $rc -eq 1 ] && no_gh_write \
+  && ok "a script error against a DQ bucket posts nothing and still exits 1" || bad "dq error: rc=$rc $(cat "$CALLS") $out"
 
 exit $fail

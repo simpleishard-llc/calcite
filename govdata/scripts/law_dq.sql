@@ -8,12 +8,14 @@
 --         bill_action_committees, bill_recorded_votes, bill_titles, bill_summaries,
 --         bill_cbo_cost_estimates, bill_committee_reports, bill_notes, scotus_reports_cases,
 --         scotus_slip_opinions, scotus_dockets, scotus_docket_entries, member_stock_transactions,
---         appellate_opinions, member_ptr_filings, house_disbursements, member_roll_call_votes, committee_meetings, committee_meeting_committees,
+--         appellate_opinions, member_ptr_filings, house_disbursements, member_roll_call_votes, federal_bankruptcy_filings, committee_meetings, committee_meeting_committees,
 --         committee_meeting_witnesses, committee_hearings, committee_hearing_witnesses,
+--         federal_district_court_profiles,
 --         fd_filings, fd_assets, fd_income, fd_transactions, fd_liabilities, fd_gifts, fd_travel,
 --         fd_positions, fd_agreements, fd_compensation (Senate eFD financial disclosures),
+--         exec_fd_filings, exec_fd_assets, exec_fd_transactions (OGE executive disclosures),
 --         clemency_grants, federal_civil_filings (FJC Integrated Database),
---         discharge_petitions, discharge_petition_signatures, sap_statements, nlrb_cases
+--         discharge_petitions, discharge_petition_signatures, sap_statements, statutes_at_large, nlrb_cases
 --         fara_registrants, fara_foreign_principals, fara_short_form_registrants, fara_registrant_documents
 -- All tables are Iceberg; reads via iceberg_scan.
 -- T4/T5 exclude partition column 'title'; T5 also excludes 'release_point' (one value per run
@@ -3970,6 +3972,125 @@ FROM (SELECT COUNT(*) AS n FROM (
         GROUP BY 1, 2 HAVING COUNT(*) > 1));
 
 -- ────────────────────────────────────────────────────────────
+-- TABLE: statutes_at_large
+-- ────────────────────────────────────────────────────────────
+-- Partitioned by volume (Statutes at Large volumes 1-138, one row per act or law).
+
+-- T1: existence
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true));
+
+-- T2: row_count (one volume of 1962 alone has about 885 laws)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T2_row_count',
+  CASE WHEN n >= 400 THEN 'pass' ELSE 'fail' END,
+  n, 400, 'Expected at least 400 laws (one volume)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true));
+
+-- T3: sample
+SELECT volume, stat_citation, document_type, document_number, law_citation, approved_date, congress, bill_reference, LENGTH(law_text) AS text_len
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true) LIMIT 3;
+
+-- T4: all_null_cols
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, null_percentage
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true))
+    WHERE null_percentage = 100.0
+      AND column_name NOT IN ('type', 'volume')
+  )
+);
+
+-- T5: all_same_value (a run limited to a few volumes can have one source_url or congress)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (
+    SELECT column_name, approx_unique
+    FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true))
+    WHERE approx_unique <= 1
+      AND column_name NOT IN ('type', 'volume')
+  )
+);
+
+-- T6: pk_nulls (every NOT NULL column)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'NULL source_url or law_text rows (document_type, public_private and title are null for 17 laws the source gives none)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE source_url IS NULL OR law_text IS NULL);
+
+-- T6: primary key uniqueness (volume, stat_citation, document_type, document_number, title, text)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (volume, stat_citation, document_type, document_number, title, text) keys (the three Revised Statutes compilations of volume 18 have no number)'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT volume, stat_citation, document_type, document_number, title, md5(law_text)
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+        GROUP BY 1, 2, 3, 4, 5, 6 HAVING COUNT(*) > 1));
+
+-- T7: citation_in_volume agrees with stat_citation, and is null exactly when there is no citation
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_citation_flag',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose citation_in_volume disagrees with stat_citation (volume 76 also holds the Canal Zone Code as 76A)'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE (stat_citation IS NULL) <> (citation_in_volume IS NULL)
+         OR (stat_citation IS NOT NULL
+             AND citation_in_volume <> (ltrim(stat_citation, '[') LIKE CAST(volume AS VARCHAR) || ' Stat. %'
+                                        OR ltrim(stat_citation, '[') LIKE CAST(volume AS VARCHAR) || 'A Stat. %')));
+
+-- T7: most citations are in their own volume (a source error affects a few volumes, not most laws)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_citation_in_volume_share',
+  CASE WHEN bad <= 0.02 * total THEN 'pass' ELSE 'warn' END,
+  bad, 0, 'Rows whose citation names another volume, of ' || CAST(total AS VARCHAR) || ' with a citation'
+FROM (SELECT COUNT(*) FILTER (WHERE NOT citation_in_volume) AS bad, COUNT(*) AS total
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE stat_citation IS NOT NULL);
+
+-- T7: a law has text (an extraction that lost the body fails); the shortest real laws are a sentence
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_text_present',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose law_text is under 40 characters'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE LENGTH(law_text) < 40);
+
+-- T7: a Chapter-numbered law has no Public Law citation (a Public Law row may lack one: the source gives none for about 490 laws of volumes 69-110)
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T7_law_citation_matches_type',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Chapter rows carrying a law_citation'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE document_type = 'Chapter' AND law_citation IS NOT NULL);
+
+-- T8: when volume 76 is loaded, the Cuba resolution (Public Law 87-733) is there with its text
+INSERT INTO dq_results
+SELECT 'law', 'statutes_at_large', 'T8_pl_87_733',
+  CASE WHEN present = 0 OR (n = 1 AND has_text) THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Public Law 87-733 (76 Stat. 697) has one row and names the Monroe Doctrine'
+FROM (SELECT COUNT(*) AS n, COALESCE(BOOL_AND(law_text LIKE '%Monroe Doctrine%'), FALSE) AS has_text,
+             (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true) WHERE volume = 76) AS present
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/statutes_at_large', allow_moved_paths := true)
+      WHERE stat_citation = '76 Stat. 697' AND document_type = 'Public Law');
+
+-- ────────────────────────────────────────────────────────────
 -- TABLE: scotus_dockets
 -- ────────────────────────────────────────────────────────────
 
@@ -5717,6 +5838,488 @@ FROM (SELECT COUNT(*) AS n FROM (
         WHERE vote_cast NOT IN ('Yea', 'Nay', 'Aye', 'No', 'Present', 'Not Voting')
           AND COALESCE(legis_num, '') NOT IN ('QUORUM')
           AND COALESCE(vote_question, '') NOT ILIKE '%Election of the Speaker%'));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: exec_fd_filings (OGE executive-branch disclosures)
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year the document was added to OGE's collection. T4/T5 exclude partition
+-- columns 'type' and 'year'.
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END,
+  n, 500, 'Expected at least 500 rows in a full year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+-- T3: sample
+SELECT year, filer_name, agency, position_title, report_kind, date_added, availability
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL in a required column'
+FROM (SELECT COUNT(*) FILTER (WHERE filer_name IS NULL OR report_type IS NULL OR report_kind IS NULL OR date_added IS NULL OR availability IS NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (document_id) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT document_id FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true)
+        WHERE document_id IS NOT NULL
+        GROUP BY document_id HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: exec_fd_assets (OGE executive-branch disclosures)
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year the document was added to OGE's collection. T4/T5 exclude partition
+-- columns 'type' and 'year'.
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END,
+  n, 500, 'Expected at least 500 rows in a full year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+-- T3: sample
+SELECT filer_name, report_kind, part_number, line_number, asset_description, value_range, value_min, income_range
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL in a required column'
+FROM (SELECT COUNT(*) FILTER (WHERE document_id IS NULL OR pdf_url IS NULL OR filer_name IS NULL OR text_source IS NULL OR row_seq IS NULL OR part_number IS NULL OR line_number IS NULL OR asset_description IS NULL OR has_endnote IS NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (document_id, row_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT document_id, row_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true)
+        WHERE document_id IS NOT NULL
+        GROUP BY document_id, row_seq HAVING COUNT(*) > 1));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: exec_fd_transactions (OGE executive-branch disclosures)
+-- ─────────────────────────────────────────────────────────────
+-- Partitioned by year the document was added to OGE's collection. T4/T5 exclude partition
+-- columns 'type' and 'year'.
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T2_row_count',
+  CASE WHEN n >= 500 THEN 'pass' ELSE 'fail' END,
+  n, 500, 'Expected at least 500 rows in a full year'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+-- T3: sample
+SELECT filer_name, report_kind, asset_description, transaction_type, transaction_date, amount_range, amount_min
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a NULL in a required column'
+FROM (SELECT COUNT(*) FILTER (WHERE document_id IS NULL OR pdf_url IS NULL OR filer_name IS NULL OR text_source IS NULL OR row_seq IS NULL OR asset_description IS NULL OR has_endnote IS NULL) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (document_id, row_seq) keys'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT document_id, row_seq FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+        WHERE document_id IS NOT NULL
+        GROUP BY document_id, row_seq HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T7_availability_matches_urls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'A downloadable document has a PDF URL and id; any other has a request URL'
+FROM (SELECT COUNT(*) FILTER (WHERE (availability = 'download') <> (pdf_url IS NOT NULL AND document_id IS NOT NULL) OR (availability <> 'download' AND request_url IS NULL)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T7_president_filings_downloadable',
+  CASE WHEN n >= 1 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'The President has downloadable reports in the collection'
+FROM (SELECT COUNT(*) FILTER (WHERE position_title = 'President' AND availability = 'download') AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_filings', 'T7w_other_kind_rare',
+  CASE WHEN n <= 5 THEN 'pass' ELSE 'warn' END,
+  n, 5, 'Report type labels the provider does not classify'
+FROM (SELECT COUNT(*) FILTER (WHERE report_kind = 'other') AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T7_part_numbers',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'part_number outside 2, 5, 6'
+FROM (SELECT COUNT(*) FILTER (WHERE part_number NOT IN (2, 5, 6)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T7_efiled_values_parsed',
+  CASE WHEN n >= 0.99 THEN 'pass' ELSE 'fail' END,
+  n, 0.99, 'Share of e-filed value brackets with bounds'
+FROM (SELECT COUNT(value_min) FILTER (WHERE text_source = 'efiled') * 1.0 / NULLIF(COUNT(value_range) FILTER (WHERE text_source = 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T7_scanned_values_parsed',
+  CASE WHEN n >= 0.9 THEN 'pass' ELSE 'fail' END,
+  n, 0.9, 'Share of scanned value brackets with bounds'
+FROM (SELECT COUNT(value_min) FILTER (WHERE text_source <> 'efiled') * 1.0 / NULLIF(COUNT(value_range) FILTER (WHERE text_source <> 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_assets', 'T7_bounds_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Inconsistent bracket bounds'
+FROM (SELECT COUNT(*) FILTER (WHERE value_max < value_min OR income_max < income_min OR (value_min IS NULL AND value_max IS NOT NULL)) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_assets', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_type_vocabulary',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Unexpected transaction_type'
+FROM (SELECT COUNT(*) FILTER (WHERE transaction_type NOT IN ('purchase', 'sale', 'exchange')) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+-- An e-filed row may leave type, date or amount blank in the report itself (a "multiple
+-- purchases" line explained in an endnote, an account heading), so the parser check is that every
+-- printed value was read; blanks are bounded separately.
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_efiled_printed_values_read',
+  CASE WHEN n <= 0.002 THEN 'pass' ELSE 'fail' END,
+  n, 0.002, 'Share of e-filed rows with a printed type, date or amount that was not read (a typo in the report, e.g. year 2225, is left null)'
+FROM (SELECT COUNT(*) FILTER (WHERE (transaction_type IS NULL AND transaction_type_text IS NOT NULL)
+          OR (transaction_date IS NULL AND transaction_date_text IS NOT NULL)
+          OR (amount_min IS NULL AND (amount_range IS NOT NULL OR asset_description LIKE '%$_,%'))) * 1.0
+        / NULLIF(COUNT(*), 0) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+      WHERE text_source = 'efiled');
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_efiled_blank_share',
+  CASE WHEN n >= 0.95 THEN 'pass' ELSE 'fail' END,
+  n, 0.95, 'Share of e-filed rows carrying type, date and amount'
+FROM (SELECT COUNT(*) FILTER (WHERE transaction_type IS NOT NULL AND transaction_date IS NOT NULL
+          AND amount_min IS NOT NULL) * 1.0 / NULLIF(COUNT(*), 0) AS n
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+      WHERE text_source = 'efiled');
+
+-- The report numbers its rows from 1, so the highest number is how many it lists; far fewer rows
+-- read than that means lines of a table are being lost.
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_ptr_rows_complete',
+  CASE WHEN n >= 0.9 THEN 'pass' ELSE 'fail' END,
+  n, 0.9, 'Rows read from 278-T reports as a share of the rows they number (row numbers above 5000 are treated as misread)'
+FROM (SELECT SUM(LEAST(read_rows, listed)) * 1.0 / NULLIF(SUM(listed), 0) AS n FROM (
+        SELECT document_id, COUNT(*) AS read_rows,
+          MAX(CASE WHEN TRY_CAST(row_number AS INTEGER) <= 5000 THEN TRY_CAST(row_number AS INTEGER) END) AS listed
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true)
+        WHERE report_kind = 'ptr'
+        GROUP BY document_id));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_scanned_transaction_type_read',
+  CASE WHEN n >= 0.6 THEN 'pass' ELSE 'fail' END,
+  n, 0.6, 'Share of scanned rows with transaction_type read'
+FROM (SELECT COUNT(transaction_type) FILTER (WHERE text_source <> 'efiled') * 1.0 / NULLIF(COUNT(*) FILTER (WHERE text_source <> 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_scanned_transaction_date_read',
+  CASE WHEN n >= 0.75 THEN 'pass' ELSE 'fail' END,
+  n, 0.75, 'Share of scanned rows with transaction_date read'
+FROM (SELECT COUNT(transaction_date) FILTER (WHERE text_source <> 'efiled') * 1.0 / NULLIF(COUNT(*) FILTER (WHERE text_source <> 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_scanned_amount_min_read',
+  CASE WHEN n >= 0.75 THEN 'pass' ELSE 'fail' END,
+  n, 0.75, 'Share of scanned rows with amount_min read'
+FROM (SELECT COUNT(amount_min) FILTER (WHERE text_source <> 'efiled') * 1.0 / NULLIF(COUNT(*) FILTER (WHERE text_source <> 'efiled'), 0) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'exec_fd_transactions', 'T7_no_future_dates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Transaction dated after the document was published'
+FROM (SELECT COUNT(*) FILTER (WHERE transaction_date > date_added) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/exec_fd_transactions', allow_moved_paths := true));
+
+-- ─────────────────────────────────────────────────────────────
+-- federal_bankruptcy_filings
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T1_exists',
+  CASE WHEN n >= 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Table is readable'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T2_row_count',
+  CASE WHEN n >= 93 THEN 'pass' ELSE 'fail' END,
+  n, 93, 'At least one period of districts'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Null key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE period_end IS NULL OR district_code IS NULL OR state_abbr IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (period_end, district_code)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end, district_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T7_districts_per_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Periods without 93 or 94 districts'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) NOT IN (93, 94)));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T7_chapters_within_total',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows whose chapters exceed the total'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE chapter_7_filings + chapter_11_filings + chapter_12_filings + chapter_13_filings + COALESCE(chapter_9_filings, 0) + COALESCE(chapter_15_filings, 0) > total_filings);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T7_business_split',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'warn' END,
+  n, 0, 'Rows where business + nonbusiness differs from the total'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE business_filings + nonbusiness_filings <> total_filings);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T7_chapter_9_15_by_vintage',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Chapter 9/15 nulls on the wrong side of September 2018'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE (period_end >= '2018-09-30') <> (chapter_9_filings IS NOT NULL AND chapter_15_filings IS NOT NULL));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T7_year_matches_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'year differs from period_end'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE CAST(year AS VARCHAR) <> SUBSTR(period_end, 1, 4));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T3_sample',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Vermont rows readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true) WHERE district_code = 'VT' LIMIT 5));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+-- National figures printed by the Courts: 12 months ending 2015-12-31 and 2025-12-31 (total and chapter 12).
+-- A period outside the loaded years contributes no row and is not checked.
+INSERT INTO dq_results
+SELECT 'law', 'federal_bankruptcy_filings', 'T8_published_national_totals',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Loaded periods whose national sums differ from the published figures'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT period_end, SUM(total_filings) AS total, SUM(chapter_12_filings) AS ch12
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_bankruptcy_filings', allow_moved_paths := true)
+        GROUP BY period_end) s
+      JOIN (VALUES ('2015-12-31', 844495, 407), ('2025-12-31', 574314, 315)) p(period_end, total, ch12) USING (period_end)
+      WHERE s.total <> p.total OR s.ch12 <> p.ch12);
+
+-- ─────────────────────────────────────────────────────────────
+-- federal_district_court_profiles
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T1_exists',
+  CASE WHEN n >= 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Table is readable'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T2_row_count',
+  CASE WHEN n >= 93 THEN 'pass' ELSE 'fail' END,
+  n, 93, 'At least one period of districts'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T3_sample',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END,
+  n, 1, 'Vermont rows readable'
+FROM (SELECT COUNT(*) AS n FROM (SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE district_code = 'VT' LIMIT 5));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END,
+  cnt, 0,
+  CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (
+  SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true))
+  WHERE approx_unique <= 1 AND null_percentage < 100.0
+    AND column_name NOT IN ('type', 'year')
+);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Null key columns'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE period_end IS NULL OR district_code IS NULL OR state_abbr IS NULL OR filings IS NULL);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T6_pk_unique',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (period_end, district_code)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end, district_code FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1, 2 HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_districts_per_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Periods without 94 districts (93 for 2024-12-31)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1 HAVING COUNT(*) <> CASE WHEN period_end = '2024-12-31' THEN 93 ELSE 94 END));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_judgeships_national',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Periods whose judgeships do not sum to a national total near 677'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY 1 HAVING SUM(authorized_judgeships) NOT BETWEEN 660 AND 760));
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_over_3_years_pct_range',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Percentages outside 0-100'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE civil_cases_over_3_years_pct < 0 OR civil_cases_over_3_years_pct > 100);
+
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T7_year_matches_period',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'year differs from period_end'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) WHERE CAST(year AS VARCHAR) <> SUBSTR(period_end, 1, 4));
+
+-- National figures on the profile files' own National sheet: filings and civil cases over 3 years old.
+-- A period outside the loaded years contributes no row and is not checked.
+INSERT INTO dq_results
+SELECT 'law', 'federal_district_court_profiles', 'T8_published_national_totals',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Loaded periods whose national sums differ from the published figures'
+FROM (SELECT COUNT(*) AS n FROM (SELECT period_end, SUM(filings) AS f, SUM(civil_cases_over_3_years) AS o FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/federal_district_court_profiles', allow_moved_paths := true) GROUP BY period_end) s
+      JOIN (VALUES ('2019-12-31', 412820, 57889), ('2021-06-30', 469750, 68193)) p(period_end, f, o) USING (period_end)
+      WHERE s.f <> p.f OR s.o <> p.o);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: federal_civil_filings

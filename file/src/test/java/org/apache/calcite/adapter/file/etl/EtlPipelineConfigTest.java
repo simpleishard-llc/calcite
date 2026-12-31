@@ -262,7 +262,7 @@ class EtlPipelineConfigTest {
         defaults.getTransientErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
         defaults.getNotFoundAction());
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN,
         defaults.getApiErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.FAIL,
         defaults.getAuthErrorAction());

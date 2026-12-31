@@ -16,6 +16,8 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,10 +31,13 @@ import java.util.regex.Pattern;
  * shape — a URL reaches diagnostics from several places, and the one that gets missed is the one
  * that leaks — so redaction happens here and the callers pass everything through it.
  *
- * <p>Matching is on the parameter NAME, not on the value's shape. A key is just an opaque token;
- * there is nothing about the value itself that reliably distinguishes it from a legitimate
- * identifier, so any attempt to detect "secret-looking" values either misses real keys or redacts
- * real data. The name is the only trustworthy signal.
+ * <p>Matching is on a NAME, never on the value's shape. A key is just an opaque token; there is
+ * nothing about the value itself that reliably distinguishes it from a legitimate identifier, so
+ * any attempt to detect "secret-looking" values either misses real keys or redacts real data.
+ * Two names are trustworthy: the query parameter or header that carries the value, and the
+ * configuration variable it was resolved from. The second covers a credential placed where the
+ * request itself names nothing, such as a URL path segment or a request body: the resolver
+ * {@linkplain #registerVariable registers} the value, and it is masked wherever it appears.
  */
 public final class SecretRedaction {
 
@@ -60,9 +65,33 @@ public final class SecretRedaction {
           + "([^\\s,;]+)",
           Pattern.CASE_INSENSITIVE);
 
+  /** Configuration variables whose value is a credential. */
+  private static final Pattern CREDENTIAL_VARIABLE =
+      Pattern.compile(".*_(?:KEY|KEY_ID|TOKEN|SECRET|PASSWORD)|API_DATA_GOV",
+          Pattern.CASE_INSENSITIVE);
+
+  /**
+   * Shorter values are not registered. Issued API keys and tokens are far longer, while masking
+   * every occurrence of a short string would blank ordinary words and period labels in
+   * diagnostics.
+   */
+  private static final int MIN_REGISTERED_LENGTH = 8;
+
+  private static final Set<String> REGISTERED_VALUES = new CopyOnWriteArraySet<>();
+
   private static final String MASK = "<redacted>";
 
   private SecretRedaction() {
+  }
+
+  /**
+   * Records {@code value} for masking when {@code name} is that of a credential variable.
+   */
+  static void registerVariable(String name, String value) {
+    if (value != null && value.length() >= MIN_REGISTERED_LENGTH
+        && CREDENTIAL_VARIABLE.matcher(name).matches()) {
+      REGISTERED_VALUES.add(value);
+    }
   }
 
   /**
@@ -77,6 +106,9 @@ public final class SecretRedaction {
       return text;
     }
     String result = text;
+    for (String value : REGISTERED_VALUES) {
+      result = result.replace(value, MASK);
+    }
     Matcher param = CREDENTIAL_PARAM.matcher(result);
     if (param.find()) {
       result = param.reset().replaceAll("$1" + MASK);

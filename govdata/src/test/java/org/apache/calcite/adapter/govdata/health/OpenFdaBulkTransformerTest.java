@@ -19,8 +19,10 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -55,17 +57,17 @@ class OpenFdaBulkTransformerTest {
   }
 
   @Test void faersPartitionBulkZipProducesRows() throws Exception {
-    // One real FAERS quarter partition (~6k records) — proves the partition-file path too.
+    // A real quarter in which openFDA publishes some reports twice, across and within files.
     Iterator<Map<String, Object>> rows = new FdaAdverseEventsResponseTransformer()
-        .fetchAndTransform(
-            ctx("https://download.open.fda.gov/drug/event/2024q1/drug-event-0001-of-0030.json.zip"));
-    Map<String, Object> first = rows.next();
-    assertNotNull(first.get("safety_report_id"), "row has safety_report_id");
-    int count = 1;
+        .fetchAndTransform(ctx("https://download.open.fda.gov/drug/event/2010q1/"));
+    Set<Object> ids = new HashSet<Object>();
+    int count = 0;
     while (rows.hasNext()) {
-      rows.next();
+      Object id = rows.next().get("safety_report_id");
+      assertNotNull(id, "row has safety_report_id");
+      assertTrue(ids.add(id), "report " + id + " produced twice");
       count++;
     }
-    assertTrue(count > 1000, "FAERS partition should yield thousands of rows, got " + count);
+    assertTrue(count > 100000, "2010q1 should yield over 100k reports, got " + count);
   }
 }

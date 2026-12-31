@@ -788,6 +788,12 @@ public class EtlPipelineConfig {
       this.apiErrorRetryDays = builder.apiErrorRetryDays;
     }
 
+    /**
+     * What a batch does once its retries are spent. {@code apiErrorAction} defaults to WARN: a
+     * 5xx that outlasts its retries is a failed batch (counted failed, named in the result, the
+     * other batches continue and the partition keeps its prior rows). SKIP is for an answer that
+     * says there is nothing to fetch and must be set explicitly.
+     */
     public enum ErrorAction {
       FAIL, SKIP, WARN, RETRY
     }
@@ -796,7 +802,7 @@ public class EtlPipelineConfig {
       return new Builder()
           .transientErrorAction(ErrorAction.RETRY)
           .notFoundAction(ErrorAction.SKIP)
-          .apiErrorAction(ErrorAction.SKIP)
+          .apiErrorAction(ErrorAction.WARN)
           .authErrorAction(ErrorAction.FAIL)
           .transientRetries(3)
           .transientBackoffMs(1000)
@@ -890,7 +896,7 @@ public class EtlPipelineConfig {
     public static class Builder {
       private ErrorAction transientErrorAction = ErrorAction.RETRY;
       private ErrorAction notFoundAction = ErrorAction.SKIP;
-      private ErrorAction apiErrorAction = ErrorAction.SKIP;
+      private ErrorAction apiErrorAction = ErrorAction.WARN;
       private ErrorAction authErrorAction = ErrorAction.FAIL;
       private int transientRetries = 3;
       private long transientBackoffMs = 1000;

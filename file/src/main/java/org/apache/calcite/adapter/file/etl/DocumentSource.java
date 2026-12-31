@@ -224,6 +224,7 @@ public class DocumentSource {
         if (replacement == null) {
           replacement = System.getProperty(envVar, "");
         }
+        SecretRedaction.registerVariable(envVar, replacement);
       } else {
         // Regular variable
         replacement = variables.get(varName);

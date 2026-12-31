@@ -243,6 +243,11 @@ partitionedTables:
       name rather than fuzzy-matching sponsor_name against sec company facts or
       ref.gleif_entities.legal_name by hand.
 
+      For review times of novel drugs (new molecular entities and new biologics) use
+      fda_novel_drug_approvals, which carries FDA's own receipt date, approval date and review
+      designation for every one; fda_approval_review_times is missing the receipt date on
+      resubmitted applications.
+
     columns:
       - name: application_number
         type: string
@@ -511,7 +516,9 @@ partitionedTables:
       no receipt date: those rows stay with a null received_date and letter_status saying why,
       so coverage by approval year is measurable. Only CDER letters hosted on accessdata.fda.gov
       are read; a BLA whose letter is not linked there has letter_status NO_LETTER_LINKED.
-      FK to fda_drug_approvals.application_number.
+      FK to fda_drug_approvals.application_number. For review times of novel drugs (new molecular
+      entities and new biologics) use fda_novel_drug_approvals: FDA publishes the receipt date for
+      every one, which a resubmitted application's letter here does not name.
 
     columns:
       - name: application_number
@@ -600,6 +607,188 @@ partitionedTables:
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.drugsfda"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # FDA NOVEL DRUG APPROVALS — CDER's own compilation of NME and new-biologic approvals
+  # ==========================================================================
+  - name: fda_novel_drug_approvals
+    pattern: "type=fda_novel_drug_approvals"
+    freshness:
+      type: last_modified
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      FDA CDER's compilation of Novel Drug Approvals: every new molecular entity (NDA) and new
+      therapeutic biologic (BLA) approved from 1985 on, one row per approval, with the date FDA
+      received the application, the approval date and the review designation (Standard or one of
+      the Priority variants) as FDA publishes them. Use this table, not
+      fda_approval_review_times, for review times of novel drugs: FDA states the receipt date
+      for every approval, while fda_approval_review_times reads it from the approval letter,
+      which for a resubmitted application does not name the original receipt, so its review_days
+      is missing on a non-random share of novel drugs and its medians skew. review_days here is
+      receipt_date to approval_date. review_designation keeps FDA's text ('Priority (used
+      priority review voucher)', 'Priority (indication [A] only)' are priority variants);
+      review_priority folds every variant to PRIORITY. Also carries FDA's orphan, accelerated
+      approval, breakthrough, fast track, QIDP and priority-review-voucher flags. Novel drugs only: generics,
+      supplements and non-novel NDAs are in fda_drug_approvals and fda_approval_review_times.
+      application_number is the NDA/BLA number in fda_drug_approvals form (NDA020240); an
+      approval covering several application numbers carries the extras in application_number_2/3.
+      Source: https://www.fda.gov/media/177921/download (the workbook is replaced in place as FDA
+      adds approvals; the media id is the publication's, so re-check it if the download 404s).
+
+    columns:
+      - name: application_number
+        type: string
+        nullable: false
+        comment: "Application number in fda_drug_approvals form, e.g. NDA020240 or BLA125160 (the workbook publishes the bare number plus an NDA/BLA column) \u2014 PK; joins to fda_drug_approvals.application_number and fda_approval_review_times.application_number"
+      - name: application_type
+        type: string
+        nullable: false
+        comment: "NDA or BLA"
+      - name: application_number_2
+        type: string
+        nullable: true
+        comment: "Second application number the same approval covers (e.g. a companion strength or combination product), same NDA/BLA form; NULL when none"
+      - name: application_number_3
+        type: string
+        nullable: true
+        comment: "Third application number the same approval covers; NULL when none"
+      - name: proprietary_name
+        type: string
+        nullable: false
+        comment: "Brand name as published"
+      - name: active_ingredient
+        type: string
+        nullable: true
+        comment: "Active ingredient or moiety as published"
+      - name: applicant
+        type: string
+        nullable: true
+        comment: "Applicant (sponsor) as published"
+      - name: dosage_form_1
+        type: string
+        nullable: true
+        comment: "First dosage form"
+      - name: route_of_administration_1
+        type: string
+        nullable: true
+        comment: "Route of administration of the first dosage form"
+      - name: dosage_form_2
+        type: string
+        nullable: true
+        comment: "Second dosage form, for a multi-form or co-packaged product"
+      - name: route_of_administration_2
+        type: string
+        nullable: true
+        comment: "Route of administration of the second dosage form"
+      - name: dosage_form_3
+        type: string
+        nullable: true
+        comment: "Third dosage form"
+      - name: route_of_administration_3
+        type: string
+        nullable: true
+        comment: "Route of administration of the third dosage form"
+      - name: receipt_date
+        type: date
+        nullable: true
+        comment: "Date FDA received the application (the first submission), as published in the compilation"
+      - name: approval_date
+        type: date
+        nullable: true
+        comment: "Date FDA approved the application"
+      - name: review_days
+        type: long
+        nullable: true
+        comment: "Days from receipt_date to approval_date, the full clock from original submission; includes time spent resubmitting after a complete response. NULL when either date is missing"
+      - name: approval_year
+        type: integer
+        nullable: true
+        comment: "Approval year as published (1985 on)"
+      - name: abbreviated_indications
+        type: string
+        nullable: true
+        comment: "FDA abbreviated indication(s)"
+      - name: approved_uses
+        type: string
+        nullable: true
+        comment: "Approved use(s), the indication text"
+      - name: review_designation
+        type: string
+        nullable: true
+        comment: "Review designation exactly as published: 'Standard', 'Priority', 'Priority (used priority review voucher)', 'Priority (indication [A] only)' or 'Priority (indication [B] only)'. The variants change a priority median, so filter on the text you mean"
+      - name: review_priority
+        type: string
+        nullable: true
+        comment: "PRIORITY when review_designation starts with 'Priority' (any variant), else STANDARD; same vocabulary as fda_approval_review_times.review_priority"
+      - name: orphan_drug_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: accelerated_approval
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: breakthrough_therapy_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published (designation exists from 2012)"
+      - name: fast_track_designation
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: qualified_infectious_disease_product
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published (designation exists from 2012)"
+      - name: issued_priority_review_voucher
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: redeemed_priority_review_voucher
+        type: string
+        nullable: true
+        comment: "Yes, No or N/A as published"
+      - name: notes
+        type: string
+        nullable: true
+        comment: "FDA's note, e.g. an NDA product transitioned to a BLA under the BPCI Act or assigned a new license number"
+
+    source:
+      type: http
+      url: "https://www.fda.gov/media/177921/download"
+      method: GET
+      response:
+        format: TEXT   # FdaNovelDrugApprovalsTransformer re-downloads the XLSX and emits JSON rows
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.FdaNovelDrugApprovalsTransformer"
+
+    dimensions:
+      type:
+        - fda_novel_drug_approvals
 
     materialize:
       enabled: true
@@ -1439,13 +1628,118 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
+  # OECD HEALTH EXPENDITURE — System of Health Accounts, by country and year
+  # ==========================================================================
+  - name: oecd_health_expenditure
+    timeColumn: year  # observation year (SDMX TIME_PERIOD)
+    # Annual series revised every release (OECD restates back years), so gate on content hash.
+    freshness:
+      type: hash
+    pattern: "type=oecd_health_expenditure"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+
+    comment: >
+      Current health expenditure by country and year from the OECD System of Health Accounts
+      (SHA), dataflow OECD.ELS.HD DSD_SHA@DF_SHA on the keyless OECD Data Explorer SDMX API.
+      Long format, annual, 1970 onward where a country reports (about 60 reference areas: OECD
+      members, partners and aggregates such as OECD and EU27). Use it for cross-country
+      comparisons that the domestic NHE/CMS tables cannot answer, e.g. "does the U.S. spend more
+      per person than other wealthy countries". Total expenditure is financing_scheme = '_T';
+      the other rows split it by financing scheme (HF1 government and compulsory schemes, HF2
+      voluntary, HF3 household out-of-pocket, with HF11/HF12/HF121/HF21/HF22/HF23/HF31
+      sub-schemes). Each row carries one unit_measure: PT_B1GQ (percent of GDP), USD_PPP_PS (US
+      dollars per person, purchasing-power-parity adjusted) or PT_EXP_HLTH (percent of total
+      current expenditure). USD_PPP_PS is published on two price bases: 'V' current prices and
+      'Q' constant prices (price-base year set by OECD); other units have price_base '_Z'
+      (not applicable). Filter to one unit_measure and price_base before comparing or summing;
+      never add values across units, schemes or price bases. ref_area is the ISO 3166-1 alpha-3
+      country code (aggregates use OECD codes). Scoped to the all-function, all-provider total
+      (function, provider, mode of provision all '_T'); the spending breakdown by health function
+      and provider in the same dataflow is a documented follow-on, not ingested here.
+
+    columns:
+      - name: ref_area
+        type: string
+        nullable: false
+        expression: 'src."REF_AREA"'
+        comment: ISO 3166-1 alpha-3 country code (OECD codes for aggregates such as OECD, EU27)
+      - name: year
+        type: integer
+        nullable: false
+        expression: 'TRY_CAST(src."TIME_PERIOD" AS INTEGER)'
+        comment: Calendar year of the observation
+      - name: financing_scheme
+        type: string
+        nullable: false
+        expression: 'src."FINANCING_SCHEME"'
+        comment: "SHA financing scheme code; '_T' is total current health expenditure, HF1 government/compulsory, HF2 voluntary, HF3 household out-of-pocket"
+      - name: unit_measure
+        type: string
+        nullable: false
+        expression: 'src."UNIT_MEASURE"'
+        comment: "PT_B1GQ percent of GDP, USD_PPP_PS US dollars per person (PPP), PT_EXP_HLTH percent of total current expenditure"
+      - name: price_base
+        type: string
+        nullable: false
+        expression: 'src."PRICE_BASE"'
+        comment: "'V' current prices, 'Q' constant prices, '_Z' not applicable (ratio units)"
+      - name: value
+        type: double
+        nullable: true
+        expression: 'TRY_CAST(src."OBS_VALUE" AS DOUBLE)'
+        comment: Observed value in unit_measure
+      - name: obs_status
+        type: string
+        nullable: true
+        expression: "NULLIF(src.\"OBS_STATUS\", '')"
+        comment: OECD observation status flag (e.g. E estimated, P provisional, B break in series); null when none
+
+    source:
+      type: http
+      url: "https://sdmx.oecd.org/public/rest/data/OECD.ELS.HD,DSD_SHA@DF_SHA,/.A.EXP_HEALTH.PT_B1GQ+USD_PPP_PS+PT_EXP_HLTH.._Z._T._T._T._Z._Z.?startPeriod=1970"
+      method: GET
+      headers:
+        Accept: "application/vnd.sdmx.data+csv;version=2.0.0"
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 0.5
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - oecd_health_expenditure
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
   # FDA ADVERSE EVENTS — FAERS reports, bulk partition ZIPs (download.open.fda.gov)
   # Full snapshot: each reload loads every partition in download.json from 2010 onward
   # ==========================================================================
   - name: fda_adverse_events
     timeColumn: receive_year  # observation time; this table has no column named 'year'
     pattern: "type=fda_adverse_events"
-    # DQ sample cap per partition file (GOVDATA_DQ mode); the dimension also samples the files.
+    # DQ sample cap per quarter (GOVDATA_DQ mode); the dimension also samples the quarters.
     dqRowLimit: 2000
     observedCoverage:  # auto-generated by update-coverage-metadata.sh — do not hand-edit
       minYear: 1986
@@ -1473,17 +1767,18 @@ partitionedTables:
       FDA Adverse Event Reporting System (FAERS). One row per report; reactions
       are comma-joined from the MedDRA reaction list. Ingested from openFDA bulk
       partition ZIPs on download.open.fda.gov (no API key, no pagination cap) — one
-      quarter-partition file per request, every file in download.json published for
+      publication quarter per load unit, every file in download.json published for
       2010q1 onward plus the files with no quarter, independent of the run's year window.
       The files published for 2004-2009 are not loaded, so the table holds fewer reports than
-      openFDA's drug/event total.
+      openFDA's drug/event total. Where openFDA publishes a report twice in a quarter, only the
+      entry with the later transmission date is loaded.
       Joins to fda_ndc_products on primary_drug name (text).
 
     columns:
       - name: safety_report_id
         type: string
         nullable: false
-        comment: FAERS safety report ID — PK
+        comment: FAERS safety report ID — PK, one row per report
       - name: receive_date
         type: string
         nullable: true
@@ -1536,15 +1831,15 @@ partitionedTables:
     source:
       type: http
       # Bulk partition ZIPs from openFDA's unthrottled download host (no API key, no 26k skip
-      # cap). OpenFdaPartitionResolver enumerates the covered drug/event partition files in
-      # download.json into the partition_file dimension; {partition_file} is the full URL. The
-      # streaming responseTransformer makes the only request for each file, then unzips and
-      # streams its results[].
-      url: "{partition_file}"
+      # cap). OpenFdaPartitionResolver enumerates the publication quarters of the covered
+      # drug/event files in download.json into the publication_quarter dimension;
+      # {publication_quarter} is the quarter's directory URL. The streaming responseTransformer
+      # downloads each of the quarter's files once and streams one row per report.
+      url: "{publication_quarter}"
       method: GET
       response:
         format: TEXT
-      # A reload commits only when every file loads, so one file waits out a throttle (5 s
+      # A reload commits only when every quarter loads, so one file waits out a throttle (5 s
       # doubling to 60 s, about 9 minutes in total) before it fails.
       rateLimit:
         requestsPerSecond: 5.0
@@ -1561,14 +1856,16 @@ partitionedTables:
     dimensions:
       type:
         - fda_adverse_events
-      partition_file:
+      publication_quarter:
         type: custom
         resolver: "org.apache.calcite.adapter.govdata.health.OpenFdaPartitionResolver"
         properties:
           endpoint: "results.drug.event"
+          # One value per quarter directory: duplicate reports are resolved within a quarter.
+          groupByQuarter: "true"
           # Fixed coverage floor on the publication quarter, whatever the run window.
           minYear: "2010"
-          # DQ loads one file from each of this many years across the covered span.
+          # DQ loads one quarter from each of this many years across the covered span.
           dqMode: "${GOVDATA_DQ:false}"
           dqSampleYears: "4"
 
@@ -5561,11 +5858,10 @@ partitionedTables:
       Sexually Transmitted Disease Morbidity (reported case counts) by state, year, and
       disease, 1984-2014, from CDC WONDER database D127. CDC WONDER stopped updating this
       database after 2014 — it is a historical archive, not a live surveillance feed; current
-      STI surveillance is published outside WONDER (e.g. NCHHSTP AtlasPlus). No STI data
-      exists elsewhere in govdata.
+      STI surveillance (2000 onward) is in cdc_sti_surveillance.
     columns:
       - name: year
-        comment: "Data year, 1984-2014 (CDC WONDER's STD Morbidity database was not updated past 2014; current STI surveillance lives outside WONDER, e.g. NCHHSTP AtlasPlus)"
+        comment: "Data year, 1984-2014 (CDC WONDER's STD Morbidity database was not updated past 2014; STI surveillance from 2000 onward is in cdc_sti_surveillance)"
         type: VARCHAR
         nullable: true
       - name: state
@@ -5685,6 +5981,160 @@ partitionedTables:
       iceberg:
         <<: *compaction_defaults
         catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  # ==========================================================================
+  # CDC STI SURVEILLANCE — NCHHSTP AtlasPlus (finalized annual cases and rates)
+  # ==========================================================================
+  - name: cdc_sti_surveillance
+    comment: >
+      Annual reportable sexually transmitted infection (STI / STD) surveillance from CDC
+      NCHHSTP AtlasPlus: chlamydia, gonorrhea, primary and secondary syphilis, early latent
+      syphilis, late or unknown duration syphilis and congenital syphilis — reported cases
+      and rates per 100,000, 2000 onward. National and state rows for all six; county rows
+      (county FIPS) for all but congenital syphilis, which CDC publishes nationally and by
+      state only, as a rate per 100,000 live births. National and state rows also break out
+      by sex, age group and race/ethnicity, one dimension at a time (not congenital). A
+      total-row query filters sex = 'Both sexes', age_group = 'All age groups' and
+      race_ethnicity = 'All races/ethnicities'. There is no all-stage total syphilis row.
+      CDC releases a year in stages: 2024 is published nationally (provisional as of August
+      2025) while its state and county rows read 'Data not available' until CDC finalizes
+      it; refreshed monthly. Complements cdc_nndss_weekly (provisional weekly counts) and
+      cdc_wonder_std_morbidity (frozen at 2014). Source: public AtlasPlus web service at
+      gis.cdc.gov/api/AtlasPlus (no key; not a documented API, so re-verify if it fails).
+    pattern: "type=cdc_sti_surveillance/year=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+
+    dimensions:
+      type:
+        - cdc_sti_surveillance
+      # Cache-busters only (CDC revises and back-fills years): one full re-read per month.
+      release_year: ["${GOVDATA_CURRENT_YEAR}"]
+      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+
+    columns:
+      - name: type
+        type: string
+        nullable: false
+        comment: >
+          Constant record-type discriminator cdc_sti_surveillance
+      - name: year
+        type: integer
+        nullable: false
+        comment: >
+          Calendar year of diagnosis/report, 2000 onward; a year lands here once CDC offers it in AtlasPlus (national figures can precede state and county figures)
+      - name: indicator_code
+        type: integer
+        nullable: false
+        comment: >
+          AtlasPlus indicator id — 206 Chlamydia, 207 Gonorrhea, 208 Primary and Secondary Syphilis, 213 Early Non-Primary Non-Secondary Syphilis, 290 Unknown Duration or Late Syphilis, 214 Congenital Syphilis
+      - name: disease
+        type: string
+        nullable: false
+        comment: >
+          Disease name as CDC labels it: 'Chlamydia', 'Gonorrhea', 'Primary and Secondary Syphilis', 'Early Non-Primary, Non-Secondary Syphilis', 'Unknown Duration or Late Syphilis' or 'Congenital Syphilis'
+      - name: geo_level
+        type: string
+        nullable: false
+        comment: >
+          'national', 'state' (includes DC and territories) or 'county'. Always filter on one level; levels overlap
+      - name: geo_name
+        type: string
+        nullable: false
+        comment: >
+          Geography name as CDC labels it, e.g. 'United States', 'Texas', 'Tarrant County, TX'
+      - name: state_fips
+        type: string
+        nullable: true
+        comment: >
+          2-digit state FIPS code; null on national rows. FK to geo.states.state_fips
+      - name: county_fips
+        type: string
+        nullable: true
+        comment: >
+          5-digit county FIPS code on county rows, otherwise null. FK to geo.counties.county_fips. Connecticut appears both as its former counties and as planning regions; each year carries values under one set
+      - name: sex
+        type: string
+        nullable: false
+        comment: >
+          'Both sexes', 'Male' or 'Female'. Male/Female rows exist at national and state level only
+      - name: age_group
+        type: string
+        nullable: false
+        comment: >
+          'All age groups', or one of the non-overlapping groups 0-14, 15-19, 20-24, 25-29, 30-34, 35-39, 40-44, 45-54, 55-64, 65+, Unknown (national and state only)
+      - name: race_ethnicity
+        type: string
+        nullable: false
+        comment: >
+          'All races/ethnicities', or one race/ethnicity group (national and state only)
+      - name: cases
+        type: long
+        nullable: true
+        comment: >
+          Reported case count; may be null when data_status is not 'Not Suppressed'. On 'Unknown' age or race rows CDC gives the count with data_status 'Data not available', which there refers to the rate (no denominator)
+      - name: rate_per_100k
+        type: double
+        nullable: true
+        comment: >
+          Rate per 100,000 of rate_denominator. For Congenital Syphilis this is per 100,000 live births, not per 100,000 population
+      - name: rate_denominator
+        type: string
+        nullable: false
+        comment: >
+          'live births' for Congenital Syphilis, 'population' for every other disease
+      - name: denominator_count
+        type: long
+        nullable: true
+        comment: >
+          Population (or, for national congenital syphilis, live births) behind the rate, where CDC publishes it; null on state congenital syphilis rows
+      - name: data_status
+        type: string
+        nullable: false
+        comment: >
+          CDC's availability flag: 'Not Suppressed', 'Data suppressed', 'Data not available' or 'No reported cases'. Check it before reading a null as zero
+
+    source:
+      type: http
+      url: "https://gis.cdc.gov/api/AtlasPlus"
+      headers:
+        User-Agent: "calcite-govdata"
+      rateLimit:
+        requestsPerSecond: 1
+        maxRetries: 4
+        retryBackoffMs: 10000
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcAtlasStiProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=cdc_sti_surveillance/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -6435,6 +6885,664 @@ partitionedTables:
       iceberg:
         <<: *compaction_defaults
         catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_deaths_by_icd10_code
+    comment: >
+      National U.S. deaths by year and individual ICD-10 underlying-cause code (the finest level
+      CDC WONDER publishes, e.g. O00.1 tubal pregnancy, I21.9 acute myocardial infarction), all
+      chapters, 1999 onward, from NVSS via CDC WONDER databases D76 (years through 2017,
+      bridged race) and D158 (2018 onward, single race). Underlying cause only: one cause per
+      death. Counts of 1-9 are suppressed by CDC, so summing codes up to a category or chapter
+      undercounts it; for pregnancy-with-abortive-outcome category totals (O00 ectopic pregnancy
+      etc.) use cdc_wonder_deaths_by_pregnancy_category. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: icd_code
+        type: string
+        nullable: false
+        comment: "ICD-10 code, e.g. O00.1; three characters where the category has no subdivision (I64, C61)"
+      - name: cause
+        type: string
+        nullable: false
+        comment: "CDC WONDER cause-of-death title for the code"
+      - name: icd_category
+        type: string
+        nullable: false
+        comment: "First three characters of icd_code, e.g. O00"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_icd10_code"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_icd10_code
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_deaths_by_113_cause
+    comment: >
+      National U.S. deaths by year and the NCHS ICD-10 113 Selected Causes of Death list,
+      underlying cause, 1999 onward, from CDC WONDER databases D76 (years through 2017) and
+      D158 (2018 onward). The list is hierarchical: rows at hierarchy_level 2 and deeper are
+      subsets of a shallower row, so do not sum across levels. National only; state-level
+      113-cause data through 2017 is in cdc_mortality.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "113 Cause List title without its ICD-10 code range"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09. NULL only for 'All other diseases (Residual)'"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "Depth in the 113 list; 1 is a top-level cause"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_113_cause"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_113_cause
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+
+  - name: cdc_wonder_deaths_by_113_cause_age
+    comment: >
+      National U.S. deaths by year, NCHS ICD-10 113 Selected Causes of Death list and
+      ten-year age group, underlying cause, 1999 onward, from CDC WONDER databases D76 (years
+      through 2017) and D158 (2018 onward). Use it for age-specific questions on a cause, e.g.
+      drowning (W65-W74) deaths of children aged 1-4 or 5-14. The cause list is hierarchical:
+      rows at hierarchy_level 2 and deeper are subsets of a shallower row, so do not sum across
+      levels. Counts of 1-9 are suppressed (deaths NULL), so summing age groups can undercount
+      a cause; the all-age total is in cdc_wonder_deaths_by_113_cause. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "113 Cause List title without its ICD-10 code range"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published, e.g. A00-A09. NULL only for 'All other diseases (Residual)'"
+      - name: age_group
+        type: string
+        nullable: false
+        comment: "CDC ten-year age group as published, e.g. '< 1 year', '1-4 years', '5-14 years', '85+ years', 'Not Stated'"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "Depth in the 113 list; 1 is a top-level cause"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: true
+        comment: "National population denominator for the year. NULL for age_group Not Stated: WONDER publishes no population for deaths of unknown age"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_113_cause_age"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_113_cause_age
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+  - name: cdc_wonder_deaths_by_pregnancy_category
+    comment: >
+      National U.S. deaths by year for each three-character ICD-10 category of pregnancy with
+      abortive outcome (O00 ectopic pregnancy, O01-O02 molar and other abnormal conception,
+      O03-O06 abortion, O07 failed abortion), 1999 onward, counted two ways:
+      cause_basis 'underlying' (the underlying cause of death) and 'any_mention' (the category
+      listed anywhere on the death certificate, CDC WONDER Multiple Cause of Death). Each total
+      is queried as a category, so it includes the deaths whose individual codes are suppressed.
+      Always filter on one cause_basis; any_mention counts overlap across categories. Sources:
+      D76/D77 for years through 2017, D158/D157 from 2018. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: cause_basis
+        type: string
+        nullable: false
+        comment: "underlying or any_mention"
+      - name: icd_category
+        type: string
+        nullable: false
+        comment: "Three-character ICD-10 category, O00-O07"
+      - name: category_name
+        type: string
+        nullable: false
+        comment: "ICD-10 title of the category"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A year/cause with zero deaths has no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed or flagged Unreliable by CDC (fewer than 20 deaths)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158 (underlying), D77 or D157 (any_mention)"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_pregnancy_category"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderIcd10DataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderIcd10DataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderIcd10DataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_pregnancy_category
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_deaths_by_race_sex
+    comment: >
+      National U.S. death rates by race and sex: deaths, population, crude rate and age-adjusted
+      death rate per 100,000 (2000 U.S. standard population) by year, Hispanic origin, race and
+      sex, 1999 onward, for all causes and for each of the NCHS ICD-10 113 Selected Causes of
+      Death (heart disease, cancer, stroke, diabetes, homicide, suicide, accidents, HIV and
+      others). Underlying cause, from NVSS via CDC WONDER databases D76 (years through 2017) and
+      D158 (2018 onward). Use it for the Black-white mortality gap and other racial and ethnic
+      mortality disparities. Every query must pick ONE hispanic_origin value: 'All origins' is
+      the total and the other three are its parts. Pick one cause_113 too: 'All causes' is the
+      total, and the cause list is hierarchical. Race categories change between 2017 and 2018
+      (race_classification: bridged-race, four groups, then single-race, six groups), so a trend
+      across that boundary compares slightly different populations. Rates cannot be summed or
+      averaged across groups. For all-cause rates by race before 1999 (back to 1900) use
+      nchs_death_rates_life_expectancy. National only.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: hispanic_origin
+        type: string
+        nullable: false
+        comment: "All origins, Hispanic or Latino, Not Hispanic or Latino, or Not Stated. 'All origins' is the sum of the other three; filter to one value"
+      - name: race
+        type: string
+        nullable: false
+        comment: "Race as CDC WONDER publishes it. Years through 2017: American Indian or Alaska Native, Asian or Pacific Islander, Black or African American, White (bridged race). 2018 onward: American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, White, More than one race (single race)"
+      - name: sex
+        type: string
+        nullable: false
+        comment: "Female, Male, or Both sexes. 'Both sexes' rows exist only for cause_113 = 'All causes'"
+      - name: cause_113
+        type: string
+        nullable: false
+        comment: "'All causes', or a 113 Cause List title without its ICD-10 code range, e.g. 'Diseases of heart', 'Malignant neoplasms', 'Assault (homicide)'"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 codes the cause covers, as published. NULL for 'All causes' and 'All other diseases (Residual)'"
+      - name: hierarchy_level
+        type: integer
+        nullable: false
+        comment: "0 for 'All causes'; otherwise depth in the 113 list, where 1 is a top-level cause. Do not sum across levels"
+      - name: is_rankable
+        type: boolean
+        nullable: false
+        comment: "True for causes NCHS marks as eligible for leading-cause-of-death ranking"
+      - name: deaths
+        type: bigint
+        nullable: true
+        comment: "National death count. NULL when CDC suppresses it (1-9 deaths; see is_suppressed). A group with zero deaths for a cause may have no row"
+      - name: is_suppressed
+        type: boolean
+        nullable: false
+        comment: "True when CDC WONDER withholds the count because it is 1-9 deaths"
+      - name: population
+        type: bigint
+        nullable: true
+        comment: "National population of the year, Hispanic origin, race and sex group. NULL when hispanic_origin is 'Not Stated'"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when suppressed, flagged Unreliable by CDC (fewer than 20 deaths), or hispanic_origin is 'Not Stated'"
+      - name: age_adjusted_rate
+        type: double
+        nullable: true
+        comment: "Age-adjusted deaths per 100,000, 2000 U.S. standard population: the rate to compare across races and years. NULL in the same cases as crude_rate"
+      - name: race_classification
+        type: string
+        nullable: false
+        comment: "bridged (years through 2017, D76) or single (2018 onward, D158)"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D76 or D158"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_deaths_by_race_sex"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderRaceSexDataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderRaceSexDataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderRaceSexDataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_deaths_by_race_sex
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: cdc_wonder_drug_overdose_deaths_by_drug_class
+    comment: >
+      National U.S. drug overdose deaths by drug class and year, 1999 onward: fentanyl and other
+      synthetic opioids (ICD-10 T40.4), heroin, prescription (natural and semisynthetic) opioids,
+      methadone, other narcotics, cocaine, methamphetamine and other psychostimulants,
+      benzodiazepines, and all drug overdose deaths, each with deaths,
+      population, crude rate and age-adjusted death rate per 100,000 (2000 U.S. standard
+      population). NCHS definition: underlying cause X40-X44, X60-X64, X85 or Y10-Y14, with the
+      drug's T code listed anywhere on the death certificate. Drug classes overlap (one death can
+      name several drugs), so never sum them; 'All drug overdose deaths' is the total. From NVSS
+      via CDC WONDER databases D77 (years through 2017) and D157 (2018 onward). T40.4 covers
+      synthetic opioids other than methadone, mostly illicitly manufactured fentanyl but also
+      tramadol and prescribed fentanyl; death certificates do not separate them. There is no 'any
+      opioid' class: WONDER cannot combine several T codes as a union. National only;
+      for states from 2019 use cdc_state_drug_overdose_deaths.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Data year of death"
+      - name: drug_class
+        type: string
+        nullable: false
+        comment: "Drug class: 'All drug overdose deaths', 'Synthetic opioids other than methadone', 'Heroin', 'Natural and semisynthetic opioids', 'Methadone', 'Other and unspecified narcotics', 'Cocaine', 'Psychostimulants with abuse potential', 'Benzodiazepines'. Classes overlap; do not sum"
+      - name: icd_codes
+        type: string
+        nullable: true
+        comment: "ICD-10 multiple-cause T codes that define the class, e.g. T40.4. NULL for 'All drug overdose deaths'"
+      - name: deaths
+        type: bigint
+        nullable: false
+        comment: "National drug overdose deaths involving the drug class"
+      - name: population
+        type: bigint
+        nullable: false
+        comment: "National population denominator for the year"
+      - name: crude_rate
+        type: double
+        nullable: true
+        comment: "Deaths per 100,000 population. NULL when CDC flags it Unreliable (fewer than 20 deaths)"
+      - name: age_adjusted_rate
+        type: double
+        nullable: true
+        comment: "Age-adjusted deaths per 100,000, direct method, 2000 U.S. standard population. NULL when CDC flags it Unreliable"
+      - name: wonder_database
+        type: string
+        nullable: false
+        comment: "CDC WONDER database the row came from: D77 or D157"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator cdc_wonder_drug_overdose_deaths_by_drug_class"
+
+    source:
+      type: http
+      # Datarequest base; CdcWonderDrugOverdoseDataProvider appends the database code and POSTs
+      # the bodies in resources/health/cdc-wonder/.
+      url: "https://wonder.cdc.gov/controller/datarequest/"
+      method: POST
+      response:
+        format: TEXT  # ignored: CdcWonderDrugOverdoseDataProvider fetches and parses the XML itself
+      # Keyed by the provider on the published vintage, so a run asks WONDER only which years
+      # exist until a new annual release (one request per 30 seconds otherwise).
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.health.CdcWonderDrugOverdoseDataProvider"
+
+    dimensions:
+      type:
+        - cdc_wonder_drug_overdose_deaths_by_drug_class
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+
+  - name: nchs_death_rates_life_expectancy
+    # Socrata serves a version-based ETag and a Last-Modified on a HEAD, so the dataset's own
+    # version is the change signal.
+    freshness:
+      type: etag
+    comment: >
+      Long-run U.S. age-adjusted death rate (all causes, per 100,000) and life expectancy at
+      birth by race (All Races, Black, White) and sex (Both Sexes, Female, Male), one row per
+      year from 1900 through 2018, from NCHS (data.cdc.gov dataset w9j2-ggv5, closed series).
+      Use it for the historical Black-white mortality and life expectancy gap, e.g. the trend
+      since the 1990s. Race includes Hispanic people of that race. For 1999 onward by Hispanic
+      origin, cause of death and later years use cdc_wonder_deaths_by_race_sex.
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        expression: 'CAST(src."year" AS INTEGER)'
+        comment: "Data year"
+      - name: race
+        type: string
+        nullable: false
+        expression: 'src."race"'
+        comment: "All Races, Black or White"
+      - name: sex
+        type: string
+        nullable: false
+        expression: 'src."sex"'
+        comment: "Both Sexes, Female or Male"
+      - name: age_adjusted_death_rate
+        type: double
+        nullable: true
+        expression: 'CAST(src."mortality" AS DOUBLE)'
+        comment: "All-cause deaths per 100,000, age-adjusted to the 2000 U.S. standard population. NULL where NCHS publishes none (Black population in early years)"
+      - name: life_expectancy_years
+        type: double
+        nullable: true
+        expression: 'CAST(src."average_life_expectancy" AS DOUBLE)'
+        comment: "Life expectancy at birth in years. NULL for 2018 and where NCHS publishes none"
+      - name: type
+        type: string
+        nullable: false
+        comment: "Constant record-type discriminator nchs_death_rates_life_expectancy"
+
+    source:
+      type: http
+      url: "https://data.cdc.gov/resource/w9j2-ggv5.json"
+      method: GET
+      parameters:
+        # Socrata pages stably only in a total order; without it a page can repeat a
+        # row another page already returned and skip one (CDC MIOV: 1,346 of 131,934).
+        "$order": ":id"
+        "$limit": "1000"
+      response:
+        format: json
+        pagination:
+          type: OFFSET
+          pageSize: 1000
+          limitParam: "$limit"
+          offsetParam: "$offset"
+      rateLimit:
+        requestsPerSecond: 1.0
+        maxRetries: 3
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+
+    dimensions:
+      type:
+        - nchs_death_rates_life_expectancy
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: ""
+      partition:
+        columns: [type]
+      options:
+        compression: snappy
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -7237,6 +8345,8 @@ partitionedTables:
       total ('US') and New York City ('YC'). State of occurrence, not residence; for county
       residence see cdc_county_overdose_deaths, and for national counts by named drug (fentanyl,
       xylazine, oxycodone and others) see cdc_drug_overdose_deaths_by_drug.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: state
         comment: "Jurisdiction postal abbreviation: 50 states, DC, PR, 'US' national total, 'YC' New York City"
@@ -7359,6 +8469,8 @@ partitionedTables:
       illicit-drug involvement from prescription opioids such as oxycodone; state-level opioid
       drug classes are in cdc_state_drug_overdose_deaths, and prescription dispensing volume is in
       cdc_opioid_dispensing_rates_state and cdc_opioid_dispensing_rates_county.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: data_as_of
         comment: "Date this provisional data snapshot was generated"
@@ -8813,6 +9925,8 @@ partitionedTables:
       the reason this table (unlike cdc_wonder_cause_of_death, which is underlying-cause-only)
       actually answers an opioid/drug-involvement question. National-only for the same CDC
       WONDER API location-grouping restriction documented on cdc_wonder_natality.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: year
         comment: "Data year"
@@ -8990,6 +10104,8 @@ partitionedTables:
       (D77, frozen at 1999-2020). Overlaps D77 for 2018-2020 by design — see the
       cdc_wonder_multiple_cause_of_death_1999_2024 view, which picks D157 for 2018+ and D77 for
       earlier years to give one non-overlapping 1999-2024 series.
+      For overdose deaths by drug class (fentanyl/T40.4, heroin, cocaine and others) since 1999
+      use cdc_wonder_drug_overdose_deaths_by_drug_class.
     columns:
       - name: year
         comment: "Data year"
@@ -10128,9 +11244,9 @@ partitionedTables:
       have no effect on the response — every row already carries both wait-time columns
       regardless — so it is a fixed request parameter here, not a dimension.
 
-      Snapshot table: the whole cross-product (state x specialty) is re-fetched and each
-      state partition overwritten every run; history lives in Iceberg snapshots, not a year
-      dimension. Source: VA's own public www.accesstocare.va.gov/PWT/getRawData API (no key,
+      Latest values only: the whole cross-product (state x specialty) is re-fetched and each
+      state partition overwritten every run, so this table cannot answer how a wait time
+      changed — use health.va_access_to_care_wait_times_history for that. Source: VA's own public www.accesstocare.va.gov/PWT/getRawData API (no key,
       no auth; verified live against the real Antelope Valley VA Clinic, Lancaster CA —
       matches its known address and reported a 15-day AUDIOLOGY wait as of 2026-09-13).
       Coverage: 50 states + DC + PR (same set as housing.hmda_lar).
@@ -10149,79 +11265,96 @@ partitionedTables:
       appt_type: *va_appt_types
 
     columns:
-      - name: facility_id
+      - &va_wait_facility_id
+        name: facility_id
         type: string
         nullable: false
         expression: 'src."facilityID"'
         comment: VA station ID (PK component; joins to health.va_medical_facilities.station_number)
-      - name: visn
+      - &va_wait_visn
+        name: visn
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."VISN" AS INTEGER)'
         comment: Veterans Integrated Service Network number
-      - name: facility_name
+      - &va_wait_facility_name
+        name: facility_name
         type: string
         nullable: true
         expression: 'src."name"'
-      - name: facility_type
+      - &va_wait_facility_type
+        name: facility_type
         type: string
         nullable: true
         expression: 'src."type"'
         comment: e.g. 'Clinic', 'Health Care System'
-      - name: address
+      - &va_wait_address
+        name: address
         type: string
         nullable: true
         expression: 'src."address"'
-      - name: city
+      - &va_wait_city
+        name: city
         type: string
         nullable: true
         expression: 'src."city"'
-      - name: state
+      - &va_wait_state
+        name: state
         type: string
         nullable: true
         expression: 'src."state"'
-      - name: zip
+      - &va_wait_zip
+        name: zip
         type: string
         nullable: true
         expression: 'src."zip"'
-      - name: phone
+      - &va_wait_phone
+        name: phone
         type: string
         nullable: true
         expression: 'src."phone"'
-      - name: latitude
+      - &va_wait_latitude
+        name: latitude
         type: double
         nullable: true
         expression: 'TRY_CAST(src."latitude" AS DOUBLE)'
-      - name: longitude
+      - &va_wait_longitude
+        name: longitude
         type: double
         nullable: true
         expression: 'TRY_CAST(src."longitude" AS DOUBLE)'
-      - name: appt_type_name
+      - &va_wait_appt_type_name
+        name: appt_type_name
         type: string
         nullable: true
         expression: 'src."ApptTypeName"'
         comment: Specialty/appointment category name, as published by the source (PK component)
-      - name: established_patient_wait_days
+      - &va_wait_established_patient_wait_days
+        name: established_patient_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."estWaitTime" AS INTEGER)'
         comment: Days to third-next-available appointment for an established patient; null for the source's 'N/A' sentinel
-      - name: new_patient_wait_days
+      - &va_wait_new_patient_wait_days
+        name: new_patient_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."newWaitTime" AS INTEGER)'
         comment: Days to third-next-available appointment for a new patient; null for the source's 'N/A' sentinel
-      - name: avg_wait_time_days
+      - &va_wait_avg_wait_time_days
+        name: avg_wait_time_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."avgWaitTime" AS INTEGER)'
         comment: Carried for schema completeness; observed N/A (null) for every row live 14 Sep 2026 — see table comment
-      - name: same_day_access
+      - &va_wait_same_day_access
+        name: same_day_access
         type: string
         nullable: true
         expression: 'src."sameDayAccess"'
         comment: "'True'/'False' — facility offers same-day access for this specialty"
-      - name: slice_end_date
+      - &va_wait_slice_end_date
+        name: slice_end_date
         type: string
         nullable: true
         expression: 'src."sliceEndDate"'
@@ -10229,56 +11362,69 @@ partitionedTables:
           As-of date/time of this metric slice (MM/DD/YYYY HH:MM:SS). The sentinel
           '01/01/0001 00:00:00' means this facility/specialty has no current wait-time
           slice (both wait-day columns are null in that case, not fabricated as zero).
-      - name: has_emergency_dept
+      - &va_wait_has_emergency_dept
+        name: has_emergency_dept
         type: string
         nullable: true
         expression: 'src."ED"'
-      - name: has_urgent_care
+      - &va_wait_has_urgent_care
+        name: has_urgent_care
         type: string
         nullable: true
         expression: 'src."UC"'
-      - name: same_day_primary_care
+      - &va_wait_same_day_primary_care
+        name: same_day_primary_care
         type: string
         nullable: true
         expression: 'src."SameDayPC"'
-      - name: same_day_mental_health
+      - &va_wait_same_day_mental_health
+        name: same_day_mental_health
         type: string
         nullable: true
         expression: 'src."SameDayMH"'
-      - name: walk_in_primary_care
+      - &va_wait_walk_in_primary_care
+        name: walk_in_primary_care
         type: string
         nullable: true
         expression: 'src."WalkInPC"'
-      - name: walk_in_mental_health
+      - &va_wait_walk_in_mental_health
+        name: walk_in_mental_health
         type: string
         nullable: true
         expression: 'src."WalkInMH"'
-      - name: telehealth_primary_care
+      - &va_wait_telehealth_primary_care
+        name: telehealth_primary_care
         type: string
         nullable: true
         expression: 'src."TelehealthPC"'
-      - name: telehealth_mental_health
+      - &va_wait_telehealth_mental_health
+        name: telehealth_mental_health
         type: string
         nullable: true
         expression: 'src."TelehealthMH"'
-      - name: non_va_wait_days
+      - &va_wait_non_va_wait_days
+        name: non_va_wait_days
         type: integer
         nullable: true
         expression: 'TRY_CAST(src."NonVAWaitTime" AS INTEGER)'
         comment: Community Care (non-VA referral) wait days, when published; null for the source's 'N/A' sentinel
-      - name: pct_accepting_medicaid
+      - &va_wait_pct_accepting_medicaid
+        name: pct_accepting_medicaid
         type: double
         nullable: true
         expression: 'TRY_CAST(src."PercentAcceptingMedicaid" AS DOUBLE)'
-      - name: pct_accepting_medicare
+      - &va_wait_pct_accepting_medicare
+        name: pct_accepting_medicare
         type: double
         nullable: true
         expression: 'TRY_CAST(src."PercentAcceptingMedicare" AS DOUBLE)'
-      - name: metro_area
+      - &va_wait_metro_area
+        name: metro_area
         type: string
         nullable: true
         expression: 'src."MetroArea"'
-      - name: data_source_system
+      - &va_wait_data_source_system
+        name: data_source_system
         type: string
         nullable: true
         expression: 'src."Datasource"'
@@ -10286,7 +11432,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.accesstocare.va.gov/PWT/getRawData?location={state}&radius=500&apptType={appt_type}&patientType=New_Patient&MaxWaitTime=-1&sortOrder=FacilityName&format=csv"
+      url: &va_wait_url "https://www.accesstocare.va.gov/PWT/getRawData?location={state}&radius=500&apptType={appt_type}&patientType=New_Patient&MaxWaitTime=-1&sortOrder=FacilityName&format=csv"
       method: GET
       response:
         format: csv
@@ -10308,6 +11454,114 @@ partitionedTables:
         <<: *compaction_defaults
         warehousePath: "${GOVDATA_PARQUET_DIR}/health"
         tableName: va_access_to_care_wait_times
+        catalogType: hadoop
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        overwritePartitions: true
+
+  - name: va_access_to_care_wait_times_history
+    timeColumn: snapshot_date  # observation date; this table has no column named 'year'
+    pattern: "type=va_access_to_care_wait_times_history/snapshot_date=*/state=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: snapshot_date
+          type: VARCHAR
+        - name: state
+          type: VARCHAR
+    comment: >
+      Dated history of VA Access to Care appointment wait times by facility and specialty,
+      for trend questions (has a facility's new-patient or established-patient wait gotten
+      longer or shorter; this month against a year ago). One row per (snapshot_date,
+      facility_id, appt_type_name): each day's load appends the full state x specialty
+      result under that day's snapshot_date and leaves earlier dates in place. Same source,
+      columns and metric definitions as health.va_access_to_care_wait_times, which holds
+      only the latest values.
+
+      History accrues from the first load of this table; the source API serves current
+      values only, so there are no earlier dates. snapshot_date (yyyy-MM-dd) is the date
+      the values were read; slice_end_date is VA's own as-of date for the metric, which can
+      repeat across consecutive snapshot_date values when VA has not republished. Compare
+      periods on slice_end_date or snapshot_date, and filter new_patient_wait_days /
+      established_patient_wait_days to non-null: rows with no current slice
+      (slice_end_date '01/01/0001 00:00:00') carry no wait times. A day on which the load
+      did not run has no snapshot_date.
+
+    dimensions:
+      type:
+        - va_access_to_care_wait_times_history
+      # GovDataSchemaFactory sets GOVDATA_CURRENT_DATE (yyyy-MM-dd) on every run, so each day
+      # is a new fetch unit and a new partition; a rerun on the same day replaces that day.
+      snapshot_date: ["${GOVDATA_CURRENT_DATE}"]
+      state: *va_states
+      appt_type: *va_appt_types
+
+    columns:
+      - name: snapshot_date
+        type: string
+        nullable: false
+        expression: "'{snapshot_date}'"
+        comment: Date (yyyy-MM-dd) the values were read from the source; PK component with facility_id and appt_type_name
+      # Then the same columns as va_access_to_care_wait_times, one alias each.
+      - *va_wait_facility_id
+      - *va_wait_visn
+      - *va_wait_facility_name
+      - *va_wait_facility_type
+      - *va_wait_address
+      - *va_wait_city
+      - *va_wait_state
+      - *va_wait_zip
+      - *va_wait_phone
+      - *va_wait_latitude
+      - *va_wait_longitude
+      - *va_wait_appt_type_name
+      - *va_wait_established_patient_wait_days
+      - *va_wait_new_patient_wait_days
+      - *va_wait_avg_wait_time_days
+      - *va_wait_same_day_access
+      - *va_wait_slice_end_date
+      - *va_wait_has_emergency_dept
+      - *va_wait_has_urgent_care
+      - *va_wait_same_day_primary_care
+      - *va_wait_same_day_mental_health
+      - *va_wait_walk_in_primary_care
+      - *va_wait_walk_in_mental_health
+      - *va_wait_telehealth_primary_care
+      - *va_wait_telehealth_mental_health
+      - *va_wait_non_va_wait_days
+      - *va_wait_pct_accepting_medicaid
+      - *va_wait_pct_accepting_medicare
+      - *va_wait_metro_area
+      - *va_wait_data_source_system
+
+    source:
+      type: http
+      url: *va_wait_url
+      method: GET
+      response:
+        format: csv
+        hasHeader: true
+      rateLimit:
+        requestsPerSecond: 3.0
+        retryOn: [429, 500, 503]
+        maxRetries: 4
+      # The cache key includes snapshot_date, so each day is read from the source once. The kept
+      # responses are the only copy of an earlier day: the source cannot be asked for it again.
+      rawCache:
+        enabled: true
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=va_access_to_care_wait_times_history/snapshot_date=*/state=*/"
+      partition:
+        columns: [type, snapshot_date, state]
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        tableName: va_access_to_care_wait_times_history
         catalogType: hadoop
         runMaintenance: true
         snapshotRetentionDays: 7
@@ -11554,8 +12808,10 @@ partitionedTables:
 
   - name: meps_ic_employer_coverage
     timeColumn: survey_year
-    # The HTML state tables are a closed archive (AHRQ's search page says tables are only
-    # available for 1996-2020); later years are PDF-only 3-year averages and are not loaded.
+    # 2008-2020 come from AHRQ's HTML state tables (a closed archive). 2021 onward AHRQ
+    # publishes one Excel workbook per geography (summ_tables/insr/excel/<year>/<State><year>.xlsx,
+    # read by MepsIcStateWorkbookReader); the 3-year-average workbooks are not loaded. The
+    # {year}/{table_id} URL below is only used for the HTML years.
     freshness:
       type: hash
     pattern: "type=meps_ic_employer_coverage/year=*/table_id=*/*.parquet"
@@ -11579,7 +12835,7 @@ partitionedTables:
     comment: >
       Employer-sponsored health insurance in private-sector establishments by firm size and
       state - AHRQ Medical Expenditure Panel Survey Insurance Component (MEPS-IC) state summary
-      tables, survey years 2008-2020. Long format, one row per
+      tables, survey years 2008-2025. Long format, one row per
       survey year, measure, geography (United States or state) and firm-size column.
       **measure** covers: number of establishments, employees and full-time employees; percent
       of establishments that offer insurance and percent of employees in offering
@@ -11590,10 +12846,10 @@ partitionedTables:
       firm_size before aggregating; firm_size mixes six exclusive size bands with two
       overlapping roll-ups (under 50, 50 or more).
 
-      **Coverage**: 2008-2020, all sixteen tables in every year. Not loaded: 1996-2006 (AHRQ's
-      older pages use other layouts; 2007 has no state tables), 2021 onward (AHRQ publishes those
-      only as 3-year-average PDFs), national industry/ownership tables, and the plan-level cost-sharing
-      detail beyond the single-coverage deductible. Estimates are survey-based - use std_error;
+      **Coverage**: 2008-2025, all sixteen tables in every year. Not loaded: 1996-2006 (AHRQ's
+      older pages use other layouts; 2007 has no state tables), the 3-year-average workbooks
+      (2018-2020 through 2023-2025), national industry/ownership tables, and the plan-level
+      cost-sharing detail beyond the single-coverage deductible. Estimates are survey-based - use std_error;
       suppressed cells are NULL and cells AHRQ marks unreliable carry low_reliability.
 
     dimensions:
@@ -11603,7 +12859,9 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2008}"
         minYear: 2008
-        maxYear: 2020
+        # Feed bound: latest survey year AHRQ has published (workbooks probed 2026-12-22);
+        # raise it when AHRQ posts the next vintage.
+        maxYear: 2025
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
       table_id:
         type: list
@@ -13716,6 +14974,204 @@ partitionedTables:
         catalogType: hadoop
         overwritePartitions: true
 
+  # ==========================================================================
+  # CPSC NEISS — consumer-product injuries treated in U.S. emergency departments
+  # ==========================================================================
+  - name: neiss_injuries
+    timeColumn: treatment_date
+    freshness:
+      type: hash
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: year
+          type: INTEGER
+    comment: >
+      CPSC National Electronic Injury Surveillance System (NEISS): one row per injury case
+      treated in the emergency department of a sampled U.S. hospital, 1999 onward, from the
+      CPSC public-use files neiss<year>.tsv. Each case carries age, sex, race, ethnicity, the
+      body part and diagnosis (primary and secondary), disposition (treated and released,
+      hospitalized, died), where it happened (location), the consumer product(s) involved
+      (product_1 to product_3), fire involvement, alcohol and drug involvement, and the
+      hospital's free-text narrative. Codes are NEISS coding-manual codes (for example
+      product_1 1807 is floors or flooring materials, sex 1 male and 2 female); the manual
+      is at https://www.cpsc.gov/cgibin/NEISSQuery/Data/Neiss%20Coding%20Manual.pdf and the
+      code lists are not loaded as a table. age is in years; a value of 200 or more is an
+      infant's age in months plus 200 (age 207 is 7 months). The cases are a probability
+      sample of about 100 hospitals, so national estimates are the sum of weight (the
+      statistical weight), never a row count; stratum (S small, M medium, L large, V very
+      large hospital, C children's hospital) and psu are the design variables for variance
+      estimates. year is the file's treatment year and matches the year of treatment_date.
+      Source: cpsc.gov (U.S. Consumer Product Safety Commission, public domain); the site
+      answers HTTP 403 to non-browser clients, so the files are fetched through a headed
+      browser session that needs a display (DISPLAY or WAYLAND_DISPLAY).
+    columns:
+      - name: cpsc_case_number
+        type: VARCHAR
+        nullable: false
+        comment: CPSC case number, unique per case; PK.
+      - name: treatment_date
+        type: DATE
+        nullable: false
+        comment: Date the patient was treated in the emergency department.
+        expression: 'CAST(src."treatment_date" AS DATE)'
+      - name: age
+        type: INTEGER
+        nullable: true
+        comment: Patient age in years; 200 or more is an infant's age in months plus 200.
+      - name: sex
+        type: INTEGER
+        nullable: true
+        comment: Sex code (0 not recorded, 1 male, 2 female).
+      - name: race
+        type: INTEGER
+        nullable: true
+        comment: Race code (0 not stated, 1 White, 2 Black, 3 Other, 4 Asian, 5 American Indian or Alaska Native, 6 Native Hawaiian or Pacific Islander).
+      - name: other_race
+        type: VARCHAR
+        nullable: true
+        comment: Free-text race when race is Other; NULL when blank.
+      - name: hispanic
+        type: INTEGER
+        nullable: true
+        comment: Hispanic ethnicity code (0 not stated, 1 Hispanic, 2 not Hispanic) in the years the source records it; NULL where blank.
+      - name: body_part
+        type: INTEGER
+        nullable: true
+        comment: NEISS body part code of the primary injury (for example 75 head, 82 hand; the full list is in the coding manual).
+      - name: diagnosis
+        type: INTEGER
+        nullable: true
+        comment: NEISS diagnosis code of the primary injury (for example 53 contusion or abrasion, 59 laceration; the full list is in the coding manual).
+      - name: other_diagnosis
+        type: VARCHAR
+        nullable: true
+        comment: Free-text diagnosis when diagnosis is 71 (other or not stated); NULL when blank.
+      - name: body_part_2
+        type: INTEGER
+        nullable: true
+        comment: Body part code of the second injury; NULL when the case has one injury.
+      - name: diagnosis_2
+        type: INTEGER
+        nullable: true
+        comment: Diagnosis code of the second injury; NULL when the case has one injury.
+      - name: other_diagnosis_2
+        type: VARCHAR
+        nullable: true
+        comment: Free-text second diagnosis when diagnosis_2 is 71; NULL when blank.
+      - name: disposition
+        type: INTEGER
+        nullable: true
+        comment: Disposition code (1 treated and released, the most common; 4 treated and admitted; 8 fatality; the rest are in the coding manual).
+      - name: location
+        type: INTEGER
+        nullable: true
+        comment: Where the injury occurred, as a coding-manual code from 0 to 9 (0 not recorded, 1 home, 8 school, 9 place of recreation or sports; the rest are in the manual).
+      - name: fire_involvement
+        type: INTEGER
+        nullable: true
+        comment: Fire or smoke involvement, as a coding-manual code (0 none; 1 to 4 are the fire-department-attendance and unknown cases listed in the manual).
+      - name: product_1
+        type: INTEGER
+        nullable: true
+        comment: NEISS product code of the first consumer product involved (see the coding manual); 0 means none.
+      - name: product_2
+        type: INTEGER
+        nullable: true
+        comment: Product code of the second product involved; 0 means none.
+      - name: product_3
+        type: INTEGER
+        nullable: true
+        comment: Product code of the third product involved; 0 means none.
+      - name: alcohol
+        type: INTEGER
+        nullable: true
+        comment: Alcohol involvement flag (0 no or not recorded, 1 yes).
+      - name: drug
+        type: INTEGER
+        nullable: true
+        comment: Drug involvement flag (0 no or not recorded, 1 yes).
+      - name: narrative
+        type: VARCHAR
+        nullable: true
+        comment: Hospital's free-text description of the case, as entered (abbreviated, upper case in most years); line breaks are collapsed to spaces.
+      - name: stratum
+        type: VARCHAR
+        nullable: false
+        comment: Hospital stratum of the sample design (S, M, L, V, or C for children's hospitals).
+      - name: psu
+        type: INTEGER
+        nullable: false
+        comment: Primary sampling unit (the hospital's design cluster).
+      - name: weight
+        type: DOUBLE
+        nullable: false
+        comment: Statistical weight; the sum of weight over a set of cases is the national estimate of such injuries.
+      - name: year
+        type: INTEGER
+        nullable: false
+        comment: Treatment year of the source file; partition column.
+      - name: type
+        type: VARCHAR
+        nullable: false
+        comment: Constant record-type discriminator neiss_injuries.
+
+    source:
+      type: http
+      # The URL is never fetched by the ETL: the streaming transformer reads each year's file
+      # through a headed browser session (cpsc.gov answers HTTP 403 to non-browser clients).
+      # Headed Chrome needs a display (DISPLAY or WAYLAND_DISPLAY).
+      url: "https://www.cpsc.gov/cgibin/NEISSQuery/Data/Archived%20Data/{year}/neiss{year}.tsv"
+      method: GET
+      parameters:
+        browserScript: "${SSA_BROWSER_SCRIPT:}"
+        browserNodeCommand: "${SSA_NODE_COMMAND:node}"
+        browserChromeExecutable: "${SSA_CHROME_EXECUTABLE:}"
+        browserRequestDelayMs: "${SSA_REQUEST_DELAY_MS:4000}"
+        browserEntryPageUrl: "https://www.cpsc.gov/Research--Statistics/NEISS-Injury-Data"
+        stagingDir: "${NEISS_STAGING_DIR:/var/tmp/govdata}"
+      response:
+        format: TEXT
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.health.NeissInjuriesTransformer"
+
+    dimensions:
+      type:
+        - neiss_injuries
+      year:
+        type: yearRange
+        start: "${NEISS_START_YEAR:1999}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        # CPSC posts a year's file after the year ends (the 2025 file was live by December 2026,
+        # probed live), so the current year has no file yet.
+        dataLag: 1
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=neiss_injuries/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        <<: *compaction_defaults
+        warehousePath: "${GOVDATA_PARQUET_DIR}/health"
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # Views
 # ============================================================================
@@ -14197,6 +15653,17 @@ constraints:
           Country (ISO alpha-3, WHO SpatialDim) links to ref.countries. Metadata only;
           WHO REGION / income-group rows (is_aggregate=true) do not resolve.
 
+  cdc_sti_surveillance:
+    primaryKey: [type, year, indicator_code, geo_level, geo_name, sex, age_group, race_ethnicity]
+    foreignKeys:
+      - columns: [county_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: counties
+        targetColumns: [county_fips]
+        comment: >
+          County rows link to geo.counties. Metadata only: Connecticut and Alaska county
+          codes of earlier or later vintages do not all resolve.
+
   fda_ndc_products:
     primaryKey: [type, product_ndc]
     unique:
@@ -14502,3 +15969,6 @@ constraints:
 
   rxnorm_drugs:
     primaryKey: [type, rxcui]
+
+  neiss_injuries:
+    primaryKey: [cpsc_case_number]

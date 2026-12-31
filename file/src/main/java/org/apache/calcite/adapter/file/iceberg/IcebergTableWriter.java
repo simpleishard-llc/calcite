@@ -767,6 +767,234 @@ public class IcebergTableWriter {
   }
 
   /**
+   * Data files whose partition tuple has no value for {@code column}: the files an overwrite of
+   * the table's real partitions can never replace, because a replace matches on the value.
+   *
+   * @param column a partition column of the table's current spec
+   * @return the live data files with a null partition value for that column
+   */
+  public List<org.apache.iceberg.DataFile> filesWithNullPartition(String column)
+      throws IOException {
+    List<org.apache.iceberg.DataFile> matches = new ArrayList<org.apache.iceberg.DataFile>();
+    table.refresh();
+    try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.FileScanTask> tasks =
+             table.newScan().planFiles()) {
+      for (org.apache.iceberg.FileScanTask task : tasks) {
+        org.apache.iceberg.PartitionSpec spec = table.specs().get(task.file().specId());
+        int idx = -1;
+        for (int i = 0; i < spec.fields().size(); i++) {
+          if (column.equals(spec.fields().get(i).name())) {
+            idx = i;
+          }
+        }
+        if (idx >= 0 && task.file().partition().get(idx, Object.class) == null) {
+          matches.add(task.file());
+        }
+      }
+    }
+    return matches;
+  }
+
+  /**
+   * Removes whole data files from the table in one snapshot.
+   *
+   * @param files files returned by {@link #filesWithNullPartition(String)}
+   */
+  public void deleteDataFiles(List<org.apache.iceberg.DataFile> files) {
+    if (files == null || files.isEmpty()) {
+      return;
+    }
+    underCommitLock(() -> {
+      org.apache.iceberg.DeleteFiles delete = table.newDelete();
+      for (org.apache.iceberg.DataFile f : files) {
+        delete.deleteFile(f);
+      }
+      delete.commit();
+    });
+  }
+
+  /** What {@link #movePartitionlessFiles} found or did. */
+  public static final class PartitionMoveReport {
+    /** Files that had no partition value for the column. */
+    public final List<DataFile> sourceFiles = new ArrayList<DataFile>();
+    /** Rows in those files. */
+    public long sourceRows;
+    /** Rows per target partition path (e.g. {@code type=x/as_of=2026-11-23}). */
+    public final Map<String, Long> rowsByTargetPartition = new java.util.LinkedHashMap<String, Long>();
+    /** Target partitions that already hold rows. */
+    public final List<String> occupiedTargets = new ArrayList<String>();
+    /** Snapshot id before the commit; roll back to it. Null when nothing was committed. */
+    public Long rollbackSnapshotId;
+    /** Snapshot id the move committed. Null for a dry run. */
+    public Long committedSnapshotId;
+  }
+
+  /**
+   * Moves the rows of data files that have no partition value for {@code column} into the
+   * partitions named by the rows' own values, replacing the files in one snapshot.
+   *
+   * <p>Refuses (throws {@link IllegalStateException}) when the column is null in any row, when a
+   * source file was written under another partition spec, when a target partition already holds
+   * rows and {@code allowAppend} is false, and when the rewritten row count differs from the
+   * source row count. A dry run reads the files and reports; it writes and commits nothing.
+   *
+   * @param column a partition column of the table's current spec
+   * @param execute false for a dry run
+   * @param allowAppend permit targets that already hold rows
+   */
+  public PartitionMoveReport movePartitionlessFiles(String column, boolean execute,
+      boolean allowAppend) throws IOException {
+    PartitionMoveReport report = new PartitionMoveReport();
+    report.sourceFiles.addAll(filesWithNullPartition(column));
+    if (report.sourceFiles.isEmpty()) {
+      return report;
+    }
+    Schema schema = table.schema();
+    PartitionSpec spec = table.spec();
+    if (schema.findField(column) == null) {
+      throw new IllegalStateException("Table has no column " + column);
+    }
+    for (DataFile f : report.sourceFiles) {
+      report.sourceRows += f.recordCount();
+      if (f.specId() != spec.specId()) {
+        throw new IllegalStateException("File " + f.path() + " was written under spec "
+            + f.specId() + ", the current spec is " + spec.specId());
+      }
+    }
+
+    // Pass 1: read every row, check the column, and group rows by their own partition tuple.
+    Map<PartitionKey, Long> counts = new java.util.LinkedHashMap<PartitionKey, Long>();
+    for (DataFile f : report.sourceFiles) {
+      PartitionKey scratch = new PartitionKey(spec, schema);
+      try (CloseableIterable<Record> records = readFile(f, schema)) {
+        for (Record record : records) {
+          if (record.getField(column) == null) {
+            throw new IllegalStateException("Column " + column + " is null in a row of "
+                + f.path() + "; the rows cannot be placed");
+          }
+          scratch.partition(record);
+          PartitionKey key = scratch.copy();
+          Long n = counts.get(key);
+          counts.put(key, n == null ? 1L : n + 1L);
+        }
+      }
+    }
+    long counted = 0;
+    for (Map.Entry<PartitionKey, Long> e : counts.entrySet()) {
+      report.rowsByTargetPartition.put(spec.partitionToPath(e.getKey()), e.getValue());
+      counted += e.getValue();
+    }
+    if (counted != report.sourceRows) {
+      throw new IllegalStateException("Read " + counted + " rows from files that record "
+          + report.sourceRows);
+    }
+
+    // Occupied targets: any live file whose tuple equals a target tuple.
+    table.refresh();
+    try (CloseableIterable<FileScanTask> tasks = table.newScan().planFiles()) {
+      for (FileScanTask task : tasks) {
+        if (task.file().specId() != spec.specId()) {
+          continue;
+        }
+        PartitionKey existing = new PartitionKey(spec, schema);
+        for (int i = 0; i < spec.fields().size(); i++) {
+          existing.set(i, task.file().partition().get(i, Object.class));
+        }
+        if (counts.containsKey(existing)) {
+          String path = spec.partitionToPath(existing);
+          if (!report.occupiedTargets.contains(path)) {
+            report.occupiedTargets.add(path);
+          }
+        }
+      }
+    }
+    if (!report.occupiedTargets.isEmpty() && !allowAppend) {
+      throw new IllegalStateException("Target partition(s) already hold rows: "
+          + report.occupiedTargets + "; pass allowAppend to add to them");
+    }
+    if (!execute) {
+      return report;
+    }
+
+    // Pass 2: write one file per target partition.
+    Map<PartitionKey, DataWriter<Record>> writers =
+        new java.util.LinkedHashMap<PartitionKey, DataWriter<Record>>();
+    List<DataFile> written = new ArrayList<DataFile>();
+    try {
+      PartitionKey scratch = new PartitionKey(spec, schema);
+      for (DataFile f : report.sourceFiles) {
+        try (CloseableIterable<Record> records = readFile(f, schema)) {
+          for (Record record : records) {
+            scratch.partition(record);
+            PartitionKey key = scratch.copy();
+            DataWriter<Record> w = writers.get(key);
+            if (w == null) {
+              String partitionPath = spec.partitionToPath(key);
+              String dataFilePath = table.location() + "/data/" + partitionPath + "/data_"
+                  + java.util.UUID.randomUUID().toString().substring(0, 8) + ".parquet";
+              if (dataFilePath.startsWith("s3://")) {
+                dataFilePath = "s3a://" + dataFilePath.substring(5);
+              }
+              w = Parquet.writeData(table.io().newOutputFile(dataFilePath))
+                  .schema(schema)
+                  .withSpec(spec)
+                  .withPartition(key)
+                  .createWriterFunc(GenericParquetWriter::buildWriter)
+                  .set(TableProperties.PARQUET_ROW_GROUP_SIZE_BYTES, DATA_ROW_GROUP_SIZE_BYTES)
+                  .overwrite()
+                  .build();
+              writers.put(key, w);
+            }
+            w.write(record);
+          }
+        }
+      }
+    } finally {
+      for (DataWriter<Record> w : writers.values()) {
+        w.close();
+      }
+    }
+    long writtenRows = 0;
+    for (DataWriter<Record> w : writers.values()) {
+      DataFile df = w.toDataFile();
+      written.add(df);
+      writtenRows += df.recordCount();
+    }
+    if (writtenRows != report.sourceRows) {
+      throw new IllegalStateException("Wrote " + writtenRows + " rows for "
+          + report.sourceRows + " source rows; nothing committed (new files are orphans)");
+    }
+
+    table.refresh();
+    org.apache.iceberg.Snapshot before = table.currentSnapshot();
+    report.rollbackSnapshotId = before == null ? null : before.snapshotId();
+    final Set<DataFile> removed = new HashSet<DataFile>(report.sourceFiles);
+    final Set<DataFile> added = new HashSet<DataFile>(written);
+    underCommitLock(() -> {
+      RewriteFiles rewrite = table.newRewrite();
+      for (DataFile f : removed) {
+        rewrite.deleteFile(f);
+      }
+      for (DataFile f : added) {
+        rewrite.addFile(f);
+      }
+      rewrite.commit();
+    });
+    table.refresh();
+    report.committedSnapshotId = table.currentSnapshot().snapshotId();
+    return report;
+  }
+
+  private CloseableIterable<Record> readFile(DataFile f, Schema schema) {
+    InputFile in = table.io().newInputFile(f.path().toString());
+    return Parquet.read(in)
+        .project(schema)
+        .createReaderFunc(fileSchema ->
+            org.apache.iceberg.data.parquet.GenericParquetReaders.buildReader(schema, fileSchema))
+        .build();
+  }
+
+  /**
    * Deletes every row matching {@code column IN (values)} — a targeted, row-level delete rather
    * than {@link #deletePartition}'s whole-partition scope.
    *

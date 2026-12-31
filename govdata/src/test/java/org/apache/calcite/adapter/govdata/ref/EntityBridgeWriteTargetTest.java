@@ -40,6 +40,7 @@ public class EntityBridgeWriteTargetTest {
       "entity_person_bridge",
       "canonical_org_entity",
       "canonical_person_entity",
+      "person_entity_ids",
   };
 
   private static MaterializeConfig resolve(String tableName) throws Exception {

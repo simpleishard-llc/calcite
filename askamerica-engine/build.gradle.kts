@@ -161,6 +161,8 @@ val sharedSources by tasks.registering(Sync::class) {
         include("org/apache/calcite/adapter/file/etl/VariableResolver.java")
         // VariableResolver renders period formats through it; JDK-only.
         include("org/apache/calcite/adapter/file/etl/PeriodFormat.java")
+        // VariableResolver registers resolved credentials with it for log redaction; JDK-only.
+        include("org/apache/calcite/adapter/file/etl/SecretRedaction.java")
     }
     into(layout.buildDirectory.dir("shared-sources"))
 }
@@ -517,7 +519,8 @@ tasks.shadowJar {
                         (name.startsWith("org/apache/calcite/adapter/file/") &&
                             name.endsWith(".class") &&
                             !name.startsWith("org/apache/calcite/adapter/file/etl/VariableResolver") &&
-                            !name.startsWith("org/apache/calcite/adapter/file/etl/PeriodFormat")) ||
+                            !name.startsWith("org/apache/calcite/adapter/file/etl/PeriodFormat") &&
+                            !name.startsWith("org/apache/calcite/adapter/file/etl/SecretRedaction")) ||
                         (name.startsWith("org/apache/calcite/adapter/govdata/") &&
                             name.endsWith(".class") &&
                             sharedGovdata.none { shared ->

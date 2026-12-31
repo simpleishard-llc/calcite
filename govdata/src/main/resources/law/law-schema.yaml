@@ -27,6 +27,11 @@
 #     107th Congresses, and bill_amendment_text_versions (Congressional Record URLs of each
 #     amendment's text). Keyed with API_DATA_GOV.
 #
+# Data Source (court statistics):
+#   - Administrative Office of the U.S. Courts, Table F-2 (uscourts.gov/data-news/data-tables):
+#     federal_bankruptcy_filings; and the Federal Court Management Statistics district profiles:
+#     federal_district_court_profiles. No API key needed.
+#
 # Data Source (lobbying):
 #   - LDA.gov REST API (lda.gov/api/v1) — U.S. Senate Office of Public Records. Registrations
 #     (LD-1), quarterly activity reports (LD-2) and political-contribution reports (LD-203),
@@ -126,6 +131,12 @@ comment: >
   accounts) and `fara_registrant_documents` (filed statements and exhibits, with PDF links). State legislatures (the 50 states, DC and
   Puerto Rico, 2019 onward, from Open States) are in `state_bills`, `state_bill_sponsors`,
   `state_roll_call_votes` and `state_legislator_votes`.
+  Court statistics: `federal_bankruptcy_filings` — bankruptcy cases filed by federal judicial
+  district and chapter (including Chapter 12 family-farm cases), 12-month totals at each quarter
+  end since 2001, from the Administrative Office of the U.S. Courts; and
+  `federal_district_court_profiles` — each district court's caseload, authorized judgeships,
+  filings per judgeship, median disposition times and civil cases over three years old, since
+  2016.
 
 # ============================================================================
 # COLUMN TEMPLATES
@@ -162,6 +173,16 @@ column_templates:
     columnDefinitions:
       - *partition_type
       - *partition_year
+
+  partition_volume: &partition_volume
+    name: volume
+    type: INTEGER
+
+  statute_volume_partitions: &statute_volume_partitions
+    style: hive
+    columnDefinitions:
+      - *partition_type
+      - *partition_volume
 
   partition_quarter: &partition_quarter
     name: quarter
@@ -261,6 +282,14 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # United States Statutes at Large, one USLM XML file per volume on GovInfo. Volumes 1-138 exist
+  # (verified live 2026-12-30: 1789 through 2024); GPO adds a volume after a session is compiled,
+  # so raise LAW_STATUTE_LAST_VOLUME when a new one appears under govinfo.gov/bulkdata/STATUTE.
+  statute_volume_range: &statute_volume_range
+    type: range
+    start: 1
+    end: "${LAW_STATUTE_LAST_VOLUME:138}"
+
   # Lobbying filings are fetched one calendar quarter at a time by the date they were POSTED
   # (backfill_period: quarterly supplies period_start/period_end to LdaApiProvider). Past quarters
   # are immutable, so completion markers skip them; the current quarter is re-read each run.
@@ -322,6 +351,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
+  # Years OGE added a document to its public collection (the index's docDate). The collection's
+  # earliest entries are dated 2016 (verified live 2026-11-30); OGE keeps a report six years
+  # (5 U.S.C. § 13107(d)), so the oldest years thin out over time.
+  oge_year_range: &oge_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    minYear: 2016  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   # Calendar years of the chambers' own roll-call XML: the Senate's begins with the 101st Congress
   # (1989) and the House Clerk's with 1990 (verified live 2026-11-15: clerk.house.gov/evs/1990/
   # roll001.xml answers, 1989 does not). The House's 2001 files carry no bioguide id. The end
@@ -341,6 +380,23 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:1997}"
     minYear: 1997  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # Table F-2 of the U.S. Courts: the first quarter end with a published page is March 31, 2001.
+  federal_bankruptcy_year_range: &federal_bankruptcy_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2001}"
+    minYear: 2001  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # Federal Court Management Statistics district profiles: spreadsheets from the quarter ending
+  # March 31, 2016.
+  federal_court_profile_year_range: &federal_court_profile_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2016}"
+    minYear: 2016  # earliest year the source has data (observed); GOVDATA_START_YEAR cannot reach below it
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 0
 
@@ -5695,6 +5751,139 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  - name: statutes_at_large
+    pattern: "type=statutes_at_large/volume=*/*.parquet"
+    partitions: *statute_volume_partitions
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    comment: >
+      The text of every act, public law and private law printed in the United States Statutes at
+      Large, volumes 1 (1789) through 138 (2024), from GovInfo's bulk XML (volumes 7 and 8 hold only treaties and have no rows). One row per law, partitioned by
+      `volume`. `stat_citation` ("76 Stat. 697") is the page the law starts on and `stat_page` that
+      page ("697"; volume 64's private laws are printed in an appendix, "A3"). The citation is
+      GovInfo's own: for some laws of a dozen volumes (12, 17, 36, 44, 53, 68, 108, 119, 122, 124 and others) it names another volume
+      or page than the one the law is printed in, flagged by `citation_in_volume` = false; `volume`
+      is always where the text is. Volume 76 also
+      carries the Canal Zone Code, Public Law 87-845, whose code text is cited "76A Stat. 1". From 1951 (volume 65) a law has a Public Law or
+      Private Law number: `document_type` is "Public Law" or "Private Law", `document_number` is
+      the number within the Congress ("733"), and `law_citation` gives it with the Congress as
+      printed ("Public Law 87-733"). Before
+      that the Statutes number acts by chapter within a session: `document_type` is "Chapter" and
+      `document_number` the chapter number (a Roman numeral in volume 1), and `law_citation` is
+      null. `public_private` is
+      public or private. `approved_date` is the date the President approved it (the date of
+      enactment printed with the law in the oldest volumes), `congress` and `session` the
+      Congress and session. `bill_reference` is the bill the law was passed as when the volume
+      prints it ("S. J. Res. 230"); it is null for the early volumes, which print none.
+      `law_text` is the full text of the law as printed: enacting clause, sections, amounts and
+      the approval line. Marginal notes (statutory citations, short captions) and page-break
+      markers are left out, and tables are flattened to lines. Use this table for laws before
+      the 93rd Congress (1973), which `bills` does not cover, and for the Statutes at Large
+      citation of a later law. Not included: concurrent resolutions, proclamations, treaties,
+      reorganization plans and constitutional amendments, which the same volumes print.
+      GovInfo repeats a few laws within a volume: identical repeats are one row, and three laws
+      printed twice with different text (volumes 11, 33 and 72) have a row for each printing.
+      Pre-1973 laws are not codified here: `usc_sections.source_credit` names the Statutes at
+      Large page of a section's enactments, which joins to `stat_citation`.
+
+    dimensions:
+      type:
+        - statutes_at_large
+      volume: *statute_volume_range
+
+    columns:
+      - <<: *partition_volume
+      - name: stat_citation
+        type: string
+        nullable: true
+        comment: Statutes at Large citation of the page the law starts on, e.g. 76 Stat. 697; kept as GovInfo prints it, including a few typos (a trailing period, brackets in volume 88); null for a law of the newest volume that GovInfo has not yet given a page
+      - name: stat_page
+        type: string
+        nullable: true
+        comment: Page the law starts on within its volume; a number, or a letter and number for the private laws in volume 64's appendix (A3); null when stat_citation has no page
+      - name: citation_in_volume
+        type: boolean
+        nullable: true
+        comment: True when the volume in stat_citation is the volume the law is printed in (the volume partition); false when GovInfo's citation names another volume, which it does for some laws of a dozen volumes (12, 17, 36, 44, 53, 68, 108, 119, 122, 124 and others) and means the citation's page is not reliable either; null when stat_citation is null
+      - name: document_type
+        type: string
+        nullable: true
+        comment: How the volume numbers the law - Public Law, Private Law (from 1951) or Chapter (before), as GovInfo types it; null for the two entries of volume 44 (the 1926 Code of Laws and the act enacting it), for which GovInfo gives no metadata
+      - name: document_number
+        type: string
+        nullable: true
+        comment: Public or Private Law number within its Congress (733 for Public Law 87-733) or the chapter number within the session (a Roman numeral in volume 1); null for the three Revised Statutes compilations in volume 18, which have none
+      - name: public_private
+        type: string
+        nullable: true
+        comment: public or private; null where document_type is null
+      - name: law_citation
+        type: string
+        nullable: true
+        comment: Public Law or Private Law citation as printed (Public Law 87-733); null for laws numbered by chapter, and for the roughly 490 laws of volumes 69 to 110 whose record GovInfo gives no such citation (the number is in the title)
+      - name: title
+        type: string
+        nullable: true
+        comment: Title GovInfo gives the law - the long title of the act, or for the early volumes the chapter label followed by it; null for 17 laws GovInfo gives none (some private laws of volumes 48 and 62, and the two volume 44 entries), for which official_title may have it
+      - name: official_title
+        type: string
+        nullable: true
+        comment: The long title as the law prints it ("Expressing the determination of the United States with respect to the situation in Cuba."); null when the law prints none
+      - name: approved_date
+        type: string
+        nullable: true
+        comment: Date of approval or enactment (YYYY-MM-DD)
+      - name: congress
+        type: integer
+        nullable: true
+        comment: Congress that passed the law
+      - name: session
+        type: integer
+        nullable: true
+        comment: Session of that Congress
+      - name: bill_reference
+        type: string
+        nullable: true
+        comment: The bill the law was passed as, from the volume's marginal citation (S. J. Res. 230, H.R. 5732); null when the volume prints none
+      - name: source_url
+        type: string
+        nullable: false
+        comment: GovInfo bulk XML file of the volume the law was read from
+      - name: law_text
+        type: string
+        nullable: false
+        comment: Full text of the law as printed, without marginal notes and page markers. Text blob
+
+    backfill_period: annual
+
+    source:
+      type: http
+      url: "https://www.govinfo.gov/bulkdata/STATUTE/{volume}/STATUTE-{volume}.xml"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.StatutesAtLargeProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=statutes_at_large/volume=*/"
+      partition:
+        columns: [type, volume]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: statutes_at_large
+        batchPartitionColumns: [volume]
+        incrementalKeys: [volume]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
   # ---------------------------------------------------------------------------
   # SCOTUS_DOCKETS — one row per docket of a decided case, from supremecourt.gov
   # ---------------------------------------------------------------------------
@@ -6437,6 +6626,420 @@ partitionedTables:
         catalogType: hadoop
         warehousePath: "${GOVDATA_PARQUET_DIR}/law"
         tableName: house_disbursements
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # ---------------------------------------------------------------------------
+  # Executive-branch financial disclosures — U.S. Office of Government Ethics
+  # ---------------------------------------------------------------------------
+  # Source: the JSON service behind OGE's public disclosure search, and the PDFs it links to,
+  # read by OgeDisclosureProvider. See OgeReportParser for how the two kinds of PDF are read.
+  - name: exec_fd_filings
+    pattern: "type=exec_fd_filings/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Executive-branch public financial disclosures: the index of the U.S. Office of Government
+      Ethics (OGE) public collection (www.oge.gov), one row per document for the President, Vice
+      President, cabinet and other Senate-confirmed (PAS) officials, nominees, presidential
+      candidates and designated agency ethics officials: OGE Form 278e annual, new-entrant,
+      nominee and termination reports, OGE Form 278-T periodic transaction reports (STOCK Act
+      trades), ethics agreements and compliance certifications, conflict-of-interest waivers and
+      certificates of divestiture. `availability` is download when the PDF is public at pdf_url,
+      request_form_201 when OGE releases it only on an OGE Form 201 request (most reports of
+      officials other than the most senior), agency_contact when the agency must be asked. Asset
+      holdings and trades from the downloadable PDFs are in exec_fd_assets and
+      exec_fd_transactions (join on document_id). `year` is the year OGE added the document; OGE
+      removes reports after six years, so the earliest years are thin. Not Congress: Senate
+      reports are in fd_filings and House trades in member_stock_transactions. Use of these
+      reports is restricted by 5 U.S.C. § 13107(c): not for credit rating, not for soliciting
+      money, and commercial use only by news and communications media.
+
+    dimensions:
+      type:
+        - exec_fd_filings
+      year: *oge_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: document_id
+        type: string
+        nullable: true
+        comment: "OGE document id of the PDF; joins the three exec_fd_ tables. Null for a document released only on request"
+      - name: filer_name
+        type: string
+        nullable: false
+        comment: "Filer as the OGE index prints it, \"Last, First M\" (e.g. Trump, Donald J)"
+      - name: agency
+        type: string
+        nullable: true
+        comment: "Filer's agency or office as the index prints it"
+      - name: position_title
+        type: string
+        nullable: true
+        comment: "Filer's position as the index prints it (e.g. President, Vice President, Secretary)"
+      - name: report_type
+        type: string
+        nullable: false
+        comment: "Document type as the index names it (e.g. 278 Transaction, Annual, Nominee 278, Ethics Agreement)"
+      - name: report_kind
+        type: string
+        nullable: false
+        comment: "Normalized type: ptr, annual, annual_termination, termination, nominee, new_entrant, candidate, ethics_agreement, ethics_certification, waiver, certificate_of_divestiture or other"
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: "Year in the index's \"Annual (YYYY)\" label; null for other types"
+      - name: date_added
+        type: string
+        nullable: false
+        comment: "Date OGE added the document to the collection (YYYY-MM-DD); the year partition. Not the signature date or transaction date"
+      - name: pdf_url
+        type: string
+        nullable: true
+        comment: "extapps2.oge.gov URL of the PDF; null for a document released only on request"
+      - name: pay_level
+        type: string
+        nullable: true
+        comment: "Executive Schedule level (Level I, Level II) when the index gives one"
+      - name: amended_date
+        type: string
+        nullable: true
+        comment: "Date of the latest amendment the index records (YYYY-MM-DD)"
+      - name: availability
+        type: string
+        nullable: false
+        comment: "download, request_form_201 or agency_contact"
+      - name: request_url
+        type: string
+        nullable: true
+        comment: "Page to request the document from when it cannot be downloaded"
+
+    source:
+      type: http
+      url: "https://extapps2.oge.gov/201/Presiden.nsf/API.xsp/v3/rest"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OgeDisclosureProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=exec_fd_filings/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: exec_fd_filings
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: exec_fd_assets
+    pattern: "type=exec_fd_assets/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Assets and income executive-branch officials report on OGE Form 278e (annual, new-entrant,
+      nominee and termination reports), one row per line of Part 2 (filer's employment assets and
+      retirement accounts), Part 5 (spouse's) and Part 6 (other assets, including brokerage
+      accounts): what the President, Vice President, cabinet officers and other filers own, e.g.
+      stock in a named company, with the disclosed value bracket and income bracket. Values are
+      brackets, never exact. `line_number` is the report's own numbering (11.1.2 is held inside
+      11.1); a container line (an account or trust) has no value of its own, so do not sum parents
+      with children. A filer who holds a company through several accounts has several rows; the
+      same holding recurs in each year's report, so filter to one document_id (usually the latest
+      annual or nominee report). Only documents with a public PDF (exec_fd_filings.availability =
+      download) are read. NOT COMPLETE: scanned reports are read from their character-recognition
+      text (text_source = scanned_or_other), where names can be misspelled, value or income bounds
+      are null when the figures were not read cleanly (the printed text is in value_range /
+      income_range), and some lines are missed; attached "Schedule" pages (e.g. the President's
+      LLC schedule for Part 2) and PDFs without a text layer have no rows. Absence of a row is not
+      proof that a filer does not own an asset. Use of these reports is restricted by 5 U.S.C. §
+      13107(c): not for credit rating, not for soliciting money, and commercial use only by news
+      and communications media.
+
+    dimensions:
+      type:
+        - exec_fd_assets
+      year: *oge_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: document_id
+        type: string
+        nullable: false
+        comment: "OGE document id of the PDF; joins the three exec_fd_ tables. Null for a document released only on request"
+      - name: filer_name
+        type: string
+        nullable: false
+        comment: "Filer as the OGE index prints it, \"Last, First M\" (e.g. Trump, Donald J)"
+      - name: agency
+        type: string
+        nullable: true
+        comment: "Filer's agency or office as the index prints it"
+      - name: position_title
+        type: string
+        nullable: true
+        comment: "Filer's position as the index prints it (e.g. President, Vice President, Secretary)"
+      - name: report_type
+        type: string
+        nullable: false
+        comment: "Document type as the index names it (e.g. 278 Transaction, Annual, Nominee 278, Ethics Agreement)"
+      - name: report_kind
+        type: string
+        nullable: false
+        comment: "Normalized type: ptr, annual, annual_termination, termination, nominee, new_entrant, candidate, ethics_agreement, ethics_certification, waiver, certificate_of_divestiture or other"
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: "Year in the index's \"Annual (YYYY)\" label; null for other types"
+      - name: date_added
+        type: string
+        nullable: false
+        comment: "Date OGE added the document to the collection (YYYY-MM-DD); the year partition. Not the signature date or transaction date"
+      - name: pdf_url
+        type: string
+        nullable: false
+        comment: "extapps2.oge.gov URL of the PDF; null for a document released only on request"
+      - name: text_source
+        type: string
+        nullable: false
+        comment: "efiled (filed electronically in Integrity.gov; exact text) or scanned_or_other (mostly scans read by character recognition, including the President's and Vice President's reports; may contain misread characters)"
+      - name: row_seq
+        type: integer
+        nullable: false
+        comment: "1-based order of this row among the rows read from the document"
+      - name: part_number
+        type: integer
+        nullable: false
+        comment: "Form part: 2 (filer employment assets), 5 (spouse employment assets) or 6 (other assets)"
+      - name: line_number
+        type: string
+        nullable: false
+        comment: "The report's own line number within the part (e.g. 11.1.2)"
+      - name: asset_description
+        type: string
+        nullable: false
+        comment: "Asset as the report prints it"
+      - name: has_endnote
+        type: boolean
+        nullable: false
+        comment: "The line refers to an endnote in the report"
+      - name: excepted_investment_fund
+        type: string
+        nullable: true
+        comment: "Excepted investment fund column: Yes, No or N/A as printed"
+      - name: value_range
+        type: string
+        nullable: true
+        comment: "Value bracket as read from the report"
+      - name: value_min
+        type: bigint
+        nullable: true
+        comment: "Lower bound of the value bracket in dollars; null when blank or not read cleanly"
+      - name: value_max
+        type: bigint
+        nullable: true
+        comment: "Upper bound of the value bracket; null for an open-ended Over bracket and when value_min is null"
+      - name: income_type
+        type: string
+        nullable: true
+        comment: "Income type as printed (Dividend, Interest, Capital Gains, ...)"
+      - name: income_range
+        type: string
+        nullable: true
+        comment: "Income amount as read from the report"
+      - name: income_min
+        type: bigint
+        nullable: true
+        comment: "Lower bound of the income amount in dollars; null when blank or not read cleanly"
+      - name: income_max
+        type: bigint
+        nullable: true
+        comment: "Upper bound of the income amount; null for an open-ended Over bracket and when income_min is null"
+
+    source:
+      type: http
+      url: "https://extapps2.oge.gov/201/Presiden.nsf/API.xsp/v3/rest"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OgeDisclosureProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=exec_fd_assets/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: exec_fd_assets
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  - name: exec_fd_transactions
+    pattern: "type=exec_fd_transactions/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    comment: >
+      Securities and property transactions of executive-branch officials (President, Vice
+      President, cabinet and other OGE filers) and their spouses and dependent children: stock
+      trades from OGE Form 278-T periodic transaction reports (STOCK Act) and Part 7 of the 278e
+      annual and termination reports, one row per transaction line, with purchase / sale /
+      exchange, date and the disclosed amount bracket. The same trade can appear both in a 278-T
+      and later in Part 7 of the annual report (report_kind tells them apart); do not add the two
+      together. The owner (filer, spouse or child) is not reported on these forms. Only documents
+      with a public PDF (exec_fd_filings.availability = download) are read; the great majority of
+      278-T reports are released only on request. NOT COMPLETE AND NOT EXACT for scanned reports
+      (text_source = scanned_or_other, which includes the President's 278-T filings): the text is
+      character recognition, so asset names can be misspelled (search with LIKE),
+      transaction_type, transaction_date and the amount bounds are null where the characters could
+      not be read unambiguously (the raw text is in the _text columns and source_text), a line
+      that could not be split into fields keeps the whole line in asset_description, some lines
+      are missed, and PDFs without a text layer have no rows. Use of these reports is restricted
+      by 5 U.S.C. § 13107(c): not for credit rating, not for soliciting money, and commercial use
+      only by news and communications media.
+
+    dimensions:
+      type:
+        - exec_fd_transactions
+      year: *oge_year_range
+
+    columns:
+      - <<: *partition_year
+      - name: document_id
+        type: string
+        nullable: false
+        comment: "OGE document id of the PDF; joins the three exec_fd_ tables. Null for a document released only on request"
+      - name: filer_name
+        type: string
+        nullable: false
+        comment: "Filer as the OGE index prints it, \"Last, First M\" (e.g. Trump, Donald J)"
+      - name: agency
+        type: string
+        nullable: true
+        comment: "Filer's agency or office as the index prints it"
+      - name: position_title
+        type: string
+        nullable: true
+        comment: "Filer's position as the index prints it (e.g. President, Vice President, Secretary)"
+      - name: report_type
+        type: string
+        nullable: false
+        comment: "Document type as the index names it (e.g. 278 Transaction, Annual, Nominee 278, Ethics Agreement)"
+      - name: report_kind
+        type: string
+        nullable: false
+        comment: "Normalized type: ptr, annual, annual_termination, termination, nominee, new_entrant, candidate, ethics_agreement, ethics_certification, waiver, certificate_of_divestiture or other"
+      - name: report_year
+        type: integer
+        nullable: true
+        comment: "Year in the index's \"Annual (YYYY)\" label; null for other types"
+      - name: date_added
+        type: string
+        nullable: false
+        comment: "Date OGE added the document to the collection (YYYY-MM-DD); the year partition. Not the signature date or transaction date"
+      - name: pdf_url
+        type: string
+        nullable: false
+        comment: "extapps2.oge.gov URL of the PDF; null for a document released only on request"
+      - name: text_source
+        type: string
+        nullable: false
+        comment: "efiled (filed electronically in Integrity.gov; exact text) or scanned_or_other (mostly scans read by character recognition, including the President's and Vice President's reports; may contain misread characters)"
+      - name: row_seq
+        type: integer
+        nullable: false
+        comment: "1-based order of this row among the rows read from the document"
+      - name: row_number
+        type: string
+        nullable: true
+        comment: "The report's own transaction number; null when not read"
+      - name: asset_description
+        type: string
+        nullable: false
+        comment: "Asset traded, as the report prints it"
+      - name: has_endnote
+        type: boolean
+        nullable: false
+        comment: "The line refers to an endnote in the report"
+      - name: transaction_type
+        type: string
+        nullable: true
+        comment: "purchase, sale or exchange; null when not read unambiguously"
+      - name: transaction_type_text
+        type: string
+        nullable: true
+        comment: "Transaction type exactly as read"
+      - name: transaction_date
+        type: string
+        nullable: true
+        comment: "Transaction date (YYYY-MM-DD); null when not read unambiguously"
+      - name: transaction_date_text
+        type: string
+        nullable: true
+        comment: "Transaction date exactly as read"
+      - name: notified_over_30_days_ago
+        type: boolean
+        nullable: true
+        comment: "278-T only: notification received over 30 days before filing"
+      - name: amount_range
+        type: string
+        nullable: true
+        comment: "Amount bracket as read from the report"
+      - name: amount_min
+        type: bigint
+        nullable: true
+        comment: "Lower bound of the amount bracket in dollars; null when not read cleanly"
+      - name: amount_max
+        type: bigint
+        nullable: true
+        comment: "Upper bound; null for an open-ended Over bracket and when amount_min is null"
+      - name: source_text
+        type: string
+        nullable: true
+        comment: "The whole line as read, for scanned_or_other reports; null for efiled ones"
+
+    source:
+      type: http
+      url: "https://extapps2.oge.gov/201/Presiden.nsf/API.xsp/v3/rest"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.OgeDisclosureProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=exec_fd_transactions/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: exec_fd_transactions
         batchPartitionColumns: [year]
         incrementalKeys: [year]
         overwritePartitions: true
@@ -8954,6 +9557,268 @@ partitionedTables:
         runMaintenance: true
         snapshotRetentionDays: 7
 
+  # Source: Administrative Office of the U.S. Courts, Table F-2 (uscourts.gov), one spreadsheet per
+  # quarter end, linked from a page at a fixed address. Keyless.
+  # No lookbackPeriods: the engine reopens the most recent completed period on every run, which
+  # picks up the December quarter, published after its year has ended.
+  - name: federal_bankruptcy_filings
+    pattern: "type=federal_bankruptcy_filings/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    backfill_period: annual
+    comment: >
+      Bankruptcy cases filed in the U.S. Bankruptcy Courts by federal judicial district and
+      Bankruptcy Code chapter, from Table F-2 of the Administrative Office of the U.S. Courts:
+      one row per district and period. EVERY ROW COVERS THE 12 MONTHS ENDING ON `period_end`,
+      and period_end is each calendar quarter end, so the periods overlap: filter to a single
+      period_end before summing (period_end ending -12-31 gives a calendar year; summing a
+      whole `year` partition counts filings up to four times). `chapter_7_filings`
+      (liquidation), `chapter_9_filings` (municipalities), `chapter_11_filings`
+      (reorganization), `chapter_12_filings` (family farmers and fishermen),
+      `chapter_13_filings` (individual repayment plans) and `chapter_15_filings`
+      (cross-border), plus the business / nonbusiness split by predominant nature of debt.
+      Sum by `state_abbr` for state totals. Coverage: periods ending March 2001 onward, except
+      December 2004 and March 2005, which the Courts published only as PDF. Chapters 9 and 15
+      are null for periods ending before September 2018, when they are not published by
+      district. From September 2018 Arkansas is one court (district_code AR); before that it
+      is AR,E and AR,W. Includes the territorial courts (PR, VI, GU, MP). The Courts revise
+      their database continually, so figures are as published for that period.
+
+    dimensions:
+      type:
+        - federal_bankruptcy_filings
+      year: *federal_bankruptcy_year_range
+
+    columns:
+      - <<: *partition_type
+      - <<: *partition_year
+      - name: period_end
+        type: string
+        nullable: false
+        comment: Last day (YYYY-MM-DD) of the 12-month period the counts cover; a calendar quarter end
+      - name: circuit
+        type: string
+        nullable: false
+        comment: Federal judicial circuit, '1' through '11', or 'DC'
+      - name: district_code
+        type: string
+        nullable: false
+        comment: Judicial district as the Courts code it, e.g. NY,S (New York Southern), CA,C (California Central), VT
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: State or territory postal code of the district; sum over it for state totals
+      - name: total_filings
+        type: long
+        nullable: false
+        comment: Cases filed under all chapters in the 12 months
+      - name: chapter_7_filings
+        type: long
+        nullable: false
+        comment: Chapter 7 (liquidation) cases filed
+      - name: chapter_9_filings
+        type: long
+        nullable: true
+        comment: Chapter 9 (municipality) cases filed; null for periods ending before September 2018
+      - name: chapter_11_filings
+        type: long
+        nullable: false
+        comment: Chapter 11 (reorganization) cases filed
+      - name: chapter_12_filings
+        type: long
+        nullable: false
+        comment: Chapter 12 (family farmer and fisherman) cases filed
+      - name: chapter_13_filings
+        type: long
+        nullable: false
+        comment: Chapter 13 (individual repayment plan) cases filed
+      - name: chapter_15_filings
+        type: long
+        nullable: true
+        comment: Chapter 15 (cross-border) cases filed; null for periods ending before September 2018
+      - name: business_filings
+        type: long
+        nullable: false
+        comment: Cases of any chapter whose debts are predominantly business debts
+      - name: nonbusiness_filings
+        type: long
+        nullable: false
+        comment: Cases of any chapter whose debts are predominantly consumer or other nonbusiness debts
+
+    source:
+      type: http
+      url: "https://www.uscourts.gov/data-news/data-tables/{year}/12/31/bankruptcy-filings/f-2"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FederalBankruptcyFilingsProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_bankruptcy_filings/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: federal_bankruptcy_filings
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
+  # Source: Administrative Office of the U.S. Courts, Federal Court Management Statistics district
+  # profile spreadsheets (uscourts.gov). Keyless. Only the latest of each file's six periods is read.
+  # No lookbackPeriods: the engine reopens the most recent completed period on every run, which
+  # picks up the December quarter, published after its year has ended.
+  - name: federal_district_court_profiles
+    pattern: "type=federal_district_court_profiles/year=*/*.parquet"
+    partitions: *scotus_year_partitions
+    dataset_type: delta
+    backfill_period: annual
+    comment: >
+      Workload of each of the 94 U.S. District Courts, from the Courts' Federal Court Management
+      Statistics district profiles: cases filed, terminated and pending; authorized judgeships
+      and vacant judgeship months; filings, weighted filings, pending cases, terminations and
+      trials per judgeship; median months to disposition and to trial; and civil cases pending
+      more than three years. One row per district and period. EVERY ROW COVERS THE 12 MONTHS
+      ENDING ON `period_end`, a calendar quarter end, so periods overlap: filter to one
+      period_end before summing or ranking. Coverage: periods ending March 2016 onward, except
+      March 2017, December 2022 and March, September and December 2023, for which no usable
+      district profile is published; the Northern Mariana Islands court is also absent for
+      December 2024, where the published file repeats the September figures. district_code
+      matches federal_bankruptcy_filings (which codes Arkansas as one court, AR, from September
+      2018). Figures are as published for the period; later releases revise them.
+
+    dimensions:
+      type:
+        - federal_district_court_profiles
+      year: *federal_court_profile_year_range
+
+    columns:
+      - <<: *partition_type
+      - <<: *partition_year
+      - name: period_end
+        type: string
+        nullable: false
+        comment: Last day (YYYY-MM-DD) of the 12-month period; a calendar quarter end
+      - name: district_code
+        type: string
+        nullable: false
+        comment: Judicial district code, e.g. NY,S (New York Southern), CA,C (California Central), VT
+      - name: district_name
+        type: string
+        nullable: false
+        comment: District as the profile names it, e.g. NEW YORK SOUTHERN
+      - name: state_abbr
+        type: string
+        nullable: false
+        comment: State or territory postal code of the district
+      - name: filings
+        type: long
+        nullable: false
+        comment: Civil, criminal felony (including transfers) and supervised release hearing filings in the 12 months
+      - name: terminations
+        type: long
+        nullable: true
+        comment: Cases terminated in the 12 months, on the same basis as filings
+      - name: pending_cases
+        type: long
+        nullable: true
+        comment: Cases pending at the end of the period
+      - name: authorized_judgeships
+        type: double
+        nullable: true
+        comment: Authorized district judgeships (senior judges excluded); fractional where a judgeship is shared between districts
+      - name: vacant_judgeship_months
+        type: double
+        nullable: true
+        comment: Months in the period that authorized judgeships were unfilled, summed over judgeships
+      - name: filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Total filings divided by authorized judgeships
+      - name: civil_filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Civil filings per authorized judgeship
+      - name: criminal_felony_filings_per_judgeship
+        type: long
+        nullable: true
+        comment: Criminal felony filings (including transfers) per authorized judgeship
+      - name: supervised_release_hearings_per_judgeship
+        type: long
+        nullable: true
+        comment: Supervised release modification and revocation hearings per authorized judgeship
+      - name: pending_cases_per_judgeship
+        type: long
+        nullable: true
+        comment: Pending cases per authorized judgeship
+      - name: weighted_filings_per_judgeship
+        type: double
+        nullable: true
+        comment: Filings weighted by case complexity, per authorized judgeship; null where not published (territorial courts)
+      - name: terminations_per_judgeship
+        type: long
+        nullable: true
+        comment: Terminations per authorized judgeship
+      - name: trials_completed_per_judgeship
+        type: long
+        nullable: true
+        comment: Trials completed per authorized judgeship; null where not published
+      - name: median_months_criminal_felony
+        type: double
+        nullable: true
+        comment: Median months from filing to disposition, criminal felony defendants; null where not computed
+      - name: median_months_civil
+        type: double
+        nullable: true
+        comment: Median months from filing to disposition, civil cases; null where not computed
+      - name: median_months_civil_to_trial
+        type: double
+        nullable: true
+        comment: Median months from filing to trial, civil cases; null where not computed (few trials)
+      - name: civil_cases_over_3_years
+        type: long
+        nullable: true
+        comment: Civil cases pending more than three years, as the profile reports them; null where not published
+      - name: civil_cases_over_3_years_pct
+        type: double
+        nullable: true
+        comment: Those cases as a percentage of pending civil cases
+
+    source:
+      type: http
+      url: "https://www.uscourts.gov/data-news/data-tables/{year}/12/31/federal-court-management-statistics/n-a-1"
+      method: GET
+      response:
+        format: json
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.law.FederalDistrictCourtProfileProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=federal_district_court_profiles/year=*/"
+      partition:
+        columns: [type, year]
+      iceberg:
+        <<: *compaction_defaults
+        catalogType: hadoop
+        warehousePath: "${GOVDATA_PARQUET_DIR}/law"
+        tableName: federal_district_court_profiles
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+
 # ============================================================================
 # VIEWS
 # ============================================================================
@@ -9404,6 +10269,24 @@ views:
 # Cross-schema targets use the ${..._SCHEMA_NAME:default} form so a renamed schema still resolves.
 
 constraints:
+
+  federal_bankruptcy_filings:
+    primaryKey: [period_end, district_code]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: "Non-enforcing: state_ref covers the 50 states and DC only, so territorial courts (PR, VI, GU, MP) do not resolve. Expected, not a data error."
+
+  federal_district_court_profiles:
+    primaryKey: [period_end, district_code]
+    foreignKeys:
+      - columns: [state_abbr]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_abbr]
+        comment: "Non-enforcing: state_ref covers the 50 states and DC only, so territorial courts (PR, VI, GU, MP) do not resolve. Expected, not a data error."
 
   state_bills:
     primaryKey: [bill_id]
@@ -9964,6 +10847,20 @@ constraints:
     # not done at ingest.
     primaryKey: [year, quarter, row_seq]
 
+  # ── Executive-branch financial disclosures (OGE) ──────────────────────────────────────────
+  # exec_fd_filings is one row per index entry; a document released only on request has no
+  # document_id, so the index has no key. The detail tables hold the rows read from one
+  # document's PDF, identified by row_seq within it. No foreign key to exec_fd_filings, which
+  # has no primary key to target.
+  exec_fd_filings:
+    foreignKeys: []
+
+  exec_fd_assets:
+    primaryKey: [document_id, row_seq]
+
+  exec_fd_transactions:
+    primaryKey: [document_id, row_seq]
+
   # ── Senate eFD financial disclosures ──────────────────────────────────────────────────────
   # fd_filings has one row per filing, identified by the eFD report UUID. Each detail table
   # holds the rows of one part of a report and joins to fd_filings on filing_id. Within a
@@ -10094,3 +10991,9 @@ constraints:
       - columns: [package_id]
         targetTable: committee_hearings
         targetColumns: [package_id]
+
+  statutes_at_large:
+    # No single column identifies a law: volume 18's three Revised Statutes compilations have no
+    # number, and three laws printed twice in one volume differ only in text. This is the key the
+    # DQ uniqueness check (T6_pk_unique) verifies, with the text standing in as its md5.
+    primaryKey: [volume, stat_citation, document_type, document_number, title, law_text]

@@ -39,6 +39,10 @@ import java.util.Map;
  *       {@code bill_summaries}, {@code bill_cbo_cost_estimates},
  *       {@code bill_committee_reports}, {@code bill_notes}) — one XML file per bill, read by
  *       {@link CongressBillStatusProvider}, fanned out by Congress and bill type.</li>
+ *   <li>{@code federal_bankruptcy_filings} — bankruptcy cases filed by judicial district and
+ *       chapter, read by {@link FederalBankruptcyFilingsProvider}, fanned out by year.</li>
+ *   <li>{@code federal_district_court_profiles} — each district court's caseload, judgeships and
+ *       civil cases over three years old, read by {@link FederalDistrictCourtProfileProvider}.</li>
  *   <li>{@code committee_meetings}, {@code committee_meeting_committees} and
  *       {@code committee_meeting_witnesses} — committee meetings and hearings from the
  *       Congress.gov API, read by {@link CongressCommitteeMeetingProvider}.</li>
@@ -46,6 +50,10 @@ import java.util.Map;
  *       transcripts and their witnesses from GovInfo, read by
  *       {@link GovInfoHearingProvider}.</li>
  * </ul>
+ *
+ * <p>It also holds the lobbying, Supreme Court, roll-call and financial-disclosure tables; see
+ * law-schema.yaml, including {@code exec_fd_filings}, {@code exec_fd_assets} and
+ * {@code exec_fd_transactions} ({@link OgeDisclosureProvider}).
  *
  * <p>Example model configuration:
  * <pre>

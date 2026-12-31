@@ -15,6 +15,7 @@ import org.apache.calcite.adapter.jdbc.JdbcRules;
 import org.apache.calcite.linq4j.tree.Expression;
 import org.apache.calcite.plan.RelOptPlanner;
 import org.apache.calcite.plan.RelOptRule;
+import org.apache.calcite.rel.rules.CoreRules;
 import org.apache.calcite.sql.SqlDialect;
 
 import org.slf4j.Logger;
@@ -101,8 +102,9 @@ public class DuckDBConvention extends JdbcConvention {
     }
 
     // Register all standard JDBC rules for comprehensive pushdown, EXCEPT the stock
-    // JdbcProjectRule/JdbcFilterRule: DuckDBProjectRule/DuckDBFilterRule below fully
-    // supersede them (same behavior for every Project/Filter the stock rules already
+    // JdbcProjectRule/JdbcFilterRule/JdbcJoinRule: DuckDBProjectRule/DuckDBFilterRule/
+    // DuckDBJoinRule below fully
+    // supersede them (same behavior for every Project/Filter/Join the stock rules already
     // allowed -- DuckDB's dialect returns true from supportsWindowFunctions(), the only
     // other condition the stock rules check -- plus two DuckDB-specific corrections the
     // stock rules can't express: allowing a recognized pushdown stub UDF through, and
@@ -111,7 +113,8 @@ public class DuckDBConvention extends JdbcConvention {
     // in the search space regardless of which one blocks it, so the stock rule must be
     // excluded here, not merely outcompeted.
     for (RelOptRule rule : JdbcRules.rules(this)) {
-      if (rule instanceof JdbcRules.JdbcProjectRule || rule instanceof JdbcRules.JdbcFilterRule) {
+      if (rule instanceof JdbcRules.JdbcProjectRule || rule instanceof JdbcRules.JdbcFilterRule
+          || rule instanceof JdbcRules.JdbcJoinRule) {
         continue;
       }
       planner.addRule(rule);
@@ -121,6 +124,12 @@ public class DuckDBConvention extends JdbcConvention {
     // restricts relative to the stock rules excluded above.
     planner.addRule(DuckDBProjectRule.create(this));
     planner.addRule(DuckDBFilterRule.create(this));
+    planner.addRule(DuckDBJoinRule.create(this));
+
+    // Every table is read through DuckDB. Rewriting an inner join on a unique key into a semi
+    // join leaves a join no JDBC rule converts, so both inputs, text columns included, were
+    // pulled into the JVM and joined there. The inner join stays pushable as one statement.
+    planner.removeRule(CoreRules.JOIN_ON_UNIQUE_TO_SEMI_JOIN);
 
     LOGGER.debug("Registered DuckDB convention with HLL + parquet statistics optimizations + comprehensive JDBC pushdown rules");
   }

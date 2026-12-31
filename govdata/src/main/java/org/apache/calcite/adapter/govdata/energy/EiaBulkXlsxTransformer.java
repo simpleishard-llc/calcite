@@ -28,6 +28,8 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
+import java.util.Collections;
+import java.util.Map;
 
 public abstract class EiaBulkXlsxTransformer extends XlsxCellReader
     implements ResponseTransformer {
@@ -43,7 +45,7 @@ public abstract class EiaBulkXlsxTransformer extends XlsxCellReader
     // The response is UTF-8 corrupted binary — ignore it and re-download
     String url = context.getUrl();
     try {
-      byte[] xlsxBytes = downloadBytes(url);
+      byte[] xlsxBytes = downloadBytes(url, context.getHeaders());
       XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes));
       try {
         return parseWorkbook(workbook, context);
@@ -56,9 +58,21 @@ public abstract class EiaBulkXlsxTransformer extends XlsxCellReader
   }
 
   protected byte[] downloadBytes(String url) throws IOException {
+    return downloadBytes(url, Collections.<String, String>emptyMap());
+  }
+
+  /**
+   * Downloads {@code url} sending the source block's configured request headers, so hosts that
+   * stall requests lacking a browser User-Agent (studentaid.gov) see the same headers the
+   * pipeline's own HTTP source sends.
+   */
+  protected byte[] downloadBytes(String url, Map<String, String> headers) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setConnectTimeout(30000);
     conn.setReadTimeout(120000);
+    for (Map.Entry<String, String> h : headers.entrySet()) {
+      conn.setRequestProperty(h.getKey(), h.getValue());
+    }
     NetworkOutageWait.connect(conn);
     int status = conn.getResponseCode();
     if (status != 200) {

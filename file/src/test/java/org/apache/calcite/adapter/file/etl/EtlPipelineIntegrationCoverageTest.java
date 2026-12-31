@@ -492,7 +492,7 @@ public class EtlPipelineIntegrationCoverageTest {
         defaults.getTransientErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
         defaults.getNotFoundAction());
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN,
         defaults.getApiErrorAction());
     assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.FAIL,
         defaults.getAuthErrorAction());
@@ -922,9 +922,9 @@ public class EtlPipelineIntegrationCoverageTest {
         m.invoke(pipeline, new IOException("HTTP 503"), defaults));
 
     // Server errors
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN,
         m.invoke(pipeline, new IOException("HTTP 500"), defaults));
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP,
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN,
         m.invoke(pipeline, new IOException("HTTP 502"), defaults));
 
     // Null message

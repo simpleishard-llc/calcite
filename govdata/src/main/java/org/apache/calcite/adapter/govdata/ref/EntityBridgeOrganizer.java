@@ -24,8 +24,9 @@ import java.sql.DriverManager;
  * AskAmerica schemas to GLEIF LEI / SEC EIN hubs. See entity-resolution-plan.md (repo root)
  * for the full source registry and matching algorithm.
  *
- * <p>All four entity tables ({@code entity_org_bridge}, {@code entity_person_bridge},
- * {@code canonical_org_entity}, {@code canonical_person_entity}) are built in a single pass,
+ * <p>All five entity tables ({@code entity_org_bridge}, {@code entity_person_bridge},
+ * {@code canonical_org_entity}, {@code canonical_person_entity},
+ * {@code person_entity_ids}) are built in a single pass,
  * with gleif_entities and gleif_cik_mapping (pre-materialized as ref schema tables) as input.
  *
  * <p><b>Not wired into any schema's {@code hooks.tableLifecycleListener} -- this is a standalone
@@ -49,7 +50,7 @@ public class EntityBridgeOrganizer {
     if (parquetDir == null) {
       parquetDir = "s3://govdata-parquet-v1";
     }
-    // Optional: land the four result tables somewhere other than where the sources were read, so
+    // Optional: land the five result tables somewhere other than where the sources were read, so
     // this sweep can be rehearsed against real production inputs without writing to them. Unset
     // (the normal case) means write where we read.
     String writeDir = System.getenv("GOVDATA_ENTITY_WRITE_DIR");

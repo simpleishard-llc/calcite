@@ -199,13 +199,20 @@ YEAR_MODE_GROUPS=(
   # FDA tobacco retailer compliance-check inspections (timp-ccid.fda.gov fiscal-year zips) — own group: a
   # distinct source (fda.gov), one request per fiscal year, ongoing (the current fiscal year is rewritten).
   "health-fda-tobacco|fda_tobacco_retailer_inspections"
+  # CMS Open Payments detail (download.cms.gov, one CSV per program year). Its `year` dimension is a
+  # yearRange (dataLag 1), so it belongs here: a ONCE group never runs for a year-range worker, and a
+  # force-reprocess by year range reported success without touching it (govdata-ops#2581).
+  "health-cms-open-payments|cms_open_payments"
+  # CPSC NEISS injury cases (cpsc.gov yearly TSV files via a headed browser session) — own group: a
+  # distinct source behind Akamai, one 60-90MB file per year, rewritten for the newest closed year.
+  "health-neiss|neiss_injuries"
 )
 
 ONCE_MODE_GROUPS=(
   "health-fda|fda_ndc_products,fda_drug_approvals,fda_drug_submissions,fda_approval_review_times,fda_drug_recalls,fda_adverse_events,fda_device_recalls,fda_drug_shortages"
   "health-trials|clinical_trials,clinical_trial_conditions,clinical_trial_interventions"
   "health-cdc-once|cdc_covid_vaccinations"
-  "health-cms-medicaid|cms_hospital_quality,cms_open_payments,cms_open_payments_provider_profiles,cms_open_payments_profile_id_mapping,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"
+  "health-cms-medicaid|cms_hospital_quality,cms_open_payments_provider_profiles,cms_open_payments_profile_id_mapping,cms_pos_facilities,cms_nursing_home,cms_nursing_home_deficiencies,cms_pos_termination_history,hospital_cost_report_financials"
   "health-rxnorm|rxnorm_drugs"
   "health-hrsa|ahrf_physician_supply,ahrf_physician_specialty,hrsa_hpsa_designations"
   "health-nhe|nhe_national,nhe_summary"
@@ -226,10 +233,37 @@ ONCE_MODE_GROUPS=(
   # Wayback Machine captures of FDA's drug shortage export (web.archive.org, 1 request/sec) — own
   # group: a distinct provider from openFDA, over a fixed capture list.
   "health-fda-shortage-history|fda_drug_shortages_history"
+  # CDC NCHHSTP AtlasPlus STI surveillance — own group: one source, ~225 paced POSTs per monthly
+  # full re-read (county requests take ~12s each), no year dimension.
+  "health-cdc-atlas|cdc_sti_surveillance"
   # CMS Payroll-Based Journal daily nurse staffing — own group, listed last: every quarterly release
   # since 2017 in one multi-GB pass, with no year dimension to narrow it.
   "health-pbj|cms_pbj_nurse_staffing"
 )
+
+# A requested table (GOVDATA_TABLES, set by force-reprocess.sh --tables) that this script assigns to a group
+# the current MODE does not run would otherwise be skipped silently and the pool would report success
+# (govdata-ops#2581: cms_open_payments sat in a ONCE group and a year-range reprocess did nothing).
+# Exit $SLOT_NOT_APPLICABLE_EXIT instead: run-pool.sh counts it as a skipped slot, not a failure, so a
+# force-reprocess.sh call (which starts a historical and a daily slot) is not failed by the slot that
+# cannot reach the table; its as_of check still fails the run when no slot loaded the table.
+# Args: MODE label, then the group entries this MODE does NOT run.
+require_requested_tables_reachable() {
+  local mode="$1"; shift
+  [ -n "${GOVDATA_TABLES:-}" ] || return 0
+  local tbl entry bad=0
+  for tbl in ${GOVDATA_TABLES//,/ }; do
+    for entry in "$@"; do
+      case ",${entry#*|}," in
+        *",${tbl},"*)
+          log_info "$WORKER_ID: requested table $tbl belongs to group ${entry%%|*}, which mode '$mode' does not run"
+          bad=1
+          ;;
+      esac
+    done
+  done
+  [ "$bad" -eq 0 ] || exit "$SLOT_NOT_APPLICABLE_EXIT"
+}
 
 run_year_health_tables() {
   local entry
@@ -262,18 +296,21 @@ run_all_health_tables() {
 # 15s-per-request budget for no new data). Same rationale as cyber_threat being daily-only in
 # worker-cyber.sh.
 DAILY_ONLY_GROUPS=(
-  "health-cdc-geo|cdc_county_overdose_deaths,cdc_county_injury_mortality,cdc_state_injury_mortality,cdc_state_vital_provisional,cdc_maternal_mortality_provisional,cdc_teen_birth_rates_county,cdc_yrbss_mental_health,nchs_state_preterm_births,nchs_state_low_birthweight,cdc_places_county,cdc_state_drug_overdose_deaths,cdc_drug_overdose_deaths_by_drug,cdc_opioid_dispensing_rates_state,cdc_opioid_dispensing_rates_county,cdc_ari_activity_state,cdc_ili_activity_state_archive,cdc_resp_net_rates,cdc_nis_child_vaccination_coverage,cdc_covid_death_rates_state,cdc_covid_deaths_weekly_state"
+  "health-cdc-geo|cdc_county_overdose_deaths,cdc_county_injury_mortality,cdc_state_injury_mortality,cdc_state_vital_provisional,cdc_maternal_mortality_provisional,cdc_teen_birth_rates_county,cdc_yrbss_mental_health,nchs_state_preterm_births,nchs_state_low_birthweight,cdc_places_county,cdc_state_drug_overdose_deaths,cdc_drug_overdose_deaths_by_drug,cdc_opioid_dispensing_rates_state,cdc_opioid_dispensing_rates_county,cdc_ari_activity_state,cdc_ili_activity_state_archive,cdc_resp_net_rates,cdc_nis_child_vaccination_coverage,cdc_covid_death_rates_state,cdc_covid_deaths_weekly_state,nchs_death_rates_life_expectancy"
   # County Health Rankings' 13MB annual CSV, isolated so its one long download cannot stall the
   # Socrata group above.
   "health-chr|chr_premature_death,chr_premature_death_trends"
+  # OECD SDMX API (sdmx.oecd.org) — one keyless CSV snapshot of all countries; own group, distinct provider.
+  "health-oecd|oecd_health_expenditure"
   # CDC WONDER XML API tables — isolated from health-cdc-geo because WONDER enforces a strict
   # 15-second minimum between requests (HTTP 429 otherwise), unlike data.cdc.gov Socrata.
-  "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_cancer_incidence_by_site,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers"
+  "health-wonder|cdc_wonder_cancer_incidence,cdc_wonder_cancer_incidence_by_site,cdc_wonder_std_morbidity,cdc_wonder_tb,cdc_wonder_natality,cdc_wonder_cause_of_death,cdc_wonder_cause_of_death_2018_2024,cdc_wonder_multiple_cause_of_death,cdc_wonder_multiple_cause_of_death_2018_2024,cdc_wonder_vaers,cdc_wonder_deaths_by_icd10_code,cdc_wonder_deaths_by_113_cause,cdc_wonder_deaths_by_pregnancy_category,cdc_wonder_deaths_by_race_sex,cdc_wonder_drug_overdose_deaths_by_drug_class,cdc_wonder_deaths_by_113_cause_age"
   # HIFLD ArcGIS VA facility roster — single static snapshot, own group since it's a distinct
   # provider (ArcGIS FeatureServer) from every group above.
   "health-va|va_medical_facilities"
-  # VA Access to Care wait times: live scheduling-system query (state x specialty).
-  "health-va-wait|va_access_to_care_wait_times"
+  # VA Access to Care wait times: live scheduling-system query (state x specialty). The history
+  # table appends one dated partition per daily run, so both belong to daily only.
+  "health-va-wait|va_access_to_care_wait_times,va_access_to_care_wait_times_history"
   # data.cdc.gov weekly notifiable-disease counts and annual school vaccination coverage — each a
   # full current snapshot with no year dimension.
   "health-cdc-surveillance|cdc_nndss_weekly,cdc_school_vaccination_coverage"
@@ -335,6 +372,7 @@ case "$MODE" in
     INCREMENTAL_YEAR=$(( ${MODE#*-} + 1 ))
     export GOVDATA_UNTIL_DATE="$((INCREMENTAL_YEAR - 1))-12-31"
     export GOVDATA_END_YEAR=$((INCREMENTAL_YEAR - 1))
+    require_requested_tables_reachable "$MODE" "${ONCE_MODE_GROUPS[@]}" "${DAILY_ONLY_GROUPS[@]}"
     run_year_health_tables
     # Only year-addressable strays here: a snapshot table has nothing for a backfill to do, and
     # daily picks it up below on its own pass.
@@ -344,6 +382,7 @@ case "$MODE" in
   once)
     # ONCE_MODE_GROUPS only — the historical sweep's single non-year-scoped pass. Matches
     # ag/disasters/housing/transport/environment/fiscal/census/banking's own `:once` slot.
+    require_requested_tables_reachable once "${YEAR_MODE_GROUPS[@]}" "${DAILY_ONLY_GROUPS[@]}"
     run_once_health_tables
     ;;
 

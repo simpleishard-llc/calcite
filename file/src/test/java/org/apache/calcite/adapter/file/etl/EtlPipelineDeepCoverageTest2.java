@@ -234,7 +234,7 @@ public class EtlPipelineDeepCoverageTest2 {
     EtlPipelineConfig.ErrorHandlingConfig.ErrorAction result =
         (EtlPipelineConfig.ErrorHandlingConfig.ErrorAction) method.invoke(pipeline,
             serverError, errorConfig);
-    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP, result);
+    assertEquals(EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.WARN, result);
   }
 
   @Test void testDetermineErrorActionNullMessage() throws Exception {

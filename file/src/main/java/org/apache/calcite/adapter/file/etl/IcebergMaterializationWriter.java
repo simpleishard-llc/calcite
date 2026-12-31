@@ -593,6 +593,40 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
   }
 
   /**
+   * Fails when the live table's partition spec has a field the config does not declare. Writing
+   * with fewer partition columns than the spec produces data files with a null partition value,
+   * which hides rows from partition-scoped readers and from overwritePartitions replacement.
+   * A config with a coarser layout than the table is indistinguishable from a stale jar, so the
+   * layout change must be an explicit purge and reprocess, never an implicit one.
+   */
+  static void checkSpecCoveredByConfig(String targetTableId, Table existingTable,
+      List<String> configPartitionColumns) {
+    Set<String> configLower = new HashSet<String>();
+    for (String name : configPartitionColumns) {
+      configLower.add(name.toLowerCase(java.util.Locale.ROOT));
+    }
+    List<String> specColumns = new ArrayList<String>();
+    List<String> uncovered = new ArrayList<String>();
+    for (org.apache.iceberg.PartitionField field : existingTable.spec().fields()) {
+      String name = existingTable.schema().findColumnName(field.sourceId());
+      if (!specColumns.contains(name)) {
+        specColumns.add(name);
+        if (!configLower.contains(name.toLowerCase(java.util.Locale.ROOT))) {
+          uncovered.add(name);
+        }
+      }
+    }
+    if (!uncovered.isEmpty()) {
+      throw new IllegalStateException("Iceberg table '" + targetTableId
+          + "' is partitioned by " + specColumns + " but the config declares only "
+          + configPartitionColumns + " (not declared: " + uncovered + "). Writing would create "
+          + "data files with a null partition value. Likely cause: a jar older than the table's "
+          + "layout. If the coarser layout is intended, purge the table (e.g. data_purge.sh) and "
+          + "reprocess to rebuild it.");
+    }
+  }
+
+  /**
    * Returns a human-readable reason the committed table is missing a column this run's config
    * expects, or no longer matches the config's declared partition columns (drift), or
    * {@code null} if both agree.
@@ -806,6 +840,7 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
       // count-based drift dangerous (kenstott/govdata-ops#226). Failing loudly and requiring an
       // explicit data_purge.sh + reprocess keeps the operator's intent auditable instead of
       // guessing at it.
+      checkSpecCoveredByConfig(targetTableId, existingTable, actualPartitionColumnNames);
       keepStoredTextTypes(targetTableId, existingTable, expectedColumns);
       checkTypeMismatch(targetTableId, existingTable, expectedColumns);
 
@@ -935,6 +970,9 @@ public class IcebergMaterializationWriter implements MaterializationWriter {
       Table current = IcebergCatalogManager.tableExists(catalogConfig, pending.tableId)
           ? IcebergCatalogManager.loadTable(catalogConfig, pending.tableId)
           : null;
+      if (current != null) {
+        checkSpecCoveredByConfig(pending.tableId, current, pending.partitionColumnNames);
+      }
       String reason = current == null ? null
           : schemaDriftReason(current, pending.expectedColumns, pending.partitionColumnNames);
       if (current != null && reason == null) {

@@ -26,7 +26,7 @@ materializeDirectory: "${GOVDATA_PARQUET_DIR}"
 
 comment: >
   USDA agricultural economics: crop production and livestock inventory (NASS
-  QuickStats), Census of Agriculture farm counts/size and NASS Land Values
+  QuickStats), monthly oilseed crush and fats and oils (NASS), Census of Agriculture farm counts/size and NASS Land Values
   survey (NASS QuickStats), farm income and wealth (ERS), and crop insurance
   experience (RMA Summary of Business); USDA FAS weekly Export Sales Reporting
   (net sales, outstanding sales, and shipments by commodity and destination
@@ -381,6 +381,16 @@ dimension_values:
     end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     dataLag: 1
 
+  # NASS dairy products reach back to 1924 (confirmed live 2026-12-24: group_desc=DAIRY,
+  # year 1924 returns 236 rows). One request per year; the 2010 default start keeps scheduled
+  # runs to the recent window and minYear lets an explicit GOVDATA_START_YEAR backfill reach 1924.
+  nass_dairy_year_range: &nass_dairy_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1924
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
   rma_year_range: &rma_year_range
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -511,6 +521,79 @@ dimension_values:
         COUNTY: *nass_county_states
         STATE: *nass_state_states
         NATIONAL: *nass_national_states
+
+  # nass_livestock_inventory: the January 1 inventories carry the same calendar year in
+  # QuickStats (the 2026 Cattle report, released late January 2026, is year=2026), so there is
+  # no data lag. National series answer back to 1867 (CATTLE, INCL CALVES, FIRST OF JAN, checked
+  # live 2026-12-20), state series to 1866 and county series from 1929; minYear is the earliest
+  # of these. Scheduled runs still start at GOVDATA_START_YEAR (2010); only an explicit backfill
+  # reaches further, so the request volume against NASS's throttling gateway is unchanged.
+  nass_livestock_year_range: &nass_livestock_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1866
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # FAS PSD marketYear (first calendar year of the marketing year for dairy). PSD dairy
+  # returns rows from marketYear 1964 (1961 returns an empty array); the current year is
+  # published, and its next-year forecast appears once WASDE carries it.
+  fas_psd_year_range: &fas_psd_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1960
+    end: "${GOVDATA_END_YEAR:current}"
+
+  # PSD commodities onboarded: the five dairy series. PSD covers ~60 commodities with the
+  # same response shape; add codes here (and to fas-psd-catalogs.json, which already holds
+  # every PSD commodity) to widen the table.
+  fas_psd_commodities: &fas_psd_commodities
+    type: list
+    values: ['0230000', '0240000', '0224400', '0223000', '0224200']
+
+  # Cost of Pollination reference years: the report is annual (December) and lists the year
+  # just ended; 2015 is the first year published.
+  cospol_year_range: &cospol_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2015}"
+    minYear: 2015
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  # NASS Cattle on Feed placements/marketings: national series reach back to 1970 (confirmed live
+  # 2026-12-28, 102 rows for 1970); one request per year, so a full backfill is ~57 calls.
+  nass_cof_year_range: &nass_cof_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1970
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 1
+
+  # NASS Hogs and Pigs is national and survey-based: one request per (statistic category, year),
+  # four categories, so a full backfill from 1964 is ~240 calls. Confirmed live 2026-12-29: 1970
+  # answers for all four categories, 1960 answers INVENTORY only (annual), and 2026 carries the
+  # 1 December 2026 inventory published 2026-12-23. Years before a series starts return HTTP 400.
+  nass_hogs_year_range: &nass_hogs_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1960
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
+
+  nass_hogs_statistics: &nass_hogs_statistics
+    type: list
+    values: ["INVENTORY", "PIG CROP", "FARROWED", "LITTER RATE"]
+
+  # NASS Cold Storage is a national monthly survey. Confirmed live 2026-12-29: one request per year
+  # (statisticcat_desc=STOCKS, short_desc LIKE 'COLD STORAGE', NATIONAL) returns ~1,344 rows for
+  # 2025, far below the 50,000-row cap; PORK has records back to 1950 and 2026 is already
+  # published, so the current year is requested (dataLag 0).
+  nass_cold_storage_year_range: &nass_cold_storage_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 1950
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 0
 
 # ============================================================================
 # PARTITIONED TABLES
@@ -1005,6 +1088,203 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # NASS_FATS_OILS — monthly oilseed crush, oils, meals and rendered fats (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # The monthly "Fats and Oils: Oilseed Crushings, Production, Consumption and Stocks" report.
+  # One request per year: QuickStats ORs a repeated query parameter, so the commodity, statistic
+  # category and aggregation level lists are spelled out in the url (the parameters map cannot
+  # repeat a key). About 1,500 rows per year, far under the 50,000-row cap. The combinations the
+  # cross product pulls in from other NASS programs are dropped by NassFatsOilsTransformer. The
+  # monthly series starts May 2015.
+  - name: nass_fats_oils
+    # NASS revises earlier months, and restates the prior year in March.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_fats_oils/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Fats and Oils monthly report (Oilseed Crushings, Production, Consumption and
+      Stocks), national, from May 2015 (corn oil production, in tons, from January 2015): soybeans crushed, canola crushed, cottonseed crushed;
+      crude and once-refined soybean, canola, corn, cottonseed and other vegetable oil
+      production, stocks and removal for processing; soybean and other oilseed cake and meal
+      production and stocks; soybean millfeed; and tallow, lard, grease, poultry fat and
+      rendered meal. This is the public government counterpart to the member-only NOPA monthly
+      crush: it covers all crushers, so its soybean crush runs above NOPA's. Soybeans crushed
+      is in short tons (short_desc 'SOYBEANS - CRUSHED, MEASURED IN TONS'; multiply by
+      2000/60 for bushels). One row per (short_desc, domaincat_desc, geography, month). Filter
+      short_desc for one series and agg_level_desc to one level: soybean crush and some meal
+      and oil series also carry REGION : MULTI-STATE rows that subdivide the NATIONAL figure.
+      Many stock and production series are reported only by operation type (domain_desc 'TYPE
+      OF OPERATION'), and 'OIL, SOYBEAN, CRUDE - STOCKS, MEASURED IN LB' has separate CRUSHER
+      and REFINER rows, so group by domaincat_desc before comparing months. Total crude
+      soybean oil stocks are 'OIL, SOYBEAN, ONSITE & OFFSITE, CRUDE - STOCKS, MEASURED IN LB',
+      which already includes the CRUSHER and REFINER rows and the 'OIL, SOYBEAN, OFFSITE,
+      CRUDE' warehouse row, so do not add them to it. Months are revised after first release; the table holds the latest vintage (load_time).
+
+    dimensions:
+      type:
+        - nass_fats_oils
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2010}"
+        minYear: 2015
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        dataLag: 0
+
+    columns:
+      - name: year
+        type: integer
+        source: year
+        nullable: false
+        comment: "Calendar year of the reported month (partition column)"
+      - name: month
+        type: integer
+        source: month
+        nullable: false
+        comment: "Calendar month of the figure, 1-12"
+      - name: reference_period_desc
+        type: string
+        source: reference_period_desc
+        nullable: true
+        comment: "Month abbreviation as NASS labels it (JAN ... DEC)"
+      - name: commodity_desc
+        type: string
+        source: commodity_desc
+        nullable: true
+        comment: "Commodity: SOYBEANS, CANOLA, COTTON (cottonseed) for crush; OIL, CAKE & MEAL, MILLFEED (soybean hulls); TALLOW, LARD, GREASE, POULTRY FATS, MEAL, POULTRY BY-PRODUCT MEALS"
+      - name: class_desc
+        type: string
+        source: class_desc
+        nullable: true
+        comment: "Commodity class: oilseed or oil type (SOYBEAN, CANOLA, CORN, ...) or fat/meal type"
+      - name: util_practice_desc
+        type: string
+        source: util_practice_desc
+        nullable: true
+        comment: "Utilization or processing stage (CRUDE, ONCE REFINED, ONSITE & OFFSITE, ...)"
+      - name: prodn_practice_desc
+        type: string
+        source: prodn_practice_desc
+        nullable: true
+        comment: "Production practice (ALL PRODUCTION PRACTICES)"
+      - name: statisticcat_desc
+        type: string
+        source: statisticcat_desc
+        nullable: true
+        comment: "CRUSHED, PRODUCTION, STOCKS, or REMOVAL FOR PROCESSING (including its EDIBLE USE and INEDIBLE USE categories)"
+      - name: short_desc
+        type: string
+        source: short_desc
+        nullable: true
+        comment: "Full NASS data-item label, e.g. SOYBEANS - CRUSHED, MEASURED IN TONS; the series identifier"
+      - name: unit_desc
+        type: string
+        source: unit_desc
+        nullable: true
+        comment: "Unit of value: TONS (short tons) or LB"
+      - name: domain_desc
+        type: string
+        source: domain_desc
+        nullable: true
+        comment: "TOTAL, or TYPE OF OPERATION for rows split by reporting plant type"
+      - name: domaincat_desc
+        type: string
+        source: domaincat_desc
+        nullable: true
+        comment: "NOT SPECIFIED, or the operation type: CRUSHER, REFINER, WAREHOUSE or a combination"
+      - name: source_desc
+        type: string
+        source: source_desc
+        nullable: true
+        comment: "Program source (SURVEY)"
+      - name: sector_desc
+        type: string
+        source: sector_desc
+        nullable: true
+        comment: "NASS sector (CROPS or ANIMALS & PRODUCTS)"
+      - name: group_desc
+        type: string
+        source: group_desc
+        nullable: true
+        comment: "NASS commodity group"
+      - name: agg_level_desc
+        type: string
+        source: agg_level_desc
+        nullable: true
+        comment: "NATIONAL, or REGION : MULTI-STATE"
+      - name: region_desc
+        type: string
+        source: region_desc
+        nullable: true
+        comment: "Multi-state region name (ILLINOIS, IOWA, NORTH CENTRAL, ...); null on NATIONAL rows"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "Quantity for the month in unit_desc; null when NASS suppressed it (see value_flag)"
+      - name: value_flag
+        type: string
+        source: value_flag
+        nullable: true
+        comment: "Suppression marker when value is null: (D) withheld to avoid disclosure, (NA), (X), (Z)"
+      - name: load_time
+        type: string
+        source: load_time
+        nullable: true
+        comment: "Date and time NASS loaded this vintage; later than the first release when a month was revised"
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?agg_level_desc=NATIONAL&agg_level_desc=REGION%20%3A%20MULTI-STATE&commodity_desc=SOYBEANS&commodity_desc=CANOLA&commodity_desc=COTTON&commodity_desc=OIL&commodity_desc=CAKE%20%26%20MEAL&commodity_desc=MILLFEED&commodity_desc=TALLOW&commodity_desc=LARD&commodity_desc=GREASE&commodity_desc=POULTRY%20FATS&commodity_desc=POULTRY%20BY-PRODUCT%20MEALS&commodity_desc=MEAL&statisticcat_desc=CRUSHED&statisticcat_desc=PRODUCTION&statisticcat_desc=STOCKS&statisticcat_desc=REMOVAL%20FOR%20PROCESSING&statisticcat_desc=REMOVAL%20FOR%20PROCESSING%2C%20EDIBLE%20USE&statisticcat_desc=REMOVAL%20FOR%20PROCESSING%2C%20INEDIBLE%20USE"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        source_desc: "SURVEY"
+        freq_desc: "MONTHLY"
+        year: "{year}"
+      response:
+        format: json
+      rateLimit:
+        # Same Azure gateway throttling as nass_crop_production; see its rateLimit comment.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # HTTP 400 for a year with no records yet (January, before the first month publishes).
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassFatsOilsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_fats_oils/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        batchPartitionColumns: [year]
+        # Each run re-reads whole years to pick up revisions; replace the year's partition.
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # NASS_LIVESTOCK_INVENTORY — animal & poultry inventory by county/state
   # ---------------------------------------------------------------------------
   - name: nass_livestock_inventory
@@ -1028,7 +1308,7 @@ partitionedTables:
     partitions: *nass_partitions
     comment: >
       USDA NASS QuickStats livestock and poultry inventory head counts by county and
-      state, annual — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
+      state, annual, plus the national (agg_level_desc NATIONAL, state_alpha US) series — cattle, hogs, sheep, chickens, turkeys, etc. Fetched with
       statisticcat_desc=INVENTORY only, so production/marketings for animals &
       products are not in this table. Tall layout; use commodity_desc + class_desc
       for a specific animal class and unit_desc for the unit (HEAD). reference_period_desc
@@ -1042,9 +1322,9 @@ partitionedTables:
     dimensions:
       type:
         - nass_livestock_inventory
-      agg_level_desc: *nass_agg_levels
-      state_alpha: *nass_states
-      year: *nass_year_range
+      agg_level_desc: *nass_crop_agg_levels
+      state_alpha: *nass_crop_states
+      year: *nass_livestock_year_range
 
     columns: *nass_columns
 
@@ -1646,6 +1926,98 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=nass_livestock_slaughter/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_DAIRY_PRODUCTS — monthly dairy product output and milk statistics (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # sector_desc=ANIMALS & PRODUCTS, group_desc=DAIRY, one request per year with no geography
+  # fan-out. Verified live 2026-12-24: 2024 = 6,117 rows, the largest year 2017 = 39,882
+  # (Census of Agriculture county rows), under the 50,000-row cap. 2024 national annual
+  # CHEESE production 14,237,425,000 lb and BUTTER 2,235,593,000 lb agree with the PSD US
+  # cheese production of 6,458 thousand metric tons.
+  - name: nass_dairy_products
+    # NASS revises the prior year's monthly figures, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_dairy_products/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS QuickStats dairy statistics (group_desc 'DAIRY', the monthly Dairy Products
+      report plus the milk production, milk cow and milk utilization surveys). Product
+      output in pounds (statisticcat_desc 'PRODUCTION', unit_desc 'LB') for butter,
+      buttermilk, cheese (total, American, cheddar, Colby/Jack/Monterey, Italian, mozzarella,
+      Parmesan/Romano/provolone, Swiss, cream and Neufchatel, Hispanic, feta, Gouda, blue,
+      Muenster, processed, cottage curd and creamed/lowfat cottage), cream, ice cream,
+      sherbet, mellorine, water ices, yogurt and whey (dry, condensed, human and animal
+      grades), plus milk (production, sales, price received, fat test, farm use, stocks)
+      and dairy product totals.
+      Cheese type is in short_desc, e.g. 'CHEESE, ITALIAN, SOFT, MOZZARELLA - PRODUCTION,
+      MEASURED IN LB'; total cheese is short_desc 'CHEESE - PRODUCTION, MEASURED IN LB' and
+      the type series overlap it and each other (Italian contains mozzarella, American
+      contains cheddar), so pick one short_desc before summing. A short_desc can end in
+      'MEASURED IN PLANTS' (a count of reporting plants) as well as LB, so filter unit_desc.
+      Monthly (freq_desc 'MONTHLY', reference_period_desc JAN-DEC), annual (freq_desc
+      'ANNUAL', reference_period_desc 'YEAR') and point-in-time rows (freq_desc 'POINT IN
+      TIME', month-end stocks) share the value column: filter freq_desc before aggregating.
+      Geography is agg_level_desc NATIONAL (location_desc 'US TOTAL'), STATE, 'REGION :
+      MULTI-STATE' (location_desc names the region; state_alpha repeats across regions) and,
+      in Census of Agriculture years (1997, 2002, 2007, 2012, 2017, 2022), COUNTY, ZIP CODE
+      and 'PUERTO RICO & OUTLYING AREAS' rows for milk sales and operations. About 13% of
+      cells in a census year are suppressed '(D)': value is null and the marker is in
+      value_flag. Annual 2024 U.S. total cheese
+      production was 14.24 billion lb and butter 2.24 billion lb. Joins to geo.state_ref via
+      state_fips_code.
+
+    dimensions:
+      type:
+        - nass_dairy_products
+      year: *nass_dairy_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        sector_desc: "ANIMALS & PRODUCTS"
+        group_desc: "DAIRY"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_dairy_products/year=*/"
       partition:
         columns: [type, year]
         valueSource:
@@ -2750,6 +3122,158 @@ partitionedTables:
       format: iceberg
       output:
         pattern: "type=ers_farm_income_releases/release_date=*/"
+      partition:
+        columns: [type, release_date]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        catalogType: hadoop
+        targetFileSizeBytes: 134217728
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # ERS_AGRICULTURAL_TRADE_OUTLOOK -- quarterly USDA trade forecast, read from each report's PDF
+  # ---------------------------------------------------------------------------
+  # The Outlook for U.S. Agricultural Trade (ERS series AES, with FAS) is published as a PDF
+  # only. The publications API lists the reports; each report's own page carries the PDF.
+  - name: ers_agricultural_trade_outlook
+    # The publications API page changes length whenever a report is added.
+    freshness:
+      type: size
+      probe_url: "https://www.ers.usda.gov/api/publications/v1.0?series=AES&size=20&page=0"
+    pattern: "type=ers_agricultural_trade_outlook/release_date=*/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - name: type
+          type: VARCHAR
+        - name: release_date
+          type: VARCHAR
+    comment: >
+      USDA's quarterly forecast of U.S. agricultural exports and imports (ERS and FAS, report
+      series AES "Outlook for U.S. Agricultural Trade"), AS PUBLISHED in each report from AES-112
+      (May 2020) on, so a forecast can be read as of an earlier date and revisions compared.
+      Tall -- one row per release_date x table_no x measure x line x fiscal year column. Fiscal
+      years end September 30. table_no 1 is the trade total (Exports, Imports, Balance), 3 exports
+      and 5 imports by commodity (value in billion dollars and volume in million metric tons),
+      4 exports and 6 imports by region and country (value; table 4 also each line's share of the
+      total). is_forecast rows hold the forecast for the current and the next fiscal year;
+      forecast_month names the forecast (a report prints the prior forecast next to the new one,
+      and in the August report the next fiscal year's first forecast). Three reports a year also
+      carry year-to-date columns (period october_march etc.). ALWAYS filter release_date and
+      measure: summing across releases counts one fiscal year many times. Line items carry
+      groups and their members together (Grains and feeds with Wheat under it), so do not sum a
+      table's lines; use the group line or the Total line. Example: U.S. FY2027 export forecast in
+      the November 2026 report is release_date '2026-11-24', table_no 1, line_item 'Exports',
+      fiscal_year 2027, forecast_month 'November' (188.5 billion dollars). Not read: Table 2
+      (macro variables), Tables 7-10 (forecast reliability), and reports before AES-112, whose
+      PDFs lay the tables out differently or carry them as images.
+
+    dimensions:
+      type:
+        - ers_agricultural_trade_outlook
+      # custom: every Outlook report the ERS publications API lists (see
+      # ErsAgTradeOutlookDimensionResolver)
+      release_date:
+        type: custom
+
+    columns:
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "ERS publication date of the report, yyyy-MM-dd (partition column)"
+      - name: report_number
+        type: string
+        source: report_number
+        nullable: false
+        comment: "ERS report number, e.g. AES-138"
+      - name: table_no
+        type: int
+        source: table_no
+        nullable: false
+        comment: "Table in the report: 1 trade totals, 3 exports by commodity, 4 exports by region and country, 5 imports by commodity, 6 imports by region and country"
+      - name: line_order
+        type: int
+        source: line_order
+        nullable: false
+        comment: "Position of the line within its table in that report, from 1; the PDF hierarchy (group, subgroup, country within region) is not carried, only this order"
+      - name: line_item
+        type: string
+        source: line_item
+        nullable: false
+        comment: "Commodity, region or country, or the Table 1 item (Exports, Imports, Balance), as worded in that report with footnote markers removed"
+      - name: flow
+        type: string
+        source: flow
+        nullable: false
+        comment: "export, import, or balance (Table 1 Balance = exports minus imports)"
+      - name: measure
+        type: string
+        source: measure
+        nullable: false
+        comment: "value (dollars), volume (metric tons, Tables 3 and 5 only) or share_pct (share of the last full fiscal year's total, Table 4 only)"
+      - name: unit
+        type: string
+        source: unit
+        nullable: false
+        comment: "billion_usd, million_metric_tons or percent"
+      - name: column_order
+        type: int
+        source: column_order
+        nullable: false
+        comment: "Position of the value among the line's published numbers, from 1 (left to right in the PDF table)"
+      - name: period
+        type: string
+        source: period
+        nullable: false
+        comment: "fiscal_year for a full fiscal year (October-September) or forecast; october_<month> for the year-to-date block (October to that month) that the Table 3-6 columns carry in the first three reports of each fiscal year"
+      - name: fiscal_year
+        type: int
+        source: fiscal_year
+        nullable: false
+        comment: "Fiscal year the value is for (the year ending September 30)"
+      - name: is_forecast
+        type: boolean
+        source: is_forecast
+        nullable: false
+        comment: "True for the forecast columns, false for the full fiscal years already complete and for year-to-date values"
+      - name: forecast_month
+        type: string
+        source: forecast_month
+        nullable: true
+        comment: "For a forecast column, the month of the USDA forecast it holds (the report's own month is the latest, the one before it is the prior forecast); null otherwise"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "The published number in the unit named by unit; null where the report prints NA or a dash"
+
+    source:
+      type: http
+      url: "https://www.ers.usda.gov/api/publications/v1.0?series=AES&size=20&page=0"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each report PDF is read through this cache keyed on its own URL.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.ErsAgTradeOutlookProvider"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.ag.ErsAgTradeOutlookDimensionResolver"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=ers_agricultural_trade_outlook/release_date=*/"
       partition:
         columns: [type, release_date]
       options:
@@ -4781,6 +5305,655 @@ partitionedTables:
         <<: *nass_iceberg
         overwritePartitions: true
 
+  # ---------------------------------------------------------------------------
+  # CENSUS_DISTRICT_RANKINGS — Census of Agriculture by congressional district
+  # ---------------------------------------------------------------------------
+  # Live-verified 2026-12-12: QuickStats has no CONGRESSIONAL DISTRICT agg_level_desc
+  # (get_param_values lists none; get_counts for CENSUS 2022 returns 0). NASS publishes the
+  # district tabulations as the "Ranking of Congressional Districts (118th Congress)" report
+  # AC-22-S-2; CDRANK.txt is its machine-readable form (65 tables, ~25,000 district rows).
+  # Cross-check: Table 19 harvested cropland ranks North Dakota At Large first (21,824,571 acres).
+  - name: census_district_rankings
+    freshness:
+      type: last_modified
+    pattern: "type=census_district_rankings/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS 2022 Census of Agriculture statistics by U.S. House district (118th Congress),
+      from the Ranking of Congressional Districts report. Tall: one row per table x district,
+      for 65 tables (table_no / table_title): producers by sex, race and occupation; farms by
+      tenure and legal status; government payments; land in farms (acres); cropland harvested
+      (acres, Table 19); market value of sales by commodity group; livestock inventories; and
+      harvested acres of individual crops (corn, soybeans, wheat, cotton, hay, orchards ...).
+      Districts are assigned by the operation's location, so they are not comparable with 2017
+      where redistricting occurred. value is in value_unit (acres, USD thousands, or count);
+      farms is the number of farms reporting. Districts with too few operations show
+      value_flag D (withheld) instead of a number. Only districts that report an item appear in
+      that item's table, so the row count per table varies (e.g. 429 for land in farms, far
+      fewer for sugarcane). Total cropland (all land-use cropland, not just harvested) is
+      published only in the per-district profile PDFs and is not in this table. Single
+      vintage: the Census runs every five years (next 2027). Joins to
+      geo.congressional_districts on cd_fips (match the boundary vintage to the 118th
+      Congress) and geo.state_ref on state_fips; county-level equivalents are in the
+      ag.nass_* tables.
+
+    dimensions:
+      type:
+        - census_district_rankings
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Census of Agriculture year (2022); partition column"
+      - name: table_no
+        type: int
+        source: table_no
+        nullable: false
+        comment: "Table number within the NASS Ranking of Congressional Districts report (1-65)"
+      - name: table_title
+        type: string
+        source: table_title
+        nullable: false
+        comment: "Table title, e.g. Cropland Harvested, Land in Farms, Corn for Grain"
+      - name: ranking_basis
+        type: string
+        source: ranking_basis
+        nullable: true
+        comment: "What the table ranks by (Acres Harvested, Value of Sales, Inventory, ...); NULL for the producer and farm-count tables 2-16"
+      - name: state_name
+        type: string
+        source: state_name
+        nullable: false
+        comment: Full state name
+      - name: state_fips
+        type: string
+        source: state_fips
+        nullable: false
+        comment: "2-digit state FIPS; FK to geo.state_ref.state_fips"
+      - name: congressional_district
+        type: string
+        source: congressional_district
+        nullable: false
+        comment: "District number as published, or At Large for single-district states"
+      - name: cd_fips
+        type: string
+        source: cd_fips
+        nullable: false
+        comment: "4-digit state+district code, 00 for At Large; joins to geo.congressional_districts.cd_fips (118th Congress boundaries)"
+      - name: rank
+        type: int
+        source: rank
+        nullable: true
+        comment: "National rank of the district within the table (1 = largest); NULL for a district whose value is withheld (value_flag D)"
+      - name: value_label
+        type: string
+        source: value_label
+        nullable: false
+        comment: "Header of the ranked value column, e.g. Acres, Value ($1,000), Number, Number sold, Farms, Total farm producers"
+      - name: value_unit
+        type: string
+        source: value_unit
+        nullable: false
+        comment: "acres, USD thousands, or count"
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: "Ranked value in value_unit; NULL when value_flag is set"
+      - name: value_flag
+        type: string
+        source: value_flag
+        nullable: true
+        comment: "D = withheld to avoid disclosing individual operations, Z = less than half the unit shown; NULL when value is published"
+      - name: farms
+        type: int
+        source: farms
+        nullable: true
+        comment: "Number of farms reporting the item; NULL for tables that rank farm counts themselves (value holds them)"
+
+    source:
+      type: http
+      url: "https://www.nass.usda.gov/sites/default/files/publications/agcensus/2022/Online_Resources/Congressional_District_Rankings/CDRANK.txt"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.CensusDistrictRankingsProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=census_district_rankings/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Whole-file source re-fetched every run: replace the year partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # FAS_PSD — USDA FAS Production, Supply and Distribution (dairy)
+  # ---------------------------------------------------------------------------
+  # Live-verified 2026-12-24: /api/psd/commodity/{code}/country/all/year/{marketYear} with the
+  # shared API_DATA_GOV key returns every country x attribute x estimate vintage for one
+  # commodity and market year in a single call (butter 2023: 162 rows, 18 countries).
+  - name: fas_psd
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=fas_psd/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA FAS PSD (Production, Supply and Distribution) balance sheets for dairy: butter
+      (0230000), cheese (0240000), dry whole milk powder (0224400), fluid milk (0223000) and
+      nonfat dry milk (0224200), by country and marketing year, in tall form: one row per
+      commodity x country x year x attribute x estimate vintage. Attributes include Beginning
+      Stocks, Production, Imports, Total Supply, Exports, Domestic Consumption, Ending Stocks and
+      Total Distribution (attribute_name); filter attribute_name = 'Exports' for exports by
+      country, 'Ending Stocks' for stocks. Quantities are thousand metric tons (unit_name
+      '(1000 MT)'), except fluid milk's Cows In Milk attribute ('(1000 HEAD)'); check unit_name
+      before summing across attributes. Fluid milk (0223000) has no stock attributes: it carries
+      milk production, cow numbers and use, while the four products carry Beginning and Ending Stocks.
+      year is the PSD market year (dairy: the calendar year it starts in). Each market year
+      carries several WASDE estimate vintages (estimate_calendar_year, estimate_month): the same
+      attribute appears once per vintage, so for the latest figure take the row with the largest
+      (estimate_calendar_year, estimate_month) per commodity_code, country_code, year and
+      attribute_id; never sum across vintages. Later market years hold forecasts. country_code is
+      the FAS PSD two-letter code (Algeria = 'AG', not ISO); country_iso3 carries the GENC/ISO
+      alpha-3 where FAS publishes one and is null for groupings such as European Union ('E4').
+      The table is built to take further PSD commodities (grains, oilseeds, meat, cotton) by
+      adding codes to the commodity dimension. Joins to ag.fas_export_sales (weekly sales) and
+      ag.nass_livestock_slaughter-style NASS production on commodity and year.
+
+    dimensions:
+      type:
+        - fas_psd
+      commodity_code: *fas_psd_commodities
+      year: *fas_psd_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: PSD market year (partition column); dairy market years start in the calendar year
+      - name: commodity_code
+        type: string
+        source: commodity_code
+        nullable: false
+        comment: PSD commodity code, seven digits as a string (0230000 butter, 0240000 cheese)
+      - name: commodity_name
+        type: string
+        source: commodity_name
+        nullable: false
+        comment: PSD commodity name from the bundled catalog, e.g. 'Dairy, Butter'
+      - name: country_code
+        type: string
+        source: country_code
+        nullable: false
+        comment: FAS PSD two-letter country or grouping code (own system, e.g. AG = Algeria, E4 = European Union)
+      - name: country_name
+        type: string
+        source: country_name
+        nullable: false
+        comment: PSD country or grouping name from the bundled catalog
+      - name: country_iso3
+        type: string
+        source: country_iso3
+        nullable: true
+        comment: GENC / ISO 3166-1 alpha-3 where FAS publishes one (best-effort join to ref.countries.iso_alpha3); null for groupings
+      - name: region_code
+        type: string
+        source: region_code
+        nullable: false
+        comment: FAS PSD region code of the country (R01 North America etc.)
+      - name: attribute_id
+        type: int
+        source: attribute_id
+        nullable: false
+        comment: PSD attribute id (20 Beginning Stocks, 28 Production, 57 Imports, 88 Exports, 176 Ending Stocks)
+      - name: attribute_name
+        type: string
+        source: attribute_name
+        nullable: false
+        comment: PSD attribute name, e.g. Beginning Stocks, Production, Imports, Total Supply, Exports, Domestic Consumption, Ending Stocks
+      - name: unit_id
+        type: int
+        source: unit_id
+        nullable: false
+        comment: PSD unit-of-measure id
+      - name: unit_name
+        type: string
+        source: unit_name
+        nullable: false
+        comment: PSD unit of measure of value; '(1000 MT)' except fluid milk Cows In Milk, '(1000 HEAD)'
+      - name: estimate_calendar_year
+        type: int
+        source: estimate_calendar_year
+        nullable: false
+        comment: Calendar year of the WASDE estimate vintage this value belongs to
+      - name: estimate_month
+        type: int
+        source: estimate_month
+        nullable: false
+        comment: Month (1-12) of the WASDE estimate vintage this value belongs to
+      - name: value
+        type: double
+        source: value
+        nullable: true
+        comment: Attribute value in unit_name units (thousand metric tons, or thousand head for Cows In Milk)
+
+    source:
+      type: http
+      url: "https://api.fas.usda.gov/api/psd/commodity/{commodity_code}/country/all/year/{effective_year}"
+      method: GET
+      headers:
+        X-Api-Key: "${API_DATA_GOV}"
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+        maxRetries: 5
+        retryBackoffMs: 2000
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.FasPsdTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=fas_psd/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns every vintage of the market year, so a rerun replaces the year.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # NASS Cost of Pollination: fixed-width text reports at USDA's library archive (ESMIS), one
+  # each December (2016, 2017, 2022 to 2026; 2018 to 2021 were suspended). Not in QuickStats.
+  # The report list is read from the publication page (older files sit under hash paths).
+  - name: nass_cost_of_pollination
+    freshness:
+      type: last_modified
+      scope: "${GOVDATA_START_YEAR:2015}"   # one probe URL for all years: a token per year floor
+    pattern: "type=nass_cost_of_pollination/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      What U.S. growers paid to have crops pollinated by rented honey bee colonies, from
+      NASS's Cost of Pollination report: for each of six regions (6 and 7 together), crop
+      group and crop, the paid pollinated acres, price per acre, colonies used, price per
+      colony and total value of pollination (thousand dollars), plus an All other row and a
+      regional Total. Reference years 2015, 2016, 2017 and 2022 to 2026 only; NASS suspended
+      the report for 2018 to 2021. Each report carries two reference years and the later
+      report may revise the earlier, so filter release_date (or take the latest) when a year
+      appears twice, and never sum across row_type. Almonds in regions 6 and 7 (California)
+      dominate the total. Example: region '6 & 7', crop 'Almond', year 2026 is 193 dollars
+      per colony. Honey production and colony counts are in nass_honey_bees.
+
+    dimensions:
+      type:
+        - nass_cost_of_pollination
+      year: *cospol_year_range
+
+    columns:
+      - name: year
+        type: int
+        source: year
+        nullable: false
+        comment: "Reference year the values describe (partition column); a report holds two reference years"
+      - name: release_date
+        type: string
+        source: release_date
+        nullable: false
+        comment: "Date the report was released, yyyy-MM-dd; the vintage. The same year appears in two consecutive reports and the later one may revise the earlier"
+      - name: region
+        type: string
+        source: region
+        nullable: false
+        comment: "NASS pollination region: 1, 2, 3, 4, 5 or 6 & 7 (reported together)"
+      - name: region_states
+        type: string
+        source: region_states
+        nullable: false
+        comment: "States in the region, as listed in that report"
+      - name: crop_group
+        type: string
+        source: crop_group
+        nullable: true
+        comment: "Tree nuts, Tree fruit, Other fruit, Melons, Berries, Vegetables, Other crops; NULL on all_other and total rows"
+      - name: crop
+        type: string
+        source: crop
+        nullable: false
+        comment: "Crop as published (Almond, Apple, Blueberry, ...); All other or Total on those row types"
+      - name: row_type
+        type: string
+        source: row_type
+        nullable: false
+        comment: "crop, all_other (crops not listed above) or total (regional total). Never sum across row types"
+      - name: paid_pollinated_acres
+        type: long
+        source: paid_pollinated_acres
+        nullable: false
+        comment: "Acres the operation paid to have pollinated"
+      - name: price_per_acre
+        type: double
+        source: price_per_acre
+        nullable: false
+        comment: "Dollars per paid pollinated acre"
+      - name: colonies_used
+        type: long
+        source: colonies_used
+        nullable: false
+        comment: "Honey bee colonies used"
+      - name: price_per_colony
+        type: double
+        source: price_per_colony
+        nullable: false
+        comment: "Dollars per colony; on total rows, total value divided by colonies used"
+      - name: total_value_thousand_usd
+        type: long
+        source: total_value_thousand_usd
+        nullable: false
+        comment: "Total value of pollination, thousands of dollars"
+
+    source:
+      type: http
+      url: "https://esmis.nal.usda.gov/publication/cost-pollination"
+      method: GET
+      headers:
+        User-Agent: "Mozilla/5.0 (compatible; govdata-etl/1.0)"
+      # Each report is read through this cache keyed on its own URL; the listing page is not.
+      rawCache:
+        enabled: true
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.ag.CostOfPollinationProvider"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cost_of_pollination/year=*/"
+      partition:
+        columns: [type, year]
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg:
+        # Each fetch returns every report's rows for the year: replace the partition.
+        <<: *nass_iceberg
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # NASS_CATTLE_ON_FEED_FLOWS — monthly placements, marketings and other disappearance
+  # ---------------------------------------------------------------------------
+  # The monthly Cattle on Feed report items that nass_livestock_inventory (INVENTORY only)
+  # does not carry: statisticcat_desc PLACEMENTS (total and by weight group), SALES FOR
+  # SLAUGHTER (marketings) and DISAPPEARANCE, OTHER. One request per year, repeating
+  # statisticcat_desc; verified live 2026-12-28: 2025 = 983 rows (660 + 167 + 156), national
+  # and state, domain CAPACITY: (1,000 OR MORE HEAD) lots; Nov 2025 national placements
+  # 1,594,000 head and marketings 1,520,000 head.
+  - name: nass_cattle_on_feed_flows
+    # NASS revises the prior year's monthly figures, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_cattle_on_feed_flows/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS Cattle on Feed monthly flows into and out of feedlots with 1,000 or more head
+      capacity (domaincat_desc 'CAPACITY: (1,000 OR MORE HEAD)'; state rows cover the states the
+      report publishes): placements of cattle and calves onto feed, in total and by placement
+      weight group (LT 600, 600-699, 700-799, 800-899, 900-999, GE 800, GE 900, GE 1000 LBS),
+      marketings (statisticcat_desc 'SALES FOR SLAUGHTER', the report's marketings line) and
+      other disappearance (death loss and movements). Unit is HEAD per month: reference_period_desc
+      JAN to DEC, freq_desc MONTHLY, so each row is one month, not a cumulative figure. The weight
+      group is in short_desc and class_desc, e.g. 'CATTLE, ON FEED - PLACEMENTS, MEASURED IN HEAD'
+      is the all-weights total and the weight-group series sum to it; filter to one short_desc
+      before aggregating. Agg level NATIONAL or STATE (state_alpha, state_fips_code), 1970 onward
+      at national grain (national series with weight groups from 1996). The on-feed inventory
+      itself is in nass_livestock_inventory (same item layout, CATTLE, ON FEED - INVENTORY): on-feed
+      inventory + placements - marketings - other disappearance gives the next month's inventory.
+      Joins to geo.state_ref via state_fips_code.
+
+    dimensions:
+      type:
+        - nass_cattle_on_feed_flows
+      year: *nass_cof_year_range
+
+    columns: *nass_columns
+
+    source:
+      type: http
+      # statisticcat_desc repeats (NASS ORs repeated values); the parameters map holds one value
+      # per name, so the repeated filter lives in the URL query string.
+      url: "https://quickstats.nass.usda.gov/api/api_GET/?statisticcat_desc=PLACEMENTS&statisticcat_desc=SALES%20FOR%20SLAUGHTER&statisticcat_desc=DISAPPEARANCE%2C%20OTHER"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        commodity_desc: "CATTLE"
+        source_desc: "SURVEY"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cattle_on_feed_flows/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_HOGS_AND_PIGS — national quarterly Hogs and Pigs report (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # commodity_desc=HOGS, agg_level_desc=NATIONAL, source_desc=SURVEY, one request per
+  # (statisticcat_desc, year). nass_livestock_inventory carries only county and state rows and
+  # only INVENTORY, so the national 1 December breeding herd, pig crop and litter rate are not there.
+  - name: nass_hogs_and_pigs
+    # NASS revises earlier quarters in each release (the December 2026 report raised the
+    # 1 September inventory), so keep the previous year open and gate on the response body.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_hogs_and_pigs/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS national quarterly Hogs and Pigs report (QuickStats, commodity HOGS, agg_level_desc
+      NATIONAL, source SURVEY): hog inventory on 1 March, 1 June, 1 September and 1 December
+      (statisticcat_desc INVENTORY, reference_period_desc 'FIRST OF MAR' / 'FIRST OF JUN' /
+      'FIRST OF SEP' / 'FIRST OF DEC', unit HEAD) by class — ALL CLASSES, BREEDING and MARKET with
+      weight groups (LT 50, 50 TO 119, 120 TO 179, GE 180 LBS); PIG CROP (pigs born per quarter);
+      FARROWED (sows farrowed, including the farrowing-intention forecast rows whose
+      reference_period_desc ends 'FORECAST'); and LITTER RATE (PIGS / LITTER, e.g. the record 12.01
+      for Sep-Nov 2026). The 1 December 2026 all-hogs inventory is 75,797,000 head. Quarterly
+      pig-crop, farrowed and litter rows carry reference_period_desc such as 'SEP THRU NOV' plus
+      monthly and 'MARKETING YEAR' rows; INVENTORY also carries annual dollar value and price
+      per head (unit_desc '$' and '$ / HEAD', reference_period_desc 'YEAR'), so filter unit_desc
+      before summing. year is the calendar year of the reference period; load_time is the NASS
+      publish time and changes when a later report revises the figure. National grain only;
+      state and county hog inventory is in nass_livestock_inventory.
+
+    dimensions:
+      type:
+        - nass_hogs_and_pigs
+      statisticcat_desc: *nass_hogs_statistics
+      year: *nass_hogs_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        commodity_desc: "HOGS"
+        agg_level_desc: "NATIONAL"
+        source_desc: "SURVEY"
+        statisticcat_desc: "{statisticcat_desc}"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; four requests per year, all through the host-wide budget.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a category with no records
+        # in a year (PIG CROP, FARROWED and LITTER RATE start after 1960).
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_hogs_and_pigs/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
+  # ---------------------------------------------------------------------------
+  # NASS_COLD_STORAGE — monthly national cold storage stocks (NASS QuickStats)
+  # ---------------------------------------------------------------------------
+  # statisticcat_desc=STOCKS and short_desc containing COLD STORAGE, agg_level_desc=NATIONAL, one
+  # request per year (~1,344 rows in 2025). State-level cold storage records exist only for
+  # capacity and facility counts, so STOCKS is national only. commodity_desc COLD STORAGE CAPACITY
+  # is excluded by the STOCKS filter.
+  - name: nass_cold_storage
+    # NASS revises recent months in later reports, so keep the previous year open.
+    lookbackPeriods: 2
+    freshness:
+      type: hash
+    pattern: "type=nass_cold_storage/year=*/*.parquet"
+    partitions: *nass_partitions
+    comment: >
+      USDA NASS monthly Cold Storage report (QuickStats, statisticcat_desc STOCKS, agg_level_desc
+      NATIONAL, source SURVEY): stocks in refrigerated warehouses at the end of each month
+      (reference_period_desc 'END OF JAN' to 'END OF DEC', freq_desc 'POINT IN TIME'), by
+      commodity_desc and cut. Covers pork (total frozen, bellies, butts, hams, loins, ribs,
+      picnics, trimmings, variety meats), beef, veal, lamb and mutton, chickens, turkeys, ducks,
+      eggs, butter, cheese, and frozen fruit and vegetables (about 42 commodities, 1,344 rows for
+      2025). short_desc names the item, e.g. 'PORK, BELLIES, COLD STORAGE, FROZEN - STOCKS,
+      MEASURED IN LB'; unit_desc is LB for every 2025 row. Some series nest inside others (the
+      PORK total includes the cuts, HAMS includes the bone-in and boneless rows), so filter
+      short_desc to one series before summing. Frozen pork stocks were 386,982,000 lb at the end
+      of December 2025. year is the calendar year of the reference period; load_time is the NASS
+      publish time and changes when a later report revises a figure. Not in this table:
+      warehouse capacity and facility counts (commodity COLD STORAGE CAPACITY) and live-animal
+      inventories such as the quarterly Hogs and Pigs report.
+
+    dimensions:
+      type:
+        - nass_cold_storage
+      year: *nass_cold_storage_year_range
+
+    columns: *nass_slaughter_columns
+
+    source:
+      type: http
+      url: "https://quickstats.nass.usda.gov/api/api_GET/"
+      method: GET
+      parameters:
+        key: "${AGR_NASS_API_KEY}"
+        format: "JSON"
+        source_desc: "SURVEY"
+        agg_level_desc: "NATIONAL"
+        statisticcat_desc: "STOCKS"
+        short_desc__LIKE: "COLD STORAGE"
+        year: "{effective_year}"
+      response:
+        format: json
+      rateLimit:
+        # Same NASS Azure Application Gateway WAF throttling behavior documented on
+        # nass_livestock_inventory above; this table issues one request per year.
+        requestsPerSecond: 1
+        hostWide: true
+        retryOn: [429, 403, 500, 503]
+        maxRetries: 8
+        retryBackoffMs: 5000
+        # NASS answers HTTP 400 "bad request - invalid query" for a year with no records.
+        skipOn: [400]
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.ag.NassQuickStatsTransformer"
+
+    materialize:
+      enabled: true
+      format: iceberg
+      output:
+        pattern: "type=nass_cold_storage/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      options:
+        compression: snappy
+        batchSize: 50000
+        stagingMode: local
+      iceberg: *nass_iceberg
+
 # ============================================================================
 # CONSTRAINTS
 # ============================================================================
@@ -4976,6 +6149,15 @@ constraints:
         targetTable: state_ref
         targetColumns: [state_abbr]
         comment: ERS state USPS abbreviation to geo.state_ref (excludes the 'US' national total)
+
+  ers_agricultural_trade_outlook:
+    primaryKey:
+      - type
+      - release_date
+      - table_no
+      - line_order
+      - measure
+      - column_order
 
   ers_farm_income_forecast_history:
     primaryKey:
@@ -5186,6 +6368,57 @@ constraints:
         targetTable: counties
         targetColumns: [county_fips]
         comment: Derived 5-digit county FIPS to geo.counties
+
+  nass_cost_of_pollination:
+    primaryKey: [type, year, release_date, region, crop]
+
+  nass_cattle_on_feed_flows:
+    # Geography x data item (short_desc carries the weight group and measure) x domain
+    # category x month x year; same key as nass_livestock_inventory.
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - agg_level_desc
+      - state_fips_code
+      - county_code
+      - short_desc
+      - domaincat_desc
+      - reference_period_desc
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref
+
+  nass_hogs_and_pigs:
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
+    foreignKeys:
+      - columns: [state_fips_code]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+        comment: NASS state FIPS to geo.state_ref (null on national rows)
+
+  nass_cold_storage:
+    # National grain only: source x data item (short_desc carries commodity, cut and unit) x
+    # reference month x year (verified live 2026-12-29: 0 duplicate keys in 2025, 1,344 rows).
+    primaryKey:
+      - type
+      - year
+      - source_desc
+      - short_desc
+      - domaincat_desc
+      - freq_desc
+      - reference_period_desc
 
 # ============================================================================
 # VIEWS

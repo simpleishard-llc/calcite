@@ -106,12 +106,12 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
   private static final int BULK_CHUNK_SIZE = 10_000;
 
   /**
-   * Smallest key count for which one pass over the tracker (filtered by key suffix) beats looking
-   * keys up through the primary key. A lookup costs roughly a millisecond per key on a warm disk
-   * and far more on a busy one, while the pass reads the table once at sequential speed; below
-   * this size the lookups win.
+   * Smallest key count for which one index-only pass over a year's reversed-key range beats
+   * looking keys up through the primary key. The pass costs seconds for a whole year regardless of
+   * the key count, while each key looked up costs one random read per table name; the lookups
+   * only win for a handful of keys.
    */
-  private static final int SUFFIX_SCAN_MIN_KEYS = 50_000;
+  private static final int SUFFIX_SCAN_MIN_KEYS = 100;
 
   public PGPipelineTracker(String jdbcUrl, String user, String password) {
     this(jdbcUrl, user, password, null);
@@ -226,6 +226,13 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
       createIndexIfMissing(stmt, "idx_pipeline_tracker_year_suffix",
           "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops)");
 
+      // The bulk suffix read returns source_key and state from this index alone, so a year's keys
+      // are read without touching the 5 GB heap. Built only while the table is empty: on a
+      // populated tracker the build takes minutes and blocks writers, so it is a separate step.
+      createIndexIfMissing(stmt, "idx_pipeline_tracker_year_cover",
+          "pipeline_tracker(phase, table_name, reverse(source_key) text_pattern_ops) "
+          + "INCLUDE (source_key, state)", true);
+
       LOGGER.info("Initialized PostgreSQL pipeline tracker schema");
     }
   }
@@ -249,11 +256,31 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
    */
   private void createIndexIfMissing(Statement stmt, String name, String onClause)
       throws SQLException {
+    createIndexIfMissing(stmt, name, onClause, false);
+  }
+
+  /**
+   * As above; with {@code onlyWhenEmpty} a missing index on a table that already has rows is not
+   * built. The error names the index and the statement that creates it, and the queries that
+   * would use it still run, through a slower plan.
+   */
+  private void createIndexIfMissing(Statement stmt, String name, String onClause,
+      boolean onlyWhenEmpty) throws SQLException {
     try (PreparedStatement check = connection.prepareStatement(
         "SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = ?")) {
       check.setString(1, name);
       try (ResultSet rs = check.executeQuery()) {
         if (rs.next()) {
+          return;
+        }
+      }
+    }
+    if (onlyWhenEmpty) {
+      try (ResultSet rs = stmt.executeQuery("SELECT 1 FROM pipeline_tracker LIMIT 1")) {
+        if (rs.next()) {
+          LOGGER.error("Index {} is missing on a populated pipeline_tracker and is not built at "
+              + "start-up; bulk reads that use it fall back to a slower plan. Build it as a "
+              + "separate step: CREATE INDEX CONCURRENTLY {} ON {}", name, name, onClause);
           return;
         }
       }
@@ -398,12 +425,28 @@ public class PGPipelineTracker implements PipelineTracker, AutoCloseable {
       return bulkGetCompletedTables(sourceKeys, phase);
     }
     long start = System.currentTimeMillis();
-    String sql = "SELECT source_key, table_name FROM pipeline_tracker "
-        + "WHERE phase = ? AND state = 'complete' AND right(source_key, ?) = ?";
+    // A bare right(source_key, n) = ? filter cannot use any index, so at production size (34M
+    // rows, 5 GB heap) every year cost a full parallel sequential scan. Enumerate the phase's
+    // table names with a loose index scan, then probe the reversed-key suffix index once per
+    // table name: reverse(source_key) LIKE '<reversed suffix>%' is a range on that index. The
+    // right() predicate stays as the exact recheck because '_' in the LIKE pattern is a wildcard.
+    String sql = "WITH RECURSIVE t AS ("
+        + "SELECT min(table_name) AS tn FROM pipeline_tracker WHERE phase = ? "
+        + "UNION ALL "
+        + "SELECT (SELECT min(table_name) FROM pipeline_tracker "
+        + "WHERE phase = ? AND table_name > t.tn) FROM t WHERE t.tn IS NOT NULL) "
+        + "SELECT p.source_key, p.table_name FROM t JOIN LATERAL ("
+        + "SELECT source_key, table_name FROM pipeline_tracker p "
+        + "WHERE p.phase = ? AND p.table_name = t.tn AND p.state = 'complete' "
+        + "AND reverse(p.source_key) LIKE ? AND right(p.source_key, ?) = ?) p ON true "
+        + "WHERE t.tn IS NOT NULL";
     try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
       stmt.setString(1, phase);
-      stmt.setInt(2, keySuffix.length());
-      stmt.setString(3, keySuffix);
+      stmt.setString(2, phase);
+      stmt.setString(3, phase);
+      stmt.setString(4, reverseSuffix(keySuffix) + "%");
+      stmt.setInt(5, keySuffix.length());
+      stmt.setString(6, keySuffix);
       try (ResultSet rs = stmt.executeQuery()) {
         while (rs.next()) {
           String sourceKey = rs.getString(1);
