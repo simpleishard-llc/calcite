@@ -2900,10 +2900,57 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Committee records list Kelly on both the Armed Services and Intelligence committees. Officials disagree on imminence: Warner and Himes saw no intelligence of an imminent threat, House Intelligence Chair Crawford called the strikes a mission to eliminate one, and the CIA assessment that Cuban-made drones could not reach the continental U.S. is unpublished and known only through unnamed officials.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Dec. 31, 2026)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT m.member_name, c.name AS committee, m.committee_id, m.title FROM officials.committee_membership m JOIN officials.committees c ON c.committee_id = m.committee_id WHERE m.member_name ILIKE '%Mark Kelly%' AND c.is_subcommittee = FALSE ORDER BY c.name"
+    },
+    {
+     "label": "CBS News, 2028 candidates on Cuba strikes",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-2028-potential-presidential-candidates/"
+    },
+    {
+     "label": "CBS News, CIA assessment",
+     "url": "https://www.cbsnews.com/news/cia-cuba-made-drones-us/"
+    },
+    {
+     "label": "CNN, CIA assessment",
+     "url": "https://www.cnn.com/2026/12/30/politics/cia-assessment-cuba-drones-trump"
+    },
+    {
+     "label": "CBS News, congressional reactions",
+     "url": "https://www.cbsnews.com/news/cuba-strikes-trump-havana-congress-reactions-war-powers/"
+    },
+    {
+     "label": "FCNP, Warner-Himes joint statement",
+     "url": "https://www.fcnp.com/2026/12/28/warner-himes-question-justification-for-u-s-military-strikes-against-cuba/"
+    },
+    {
+     "label": "Mar-a-Lago press conference transcript (Substack)",
+     "url": "https://tommyxtopher.substack.com/p/trump-cuba-strikes-press-conference"
+    },
+    {
+     "label": "CNBC, press conference",
+     "url": "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html"
+    },
+    {
+     "label": "Al Jazeera, takeaways",
+     "url": "https://www.aljazeera.com/news/2026/12/28/five-key-takeaways-from-donald-trumps-speech-about-the-us-strikes-in-cuba"
+    },
+    {
+     "label": "CBS News, war powers notification",
+     "url": "https://www.cbsnews.com/news/trump-cuba-strikes-drone-development-and-storage-congress-notification/"
+    },
+    {
+     "label": "2026 Annual Threat Assessment",
+     "url": "https://www.intelligence.senate.gov/wp-content/uploads/2026/03/ATA-2026-unclassified-16-Mar-FINAL.pdf"
+    }
+   ],
+   "check_run": "q218/askamerica/2026-12-31"
   },
   {
    "id": 56,
