@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.file.partition;
 
 import org.apache.calcite.adapter.file.DuckDbSpill;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.util.LocalPaths;
 
@@ -1064,7 +1065,7 @@ public class ParquetReorganizer {
     if (incrementalKeyValues == null || incrementalKeyValues.isEmpty()) {
       return false;
     }
-    int currentYear = java.time.Year.now(java.time.ZoneOffset.UTC).getValue();
+    int currentYear = PipelineClock.currentYear();
     String currentYearStr = String.valueOf(currentYear);
     // Check if any key named "year" has the current year value
     String yearValue = incrementalKeyValues.get("year");

@@ -12,12 +12,12 @@ package org.apache.calcite.adapter.govdata.census;
 
 import org.apache.calcite.adapter.file.etl.DimensionConfig;
 import org.apache.calcite.adapter.file.etl.DimensionResolver;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 
@@ -73,7 +73,7 @@ public class BuildingPermitsDimensionResolver implements DimensionResolver {
       dataLag = 1;
     }
 
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
 
     List<String> periodCodes = new ArrayList<>();
     for (int publishYear = startPublish; publishYear <= currentYear; publishYear++) {

@@ -12,6 +12,7 @@ package org.apache.calcite.adapter.govdata.edu;
 
 import org.apache.calcite.adapter.file.etl.DimensionConfig;
 import org.apache.calcite.adapter.file.etl.DimensionResolver;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -26,7 +27,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -86,7 +86,7 @@ public class NaepYearsDimensionResolver implements DimensionResolver {
 
     int effectiveMax = Integer.MAX_VALUE;
     if (dataLag != null && dataLag > 0) {
-      effectiveMax = Calendar.getInstance().get(Calendar.YEAR) - dataLag;
+      effectiveMax = PipelineClock.currentYear() - dataLag;
     }
 
     LOGGER.debug("NAEP-YEARS: fetching available years from {}", url);

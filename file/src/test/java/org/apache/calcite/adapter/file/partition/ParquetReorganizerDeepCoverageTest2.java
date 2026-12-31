@@ -10,12 +10,16 @@
  */
 package org.apache.calcite.adapter.file.partition;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+import org.apache.calcite.adapter.file.etl.PipelineClockTest;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import java.lang.reflect.Method;
 import java.nio.file.Path;
@@ -252,11 +256,12 @@ public class ParquetReorganizerDeepCoverageTest2 {
 
   // ====== isCurrentYear tests ======
 
+  @ResourceLock(value = PipelineClockTest.CLOCK_LOCK, mode = ResourceAccessMode.READ)
   @Test void testIsCurrentYear() throws Exception {
     Method method = ParquetReorganizer.class.getDeclaredMethod("isCurrentYear", Map.class);
     method.setAccessible(true);
 
-    int currentYear = java.time.Year.now().getValue();
+    int currentYear = PipelineClock.currentYear();
 
     Map<String, String> currentYearMap = new HashMap<>();
     currentYearMap.put("year", String.valueOf(currentYear));

@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.sec;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -293,7 +295,7 @@ public class EdgarPartitionStrategy {
    */
   private String normalizeFilingDate(String filingDate) {
     if (filingDate == null || filingDate.isEmpty()) {
-      return LocalDate.now().format(DATE_FORMATTER);
+      return PipelineClock.today().format(DATE_FORMATTER);
     }
 
     // Handle YYYYMMDD format
@@ -317,7 +319,7 @@ public class EdgarPartitionStrategy {
     }
 
     // Default to current date if unparseable
-    return LocalDate.now().format(DATE_FORMATTER);
+    return PipelineClock.today().format(DATE_FORMATTER);
   }
 
   /**

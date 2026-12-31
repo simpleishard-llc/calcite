@@ -17,6 +17,7 @@ import org.apache.calcite.adapter.file.etl.CrossProcessRateLimiter;
 import org.apache.calcite.adapter.file.etl.DocumentETLProcessor;
 import org.apache.calcite.adapter.file.etl.FilingIndexProvider;
 import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.ProcessedDocumentTracker;
 import org.apache.calcite.adapter.file.etl.VariableResolver;
 import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
@@ -54,8 +55,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.Year;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -370,7 +369,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
 
           if (envValue == null && "CURRENT_YEAR".equals(envVar)) {
             // Special handling for CURRENT_YEAR
-            envValue = String.valueOf(Year.now().getValue());
+            envValue = String.valueOf(PipelineClock.currentYear());
           }
 
           if (envValue != null) {
@@ -396,7 +395,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
             String envValue = System.getenv(envVar);
 
             if (envValue == null && "CURRENT_YEAR".equals(envVar)) {
-              envValue = String.valueOf(Year.now().getValue());
+              envValue = String.valueOf(PipelineClock.currentYear());
             }
 
             if (envValue != null) {
@@ -422,7 +421,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
               String envVar = matcher.group(1);
               String envValue = System.getenv(envVar);
               if (envValue == null && "CURRENT_YEAR".equals(envVar)) {
-                envValue = String.valueOf(Year.now().getValue());
+                envValue = String.valueOf(PipelineClock.currentYear());
               }
               if (envValue != null) {
                 ((List<Object>) list).set(i, envValue);
@@ -774,7 +773,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       if (fetchStockPrices) {
         List<String> ciks = getCiksFromConfig(operand);
         int startYear = (Integer) operand.getOrDefault("startYear", 2020);
-        int endYear = (Integer) operand.getOrDefault("endYear", Year.now().getValue());
+        int endYear = (Integer) operand.getOrDefault("endYear", PipelineClock.currentYear());
         downloadStockPrices(this.secCacheDirectory, ciks, startYear, endYear);
       }
 
@@ -828,7 +827,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       // Compute before CIK guard — needed for materialization regardless of CIK list
       List<String> filingTypes = getScopedFilingTypes(operand);
       int startYear = getIntValue(operand, "startYear", 2020);
-      int endYear = getIntValue(operand, "endYear", Year.now().getValue());
+      int endYear = getIntValue(operand, "endYear", PipelineClock.currentYear());
       LOGGER.info("Year range: {} to {}", startYear, endYear);
 
       // Scope under the schema subdir (e.g. ".../sec") so SEC raw parquet, Iceberg tables, and
@@ -1444,7 +1443,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
   private void downloadSecPricesOnly(Map<String, Object> operand) {
     List<String> ciks = getCiksFromConfig(operand);
     int startYear = getIntValue(operand, "startYear", 2020);
-    int endYear = getIntValue(operand, "endYear", Year.now().getValue());
+    int endYear = getIntValue(operand, "endYear", PipelineClock.currentYear());
     String secParquetDir = scopedParquetDir(operand);
 
     LOGGER.info("Price-only path: downloading and materializing stock_prices, years {}-{}",
@@ -1625,7 +1624,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       startYear = 2020;
     }
     if (endYear < 0) {
-      endYear = java.time.Year.now().getValue();
+      endYear = PipelineClock.currentYear();
     }
 
     // Determine row batch size to prevent OOM during materialization
@@ -4412,7 +4411,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       long currentTime = System.currentTimeMillis();
 
       // Determine current year for TTL logic
-      int currentYear = java.time.Year.now().getValue();
+      int currentYear = PipelineClock.currentYear();
       LOGGER.debug("Current year: {}, TTL hours: {}", currentYear, stockPriceTtlHours);
 
       // Check each CIK for cached stock prices

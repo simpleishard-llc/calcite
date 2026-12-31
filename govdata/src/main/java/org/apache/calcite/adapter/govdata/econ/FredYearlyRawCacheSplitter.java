@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.econ;
 import org.apache.calcite.adapter.file.etl.DimensionConfig;
 import org.apache.calcite.adapter.file.etl.HttpSource;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.TableContext;
 import org.apache.calcite.adapter.file.etl.TableLifecycleListener;
 import org.apache.calcite.adapter.file.etl.VariableResolver;
@@ -33,7 +34,6 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -142,7 +142,7 @@ public class FredYearlyRawCacheSplitter implements TableLifecycleListener {
 
     StorageProvider storage = context.getSourceStorageProvider();
     String rawCacheRoot = context.getTableName();
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
     int downloaded = 0;
     long nextAllowedAtMs = 0;
 
@@ -242,7 +242,7 @@ public class FredYearlyRawCacheSplitter implements TableLifecycleListener {
       return;
     }
 
-    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+    int currentYear = PipelineClock.currentYear();
     int split = 0;
     int alreadySplit = 0;
     int currentYearSkipped = 0;
