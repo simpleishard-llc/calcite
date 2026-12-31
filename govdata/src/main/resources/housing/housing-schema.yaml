@@ -506,19 +506,20 @@ partitionedTables:
       are partial (a zero can mean no reporting place). Do not compare a pre-2022 figure with a
       2022-or-later one, or read it as a county total. Buildings, units and construction
       valuation (USD) for 1-unit, 2-unit, 3-4-unit and 5-plus-unit structures. Coverage runs from the first month of the start year to the newest month
-      Census has posted, which is about two months behind the calendar (October 2026 was posted
-      2026-11-25). survey_year and survey_month are the data period; period_code is the YYMM URL
+      Census has posted: a month is posted in the last week of the following month (October 2026
+      on 2026-11-25). survey_year and survey_month are the data period; period_code is the YYMM URL
       code (2610 = October 2026), not a year. Joins to geo.counties via county_fips.
       Source: www2.census.gov/econ/bps/County/co{YYMM}c.txt and co{YYMM}y.txt.
 
     dimensions:
       type:
         - building_permits_monthly
-      # Custom resolver emits every YYMM from January of the start year to the newest posted month.
+      # Custom resolver emits every YYMM from January of the start year to last month. Last month's
+      # files are posted late in the current month, so until then they answer 404 and are retried.
       period_code:
         type: custom
         start: "${GOVDATA_START_YEAR:2010}"
-        dataMonthLag: 2
+        dataMonthLag: 1
       basis_code:
         type: list
         values: [c, y]
