@@ -461,6 +461,16 @@ SELECT 'geo', 'watersheds_huc12', 'pk_nulls', 'fail',
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc12', allow_moved_paths := true)
 HAVING SUM(CASE WHEN huc12 IS NULL OR huc8 IS NULL THEN 1 ELSE 0 END) > 0;
 
+-- watersheds_huc12: comes from the same national WBD geodatabase as huc8, so it holds every year huc8 does
+INSERT INTO dq_results
+SELECT 'geo', 'watersheds_huc12', 'year_coverage', 'fail',
+  string_agg(p.year::VARCHAR, ',' ORDER BY p.year),
+  '0', 'years present in watersheds_huc8 but absent from watersheds_huc12'
+FROM (SELECT DISTINCT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc8', allow_moved_paths := true)) p
+WHERE p.year NOT IN (
+  SELECT DISTINCT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/geo/watersheds_huc12', allow_moved_paths := true))
+HAVING COUNT(*) > 0;
+
 -- places: each vintage holds all 51 jurisdictions
 INSERT INTO dq_results
 SELECT 'geo', 'places', 'state_coverage', 'fail',
