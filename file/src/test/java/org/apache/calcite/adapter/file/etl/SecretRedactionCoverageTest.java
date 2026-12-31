@@ -112,4 +112,15 @@ public class SecretRedactionCoverageTest {
     assertEquals(Arrays.<String>asList(), offenders,
         "log/exception sites must pass URLs and exception messages through SecretRedaction");
   }
+
+  @Test void redactingStreamMasksRegisteredCredentialVariables() {
+    SecretRedaction.registerVariable("BEA_API_KEY", "REGISTEREDVALUE9876");
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    PrintStream stream = SecretRedaction.redactingStream(bytes);
+    stream.println("request body userId=REGISTEREDVALUE9876 failed");
+    stream.close();
+    String out = new String(bytes.toByteArray(), Charset.defaultCharset());
+    assertFalse(out.contains("REGISTEREDVALUE9876"), out);
+    assertTrue(out.contains("userId=<redacted> failed"), out);
+  }
 }
