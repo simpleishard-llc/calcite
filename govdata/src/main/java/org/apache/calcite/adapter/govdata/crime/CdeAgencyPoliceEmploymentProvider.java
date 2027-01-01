@@ -241,10 +241,6 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
    * {@code source.suppressedAgencyYears} in the schema YAML. Their counts and the rate derived
    * from them are emitted as NULL; the row and its population are kept.
    */
-  private static Set<String> suppressedAgencyYears(EtlPipelineConfig config) {
-    return suppressedAgencyYears(config.getRawSourceConfig());
-  }
-
   static Set<String> suppressedAgencyYears(Map<String, Object> source) {
     Object v = source == null ? null : source.get("suppressedAgencyYears");
     if (!(v instanceof List)) {
