@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Yahoo Finance / 24/7 Wall St. article's claims about the national debt, the debt ceiling and interest costs are partly false, with misleading framing.</title>
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--rule:#e5e7eb;--bg:#fff;--link:#1a3a8a}
+@media(prefers-color-scheme:dark){:root{--ink:#e6e8eb;--muted:#9aa4b2;--rule:#2c3038;--bg:#16181d;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;letter-spacing:-.005em}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+.under-review{margin:0 0 1.6rem;padding:.7rem 1rem;border:1px solid var(--rule);border-left:4px solid var(--link);border-radius:6px;overflow-wrap:anywhere}
+.under-review span{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.under-review a{font-weight:600}
+.board{margin:0 0 2rem;padding:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.board svg{display:block;width:100%;height:auto}
+p{margin:0 0 .9rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1.2rem;font-size:.92rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+@media screen{
+th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px 0 var(--rule)}
+tbody tr:hover{background:color-mix(in srgb,var(--rule) 30%,transparent)}
+pre{overflow-x:auto}
+}
+details{border:1px solid var(--rule);border-radius:8px;margin:.9rem 0}
+summary{cursor:pointer;padding:.5rem .7rem;font-size:.82rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+summary:hover{color:var(--link)}
+summary:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+details > *:not(summary){margin:.7rem}
+.claim-detail dl{display:grid;grid-template-columns:11rem 1fr;gap:.45rem 1rem;align-items:baseline}
+.claim-detail dt{color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+.claim-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.claim-detail dd ul{margin:0;padding-left:1.1rem}
+@media(max-width:600px){.claim-detail dl{grid-template-columns:1fr;gap:.1rem}.claim-detail dd{margin:0 0 .5rem}}
+pre{padding:.7rem;border-radius:6px;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+pre code{background:none;padding:0;font-size:inherit}
+tbody.srt:not(.s0){display:none}
+.srtbox{position:absolute;left:-9999px;width:1px;height:1px}
+th .srth{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th .srth:hover{color:var(--link)}
+th .srth:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.srtcue{font-size:.85em;opacity:.28;line-height:1}
+.srtreset{display:none;margin:-.6rem 0 1.2rem;font-size:.75rem;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.srtreset:hover{color:var(--link)}
+.fltbox{position:absolute;left:-9999px;width:1px;height:1px}
+.filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1.4rem;padding:.6rem .75rem;border:1px solid var(--rule);border-radius:8px}
+.fltlead{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.fltlabel{display:inline-flex;flex-direction:column;cursor:pointer;font-size:.8rem;line-height:1.3;padding:.3rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--rule) 55%,transparent);color:var(--ink)}
+.fltlabel:hover{color:var(--link)}
+.fltbox:focus-visible + * .fltlabel,.fltlabel:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.fltnote{font-size:.68rem;color:var(--muted)}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.printhint{position:fixed;right:1rem;bottom:1rem;padding:.35rem .6rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:.72rem;color:var(--muted);letter-spacing:.03em;opacity:.35;transition:opacity .15s}
+.printhint:hover{opacity:1}
+.printhint kbd{font:inherit;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.printhint{transition:none}}
+@media print{
+details{border:0;margin:.6rem 0}
+details > *:not(summary){display:block;margin:.4rem 0}
+details[open] summary{border-bottom:0}
+summary{padding:0;list-style:none}
+summary::-webkit-details-marker{display:none}
+pre{overflow:visible;white-space:pre-wrap;word-break:break-word;border:1px solid var(--rule)}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+.printhint{display:none}
+.filterbar{display:none}
+.srtcue{display:none}
+.srtreset{display:none}
+}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:.1em .35em;border-radius:4px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--rule);color:var(--muted)}
+a{color:var(--link)}
+.sources ol{padding-left:1.2rem;font-size:.92rem}
+.sources li{margin:.3rem 0}
+.note{color:var(--muted)}
+.sqltoggle{display:inline-block;margin-left:.4rem}
+.sqltoggle summary{display:inline;cursor:pointer;font-size:.82rem;color:var(--link)}
+.sqltoggle summary:hover{text-decoration:underline}
+.sqltoggle[open] summary{margin-bottom:.4rem}
+.sqltoggle pre{margin:.3rem 0 0;padding:.6rem .8rem;overflow-x:auto;background:color-mix(in srgb,var(--rule) 40%,transparent);border-radius:6px;font-size:.82rem;white-space:pre-wrap;word-break:break-word}
+.sqltoggle pre code{background:none;padding:0}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.footnote{font-style:italic}
+.brand{display:flex;align-items:center;gap:.45rem;margin:.8rem 0 0}
+.brand strong{color:var(--ink)}
+.byline{margin-left:auto}
+.mark{flex:none;display:block}
+figcaption{display:flex;justify-content:flex-end;padding:.4rem .6rem;border-top:1px solid var(--rule)}
+.dl{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;text-decoration:none;color:var(--muted);letter-spacing:.03em}
+.dl:hover{color:var(--link)}
+@media screen{
+#s3-t1-s1:checked ~ table tbody.s0{display:none}
+#s3-t1-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"]{color:var(--link)}
+#s3-t1-s1:checked ~ table label[for="s3-t1-s1"] .srtcue{opacity:1}
+#s3-t1-s1:checked ~ .srtreset{display:inline-block}
+#s3-t1-s2:checked ~ table tbody.s0{display:none}
+#s3-t1-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"]{color:var(--link)}
+#s3-t1-s2:checked ~ table label[for="s3-t1-s2"] .srtcue{opacity:1}
+#s3-t1-s2:checked ~ .srtreset{display:inline-block}
+#s3-t1-s3:checked ~ table tbody.s0{display:none}
+#s3-t1-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"]{color:var(--link)}
+#s3-t1-s3:checked ~ table label[for="s3-t1-s3"] .srtcue{opacity:1}
+#s3-t1-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s1:checked ~ table tbody.s0{display:none}
+#s3-t2-s1:checked ~ table tbody.s1{display:table-row-group}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"]{color:var(--link)}
+#s3-t2-s1:checked ~ table label[for="s3-t2-s1"] .srtcue{opacity:1}
+#s3-t2-s1:checked ~ .srtreset{display:inline-block}
+#s3-t2-s2:checked ~ table tbody.s0{display:none}
+#s3-t2-s2:checked ~ table tbody.s2{display:table-row-group}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"]{color:var(--link)}
+#s3-t2-s2:checked ~ table label[for="s3-t2-s2"] .srtcue{opacity:1}
+#s3-t2-s2:checked ~ .srtreset{display:inline-block}
+#s3-t2-s3:checked ~ table tbody.s0{display:none}
+#s3-t2-s3:checked ~ table tbody.s3{display:table-row-group}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"]{color:var(--link)}
+#s3-t2-s3:checked ~ table label[for="s3-t2-s3"] .srtcue{opacity:1}
+#s3-t2-s3:checked ~ .srtreset{display:inline-block}
+#s3-t2-s4:checked ~ table tbody.s0{display:none}
+#s3-t2-s4:checked ~ table tbody.s4{display:table-row-group}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"]{color:var(--link)}
+#s3-t2-s4:checked ~ table label[for="s3-t2-s4"] .srtcue{opacity:1}
+#s3-t2-s4:checked ~ .srtreset{display:inline-block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Yahoo Finance / 24/7 Wall St. article's claims about the national debt, the debt ceiling and interest costs are partly false, with misleading framing.</h1>
+<p class="subtitle">Treasury Debt to the Penny, Daily and Monthly Treasury Statements, FRED, Federal Reserve, BEA. Checked December 31, 2026.</p>
+<p class="under-review"><span>Article under review</span><a href="https://finance.yahoo.com/economy/policy/articles/america-national-debt-grew-8-170949423.html">https://finance.yahoo.com/economy/policy/articles/america-national-debt-grew-8-170949423.html</a></p>
+</header>
+<p class="correction"><strong>Correction, December 31, 2026:</strong> An earlier version said Peter Schiff made his $50 trillion forecast only in March 2026. He repeated it in a post on November 5, 2026, tied to a recession. We still did not find the article&#x27;s exact wording. Debt figures here run to December 24; Treasury has since published December 29, when about $409 billion of room was left under the debt limit. The rating is unchanged.</p>
+<figure class="board">
+<!--
+  Dashboard from AskAmerica compose_dashboard. Self-contained: no
+  external assets, no scripts. Drop it into an artifact or an HTML
+  page as-is.
+
+  Each panel is a nested <svg> with its own viewBox, so a panel's
+  internal coordinates are exactly what its own data produced. Panel
+  ids are namespaced p1-, p2-, ... so the per-chart editing contract
+  still works: p2-mark-california, p3-series-nominal, and so on.
+
+  Safe to edit: panel captions (<text class="caption">), the
+  dashboard title/subtitle/footnote, any panel's fills, and the
+  per-panel <g id="pN-annotations"> groups, which paint last.
+  Do NOT move a panel's internal geometry, and do NOT change one
+  panel's axis domain: panels sharing a scale_group were given one
+  domain deliberately so they can be compared.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 762" width="880" height="762" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .dash-title { font-size: 20px; font-weight: 650 }
+    .dash-subtitle { font-size: 13px }
+    .caption { font-size: 11px }
+    .footnote { font-size: 11px; font-style: italic }
+    .brand-mark { font-size: 11px; font-weight: 600; letter-spacing: 0.02em }
+    .byline { font-size: 11px }
+    .stat-label { font-size: 12px }
+    .stat-value { font-size: 30px; font-weight: 650 }
+    .stat-delta { font-size: 13px; font-weight: 600 }
+    .title { font-size: 15px; font-weight: 600 }
+    .axis-title { font-size: 12px }
+    .tick { font-size: 11px }
+    .value-label { font-size: 11px; font-weight: 600 }
+    .callout { font-size: 11px; font-style: italic }
+    @media (prefers-color-scheme: dark) {
+      .dash-bg, .chart-bg { fill: #16181d }
+      .panel-edge { stroke: #2c3038 }
+      .dash-title, .dash-subtitle, .caption, .footnote, .stat-label,
+      .stat-value, .title, .axis-title, .tick, .value-label,
+      .callout, .legend-label, .byline { fill: #e6e8eb }
+      .brand-mark { fill: #9aa4b2 }
+      .axis { stroke: #6b7280 }
+      .grid { stroke: #2c3038 }
+    }
+  </style>
+  <rect class="dash-bg" x="0" y="0" width="880" height="762" fill="#ffffff"/>
+  <text class="dash-title" x="20" y="42" fill="#1f2328" style="font-size:20px">The debt figures hold; the ceiling math does not</text>
+  <text class="dash-subtitle" x="20" y="66" fill="#6b7280" style="font-size:13px">Treasury Debt to the Penny, Daily and Monthly Treasury Statements, FRED</text>
+  <rect class="panel-edge" x="20" y="82" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="82" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p1-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Room under the $41.1T cap, Dec. 23 ($B)</text>
+    <g id="p1-gridlines">
+      <line class="grid" x1="49" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-0" class="tick" x="41" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="49" y1="212.80" x2="390" y2="212.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-1" class="tick" x="41" y="216.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">100</text>
+      <line class="grid" x1="49" y1="173.60" x2="390" y2="173.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-2" class="tick" x="41" y="177.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="49" y1="134.40" x2="390" y2="134.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-3" class="tick" x="41" y="138.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">300</text>
+      <line class="grid" x1="49" y1="95.20" x2="390" y2="95.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-4" class="tick" x="41" y="99.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="49" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p1-ytick-5" class="tick" x="41" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">500</text>
+    </g>
+    <g id="p1-axes">
+      <line class="axis" x1="49" y1="56" x2="49" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="49" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p1-x-axis-labels">
+      <text id="p1-xtick-article" class="tick" x="134.25" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Article</text>
+      <text id="p1-xtick-treasury-data" class="tick" x="304.75" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Treasury data</text>
+    </g>
+    <g id="p1-series-billions" class="series">
+      <g class="hover">
+        <title>Article — $ billions: 270</title>
+        <rect id="p1-mark-billions-article" class="bar" x="79.69" y="146.16" width="108.12" height="105.84" fill="#2563eb"/>
+        <rect class="hit" x="79.69" y="56" width="108.12" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-billions-article" class="value-label" x="133.75" y="142.16" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">270</text>
+      <g class="hover">
+        <title>Treasury data — $ billions: 471</title>
+        <rect id="p1-mark-billions-treasury-data" class="bar" x="250.19" y="67.37" width="108.12" height="184.63" fill="#2563eb"/>
+        <rect class="hit" x="250.19" y="56" width="108.12" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p1-value-billions-treasury-data" class="value-label" x="304.25" y="63.37" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">471</text>
+    </g>
+    <g id="p1-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="82" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="82" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p2-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Daily borrowing, Sept. 30 to Dec. 23 ($B)</text>
+    <g id="p2-gridlines">
+      <line class="grid" x1="42" y1="252" x2="390" y2="252" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-0" class="tick" x="34" y="256" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="42" y1="212.80" x2="390" y2="212.80" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-1" class="tick" x="34" y="216.80" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="42" y1="173.60" x2="390" y2="173.60" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-2" class="tick" x="34" y="177.60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="42" y1="134.40" x2="390" y2="134.40" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-3" class="tick" x="34" y="138.40" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+      <line class="grid" x1="42" y1="95.20" x2="390" y2="95.20" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-4" class="tick" x="34" y="99.20" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">8</text>
+      <line class="grid" x1="42" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p2-ytick-5" class="tick" x="34" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">10</text>
+    </g>
+    <g id="p2-axes">
+      <line class="axis" x1="42" y1="56" x2="42" y2="252" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="42" y1="252" x2="390" y2="252" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p2-x-axis-labels">
+      <text id="p2-xtick-2024" class="tick" x="100" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2024</text>
+      <text id="p2-xtick-2025" class="tick" x="216" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2025</text>
+      <text id="p2-xtick-2026" class="tick" x="332" y="270" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">2026</text>
+    </g>
+    <g id="p2-series-b-per-day" class="series">
+      <g class="hover">
+        <title>2024 — $B per day: 8.64</title>
+        <rect id="p2-mark-b-per-day-2024" class="bar" x="62.88" y="82.66" width="73.24" height="169.34" fill="#2563eb"/>
+        <rect class="hit" x="62.88" y="56" width="73.24" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-b-per-day-2024" class="value-label" x="99.50" y="78.66" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">8.64</text>
+      <g class="hover">
+        <title>2025 — $B per day: 8.78</title>
+        <rect id="p2-mark-b-per-day-2025" class="bar" x="178.88" y="79.91" width="73.24" height="172.09" fill="#2563eb"/>
+        <rect class="hit" x="178.88" y="56" width="73.24" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-b-per-day-2025" class="value-label" x="215.50" y="75.91" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">8.78</text>
+      <g class="hover">
+        <title>2026 — $B per day: 7.88</title>
+        <rect id="p2-mark-b-per-day-2026" class="bar" x="294.88" y="97.55" width="73.24" height="154.45" fill="#2563eb"/>
+        <rect class="hit" x="294.88" y="56" width="73.24" height="196" fill="#000" fill-opacity="0"/>
+      </g>
+      <text id="p2-value-b-per-day-2026" class="value-label" x="331.50" y="93.55" fill="#1f2328" font-size="11" style="font-size:11px" font-weight="600" text-anchor="middle">7.88</text>
+    </g>
+    <g id="p2-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="20" y="404" width="412" height="306" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="20" y="404" width="412" height="306" viewBox="0 0 412 306" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="306" class="chart-bg" fill="#ffffff"/>
+    <text id="p3-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">Net interest vs. defense, fiscal years ($B)</text>
+    <g id="p3-gridlines">
+      <line class="grid" x1="59" y1="228" x2="390" y2="228" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-0" class="tick" x="51" y="232" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="59" y1="199.33" x2="390" y2="199.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-1" class="tick" x="51" y="203.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">200</text>
+      <line class="grid" x1="59" y1="170.67" x2="390" y2="170.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-2" class="tick" x="51" y="174.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">400</text>
+      <line class="grid" x1="59" y1="142" x2="390" y2="142" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-3" class="tick" x="51" y="146" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">600</text>
+      <line class="grid" x1="59" y1="113.33" x2="390" y2="113.33" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-4" class="tick" x="51" y="117.33" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">800</text>
+      <line class="grid" x1="59" y1="84.67" x2="390" y2="84.67" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-5" class="tick" x="51" y="88.67" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,000</text>
+      <line class="grid" x1="59" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p3-ytick-6" class="tick" x="51" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1,200</text>
+    </g>
+    <g id="p3-axes">
+      <line class="axis" x1="59" y1="56" x2="59" y2="228" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="59" y1="228" x2="390" y2="228" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p3-x-axis-labels">
+      <text id="p3-xtick-fy2024" class="tick" x="114.17" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2024</text>
+      <text id="p3-xtick-fy2025" class="tick" x="224.50" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2025</text>
+      <text id="p3-xtick-fy2026" class="tick" x="334.83" y="246" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">FY2026</text>
+    </g>
+    <g id="p3-series-net-interest" class="series">
+      <g class="hover">
+        <title>FY2024 — Net interest: 882</title>
+        <rect id="p3-mark-net-interest-fy2024" class="bar" x="78.86" y="101.58" width="34.31" height="126.42" fill="#2563eb"/>
+        <rect class="hit" x="78.86" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>FY2025 — Net interest: 970</title>
+        <rect id="p3-mark-net-interest-fy2025" class="bar" x="189.19" y="88.97" width="34.31" height="139.03" fill="#2563eb"/>
+        <rect class="hit" x="189.19" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>FY2026 — Net interest: 1,052</title>
+        <rect id="p3-mark-net-interest-fy2026" class="bar" x="299.53" y="77.21" width="34.31" height="150.79" fill="#2563eb"/>
+        <rect class="hit" x="299.53" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-series-national-defense" class="series">
+      <g class="hover">
+        <title>FY2024 — National defense: 874</title>
+        <rect id="p3-mark-national-defense-fy2024" class="bar" x="114.17" y="102.73" width="34.31" height="125.27" fill="#ea580c"/>
+        <rect class="hit" x="114.17" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>FY2025 — National defense: 917</title>
+        <rect id="p3-mark-national-defense-fy2025" class="bar" x="224.50" y="96.56" width="34.31" height="131.44" fill="#ea580c"/>
+        <rect class="hit" x="224.50" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>FY2026 — National defense: 965</title>
+        <rect id="p3-mark-national-defense-fy2026" class="bar" x="334.83" y="89.68" width="34.31" height="138.32" fill="#ea580c"/>
+        <rect class="hit" x="334.83" y="56" width="34.31" height="172" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p3-legend">
+      <rect id="p3-legend-swatch-net-interest" x="106.50" y="272" width="11" height="11" fill="#2563eb"/>
+      <text id="p3-legend-label-net-interest" class="legend-label" x="122.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">Net interest</text>
+      <rect id="p3-legend-swatch-national-defense" x="200.50" y="272" width="11" height="11" fill="#ea580c"/>
+      <text id="p3-legend-label-national-defense" class="legend-label" x="216.50" y="281" fill="#1f2328" font-size="11" style="font-size:11px">National defense</text>
+    </g>
+    <g id="p3-annotations"><!-- panel annotations --></g>
+  </svg>
+  <rect class="panel-edge" x="448" y="404" width="412" height="274" fill="none" stroke="#e5e7eb" rx="6"/>
+  <svg x="448" y="404" width="412" height="274" viewBox="0 0 412 274" preserveAspectRatio="xMidYMid meet">
+    <rect x="0" y="0" width="412" height="274" class="chart-bg" fill="#ffffff"/>
+    <text id="p4-chart-title" class="title" x="206" y="26" fill="#1f2328" font-size="15" style="font-size:15px" font-weight="600" text-anchor="middle">10-year Treasury yield (%)</text>
+    <g id="p4-gridlines">
+      <line class="grid" x1="35" y1="206" x2="390" y2="206" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-0" class="tick" x="27" y="210" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">0</text>
+      <line class="grid" x1="35" y1="181" x2="390" y2="181" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-1" class="tick" x="27" y="185" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">1</text>
+      <line class="grid" x1="35" y1="156" x2="390" y2="156" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-2" class="tick" x="27" y="160" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">2</text>
+      <line class="grid" x1="35" y1="131" x2="390" y2="131" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-3" class="tick" x="27" y="135" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">3</text>
+      <line class="grid" x1="35" y1="106" x2="390" y2="106" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-4" class="tick" x="27" y="110" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">4</text>
+      <line class="grid" x1="35" y1="81" x2="390" y2="81" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-5" class="tick" x="27" y="85" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">5</text>
+      <line class="grid" x1="35" y1="56" x2="390" y2="56" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3 3"/>
+      <text id="p4-ytick-6" class="tick" x="27" y="60" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="end">6</text>
+    </g>
+    <g id="p4-axes">
+      <line class="axis" x1="35" y1="56" x2="35" y2="206" stroke="#9ca3af" stroke-width="1"/>
+      <line class="axis" x1="35" y1="206" x2="390" y2="206" stroke="#9ca3af" stroke-width="1"/>
+    </g>
+    <g id="p4-x-axis-labels">
+      <text id="p4-xtick-feb-27" class="tick" x="57.19" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Feb 27</text>
+      <text id="p4-xtick-jun-30" class="tick" x="101.56" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Jun 30</text>
+      <text id="p4-xtick-aug-31" class="tick" x="145.94" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Aug</text>
+      <text id="p4-xtick-aug-31-2" class="tick" x="145.94" y="238" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">31</text>
+      <text id="p4-xtick-sep-15" class="tick" x="190.31" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Sep 15</text>
+      <text id="p4-xtick-sep-30" class="tick" x="234.69" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Sep 30</text>
+      <text id="p4-xtick-oct-30" class="tick" x="279.06" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Oct 30</text>
+      <text id="p4-xtick-dec-9" class="tick" x="323.44" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 9</text>
+      <text id="p4-xtick-dec-24" class="tick" x="367.81" y="224" fill="#1f2328" font-size="11" style="font-size:11px" text-anchor="middle">Dec 24</text>
+    </g>
+    <g id="p4-series-10-year" class="series">
+      <path id="p4-line-10-year" class="line" d="M 57.19 106.75 L 101.56 95.00 L 145.94 87.25 L 190.31 81 L 234.69 73.75 L 279.06 82.50 L 323.44 83.00 L 367.81 80" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <g class="hover">
+        <title>Feb 27 — 10-year: 3.97</title>
+        <circle id="p4-mark-10-year-feb-27" class="point" cx="57.19" cy="106.75" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="57.19" cy="106.75" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Jun 30 — 10-year: 4.44</title>
+        <circle id="p4-mark-10-year-jun-30" class="point" cx="101.56" cy="95.00" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="101.56" cy="95.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Aug 31 — 10-year: 4.75</title>
+        <circle id="p4-mark-10-year-aug-31" class="point" cx="145.94" cy="87.25" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="145.94" cy="87.25" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 15 — 10-year: 5</title>
+        <circle id="p4-mark-10-year-sep-15" class="point" cx="190.31" cy="81" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="190.31" cy="81" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Sep 30 — 10-year: 5.29</title>
+        <circle id="p4-mark-10-year-sep-30" class="point" cx="234.69" cy="73.75" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="234.69" cy="73.75" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Oct 30 — 10-year: 4.94</title>
+        <circle id="p4-mark-10-year-oct-30" class="point" cx="279.06" cy="82.50" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="279.06" cy="82.50" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 9 — 10-year: 4.92</title>
+        <circle id="p4-mark-10-year-dec-9" class="point" cx="323.44" cy="83.00" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="323.44" cy="83.00" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+      <g class="hover">
+        <title>Dec 24 — 10-year: 5.04</title>
+        <circle id="p4-mark-10-year-dec-24" class="point" cx="367.81" cy="80" r="3" fill="#2563eb"/>
+        <circle class="hit" cx="367.81" cy="80" r="8" fill="#000" fill-opacity="0"/>
+      </g>
+    </g>
+    <g id="p4-annotations"><!-- panel annotations --></g>
+  </svg>
+  <text class="caption" x="452" y="691" fill="#6b7280">Selected dates, 2026. First Fed hike: Sept. 16.</text>
+  <g id="brand">
+  <svg x="20" y="721" width="18" height="18" viewBox="0 0 100 100" role="img" aria-label="AskAmerica">
+    <defs><clipPath id="brand-tile"><rect width="100" height="100" rx="22"/></clipPath></defs>
+    <g clip-path="url(#brand-tile)">
+      <polygon fill="#1a3a8a" points="0,0 100,0 0,100"/>
+      <polygon fill="#d5322f" points="100,0 100,100 0,100"/>
+    </g>
+    <path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <polygon fill="#ffffff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/>
+  </svg>
+    <text class="brand-mark" x="45" y="736" fill="#374151">AskAmerica · askamerica.ai</text>
+  </g>
+  <g id="annotations"><!-- dashboard-level callouts here --></g>
+</svg><figcaption><a class="dl" href="data:image/svg+xml;base64,PCEtLQogIERhc2hib2FyZCBmcm9tIEFza0FtZXJpY2EgY29tcG9zZV9kYXNoYm9hcmQuIFNlbGYtY29udGFpbmVkOiBubwogIGV4dGVybmFsIGFzc2V0cywgbm8gc2NyaXB0cy4gRHJvcCBpdCBpbnRvIGFuIGFydGlmYWN0IG9yIGFuIEhUTUwKICBwYWdlIGFzLWlzLgoKICBFYWNoIHBhbmVsIGlzIGEgbmVzdGVkIDxzdmc+IHdpdGggaXRzIG93biB2aWV3Qm94LCBzbyBhIHBhbmVsJ3MKICBpbnRlcm5hbCBjb29yZGluYXRlcyBhcmUgZXhhY3RseSB3aGF0IGl0cyBvd24gZGF0YSBwcm9kdWNlZC4gUGFuZWwKICBpZHMgYXJlIG5hbWVzcGFjZWQgcDEtLCBwMi0sIC4uLiBzbyB0aGUgcGVyLWNoYXJ0IGVkaXRpbmcgY29udHJhY3QKICBzdGlsbCB3b3JrczogcDItbWFyay1jYWxpZm9ybmlhLCBwMy1zZXJpZXMtbm9taW5hbCwgYW5kIHNvIG9uLgoKICBTYWZlIHRvIGVkaXQ6IHBhbmVsIGNhcHRpb25zICg8dGV4dCBjbGFzcz0iY2FwdGlvbiI+KSwgdGhlCiAgZGFzaGJvYXJkIHRpdGxlL3N1YnRpdGxlL2Zvb3Rub3RlLCBhbnkgcGFuZWwncyBmaWxscywgYW5kIHRoZQogIHBlci1wYW5lbCA8ZyBpZD0icE4tYW5ub3RhdGlvbnMiPiBncm91cHMsIHdoaWNoIHBhaW50IGxhc3QuCiAgRG8gTk9UIG1vdmUgYSBwYW5lbCdzIGludGVybmFsIGdlb21ldHJ5LCBhbmQgZG8gTk9UIGNoYW5nZSBvbmUKICBwYW5lbCdzIGF4aXMgZG9tYWluOiBwYW5lbHMgc2hhcmluZyBhIHNjYWxlX2dyb3VwIHdlcmUgZ2l2ZW4gb25lCiAgZG9tYWluIGRlbGliZXJhdGVseSBzbyB0aGV5IGNhbiBiZSBjb21wYXJlZC4KLS0+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgODgwIDc2MiIgd2lkdGg9Ijg4MCIgaGVpZ2h0PSI3NjIiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sIFNlZ29lIFVJLCBIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIj4KICA8c3R5bGU+CiAgICAuZGFzaC10aXRsZSB7IGZvbnQtc2l6ZTogMjBweDsgZm9udC13ZWlnaHQ6IDY1MCB9CiAgICAuZGFzaC1zdWJ0aXRsZSB7IGZvbnQtc2l6ZTogMTNweCB9CiAgICAuY2FwdGlvbiB7IGZvbnQtc2l6ZTogMTFweCB9CiAgICAuZm9vdG5vdGUgeyBmb250LXNpemU6IDExcHg7IGZvbnQtc3R5bGU6IGl0YWxpYyB9CiAgICAuYnJhbmQtbWFyayB7IGZvbnQtc2l6ZTogMTFweDsgZm9udC13ZWlnaHQ6IDYwMDsgbGV0dGVyLXNwYWNpbmc6IDAuMDJlbSB9CiAgICAuYnlsaW5lIHsgZm9udC1zaXplOiAxMXB4IH0KICAgIC5zdGF0LWxhYmVsIHsgZm9udC1zaXplOiAxMnB4IH0KICAgIC5zdGF0LXZhbHVlIHsgZm9udC1zaXplOiAzMHB4OyBmb250LXdlaWdodDogNjUwIH0KICAgIC5zdGF0LWRlbHRhIHsgZm9udC1zaXplOiAxM3B4OyBmb250LXdlaWdodDogNjAwIH0KICAgIC50aXRsZSB7IGZvbnQtc2l6ZTogMTVweDsgZm9udC13ZWlnaHQ6IDYwMCB9CiAgICAuYXhpcy10aXRsZSB7IGZvbnQtc2l6ZTogMTJweCB9CiAgICAudGljayB7IGZvbnQtc2l6ZTogMTFweCB9CiAgICAudmFsdWUtbGFiZWwgeyBmb250LXNpemU6IDExcHg7IGZvbnQtd2VpZ2h0OiA2MDAgfQogICAgLmNhbGxvdXQgeyBmb250LXNpemU6IDExcHg7IGZvbnQtc3R5bGU6IGl0YWxpYyB9CiAgICBAbWVkaWEgKHByZWZlcnMtY29sb3Itc2NoZW1lOiBkYXJrKSB7CiAgICAgIC5kYXNoLWJnLCAuY2hhcnQtYmcgeyBmaWxsOiAjMTYxODFkIH0KICAgICAgLnBhbmVsLWVkZ2UgeyBzdHJva2U6ICMyYzMwMzggfQogICAgICAuZGFzaC10aXRsZSwgLmRhc2gtc3VidGl0bGUsIC5jYXB0aW9uLCAuZm9vdG5vdGUsIC5zdGF0LWxhYmVsLAogICAgICAuc3RhdC12YWx1ZSwgLnRpdGxlLCAuYXhpcy10aXRsZSwgLnRpY2ssIC52YWx1ZS1sYWJlbCwKICAgICAgLmNhbGxvdXQsIC5sZWdlbmQtbGFiZWwsIC5ieWxpbmUgeyBmaWxsOiAjZTZlOGViIH0KICAgICAgLmJyYW5kLW1hcmsgeyBmaWxsOiAjOWFhNGIyIH0KICAgICAgLmF4aXMgeyBzdHJva2U6ICM2YjcyODAgfQogICAgICAuZ3JpZCB7IHN0cm9rZTogIzJjMzAzOCB9CiAgICB9CiAgPC9zdHlsZT4KICA8cmVjdCBjbGFzcz0iZGFzaC1iZyIgeD0iMCIgeT0iMCIgd2lkdGg9Ijg4MCIgaGVpZ2h0PSI3NjIiIGZpbGw9IiNmZmZmZmYiLz4KICA8dGV4dCBjbGFzcz0iZGFzaC10aXRsZSIgeD0iMjAiIHk9IjQyIiBmaWxsPSIjMWYyMzI4IiBzdHlsZT0iZm9udC1zaXplOjIwcHgiPlRoZSBkZWJ0IGZpZ3VyZXMgaG9sZDsgdGhlIGNlaWxpbmcgbWF0aCBkb2VzIG5vdDwvdGV4dD4KICA8dGV4dCBjbGFzcz0iZGFzaC1zdWJ0aXRsZSIgeD0iMjAiIHk9IjY2IiBmaWxsPSIjNmI3MjgwIiBzdHlsZT0iZm9udC1zaXplOjEzcHgiPlRyZWFzdXJ5IERlYnQgdG8gdGhlIFBlbm55LCBEYWlseSBhbmQgTW9udGhseSBUcmVhc3VyeSBTdGF0ZW1lbnRzLCBGUkVEPC90ZXh0PgogIDxyZWN0IGNsYXNzPSJwYW5lbC1lZGdlIiB4PSIyMCIgeT0iODIiIHdpZHRoPSI0MTIiIGhlaWdodD0iMzA2IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNWU3ZWIiIHJ4PSI2Ii8+CiAgPHN2ZyB4PSIyMCIgeT0iODIiIHdpZHRoPSI0MTIiIGhlaWdodD0iMzA2IiB2aWV3Qm94PSIwIDAgNDEyIDMwNiIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCI+CiAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNDEyIiBoZWlnaHQ9IjMwNiIgY2xhc3M9ImNoYXJ0LWJnIiBmaWxsPSIjZmZmZmZmIi8+CiAgICA8dGV4dCBpZD0icDEtY2hhcnQtdGl0bGUiIGNsYXNzPSJ0aXRsZSIgeD0iMjA2IiB5PSIyNiIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxNSIgc3R5bGU9ImZvbnQtc2l6ZToxNXB4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Sb29tIHVuZGVyIHRoZSAkNDEuMVQgY2FwLCBEZWMuIDIzICgkQik8L3RleHQ+CiAgICA8ZyBpZD0icDEtZ3JpZGxpbmVzIj4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI0OSIgeTE9IjI1MiIgeDI9IjM5MCIgeTI9IjI1MiIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDEteXRpY2stMCIgY2xhc3M9InRpY2siIHg9IjQxIiB5PSIyNTYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+MDwvdGV4dD4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI0OSIgeTE9IjIxMi44MCIgeDI9IjM5MCIgeTI9IjIxMi44MCIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDEteXRpY2stMSIgY2xhc3M9InRpY2siIHg9IjQxIiB5PSIyMTYuODAiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+MTAwPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQ5IiB5MT0iMTczLjYwIiB4Mj0iMzkwIiB5Mj0iMTczLjYwIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMS15dGljay0yIiBjbGFzcz0idGljayIgeD0iNDEiIHk9IjE3Ny42MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4yMDA8L3RleHQ+CiAgICAgIDxsaW5lIGNsYXNzPSJncmlkIiB4MT0iNDkiIHkxPSIxMzQuNDAiIHgyPSIzOTAiIHkyPSIxMzQuNDAiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz4KICAgICAgPHRleHQgaWQ9InAxLXl0aWNrLTMiIGNsYXNzPSJ0aWNrIiB4PSI0MSIgeT0iMTM4LjQwIiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJlbmQiPjMwMDwvdGV4dD4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI0OSIgeTE9Ijk1LjIwIiB4Mj0iMzkwIiB5Mj0iOTUuMjAiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz4KICAgICAgPHRleHQgaWQ9InAxLXl0aWNrLTQiIGNsYXNzPSJ0aWNrIiB4PSI0MSIgeT0iOTkuMjAiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+NDAwPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQ5IiB5MT0iNTYiIHgyPSIzOTAiIHkyPSI1NiIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDEteXRpY2stNSIgY2xhc3M9InRpY2siIHg9IjQxIiB5PSI2MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj41MDA8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBpZD0icDEtYXhlcyI+CiAgICAgIDxsaW5lIGNsYXNzPSJheGlzIiB4MT0iNDkiIHkxPSI1NiIgeDI9IjQ5IiB5Mj0iMjUyIiBzdHJva2U9IiM5Y2EzYWYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8bGluZSBjbGFzcz0iYXhpcyIgeDE9IjQ5IiB5MT0iMjUyIiB4Mj0iMzkwIiB5Mj0iMjUyIiBzdHJva2U9IiM5Y2EzYWYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPC9nPgogICAgPGcgaWQ9InAxLXgtYXhpcy1sYWJlbHMiPgogICAgICA8dGV4dCBpZD0icDEteHRpY2stYXJ0aWNsZSIgY2xhc3M9InRpY2siIHg9IjEzNC4yNSIgeT0iMjcwIiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFydGljbGU8L3RleHQ+CiAgICAgIDx0ZXh0IGlkPSJwMS14dGljay10cmVhc3VyeS1kYXRhIiBjbGFzcz0idGljayIgeD0iMzA0Ljc1IiB5PSIyNzAiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VHJlYXN1cnkgZGF0YTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGlkPSJwMS1zZXJpZXMtYmlsbGlvbnMiIGNsYXNzPSJzZXJpZXMiPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5BcnRpY2xlIOKAlCAkIGJpbGxpb25zOiAyNzA8L3RpdGxlPgogICAgICAgIDxyZWN0IGlkPSJwMS1tYXJrLWJpbGxpb25zLWFydGljbGUiIGNsYXNzPSJiYXIiIHg9Ijc5LjY5IiB5PSIxNDYuMTYiIHdpZHRoPSIxMDguMTIiIGhlaWdodD0iMTA1Ljg0IiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPHJlY3QgY2xhc3M9ImhpdCIgeD0iNzkuNjkiIHk9IjU2IiB3aWR0aD0iMTA4LjEyIiBoZWlnaHQ9IjE5NiIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgICAgPHRleHQgaWQ9InAxLXZhbHVlLWJpbGxpb25zLWFydGljbGUiIGNsYXNzPSJ2YWx1ZS1sYWJlbCIgeD0iMTMzLjc1IiB5PSIxNDIuMTYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MjcwPC90ZXh0PgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5UcmVhc3VyeSBkYXRhIOKAlCAkIGJpbGxpb25zOiA0NzE8L3RpdGxlPgogICAgICAgIDxyZWN0IGlkPSJwMS1tYXJrLWJpbGxpb25zLXRyZWFzdXJ5LWRhdGEiIGNsYXNzPSJiYXIiIHg9IjI1MC4xOSIgeT0iNjcuMzciIHdpZHRoPSIxMDguMTIiIGhlaWdodD0iMTg0LjYzIiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPHJlY3QgY2xhc3M9ImhpdCIgeD0iMjUwLjE5IiB5PSI1NiIgd2lkdGg9IjEwOC4xMiIgaGVpZ2h0PSIxOTYiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPgogICAgICA8L2c+CiAgICAgIDx0ZXh0IGlkPSJwMS12YWx1ZS1iaWxsaW9ucy10cmVhc3VyeS1kYXRhIiBjbGFzcz0idmFsdWUtbGFiZWwiIHg9IjMwNC4yNSIgeT0iNjMuMzciIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NDcxPC90ZXh0PgogICAgPC9nPgogICAgPGcgaWQ9InAxLWFubm90YXRpb25zIj48IS0tIHBhbmVsIGFubm90YXRpb25zIC0tPjwvZz4KICA8L3N2Zz4KICA8cmVjdCBjbGFzcz0icGFuZWwtZWRnZSIgeD0iNDQ4IiB5PSI4MiIgd2lkdGg9IjQxMiIgaGVpZ2h0PSIzMDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U1ZTdlYiIgcng9IjYiLz4KICA8c3ZnIHg9IjQ0OCIgeT0iODIiIHdpZHRoPSI0MTIiIGhlaWdodD0iMzA2IiB2aWV3Qm94PSIwIDAgNDEyIDMwNiIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCI+CiAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNDEyIiBoZWlnaHQ9IjMwNiIgY2xhc3M9ImNoYXJ0LWJnIiBmaWxsPSIjZmZmZmZmIi8+CiAgICA8dGV4dCBpZD0icDItY2hhcnQtdGl0bGUiIGNsYXNzPSJ0aXRsZSIgeD0iMjA2IiB5PSIyNiIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxNSIgc3R5bGU9ImZvbnQtc2l6ZToxNXB4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EYWlseSBib3Jyb3dpbmcsIFNlcHQuIDMwIHRvIERlYy4gMjMgKCRCKTwvdGV4dD4KICAgIDxnIGlkPSJwMi1ncmlkbGluZXMiPgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iMjUyIiB4Mj0iMzkwIiB5Mj0iMjUyIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMi15dGljay0wIiBjbGFzcz0idGljayIgeD0iMzQiIHk9IjI1NiIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4wPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iMjEyLjgwIiB4Mj0iMzkwIiB5Mj0iMjEyLjgwIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMi15dGljay0xIiBjbGFzcz0idGljayIgeD0iMzQiIHk9IjIxNi44MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4yPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iMTczLjYwIiB4Mj0iMzkwIiB5Mj0iMTczLjYwIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMi15dGljay0yIiBjbGFzcz0idGljayIgeD0iMzQiIHk9IjE3Ny42MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj40PC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iMTM0LjQwIiB4Mj0iMzkwIiB5Mj0iMTM0LjQwIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMi15dGljay0zIiBjbGFzcz0idGljayIgeD0iMzQiIHk9IjEzOC40MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj42PC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iOTUuMjAiIHgyPSIzOTAiIHkyPSI5NS4yMCIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDIteXRpY2stNCIgY2xhc3M9InRpY2siIHg9IjM0IiB5PSI5OS4yMCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj44PC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjQyIiB5MT0iNTYiIHgyPSIzOTAiIHkyPSI1NiIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDIteXRpY2stNSIgY2xhc3M9InRpY2siIHg9IjM0IiB5PSI2MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4xMDwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGlkPSJwMi1heGVzIj4KICAgICAgPGxpbmUgY2xhc3M9ImF4aXMiIHgxPSI0MiIgeTE9IjU2IiB4Mj0iNDIiIHkyPSIyNTIiIHN0cm9rZT0iIzljYTNhZiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxsaW5lIGNsYXNzPSJheGlzIiB4MT0iNDIiIHkxPSIyNTIiIHgyPSIzOTAiIHkyPSIyNTIiIHN0cm9rZT0iIzljYTNhZiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8L2c+CiAgICA8ZyBpZD0icDIteC1heGlzLWxhYmVscyI+CiAgICAgIDx0ZXh0IGlkPSJwMi14dGljay0yMDI0IiBjbGFzcz0idGljayIgeD0iMTAwIiB5PSIyNzAiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MjAyNDwvdGV4dD4KICAgICAgPHRleHQgaWQ9InAyLXh0aWNrLTIwMjUiIGNsYXNzPSJ0aWNrIiB4PSIyMTYiIHk9IjI3MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4yMDI1PC90ZXh0PgogICAgICA8dGV4dCBpZD0icDIteHRpY2stMjAyNiIgY2xhc3M9InRpY2siIHg9IjMzMiIgeT0iMjcwIiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjIwMjY8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBpZD0icDItc2VyaWVzLWItcGVyLWRheSIgY2xhc3M9InNlcmllcyI+CiAgICAgIDxnIGNsYXNzPSJob3ZlciI+CiAgICAgICAgPHRpdGxlPjIwMjQg4oCUICRCIHBlciBkYXk6IDguNjQ8L3RpdGxlPgogICAgICAgIDxyZWN0IGlkPSJwMi1tYXJrLWItcGVyLWRheS0yMDI0IiBjbGFzcz0iYmFyIiB4PSI2Mi44OCIgeT0iODIuNjYiIHdpZHRoPSI3My4yNCIgaGVpZ2h0PSIxNjkuMzQiIGZpbGw9IiMyNTYzZWIiLz4KICAgICAgICA8cmVjdCBjbGFzcz0iaGl0IiB4PSI2Mi44OCIgeT0iNTYiIHdpZHRoPSI3My4yNCIgaGVpZ2h0PSIxOTYiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPgogICAgICA8L2c+CiAgICAgIDx0ZXh0IGlkPSJwMi12YWx1ZS1iLXBlci1kYXktMjAyNCIgY2xhc3M9InZhbHVlLWxhYmVsIiB4PSI5OS41MCIgeT0iNzguNjYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+OC42NDwvdGV4dD4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+MjAyNSDigJQgJEIgcGVyIGRheTogOC43ODwvdGl0bGU+CiAgICAgICAgPHJlY3QgaWQ9InAyLW1hcmstYi1wZXItZGF5LTIwMjUiIGNsYXNzPSJiYXIiIHg9IjE3OC44OCIgeT0iNzkuOTEiIHdpZHRoPSI3My4yNCIgaGVpZ2h0PSIxNzIuMDkiIGZpbGw9IiMyNTYzZWIiLz4KICAgICAgICA8cmVjdCBjbGFzcz0iaGl0IiB4PSIxNzguODgiIHk9IjU2IiB3aWR0aD0iNzMuMjQiIGhlaWdodD0iMTk2IiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8dGV4dCBpZD0icDItdmFsdWUtYi1wZXItZGF5LTIwMjUiIGNsYXNzPSJ2YWx1ZS1sYWJlbCIgeD0iMjE1LjUwIiB5PSI3NS45MSIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj44Ljc4PC90ZXh0PgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT4yMDI2IOKAlCAkQiBwZXIgZGF5OiA3Ljg4PC90aXRsZT4KICAgICAgICA8cmVjdCBpZD0icDItbWFyay1iLXBlci1kYXktMjAyNiIgY2xhc3M9ImJhciIgeD0iMjk0Ljg4IiB5PSI5Ny41NSIgd2lkdGg9IjczLjI0IiBoZWlnaHQ9IjE1NC40NSIgZmlsbD0iIzI1NjNlYiIvPgogICAgICAgIDxyZWN0IGNsYXNzPSJoaXQiIHg9IjI5NC44OCIgeT0iNTYiIHdpZHRoPSI3My4yNCIgaGVpZ2h0PSIxOTYiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPgogICAgICA8L2c+CiAgICAgIDx0ZXh0IGlkPSJwMi12YWx1ZS1iLXBlci1kYXktMjAyNiIgY2xhc3M9InZhbHVlLWxhYmVsIiB4PSIzMzEuNTAiIHk9IjkzLjU1IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjcuODg8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBpZD0icDItYW5ub3RhdGlvbnMiPjwhLS0gcGFuZWwgYW5ub3RhdGlvbnMgLS0+PC9nPgogIDwvc3ZnPgogIDxyZWN0IGNsYXNzPSJwYW5lbC1lZGdlIiB4PSIyMCIgeT0iNDA0IiB3aWR0aD0iNDEyIiBoZWlnaHQ9IjMwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTVlN2ViIiByeD0iNiIvPgogIDxzdmcgeD0iMjAiIHk9IjQwNCIgd2lkdGg9IjQxMiIgaGVpZ2h0PSIzMDYiIHZpZXdCb3g9IjAgMCA0MTIgMzA2IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBtZWV0Ij4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSI0MTIiIGhlaWdodD0iMzA2IiBjbGFzcz0iY2hhcnQtYmciIGZpbGw9IiNmZmZmZmYiLz4KICAgIDx0ZXh0IGlkPSJwMy1jaGFydC10aXRsZSIgY2xhc3M9InRpdGxlIiB4PSIyMDYiIHk9IjI2IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjE1IiBzdHlsZT0iZm9udC1zaXplOjE1cHgiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5ldCBpbnRlcmVzdCB2cy4gZGVmZW5zZSwgZmlzY2FsIHllYXJzICgkQik8L3RleHQ+CiAgICA8ZyBpZD0icDMtZ3JpZGxpbmVzIj4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI1OSIgeTE9IjIyOCIgeDI9IjM5MCIgeTI9IjIyOCIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDMteXRpY2stMCIgY2xhc3M9InRpY2siIHg9IjUxIiB5PSIyMzIiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+MDwvdGV4dD4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI1OSIgeTE9IjE5OS4zMyIgeDI9IjM5MCIgeTI9IjE5OS4zMyIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDMteXRpY2stMSIgY2xhc3M9InRpY2siIHg9IjUxIiB5PSIyMDMuMzMiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+MjAwPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjU5IiB5MT0iMTcwLjY3IiB4Mj0iMzkwIiB5Mj0iMTcwLjY3IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwMy15dGljay0yIiBjbGFzcz0idGljayIgeD0iNTEiIHk9IjE3NC42NyIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj40MDA8L3RleHQ+CiAgICAgIDxsaW5lIGNsYXNzPSJncmlkIiB4MT0iNTkiIHkxPSIxNDIiIHgyPSIzOTAiIHkyPSIxNDIiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz4KICAgICAgPHRleHQgaWQ9InAzLXl0aWNrLTMiIGNsYXNzPSJ0aWNrIiB4PSI1MSIgeT0iMTQ2IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJlbmQiPjYwMDwvdGV4dD4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI1OSIgeTE9IjExMy4zMyIgeDI9IjM5MCIgeTI9IjExMy4zMyIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDMteXRpY2stNCIgY2xhc3M9InRpY2siIHg9IjUxIiB5PSIxMTcuMzMiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+ODAwPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjU5IiB5MT0iODQuNjciIHgyPSIzOTAiIHkyPSI4NC42NyIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDMteXRpY2stNSIgY2xhc3M9InRpY2siIHg9IjUxIiB5PSI4OC42NyIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4xLDAwMDwvdGV4dD4KICAgICAgPGxpbmUgY2xhc3M9ImdyaWQiIHgxPSI1OSIgeTE9IjU2IiB4Mj0iMzkwIiB5Mj0iNTYiIHN0cm9rZT0iI2U1ZTdlYiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiLz4KICAgICAgPHRleHQgaWQ9InAzLXl0aWNrLTYiIGNsYXNzPSJ0aWNrIiB4PSI1MSIgeT0iNjAiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9ImVuZCI+MSwyMDA8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBpZD0icDMtYXhlcyI+CiAgICAgIDxsaW5lIGNsYXNzPSJheGlzIiB4MT0iNTkiIHkxPSI1NiIgeDI9IjU5IiB5Mj0iMjI4IiBzdHJva2U9IiM5Y2EzYWYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICA8bGluZSBjbGFzcz0iYXhpcyIgeDE9IjU5IiB5MT0iMjI4IiB4Mj0iMzkwIiB5Mj0iMjI4IiBzdHJva2U9IiM5Y2EzYWYiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPC9nPgogICAgPGcgaWQ9InAzLXgtYXhpcy1sYWJlbHMiPgogICAgICA8dGV4dCBpZD0icDMteHRpY2stZnkyMDI0IiBjbGFzcz0idGljayIgeD0iMTE0LjE3IiB5PSIyNDYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RlkyMDI0PC90ZXh0PgogICAgICA8dGV4dCBpZD0icDMteHRpY2stZnkyMDI1IiBjbGFzcz0idGljayIgeD0iMjI0LjUwIiB5PSIyNDYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RlkyMDI1PC90ZXh0PgogICAgICA8dGV4dCBpZD0icDMteHRpY2stZnkyMDI2IiBjbGFzcz0idGljayIgeD0iMzM0LjgzIiB5PSIyNDYiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RlkyMDI2PC90ZXh0PgogICAgPC9nPgogICAgPGcgaWQ9InAzLXNlcmllcy1uZXQtaW50ZXJlc3QiIGNsYXNzPSJzZXJpZXMiPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5GWTIwMjQg4oCUIE5ldCBpbnRlcmVzdDogODgyPC90aXRsZT4KICAgICAgICA8cmVjdCBpZD0icDMtbWFyay1uZXQtaW50ZXJlc3QtZnkyMDI0IiBjbGFzcz0iYmFyIiB4PSI3OC44NiIgeT0iMTAxLjU4IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTI2LjQyIiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPHJlY3QgY2xhc3M9ImhpdCIgeD0iNzguODYiIHk9IjU2IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTcyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5GWTIwMjUg4oCUIE5ldCBpbnRlcmVzdDogOTcwPC90aXRsZT4KICAgICAgICA8cmVjdCBpZD0icDMtbWFyay1uZXQtaW50ZXJlc3QtZnkyMDI1IiBjbGFzcz0iYmFyIiB4PSIxODkuMTkiIHk9Ijg4Ljk3IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTM5LjAzIiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPHJlY3QgY2xhc3M9ImhpdCIgeD0iMTg5LjE5IiB5PSI1NiIgd2lkdGg9IjM0LjMxIiBoZWlnaHQ9IjE3MiIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+RlkyMDI2IOKAlCBOZXQgaW50ZXJlc3Q6IDEsMDUyPC90aXRsZT4KICAgICAgICA8cmVjdCBpZD0icDMtbWFyay1uZXQtaW50ZXJlc3QtZnkyMDI2IiBjbGFzcz0iYmFyIiB4PSIyOTkuNTMiIHk9Ijc3LjIxIiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTUwLjc5IiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPHJlY3QgY2xhc3M9ImhpdCIgeD0iMjk5LjUzIiB5PSI1NiIgd2lkdGg9IjM0LjMxIiBoZWlnaHQ9IjE3MiIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgIDwvZz4KICAgIDxnIGlkPSJwMy1zZXJpZXMtbmF0aW9uYWwtZGVmZW5zZSIgY2xhc3M9InNlcmllcyI+CiAgICAgIDxnIGNsYXNzPSJob3ZlciI+CiAgICAgICAgPHRpdGxlPkZZMjAyNCDigJQgTmF0aW9uYWwgZGVmZW5zZTogODc0PC90aXRsZT4KICAgICAgICA8cmVjdCBpZD0icDMtbWFyay1uYXRpb25hbC1kZWZlbnNlLWZ5MjAyNCIgY2xhc3M9ImJhciIgeD0iMTE0LjE3IiB5PSIxMDIuNzMiIHdpZHRoPSIzNC4zMSIgaGVpZ2h0PSIxMjUuMjciIGZpbGw9IiNlYTU4MGMiLz4KICAgICAgICA8cmVjdCBjbGFzcz0iaGl0IiB4PSIxMTQuMTciIHk9IjU2IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTcyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5GWTIwMjUg4oCUIE5hdGlvbmFsIGRlZmVuc2U6IDkxNzwvdGl0bGU+CiAgICAgICAgPHJlY3QgaWQ9InAzLW1hcmstbmF0aW9uYWwtZGVmZW5zZS1meTIwMjUiIGNsYXNzPSJiYXIiIHg9IjIyNC41MCIgeT0iOTYuNTYiIHdpZHRoPSIzNC4zMSIgaGVpZ2h0PSIxMzEuNDQiIGZpbGw9IiNlYTU4MGMiLz4KICAgICAgICA8cmVjdCBjbGFzcz0iaGl0IiB4PSIyMjQuNTAiIHk9IjU2IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTcyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5GWTIwMjYg4oCUIE5hdGlvbmFsIGRlZmVuc2U6IDk2NTwvdGl0bGU+CiAgICAgICAgPHJlY3QgaWQ9InAzLW1hcmstbmF0aW9uYWwtZGVmZW5zZS1meTIwMjYiIGNsYXNzPSJiYXIiIHg9IjMzNC44MyIgeT0iODkuNjgiIHdpZHRoPSIzNC4zMSIgaGVpZ2h0PSIxMzguMzIiIGZpbGw9IiNlYTU4MGMiLz4KICAgICAgICA8cmVjdCBjbGFzcz0iaGl0IiB4PSIzMzQuODMiIHk9IjU2IiB3aWR0aD0iMzQuMzEiIGhlaWdodD0iMTcyIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InAzLWxlZ2VuZCI+CiAgICAgIDxyZWN0IGlkPSJwMy1sZWdlbmQtc3dhdGNoLW5ldC1pbnRlcmVzdCIgeD0iMTA2LjUwIiB5PSIyNzIiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxMSIgZmlsbD0iIzI1NjNlYiIvPgogICAgICA8dGV4dCBpZD0icDMtbGVnZW5kLWxhYmVsLW5ldC1pbnRlcmVzdCIgY2xhc3M9ImxlZ2VuZC1sYWJlbCIgeD0iMTIyLjUwIiB5PSIyODEiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCI+TmV0IGludGVyZXN0PC90ZXh0PgogICAgICA8cmVjdCBpZD0icDMtbGVnZW5kLXN3YXRjaC1uYXRpb25hbC1kZWZlbnNlIiB4PSIyMDAuNTAiIHk9IjI3MiIgd2lkdGg9IjExIiBoZWlnaHQ9IjExIiBmaWxsPSIjZWE1ODBjIi8+CiAgICAgIDx0ZXh0IGlkPSJwMy1sZWdlbmQtbGFiZWwtbmF0aW9uYWwtZGVmZW5zZSIgY2xhc3M9ImxlZ2VuZC1sYWJlbCIgeD0iMjE2LjUwIiB5PSIyODEiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCI+TmF0aW9uYWwgZGVmZW5zZTwvdGV4dD4KICAgIDwvZz4KICAgIDxnIGlkPSJwMy1hbm5vdGF0aW9ucyI+PCEtLSBwYW5lbCBhbm5vdGF0aW9ucyAtLT48L2c+CiAgPC9zdmc+CiAgPHJlY3QgY2xhc3M9InBhbmVsLWVkZ2UiIHg9IjQ0OCIgeT0iNDA0IiB3aWR0aD0iNDEyIiBoZWlnaHQ9IjI3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTVlN2ViIiByeD0iNiIvPgogIDxzdmcgeD0iNDQ4IiB5PSI0MDQiIHdpZHRoPSI0MTIiIGhlaWdodD0iMjc0IiB2aWV3Qm94PSIwIDAgNDEyIDI3NCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCI+CiAgICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNDEyIiBoZWlnaHQ9IjI3NCIgY2xhc3M9ImNoYXJ0LWJnIiBmaWxsPSIjZmZmZmZmIi8+CiAgICA8dGV4dCBpZD0icDQtY2hhcnQtdGl0bGUiIGNsYXNzPSJ0aXRsZSIgeD0iMjA2IiB5PSIyNiIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxNSIgc3R5bGU9ImZvbnQtc2l6ZToxNXB4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMC15ZWFyIFRyZWFzdXJ5IHlpZWxkICglKTwvdGV4dD4KICAgIDxnIGlkPSJwNC1ncmlkbGluZXMiPgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iMjA2IiB4Mj0iMzkwIiB5Mj0iMjA2IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwNC15dGljay0wIiBjbGFzcz0idGljayIgeD0iMjciIHk9IjIxMCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4wPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iMTgxIiB4Mj0iMzkwIiB5Mj0iMTgxIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwNC15dGljay0xIiBjbGFzcz0idGljayIgeD0iMjciIHk9IjE4NSIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4xPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iMTU2IiB4Mj0iMzkwIiB5Mj0iMTU2IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwNC15dGljay0yIiBjbGFzcz0idGljayIgeD0iMjciIHk9IjE2MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4yPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iMTMxIiB4Mj0iMzkwIiB5Mj0iMTMxIiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwNC15dGljay0zIiBjbGFzcz0idGljayIgeD0iMjciIHk9IjEzNSIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj4zPC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iMTA2IiB4Mj0iMzkwIiB5Mj0iMTA2IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIi8+CiAgICAgIDx0ZXh0IGlkPSJwNC15dGljay00IiBjbGFzcz0idGljayIgeD0iMjciIHk9IjExMCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj40PC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iODEiIHgyPSIzOTAiIHkyPSI4MSIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDQteXRpY2stNSIgY2xhc3M9InRpY2siIHg9IjI3IiB5PSI4NSIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj41PC90ZXh0PgogICAgICA8bGluZSBjbGFzcz0iZ3JpZCIgeDE9IjM1IiB5MT0iNTYiIHgyPSIzOTAiIHkyPSI1NiIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMyIvPgogICAgICA8dGV4dCBpZD0icDQteXRpY2stNiIgY2xhc3M9InRpY2siIHg9IjI3IiB5PSI2MCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0iZW5kIj42PC90ZXh0PgogICAgPC9nPgogICAgPGcgaWQ9InA0LWF4ZXMiPgogICAgICA8bGluZSBjbGFzcz0iYXhpcyIgeDE9IjM1IiB5MT0iNTYiIHgyPSIzNSIgeTI9IjIwNiIgc3Ryb2tlPSIjOWNhM2FmIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgPGxpbmUgY2xhc3M9ImF4aXMiIHgxPSIzNSIgeTE9IjIwNiIgeDI9IjM5MCIgeTI9IjIwNiIgc3Ryb2tlPSIjOWNhM2FmIiBzdHJva2Utd2lkdGg9IjEiLz4KICAgIDwvZz4KICAgIDxnIGlkPSJwNC14LWF4aXMtbGFiZWxzIj4KICAgICAgPHRleHQgaWQ9InA0LXh0aWNrLWZlYi0yNyIgY2xhc3M9InRpY2siIHg9IjU3LjE5IiB5PSIyMjQiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RmViIDI3PC90ZXh0PgogICAgICA8dGV4dCBpZD0icDQteHRpY2stanVuLTMwIiBjbGFzcz0idGljayIgeD0iMTAxLjU2IiB5PSIyMjQiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SnVuIDMwPC90ZXh0PgogICAgICA8dGV4dCBpZD0icDQteHRpY2stYXVnLTMxIiBjbGFzcz0idGljayIgeD0iMTQ1Ljk0IiB5PSIyMjQiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QXVnPC90ZXh0PgogICAgICA8dGV4dCBpZD0icDQteHRpY2stYXVnLTMxLTIiIGNsYXNzPSJ0aWNrIiB4PSIxNDUuOTQiIHk9IjIzOCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4zMTwvdGV4dD4KICAgICAgPHRleHQgaWQ9InA0LXh0aWNrLXNlcC0xNSIgY2xhc3M9InRpY2siIHg9IjE5MC4zMSIgeT0iMjI0IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNlcCAxNTwvdGV4dD4KICAgICAgPHRleHQgaWQ9InA0LXh0aWNrLXNlcC0zMCIgY2xhc3M9InRpY2siIHg9IjIzNC42OSIgeT0iMjI0IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNlcCAzMDwvdGV4dD4KICAgICAgPHRleHQgaWQ9InA0LXh0aWNrLW9jdC0zMCIgY2xhc3M9InRpY2siIHg9IjI3OS4wNiIgeT0iMjI0IiBmaWxsPSIjMWYyMzI4IiBmb250LXNpemU9IjExIiBzdHlsZT0iZm9udC1zaXplOjExcHgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk9jdCAzMDwvdGV4dD4KICAgICAgPHRleHQgaWQ9InA0LXh0aWNrLWRlYy05IiBjbGFzcz0idGljayIgeD0iMzIzLjQ0IiB5PSIyMjQiIGZpbGw9IiMxZjIzMjgiIGZvbnQtc2l6ZT0iMTEiIHN0eWxlPSJmb250LXNpemU6MTFweCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RGVjIDk8L3RleHQ+CiAgICAgIDx0ZXh0IGlkPSJwNC14dGljay1kZWMtMjQiIGNsYXNzPSJ0aWNrIiB4PSIzNjcuODEiIHk9IjIyNCIgZmlsbD0iIzFmMjMyOCIgZm9udC1zaXplPSIxMSIgc3R5bGU9ImZvbnQtc2l6ZToxMXB4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EZWMgMjQ8L3RleHQ+CiAgICA8L2c+CiAgICA8ZyBpZD0icDQtc2VyaWVzLTEwLXllYXIiIGNsYXNzPSJzZXJpZXMiPgogICAgICA8cGF0aCBpZD0icDQtbGluZS0xMC15ZWFyIiBjbGFzcz0ibGluZSIgZD0iTSA1Ny4xOSAxMDYuNzUgTCAxMDEuNTYgOTUuMDAgTCAxNDUuOTQgODcuMjUgTCAxOTAuMzEgODEgTCAyMzQuNjkgNzMuNzUgTCAyNzkuMDYgODIuNTAgTCAzMjMuNDQgODMuMDAgTCAzNjcuODEgODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+RmViIDI3IOKAlCAxMC15ZWFyOiAzLjk3PC90aXRsZT4KICAgICAgICA8Y2lyY2xlIGlkPSJwNC1tYXJrLTEwLXllYXItZmViLTI3IiBjbGFzcz0icG9pbnQiIGN4PSI1Ny4xOSIgY3k9IjEwNi43NSIgcj0iMyIgZmlsbD0iIzI1NjNlYiIvPgogICAgICAgIDxjaXJjbGUgY2xhc3M9ImhpdCIgY3g9IjU3LjE5IiBjeT0iMTA2Ljc1IiByPSI4IiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5KdW4gMzAg4oCUIDEwLXllYXI6IDQuNDQ8L3RpdGxlPgogICAgICAgIDxjaXJjbGUgaWQ9InA0LW1hcmstMTAteWVhci1qdW4tMzAiIGNsYXNzPSJwb2ludCIgY3g9IjEwMS41NiIgY3k9Ijk1LjAwIiByPSIzIiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPGNpcmNsZSBjbGFzcz0iaGl0IiBjeD0iMTAxLjU2IiBjeT0iOTUuMDAiIHI9IjgiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPgogICAgICA8L2c+CiAgICAgIDxnIGNsYXNzPSJob3ZlciI+CiAgICAgICAgPHRpdGxlPkF1ZyAzMSDigJQgMTAteWVhcjogNC43NTwvdGl0bGU+CiAgICAgICAgPGNpcmNsZSBpZD0icDQtbWFyay0xMC15ZWFyLWF1Zy0zMSIgY2xhc3M9InBvaW50IiBjeD0iMTQ1Ljk0IiBjeT0iODcuMjUiIHI9IjMiIGZpbGw9IiMyNTYzZWIiLz4KICAgICAgICA8Y2lyY2xlIGNsYXNzPSJoaXQiIGN4PSIxNDUuOTQiIGN5PSI4Ny4yNSIgcj0iOCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+U2VwIDE1IOKAlCAxMC15ZWFyOiA1PC90aXRsZT4KICAgICAgICA8Y2lyY2xlIGlkPSJwNC1tYXJrLTEwLXllYXItc2VwLTE1IiBjbGFzcz0icG9pbnQiIGN4PSIxOTAuMzEiIGN5PSI4MSIgcj0iMyIgZmlsbD0iIzI1NjNlYiIvPgogICAgICAgIDxjaXJjbGUgY2xhc3M9ImhpdCIgY3g9IjE5MC4zMSIgY3k9IjgxIiByPSI4IiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgICA8ZyBjbGFzcz0iaG92ZXIiPgogICAgICAgIDx0aXRsZT5TZXAgMzAg4oCUIDEwLXllYXI6IDUuMjk8L3RpdGxlPgogICAgICAgIDxjaXJjbGUgaWQ9InA0LW1hcmstMTAteWVhci1zZXAtMzAiIGNsYXNzPSJwb2ludCIgY3g9IjIzNC42OSIgY3k9IjczLjc1IiByPSIzIiBmaWxsPSIjMjU2M2ViIi8+CiAgICAgICAgPGNpcmNsZSBjbGFzcz0iaGl0IiBjeD0iMjM0LjY5IiBjeT0iNzMuNzUiIHI9IjgiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPgogICAgICA8L2c+CiAgICAgIDxnIGNsYXNzPSJob3ZlciI+CiAgICAgICAgPHRpdGxlPk9jdCAzMCDigJQgMTAteWVhcjogNC45NDwvdGl0bGU+CiAgICAgICAgPGNpcmNsZSBpZD0icDQtbWFyay0xMC15ZWFyLW9jdC0zMCIgY2xhc3M9InBvaW50IiBjeD0iMjc5LjA2IiBjeT0iODIuNTAiIHI9IjMiIGZpbGw9IiMyNTYzZWIiLz4KICAgICAgICA8Y2lyY2xlIGNsYXNzPSJoaXQiIGN4PSIyNzkuMDYiIGN5PSI4Mi41MCIgcj0iOCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+RGVjIDkg4oCUIDEwLXllYXI6IDQuOTI8L3RpdGxlPgogICAgICAgIDxjaXJjbGUgaWQ9InA0LW1hcmstMTAteWVhci1kZWMtOSIgY2xhc3M9InBvaW50IiBjeD0iMzIzLjQ0IiBjeT0iODMuMDAiIHI9IjMiIGZpbGw9IiMyNTYzZWIiLz4KICAgICAgICA8Y2lyY2xlIGNsYXNzPSJoaXQiIGN4PSIzMjMuNDQiIGN5PSI4My4wMCIgcj0iOCIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvZz4KICAgICAgPGcgY2xhc3M9ImhvdmVyIj4KICAgICAgICA8dGl0bGU+RGVjIDI0IOKAlCAxMC15ZWFyOiA1LjA0PC90aXRsZT4KICAgICAgICA8Y2lyY2xlIGlkPSJwNC1tYXJrLTEwLXllYXItZGVjLTI0IiBjbGFzcz0icG9pbnQiIGN4PSIzNjcuODEiIGN5PSI4MCIgcj0iMyIgZmlsbD0iIzI1NjNlYiIvPgogICAgICAgIDxjaXJjbGUgY2xhc3M9ImhpdCIgY3g9IjM2Ny44MSIgY3k9IjgwIiByPSI4IiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgPGcgaWQ9InA0LWFubm90YXRpb25zIj48IS0tIHBhbmVsIGFubm90YXRpb25zIC0tPjwvZz4KICA8L3N2Zz4KICA8dGV4dCBjbGFzcz0iY2FwdGlvbiIgeD0iNDUyIiB5PSI2OTEiIGZpbGw9IiM2YjcyODAiPlNlbGVjdGVkIGRhdGVzLCAyMDI2LiBGaXJzdCBGZWQgaGlrZTogU2VwdC4gMTYuPC90ZXh0PgogIDxnIGlkPSJicmFuZCI+CiAgPHN2ZyB4PSIyMCIgeT0iNzIxIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFza0FtZXJpY2EiPgogICAgPGRlZnM+PGNsaXBQYXRoIGlkPSJicmFuZC10aWxlIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIi8+PC9jbGlwUGF0aD48L2RlZnM+CiAgICA8ZyBjbGlwLXBhdGg9InVybCgjYnJhbmQtdGlsZSkiPgogICAgICA8cG9seWdvbiBmaWxsPSIjMWEzYThhIiBwb2ludHM9IjAsMCAxMDAsMCAwLDEwMCIvPgogICAgICA8cG9seWdvbiBmaWxsPSIjZDUzMjJmIiBwb2ludHM9IjEwMCwwIDEwMCwxMDAgMCwxMDAiLz4KICAgIDwvZz4KICAgIDxwYXRoIGQ9Ik0zMyAzNCBBMTcgMTcgMCAxIDEgNjEgNDYgQzU1IDUyIDUwIDU1IDUwIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBvbHlnb24gZmlsbD0iI2ZmZmZmZiIgcG9pbnRzPSI1MCw2OCA1Mi44Miw3Ni4xMiA2MS40LDc2LjI5IDU0LjU3LDgxLjQ4IDU3LjA1LDg5LjcxIDUwLDg0LjggNDIuOTUsODkuNzEgNDUuNDMsODEuNDggMzguNiw3Ni4yOSA0Ny4xOCw3Ni4xMiIvPgogIDwvc3ZnPgogICAgPHRleHQgY2xhc3M9ImJyYW5kLW1hcmsiIHg9IjQ1IiB5PSI3MzYiIGZpbGw9IiMzNzQxNTEiPkFza0FtZXJpY2EgwrcgYXNrYW1lcmljYS5haTwvdGV4dD4KICA8L2c+CiAgPGcgaWQ9ImFubm90YXRpb25zIj48IS0tIGRhc2hib2FyZC1sZXZlbCBjYWxsb3V0cyBoZXJlIC0tPjwvZz4KPC9zdmc+" download="askamerica-dashboard.svg" title="Download this chart as SVG"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v8M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12v1.5h11V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> SVG</a></figcaption>
+</figure>
+<section>
+<h2>Summary</h2>
+<p><strong>Rating: two Pinocchios.</strong> The headline and most debt, interest, inflation, GDP and yield figures match official data. The article is badly wrong on what it calls "the number to watch": room under the debt ceiling. On December 23 Treasury had about <strong>$471 billion</strong> of room, not $270 billion, and at the fourth-quarter pace that lasts about <strong>60 days, not 34</strong>.</p><p>The article appears to have subtracted total public debt from the $41.1 trillion cap. The cap applies to <em>debt subject to limit</em>, which was $40.63 trillion on December 23, about $200 billion less.</p>
+</section>
+<section>
+<h2>Misleading framing</h2>
+<p>The article presents about $270 billion and 34 days of debt-ceiling room as the number to watch, in its Quick Read and body; Treasury's debt-subject-to-limit data show about $471 billion and roughly 60 days. Its 'Borrowing Speeds Up' section also omits that the fourth-quarter daily pace is slower than in the same window of 2025 and 2024.</p>
+</section>
+<section>
+<h2>Claim-by-claim verdicts</h2>
+<input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s0" checked><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s1"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s2"><input type="radio" name="s3-t1" class="srtbox" id="s3-t1-s3"><table class="verdict-key"><thead><tr><th><label class="srth" for="s3-t1-s1">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s2">Means<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t1-s3">Credit<span class="srtcue" aria-hidden="true">↓</span></label></th></tr><tbody class="srt s0"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody><tbody class="srt s1"><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr></tbody><tbody class="srt s2"><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr></tbody><tbody class="srt s3"><tr><td>True</td><td>Matches the evidence</td><td>1</td></tr><tr><td>Mostly true</td><td>Right in substance, loose in detail</td><td>0.75</td></tr><tr><td>Partially false</td><td>Part holds, part does not</td><td>0.5</td></tr><tr><td>Mostly false</td><td>The main point does not hold</td><td>0.25</td></tr><tr><td>False</td><td>Contradicted by the evidence</td><td>0</td></tr><tr><td>Unsupported</td><td>Stated as fact; no evidence offered and none found</td><td>not scored</td></tr><tr><td>Not checkable here</td><td>An opinion or personal attack no evidence can test, or a claim resting only on article text that could not be read</td><td>not scored</td></tr><tr><td>Stale vintage</td><td>Cites a release this corpus has not loaded; a freshness gap, not a falsehood</td><td>not scored</td></tr></tbody></table><label class="srtreset" for="s3-t1-s0">reset order</label>
+<h3>Author's Claims — what the author asserts in their own voice</h3>
+<div class="claim-score"><p><strong>Honesty 82/100 — mostly honest</strong> &middot; <strong>Bias +16/100 — no consistent lean</strong></p><p>27 claims graded, 0 not gradable, 10 fell short. In this article only.</p></div>
+<p><strong>17</strong> true &middot; <strong>6</strong> mostly true &middot; <strong>1</strong> partially false &middot; <strong>1</strong> mostly false &middot; <strong>2</strong> false &middot; <strong>27</strong> assertions checked</p>
+<input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s0" checked><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s1"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s2"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s3"><input type="radio" name="s3-t2" class="srtbox" id="s3-t2-s4"><table><thead><tr><th><label class="srth" for="s3-t2-s1">#<span class="srtcue" aria-hidden="true">↓</span></label></th><th><label class="srth" for="s3-t2-s2">Assertion (verbatim)<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s3">Verdict<span class="srtcue" aria-hidden="true">↑</span></label></th><th><label class="srth" for="s3-t2-s4">Evidence Cited<span class="srtcue" aria-hidden="true">↑</span></label></th></tr><tbody class="srt s0"><tr class="verdict-true"><td>1</td><td>America’s National Debt Grew $8 Billion a Day in Q4.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-false"><td>7</td><td>so Treasury has about $270 billion of room left.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></td></tr><tr class="verdict-false"><td>8</td><td>At the current pace that lasts roughly 34 days.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></td></tr><tr class="verdict-mostly-false"><td>23</td><td>That real cost hits every maturing bill and note Treasury has to roll over.</td><td><strong>mostly false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-partially-false"><td>25</td><td>Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Borrowing Speeds Up as Money Gets More Expensive</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>14</td><td>If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>17</td><td>What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Rates are rising, too.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>19</td><td>On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></td></tr><tr class="verdict-mostly-true"><td>26</td><td>Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></td></tr><tr class="verdict-true"><td>2</td><td>It Could Hit $45 Trillion Before Trump Leaves Office.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code>; <a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></td></tr><tr class="verdict-true"><td>3</td><td>On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>4</td><td>That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>5</td><td>The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>6</td><td>Congress has capped borrowing at $41.1 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></td></tr><tr class="verdict-true"><td>9</td><td>Treasury goes into that fight with $872.5 billion in its operating cash account.</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></td></tr><tr class="verdict-true"><td>10</td><td>The debt has grown $2.32 trillion so far in 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>11</td><td>That already tops the $2.30 trillion added in all of 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>12</td><td>At the end of 2024 the total was $36.22 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>15</td><td>Trump's term ends in January 2029.</td><td><strong>true</strong></td><td>Checked against: <a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></td></tr><tr class="verdict-true"><td>16</td><td>Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>20</td><td>The move came with consumer prices running 3.7% above a year earlier.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>21</td><td>On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>22</td><td>Even after inflation, the 30-year pays 3.27%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>24</td><td>Real GDP grew at a 4.3% rate in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></td></tr><tr class="verdict-true"><td>27</td><td>Treasury yields set the floor for mortgages, car loans and corporate bonds.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></td></tr></tbody><tbody class="srt s1"><tr class="verdict-true"><td>27</td><td>Treasury yields set the floor for mortgages, car loans and corporate bonds.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></td></tr><tr class="verdict-mostly-true"><td>26</td><td>Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></td></tr><tr class="verdict-partially-false"><td>25</td><td>Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></td></tr><tr class="verdict-true"><td>24</td><td>Real GDP grew at a 4.3% rate in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></td></tr><tr class="verdict-mostly-false"><td>23</td><td>That real cost hits every maturing bill and note Treasury has to roll over.</td><td><strong>mostly false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>22</td><td>Even after inflation, the 30-year pays 3.27%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>21</td><td>On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>20</td><td>The move came with consumer prices running 3.7% above a year earlier.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>19</td><td>On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Rates are rising, too.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>17</td><td>What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>16</td><td>Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>15</td><td>Trump's term ends in January 2029.</td><td><strong>true</strong></td><td>Checked against: <a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Borrowing Speeds Up as Money Gets More Expensive</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>12</td><td>At the end of 2024 the total was $36.22 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>11</td><td>That already tops the $2.30 trillion added in all of 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>10</td><td>The debt has grown $2.32 trillion so far in 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>9</td><td>Treasury goes into that fight with $872.5 billion in its operating cash account.</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></td></tr><tr class="verdict-false"><td>8</td><td>At the current pace that lasts roughly 34 days.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></td></tr><tr class="verdict-false"><td>7</td><td>so Treasury has about $270 billion of room left.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></td></tr><tr class="verdict-true"><td>6</td><td>Congress has capped borrowing at $41.1 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></td></tr><tr class="verdict-true"><td>5</td><td>The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>4</td><td>That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>3</td><td>On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>2</td><td>It Could Hit $45 Trillion Before Trump Leaves Office.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code>; <a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></td></tr><tr class="verdict-true"><td>1</td><td>America’s National Debt Grew $8 Billion a Day in Q4.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.federal_debt</code></td></tr></tbody><tbody class="srt s2"><tr class="verdict-true"><td>1</td><td>America’s National Debt Grew $8 Billion a Day in Q4.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-false"><td>8</td><td>At the current pace that lasts roughly 34 days.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></td></tr><tr class="verdict-true"><td>12</td><td>At the end of 2024 the total was $36.22 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Borrowing Speeds Up as Money Gets More Expensive</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>6</td><td>Congress has capped borrowing at $41.1 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></td></tr><tr class="verdict-true"><td>22</td><td>Even after inflation, the 30-year pays 3.27%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-partially-false"><td>25</td><td>Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></td></tr><tr class="verdict-mostly-true"><td>14</td><td>If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>2</td><td>It Could Hit $45 Trillion Before Trump Leaves Office.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code>; <a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></td></tr><tr class="verdict-true"><td>16</td><td>Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>19</td><td>On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></td></tr><tr class="verdict-true"><td>3</td><td>On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>21</td><td>On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>26</td><td>Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Rates are rising, too.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>24</td><td>Real GDP grew at a 4.3% rate in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></td></tr><tr class="verdict-false"><td>7</td><td>so Treasury has about $270 billion of room left.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></td></tr><tr class="verdict-true"><td>11</td><td>That already tops the $2.30 trillion added in all of 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>4</td><td>That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-false"><td>23</td><td>That real cost hits every maturing bill and note Treasury has to roll over.</td><td><strong>mostly false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>10</td><td>The debt has grown $2.32 trillion so far in 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>20</td><td>The move came with consumer prices running 3.7% above a year earlier.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>5</td><td>The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>9</td><td>Treasury goes into that fight with $872.5 billion in its operating cash account.</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></td></tr><tr class="verdict-true"><td>27</td><td>Treasury yields set the floor for mortgages, car loans and corporate bonds.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></td></tr><tr class="verdict-true"><td>15</td><td>Trump's term ends in January 2029.</td><td><strong>true</strong></td><td>Checked against: <a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr></tbody><tbody class="srt s3"><tr class="verdict-false"><td>7</td><td>so Treasury has about $270 billion of room left.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></td></tr><tr class="verdict-false"><td>8</td><td>At the current pace that lasts roughly 34 days.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></td></tr><tr class="verdict-mostly-false"><td>23</td><td>That real cost hits every maturing bill and note Treasury has to roll over.</td><td><strong>mostly false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Borrowing Speeds Up as Money Gets More Expensive</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>14</td><td>If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>17</td><td>What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Rates are rising, too.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-mostly-true"><td>19</td><td>On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></td></tr><tr class="verdict-mostly-true"><td>26</td><td>Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></td></tr><tr class="verdict-partially-false"><td>25</td><td>Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></td></tr><tr class="verdict-true"><td>2</td><td>It Could Hit $45 Trillion Before Trump Leaves Office.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code>; <a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></td></tr><tr class="verdict-true"><td>3</td><td>On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>4</td><td>That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>5</td><td>The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>6</td><td>Congress has capped borrowing at $41.1 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></td></tr><tr class="verdict-true"><td>9</td><td>Treasury goes into that fight with $872.5 billion in its operating cash account.</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></td></tr><tr class="verdict-true"><td>10</td><td>The debt has grown $2.32 trillion so far in 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>11</td><td>That already tops the $2.30 trillion added in all of 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>12</td><td>At the end of 2024 the total was $36.22 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>15</td><td>Trump's term ends in January 2029.</td><td><strong>true</strong></td><td>Checked against: <a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></td></tr><tr class="verdict-true"><td>16</td><td>Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>20</td><td>The move came with consumer prices running 3.7% above a year earlier.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>21</td><td>On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>22</td><td>Even after inflation, the 30-year pays 3.27%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>24</td><td>Real GDP grew at a 4.3% rate in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></td></tr><tr class="verdict-true"><td>27</td><td>Treasury yields set the floor for mortgages, car loans and corporate bonds.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></td></tr><tr class="verdict-true"><td>1</td><td>America’s National Debt Grew $8 Billion a Day in Q4.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.federal_debt</code></td></tr></tbody><tbody class="srt s4"><tr class="verdict-true"><td>6</td><td>Congress has capped borrowing at $41.1 trillion</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></td></tr><tr class="verdict-false"><td>8</td><td>At the current pace that lasts roughly 34 days.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></td></tr><tr class="verdict-false"><td>7</td><td>so Treasury has about $270 billion of room left.</td><td><strong>false</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a>; <a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></td></tr><tr class="verdict-true"><td>9</td><td>Treasury goes into that fight with $872.5 billion in its operating cash account.</td><td><strong>true</strong></td><td>Checked against: <a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></td></tr><tr class="verdict-mostly-true"><td>26</td><td>Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></td></tr><tr class="verdict-true"><td>1</td><td>America’s National Debt Grew $8 Billion a Day in Q4.</td><td><strong>true</strong> &middot; central claim</td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>13</td><td>Borrowing Speeds Up as Money Gets More Expensive</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-mostly-true"><td>14</td><td>If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>3</td><td>On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>4</td><td>That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>5</td><td>The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>10</td><td>The debt has grown $2.32 trillion so far in 2026.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>11</td><td>That already tops the $2.30 trillion added in all of 2025.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>12</td><td>At the end of 2024 the total was $36.22 trillion.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code></td></tr><tr class="verdict-true"><td>2</td><td>It Could Hit $45 Trillion Before Trump Leaves Office.</td><td><strong>true</strong></td><td>Checked against: <code>econ.federal_debt</code>; <a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></td></tr><tr class="verdict-mostly-true"><td>18</td><td>Rates are rising, too.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>20</td><td>The move came with consumer prices running 3.7% above a year earlier.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>21</td><td>On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code></td></tr><tr class="verdict-true"><td>24</td><td>Real GDP grew at a 4.3% rate in the third quarter.</td><td><strong>true</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></td></tr><tr class="verdict-partially-false"><td>25</td><td>Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</td><td><strong>partially false</strong> &middot; causal claim</td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></td></tr><tr class="verdict-mostly-false"><td>23</td><td>That real cost hits every maturing bill and note Treasury has to roll over.</td><td><strong>mostly false</strong></td><td>Checked against: <code>econ.fred_indicators</code>; <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-mostly-true"><td>17</td><td>What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</td><td><strong>mostly true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-true"><td>16</td><td>Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</td><td><strong>true</strong></td><td>Checked against: <code>econ.mts_outlays_by_function</code></td></tr><tr class="verdict-mostly-true"><td>19</td><td>On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</td><td><strong>mostly true</strong></td><td>Checked against: <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a>; <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></td></tr><tr class="verdict-true"><td>27</td><td>Treasury yields set the floor for mortgages, car loans and corporate bonds.</td><td><strong>true</strong></td><td>Checked against: <a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></td></tr><tr class="verdict-true"><td>22</td><td>Even after inflation, the 30-year pays 3.27%.</td><td><strong>true</strong></td><td>Checked against: <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></td></tr><tr class="verdict-true"><td>15</td><td>Trump's term ends in January 2029.</td><td><strong>true</strong></td><td>Checked against: <a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></td></tr></tbody></table><label class="srtreset" for="s3-t2-s0">reset order</label>
+<h3>Source Audit — did the piece represent the sources it cites accurately (not scored)</h3>
+<p class="note">Not scored. Relaying a source accurately earns no credit; these rows show whether the piece's citations say what the piece says they do. A piece that relays a source wrongly is not rated fully accurate.</p>
+<p><strong>1</strong> true &middot; <strong>2</strong> mostly true &middot; <strong>3</strong> assertions checked</p>
+<table><thead><tr><th>#</th><th>Assertion (verbatim)</th><th>Verdict</th></tr></thead><tbody>
+<tr class="verdict-true"><td>28</td><td>The Congressional Budget Office estimates the One Big Beautiful Bill Act adds $4.1 trillion to deficits through 2034, and $718 billion of that is extra interest.</td><td><strong>true</strong></td></tr>
+<tr class="verdict-mostly-true"><td>29</td><td>Peter Schiff thinks that projection is too low: &quot;I think we could hit a $50 trillion national debt before the end of Trump's term.&quot;</td><td><strong>mostly true</strong></td></tr>
+<tr class="verdict-mostly-true"><td>30</td><td>Elon Musk's answer is that &quot;superintelligence robots are the only way out of national debt.&quot;</td><td><strong>mostly true</strong></td></tr>
+</tbody></table>
+<p class="note">Honesty is the share of a party's checkable claims that held up, each counted at the credit shown in the verdict key above; a claim resting on cited evidence narrower than the claim counts for at most half, and one resting on evidence that contradicts it counts for nothing. Honesty cannot exceed the credit of the party's central claim by more than 25 points. Bias is the credit lost to errors that favour a party's own case, net of those that cut against it, as a share of all its checked claims (+100 every claim lost all its credit in the party's favour, 0 no lean). A biased label also needs honesty below 75 (somewhat biased: 90). Both describe this article only, are not characterized below 3 claims or errors, and do not measure what the piece left out.</p>
+<h3>Claim detail</h3>
+<details class="claim-detail verdict-true"><summary>#1 &middot; <strong>true</strong> &mdash; America’s National Debt Grew $8 Billion a Day in Q4.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$8B a day</dd>
+<dt>Warehouse says</dt><dd>$7.9B to $8.35B a day (quarter to Dec 23 / Dec 22) <code>econ.federal_debt</code></dd>
+<dt>Central claim</dt><dd>the assertion this party's case depends on; it caps their honesty score</dd>
+<dt>Why</dt><dd>Sept 30 $40.172T to Dec 22 $40.865T is $8.35B a day; to Dec 23 $7.9B; to Dec 24 $8.2B. The quarter was not yet complete.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2026-09-30', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#2 &middot; <strong>true</strong> &mdash; It Could Hit $45 Trillion Before Trump Leaves Office.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>$4.17T more needed from $40.83T; about 1.8 years at $2.3T a year <code>econ.federal_debt</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://github.com/US-CBO/cbo-data">CBO budget projections, Feb 2026 vintage (fiscal.cbo_budget_projections)</a></li></ul></dd>
+<dt>Why</dt><dd>A projection, hedged with 'could'. The arithmetic holds at the article's pace. CBO's February 2026 baseline, which actual debt has since exceeded, would reach $45T later.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date = DATE '2026-12-23'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#3 &middot; <strong>true</strong> &mdash; On Dec. 22, 2026, the Treasury Department's Debt to the Penny ledger put gross federal debt at $40.87 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$40.87T</dd>
+<dt>Warehouse says</dt><dd>$40.865T <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date = DATE '2026-12-22'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#4 &middot; <strong>true</strong> &mdash; That is $693 billion more than on Sept. 30, which works out to roughly $8.35 billion a day, or nearly $348 million an hour.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$693B, $8.35B, $348M</dd>
+<dt>Warehouse says</dt><dd>$693.2B over 83 days, $8.35B a day, $348.0M an hour <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Recomputed; matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2026-09-30', DATE '2026-12-22')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#5 &middot; <strong>true</strong> &mdash; The next day's reading slipped to $40.83 trillion, which still leaves the quarter running at about $7.9 billion a day.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$40.83T, $7.9B</dd>
+<dt>Warehouse says</dt><dd>$40.834T, $7.88B <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2026-09-30', DATE '2026-12-23')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#6 &middot; <strong>true</strong> &mdash; Congress has capped borrowing at $41.1 trillion</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$41.1T</dd>
+<dt>Independent evidence</dt><dd>$41,103,996M statutory debt limit<ul class="claim-sources"><li><a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></li></ul></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#7 &middot; <strong>false</strong> &mdash; so Treasury has about $270 billion of room left.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$270B</dd>
+<dt>Independent evidence</dt><dd>$471B on Dec 23 ($441B Dec 22, $443B Dec 24)<ul class="claim-sources"><li><a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></li><li><a href="https://ceoeconomy.com/article/u-s-debt-nears-41-1-trillion-ceiling-with-just-448-5-billion-of-room-l">U.S. debt nears $41.1 trillion ceiling with $448.5 billion of room (Dec 18)</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Room was about $471B, roughly $200B more. The article subtracted total public debt; the cap applies to debt subject to limit, which was $40.633T.</dd>
+<dt>Why</dt><dd>Contradicted by Treasury's own daily figures.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 24/7 Wall St. page carrying $270B is the original of this same article, so it is the claim itself, not independent support.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-false"><summary>#8 &middot; <strong>false</strong> &mdash; At the current pace that lasts roughly 34 days.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>34 days</dd>
+<dt>Independent evidence</dt><dd>about 55 to 60 days<ul class="claim-sources"><li><a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Debt Subject to Limit</a></li><li><a href="https://www.ntu.org/publications/detail/debt-limit-likely-to-be-hit-in-february-with-the-x-date-reached-by-december-2027">National Taxpayers Union: limit likely hit in February</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>With $443B to $471B of room and debt subject to limit growing $7.8B to $8.0B a day since Sept 30, the room lasts about 55 to 60 days, into late February 2027.</dd>
+<dt>Why</dt><dd>Derived from the wrong room figure.</dd>
+<dt>Evidence found and set aside because</dt><dd>The only page repeating 34 days is the article's own original at 24/7 Wall St.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#9 &middot; <strong>true</strong> &mdash; Treasury goes into that fight with $872.5 billion in its operating cash account.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$872.5B</dd>
+<dt>Independent evidence</dt><dd>$872.5B (Dec 23 close); $877.3B Dec 24<ul class="claim-sources"><li><a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:in:(2026-09-30,2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement, Operating Cash Balance</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the Dec 23 closing balance.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#10 &middot; <strong>true</strong> &mdash; The debt has grown $2.32 trillion so far in 2026.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$2.32T</dd>
+<dt>Warehouse says</dt><dd>$2.320T through Dec 23 <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Matches as of Dec 23.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2025-12-31', DATE '2026-12-23')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#11 &middot; <strong>true</strong> &mdash; That already tops the $2.30 trillion added in all of 2025.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$2.30T</dd>
+<dt>Warehouse says</dt><dd>$2.295T <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2024-12-31', DATE '2025-12-31')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#12 &middot; <strong>true</strong> &mdash; At the end of 2024 the total was $36.22 trillion.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$36.22T</dd>
+<dt>Warehouse says</dt><dd>$36.219T <code>econ.federal_debt</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date = DATE '2024-12-31'</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#13 &middot; <strong>mostly true</strong> &mdash; Borrowing Speeds Up as Money Gets More Expensive</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>YTD $2.32T vs $2.16T; Q4 window $7.88B a day vs $8.78B (2025) and $8.64B (2024) <code>econ.federal_debt</code></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Faster year to date, but the current quarter's daily pace is slower than in the same window of 2025 and 2024.</dd>
+<dt>Why</dt><dd>Both windows computed from the same series.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2024-09-30', DATE '2024-12-23', DATE '2024-12-31', DATE '2025-09-30', DATE '2025-12-23', DATE '2026-09-30', DATE '2026-12-23')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#14 &middot; <strong>mostly true</strong> &mdash; If yearly growth stays near $2.3 trillion to $2.4 trillion, the debt reaches $45 trillion in the fourth quarter of 2028.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>mid-Oct 2028 at $2.3T; late Sept 2028 at $2.4T <code>econ.federal_debt</code></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>At the top of the stated range the date falls at the end of the third quarter, not the fourth.</dd>
+<dt>Why</dt><dd>Straight-line arithmetic from $40.83T; a projection.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date = DATE '2026-12-23'</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#15 &middot; <strong>true</strong> &mdash; Trump's term ends in January 2029.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Term ends at noon January 20, 2029 (20th Amendment)<ul class="claim-sources"><li><a href="https://constitution.congress.gov/constitution/amendment-20/">U.S. Constitution, 20th Amendment</a></li></ul></dd>
+<dt>Why</dt><dd>A term beginning January 2025 ends in January 2029.</dd>
+<dt>Web searches run</dt><dd>presidential term ends January 20 2029 20th Amendment</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#16 &middot; <strong>true</strong> &mdash; Net interest in fiscal 2026 came to $1.05 trillion, more than the $965 billion spent on national defense.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>$1.05T vs $965B</dd>
+<dt>Warehouse says</dt><dd>$1,051.8B vs $965.2B <code>econ.mts_outlays_by_function</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_fiscal_year, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date = DATE '2026-09-30' AND classification_desc IN ('National Defense','Net Interest')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#17 &middot; <strong>mostly true</strong> &mdash; What's different now is the cost of carrying the debt. Washington now pays its bondholders more than it pays for its military.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>FY2024 $882B vs $874B; FY2025 $970B vs $917B; FY2026 $1,052B vs $965B <code>econ.mts_outlays_by_function</code></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>Interest has exceeded defense since fiscal 2024; 2026 is the third straight year. Net interest is also a netted budget figure, not only payments to bondholders.</dd>
+<dt>Why</dt><dd>True today, but not a new development.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_fiscal_year, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date IN (DATE '2024-09-30', DATE '2025-09-30', DATE '2026-09-30') AND classification_desc IN ('National Defense','Net Interest')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#18 &middot; <strong>mostly true</strong> &mdash; Rates are rising, too.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>10-year 4.18% (Dec 31 2025), 5.29% (Sept 30), 5.04% (Dec 24) <code>econ.fred_indicators</code></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The policy rate rose in December and yields are up over the year, but long-term yields have fallen since Sept 30.</dd>
+<dt>Why</dt><dd>Direction depends on the window.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('DGS10','DGS30') AND &quot;date&quot; IN ('2025-12-31','2026-09-30','2026-12-24')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#19 &middot; <strong>mostly true</strong> &mdash; On Dec. 10 the central bank lifted the top of its target range to 4.25%, up from 3.75% in September.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>Dec 10; 3.75% to 4.25%</dd>
+<dt>Independent evidence</dt><dd>Announced Dec 9, effective Dec 10; 4.00% to 4.25%<ul class="claim-sources"><li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">FOMC statement, Dec 9 2026</a></li><li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm">FOMC statement, Sept 16 2026</a></li><li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm">Implementation note, Dec 9 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The December move was a quarter point from 4.00%. The 3.75% was the top before the Sept 16 increase, so the change spans two hikes. The decision was announced Dec 9.</dd>
+<dt>Why</dt><dd>Sloppy wording of two correct levels.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#20 &middot; <strong>true</strong> &mdash; The move came with consumer prices running 3.7% above a year earlier.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.7%</dd>
+<dt>Warehouse says</dt><dd>3.68% (November, not seasonally adjusted) <code>econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Matches November's CPI.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'CPIAUCNS' AND &quot;date&quot; IN ('2025-11-01','2026-11-01')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#21 &middot; <strong>true</strong> &mdash; On Dec. 24 the 10-year Treasury yield stood at 5.04% and the 30-year at 5.43%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>5.04%, 5.43%</dd>
+<dt>Warehouse says</dt><dd>5.04%, 5.43% <code>econ.fred_indicators</code></dd>
+<dt>Why</dt><dd>Matches.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;value&quot; FROM econ.fred_indicators WHERE &quot;date&quot; = '2026-12-24' AND series IN ('DGS10','DGS30')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#22 &middot; <strong>true</strong> &mdash; Even after inflation, the 30-year pays 3.27%.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.27%</dd>
+<dt>Independent evidence</dt><dd>3.27% 30-year TIPS par real yield, Dec 24<ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches the inflation-protected yield.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-false"><summary>#23 &middot; <strong>mostly false</strong> &mdash; That real cost hits every maturing bill and note Treasury has to roll over.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>3.27% real</dd>
+<dt>Warehouse says</dt><dd>3-month 4.46%, 2-year 4.85%, 5-year 4.86% nominal on Dec 24 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd>5-year real 2.70%; 3-month bill 4.46% nominal<ul class="claim-sources"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&amp;field_tdr_date_value=2026&amp;page&amp;_format=csv">Treasury daily par real yield curve 2026</a></li></ul></dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>3.27% is the 30-year inflation-protected yield. Bills and notes are refinanced at their own, lower rates: the 3-month bill was 4.46% nominal against 3.7% inflation.</dd>
+<dt>Why</dt><dd>Rollover costs are real and elevated, but not 3.27% on bills and notes.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 24/7 Wall St. passage is the article's own original sentence, not evidence for it.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT series, &quot;value&quot; FROM econ.fred_indicators WHERE &quot;date&quot; = '2026-12-24' AND series IN ('DGS3MO','DGS2','DGS5')</code></pre></details>
+</details>
+<details class="claim-detail verdict-true"><summary>#24 &middot; <strong>true</strong> &mdash; Real GDP grew at a 4.3% rate in the third quarter.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Article says</dt><dd>4.3%</dd>
+<dt>Warehouse says</dt><dd>4.25% <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://www.bea.gov/data/gdp/gross-domestic-product">BEA GDP, third estimate Q3 2026</a></li></ul></dd>
+<dt>Why</dt><dd>Matches BEA's third estimate.</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'GDPC1' AND &quot;date&quot; &gt;= '2026-04-01'</code></pre></details>
+</details>
+<details class="claim-detail verdict-partially-false"><summary>#25 &middot; <strong>partially false</strong> &mdash; Fed hikes pushed the 10-year Treasury yield above 5%, raising costs on mortgages, car loans and corporate bonds, and feeding a self-reinforcing deficit loop.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Warehouse says</dt><dd>3.97% Feb 27, 4.75% Aug 31, 5.00% Sept 15 (before the first hike), 4.84% to 4.99% Dec 9 to 18 <code>econ.fred_indicators</code></dd>
+<dt>Independent evidence</dt><dd><ul class="claim-sources"><li><a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune: the case for and against panicking about 5% yields</a></li></ul></dd>
+<dt>Asserts</dt><dd>a cause — graded on the evidence for the cause alone</dd>
+<dt>Errs</dt><dd>toward their own case</dd>
+<dt>Inaccuracy</dt><dd>The yield reached 5% before the first hike on Sept 16 and dipped below 5% around the December hike. Expected hikes may have contributed, but the sources split between growth expectations, expected policy rates and term premium.</dd>
+<dt>Why</dt><dd>Timing does not support attributing the move to the hikes alone.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 24/7 Wall St. page on Musk only names a 5% 10-year yield as a risk to watch; it says nothing about what caused it.</dd>
+<dt>Windows tested</dt><dd>Feb 27 to Sept 15, before any hike: 3.97% to 5.00%; Sept 30 to Dec 24, across the second hike: 5.29% to 5.04%</dd>
+</dl>
+<details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series = 'DGS10' AND &quot;date&quot; IN ('2026-02-27','2026-06-30','2026-08-31','2026-09-15','2026-09-30','2026-12-09','2026-12-11','2026-12-24')</code></pre></details>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#26 &middot; <strong>mostly true</strong> &mdash; Once debt reaches $41.1 trillion, Treasury will have to rely on accounting maneuvers and its cash pile until Congress raises or suspends the limit.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>Treasury turns to cash and extraordinary measures when debt subject to limit reaches $41.104T<ul class="claim-sources"><li><a href="https://stockanalysis.com/news/us-debt-limit-february-march-2027/">Debt limit likely in February or March 2027 (Bipartisan Policy Center projection)</a></li></ul></dd>
+<dt>Errs</dt><dd>neutral</dd>
+<dt>Inaccuracy</dt><dd>The trigger is debt subject to limit reaching $41.1T, not the headline total debt the article tracks.</dd>
+<dt>Why</dt><dd>The mechanism is described correctly.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#27 &middot; <strong>true</strong> &mdash; Treasury yields set the floor for mortgages, car loans and corporate bonds.</summary>
+<dl>
+<dt>Graded for</dt><dd>Author's Claims — what the author asserts in their own voice</dd>
+<dt>Independent evidence</dt><dd>The 10-year yield is the benchmark on which most other lending is priced<ul class="claim-sources"><li><a href="https://fortune.com/2026/09/25/10-year-treasury-yield-bonds-warsh-fed/">Fortune on the 10-year yield as a lending benchmark</a></li></ul></dd>
+<dt>Why</dt><dd>Treasury yields are the standard benchmark; different loans price off different maturities.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-true"><summary>#28 &middot; <strong>true</strong> &mdash; The Congressional Budget Office estimates the One Big Beautiful Bill Act adds $4.1 trillion to deficits through 2034, and $718 billion of that is extra interest.</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$4.1T, $718B</dd>
+<dt>Independent evidence</dt><dd>$4.1T; $718B debt service<ul class="claim-sources"><li><a href="https://web.archive.org/web/2026/https://www.mediaite.com/politics/trump-mega-bill-total-cost-skyrockets-to-add-staggering-4-1-trillion-to-debt-cbo-analysis">Mediaite quoting CBO Director Swagel's letter (archived)</a></li><li><a href="https://www.crfb.org/blogs/obbba-dynamic-score-comes-47-trillion">CRFB: OBBBA dynamic score</a></li></ul></dd>
+<dt>Why</dt><dd>Matches CBO's 2025 conventional estimate (CBO's page was not readable). CBO's February 2026 dynamic estimate is higher, $4.2T through 2034.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#29 &middot; <strong>mostly true</strong> &mdash; Peter Schiff thinks that projection is too low: &quot;I think we could hit a $50 trillion national debt before the end of Trump's term.&quot;</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>$50T</dd>
+<dt>Independent evidence</dt><dd>Schiff on X, Mar 18 2026: 'The national debt could hit $50 trillion before Trump leaves office.'<ul class="claim-sources"><li><a href="https://coinedition.com/peter-schiff-warns-u-s-debt-could-hit-50t-during-trumps-presidency/">Coin Edition quoting Schiff's March 18 post</a></li><li><a href="https://news.bitcoin.com/us-debt-surges-past-39t-as-schiff-warns-of-50t-explosion-within-3-years/">Bitcoin.com News on the same post</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>Schiff has forecast $50T, but the quoted wording was not found elsewhere, and his documented post dates from March, so it was not a reply to this $45T projection. Reaching $50T would take about $12B a day, well above the current pace.</dd>
+<dt>Why</dt><dd>Substance confirmed, wording not.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 24/7 Wall St. page carrying the wording is the article's own original.</dd>
+</dl>
+</details>
+<details class="claim-detail verdict-mostly-true"><summary>#30 &middot; <strong>mostly true</strong> &mdash; Elon Musk's answer is that &quot;superintelligence robots are the only way out of national debt.&quot;</summary>
+<dl>
+<dt>Graded for</dt><dd>Source Audit — did the piece represent the sources it cites accurately (not scored)</dd>
+<dt>Article says</dt><dd>quoted sentence</dd>
+<dt>Independent evidence</dt><dd>'the only solution to the national debt that doesn't involve total societal collapse and bankruptcy is superintelligence robots'<ul class="claim-sources"><li><a href="https://www.thewrap.com/media-platforms/politics/elon-musk-government-spending-ai-superintelligence-robots/">TheWrap: Musk on Tim Pool's show</a></li></ul></dd>
+<dt>Inaccuracy</dt><dd>The words in quotation marks are a condensed version of what Musk said on Tim Pool's show, not his exact sentence.</dd>
+<dt>Why</dt><dd>Meaning is preserved; wording is altered.</dd>
+<dt>Evidence found and set aside because</dt><dd>The 24/7 Wall St. page carrying the wording is the article's own original.</dd>
+</dl>
+</details>
+
+</section>
+<section>
+<h2>Figures in the article not graded as claims</h2>
+<ul><li><strong>726.69, -3.05, -0.42%, 496.58, -2.24, -0.45%, 665.76, -3.87, -0.58%, 261.54, -0.89, -0.34%, 5.06, -0.01, -0.16%, 17.88, +1.06, +6.31%, 50,981.42, +2,350.78, +4.83%, 325.31, +3.06, +0.95%, 136.50, +6.20, +4.76%, 10,685.02, -23.63, -0.22%</strong> &mdash; Page market-ticker widgets, not part of the article.</li><li><strong>$404 Billion, $40 Trillion, 14%, $1.05 Trillion, $956-billion, $43.5 billion, $1 of Every $5</strong> &mdash; Headlines of related links, not the article's text.</li><li><strong>+10.69%, +7.03%, -0.35%, -0.33%, +13.05%, +11.99%, +7.02%, +6.80%, -10.00%, -9.69%, +1.80%, -5.96%, -5.87%, -0.86%, -0.43%, -0.38%, -0.60%</strong> &mdash; Stock-ticker widgets.</li><li><strong>$965 billion, $1 trillion, $41 trillion</strong> &mdash; Quick Read restatements of the graded interest, defense and cap figures.</li></ul>
+</section>
+<section>
+<h2>The debt-ceiling error</h2>
+<table><tr><th>Item (Dec. 23)</th><th>Article</th><th>Treasury data</th></tr><tr><td>Debt counted against the cap</td><td>$40.83T (total public debt)</td><td>$40.633T (debt subject to limit)</td></tr><tr><td>Room under $41.104T</td><td>~$270B</td><td>~$471B ($441B on Dec. 22, $443B on Dec. 24)</td></tr><tr><td>Days at current pace</td><td>~34</td><td>~55 to 60 ($7.8B to $8.0B a day since Sept. 30)</td></tr></table><p>Outside projections agree on the direction: the National Taxpayers Union puts contact with the limit in February 2027 and the Bipartisan Policy Center in February or March. The pace is lumpy, so the day count is an estimate.</p>
+</section>
+<section>
+<h2>What the article leaves out</h2>
+<ul><li><strong>"Borrowing Speeds Up"</strong> is true year to date ($2.32T through Dec. 23 against $2.16T at the same point of 2025), but the fourth quarter itself is slower: $7.88B a day from Sept. 30 to Dec. 23, against $8.78B in the same window of 2025 and $8.64B in 2024.</li><li><strong>Interest above defense is not new.</strong> Net interest passed defense outlays in fiscal 2024 ($882B against $874B) and again in 2025 ($970B against $917B).</li><li><strong>Long yields fell during the quarter.</strong> The 10-year was 5.29% on Sept. 30 and 5.04% on Dec. 24; the 30-year was 5.64% and 5.43%. Both remain well above their levels at the start of 2026.</li><li><strong>The $45 trillion date</strong> is a straight-line extrapolation. CBO's February 2026 baseline has debt subject to limit at $43.4T at the end of fiscal 2028 and $45.3T at the end of fiscal 2029, though actual debt has run about $400B above that baseline.</li></ul>
+</section>
+<section>
+<h2>Limits of this check</h2>
+<p>AskAmerica's warehouse holds total public debt, yields, CPI, GDP and monthly Treasury outlays. It has no debt-subject-to-limit or cash-balance table, so those figures come from Treasury's Fiscal Data API. CBO's own page refused the fetch; its $4.1T and $718B figures were read from a quotation of the director's letter and from the Committee for a Responsible Federal Budget. The two quoted sentences (Schiff, Musk) were not found word for word outside this article and its original at 24/7 Wall St.</p><p>Not graded, as opinion, prediction or general advice: "Deficits this large in a boom leave little room"; "each extra dollar of interest is a dollar unavailable"; "Bond buyers want a plan that arrives sooner"; the warning that a standoff would push up bill yields; and the closing conditional about a 10-year yield above 5%.</p>
+</section>
+<section>
+<h2>Every query behind this report</h2>
+<p>11 warehouse calls ran in this session, in order. Each is reproducible against the same snapshot.</p>
+<details class="sqltoggle"><summary>query — 18 rows — 2982 ms</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt, debt_held_public_amt FROM econ.federal_debt WHERE record_date IN (DATE '2024-09-30', DATE '2024-12-20', DATE '2024-12-23', DATE '2024-12-31', DATE '2025-09-30', DATE '2025-12-22', DATE '2025-12-23', DATE '2025-12-31', DATE '2026-09-30') OR record_date &gt;= DATE '2026-12-14' ORDER BY record_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 80 rows — 5597 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('DGS10','DGS30','DFII30','DFII10','DFEDTARU','T30YIEM') AND (&quot;date&quot; &gt;= '2026-12-01' OR (&quot;date&quot; BETWEEN '2026-09-01' AND '2026-09-30' AND series IN ('DFEDTARU','DGS10','DGS30'))) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 34 rows — 1812 ms</summary><pre><code>SELECT series, &quot;date&quot;, &quot;value&quot; FROM econ.fred_indicators WHERE series IN ('CPIAUCNS','CPIAUCSL','GDPC1','A191RL1Q225SBEA','MTSDS133FMS') AND &quot;date&quot; &gt;= '2025-09-01' ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 2 rows — 4167 ms</summary><pre><code>SELECT series, COUNT(*) AS n, MAX(&quot;date&quot;) AS mx FROM econ.fred_indicators WHERE series IN ('DFEDTARU','DFEDTARL','DFF','FEDFUNDS','DFII30','DFII10','T30YIEM','FYOINT','FDEFX') GROUP BY series</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 943 ms</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2024-06-28', DATE '2025-06-30', DATE '2026-06-30', DATE '2025-09-30', DATE '2025-12-23', DATE '2024-12-23') ORDER BY record_date</code></pre></details>
+<details class="sqltoggle"><summary>query — 12 rows — 1272 ms</summary><pre><code>SELECT record_fiscal_year, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date IN (DATE '2023-09-30', DATE '2024-09-30', DATE '2025-09-30', DATE '2026-09-30') AND line_code_nbr IN ('150','320','340') ORDER BY record_fiscal_year, line_code_nbr</code></pre></details>
+<details class="sqltoggle"><summary>query — 72 rows — 1720 ms</summary><pre><code>SELECT year, function_name, outlays_millions, is_estimate FROM econ.federal_outlays_by_function WHERE function_code IN ('050','900') AND year BETWEEN 1990 AND 2025 ORDER BY year, function_name</code></pre></details>
+<details class="sqltoggle"><summary>query — 21 rows — 6047 ms</summary><pre><code>SELECT &quot;date&quot;, series, &quot;value&quot; FROM econ.fred_indicators WHERE ((series='DGS10' AND &quot;date&quot; IN ('2025-12-31','2026-02-27','2026-06-30','2026-07-31','2026-08-31','2026-09-15','2026-09-16','2026-10-15','2026-10-30','2026-11-13','2026-11-30')) OR (series='DFF' AND &quot;date&quot; IN ('2026-01-02','2026-06-30','2026-09-15','2026-09-16','2026-09-17','2026-10-30','2026-12-08','2026-12-09','2026-12-10','2026-12-11'))) ORDER BY series, &quot;date&quot;</code></pre></details>
+<details class="sqltoggle"><summary>query — 4 rows — 1330 ms</summary><pre><code>SELECT vintage, fiscal_year, variable, &quot;value&quot;, unit FROM fiscal.cbo_budget_projections WHERE vintage='2026-02' AND dataset='ten_year_budget' AND fiscal_year BETWEEN 2026 AND 2029 AND (variable LIKE '%gross%debt%' OR variable LIKE '%debt%limit%' OR variable IN ('outlays_net_interest','deficit_total','debt_held_by_public'))  ORDER BY variable, fiscal_year</code></pre></details>
+<details class="sqltoggle"><summary>query — 5 rows — 1904 ms</summary><pre><code>SELECT series, &quot;value&quot; FROM econ.fred_indicators WHERE &quot;date&quot;='2026-12-24' AND series IN ('DGS3MO','DGS2','DGS5','DGS10','DGS30','DTB6')</code></pre></details>
+<details class="sqltoggle"><summary>query — 6 rows — 1370 ms</summary><pre><code>SELECT record_fiscal_year, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date IN (DATE '2024-09-30', DATE '2025-09-30', DATE '2026-09-30') AND classification_desc IN ('National Defense','Net Interest') ORDER BY record_fiscal_year, classification_desc</code></pre></details>
+
+</section>
+<section class="sources">
+<h2>Sources</h2>
+<ol>
+<li><a href="https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/">econ.federal_debt (Debt to the Penny)</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_date, tot_pub_debt_out_amt FROM econ.federal_debt WHERE record_date IN (DATE '2024-09-30', DATE '2024-12-23', DATE '2025-09-30', DATE '2025-12-23', DATE '2026-09-30', DATE '2026-12-23')</code></pre></details></li>
+<li><a href="https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/">econ.mts_outlays_by_function</a><details class="sqltoggle"><summary>Show SQL</summary><pre><code>SELECT record_fiscal_year, classification_desc, current_fytd_rcpt_outly_amt FROM econ.mts_outlays_by_function WHERE record_date IN (DATE '2024-09-30', DATE '2025-09-30', DATE '2026-09-30') AND classification_desc IN ('National Defense','Net Interest')</code></pre></details></li>
+<li><a href="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/debt_subject_to_limit?filter=record_date:in:(2026-12-22,2026-12-23,2026-12-24)&amp;page[size]=100">Daily Treasury Statement: debt subject to limit</a></li>
+<li><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm">Federal Reserve FOMC statement, Dec. 9</a></li>
+</ol>
+</section>
+<footer>
+<p class="brand"><svg class="mark" width="20" height="20" viewBox="0 0 100 100" role="img" aria-label="AskAmerica"><defs><clipPath id="rp-tile"><rect width="100" height="100" rx="22"/></clipPath></defs><g clip-path="url(#rp-tile)"><polygon fill="#1a3a8a" points="0,0 100,0 0,100"/><polygon fill="#d5322f" points="100,0 100,100 0,100"/></g><path d="M33 34 A17 17 0 1 1 61 46 C55 52 50 55 50 63" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><polygon fill="#fff" points="50,68 52.82,76.12 61.4,76.29 54.57,81.48 57.05,89.71 50,84.8 42.95,89.71 45.43,81.48 38.6,76.29 47.18,76.12"/></svg><strong>AskAmerica</strong> · <a href="https://askamerica.ai">askamerica.ai</a></p>
+</footer>
+</main>
+<aside class="printhint" aria-hidden="true">Print · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>P</kbd></aside>
+</body>
+</html>
