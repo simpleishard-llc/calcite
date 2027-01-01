@@ -288,17 +288,28 @@ FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agen
 WHERE (male_officers IS NOT NULL AND (male_officers < 0 OR male_officers > 60000))
    OR (female_officers IS NOT NULL AND (female_officers < 0 OR female_officers > 60000));
 
--- T7: ori→cde_agencies join reachability (every ori should join)
+-- T7: ori→cde_agencies join reachability. cde_agencies is the current roster, so agencies that have
+-- closed since they reported do not join; in the latest year they are about 1%, in 1985 about 8%.
 INSERT INTO dq_results
 SELECT 'crime', 'cde_police_employment_by_agency', 'T7_ori_join_coverage',
-  CASE WHEN missing = 0 THEN 'pass' WHEN missing <= 5 THEN 'warn' ELSE 'fail' END,
-  missing, 0, 'ORIs in this table with no matching row in cde_agencies (should be 0 or very small; new agencies mid-cadence can lag)'
+  CASE WHEN pct <= 3 THEN 'pass' WHEN pct <= 10 THEN 'warn' ELSE 'fail' END,
+  pct, 3, 'percent of latest-year ORIs with no matching row in cde_agencies'
 FROM (
-  SELECT COUNT(DISTINCT p.ori) AS missing
+  SELECT 100.0 * COUNT(*) FILTER (WHERE a.ori IS NULL) / COUNT(*) AS pct
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true) p
   LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_agencies', allow_moved_paths := true) a
     ON a.ori = p.ori
-  WHERE a.ori IS NULL
+  WHERE p.year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true))
+);
+
+-- T7: state coverage — every year holds all 50 states and DC (Nebraska arrives coded NB)
+INSERT INTO dq_results
+SELECT 'crime', 'cde_police_employment_by_agency', 'T7_states_per_year',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'years without 51 states'
+FROM (
+  SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true)
+  GROUP BY year HAVING COUNT(DISTINCT state_abbr) <> 51
 );
 
 -- ============================================================================

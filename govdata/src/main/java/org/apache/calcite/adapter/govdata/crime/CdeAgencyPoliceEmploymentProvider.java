@@ -12,10 +12,10 @@ package org.apache.calcite.adapter.govdata.crime;
 
 import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.CrossProcessRateLimiter;
+import org.apache.calcite.adapter.file.etl.CsvRecordReader;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RawCache;
-import org.apache.calcite.adapter.file.etl.VariableResolver;
 import org.apache.calcite.adapter.govdata.MonthlyCacheKey;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,10 +24,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedReader;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,37 +43,21 @@ import java.util.Set;
 
 /**
  * DataProvider for {@code cde_police_employment_by_agency} — agency-year sworn-officer and
- * civilian-employee counts from FBI CDE, keyed on ORI so the (ori, year) grain rolls up cleanly
- * to county via {@code cde_agencies.county_name}.
+ * civilian-employee counts from the FBI's bulk Law Enforcement Employees file, one CSV holding
+ * every agency and year since 1960.
  *
- * <p>FBI's CDE exposes agency-level Police Employee (PE) data at
- * {@code /LATEST/pe/agency/{ori}?from={year}&to={year}}, confirmed live 2026-09-14 (Nome PD
- * AK0010600 in FY2020: 9 male + 1 female officers, matching a real small-town department). The
- * corresponding state-total endpoint (used by {@link CdePoliceEmploymentTransformer}) is a
- * different path — {@code /LATEST/pe/{state_abbr}} — and returns aggregates, not per-agency
- * detail. So agency-year headcount needs its own ingest path, not a filter on the state pull.
+ * <p>The file is published by the Crime Data Explorer behind its signed-URL endpoint:
+ * {@code source.url} answers with a JSON object naming a short-lived download address. The file is
+ * downloaded once a month through the raw cache and each year batch reads its own rows from it.
+ * It lists the agencies that reported in each year, including those that have since closed.
  *
- * <p>For each dispatched (state_abbr, year) combo, this provider:
- * <ol>
- *   <li>Fetches the state's agency list from {@code api.usa.gov/crime/fbi/cde/agency/byStateAbbr/{state}}
- *       (the same feed {@link CdeAgencyTransformer} ingests) — one call per state, returns every
- *       ORI plus the county name FBI itself carries for that agency.</li>
- *   <li>For each ORI in the state, fetches {@code pe/agency/{ori}?from={year}&to={year}} — one
- *       call per agency per year, ~500 agencies/state × 51 states × 15 years = ~380k calls at
- *       the schema's 10 req/s ceiling for a full historical build. Per-year dispatch keeps
- *       partition writes bounded and lets a single re-run per year stay cheap once historical
- *       is complete.</li>
- * </ol>
- *
- * <p>The county name comes from the agency-list response, not the PE response. FBI's own bucket
- * strings ('NOT SPECIFIED' for state-police/university/airport agencies that don't sit in one
- * county) are preserved as-is; downstream views filter or coalesce as they need. The join back to
- * {@code geo.counties} lives in a view, not this table, because the FBI's county name uses
- * upper-case-with-hyphens ('KENAI PENINSULA') that geo.counties stores title-cased.
+ * <p>Source columns used: {@code data_year, ori, pub_agency_name, pub_agency_unit, state_abbr,
+ * county_name, agency_type_name, population, male_officer_ct, male_cilvilian_ct,
+ * female_officer_ct, female_cilvilian_ct} (the misspelling is the publisher's).
  */
 public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
 
-  /** Keys carry the calendar month: a state-year is one API call per agency. */
+  /** Keys carry the calendar month: the file is revised in place. */
   @Override public boolean isCacheKeyedByRevision() {
     return true;
   }
@@ -78,51 +66,156 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       LoggerFactory.getLogger(CdeAgencyPoliceEmploymentProvider.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  private static final String AGENCIES_ENDPOINT =
-      "https://api.usa.gov/crime/fbi/cde/agency/byStateAbbr/";
-  private static final int MAX_ATTEMPTS = 8;
-  private static final long INITIAL_BACKOFF_MS = 2000;
-  private static final long MAX_BACKOFF_MS = 120000;
-  private static final String PE_AGENCY_ENDPOINT =
-      "https://cde.ucr.cjis.gov/LATEST/pe/agency/";
+  /** Source cell text meaning "no value". */
+  private static final String NULL_TOKEN = "NULL";
+
+  private static final String[] HEADERS = {"data_year", "ori", "pub_agency_name",
+      "pub_agency_unit", "state_abbr", "county_name", "agency_type_name", "population",
+      "male_officer_ct", "male_cilvilian_ct", "female_officer_ct", "female_cilvilian_ct"};
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
-    String stateAbbr = variables.get("state_abbr");
     String year = variables.get("year");
-    if (stateAbbr == null || stateAbbr.isEmpty() || year == null || year.isEmpty()) {
-      LOGGER.warn("cde_police_employment_by_agency: missing state_abbr/year in {}", variables);
-      return java.util.Collections.emptyIterator();
+    if (year == null || year.isEmpty()) {
+      throw new IllegalStateException("cde_police_employment_by_agency: no year in " + variables);
     }
-
-    String apiKey = VariableResolver.resolveEnvVars("${API_DATA_GOV:}");
-    if (apiKey == null || apiKey.trim().isEmpty()) {
-      throw new IOException("cde_police_employment_by_agency: API_DATA_GOV env var is unset — "
-          + "the agency-list endpoint (api.usa.gov/crime/fbi/cde) requires it. Same key already "
-          + "used by cde_agencies.");
+    final String url = config.getSource().getUrl();
+    final long intervalMs = config.getSource().getRateLimit().getMinIntervalMs();
+    Map<String, Object> source = config.getRawSourceConfig();
+    try (InputStream in = rawCache.openStream(MonthlyCacheKey.of(url),
+        () -> download(url, intervalMs))) {
+      BufferedReader reader =
+          new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16);
+      List<Map<String, Object>> rows = readYear(reader, Integer.parseInt(year),
+          new StateCodes(source), suppressedAgencyYears(source));
+      LOGGER.info("cde_police_employment_by_agency: {} agencies for year {}", rows.size(), year);
+      return rows.iterator();
     }
+  }
 
-    // Step 1: list agencies for this state (fresh fetch per (state, year) combo — cheap, one
-    // call, with the year in the cache key so each year holds its own copy).
-    long intervalMs = requestIntervalMs(config);
-    Set<String> suppressed = suppressedAgencyYears(config);
-    Map<String, AgencyInfo> agencies =
-        fetchAgencies(stateAbbr, apiKey, year, rawCache, intervalMs);
-    LOGGER.info("cde_police_employment_by_agency: {} agencies in {} for year {}",
-        agencies.size(), stateAbbr, year);
-
-    // Step 2: fetch PE for each ORI (one call per agency, single-year window).
+  /** The rows of one year, mapped to the table's columns. */
+  static List<Map<String, Object>> readYear(BufferedReader reader, int year, StateCodes states,
+      Set<String> suppressed) throws IOException {
+    String header = CsvRecordReader.readRecord(reader);
+    if (header == null) {
+      throw new IOException("cde_police_employment_by_agency: empty file");
+    }
+    List<String> names = CsvRecordReader.splitFields(header.replace("\uFEFF", ""), ',');
+    Map<String, Integer> col = new HashMap<String, Integer>();
+    for (String h : HEADERS) {
+      int i = names.indexOf(h);
+      if (i < 0) {
+        throw new IOException("cde_police_employment_by_agency: column " + h
+            + " is missing from the source header " + names);
+      }
+      col.put(h, i);
+    }
+    String wanted = Integer.toString(year);
+    // Records begin with data_year, so other years are skipped before being split.
+    boolean yearFirst = col.get("data_year") == 0;
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    for (Map.Entry<String, AgencyInfo> entry : agencies.entrySet()) {
-      String ori = entry.getKey();
-      AgencyInfo info = entry.getValue();
-      Map<String, Object> row = fetchPeForAgency(ori, info, stateAbbr, year, rawCache, intervalMs);
-      if (row != null) {
-        suppressIfListed(row, suppressed);
-        rows.add(row);
+    String record;
+    while ((record = CsvRecordReader.readRecord(reader)) != null) {
+      if (yearFirst && !record.startsWith(wanted)) {
+        continue;
+      }
+      List<String> f = CsvRecordReader.splitFields(record, ',');
+      if (f.size() != names.size()) {
+        throw new IOException("cde_police_employment_by_agency: expected " + names.size()
+            + " fields, got " + f.size() + " in " + record);
+      }
+      if (!wanted.equals(cell(f, col, "data_year"))) {
+        continue;
+      }
+      String state = states.tableCode(cell(f, col, "state_abbr"));
+      if (state == null) {
+        continue;
+      }
+      Map<String, Object> row = toRow(f, col, year, state);
+      suppressIfListed(row, suppressed);
+      rows.add(row);
+    }
+    return rows;
+  }
+
+  private static Map<String, Object> toRow(List<String> f, Map<String, Integer> col, int year,
+      String state) {
+    Long maleOfficers = number(f, col, "male_officer_ct");
+    Long femaleOfficers = number(f, col, "female_officer_ct");
+    Long population = number(f, col, "population");
+    Map<String, Object> row = new LinkedHashMap<String, Object>();
+    row.put("ori", cell(f, col, "ori"));
+    row.put("year", year);
+    row.put("state_abbr", state);
+    String name = cell(f, col, "pub_agency_name");
+    String unit = cell(f, col, "pub_agency_unit");
+    row.put("agency_name", unit == null ? name : name + " " + unit);
+    row.put("agency_type_name", cell(f, col, "agency_type_name"));
+    row.put("county_name", cell(f, col, "county_name"));
+    row.put("male_officers", maleOfficers);
+    row.put("female_officers", femaleOfficers);
+    row.put("male_civilians", number(f, col, "male_cilvilian_ct"));
+    row.put("female_civilians", number(f, col, "female_cilvilian_ct"));
+    row.put("participated_population", population);
+    row.put("officers_per_1000", swornPer1000(maleOfficers, femaleOfficers, population));
+    return row;
+  }
+
+  private static String cell(List<String> f, Map<String, Integer> col, String header) {
+    String v = f.get(col.get(header)).trim();
+    return v.isEmpty() || NULL_TOKEN.equals(v) ? null : v;
+  }
+
+  private static Long number(List<String> f, Map<String, Integer> col, String header) {
+    String v = cell(f, col, header);
+    return v == null ? null : Long.valueOf(v);
+  }
+
+  /**
+   * Maps the file's state codes onto the table's, from {@code source.stateAbbrs},
+   * {@code source.stateAbbrAliases} and {@code source.excludedStateAbbrs}.
+   */
+  static final class StateCodes {
+    private final Set<String> included = new HashSet<String>();
+    private final Set<String> excluded = new HashSet<String>();
+    private final Map<String, String> aliases = new HashMap<String, String>();
+
+    StateCodes(Map<String, Object> source) {
+      addAll(included, source, "stateAbbrs");
+      addAll(excluded, source, "excludedStateAbbrs");
+      Object v = source.get("stateAbbrAliases");
+      if (!(v instanceof Map)) {
+        throw new IllegalStateException("cde_police_employment_by_agency: "
+            + "source.stateAbbrAliases is required in the schema YAML, got " + v);
+      }
+      for (Map.Entry<?, ?> e : ((Map<?, ?>) v).entrySet()) {
+        aliases.put(e.getKey().toString(), e.getValue().toString());
       }
     }
-    return rows.iterator();
+
+    private static void addAll(Set<String> out, Map<String, Object> source, String key) {
+      Object v = source.get(key);
+      if (!(v instanceof List)) {
+        throw new IllegalStateException("cde_police_employment_by_agency: source." + key
+            + " is required in the schema YAML, got " + v);
+      }
+      for (Object o : (List<?>) v) {
+        out.add(o.toString());
+      }
+    }
+
+    /** The table's code for a source code, or null for a code the table does not hold. */
+    String tableCode(String sourceCode) {
+      String code = aliases.containsKey(sourceCode) ? aliases.get(sourceCode) : sourceCode;
+      if (included.contains(code)) {
+        return code;
+      }
+      if (excluded.contains(code)) {
+        return null;
+      }
+      throw new IllegalStateException(
+          "cde_police_employment_by_agency: unknown state code " + sourceCode);
+    }
   }
 
   /** NULLs the counts and derived rate of a row whose (ori, year) is on the suppression list. */
@@ -175,94 +268,6 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     return out;
   }
 
-  /**
-   * Walks the state's agency-list JSON and returns ORI → (county_name, agency_name,
-   * agency_type_name). The endpoint's top-level object is keyed by county-bucket-name, and each
-   * bucket carries a list of agencies whose fields include the same county string.
-   */
-  private Map<String, AgencyInfo> fetchAgencies(String state, String apiKey, String year,
-      RawCache rawCache, long intervalMs) throws IOException {
-    String url = AGENCIES_ENDPOINT + state + "?API_KEY=" + apiKey;
-    String cacheKey = MonthlyCacheKey.of(url + "#year=" + year);
-    JsonNode root;
-    try (InputStream in = rawCache.openStream(cacheKey, () -> rawGet(url, intervalMs))) {
-      root = MAPPER.readTree(in);
-    }
-    Map<String, AgencyInfo> out = new LinkedHashMap<String, AgencyInfo>();
-    Iterator<Map.Entry<String, JsonNode>> counties = root.properties().iterator();
-    while (counties.hasNext()) {
-      Map.Entry<String, JsonNode> countyEntry = counties.next();
-      JsonNode list = countyEntry.getValue();
-      if (!list.isArray()) {
-        continue;
-      }
-      for (JsonNode agency : list) {
-        String ori = text(agency, "ori");
-        if (ori == null) {
-          continue;
-        }
-        // The FBI roster carries a zero-width space in front of some ORIs (e.g. TX246340); the
-        // pe/agency endpoint answers HTTP 400 for that form, and the key would not join
-        // cde_agencies. The identifier itself is intact once the invisible character is removed.
-        if (ori.indexOf('​') >= 0) {
-          LOGGER.warn("cde_police_employment_by_agency: removing zero-width space from roster ORI {}",
-              ori.replace("​", "<ZWSP>"));
-          ori = ori.replace("​", "");
-        }
-        AgencyInfo info = new AgencyInfo();
-        info.countyName = text(agency, "counties");
-        info.agencyName = text(agency, "agency_name");
-        info.agencyType = text(agency, "agency_type_name");
-        out.put(ori, info);
-      }
-    }
-    return out;
-  }
-
-  /**
-   * Fetches {@code pe/agency/{ori}} for one year. Returns null if the API returns no counts —
-   * ORIs with no PE data for the year (agencies that didn't report to LEOKA that year) are
-   * dropped rather than emitting NULL-only rows that fail T4_all_null_cols pointlessly.
-   */
-  private Map<String, Object> fetchPeForAgency(String ori, AgencyInfo info, String stateAbbr,
-      String year, RawCache rawCache, long intervalMs) throws IOException {
-    String url = PE_AGENCY_ENDPOINT + ori + "?from=" + year + "&to=" + year;
-    JsonNode root;
-    try (InputStream in = rawCache.openStream(MonthlyCacheKey.of(url),
-        () -> rawGet(url, intervalMs))) {
-      root = MAPPER.readTree(in);
-    }
-    JsonNode actuals = root.path("actuals");
-    JsonNode pops = root.path("populations");
-
-    Long maleOfficers = getYearLong(actuals.path("Male Officers"), year);
-    Long femaleOfficers = getYearLong(actuals.path("Female Officers"), year);
-    Long maleCivilians = getYearLong(actuals.path("Male Civilians"), year);
-    Long femaleCivilians = getYearLong(actuals.path("Female Civilians"), year);
-    Long participated = getYearLong(pops.path("Participated Population"), year);
-
-    // Skip agencies with no counts at all — the CDE API returns a fully-null envelope for ORIs
-    // that never reported PE data in the queried year, and storing that row adds nothing.
-    if (maleOfficers == null && femaleOfficers == null && maleCivilians == null
-        && femaleCivilians == null && participated == null) {
-      return null;
-    }
-    Map<String, Object> row = new LinkedHashMap<String, Object>();
-    row.put("ori", ori);
-    row.put("year", Integer.parseInt(year));
-    row.put("state_abbr", stateAbbr);
-    row.put("agency_name", info.agencyName);
-    row.put("agency_type_name", info.agencyType);
-    row.put("county_name", info.countyName);
-    row.put("male_officers", maleOfficers);
-    row.put("female_officers", femaleOfficers);
-    row.put("male_civilians", maleCivilians);
-    row.put("female_civilians", femaleCivilians);
-    row.put("participated_population", participated);
-    row.put("officers_per_1000", swornPer1000(maleOfficers, femaleOfficers, participated));
-    return row;
-  }
-
   /** Sworn officers per 1,000 people covered; the source rate also counts civilians. */
   private static Double swornPer1000(Long male, Long female, Long population) {
     if ((male == null && female == null) || population == null || population <= 0) {
@@ -272,95 +277,71 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     return sworn * 1000.0 / population;
   }
 
-  /**
-   * Minimum spacing between requests, from the table's {@code source.rateLimit}. The provider
-   * issues its own HTTP calls, so HttpSource's throttle never sees them; this carries the same
-   * configured budget onto them.
-   */
-  private static long requestIntervalMs(EtlPipelineConfig config) {
-    return config.getSource().getRateLimit().getMinIntervalMs();
+  /** Resolves the signed address {@code url} answers with, and opens the file behind it. */
+  private static InputStream download(String url, long intervalMs) throws IOException {
+    JsonNode signed;
+    try (InputStream in = get(url, intervalMs)) {
+      signed = MAPPER.readTree(in);
+    }
+    // An unknown key answers 200 with an empty object.
+    if (signed.size() != 1) {
+      throw new IOException("cde_police_employment_by_agency: no single file behind " + url
+          + " (" + signed.size() + " entries)");
+    }
+    HttpURLConnection conn = open(signed.elements().next().asText(), intervalMs);
+    long length = conn.getContentLengthLong();
+    if (length < 0) {
+      throw new IOException("cde_police_employment_by_agency: no Content-Length, "
+          + "completeness cannot be verified");
+    }
+    return completeStream(conn.getInputStream(), length);
   }
 
-  /**
-   * Paced GET with retry on the transient CDE gateway statuses. Both gateways reject bursts
-   * with 403/503 for a window of seconds to minutes, so the backoff grows to a ceiling long
-   * enough to outlast a window rather than ending after a few seconds. Every attempt, retries
-   * included, takes its slot in the host-wide budget shared by all workers.
-   */
-  private InputStream rawGet(String url, long intervalMs) throws IOException {
-    int[] retryable = {403, 429, 503};
-    String redacted = redact(url);
-    IOException lastError = null;
-    long backoffMs = INITIAL_BACKOFF_MS;
-    for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      CrossProcessRateLimiter.acquire(URI.create(url).getHost(), intervalMs);
-      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-      conn.setRequestMethod("GET");
-      conn.setRequestProperty("User-Agent", "GovData/1.0");
-      conn.setConnectTimeout(30000);
-      conn.setReadTimeout(60000);
-      int status;
-      try {
-        NetworkOutageWait.connect(conn);
-        status = conn.getResponseCode();
-      } catch (IOException e) {
-        lastError = e;       // connection-level failure (reset/timeout) — retryable
-        status = -1;
+  /** Fails instead of ending early, so a truncated file is never cached. */
+  static InputStream completeStream(InputStream in, final long length) {
+    return new FilterInputStream(in) {
+      private long received;
+
+      @Override public int read() throws IOException {
+        int b = super.read();
+        check(b < 0 ? -1 : 1);
+        return b;
       }
-      if (status >= 200 && status < 300) {
-        return conn.getInputStream();
+
+      @Override public int read(byte[] b, int off, int len) throws IOException {
+        int n = super.read(b, off, len);
+        check(n);
+        return n;
       }
-      boolean retryableStatus = status == -1;
-      for (int code : retryable) {
-        if (status == code) {
-          retryableStatus = true;
-          break;
+
+      private void check(int n) throws IOException {
+        if (n >= 0) {
+          received += n;
+        } else if (received != length) {
+          throw new IOException("cde_police_employment_by_agency: download ended at "
+              + received + " of " + length + " bytes");
         }
       }
-      if (!retryableStatus) {
-        throw new IOException("CDE HTTP " + status + " from " + redacted);
-      }
-      if (status != -1) {
-        lastError = new IOException("CDE HTTP " + status + " from " + redacted);
-      }
-      if (attempt < MAX_ATTEMPTS) {
-        LOGGER.info("Request failed, retrying in {}ms (attempt {}/{}): CDE HTTP {}: {}",
-            backoffMs, attempt + 1, MAX_ATTEMPTS, status, redacted);
-        try {
-          Thread.sleep(backoffMs);
-        } catch (InterruptedException ie) {
-          Thread.currentThread().interrupt();
-          throw new IOException("Interrupted during retry wait for " + redacted, lastError);
-        }
-        backoffMs = Math.min(backoffMs * 2, MAX_BACKOFF_MS);
-      }
+    };
+  }
+
+  private static InputStream get(String url, long intervalMs) throws IOException {
+    return open(url, intervalMs).getInputStream();
+  }
+
+  private static HttpURLConnection open(String url, long intervalMs) throws IOException {
+    CrossProcessRateLimiter.acquire(URI.create(url).getHost(), intervalMs);
+    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+    conn.setRequestMethod("GET");
+    conn.setRequestProperty("User-Agent", "GovData/1.0");
+    conn.setConnectTimeout(30000);
+    conn.setReadTimeout(300000);
+    NetworkOutageWait.connect(conn);
+    int status = conn.getResponseCode();
+    if (status != 200) {
+      // The signed address carries credentials in its query, which stays out of the message.
+      throw new IOException("CDE HTTP " + status + " from " + url.replaceAll("\\?.*", ""));
     }
-    throw lastError != null ? lastError
-        : new IOException("CDE fetch failed after " + MAX_ATTEMPTS + " attempts: " + redacted);
-  }
-
-  /** Drops the API key from a URL so it never reaches a log line or exception message. */
-  private static String redact(String url) {
-    return url.replaceAll("(?i)([?&]API_KEY=)[^&]*", "$1***");
-  }
-
-  private static Long getYearLong(JsonNode measureNode, String year) {
-    JsonNode v = measureNode.get(year);
-    return (v == null || v.isNull()) ? null : v.asLong();
-  }
-
-  private static String text(JsonNode node, String field) {
-    JsonNode v = node.get(field);
-    if (v == null || v.isNull()) {
-      return null;
-    }
-    String s = v.asText();
-    return (s == null || s.trim().isEmpty()) ? null : s;
-  }
-
-  private static final class AgencyInfo {
-    String countyName;
-    String agencyName;
-    String agencyType;
+    return conn;
   }
 }

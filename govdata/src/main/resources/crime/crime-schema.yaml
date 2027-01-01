@@ -823,8 +823,7 @@ partitionedTables:
     partitions: *standard_partitions
     comment: >
       FBI CDE police employment data by state and year, 1985 onward (the CDE pe API rejects
-      from-years below 1985, so 1985 is the source's own floor; the lee_1960 bulk file is not
-      published under any CDE signed-URL key). Includes sworn officers per 1,000
+      from-years below 1985, so 1985 is the source's own floor). Includes sworn officers per 1,000
       population, male/female officer and civilian counts, and population coverage.
 
       **Known FBI source error**: Oregon 2011 is wrong at the source. The state row is the FBI's
@@ -911,9 +910,8 @@ partitionedTables:
   # New 14 Sep 2026.
   # ---------------------------------------------------------------------------
   - name: cde_police_employment_by_agency
-    # Same lookback rationale as cde_police_employment — LEOKA restates recent years on every
-    # release as agencies file late/amended personnel counts. The fetch is 26k+ per-ORI calls per
-    # year, so a lookback re-run is real work; the raw cache absorbs unchanged responses.
+    # The FBI restates recent years on every release as agencies file late or amended counts. Every
+    # year is read from one file, downloaded once a month.
     lookbackPeriods: 3
     freshness:
       type: hash
@@ -927,44 +925,24 @@ partitionedTables:
       checkedAt: "2027-01-01T14:37:36Z"
     partitions: *standard_partitions
     comment: >
-      FBI CDE LEOKA (Law Enforcement Officers Killed and Assaulted) Police Employee data at
-      AGENCY-year grain — one row per (ori, year) with the same total-sworn-officer and civilian
-      counts that cde_police_employment carries at state grain, plus the county the FBI itself
-      publishes for each ORI. Sourced to close the gap #266 identified: no table gave
-      county-grain sworn-officer headcount over time, so a policing-intensity-vs-crime-rate
-      analysis at county grain was structurally impossible from this schema.
+      FBI CDE Police Employee data at AGENCY-year grain, 1985 onward: one row per (ori, year) with
+      sworn-officer and civilian-employee counts by sex, the population the agency covers, and the
+      county the FBI publishes for the agency. Includes agencies that have since closed or merged,
+      which have no row in cde_agencies.
 
-      Roll-up: GROUP BY county_name (or JOIN cde_agencies via ori for canonical county naming and
-      geo.counties FK linkage) collapses this to county-year. GROUP BY state_abbr recovers
-      cde_police_employment's totals — both are LEOKA-derived, but the state-grain table pulls
-      the CDE API's state aggregate directly while this table sums per-agency reports, so tiny
-      differences can appear on years with late-arriving amendments between the two API paths'
-      snapshots.
+      Roll-up: GROUP BY year, state_abbr, county_name collapses this to county-year; GROUP BY
+      state_abbr gives state sums. They can differ from cde_police_employment, which holds the
+      FBI's own state aggregate from a separate API path.
 
-      **History**: 1985 onward, every year fetched from the same pe/agency endpoint (1985 is the
-      endpoint's own floor). The ORI list comes from the current agency roster, so agencies that
-      closed or merged before today have no rows for the early years they reported.
+      **Source**: the FBI's bulk Law Enforcement Employees file (lee_1960_<year>.csv, Crime Data
+      Explorer, additional datasets), which holds 1960 onward. The table starts at 1985 with the
+      rest of the schema. The 50 states and DC are kept; the file's territory and federal codes
+      are left out, and its Nebraska code NB is written NE.
 
-      **Source**: two live endpoints, chained in the DataProvider —
-      api.usa.gov/crime/fbi/cde/agency/byStateAbbr/{state} gives each state's ORI list plus
-      FBI's own county label per agency, then cde.ucr.cjis.gov/LATEST/pe/agency/{ori}?from=Y&to=Y
-      returns that agency's PE record for the year. Confirmed live 2026-09-14 (Nome PD
-      AK0010600 FY2020 = 9 male + 1 female officers, matching a real small Alaska department).
-
-      **NULL-response filtering**: the pe/agency endpoint returns a fully-null envelope for ORIs
-      that never reported PE data in the queried year. Those rows are dropped rather than stored
-      as all-NULL counts — a real "no data" from LEOKA is the same as "agency did not report",
-      not a distinguishable state worth carrying. Row count per year therefore reflects only
-      agencies that actually reported.
-
-      **County-name convention**: FBI publishes county as UPPER-CASE with hyphens
-      ('KENAI PENINSULA'), 'NOT SPECIFIED' for state-police/university/airport/tribal agencies
-      that don't sit in a single county, and occasional multi-county strings for agencies
-      spanning two counties. Kept verbatim from the source; a downstream view can normalize to
-      geo.counties.county_name (title case) via UPPER() / TRIM() plus the NOT-SPECIFIED filter.
-
-      **API key**: uses API_DATA_GOV env var (same key already used by cde_agencies). The PE
-      endpoint itself is keyless; only the agency-list call routes through api.usa.gov.
+      **County names**: UPPER-CASE as published, 'NOT SPECIFIED' for agencies not tied to one
+      county, and a comma-separated list for agencies spanning several. Connecticut agencies carry
+      the historical county names (HARTFORD, FAIRFIELD), not the planning regions. Normalize with
+      UPPER() / TRIM() to match geo.counties.county_name.
 
       **Known FBI source errors**: five agency-years carry counts the FBI itself publishes but
       that are implausible against each agency's other years: Woodburn PD OR0240500 2011 (9,000
@@ -980,7 +958,6 @@ partitionedTables:
       type:
         - pe_by_agency
       year: *crime_long_year_range
-      state_abbr: *all_state_abbrs
 
     columns:
       - name: ori
@@ -992,7 +969,7 @@ partitionedTables:
       - name: agency_name
         type: string
         nullable: true
-        comment: Agency name as published by FBI (e.g., 'Nome Police Department')
+        comment: Agency name as published by FBI (e.g., 'Nome'), followed by the unit when there is one (e.g., 'State Park: Moro Bay State Park')
       - name: agency_type_name
         type: string
         nullable: true
@@ -1020,28 +997,28 @@ partitionedTables:
       - name: participated_population
         type: long
         nullable: true
-        comment: Population this agency's ORI covers per FBI's own coverage estimate
+        comment: Population the agency covers per the FBI; 0 for agencies with no resident population of their own, such as many university and state police units
       - name: officers_per_1000
         type: double
         nullable: true
         comment: Sworn officers (male + female, civilians excluded) per 1,000 people covered
 
     source:
-      # The URL below is nominal — the DataProvider issues its own chained HTTP calls (see the
-      # provider class). It's set so HttpSource's rate-limit throttle is applied. The provider
-      # reads rateLimit.requestsPerSecond and paces every one of its own calls to that budget; its
-      # raw-cache is keyed per call, not by this URL.
+      # Answers with the short-lived download address of the file; the key names the last data year
+      # the FBI has published into it and changes when a year is added.
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/pe/agency/"
+      url: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/law-enforcement/lee_1960_2025.csv"
       method: GET
       response:
-        format: json
+        format: csv
       rateLimit:
-        requestsPerSecond: 1.5
-        retryOn: [403, 429, 503]
-        maxRetries: 3
+        requestsPerSecond: 1.0
       rawCache:
         enabled: true
+      stateAbbrs: *all_state_abbrs
+      stateAbbrAliases:
+        NB: NE
+      excludedStateAbbrs: [CZ, FS, GM, PR, VI]
       # (ori, year) pairs where the FBI's published counts are implausible against the agency's
       # own history. Counts and the derived rate are emitted NULL; remove an entry when the FBI
       # corrects the source.
