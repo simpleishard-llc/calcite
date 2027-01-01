@@ -457,14 +457,15 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/c
 INSERT INTO dq_results
 SELECT 'fiscal', 'county_migration_totals', 'T7_total_us_split',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
-  'County-years where total_us <> total_same_state + total_different_state returns'
+  'County-years where total_us <> same + different state returns, beyond the published 2012-2018 cases (total_us = same state)'
 FROM (SELECT COUNT(*) AS n FROM (
         SELECT year, county_fips, direction,
                MAX(CASE WHEN bucket = 'total_us' THEN num_returns END) AS t,
                MAX(CASE WHEN bucket = 'total_same_state' THEN num_returns END) AS s,
                MAX(CASE WHEN bucket = 'total_different_state' THEN num_returns END) AS d
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3)
-      WHERE t IS NOT NULL AND s IS NOT NULL AND d IS NOT NULL AND t <> s + d);
+      WHERE t IS NOT NULL AND s IS NOT NULL AND d IS NOT NULL AND t <> s + d
+        AND NOT (CAST(year AS INTEGER) BETWEEN 2012 AND 2018 AND t = s));
 
 -- The foreign detail buckets are parts of total_foreign; a missed or double-counted row in a
 -- file that repeats a bucket breaks the sum. Suppressed cells make a county's parts fall short,
