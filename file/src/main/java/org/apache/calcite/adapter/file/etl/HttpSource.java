@@ -856,6 +856,14 @@ public class HttpSource implements DataSource {
             hasMore = false;
             throw new RuntimeException("Cursor extraction failed: " + SecretRedaction.redact(e.getMessage()), e);
           }
+        } else if (pagination.getType() == HttpSourceConfig.PaginationType.KEYSET) {
+          JsonNode records = rawRecords(OBJECT_MAPPER.readTree(rawResponse));
+          if (records.size() < pageSize) {
+            hasMore = false;
+            writeMergedCache();
+          } else {
+            cursor = lastKey(records, pagination.getCursorPath());
+          }
         } else {
           offset += pageSize;
           // When the API reports a total count, use it as the sole termination signal.
@@ -1059,6 +1067,16 @@ public class HttpSource implements DataSource {
     }
 
     /** Whether the untransformed page carries at least one record at the data path. */
+    /** The key of the last record of a page, which the next KEYSET request starts after. */
+    private String lastKey(JsonNode records, String keyField) throws IOException {
+      String key = records.get(records.size() - 1).path(keyField).asText("");
+      if (key.isEmpty()) {
+        throw new IOException("KEYSET pagination: the last record of the page has no '"
+            + keyField + "'");
+      }
+      return key;
+    }
+
     private boolean hasRawRecords(String rawResponse) throws IOException {
       JsonNode node = rawRecords(OBJECT_MAPPER.readTree(rawResponse));
       return node != null && node.isArray() && node.size() > 0;
@@ -4493,6 +4511,16 @@ public class HttpSource implements DataSource {
           pageParams.put(pagination.getCursorParam(), cursor);
         }
         break;
+      case KEYSET:
+        if (baseParams.containsKey(pagination.getCursorParam())) {
+          throw new IllegalStateException("KEYSET pagination owns the parameter '"
+              + pagination.getCursorParam() + "', which the source also sets");
+        }
+        if (cursor != null) {
+          pageParams.put(pagination.getCursorParam(),
+              pagination.getCursorPath() + " > '" + cursor.replace("'", "''") + "'");
+        }
+        break;
       default:
         return null;
     }
@@ -4589,6 +4617,9 @@ public class HttpSource implements DataSource {
               offset += pagination.getPageSize();
               if (pagination.getType() == HttpSourceConfig.PaginationType.CURSOR && !bodyCursor) {
                 cursor = OBJECT_MAPPER.readTree(raw).path(pagination.getCursorPath()).asText(null);
+              } else if (pagination.getType() == HttpSourceConfig.PaginationType.KEYSET) {
+                JsonNode last = OBJECT_MAPPER.readTree(raw);
+                cursor = last.path(last.size() - 1).path(pagination.getCursorPath()).asText(null);
               }
             } else if (token == JsonToken.END_ARRAY) {
               exhausted = true;

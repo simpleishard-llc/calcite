@@ -242,7 +242,7 @@ class HttpSourceConfigTest {
 
   @Test void testPaginationTypeEnum() {
     HttpSourceConfig.PaginationType[] values = HttpSourceConfig.PaginationType.values();
-    assertEquals(6, values.length);
+    assertEquals(7, values.length);
     assertNotNull(HttpSourceConfig.PaginationType.valueOf("CSV_STREAM"));
   }
 
