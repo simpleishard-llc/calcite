@@ -115,8 +115,11 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     return out;
   }
 
-  /** ORI to full agency name for the current roster of every state the table holds. */
-  private static Map<String, String> roster(Map<String, Object> source, StateCodes states,
+  /**
+   * ORI to full agency name for the current roster of every state the table holds. Synchronized so
+   * that parallel year batches fetch each state once and read it from the raw cache after that.
+   */
+  private static synchronized Map<String, String> roster(Map<String, Object> source, StateCodes states,
       HttpSourceConfig.RateLimitConfig limit, RawCache rawCache) throws IOException {
     String template = resolved(source, "rosterUrl");
     // The cache key is the unresolved template, which keeps the API key out of it.
