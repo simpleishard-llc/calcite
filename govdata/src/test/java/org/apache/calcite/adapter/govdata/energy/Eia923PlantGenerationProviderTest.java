@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.energy;
 
+import org.apache.calcite.adapter.file.etl.SkippedBatchException;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 
@@ -20,17 +22,46 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Unit tests for the EIA-923 Page 1 streaming parser. */
 @Tag("unit")
-class Eia923PlantGenerationTransformerTest {
+class Eia923PlantGenerationProviderTest {
+
+  /** The link forms of the live landing page. */
+  private static final String PAGE = "<a href=\"xls/f923_2026.zip\">ZIP</a>"
+      + "<a href=\"archive/xls/f923_2024.zip\">ZIP</a>";
+
+  private final Eia923PlantGenerationProvider provider = new Eia923PlantGenerationProvider();
+
+  @Test void readsEachYearsLocationFromThePage() throws Exception {
+    assertEquals("xls/f923_2026.zip", provider.archiveLink(PAGE, 2026));
+    assertEquals("archive/xls/f923_2024.zip", provider.archiveLink(PAGE, 2024));
+  }
+
+  @Test void skipsAYearNewerThanEveryLinkedYear() {
+    assertThrows(SkippedBatchException.class, () -> provider.archiveLink(PAGE, 2027));
+  }
+
+  @Test void failsForAnOlderYearThePageNoLongerLinks() {
+    IOException e = assertThrows(IOException.class, () -> provider.archiveLink(PAGE, 2025));
+    assertFalse(e instanceof SkippedBatchException);
+  }
+
+  @Test void failsForALinkedArchiveWithoutTheWorkbook() {
+    IOException e = assertThrows(IOException.class, () -> provider.parseArchive(
+        new ByteArrayInputStream(new byte[0]), 2026));
+    assertFalse(e instanceof SkippedBatchException);
+  }
   private static final String[] MONTHS = {
       "January", "February", "March", "April", "May", "June", "July", "August",
       "September", "October", "November", "December"};
@@ -78,7 +109,7 @@ class Eia923PlantGenerationTransformerTest {
   }
 
   @Test void unpivotsTwelveMonths(@TempDir Path dir) throws Exception {
-    ArrayNode rows = Eia923PlantGenerationTransformer.readSheet(workbook(dir, false), 2024);
+    ArrayNode rows = Eia923PlantGenerationProvider.readSheet(workbook(dir, false), 2024);
     assertEquals(12, rows.size());
     JsonNode mar = rows.get(2);
     assertEquals(8573, mar.get("plant_id").asInt());
@@ -92,12 +123,12 @@ class Eia923PlantGenerationTransformerTest {
   @Test void missingNetgenColumnFailsLoudly(@TempDir Path dir) throws Exception {
     File f = workbook(dir, true);
     assertThrows(IllegalStateException.class,
-        () -> Eia923PlantGenerationTransformer.readSheet(f, 2024));
+        () -> Eia923PlantGenerationProvider.readSheet(f, 2024));
   }
 
   @Test void yearMismatchFailsLoudly(@TempDir Path dir) throws Exception {
     File f = workbook(dir, false);
     assertThrows(IllegalStateException.class,
-        () -> Eia923PlantGenerationTransformer.readSheet(f, 2023));
+        () -> Eia923PlantGenerationProvider.readSheet(f, 2023));
   }
 }

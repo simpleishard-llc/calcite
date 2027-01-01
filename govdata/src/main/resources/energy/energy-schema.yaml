@@ -210,9 +210,9 @@ dimension_values:
     releaseMonth: 9
 
   # EIA-923 plant-level monthly generation year range.
-  # dataLag: 0 — f923_{year}.zip is posted for the current year too (a partial-year time series,
-  # e.g. 2026 carried Jan-Aug as of the Oct 2026 release). Verified live 2026-11-21: 2011-2026
-  # archives exist; 2025+ sit under /electricity/data/eia923/xls/, earlier under /archive/xls/.
+  # dataLag: 0 — f923_{year}.zip is posted for the current year too (a partial-year time series),
+  # from the spring. A year the EIA-923 landing page does not link yet is skipped (see
+  # EiaArchiveProvider).
   eia_generation_years: &eia_generation_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2015}"
@@ -1833,17 +1833,16 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://www.eia.gov/electricity/data/eia923/archive/xls/f923_{effective_year}.zip"
+      # The landing page; the provider reads each year's archive location from its links.
+      url: "https://www.eia.gov/electricity/data/eia923/"
       method: GET
       headers: *eia_headers
       # Bulk-XLSX pipeline (~20 MB workbook, streamed): keep one fetch at a time.
       parallel: 1
-      response:
-        format: TEXT
       rawCache: *raw_cache_enabled
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.energy.Eia923PlantGenerationTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.Eia923PlantGenerationProvider"
 
     materialize:
       format: iceberg
