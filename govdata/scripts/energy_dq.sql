@@ -3216,16 +3216,20 @@ FROM (
     AND column_name NOT IN ('type', 'year', 'import_year')
 ) t;
 
--- T6: pk_nulls (rpt_period, import_year, import_month, importer_name, origin_country_code, refinery_site_id NOT NULL)
+-- T6: pk_nulls. Three columns are absent from some source files: rpt_period (April 2010),
+-- origin_country_code (May 2018 carries letter codes) and refinery_site_id (before 2014).
+-- A null anywhere else fails.
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_crude_oil_imports', 'T6_pk_nulls',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
   COUNT(*), 0,
-  'rpt_period/import_year/import_month/importer_name/origin_country_code/refinery_site_id IS NULL'
+  'null import_year/import_month/importer_name, or null rpt_period/origin_country_code/refinery_site_id outside the known source gaps'
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_crude_oil_imports', allow_moved_paths := true)
-WHERE rpt_period IS NULL OR import_year IS NULL OR import_month IS NULL
-   OR importer_name IS NULL OR origin_country_code IS NULL OR refinery_site_id IS NULL;
+WHERE import_year IS NULL OR import_month IS NULL OR importer_name IS NULL
+   OR (rpt_period IS NULL AND NOT (import_year = 2010 AND import_month = 4))
+   OR (origin_country_code IS NULL AND NOT (import_year = 2018 AND import_month = 5))
+   OR (refinery_site_id IS NULL AND import_year >= 2014);
 
 -- T7: expected_values — api_gravity in physical range (0-100) where not null.
 -- Upper bound is 100, not 70: EIA-814 company-level "crude oil" imports include ultra-light
