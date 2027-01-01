@@ -10,10 +10,13 @@
  */
 package org.apache.calcite.adapter.govdata.law;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
@@ -127,6 +130,67 @@ class MemberRollCallVotesProviderTest {
     Deque<Map<String, Object>> out = new ArrayDeque<Map<String, Object>>();
     MemberRollCallVotesProvider.parseHouse(in(vacated), "u", 2015, 114, 1, 300, out);
     assertTrue(out.isEmpty());
+  }
+
+  private static final String LISTING =
+      "<html><body><a href=\"/Votes/2026383?Page=2\">383</a>"
+      + "<a href=\"/Votes/2026383\">View Details</a><a href=\"/Votes/2026382\">382</a>"
+      + "<a href=\"/Votes/MemberVotes?Session=2nd\">Votes</a></body></html>";
+
+  private static final String VOTE_PAGE =
+      "<html><body><h1 id=\"pageDetail\">Roll Call 1000 | Bill Number: "
+      + "<span class=\"legisNum\" hidden>H. Res. 505</span></h1>"
+      + "<div class=\"roll-call-first-col\">"
+      + "<div class=\"first-row heading\">Oct 24, 2007, 03:04 PM | 110th Congress, "
+      + "1st Session</div>"
+      + "<p><label>Vote Question:</label> On Passage</p>"
+      + "<p><label>Status:</label> Passed</p></div>"
+      + "<table><tbody id=\"member-votes\">"
+      + "<tr><td data-label=\"member\"><a href=\"/Members/A000055\">Aderholt</a></td>"
+      + "<td data-label=\"member\" hidden>Aderholt</td>"
+      + "<td data-label=\"party\">Republican</td>"
+      + "<td data-label=\"state\" class=\"hidden-sm\">Alabama</td>"
+      + "<td data-label=\"state\" class=\"visible-sm\">AL</td>"
+      + "<td data-label=\"vote\">Not Voting</td></tr></tbody></table></body></html>";
+
+  @Test void lastHouseRollIsTheHighestListed() throws Exception {
+    assertEquals(383,
+        MemberRollCallVotesProvider.lastHouseRoll(Jsoup.parse(LISTING), "u", 2026, 2026));
+  }
+
+  @Test void yearNotOverMayHaveNoHouseVotes() throws Exception {
+    Document empty = Jsoup.parse("<html><body>No Votes Found</body></html>");
+    assertEquals(0, MemberRollCallVotesProvider.lastHouseRoll(empty, "u", 2027, 2027));
+    assertThrows(IOException.class,
+        () -> MemberRollCallVotesProvider.lastHouseRoll(empty, "u", 2026, 2027));
+  }
+
+  @Test void listingWithoutRollsOrNoVotesNoticeThrows() {
+    assertThrows(IOException.class, () -> MemberRollCallVotesProvider.lastHouseRoll(
+        Jsoup.parse("<html><body>maintenance</body></html>"), "u", 2027, 2027));
+  }
+
+  @Test void houseVotePageRowsMatchTheXmlWording() throws Exception {
+    Deque<Map<String, Object>> out = new ArrayDeque<Map<String, Object>>();
+    MemberRollCallVotesProvider.parseHousePage(Jsoup.parse(VOTE_PAGE), "u", 2007, 110, 1, 1000,
+        out);
+    assertEquals(1, out.size());
+    Map<String, Object> row = out.getFirst();
+    assertEquals("2007-10-24", row.get("vote_date"));
+    assertEquals("On Passage", row.get("vote_question"));
+    assertEquals("Passed", row.get("vote_result"));
+    assertEquals("H RES 505", row.get("legis_num"));
+    assertEquals("A000055", row.get("bioguide_id"));
+    assertEquals("R", row.get("party"));
+    assertEquals("AL", row.get("state"));
+    assertEquals("Aderholt", row.get("member_last_name"));
+    assertEquals("Not Voting", row.get("vote_cast"));
+  }
+
+  @Test void houseVotePageWithNoMembersThrows() {
+    assertThrows(IOException.class, () -> MemberRollCallVotesProvider.parseHousePage(
+        Jsoup.parse(VOTE_PAGE.replace("member-votes", "other")), "u", 2007, 110, 1, 1000,
+        new ArrayDeque<Map<String, Object>>()));
   }
 
   @Test void congressFollowsCalendarYear() {

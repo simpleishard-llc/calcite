@@ -14,21 +14,27 @@ package org.apache.calcite.adapter.govdata.law;
 
 import org.apache.calcite.adapter.file.StagingDirectory;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.StorageAwareDataProvider;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.file.storage.StorageProviderFactory;
 import org.apache.calcite.adapter.govdata.GovDataException;
 import org.apache.calcite.adapter.govdata.ZipDownloadUtils;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
@@ -45,6 +51,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -57,8 +65,11 @@ import javax.xml.stream.XMLStreamReader;
  *
  * <p>Sources are the chambers' own roll-call XML, no key needed. The House Clerk publishes
  * {@code clerk.house.gov/evs/{year}/roll{NNN}.xml} (1990 onward), numbered from 1 within the
- * calendar year with no index file, so the provider reads rolls in order until the first
- * unpublished one (see {@code downloadHouse}). The
+ * calendar year. Its vote listing, {@code clerk.house.gov/Votes/MemberVotes}, shows the newest
+ * roll first, which gives the last number of a year; the error answers for a roll that does not
+ * exist are not used to find the end, because the same answers are given for one that cannot be
+ * served. The Clerk serves no XML for a roll numbered above {@link #LAST_HOUSE_XML_ROLL}, so
+ * those are read from the vote's page, {@code clerk.house.gov/Votes/{year}{NNNN}}. The
  * Senate publishes {@code senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/
  * vote_{congress}_{session}_{NNNNN}.xml} (101st Congress, 1989 onward) and a per-session menu,
  * {@code roll_call_lists/vote_menu_{congress}_{session}.xml}, that lists the vote numbers; a
@@ -72,7 +83,8 @@ import javax.xml.stream.XMLStreamReader;
  * a run that fails part way leaves its progress for the next one.
  *
  * <p>A file that cannot be fetched or parsed throws: the Senate menu names every vote, and the
- * House sequence has no gaps, so a missing roll is a fault to fix, not a vote to skip.
+ * House numbers every roll from 1 to its last, so a missing roll is a fault to fix, not a vote
+ * to skip.
  */
 public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
 
@@ -87,14 +99,25 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
   static final int SENATE_FIRST_YEAR = 1989;
 
   private static final String HOUSE_SITE = "https://clerk.house.gov/evs";
+  private static final String HOUSE_VOTES = "https://clerk.house.gov/Votes";
   private static final String SENATE_SITE = "https://www.senate.gov/legislative/LIS";
 
   /** The House Clerk prints the month in capitals in its older files ("3-JAN-2001"). */
   private static final DateTimeFormatter HOUSE_DATE =
       new DateTimeFormatterBuilder().parseCaseInsensitive()
           .appendPattern("d-MMM-uuuu").toFormatter(Locale.US);
+  private static final DateTimeFormatter HOUSE_PAGE_DATE =
+      DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.US);
   private static final DateTimeFormatter SENATE_DATE =
       DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.US);
+
+  /** Highest roll number the Clerk serves as XML; higher ones answer 404 (2007, to 1186). */
+  static final int LAST_HOUSE_XML_ROLL = 999;
+
+  private static final int PAGE_ATTEMPTS = 4;
+  private static final long PAGE_PAUSE_MS = 500L;
+
+  private static final Pattern BIOGUIDE = Pattern.compile("[A-Z]\\d{6}$");
 
   private static final String SENATE_CACHE = "law/senate_roll_call_votes";
 
@@ -152,7 +175,9 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
 
     List<Integer> senateRolls = fetchSenateRollNumbers(congress, session);
     LOGGER.info("{}: {} Senate menu lists {} roll calls", TABLE, year, senateRolls.size());
-    return new RowIterator(year, congress, session, senateRolls);
+    int lastHouseRoll = year < HOUSE_FIRST_YEAR ? 0 : fetchLastHouseRoll(year, congress, session);
+    LOGGER.info("{}: {} House has {} roll calls", TABLE, year, lastHouseRoll);
+    return new RowIterator(year, congress, session, senateRolls, lastHouseRoll);
   }
 
   /** The Congress sitting in a calendar year: the 1st met in 1789, one per two years. */
@@ -184,6 +209,66 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     return numbers;
   }
 
+  private static int fetchLastHouseRoll(int year, int congress, int session)
+      throws IOException {
+    String url = HOUSE_VOTES + "/MemberVotes?CongressNum=" + congress + "&Session="
+        + (session == 1 ? "1st" : "2nd");
+    return lastHouseRoll(loadPage(url), url, year,
+        LocalDate.now(ZoneId.systemDefault()).getYear());
+  }
+
+  /**
+   * The newest roll number of a year on the Clerk's vote listing; 0 when the listing says there
+   * are no votes, which only a year that is not yet over can say.
+   */
+  static int lastHouseRoll(Document listing, String url, int year, int currentYear)
+      throws IOException {
+    Pattern link = Pattern.compile("^/Votes/" + year + "(\\d+)(\\?.*)?$");
+    int last = 0;
+    for (Element a : listing.select("a[href^=/Votes/" + year + "]")) {
+      Matcher m = link.matcher(a.attr("href"));
+      if (m.matches()) {
+        last = Math.max(last, Integer.parseInt(m.group(1)));
+      }
+    }
+    if (last == 0 && (year < currentYear || !listing.text().contains("No Votes Found"))) {
+      throw new IOException(url + ": lists no roll call of " + year);
+    }
+    return last;
+  }
+
+  private static Document loadPage(String url) throws IOException {
+    IOException last = null;
+    for (int attempt = 1; attempt <= PAGE_ATTEMPTS; attempt++) {
+      try {
+        Thread.sleep(PAGE_PAUSE_MS * attempt);
+      } catch (InterruptedException ie) {
+        Thread.currentThread().interrupt();
+        throw new IOException("Interrupted before requesting " + url, ie);
+      }
+      HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+      try {
+        conn.setRequestProperty("User-Agent", "Apache-Calcite-GovData/1.0");
+        conn.setConnectTimeout(30000);
+        conn.setReadTimeout(60000);
+        NetworkOutageWait.connect(conn);
+        int status = conn.getResponseCode();
+        if (status != HttpURLConnection.HTTP_OK) {
+          last = new IOException("HTTP " + status + " from " + url);
+          continue;
+        }
+        try (InputStream in = conn.getInputStream()) {
+          return Jsoup.parse(in, StandardCharsets.UTF_8.name(), url);
+        }
+      } catch (IOException e) {
+        last = e;
+      } finally {
+        conn.disconnect();
+      }
+    }
+    throw new IOException("Failed after " + PAGE_ATTEMPTS + " attempts: " + url, last);
+  }
+
   private static XMLStreamReader newReader(InputStream in) throws XMLStreamException {
     XMLInputFactory f = XMLInputFactory.newInstance();
     f.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
@@ -191,22 +276,23 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     return f.createXMLStreamReader(in);
   }
 
-  /** Reads the Senate votes named by the menu, then the House rolls until the first unpublished one. */
+  /** Reads the Senate votes named by the menu, then the House rolls up to the listed last one. */
   private final class RowIterator implements Iterator<Map<String, Object>> {
     private final int year;
     private final int congress;
     private final int session;
     private final Deque<Integer> senateRolls;
+    private final int lastHouseRoll;
     private int nextHouseRoll = 1;
-    private boolean houseDone;
     private final Deque<Map<String, Object>> rows = new ArrayDeque<Map<String, Object>>();
 
-    RowIterator(int year, int congress, int session, List<Integer> senateRolls) {
+    RowIterator(int year, int congress, int session, List<Integer> senateRolls,
+        int lastHouseRoll) {
       this.year = year;
       this.congress = congress;
       this.session = session;
       this.senateRolls = new ArrayDeque<Integer>(senateRolls);
-      this.houseDone = year < HOUSE_FIRST_YEAR;
+      this.lastHouseRoll = lastHouseRoll;
     }
 
     @Override public boolean hasNext() {
@@ -214,7 +300,7 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
         try {
           if (!senateRolls.isEmpty()) {
             readSenate(senateRolls.removeFirst().intValue(), rows);
-          } else if (!houseDone) {
+          } else if (nextHouseRoll <= lastHouseRoll) {
             readHouse(nextHouseRoll++, rows);
           } else {
             return false;
@@ -277,28 +363,15 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     }
 
     private void readHouse(int roll, Deque<Map<String, Object>> out) throws IOException {
-      String url = houseUrl(year, roll);
+      if (roll > LAST_HOUSE_XML_ROLL) {
+        String page = HOUSE_VOTES + "/" + year + roll;
+        parseHousePage(loadPage(page), page, year, congress, session, roll, out);
+        return;
+      }
+      String url = String.format(Locale.ROOT, "%s/%d/roll%03d.xml", HOUSE_SITE, year, roll);
       File xml = StagingDirectory.newTempFile("house-roll-", ".xml");
       try {
-        if (!downloadHouse(url, xml)) {
-          // The Clerk answers an unpublished roll with HTTP 200 and an error body (404 for some
-          // numbers), so the end of the year is the first unpublished roll with none published
-          // after it. A published roll further on means this one is a hole to fix, not an end.
-          for (int ahead = 1; ahead <= HOUSE_END_PROBE; ahead++) {
-            File probe = StagingDirectory.newTempFile("house-probe-", ".xml");
-            try {
-              if (downloadHouse(houseUrl(year, roll + ahead), probe)) {
-                throw new IOException(url + ": unpublished, but roll " + (roll + ahead)
-                    + " is published; a hole in the Clerk's sequence");
-              }
-            } finally {
-              Files.deleteIfExists(probe.toPath());
-            }
-          }
-          houseDone = true;
-          LOGGER.info("{}: {} House has {} roll calls", TABLE, year, roll - 1);
-          return;
-        }
+        ZipDownloadUtils.downloadToFile(url, null, xml);
         try (InputStream in = new FileInputStream(xml)) {
           parseHouse(in, url, year, congress, session, roll, out);
         } catch (XMLStreamException e) {
@@ -317,44 +390,6 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
       Thread.currentThread().interrupt();
       throw new IOException("Interrupted before requesting " + url, ie);
     }
-  }
-
-  /** How many rolls past the first unpublished one are checked before calling it the end. */
-  private static final int HOUSE_END_PROBE = 5;
-
-  private static String houseUrl(int year, int roll) {
-    return String.format(Locale.ROOT, "%s/%d/roll%03d.xml", HOUSE_SITE, year, roll);
-  }
-
-  /**
-   * Downloads a House roll file; false when the Clerk reports it unpublished (404, or the 200
-   * "Error sanitizing file" body it serves for a roll that does not exist). The error body also
-   * says "try again", so it is re-requested before being believed.
-   */
-  private static boolean downloadHouse(String url, File dest) throws IOException {
-    for (int attempt = 1; attempt <= 3; attempt++) {
-      try {
-        ZipDownloadUtils.downloadToFile(url, null, dest);
-      } catch (FileNotFoundException e) {
-        return false;
-      }
-      byte[] head = new byte[64];
-      int n;
-      try (InputStream in = new FileInputStream(dest)) {
-        n = in.read(head);
-      }
-      if (n <= 0 || !new String(head, 0, n, java.nio.charset.StandardCharsets.UTF_8)
-          .startsWith("<xml>Error sanitizing file")) {
-        return true;
-      }
-      try {
-        Thread.sleep(1000L * attempt);
-      } catch (InterruptedException ie) {
-        Thread.currentThread().interrupt();
-        throw new IOException("Interrupted reading " + url, ie);
-      }
-    }
-    return false;
   }
 
   /** Parses one Senate roll-call XML into one row per member. */
@@ -506,6 +541,73 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
       row.put("source_url", url);
       out.addLast(row);
     }
+  }
+
+  /**
+   * Parses the Clerk's page for one roll call into one row per member, in the words of the XML:
+   * party as its initial and the measure number without periods ("H R 505").
+   */
+  static void parseHousePage(Document page, String url, int year, int congress, int session,
+      int roll, Deque<Map<String, Object>> out) throws IOException {
+    Element heading = page.selectFirst(".roll-call-first-col .first-row.heading");
+    if (heading == null) {
+      throw new IOException(url + ": no vote heading; the House vote page changed shape");
+    }
+    String[] dateParts = heading.text().split("\\|")[0].split(",");
+    if (dateParts.length < 2) {
+      throw new IOException(url + ": unreadable vote date '" + heading.text() + "'");
+    }
+    String isoDate = isoDate(dateParts[0] + "," + dateParts[1], HOUSE_PAGE_DATE, url);
+    String question = null;
+    String result = null;
+    for (Element label : page.select(".roll-call-first-col p > label")) {
+      if ("Vote Question:".equals(label.text())) {
+        question = label.parent().ownText().trim();
+      } else if ("Status:".equals(label.text())) {
+        result = label.parent().ownText().trim();
+      }
+    }
+    Element measure = page.selectFirst("h1#pageDetail span.legisNum");
+    String legisNum = measure == null ? null
+        : measure.text().replace(".", "").toUpperCase(Locale.ROOT).trim();
+    List<Element> members = page.select("tbody#member-votes > tr");
+    if (members.isEmpty()) {
+      throw new IOException(url + ": no member vote rows; the House vote page changed shape");
+    }
+    for (Element m : members) {
+      Map<String, Object> row = new LinkedHashMap<String, Object>();
+      row.put("year", Integer.valueOf(year));
+      row.put("chamber", "House");
+      row.put("congress", Integer.valueOf(congress));
+      row.put("session_number", Integer.valueOf(session));
+      row.put("roll_number", Integer.valueOf(roll));
+      row.put("vote_date", isoDate);
+      putIfSet(row, "vote_question", question);
+      putIfSet(row, "vote_result", result);
+      putIfSet(row, "legis_num", legisNum);
+      Element profile = m.selectFirst("td[data-label=member] > a");
+      if (profile != null) {
+        Matcher id = BIOGUIDE.matcher(profile.attr("href"));
+        if (id.find()) {
+          row.put("bioguide_id", id.group());
+        }
+      }
+      String party = cell(m, "td[data-label=party]", url);
+      row.put("party", party.substring(0, 1));
+      row.put("state", cell(m, "td[data-label=state].visible-sm", url));
+      row.put("member_last_name", cell(m, "td[data-label=member]", url));
+      row.put("vote_cast", cell(m, "td[data-label=vote]", url));
+      row.put("source_url", url);
+      out.addLast(row);
+    }
+  }
+
+  private static String cell(Element row, String selector, String url) throws IOException {
+    Element cell = row.selectFirst(selector);
+    if (cell == null || cell.text().isEmpty()) {
+      throw new IOException(url + ": a member vote row has no " + selector);
+    }
+    return cell.text();
   }
 
   private static void putIfSet(Map<String, Object> row, String key, String value) {

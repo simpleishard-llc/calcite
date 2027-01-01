@@ -7146,7 +7146,10 @@ partitionedTables:
       - name: source_url
         type: string
         nullable: false
-        comment: House Clerk or Senate roll-call XML this row was read from; matches bill_recorded_votes.url
+        comment: >
+          House Clerk or Senate roll-call XML this row was read from, which matches
+          bill_recorded_votes.url; for House rolls above 999 (2007), where the Clerk serves no
+          XML, the Clerk's vote page
 
     source:
       type: http
