@@ -33,12 +33,12 @@ public final class DuckDBHttpTimeout {
   private DuckDBHttpTimeout() {
   }
 
-  /** Sets {@code http_timeout} through {@code stmt}; httpfs must already be loaded. */
+  /** Sets {@code http_timeout}, instance-wide, through {@code stmt}; httpfs must be loaded. */
   public static void apply(Statement stmt) throws SQLException {
     apply(stmt, Integer.getInteger(PROPERTY, DEFAULT_SECONDS));
   }
 
   static void apply(Statement stmt, int seconds) throws SQLException {
-    stmt.execute("SET http_timeout = " + seconds);
+    stmt.execute("SET GLOBAL http_timeout = " + seconds);
   }
 }

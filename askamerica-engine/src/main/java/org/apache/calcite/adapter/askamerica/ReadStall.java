@@ -112,6 +112,34 @@ final class ReadStall {
     return sb.toString();
   }
 
+  /** libcurl's wording, which DuckDB httpfs reports when no connection could be opened. */
+  private static final String NO_CONNECTION = "Could not connect to server";
+
+  /** The message for a refused or failed object-store connection in {@code e}'s chain, or null
+   *  when it holds none. */
+  static String describeConnectFailure(Throwable e, long elapsedMillis) {
+    for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+      String msg = t.getMessage();
+      if (msg == null || !msg.contains(NO_CONNECTION)) {
+        continue;
+      }
+      String object = objectIn(msg);
+      StringBuilder sb = new StringBuilder("COULD NOT CONNECT TO THE OBJECT STORE. This is a "
+          + "network failure between this computer and the store, not missing or empty data. ");
+      sb.append("Object: ").append(object == null ? "object unknown" : object).append(". ");
+      sb.append("The server retried the connection ").append(READ_RETRIES)
+          .append(" times with pauses before this error reached you. ");
+      if (elapsedMillis >= 0) {
+        sb.append("Time spent on this call: ").append(elapsedMillis / 1000).append("s. ");
+      }
+      sb.append("What to do: run the call again, by itself rather than alongside other queries. "
+          + "If it keeps failing, check that the network, VPN, firewall or proxy allows HTTPS to "
+          + "the host named above, then call report_issue. Cause: ").append(sanitize(msg));
+      return sb.toString();
+    }
+    return null;
+  }
+
   /** The message for a read timeout in {@code e}'s chain, or null when it holds none. */
   static String describe(Throwable e, long elapsedMillis) {
     if (!isReadTimeout(e)) {

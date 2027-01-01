@@ -63,6 +63,20 @@ class ReadStallTest {
     assertTrue(m.contains("Cause: IO Error: Timeout was reached"), m);
   }
 
+  @Test void aRefusedConnectionSaysWhatToDo() {
+    String m = McpServer.compactErrorMessage(
+        new SQLException("IO Error: Could not connect to server error for HTTP GET to "
+            + "'https://acct.r2.cloudflarestorage.com/govdata-parquet-v1/ref/data/a.parquet"
+            + "?X-Amz-Signature=abcdef123'"), 16_000);
+    assertTrue(m.startsWith("COULD NOT CONNECT TO THE OBJECT STORE"), m);
+    assertTrue(m.contains("Object: https://acct.r2.cloudflarestorage.com/govdata-parquet-v1/"
+        + "ref/data/a.parquet."), m);
+    assertTrue(m.contains("retried the connection 6 times"), m);
+    assertTrue(m.contains("Time spent on this call: 16s"), m);
+    assertTrue(m.contains("What to do: run the call again"), m);
+    assertFalse(m.contains("abcdef123"), m);
+  }
+
   @Test void statedWaitIsTheOneTheServerSets() {
     assertEquals(DuckDBHttpTimeout.DEFAULT_SECONDS, ReadStall.READ_TIMEOUT_SECONDS);
   }
