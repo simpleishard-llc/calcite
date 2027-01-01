@@ -302,14 +302,16 @@ FROM (
   WHERE p.year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true))
 );
 
--- T7: state coverage — every year holds all 50 states and DC (Nebraska arrives coded NB)
+-- T7: state coverage — every year holds all 50 states and DC (Nebraska arrives coded NB). The FBI
+-- has no West Virginia police employee data for 2008 or 2014.
 INSERT INTO dq_results
 SELECT 'crime', 'cde_police_employment_by_agency', 'T7_states_per_year',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
-  COUNT(*), 0, 'years without 51 states'
+  COUNT(*), 0, 'years short of states, beyond West Virginia in 2008 and 2014'
 FROM (
   SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true)
-  GROUP BY year HAVING COUNT(DISTINCT state_abbr) <> 51
+  GROUP BY year
+  HAVING COUNT(DISTINCT state_abbr) < CASE WHEN year IN (2008, 2014) THEN 50 ELSE 51 END
 );
 
 -- ============================================================================

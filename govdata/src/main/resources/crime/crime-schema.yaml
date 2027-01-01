@@ -938,6 +938,11 @@ partitionedTables:
       Explorer, additional datasets), which holds 1960 onward. The table starts at 1985 with the
       rest of the schema. The 50 states and DC are kept; the file's territory and federal codes
       are left out, and its Nebraska code NB is written NE.
+      West Virginia has no rows for 2008 or 2014: the FBI holds no police employee data for it in
+      those years.
+
+      **Agency names** are the file's short form ('Nome', not 'Nome Police Department'); join
+      cde_agencies on ori for the full name of an agency still on the roster.
 
       **County names**: UPPER-CASE as published, 'NOT SPECIFIED' for agencies not tied to one
       county, and a comma-separated list for agencies spanning several. Connecticut agencies carry
@@ -969,7 +974,7 @@ partitionedTables:
       - name: agency_name
         type: string
         nullable: true
-        comment: Agency name as published by FBI (e.g., 'Nome'), followed by the unit when there is one (e.g., 'State Park: Moro Bay State Park')
+        comment: "Agency name as published by FBI (e.g., 'Nome'), followed by the unit when there is one (e.g., 'State Park: Moro Bay State Park'); cde_agencies.agency_name has the full name"
       - name: agency_type_name
         type: string
         nullable: true
