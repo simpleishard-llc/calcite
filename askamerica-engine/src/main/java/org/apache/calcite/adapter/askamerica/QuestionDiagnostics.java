@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.askamerica;
 
+import org.apache.calcite.sql.parser.SqlParseException;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -1082,7 +1084,7 @@ final class QuestionDiagnostics {
         seriesStartsAtFloor(sql, rows, warnings);
         smallNAndGrain(sql, grain, n, capped, warnings);
         uncontrolledAssociation(sql, warnings);
-        brokenFields(rows, columns, warnings);
+        brokenFields(sql, rows, columns, warnings);
         rowFanout(conn, sql, rows, columns, warnings);
         vintageMisalignment(sql, warnings);
         mixedUnitKinds(sql, rows, columns, grain, warnings);
@@ -1705,11 +1707,21 @@ final class QuestionDiagnostics {
         return false;
     }
 
-    private static void brokenFields(ArrayNode rows, List<String> columns, ArrayNode warnings) {
+    private static void brokenFields(String sql, ArrayNode rows, List<String> columns,
+            ArrayNode warnings) {
         if (rows == null || rows.size() == 0) {
             return;
         }
         int total = rows.size();
+        DifferenceColumns differences = null;
+        String unparsed = null;
+        if (sql != null) {
+            try {
+                differences = DifferenceColumns.of(sql);
+            } catch (SqlParseException e) {
+                unparsed = e.getMessage().replaceAll("\\s+", " ");
+            }
+        }
         for (String col : columns) {
             String lower = col.toLowerCase(Locale.ROOT);
             int nulls = 0;
@@ -1737,7 +1749,8 @@ final class QuestionDiagnostics {
                     }
                 }
             }
-            if (outOfDomain > 0) {
+            // A computed difference is signed and unbounded, whatever its name says.
+            if (outOfDomain > 0 && (differences == null || !differences.contains(col))) {
                 ObjectNode w = warning("broken_field", HIGH,
                     "Values in this column fall outside the domain its name declares. Treat the "
                     + "column as unreliable for this query rather than reading the out-of-range "
@@ -1746,6 +1759,10 @@ final class QuestionDiagnostics {
                 w.put("issue", "out_of_domain");
                 w.put("rows_affected", outOfDomain);
                 w.put("example_value", example.doubleValue());
+                if (unparsed != null) {
+                    w.put("computation_unchecked", "The SQL could not be parsed to tell whether "
+                        + "this column is a computed difference: " + unparsed);
+                }
                 warnings.add(w);
             }
             if (total >= 20 && nulls >= (int) Math.ceil(NULL_DOMINANT * total)) {
