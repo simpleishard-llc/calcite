@@ -434,7 +434,7 @@ jobs:
               --jq "[.[] | select((.displayTitle | contains(\"$VERSION\")) and (.status==\"in_progress\" or .status==\"queued\" or (.status==\"completed\" and .conclusion==\"success\" and .updatedAt >= \"$CUTOFF\")))] | length")
             if [ "${IN_FLIGHT:-0}" = "0" ] && [ -n "$(missing)" ]; then
               echo "Dispatching pgwire-adapters release for $VERSION"
-              gh workflow run "pgwire-adapters release" --repo "$REPO" -f version="$VERSION" -f publish=true
+              gh workflow run "pgwire-adapters release" --repo "$REPO" --ref "${{ github.ref_name }}" -f version="$VERSION" -f publish=true
             else
               echo "A pgwire-adapters release run for $VERSION is already in flight or just finished (or the assets are present); not dispatching, waiting."
             fi
@@ -1225,8 +1225,8 @@ jobs:
         run: |
           BARE="${{ github.ref_name }}"
           BARE="${BARE#engine-v}"
-          gh workflow run "pgwire-calcite release" --repo "${{ github.repository }}" --ref main --field version="${BARE}"
-          gh workflow run "pgwire-adapters release" --repo "${{ github.repository }}" --ref main --field version="${BARE}" --field publish=true
+          gh workflow run "pgwire-calcite release" --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" --field version="${BARE}"
+          gh workflow run "pgwire-adapters release" --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" --field version="${BARE}" --field publish=true
           echo "Dispatched pgwire-calcite + pgwire-adapters releases for version ${BARE}"
 
   # The one place a release becomes public. Owner rule 2026-10-10: only a successful build

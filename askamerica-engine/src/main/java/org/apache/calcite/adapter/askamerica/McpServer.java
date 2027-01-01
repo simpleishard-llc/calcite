@@ -5726,6 +5726,10 @@ public class McpServer {
         if (stall != null) {
             return stall;
         }
+        String unreachable = ReadStall.describeConnectFailure(e, elapsedMillis);
+        if (unreachable != null) {
+            return unreachable;
+        }
         // TRY_CAST is correct DuckDB and correct in most dialects, and callers reach for it
         // constantly on this warehouse because so many measure columns are VARCHAR. Calcite's
         // parser does not know it: it reads the AS as an argument separator and reports a

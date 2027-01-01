@@ -555,9 +555,9 @@ allprojects {
                 because("GHSA-337m-mw94-2v6g")
             }
             if (requested.group == "org.apache.httpcomponents.client5" && requested.name == "httpclient5" &&
-                versionOlderThan(requested.version ?: "0", "5.6.3")) {
-                useVersion("5.6.3")
-                because("GHSA-hjcp-jmpx-g3qm")
+                versionOlderThan(requested.version ?: "0", "5.6.4")) {
+                useVersion("5.6.4")
+                because("GHSA-hjcp-jmpx-g3qm / GHSA-72q8-9rgw-5g6j")
             }
             if (requested.group == "org.apache.logging.log4j" &&
                 (requested.name == "log4j-api" || requested.name == "log4j-core") &&
