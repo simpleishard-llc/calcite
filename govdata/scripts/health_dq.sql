@@ -2837,13 +2837,13 @@ SELECT 'health', 'medicaid_drug_utilization', 'T1_existence',
   n, 1, 'Row count from iceberg_scan'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_drug_utilization', allow_moved_paths := true));
 
--- T2: row_count (~2.5M records/year; default is 2023 data)
+-- T2: row_count (~5M records/year, one partition per year from 2019)
 INSERT INTO dq_results
 -- DQ-mode sample: medicaid_drug_utilization has dqRowLimit=25000 per fetch-unit (per year), so
 -- DQ holds ~25k x year-combinations, NOT the prod ~5.3M. Cap-aware floor; do not raise to prod scale.
 SELECT 'health', 'medicaid_drug_utilization', 'T2_row_count',
   CASE WHEN n >= 20000 THEN 'pass' ELSE 'fail' END,
-  n, 20000, 'Sampled via dqRowLimit=25000/period (DQ mode); prod 2023 annual dataset has ~5.3M'
+  n, 20000, 'Sampled via dqRowLimit=25000/period (DQ mode); prod has ~5M per year'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_drug_utilization', allow_moved_paths := true));
 
 -- T3: sample
@@ -2896,6 +2896,23 @@ SELECT 'health', 'medicaid_drug_utilization', 'T7_quarter_values',
   bad, 0, 'quarter outside (Q1, Q2, Q3, Q4)'
 FROM (SELECT COUNT(*) AS bad FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_drug_utilization', allow_moved_paths := true)
       WHERE quarter IS NOT NULL AND quarter NOT IN ('Q1', 'Q2', 'Q3', 'Q4'));
+
+-- T7: each year holds its own dataset's rows (one id per year; a wrong id would repeat a year)
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_drug_utilization', 'T7_year_coverage',
+  CASE WHEN n >= 2 THEN 'pass' ELSE 'fail' END,
+  n, 2, 'Distinct years'
+FROM (SELECT COUNT(DISTINCT year) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_drug_utilization', allow_moved_paths := true));
+
+-- T8: no PK duplication
+INSERT INTO dq_results
+SELECT 'health', 'medicaid_drug_utilization', 'T8_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Duplicate (state, ndc, year, quarter, utilization_type)'
+FROM (SELECT COUNT(*) AS n FROM (
+  SELECT state, ndc, year, quarter, utilization_type
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/medicaid_drug_utilization', allow_moved_paths := true)
+  GROUP BY ALL HAVING COUNT(*) > 1));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: cdc_mortality
