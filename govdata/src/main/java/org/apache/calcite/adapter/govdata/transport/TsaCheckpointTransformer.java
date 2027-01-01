@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.transport;
 
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
@@ -21,6 +22,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,9 +42,14 @@ import java.util.Map;
  * {@code /passenger-volumes/<year>} (the current year's suffixed page is a 404). The source URL
  * is the unsuffixed page; the body is used as-is when its dates fall in the requested
  * {@code year} dimension, otherwise the {@code /<year>} page is downloaded here.
+ *
+ * <p>Until TSA posts the first day of the current year, the unsuffixed page still lists the year
+ * before. The current year then yields no rows, which the pipeline records as empty and asks for
+ * again on the next run. A page with no rows for either year falls through to the download.
  */
 public class TsaCheckpointTransformer implements ResponseTransformer {
 
+  private static final Logger LOGGER = LoggerFactory.getLogger(TsaCheckpointTransformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final DateTimeFormatter SOURCE_FORMAT = DateTimeFormatter.ofPattern("M/d/yyyy");
 
@@ -53,6 +61,11 @@ public class TsaCheckpointTransformer implements ResponseTransformer {
     int wanted = Integer.parseInt(year);
     try {
       ArrayNode rows = parse(response, wanted);
+      if (rows.size() == 0 && wanted == PipelineClock.currentYear()
+          && parse(response, wanted - 1).size() > 0) {
+        LOGGER.info("tsa_checkpoint_daily: no day of {} posted yet", wanted);
+        return MAPPER.writeValueAsString(rows);
+      }
       if (rows.size() == 0) {
         String html = download(context.getUrl().replaceAll("/+$", "") + "/" + wanted);
         rows = parse(html, wanted);

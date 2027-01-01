@@ -162,6 +162,11 @@ class FaaAtcscAdvisoriesProviderTest {
         count(run(url -> dateOf(url).equals(today) ? EMPTY : page(dateOf(url)), today)));
   }
 
+  @Test void newYearWithNothingListedYetHasNoRows() throws IOException {
+    assertEquals(0, count(run(url -> EMPTY, LocalDate.of(2015, 1, 1))));
+    assertTrue(cache.isEmpty());
+  }
+
   @Test void pageThatIsNotAListIsAnError() {
     assertThrows(IllegalStateException.class,
         () -> run(url -> "<html><body>maintenance</body></html>", LocalDate.of(2015, 1, 3)));
