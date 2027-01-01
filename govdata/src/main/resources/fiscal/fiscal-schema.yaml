@@ -175,6 +175,18 @@ dimension_values:
     releaseMonth: 11
     descending: true
 
+  # State-to-state and gross migration files are read from the 2011-2012 pair onward (the
+  # gross migration file starts there). Same year convention as migration_year_range:
+  # minYear 2014 with dataLag 2 reaches effective year 2012, the pair "1112".
+  state_migration_year_range: &state_migration_year_range
+    type: yearRange
+    start: "${GOVDATA_START_YEAR:2010}"
+    minYear: 2014
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+    dataLag: 2
+    releaseMonth: 11
+    descending: true
+
   # Form 990 index is keyed by IRS receipt year; index_2025.csv is live and
   # actively updated. dataLag 1 keeps to complete prior receipt years.
   efile990_year_range: &efile990_year_range
@@ -2995,8 +3007,9 @@ partitionedTables:
       suppressed = true. A county has no row for a bucket the IRS file does not list for it
       (for example total_different_state where total_us equals total_same_state).
       Counties do not add up to IRS state totals: the IRS removes records at county level
-      that it keeps in its state files (stateinflow/stateoutflow{YYZZ}.csv). State totals
-      are not in this table, and a sum of a state's counties is not the IRS state figure.
+      that it keeps in its state files (stateinflow/stateoutflow{YYZZ}.csv). A sum of a
+      state's counties is not the IRS state figure and can differ in sign: use
+      state_migration_flows for state figures and ranks.
       Years 2008 onward (2008 = the 2007-2008 file).
       Source: irs.gov/pub/irs-soi/countyoutflow{YYZZ}.csv and countyinflow{YYZZ}.csv.
 
@@ -3066,6 +3079,217 @@ partitionedTables:
       iceberg:
         warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
         tableName: county_migration_totals
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # IRS SOI STATE-TO-STATE MIGRATION — stateinflow/stateoutflow{YYZZ}.csv
+  # ---------------------------------------------------------------------------
+  - name: state_migration_flows
+    freshness:
+      type: last_modified
+    pattern: "type=state_migration_flows/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      IRS SOI published state-to-state migration: tax returns (households), individuals
+      and adjusted gross income (agi, $1000s) moving between each pair of states, with
+      the published state totals. One row per state (state_fips, 50 states and DC), year,
+      direction (outflow = left state_fips, from stateoutflow; inflow = arrived in
+      state_fips, from stateinflow), bucket and partner. bucket = 'state' rows carry the
+      other state in partner_state_fips; the other buckets have a null partner:
+      total_us_and_foreign, total_us (moves to or from other states), total_foreign,
+      total_same_state (county-to-county moves inside the state; published from year
+      2014, none for DC) and non_migrants (stayed, listed once, under outflow). Do not
+      add a total bucket to the 'state' rows. Net domestic migration of a state, the
+      figure news stories quote = inflow total_us minus outflow total_us. A cell the IRS
+      suppresses (fewer than 10 returns) has null measures and suppressed = true. Year is
+      the second year of the pair (2024 = the 2023-2024 file); years 2012 onward. The IRS
+      changed its return matching with 2022-2023 (about 5 percent more returns), so
+      counts before and after are not strictly comparable. Source:
+      irs.gov/pub/irs-soi/stateoutflow{YYZZ}.csv and stateinflow{YYZZ}.csv.
+
+    dimensions:
+      type:
+        - state_migration_flows
+      year: *state_migration_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "State FIPS of the state the row describes (FK to geo.state_ref)"
+      - name: direction
+        type: string
+        nullable: false
+        comment: "outflow (left the state) or inflow (arrived in the state)"
+      - name: bucket
+        type: string
+        nullable: false
+        comment: "state (one partner state), total_us_and_foreign, total_us, total_same_state, total_foreign or non_migrants"
+      - name: partner_state_fips
+        type: string
+        nullable: true
+        comment: "The other state of a bucket = state row (destination for outflow, origin for inflow); null otherwise"
+      - name: num_returns
+        type: long
+        nullable: true
+        comment: "Returns (households); null when suppressed"
+      - name: num_individuals
+        type: long
+        nullable: true
+        comment: "Individuals; null when suppressed"
+      - name: agi
+        type: double
+        nullable: true
+        comment: "Aggregate AGI, $1000s; null when suppressed"
+      - name: suppressed
+        type: boolean
+        nullable: false
+        comment: "True when the IRS withheld the cell (-1 in the source)"
+
+    source:
+      type: http
+      url: "https://www.irs.gov/pub/irs-soi/stateoutflow{year_short_prev}{year_short}.csv"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SoiStateMigrationProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_migration_flows/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_migration_flows
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 67108864
+        compactionMinFiles: 3
+        batchPartitionColumns: [year]
+        incrementalKeys: [year]
+        overwritePartitions: true
+
+  # ---------------------------------------------------------------------------
+  # IRS SOI GROSS MIGRATION BY INCOME CLASS AND AGE — {YYZZ}inmigall.csv
+  # ---------------------------------------------------------------------------
+  - name: state_migration_by_income_class
+    freshness:
+      type: last_modified
+    pattern: "type=state_migration_by_income_class/year=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      IRS SOI gross migration file: migration of each state (50 states and DC) by size of
+      adjusted gross income and age of the primary taxpayer, for questions about whether
+      high earners or the young are moving in or out. One row per state, year, AGI class
+      (agi_stub 0 = all classes, 1-7 = $1 under $10,000 up to $200,000 or more), age
+      class (age_stub 0 = all ages, 1-6 = under 26 up to 65 and over) and flow: total (all
+      matched returns), non_migrants, outflow (moved to another state or abroad), inflow
+      (arrived from another state or abroad) and same_state (moved county inside the
+      state). Filter agi_stub and age_stub to one level before summing: 0 rows are the
+      totals of the others. Net migration = inflow minus outflow, by num_returns,
+      num_individuals or agi_year2 ($1000s; agi_year1 is the same movers' AGI a year
+      earlier). Returns with negative AGI are excluded, so the all-class totals do not
+      equal state_migration_flows. Cells under 10 returns are merged by the IRS into
+      another AGI class of the same state and age. Year is the second year of the pair
+      (2024 = the 2023-2024 file); years 2012 onward. Source:
+      irs.gov/pub/irs-soi/{YYZZ}inmigall.csv.
+
+    dimensions:
+      type:
+        - state_migration_by_income_class
+      year: *state_migration_year_range
+
+    columns:
+      - name: state_fips
+        type: string
+        nullable: false
+        comment: "State FIPS (FK to geo.state_ref)"
+      - name: agi_stub
+        type: integer
+        nullable: false
+        comment: "AGI class code, 0 = all classes, 7 = $200,000 or more"
+      - name: agi_class
+        type: string
+        nullable: false
+        comment: "AGI class label, by AGI in the second year"
+      - name: age_stub
+        type: integer
+        nullable: false
+        comment: "Age class code of the primary taxpayer, 0 = all ages"
+      - name: age_class
+        type: string
+        nullable: false
+        comment: "Age class label of the primary taxpayer"
+      - name: flow
+        type: string
+        nullable: false
+        comment: "total, non_migrants, outflow, inflow or same_state"
+      - name: num_returns
+        type: long
+        nullable: true
+        comment: "Returns (households)"
+      - name: num_individuals
+        type: long
+        nullable: true
+        comment: "Individuals"
+      - name: agi_year1
+        type: double
+        nullable: true
+        comment: "Aggregate AGI in the first year of the pair, $1000s"
+      - name: agi_year2
+        type: double
+        nullable: true
+        comment: "Aggregate AGI in the second year of the pair, $1000s"
+
+    source:
+      type: http
+      url: "https://www.irs.gov/pub/irs-soi/{year_short_prev}{year_short}inmigall.csv"
+      method: GET
+      response:
+        format: csv
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 500, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      dataProvider: "org.apache.calcite.adapter.govdata.fiscal.SoiStateMigrationIncomeProvider"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=state_migration_by_income_class/year=*/"
+      partition:
+        columns: [type, year]
+        valueSource:
+          year: effective_year
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/fiscal"
+        tableName: state_migration_by_income_class
         runMaintenance: true
         snapshotRetentionDays: 7
         catalogType: hadoop
@@ -11927,6 +12151,26 @@ constraints:
         targetSchema: "${GEO_SCHEMA_NAME:geo}"
         targetTable: counties
         targetColumns: [county_fips]
+
+  state_migration_flows:
+    primaryKey: [year, state_fips, direction, bucket, partner_state_fips]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+      - columns: [partner_state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
+
+  state_migration_by_income_class:
+    primaryKey: [year, state_fips, agi_stub, age_stub, flow]
+    foreignKeys:
+      - columns: [state_fips]
+        targetSchema: "${GEO_SCHEMA_NAME:geo}"
+        targetTable: state_ref
+        targetColumns: [state_fips]
 
   exempt_org_master:
     primaryKey: [ein]

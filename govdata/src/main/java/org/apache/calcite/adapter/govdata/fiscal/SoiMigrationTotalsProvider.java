@@ -255,7 +255,7 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
     }
   }
 
-  private static BufferedReader decode(InputStream raw) throws IOException {
+  static BufferedReader decode(InputStream raw) throws IOException {
     PushbackInputStream in = new PushbackInputStream(raw, UTF8_BOM.length);
     byte[] head = new byte[UTF8_BOM.length];
     int n = in.readNBytes(head, 0, head.length);
