@@ -64,7 +64,8 @@ import java.util.Set;
  * like any other, so their rows are taken if FAA restores them, but they do not hold back the year.
  *
  * <p>The current day is still open: it is not cached, and it contributes no rows if the database
- * lists none for it yet.
+ * lists none for it yet. While it is the only day of its year, as on January 1, the year then has
+ * no rows and is asked for again on the next run.
  */
 public class FaaAtcscAdvisoriesProvider implements CachingDataProvider {
 
@@ -154,7 +155,7 @@ public class FaaAtcscAdvisoriesProvider implements CachingDataProvider {
           + (unconfirmed.size() >= MAX_UNCONFIRMED_DAYS ? " (stopped there)" : "")
           + "; days already obtained are in the raw cache");
     }
-    if (rows.isEmpty()) {
+    if (rows.isEmpty() && wanted != today.getYear()) {
       throw new IOException("faa_atcscc_advisories: no advisories for " + wanted);
     }
     return rows.iterator();
