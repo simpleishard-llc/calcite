@@ -1,9 +1,9 @@
 name: AskAmerica engine jar
 
-# Builds the engine's shaded jar from a pull request that changes what goes into it, and says
-# what it weighs. The build itself fails if the jar contains an embedder (ASKAM-007). The
-# release workflow (askamerica-engine.yml) runs only on a tag, so without this a change to the
-# jar's contents is first built when it is released.
+# Builds the engine's shaded jar from a pull request that changes what goes into it, runs the
+# release's slimming guards on it, and says what it weighs. The release workflow
+# (askamerica-engine.yml) runs only on a tag, so without this a change to the jar's contents is
+# first built when it is released.
 
 on:
   workflow_dispatch:
@@ -12,6 +12,11 @@ on:
       - 'askamerica-engine/build.gradle.kts'
       - 'file/build.gradle.kts'
       - 'govdata/build.gradle.kts'
+      - 'build.gradle.kts'
+      - 'file/src/main/java/org/apache/calcite/adapter/file/etl/VariableResolver.java'
+      - 'file/src/main/java/org/apache/calcite/adapter/file/etl/PeriodFormat.java'
+      - 'file/src/main/java/org/apache/calcite/adapter/file/etl/SecretRedaction.java'
+      - 'askamerica-engine/scripts/slimming-guards.sh'
       - '.github/workflows/askamerica-engine-jar.yml'
 
 permissions:
@@ -35,6 +40,9 @@ jobs:
           distribution: 'temurin'
       - name: Build the shaded jar
         run: ./gradlew :askamerica-engine:shadowJar --no-daemon
+      - name: Slimming guards (distribution.md)
+        run: |
+          askamerica-engine/scripts/slimming-guards.sh "$(ls -S askamerica-engine/build/libs/*.jar | head -1)"
       - name: What it weighs and what its largest parts are
         run: |
           set -euo pipefail
