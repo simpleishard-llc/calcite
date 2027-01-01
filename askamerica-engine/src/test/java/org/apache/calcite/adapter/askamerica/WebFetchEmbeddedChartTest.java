@@ -67,6 +67,34 @@ class WebFetchEmbeddedChartTest {
             + "| 1991-01-01 | 3.1 | null |\n| 1969-12-31 | 3.17 | 2 |"), md);
     }
 
+    @Test void datawrapperEmbedWithoutAVersionLeadsToItsData() throws Exception {
+        JsonNode story = fetch("https://news.example.com/c", "<html><body><p>Map.</p>"
+            + "<script src=\"https://datawrapper.dwcdn.net/u6Q9B/embed.js\"></script></body></html>");
+        assertEquals("[\"https://datawrapper.dwcdn.net/u6Q9B/\"]",
+            story.get("embedded_charts").toString());
+        JsonNode chart = fetch("https://datawrapper.dwcdn.net/u6Q9B/", "<html><head>"
+            + "<meta http-equiv=\"REFRESH\" content=\"0; url=https://datawrapper.dwcdn.net/u6Q9B/3/\">"
+            + "</head></html>");
+        assertEquals("[\"https://datawrapper.dwcdn.net/u6Q9B/3/dataset.csv\"]",
+            chart.get("embedded_charts").toString());
+    }
+
+    @Test void infogramChartIsListedAndReturnsItsRows() throws Exception {
+        JsonNode story = fetch("https://news.example.com/d", "<html><body><p>Chart.</p>"
+            + "<iframe src=\"https://e.infogram.com/9631-aa?src=embed\"></iframe></body></html>");
+        assertEquals("[\"https://e.infogram.com/9631-aa\"]",
+            story.get("embedded_charts").toString());
+        String md = fetch("https://e.infogram.com/9631-aa", "<html><body><script>"
+            + "window.infographicData={\"title\":\"Drug use\",\"elements\":{\"content\":{\"content\":"
+            + "{\"entities\":{\"a\":{\"props\":{\"chartData\":{\"data\":[[[null,{\"value\":\"people\"}],"
+            + "[{\"value\":\"2025-DEC\"},{\"value\":\"54,258\"}],[\"2026-OCT\",\"34,632\"]]]}}},"
+            + "\"b\":{\"props\":{\"content\":{\"blocks\":[{\"text\":\"Source: the state\"}]}}}}}}}};"
+            + "</script></body></html>").get("markdown").asText();
+        assertTrue(md.contains("title: Drug use") && md.contains("Source: the state"), md);
+        assertTrue(md.contains("|  | people |\n| --- | --- |\n| 2025-DEC | 54,258 |\n"
+            + "| 2026-OCT | 34,632 |"), md);
+    }
+
     @Test void pageWithoutChartsIsUnchanged() throws Exception {
         JsonNode r = fetch("https://news.example.com/b", "<html><body><p>Plain text.</p></body></html>");
         assertFalse(r.has("embedded_charts"));
