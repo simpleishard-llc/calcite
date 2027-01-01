@@ -25,10 +25,10 @@ for pat in 'gandiva_jni/' 'org/apache/arrow/gandiva/'; do
   [ "$c" -eq 0 ] || { echo "FAIL: gandiva '$pat' present ($c)"; fail=1; }
 done
 # ASKAM-008/009: a thin engine. Nothing that opens the store is in the jar: no govdata
-# beyond the three shared classes, no file adapter beyond the three JDK-only helpers
-# (VariableResolver, PeriodFormat, SecretRedaction), no hadoop, iceberg, aws, parquet, arrow.
+# beyond the three shared classes, no file adapter beyond the four JDK-only helpers
+# (VariableResolver, PeriodFormat, SecretRedaction, ResponseText), no hadoop, iceberg, aws, parquet, arrow.
 stack=$(echo "$entries" | grep -E '^org/apache/hadoop/|^org/apache/iceberg/|^software/amazon/|^com/amazonaws/|^org/apache/parquet/|^org/apache/arrow/|^org/apache/calcite/adapter/driver/|^org/apache/calcite/adapter/file/|^org/apache/calcite/adapter/govdata/.*\.class$' \
-    | grep -vE '^org/apache/calcite/adapter/govdata/(R2CredentialProvider|GovDataCatalog|YamlUtils)(\$[^/]*)?\.class$|^org/apache/calcite/adapter/file/etl/((VariableResolver|PeriodFormat|SecretRedaction)[^/]*\.class)?$|^org/apache/calcite/adapter/file/$' || true)
+    | grep -vE '^org/apache/calcite/adapter/govdata/(R2CredentialProvider|GovDataCatalog|YamlUtils)(\$[^/]*)?\.class$|^org/apache/calcite/adapter/file/etl/((VariableResolver|PeriodFormat|SecretRedaction|ResponseText)[^/]*\.class)?$|^org/apache/calcite/adapter/file/$' || true)
 if [ -n "$stack" ]; then
   echo "FAIL: $(echo "$stack" | wc -l) entries of the data stack in the engine jar:"
   echo "$stack"
