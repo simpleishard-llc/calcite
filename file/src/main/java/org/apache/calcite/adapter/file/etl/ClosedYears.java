@@ -20,8 +20,10 @@ import java.util.regex.Pattern;
 /**
  * Which years of a dataset are open to freshness and which are closed.
  *
- * <p>A year is <em>open</em> when it is the current year or later, or holds a period the lookback
- * selected. An open year is checked against its freshness gate on every run, completed or not.
+ * <p>A year is <em>open</em> when it is the current year or later, is the previous year and the
+ * clock has not passed {@link #CARRY_OVER_LAST_MONTH}, or holds a period the lookback selected.
+ * Sources go on publishing and revising a year after it ends, so the previous year keeps being
+ * checked as the current one was. An open year is checked against its freshness gate on every run, completed or not.
  *
  * <p>A year is <em>closed</em> when it is not open and every one of its combinations is recorded
  * complete. A routine run does nothing for a closed year: no probe, no hash, no raw cache drop,
@@ -33,6 +35,9 @@ import java.util.regex.Pattern;
  * alone.
  */
 final class ClosedYears {
+
+  /** Last month of a year in which the year before it is still open. */
+  static final int CARRY_OVER_LAST_MONTH = 6;
 
   private static final Pattern INTEGER_YEAR = Pattern.compile("\\d{4}");
 
@@ -57,9 +62,15 @@ final class ClosedYears {
     return years;
   }
 
-  /** Whether {@code year} is the current year or later, or inside the lookback. */
+  /** The oldest year the calendar alone keeps open: the previous year early in a year. */
+  static int firstOpenYear() {
+    int year = PipelineClock.currentYear();
+    return PipelineClock.currentMonth() <= CARRY_OVER_LAST_MONTH ? year - 1 : year;
+  }
+
+  /** Whether the calendar keeps {@code year} open, or the lookback does. */
   static boolean isOpen(int year, Set<Integer> lookbackYears) {
-    return year >= PipelineClock.currentYear() || lookbackYears.contains(year);
+    return year >= firstOpenYear() || lookbackYears.contains(year);
   }
 
   /** Indices of the combinations belonging to an open year. */

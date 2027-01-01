@@ -34,6 +34,9 @@ import java.util.Set;
  * on published data rather than on the clock means every period in the returned set is one that
  * demonstrably exists, so the set can never contain an empty future period.
  *
+ * <p>While the previous year is still open (see {@link ClosedYears#firstOpenYear}), its newest
+ * published period is selected too, so it does not freeze as soon as the new year publishes.
+ *
  * <p>Only completed periods are considered. A period that was never ingested is already unprocessed
  * and is reached by the ordinary path, so it is stepped over here without consuming budget — which
  * also means a table with gaps still re-checks {@code N} real periods rather than spending the
@@ -61,8 +64,9 @@ final class PeriodLookback {
 
   /**
    * Returns the period-value maps for the most recently published periods, newest first: the head
-   * period always, plus further periods when {@code lookbackPeriods} asks for them. Empty when the
-   * table has published nothing or declares no canonical period slot.
+   * period always, plus further periods when {@code lookbackPeriods} asks for them, plus the newest
+   * period of the previous year while that year is open. Empty when the table has published nothing
+   * or declares no canonical period slot.
    *
    * @param pipelineName schema-qualified pipeline name, as used for period-completion keys
    * @param dimensions the table's dimension configs, read for which period slots are in play
@@ -148,6 +152,11 @@ final class PeriodLookback {
       steps++;
     }
 
+    if (ClosedYears.firstOpenYear() < PipelineClock.currentYear()) {
+      addNewestOfYear(found, pipelineName, slots, grain, ClosedYears.firstOpenYear(), floorYear,
+          tracker);
+    }
+
     if (found.isEmpty()) {
       LOGGER.debug("Lookback for '{}': no published periods found within {} steps (floor {})",
           pipelineName, steps, floorYear);
@@ -156,6 +165,22 @@ final class PeriodLookback {
           + "(grain={}, {} probes)", pipelineName, found.size(), effectiveLookback, grain, steps);
     }
     return found;
+  }
+
+  /** Adds the newest published period of {@code year} unless {@code found} already holds one. */
+  private static void addNewestOfYear(List<Map<String, String>> found, String pipelineName,
+      Set<String> slots, Grain grain, int year, int floorYear, IncrementalTracker tracker) {
+    if (year < floorYear || ClosedYears.yearsOf(found).contains(year)) {
+      return;
+    }
+    int subUnits = grain == Grain.YEAR ? 1 : grain == Grain.QUARTER ? 4 : 12;
+    for (int sub = subUnits; sub >= 1; sub--) {
+      Map<String, String> period = periodValues(slots, year, sub, grain);
+      if (tracker.isPeriodComplete(pipelineName, period)) {
+        found.add(period);
+        return;
+      }
+    }
   }
 
   /**

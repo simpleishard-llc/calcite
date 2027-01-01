@@ -498,10 +498,8 @@ public class EtlPipeline {
       // Widen the year range down to the oldest period the lookback selected, BEFORE expanding.
       // Reopening works by index into the generated combinations, so a period the dimension never
       // produced cannot be reopened however it was selected. In daily mode the configured range is
-      // a single year, which is why the lookback is otherwise inert there — the window looks set
-      // and does nothing. Resolving the lookback first and lowering the start is what makes it
-      // reach; it is a no-op for tables that declare none. A forced reprocess rewrites exactly the
-      // requested range.
+      // a single year, so the start is lowered to reach the lookback periods and, early in a year,
+      // the previous year. A forced reprocess rewrites exactly the requested range.
       Map<String, DimensionConfig> effectiveDimensions = forceReprocessAll
           ? config.getDimensions()
           : widenYearRangeForLookback(config, pipelineName);
@@ -2679,15 +2677,13 @@ public class EtlPipeline {
     // The hash is computed by STREAMING the fetched rows through an order-independent multiset
     // digest (no full materialisation — a large table would OOM otherwise). When the content
     // changed, the chain is re-fetched from the now-warm raw cache for the write.
-    // A per-year (or otherwise per-unit) templated table with a lookback set processes
-    // MULTIPLE units in one run (e.g. year=2025 then year=2026). The bare pipelineName token
-    // below is a SINGLE scalar for the whole pipeline: comparing unit N's hash against the token
-    // unit N-1 just wrote would always see "different" and always write, defeating the point of
-    // the check (churns a snapshot every run, though not unsafe). Scope the token per-unit here,
-    // same as the ETAG/LAST_MODIFIED per-unit gate above (unitKey = pipeline::freshnessUnitKey).
-    // Existing pipeline-scoped HASH tables (house_price_index, fair_market_rents — single-URL,
-    // one unit per run) declare no lookback, so their behavior is unchanged.
-    boolean hashTokenPerUnit = hashFreshnessActive && config.getLookbackPeriods() != null
+    // A table with a year dimension processes one unit per open year in a run, as does any table
+    // with a lookback. A single pipeline-wide token would then compare each unit's hash with the
+    // one another unit just wrote and rewrite every unit on every run, so the token is scoped per
+    // unit, the same as the ETAG/LAST_MODIFIED per-unit gate above. A single-URL table with
+    // neither keeps the pipeline-scoped token.
+    boolean hashTokenPerUnit = hashFreshnessActive
+        && (config.getLookbackPeriods() != null || config.getDimensions().containsKey("year"))
         && PerUnitSkipSafety.isSafe(config);
     String hashTokenKey = hashFreshnessActive
         ? freshnessConfigForHash.tokenKey(pipelineName) : pipelineName;
@@ -4373,7 +4369,9 @@ public class EtlPipeline {
 
   /**
    * Returns {@code config} with its {@code year} dimension start lowered far enough to generate
-   * every period the lookback selected, or unchanged when nothing needs widening.
+   * every open year: the previous year while the calendar keeps it open (see
+   * {@link ClosedYears#firstOpenYear}), and every period the lookback selected. Unchanged when
+   * nothing needs widening.
    *
    * <p>The lookback chooses periods from what the pipeline has published; this makes those periods
    * reachable. The two are separate on purpose — selection is data-anchored and does no calendar or
@@ -4389,8 +4387,7 @@ public class EtlPipeline {
   private Map<String, DimensionConfig> widenYearRangeForLookback(EtlPipelineConfig config,
       String pipelineName) {
     Map<String, DimensionConfig> dimensions = config.getDimensions();
-    Integer lookback = config.getLookbackPeriods();
-    if (lookback == null || dimensions == null) {
+    if (dimensions == null) {
       return dimensions;
     }
     DimensionConfig year = dimensions.get("year");
@@ -4400,17 +4397,24 @@ public class EtlPipeline {
     if (year.getEnd() != null && year.getEnd() < PipelineClock.currentYear()) {
       return dimensions;
     }
-    List<Map<String, String>> periods = PeriodLookback.resolve(pipelineName, dimensions,
-        lookback, lookbackFloorYear(config), incrementalTracker);
-    int oldest = PeriodLookback.oldestYear(periods);
-    if (oldest == Integer.MAX_VALUE || oldest >= year.getStart()) {
+    int oldest = year.getStart();
+    if (ClosedYears.firstOpenYear() < PipelineClock.currentYear()) {
+      oldest = Math.min(oldest, ClosedYears.firstOpenYear());
+    }
+    Integer lookback = config.getLookbackPeriods();
+    if (lookback != null) {
+      oldest = Math.min(oldest, PeriodLookback.oldestYear(
+          PeriodLookback.resolve(pipelineName, dimensions, lookback, lookbackFloorYear(config),
+              incrementalTracker)));
+    }
+    if (oldest >= year.getStart()) {
       return dimensions;
     }
 
     Map<String, DimensionConfig> widened = new LinkedHashMap<>(dimensions);
     widened.put("year", year.withStart(oldest));
-    LOGGER.info("Lookback: widened '{}' year range start {} -> {} to cover {} published period(s)",
-        pipelineName, year.getStart(), oldest, periods.size());
+    LOGGER.info("Open years: widened '{}' year range start {} -> {}",
+        pipelineName, year.getStart(), oldest);
     return widened;
   }
 
