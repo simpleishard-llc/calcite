@@ -1046,6 +1046,93 @@ class ClaimGroupsTest {
     assertEquals(2, pinocchios(claims));
   }
 
+  private static ObjectNode tradeDeficit(String group) {
+    return claim("The US goods and services trade deficit hit a record $162.7bn in November, "
+        + "according to the US Census Bureau", group, "mostly false");
+  }
+
+  /** Daily eval news q1 (2026-12-31): the lead statistic was the goods deficit, misquoted as
+   *  goods and services. Filed as a relayed source it could not lift the rating above 2, while
+   *  both unaided answers rated the piece 3. */
+  @Test void aMisquotedMainStatisticEarnsAtLeastThreePinocchios() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 30; i++) {
+      claims.add(author("Fact " + i, "true", null));
+    }
+    ObjectNode deficit = tradeDeficit("fidelity");
+    deficit.put(ClaimScoring.MISQUOTE_FIELD, false);
+    claims.add(deficit);
+    assertNull(ClaimScoring.enforce(claims));
+    assertEquals(1, pinocchios(claims));
+    assertEquals("are mostly accurate", headlineClause(claims));
+
+    deficit.put(ClaimScoring.MISQUOTE_FIELD, true);
+    assertNull(ClaimScoring.enforce(claims));
+    assertEquals(ClaimScoring.MISQUOTE_FLOOR, pinocchios(claims));
+    assertEquals("are partly false, with its main statistic misquoted", headlineClause(claims));
+    assertEquals("are partly false, with its main statistic misquoted and misleading framing",
+        ClaimScoring.headlineClause(claims, framing(true)));
+    assertEquals(3, ClaimScoring.pinocchios(claims, framing(true)));
+    String subject = "The Ledger article's claims about tariffs";
+    assertNull(ClaimScoring.headlineProblem(headline(subject, claims), headlineClause(claims)));
+  }
+
+  @Test void aMisquotedMainStatisticCountsWhicheverOfTheTwoGroupsItIsFiledUnder() {
+    ArrayNode claims = allTrueAuthorClaims();
+    ObjectNode deficit = tradeDeficit("author_claims");
+    deficit.set("rests_on", MAPPER.createArrayNode());
+    deficit.put("errs", "toward_thesis");
+    deficit.put(ClaimScoring.MISQUOTE_FIELD, true);
+    claims.add(deficit);
+    assertNull(ClaimScoring.enforce(claims));
+    assertEquals(3, pinocchios(claims));
+  }
+
+  @Test void aMisquotedMainStatisticNeverImprovesTheRating() {
+    ObjectNode central = author("Output hit a record", "false", "toward_thesis");
+    central.put("central", true);
+    ObjectNode deficit = tradeDeficit("fidelity");
+    deficit.put(ClaimScoring.MISQUOTE_FIELD, true);
+    assertEquals(4, pinocchios(claims(central,
+        author("Stocks fell", "false", "toward_thesis"),
+        author("Exports rose", "false", "toward_thesis"), deficit)));
+  }
+
+  @Test void aWrongFigureThatDoesNotSayWhetherItIsTheMainStatisticIsRefused() {
+    ArrayNode claims = allTrueAuthorClaims();
+    claims.add(tradeDeficit("fidelity"));
+    String refusal = ClaimScoring.enforce(claims);
+    assertNotNull(refusal);
+    assertTrue(refusal.contains("claim 4 is graded 'mostly false' and carries no `"
+        + ClaimScoring.MISQUOTE_FIELD + "`"), refusal);
+    assertTrue(refusal.contains(ClaimScoring.MISQUOTE_DEFINITION), refusal);
+  }
+
+  @Test void theMisquoteFindingIsRefusedWhereItCannotApply() {
+    ObjectNode held = claim("CBO puts the cost at $2 billion", "fidelity", "mostly true");
+    held.put(ClaimScoring.MISQUOTE_FIELD, true);
+    assertTrue(ClaimScoring.misquoteProblem(held, 2).contains("is graded 'mostly true'"));
+    ObjectNode quoted = tradeDeficit("subject_claims");
+    quoted.put("speaker", "A senator");
+    assertNull(ClaimScoring.misquoteProblem(quoted, 2));
+    quoted.put(ClaimScoring.MISQUOTE_FIELD, true);
+    assertTrue(ClaimScoring.misquoteProblem(quoted, 2).contains("the speaker's error"));
+    assertNull(ClaimScoring.misquoteProblem(
+        claim("A survey found 40 percent agreed", "fidelity", "unsupported"), 2));
+  }
+
+  @Test void onlyOneClaimMayBeTheMisquotedMainStatistic() {
+    ArrayNode claims = allTrueAuthorClaims();
+    for (int i = 0; i < 2; i++) {
+      ObjectNode deficit = tradeDeficit("fidelity");
+      deficit.put(ClaimScoring.MISQUOTE_FIELD, true);
+      claims.add(deficit);
+    }
+    String refusal = ClaimScoring.enforce(claims);
+    assertNotNull(refusal);
+    assertTrue(refusal.contains("claims [4, 5] all carry"), refusal);
+  }
+
   @Test void aMostlyTrueClaimAloneStillAllowsZeroPinocchios() {
     ObjectNode central = author("Deaths fell to 16,750", "true", null);
     central.put("central", true);
