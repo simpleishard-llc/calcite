@@ -170,7 +170,7 @@ class EntityBridgeDeterminismTest {
   @Test void theSameFullNameWinsAmongSeveralCandidates() throws Exception {
     List<String> rows = Arrays.asList(
         "('1','Apple Inc.',NULL)", "('2','APPLE',NULL)", "('3','Ford Motor Co',NULL)",
-        "('4','CHASE CORPORATION',NULL)");
+        "('4','CHASE CORPORATION',NULL)", "('5','Chase Inc',NULL)");
     List<String> gleif = Arrays.asList(
         "('LEI-APPLE','Apple Inc.','2020',NULL)", "('LEI-APPLELTD','Apple Ltd','2020',NULL)",
         "('LEI-FORD','FORD MOTOR COMPANY','2020',NULL)",
@@ -184,7 +184,18 @@ class EntityBridgeDeterminismTest {
         "2|APPLE|LEI-APPLE|exact_normalized|ambiguous",
         "2|APPLE|LEI-APPLELTD|exact_normalized|ambiguous",
         "3|Ford Motor Co|LEI-FORD|exact_normalized|high",
-        "4|CHASE CORPORATION|LEI-CHASEC|exact_normalized|high"),
+        "4|CHASE CORPORATION|LEI-CHASEC|exact_normalized|high",
+        "5|Chase Inc|LEI-CHASEC|exact_normalized|high"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
+
+  @Test void aContradictingLegalFormIsALowMatch() throws Exception {
+    List<String> rows = Arrays.asList("('1','Chase Corporation',NULL)", "('2','CHASE',NULL)");
+    List<String> gleif = Arrays.asList("('LEI-CHASE','CHASE, LLC','2020',NULL)");
+
+    assertEquals(Arrays.asList(
+        "1|Chase Corporation|LEI-CHASE|exact_normalized|low",
+        "2|CHASE|LEI-CHASE|exact_normalized|high"),
         orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
   }
 
@@ -206,16 +217,35 @@ class EntityBridgeDeterminismTest {
         orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
   }
 
-  @Test void spacingIsAHighFuzzyMatchAndAPluralALowOne() throws Exception {
+  @Test void punctuationIsAHighFuzzyMatchAndJoinedWordsOrAPluralALowOne() throws Exception {
     List<String> rows = Arrays.asList(
-        "('1','COOLSPRING COLONY',NULL)", "('2','MEDICAL DEVICES INC',NULL)");
+        "('1','SAINT-GOBAIN PAM',NULL)", "('2','COOLSPRING COLONY',NULL)",
+        "('3','MEDICAL DEVICES INC',NULL)");
     List<String> gleif = Arrays.asList(
+        "('LEI-SG','Saint Gobain PAM','2020',NULL)",
         "('LEI-COOL','COOL SPRING COLONY, INC.','2020',NULL)",
         "('LEI-MED','MEDICAL DEVICE INC.','2020',NULL)");
 
     assertEquals(Arrays.asList(
-        "1|COOLSPRING COLONY|LEI-COOL|fuzzy|high",
-        "2|MEDICAL DEVICES INC|LEI-MED|fuzzy|low"),
+        "1|SAINT-GOBAIN PAM|LEI-SG|fuzzy|high",
+        "2|COOLSPRING COLONY|LEI-COOL|fuzzy|low",
+        "3|MEDICAL DEVICES INC|LEI-MED|fuzzy|low"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
+
+  @Test void connectivesAndInitialsAreWords() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','A & E Systems, Inc.',NULL)", "('2','P&R LOGISTICS LLC',NULL)",
+        "('3','BANK OF FLORIDA',NULL)", "('4','SEMIS LLC',NULL)");
+    List<String> gleif = Arrays.asList(
+        "('LEI-E','E-Systems','2020',NULL)", "('LEI-PR','PR LOGISTICS','2020',NULL)",
+        "('LEI-BF','BankFlorida','2020',NULL)", "('LEI-SEMI','SEMI','2020',NULL)");
+
+    assertEquals(Arrays.asList(
+        "1|A & E Systems, Inc.|null|null|null",
+        "2|P&R LOGISTICS LLC|null|null|null",
+        "3|BANK OF FLORIDA|null|null|null",
+        "4|SEMIS LLC|null|null|null"),
         orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
   }
 

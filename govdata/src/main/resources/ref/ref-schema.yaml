@@ -1825,7 +1825,7 @@ partitionedTables:
       source_column, source_key) org-name mention, carrying an LEI (via a GLEIF legal-name
       match) and/or SEC CIK (via EIN exact match against sec.filing_metadata.irs_number).
       Names are compared word by word: a match differs from the GLEIF legal name only in
-      case, accents, punctuation, spacing, "and/of/the", a legal-form ending or a plural "s".
+      case, accents, punctuation, spacing, "the", a legal-form ending or a plural "s".
       This is NOT an alias table: it does not connect former names, abbreviations, brands or
       nicknames to an entity; ref.wikidata_aliases holds those.
       A name shared by several GLEIF entities has one row per candidate, each labelled
@@ -1862,7 +1862,7 @@ partitionedTables:
         comment: >
           Normalized name: lowercase, Latin accents folded to plain letters, '&' written 'and',
           '.' and ',' removed, legal-form endings (Inc, LLC, Corp, Co, Ltd, LP ...) and a leading
-          article stripped. Words such as holdings, partners, fund, trust, group and management
+          "The" stripped. Words such as holdings, partners, fund, trust, group and management
           are part of the name and stay; "National Association" and "N A" are written 'na'.
       - name: lei
         type: string
@@ -1891,14 +1891,15 @@ partitionedTables:
         nullable: false
         comment: >
           high | low | ambiguous. high means exactly one GLEIF entity has the name: for
-          exact_normalized once legal-form endings are removed, for fuzzy when only spacing,
-          punctuation or "and/of/the" differ. It is a statement about names, not proof of
-          identity: location is used only to choose among several same-named entities. low is a
-          fuzzy match that also needs a plural "s" ignored. ambiguous means several GLEIF
+          exact_normalized once legal-form endings are removed, for fuzzy when only punctuation
+          or "the" differ. It is a statement about names, not proof of identity: location is used
+          only to choose among several same-named entities. low is a single candidate that needs
+          words run together or a plural "s" ignored, or whose legal form contradicts the
+          mention's ("Chase Corporation" against "Chase, LLC"). ambiguous means several GLEIF
           entities fit equally; every candidate has its own row. Among candidates, one whose
-          full name equals the mention's (endings included) is preferred, then one
-          headquartered in the mention's city, where the source has a city. exact_ein is always
-          high.
+          full name equals the mention's (endings included) is preferred, then one with no
+          contradicting legal form, then one headquartered in the mention's city, where the
+          source has a city. exact_ein is always high.
       - name: match_score
         type: double
         nullable: false
