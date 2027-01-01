@@ -600,10 +600,25 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "More than half of House Democrats were first elected in the last five elections: 113 of 213 current voting members began in 2018 or later, and at least about 160 of the 260 incoming. Whether that is \"very new\" is a loose term: the same measure also passed half in each Congress since 2019.",
+   "evidence": [
+    {
+     "label": "officials.members (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#members-table",
+     "askamerica": true,
+     "sql": "SELECT congress, COUNT(*) AS dem_voting_seated_at_start, SUM(CASE WHEN CAST(JSON_VALUE(terms_json, '$[0].start_year') AS INTEGER) >= 2009 + 2 * (congress - 111) - 8 THEN 1 ELSE 0 END) AS first_seated_last_five_elections FROM officials.members WHERE district IS NOT NULL AND party_name = 'Democratic' AND state_name NOT IN ('District of Columbia','Virgin Islands','Puerto Rico','Guam','American Samoa','Northern Mariana Islands') AND CAST(JSON_VALUE(terms_json, '$[0].start_year') AS INTEGER) <= 2009 + 2 * (congress - 111) GROUP BY congress ORDER BY congress"
+    },
+    {
+     "label": "Roll Call, Jeffries navigates Democratic divides",
+     "url": "https://rollcall.com/2026/12/31/jeffries-navigates-democratic-divides-as-he-prepares-to-make-history"
+    },
+    {
+     "label": "House Press Gallery, Party Breakdown (213 Democrats)",
+     "url": "https://pressgallery.house.gov/member-data/party-breakdown"
+    }
+   ],
+   "check_run": "q202/askamerica/2027-01-01"
   },
   {
    "id": 12,
