@@ -18,6 +18,7 @@ trap '[ -n "$holder" ] && kill "$holder" 2>/dev/null; rm -rf "$T"' EXIT
 
 P="$T/govdata/scripts/parallel"
 mkdir -p "$P/runs/historical-complete" "$T/tmp"
+git init -q "$T"  # the run guards locate the main checkout through git
 cp "$SRC_ROOT"/scripts/*.sh "$T/govdata/scripts/"
 cp "$HERE"/*.sh "$P/"
 ln -s "$SRC_ROOT/src" "$T/govdata/src"

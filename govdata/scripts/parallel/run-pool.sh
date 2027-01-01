@@ -1146,19 +1146,46 @@ remove_active() {
   active_exit_files=("${new_exitfiles[@]+"${new_exitfiles[@]}"}")
 }
 
+# Newest application log line (INFO/WARN/ERROR) in the last ACTIVITY_WINDOW_BYTES of a worker log,
+# empty if that window holds none. GC lines use a bracketed format and never match. Logs can hold
+# NUL bytes (PDFBox font table names), hence tr and grep -a. A window that starts mid-file drops its
+# first line: a truncated line changes as the window slides and would pass for activity.
+ACTIVITY_WINDOW_BYTES=204800
+last_activity_line() {
+  local log_file="$1" first_line=1
+  [ "$(wc -c < "$log_file")" -le "$ACTIVITY_WINDOW_BYTES" ] || first_line=2
+  tail -c "$ACTIVITY_WINDOW_BYTES" "$log_file" | tail -n "+$first_line" | tr -d '\0' \
+    | grep -a -E " (INFO|WARN|ERROR) " | tail -n 1 || true
+}
+
+# Record when each active worker last logged a new application line. A window with no such line
+# is not new activity, so the previous line and time stand.
+refresh_activity() {
+  local i log_file cur_line
+  for i in "${!active_pids[@]}"; do
+    log_file="$SCRIPT_DIR/runs/${active_labels[$i]}/launch.log"
+    [ -f "$log_file" ] || continue
+    cur_line=$(last_activity_line "$log_file")
+    if [ -n "$cur_line" ] && [ "$cur_line" != "${active_last_line[$i]}" ]; then
+      active_last_line[$i]="$cur_line"
+      active_last_time[$i]="$(date +%s)"
+    fi
+  done
+}
+
 # Kill a stuck worker and re-queue its slot
 kill_and_requeue() {
   local idx=$1
   local pid="${active_pids[$idx]}"
   local id="${active_labels[$idx]}"
   local slot="${active_slots[$idx]}"
-  local elapsed_mins=$(( ($(date +%s) - active_starts[$idx]) / 60 ))
+  local idle_mins=$(( ($(date +%s) - active_last_time[$idx]) / 60 ))
   # Report the worker's ACTUAL per-schema idle limit (active_timeout_secs), not the global
   # default — otherwise every restart line reads "60m limit" even for 240/360m schemas,
   # which masks whether a kill was a too-short timeout vs a genuine long idle/hang.
   local timeout_mins=$(( ${active_timeout_secs[$idx]:-${TIMEOUT_SECS:-3600}} / 60 ))
 
-  log_info "$id idle ${elapsed_mins}m (limit ${timeout_mins}m) — killing session $pid and re-queuing"
+  log_info "$id idle ${idle_mins}m (limit ${timeout_mins}m) — killing session $pid and re-queuing"
   _kill_worker_session "$pid"
 
   remove_active "$idx"
@@ -1269,24 +1296,10 @@ while [ "${#active_pids[@]}" -gt 0 ] || [ "$queue_idx" -lt "$total" ]; do
   # keeps the file's mtime "fresh" forever, so a raw-mtime idle check can never fire no
   # matter how long the hang runs — confirmed the actual reason sec_primary/sec_secondary
   # hangs have needed manual kill+relaunch every time despite a correctly-configured
-  # 720-minute timeout (common.sh get_timeout_config). Match the same
-  # 'grep -E " (INFO|WARN|ERROR) "' filter the status display below already uses (it
-  # already excludes GC lines, since those use a different '[info][gc]' bracket format,
-  # not ' INFO '/' WARN '/' ERROR ' with spaces) — content-based, not timestamp-parsed, so
-  # it doesn't need to handle the app log's bare HH:MM:SS (no date) format or day rollovers
-  # across multi-hour runs.
-  for i in "${!active_pids[@]}"; do
-    id="${active_labels[$i]}"
-    log_file="$SCRIPT_DIR/runs/${id}/launch.log"
-    cur_line=""
-    if [ -f "$log_file" ]; then
-      cur_line=$(grep -E " (INFO|WARN|ERROR) " "$log_file" 2>/dev/null | tail -1 || true)
-    fi
-    if [ "$cur_line" != "${active_last_line[$i]}" ]; then
-      active_last_line[$i]="$cur_line"
-      active_last_time[$i]="$(date +%s)"
-    fi
-  done
+  # 720-minute timeout (common.sh get_timeout_config). Activity is therefore judged on
+  # content (last_activity_line), not timestamps, so it needs no handling of the app log's bare
+  # HH:MM:SS (no date) format or day rollovers across multi-hour runs.
+  refresh_activity
 
   # Check for stuck workers
   i=0
@@ -1343,11 +1356,7 @@ while [ "${#active_pids[@]}" -gt 0 ] || [ "$queue_idx" -lt "$total" ]; do
       elapsed_str="${secs}s"
     fi
 
-    log_file="$SCRIPT_DIR/runs/${id}/launch.log"
-    activity=""
-    if [ -f "$log_file" ]; then
-      activity=$(grep -E " (INFO|WARN|ERROR) " "$log_file" 2>/dev/null | tail -1 | sed 's/^.*INFO  [^ ]* - //; s/^.*WARN  [^ ]* - //; s/^.*ERROR [^ ]* - //; s/^\[[0-9-]* [0-9:]*\] //' | cut -c1-120 || true)
-    fi
+    activity=$(printf '%s\n' "${active_last_line[$idx]}" | sed 's/^.*INFO  [^ ]* - //; s/^.*WARN  [^ ]* - //; s/^.*ERROR [^ ]* - //; s/^\[[0-9-]* [0-9:]*\] //' | cut -c1-120)
     printf "  %-28s [%s] %s\n" "$id" "$elapsed_str" "${activity:-starting...}"
   done
 

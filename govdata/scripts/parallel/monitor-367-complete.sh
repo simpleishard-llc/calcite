@@ -60,7 +60,7 @@ while true; do
           # Check for errors
           if grep -q "ERROR\|Exception\|FAILED" "$WORKER_LOG" 2>/dev/null; then
             echo "⚠ ERRORS DETECTED IN YEAR $Y"
-            grep "ERROR\|Exception\|FAILED" "$WORKER_LOG" | tail -5
+            grep -a "ERROR\|Exception\|FAILED" "$WORKER_LOG" | tail -5
           fi
         fi
       fi

@@ -161,7 +161,7 @@ hcy_sec_all_failed() {   # <schema> <log_file>
     processed=$((processed + p))
     skipped=$((skipped + s))
     failed=$((failed + f))
-  done < <(grep -oE "Document ETL completed: [0-9]+ processed, [0-9]+ skipped, [0-9]+ failed" "$log_file" \
+  done < <(grep -a -oE "Document ETL completed: [0-9]+ processed, [0-9]+ skipped, [0-9]+ failed" "$log_file" \
             | sed -E 's/.*completed: ([0-9]+) processed, ([0-9]+) skipped, ([0-9]+) failed/\1 \2 \3/')
   [ "$found" -eq 1 ] || return 1
   [ "$processed" -eq 0 ] && [ "$skipped" -eq 0 ] && [ "$failed" -gt 0 ]

@@ -241,7 +241,7 @@ for entry in "${TABLES[@]}"; do
   rc=$?
   set -e
 
-  grep -vE "^log4j:|WARN.*hadoop|WARN.*Metrics|^$" "$LOG" | tail -40 || true
+  grep -a -vE "^log4j:|WARN.*hadoop|WARN.*Metrics|^$" "$LOG" | tail -40 || true
 
   elapsed=$(( $(date +%s) - started ))
   if [ $rc -eq 0 ]; then
