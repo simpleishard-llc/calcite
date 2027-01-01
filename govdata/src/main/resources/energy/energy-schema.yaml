@@ -5156,8 +5156,10 @@ partitionedTables:
     columns:
       - name: rpt_period
         type: string
-        nullable: false
-        comment: Reporting period in YYYYMM format
+        nullable: true
+        comment: >
+          Reporting period in YYYYMM format. Null for April 2010, whose source file has no such
+          column; import_year and import_month are always set.
       - name: import_year
         type: integer
         nullable: false
@@ -5176,8 +5178,10 @@ partitionedTables:
         comment: Country of origin name
       - name: origin_country_code
         type: integer
-        nullable: false
-        comment: EIA country code for the origin country
+        nullable: true
+        comment: >
+          EIA numeric country code for the origin country. Null for May 2018, whose source file
+          carries letter codes; origin_country is set.
       - name: entry_port_code
         type: string
         nullable: true
@@ -5200,8 +5204,8 @@ partitionedTables:
         comment: Company receiving the crude at the destination
       - name: refinery_site_id
         type: integer
-        nullable: false
-        comment: EIA refinery site identifier
+        nullable: true
+        comment: EIA refinery site identifier. Null before 2014, when the source files do not carry it.
       - name: refinery_site_name
         type: string
         nullable: true
