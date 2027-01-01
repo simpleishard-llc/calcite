@@ -91,19 +91,35 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
       throw new IllegalStateException("income_limits_county requires a source rateLimit");
     }
     String listUrl = context.getUrl();
-    int marker = listUrl.indexOf(API_MARKER);
-    if (marker < 0) {
-      throw new IOException("income_limits_county: unexpected HUD URL (no " + API_MARKER + "): " + listUrl);
-    }
-    String dataBase = listUrl.substring(0, marker + API_MARKER.length()) + "il/data/";
+    String dataBase = dataBase(listUrl);
 
     List<String> areaCodes = fetchAreaCodes(listUrl, auth, state, year, rateLimit);
     LOGGER.info("income_limits_county[{},{}]: {} HUD areas", year, state, areaCodes.size());
     return new CountyIlIterator(areaCodes, dataBase, auth, year, state, rateLimit);
   }
 
+  /** The {@code il/data/} prefix belonging to an area-list URL. */
+  static String dataBase(String listUrl) throws IOException {
+    int marker = listUrl.indexOf(API_MARKER);
+    if (marker < 0) {
+      throw new IOException("income_limits_county: unexpected HUD URL (no " + API_MARKER + "): " + listUrl);
+    }
+    return listUrl.substring(0, marker + API_MARKER.length()) + "il/data/";
+  }
+
+  /** The row of one area, or null when HUD publishes no record for it. */
+  Map<String, Object> fetchArea(String dataBase, String fips, String year, String auth,
+      HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
+    String body = get(dataBase + fips + "?year=" + year, auth, rateLimit);
+    if (body == null) {
+      return null;
+    }
+    JsonNode data = MAPPER.readTree(body).path("data");
+    return data.isMissingNode() || data.isNull() ? null : mapRow(fips, data);
+  }
+
   /** Reads the state's HUD area list (a bare JSON array of {@code {fips_code,...}}). */
-  private List<String> fetchAreaCodes(String listUrl, String auth, String state, String year,
+  List<String> fetchAreaCodes(String listUrl, String auth, String state, String year,
       HttpSourceConfig.RateLimitConfig rateLimit) throws IOException {
     String body = get(listUrl, auth, rateLimit);
     if (body == null) {
@@ -234,6 +250,22 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     }
   }
 
+  private static Map<String, Object> mapRow(String fips, JsonNode data) {
+    Map<String, Object> row = new LinkedHashMap<String, Object>();
+    row.put("state_fips", fips.length() >= 2 ? fips.substring(0, 2) : null);
+    row.put("county_fips", fips.length() >= 5 ? fips.substring(0, 5) : null);
+    row.put("hud_area_code", fips);
+    row.put("county_name", text(data, "county_name"));
+    row.put("metro_status", text(data, "metro_status"));
+    row.put("metro_name", text(data, "metro_name"));
+    row.put("area_name", text(data, "area_name"));
+    row.put("median_income", intg(data.path("median_income")));
+    row.put("il30_4person", intg(data.path("extremely_low").path("il30_p4")));
+    row.put("il50_4person", intg(data.path("very_low").path("il50_p4")));
+    row.put("il80_4person", intg(data.path("low").path("il80_p4")));
+    return row;
+  }
+
   /** Lazily fetches {@code il/data/{area}} for each area code, one row per area. */
   private final class CountyIlIterator implements Iterator<Map<String, Object>> {
     private final List<String> areaCodes;
@@ -261,37 +293,15 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
       while (pos < areaCodes.size()) {
         String fips = areaCodes.get(pos++);
         try {
-          String body = get(dataBase + fips + "?year=" + year, auth, rateLimit);
-          if (body == null) {
-            continue;
+          nextRow = fetchArea(dataBase, fips, year, auth, rateLimit);
+          if (nextRow != null) {
+            return;
           }
-          JsonNode data = MAPPER.readTree(body).path("data");
-          if (data.isMissingNode() || data.isNull()) {
-            continue;
-          }
-          nextRow = mapRow(fips, data);
-          return;
         } catch (IOException e) {
           throw new RuntimeException("income_limits_county[" + year + "," + state
               + "]: il/data fetch failed for " + fips, e);
         }
       }
-    }
-
-    private Map<String, Object> mapRow(String fips, JsonNode data) {
-      Map<String, Object> row = new LinkedHashMap<String, Object>();
-      row.put("state_fips", fips.length() >= 2 ? fips.substring(0, 2) : null);
-      row.put("county_fips", fips.length() >= 5 ? fips.substring(0, 5) : null);
-      row.put("hud_area_code", fips);
-      row.put("county_name", text(data, "county_name"));
-      row.put("metro_status", text(data, "metro_status"));
-      row.put("metro_name", text(data, "metro_name"));
-      row.put("area_name", text(data, "area_name"));
-      row.put("median_income", intg(data.path("median_income")));
-      row.put("il30_4person", intg(data.path("extremely_low").path("il30_p4")));
-      row.put("il50_4person", intg(data.path("very_low").path("il50_p4")));
-      row.put("il80_4person", intg(data.path("low").path("il80_p4")));
-      return row;
     }
 
     @Override public boolean hasNext() {

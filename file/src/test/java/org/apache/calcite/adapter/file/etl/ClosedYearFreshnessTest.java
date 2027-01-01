@@ -334,6 +334,76 @@ public class ClosedYearFreshnessTest {
     assertEquals(Collections.singleton(2021), closed);
   }
 
+  @Test void anUnchangedYearIsSkippedWholeByItsChangeDetector() throws IOException {
+    EtlPipelineConfig config = detectedTable(null);
+    run(config);
+    assertEquals(new TreeSet<String>(Arrays.asList("2025/A", "2025/B", "2026/A", "2026/B")),
+        seen.writtenUnits);
+    seen.clear();
+
+    EtlResult result = run(config);
+
+    assertTrue(result.isSkippedEntirePipeline());
+    seen.assertUntouched();
+  }
+
+  @Test void aChangedYearIsReloadedWhole() throws IOException {
+    EtlPipelineConfig config = detectedTable(null);
+    run(config);
+    seen.clear();
+    Detector.signals.put(2026, "v2");
+
+    run(config);
+
+    assertEquals(new TreeSet<String>(Arrays.asList("2026/A", "2026/B")), seen.writtenUnits);
+    seen.clear();
+
+    run(config);
+
+    seen.assertUntouched();
+  }
+
+  @Test void anOldLoadIsRepeatedWhateverTheDetectorSays() throws IOException {
+    EtlPipelineConfig config = detectedTable(30);
+    run(config);
+    seen.clear();
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 7, 14));
+    run(config);
+    seen.assertUntouched();
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 7, 15));
+
+    run(config);
+
+    assertEquals(years(2025, 2026), seen.written);
+  }
+
+  @Test void aFailedReloadIsRepeatedOnTheNextRun() throws IOException {
+    EtlPipelineConfig config = detectedTable(null);
+    run(config);
+    seen.clear();
+    Detector.signals.put(2026, "v2");
+    seen.failing.add("2026/B");
+    run(config);
+    seen.clear();
+    seen.failing.clear();
+
+    run(config);
+
+    assertTrue(seen.writtenUnits.containsAll(Arrays.asList("2026/A", "2026/B")));
+  }
+
+  @Test void aForcedRunRecordsWhatItLoaded() throws IOException {
+    EtlPipelineConfig config = detectedTable(30);
+    System.setProperty("GOVDATA_FORCE_REPROCESS_TABLES", PIPE);
+    run(config);
+    System.clearProperty("GOVDATA_FORCE_REPROCESS_TABLES");
+    seen.clear();
+
+    run(config);
+
+    seen.assertUntouched();
+  }
+
   // ===== Fixtures =====
 
   private EtlResult run(final EtlPipelineConfig config) throws IOException {
@@ -472,6 +542,35 @@ public class ClosedYearFreshnessTest {
         .freshness(FreshnessConfig.fromMap(freshness))
         .lookbackPeriods(lookback)
         .build();
+  }
+
+  /** Two states for each of 2025 and 2026, checked by {@link Detector}. */
+  private EtlPipelineConfig detectedTable(Integer fullReloadDays) {
+    Detector.signals.clear();
+    Map<String, Object> detection = new HashMap<String, Object>();
+    detection.put("detector", Detector.class.getName());
+    detection.put("fullReloadDays", fullReloadDays);
+    EtlPipelineConfig base = stateTable(2025, 2026);
+    return EtlPipelineConfig.builder()
+        .name(PIPE)
+        .source(base.getSource())
+        .dimensions(base.getDimensions())
+        .materialize(base.getMaterialize())
+        .lookbackPeriods(2)
+        .changeDetection(ChangeDetectionConfig.fromMap(PIPE, detection))
+        .build();
+  }
+
+  /** Compares a per-year signal the test sets with the one recorded at the last load. */
+  public static final class Detector implements PartitionChangeDetector {
+    static final Map<Integer, String> signals = new ConcurrentHashMap<Integer, String>();
+
+    @Override public Result check(Request request) {
+      String signal = signals.containsKey(request.year()) ? signals.get(request.year()) : "v1";
+      Map<String, String> tokens = Collections.singletonMap("signal", signal);
+      return signal.equals(request.token("signal"))
+          ? Result.unchanged("same signal", tokens) : Result.changed("new signal", tokens);
+    }
   }
 
   /** What a run asked of the source, the raw cache and the writer. */
