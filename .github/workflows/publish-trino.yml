@@ -104,10 +104,14 @@ jobs:
         # pgwire-file bundle, 2026-09-21 — see pgwire-adapters-release.yml's own CVE step) is
         # its own separate remediation effort, out of scope for wiring up the gate itself.
         run: |
-          grype "${{ steps.jar.outputs.path }}" -c .grype.yaml \
-            -o json --file "${{ matrix.artifact }}-cve-report.json" --fail-on critical
+          if ! grype "${{ steps.jar.outputs.path }}" -c .grype.yaml \
+              -o json --file "${{ matrix.artifact }}-cve-report.json" --fail-on critical; then
+            .github/scripts/print-critical-cves.sh "${{ matrix.artifact }}-cve-report.json"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ${{ matrix.artifact }}-sbom-and-scan
           path: |
