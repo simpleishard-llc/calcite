@@ -3728,27 +3728,29 @@ public class EtlPipeline {
     }
     org.apache.iceberg.Table table =
         IcebergCatalogManager.loadTable(buildIcebergCatalogConfig(materialize), tableId);
-    org.apache.iceberg.types.Types.NestedField yearField = table.schema().findField("year");
-    if (yearField == null) {
-      throw new IllegalStateException("changeDetection needs a 'year' column in " + tableId);
-    }
-    Object yearValue = yearField.type().typeId() == org.apache.iceberg.types.Type.TypeID.STRING
-        ? (Object) String.valueOf(year) : (Object) Integer.valueOf(year);
-    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-    try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.data.Record> records =
-             org.apache.iceberg.data.IcebergGenerics.read(table)
-                 .where(org.apache.iceberg.expressions.Expressions.equal("year", yearValue))
-                 .select(columns.toArray(new String[0]))
-                 .build()) {
-      for (org.apache.iceberg.data.Record record : records) {
-        Map<String, Object> row = new LinkedHashMap<String, Object>();
-        for (String column : columns) {
-          row.put(column, record.getField(column));
-        }
-        rows.add(row);
+    try (org.apache.iceberg.io.FileIO io = table.io()) {
+      org.apache.iceberg.types.Types.NestedField yearField = table.schema().findField("year");
+      if (yearField == null) {
+        throw new IllegalStateException("changeDetection needs a 'year' column in " + tableId);
       }
+      Object yearValue = yearField.type().typeId() == org.apache.iceberg.types.Type.TypeID.STRING
+          ? (Object) String.valueOf(year) : (Object) Integer.valueOf(year);
+      List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+      try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.data.Record> records =
+               org.apache.iceberg.data.IcebergGenerics.read(table)
+                   .where(org.apache.iceberg.expressions.Expressions.equal("year", yearValue))
+                   .select(columns.toArray(new String[0]))
+                   .build()) {
+        for (org.apache.iceberg.data.Record record : records) {
+          Map<String, Object> row = new LinkedHashMap<String, Object>();
+          for (String column : columns) {
+            row.put(column, record.getField(column));
+          }
+          rows.add(row);
+        }
+      }
+      return rows;
     }
-    return rows;
   }
 
   /**
