@@ -2,7 +2,7 @@
 -- U.S. Federal Fiscal Data Quality Checks
 -- Schema: fiscal
 -- Tables: soi_income_by_zip, soi_income_by_county, county_migration_flows,
---         county_migration_totals,
+--         county_migration_totals, state_migration_flows, state_migration_by_income_class,
 --         exempt_org_master, exempt_org_990, exempt_org_990_schedule_h, usaspending_by_agency,
 --         usaspending_account_balances,
 --         usaspending_by_state, usaspending_by_district,
@@ -493,6 +493,150 @@ FROM (SELECT COUNT(DISTINCT year) AS n_years,
              COALESCE(SUM(CASE WHEN direction = 'inflow' THEN agi ELSE -agi END), 0) AS net
       FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true)
       WHERE state_fips = '51' AND bucket = 'total_us' AND CAST(year AS INTEGER) = 2023);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: state_migration_flows (partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T2_row_count',
+  CASE WHEN n >= 5000 THEN 'pass' ELSE 'fail' END, n, 5000, 'Expected >=5000 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true))
+    -- suppressed is constant false in the recent pairs: the IRS withheld no state cell in 2022-23 or 2023-24
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year', 'suppressed')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true)
+      WHERE state_fips IS NULL OR direction IS NULL OR bucket IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips, direction, bucket, partner_state_fips) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips, direction, bucket, partner_state_fips
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T8_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Negative counts, unknown bucket, or partner present/absent against the bucket'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true)
+      WHERE num_returns < 0 OR num_individuals < 0 OR (bucket = 'state') = (partner_state_fips IS NULL)
+         OR partner_state_fips = state_fips
+         OR bucket NOT IN ('state', 'total_us_and_foreign', 'total_us', 'total_same_state', 'total_foreign', 'non_migrants'));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T8_state_coverage',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'State-year-directions without a total_us row (51 states and DC each way)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, direction FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true)
+      WHERE bucket = 'total_us' GROUP BY year, direction HAVING COUNT(*) <> 51));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T8_wa_2024',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Washington 2023-24 published totals (115829 in, 107547 out, net AGI -184688 thousand)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT
+        SUM(num_returns) FILTER (WHERE direction = 'inflow') AS i,
+        SUM(num_returns) FILTER (WHERE direction = 'outflow') AS o,
+        SUM(CASE WHEN direction = 'inflow' THEN agi ELSE -agi END) AS net
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true)
+      WHERE year = 2024 AND state_fips = '53' AND bucket = 'total_us')
+    WHERE i IS DISTINCT FROM 115829 OR o IS DISTINCT FROM 107547 OR net IS DISTINCT FROM -184688);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_flows', 'T8_partner_sum',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'State-year-directions whose partner rows exceed the published total_us returns'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips, direction FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_flows', allow_moved_paths := true)
+      WHERE bucket IN ('state', 'total_us') GROUP BY 1, 2, 3
+      HAVING SUM(num_returns) FILTER (WHERE bucket = 'state') > SUM(num_returns) FILTER (WHERE bucket = 'total_us')));
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: state_migration_by_income_class (partition cols: type, year)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Row count from iceberg_scan'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T2_row_count',
+  CASE WHEN n >= 14280 THEN 'pass' ELSE 'fail' END, n, 14280, 'Expected >=14280 rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true));
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T4_all_null_cols',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No fully-null columns' ELSE 'Fully-null columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true))
+    WHERE null_percentage = 100.0 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T5_all_same_value',
+  CASE WHEN cnt = 0 THEN 'pass' ELSE 'warn' END, cnt, 0, CASE WHEN cnt = 0 THEN 'No single-value columns' ELSE 'Single-value columns: ' || cols END
+FROM (SELECT COUNT(*) AS cnt, STRING_AGG(column_name, ', ') AS cols
+  FROM (SELECT column_name FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true))
+    WHERE approx_unique <= 1 AND column_name NOT IN ('type', 'year')));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T6_pk_nulls',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'NULL key rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true)
+      WHERE state_fips IS NULL OR agi_stub IS NULL OR age_stub IS NULL OR flow IS NULL);
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T7_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Duplicate (year, state_fips, agi_stub, age_stub, flow) keys'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips, agi_stub, age_stub, flow
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true) GROUP BY ALL HAVING COUNT(*) > 1));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T8_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Negative or null counts, or a class code out of range'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true)
+      WHERE num_returns IS NULL OR num_returns < 0 OR num_individuals IS NULL OR num_individuals < 0
+         OR agi_stub NOT BETWEEN 0 AND 7 OR age_stub NOT BETWEEN 0 AND 6
+         OR flow NOT IN ('total', 'non_migrants', 'outflow', 'inflow', 'same_state'));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T8_rows_per_year',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Years without 14280 rows (51 x 8 AGI x 7 age x 5 flows)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true) GROUP BY year HAVING COUNT(*) <> 14280));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T8_agi_classes_add_up',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Groups whose class 0 returns differ from the sum of AGI classes 1-7'
+FROM (SELECT COUNT(*) AS n FROM (SELECT year, state_fips, age_stub, flow FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true)
+      GROUP BY 1, 2, 3, 4
+      HAVING SUM(num_returns) FILTER (WHERE agi_stub = 0) IS DISTINCT FROM SUM(num_returns) FILTER (WHERE agi_stub > 0)));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'state_migration_by_income_class', 'T8_wa_2024_top_class',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Washington 2023-24 net AGI of $200,000 and up movers (-848389 thousand)'
+FROM (SELECT COUNT(*) AS n FROM (SELECT
+        SUM(CASE flow WHEN 'inflow' THEN agi_year2 WHEN 'outflow' THEN -agi_year2 END) AS net
+      FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/state_migration_by_income_class', allow_moved_paths := true)
+      WHERE year = 2024 AND state_fips = '53' AND agi_stub = 7 AND age_stub = 0)
+    WHERE net IS DISTINCT FROM -848389);
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: exempt_org_master (IRS EO BMF snapshot; partition col: type)
