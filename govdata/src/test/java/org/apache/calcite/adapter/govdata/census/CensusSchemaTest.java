@@ -102,6 +102,7 @@ public class CensusSchemaTest {
       "acs1_living_arrangements",
       "acs_language_detail",
       "acs1_language_detail",
+      "acs1_housing_vacancy",
       "acs1_program_receipt_by_nativity",
       "acs1_health_coverage_by_citizenship",
       // Decennial Census
@@ -534,7 +535,7 @@ public class CensusSchemaTest {
           "acs_income_distribution", "acs_race_ethnicity", "acs_age",
           "acs1_population", "acs1_income", "acs1_real_estate_taxes", "acs1_nativity",
           "acs_living_arrangements", "acs1_living_arrangements",
-          "acs_language_detail", "acs1_language_detail",
+          "acs_language_detail", "acs1_language_detail", "acs1_housing_vacancy",
           "acs1_program_receipt_by_nativity", "acs1_health_coverage_by_citizenship",
           "decennial_population", "decennial_housing",
           "economic_census", "cbp_establishments", "pep_population",

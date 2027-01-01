@@ -58,6 +58,7 @@ TABLES=(
   "acs1_living_arrangements|s3a://govdata-parquet-v1/census|3"
   "acs_language_detail|s3a://govdata-parquet-v1/census|3"
   "acs1_language_detail|s3a://govdata-parquet-v1/census|3"
+  "acs1_housing_vacancy|s3a://govdata-parquet-v1/census|3"
   "acs1_program_receipt_by_nativity|s3a://govdata-parquet-v1/census|3"
   "acs1_health_coverage_by_citizenship|s3a://govdata-parquet-v1/census|3"
   # Econ

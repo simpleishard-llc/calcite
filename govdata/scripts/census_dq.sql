@@ -103,6 +103,7 @@ INSERT INTO dq_existence_counts SELECT 'acs1_foreign_born_origin', (SELECT COUNT
 INSERT INTO dq_existence_counts SELECT 'acs_foreign_born_origin', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs_language_detail', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_language_detail', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_language_detail', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_language_detail', allow_moved_paths := true) LIMIT 1) t);
+INSERT INTO dq_existence_counts SELECT 'acs1_housing_vacancy', (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_program_receipt_by_nativity',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_program_receipt_by_nativity',             allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'acs1_health_coverage_by_citizenship',            (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_health_coverage_by_citizenship',             allow_moved_paths := true) LIMIT 1) t);
 INSERT INTO dq_existence_counts SELECT 'economic_census',         (SELECT COUNT(*) FROM (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/economic_census',         allow_moved_paths := true) LIMIT 1) t);
@@ -205,6 +206,7 @@ INSERT INTO dq_row_count_counts SELECT 'acs1_foreign_born_origin', (SELECT COUNT
 INSERT INTO dq_row_count_counts SELECT 'acs_foreign_born_origin', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)), 20000;
 INSERT INTO dq_row_count_counts SELECT 'acs_language_detail', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_language_detail', allow_moved_paths := true)), 4000;
 INSERT INTO dq_row_count_counts SELECT 'acs1_language_detail', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_language_detail', allow_moved_paths := true)), 3000;
+INSERT INTO dq_row_count_counts SELECT 'acs1_housing_vacancy', (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true)), 900;  -- ~570 geographies x >=2 vintages in a DQ window
 INSERT INTO dq_row_count_counts SELECT 'acs1_program_receipt_by_nativity',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_program_receipt_by_nativity',             allow_moved_paths := true)), 100;  -- 53 geographies x >=2 vintages in a DQ window
 INSERT INTO dq_row_count_counts SELECT 'acs1_health_coverage_by_citizenship',            (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_health_coverage_by_citizenship',             allow_moved_paths := true)), 100;  -- 53 geographies x >=2 vintages in a DQ window
 INSERT INTO dq_row_count_counts SELECT 'economic_census',         (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/economic_census',         allow_moved_paths := true)), 5000;
@@ -305,6 +307,7 @@ SELECT 'acs1_foreign_born_origin' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ
 SELECT 'acs_foreign_born_origin' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs_language_detail' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_language_detail', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_language_detail' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_language_detail', allow_moved_paths := true) LIMIT 1;
+SELECT 'acs1_housing_vacancy' AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_program_receipt_by_nativity'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_program_receipt_by_nativity',            allow_moved_paths := true) LIMIT 1;
 SELECT 'acs1_health_coverage_by_citizenship'            AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_health_coverage_by_citizenship',            allow_moved_paths := true) LIMIT 1;
 SELECT 'economic_census'        AS tbl, * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/economic_census',        allow_moved_paths := true) LIMIT 1;
@@ -397,6 +400,7 @@ INSERT INTO dq_results SELECT 'census', 'acs1_foreign_born_origin', 'all_null_co
 INSERT INTO dq_results SELECT 'census', 'acs_foreign_born_origin', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs_language_detail', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_language_detail', allow_moved_paths := true)) WHERE null_percentage = 100.0 AND column_name NOT IN ('county_fips', 'cbsa_code');
 INSERT INTO dq_results SELECT 'census', 'acs1_language_detail', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_language_detail', allow_moved_paths := true)) WHERE null_percentage = 100.0;
+INSERT INTO dq_results SELECT 'census', 'acs1_housing_vacancy', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_program_receipt_by_nativity', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_program_receipt_by_nativity', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'acs1_health_coverage_by_citizenship', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_health_coverage_by_citizenship', allow_moved_paths := true)) WHERE null_percentage = 100.0;
 INSERT INTO dq_results SELECT 'census', 'economic_census', 'all_null_cols', 'fail', column_name, '< 100% null', 'column is entirely NULL — likely a schema or ingestion bug' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/economic_census', allow_moved_paths := true)) WHERE null_percentage = 100.0;
@@ -491,6 +495,7 @@ INSERT INTO dq_results SELECT 'census', 'acs1_foreign_born_origin', 'all_same_va
 INSERT INTO dq_results SELECT 'census', 'acs_foreign_born_origin', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_foreign_born_origin', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs_language_detail', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_language_detail', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'category_scheme');
 INSERT INTO dq_results SELECT 'census', 'acs1_language_detail', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_language_detail', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'category_scheme');
+INSERT INTO dq_results SELECT 'census', 'acs1_housing_vacancy', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name NOT IN ('type', 'category_scheme');
 INSERT INTO dq_results SELECT 'census', 'acs1_program_receipt_by_nativity', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_program_receipt_by_nativity', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'acs1_health_coverage_by_citizenship', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_health_coverage_by_citizenship', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
 INSERT INTO dq_results SELECT 'census', 'economic_census', 'all_same_value', 'warn', column_name, '> 1 distinct value', 'column has only 1 distinct value — may be a constant or ingestion issue' FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/economic_census', allow_moved_paths := true)) WHERE approx_unique <= 1 AND null_percentage < 100.0 AND column_name <> 'type';
@@ -1820,6 +1825,51 @@ FROM (
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs_mortgage_status', allow_moved_paths := true)
   WHERE owner_occupied_units IS NOT NULL AND units_with_mortgage IS NOT NULL AND units_without_mortgage IS NOT NULL
     AND units_with_mortgage + units_without_mortgage != owner_occupied_units
+);
+
+-- acs1_housing_vacancy (B25004 / B25003)
+INSERT INTO dq_results
+SELECT
+  'census', 'acs1_housing_vacancy', 'pk_duplication',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(COUNT(*) AS VARCHAR), '0',
+  'duplicate (year, geography, geo_name) keys'
+FROM (
+  SELECT year, geography, geo_name FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true)
+  GROUP BY year, geography, geo_name HAVING COUNT(*) > 1
+);
+
+INSERT INTO dq_results
+SELECT
+  'census', 'acs1_housing_vacancy', 'expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '0',
+  'rows where the seven B25004 reasons do not add up to total_vacant, owner + renter differs from occupied_units, a vacancy rate is outside 0-100, or a metro row lacks cbsa_code'
+FROM (
+  SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true)
+  WHERE total_vacant != for_rent + rented_not_occupied + for_sale_only + sold_not_occupied
+      + seasonal + migrant_workers + other_vacant
+    OR occupied_units != owner_occupied + renter_occupied
+    OR rental_vacancy_rate NOT BETWEEN 0 AND 100
+    OR homeowner_vacancy_rate NOT BETWEEN 0 AND 100
+    OR (geography = 'metro' AND cbsa_code IS NULL)
+);
+
+INSERT INTO dq_results
+SELECT
+  'census', 'acs1_housing_vacancy', 'expected_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  CAST(n AS VARCHAR), '0',
+  'year partitions without exactly one national row, at least 50 state rows and at least 400 metro rows, or a national rental rate outside 3-15 percent or homeowner rate outside 0.4-4 percent'
+FROM (
+  SELECT COUNT(*) AS n FROM (
+    SELECT year FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/census/acs1_housing_vacancy', allow_moved_paths := true) GROUP BY year
+    HAVING COUNT(*) FILTER (WHERE geography = 'us') != 1
+      OR COUNT(*) FILTER (WHERE geography = 'state') < 50
+      OR COUNT(*) FILTER (WHERE geography = 'metro') < 400
+      OR MAX(rental_vacancy_rate) FILTER (WHERE geography = 'us') NOT BETWEEN 3 AND 15
+      OR MAX(homeowner_vacancy_rate) FILTER (WHERE geography = 'us') NOT BETWEEN 0.4 AND 4
+  )
 );
 
 -- acs_language_detail / acs1_language_detail (B16001)
