@@ -5421,23 +5421,13 @@ partitionedTables:
         runCompaction: true
 
   # ==========================================================================
-  # MEDICAID DRUG UTILIZATION — Socrata SODA API, ~2.5M records/year
-  # Default dataset: 2023 data (d890d3a9-6b00-43fd-8b31-fcba4c8e2909)
+  # MEDICAID DRUG UTILIZATION — data.medicaid.gov datastore API, ~5M rows/year
   # ==========================================================================
   - name: medicaid_drug_utilization
-    # CMS adds each quarter to the annual dataset ~3 months after that quarter ends (see
-    # releaseWindow below), so a year is only complete once its Q4 lands the following March.
-    # The hash gate skips the write when the published dataset has not changed.
-    #
-    # One dataset id addresses exactly one year: the configured id serves the whole 5,326,586-row
-    # annual file and every row in it carries the same year (verified live — a year filter for
-    # that year returns the full count, any other year returns 0). There is therefore nothing for
-    # a yearRange dimension to vary: it fanned out N batches that each re-fetched the same single
-    # year, and no request-side filter can narrow them, because the DKAN datastore ignores the
-    # $where parameter outright (verified live: identical 5,326,586 count with and without it).
-    # The fan-out, its incremental filter and the lookbackPeriods period gate that existed to
-    # reopen its in-progress years are all removed as inert. Reaching other years means wiring
-    # their own dataset ids, not filtering this one.
+    # CMS publishes one dataset per year, each under its own id, and one id serves that year only.
+    # The year dimension names the year and MedicaidSdudDatasetResolver reads its id from the
+    # site's catalog. CMS adds each quarter ~3 months after it ends, so a year is complete once
+    # its Q4 lands the following March; the hash gate skips the write when nothing changed.
     # Freshness gate: Medicaid datastore query API has no meaningful Last-Modified, so
     # this hashes the response body post-fetch to skip the materialize/commit when
     # unchanged (fails open on a missing prior token).
@@ -5469,8 +5459,9 @@ partitionedTables:
 
     comment: >
       Medicaid drug utilization and reimbursement by state, drug (NDC), year/quarter,
-      and utilization_type (FFSU fee-for-service vs. MCOU managed care). Composite PK:
-      (state, ndc, year, quarter, utilization_type). Default dataset is 2023 data.
+      and utilization_type (FFSU fee-for-service vs. MCOU managed care), one row per
+      (state, ndc, year, quarter, utilization_type), 2019 onward. The newest year holds only the
+      quarters CMS has published so far.
 
     columns:
       - name: state
@@ -5535,10 +5526,8 @@ partitionedTables:
 
     source:
       type: http
-      # Annual dataset; one UUID per year, all 4 quarters included.
-      # Catalog: GET https://data.medicaid.gov/api/1/metastore/schemas/dataset/items?limit=100&filter[theme]=State+Drug+Utilization
-      # 2023=d890d3a9  2024=61729e5a-7aa8-448c-8903-ba3e0cd0ea3c  2025=158a1baa-5506-400a-8ec3-97756f0b0536
-      url: "https://data.medicaid.gov/api/1/datastore/query/${MEDICAID_DRUG_UTIL_DATASET_ID:d890d3a9-6b00-43fd-8b31-fcba4c8e2909}/0"
+      # Annual dataset; one id per year, all published quarters included.
+      url: "https://data.medicaid.gov/api/1/datastore/query/{dataset_id}/0"
       method: GET
       parameters:
         "limit": "8000"
@@ -5558,22 +5547,25 @@ partitionedTables:
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.health.MedicaidDrugUtilizationResponseTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.health.MedicaidSdudDatasetResolver"
 
-    # No year dimension: the dataset id addresses one year and no request-side filter narrows it,
-    # so a yearRange only re-fetched the same 5.3M rows once per year in the range.
     dimensions:
       type:
         - medicaid_drug_utilization
+      year:
+        type: yearRange
+        start: "${GOVDATA_START_YEAR:2019}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
+        minYear: 2019
+      dataset_id:
+        type: custom
 
     materialize:
       enabled: true
       format: iceberg
       output:
         pattern: "type=medicaid_drug_utilization/year=*/"
-      # year is a partition column but NOT a dimension, so the writer fans each row out by its own
-      # year field rather than by a batch-level value. That keeps the partition honest against the
-      # data instead of against the fetch loop, and means adding a second year's dataset id later
-      # lands it in its own partition rather than replacing this one.
+      # year is a partition column: a run replaces only the years it loaded.
       partition:
         columns: [type, year]
       options:
@@ -5581,6 +5573,8 @@ partitionedTables:
       iceberg:
         <<: *compaction_defaults
         catalogType: hadoop
+        batchPartitionColumns: [year]
+        overwritePartitions: true
         runMaintenance: true
         snapshotRetentionDays: 7
         runCompaction: true
@@ -16057,7 +16051,8 @@ views:
   - name: drug_manufacturer_span
     comment: >
       Connects drug manufacturers across FDA approval, NDC catalog, and Medicaid spend.
-      One row per labeler+application. Enables manufacturer market-size and reach analysis.
+      One row per labeler+application; the Medicaid totals are summed over every loaded year
+      (2019 onward), so use drug_spend_trends for a per-year figure. Enables manufacturer market-size and reach analysis.
     sql: >
       SELECT
         n.labeler_name,
@@ -16075,7 +16070,8 @@ views:
   - name: rxnorm_medicaid_bridge
     comment: >
       Connects RxNorm clinical concepts to Medicaid spending via NDC codes.
-      One row per rxcui — enables clinical terminology to spending analysis.
+      One row per rxcui — enables clinical terminology to spending analysis. The Medicaid totals
+      are summed over every loaded year (2019 onward); use drug_spend_trends for a per-year figure.
     sql: >
       SELECT
         r.rxcui,
