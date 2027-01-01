@@ -14,7 +14,6 @@ import org.apache.calcite.adapter.file.etl.CachingDataProvider;
 import org.apache.calcite.adapter.file.etl.CsvRecordReader;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.RawCache;
-import org.apache.calcite.adapter.govdata.housing.HmdaLoanLevelAggregateProvider.ResumableHttpStream;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,9 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -43,7 +40,8 @@ import java.util.regex.Pattern;
  * row per candidate (or write-in / residual bucket) per party line per state per presidential
  * election.
  *
- * <p>The file is located through the Dataverse dataset API (the latest released version, the one
+ * <p>The file is located through the Dataverse dataset API, asked as {@link DataverseVersionedFile}
+ * describes (the latest released version, the one
  * file named {@code YYYY-YYYY-president.csv}) and downloaded by file id, so a new release (a new file id) is picked up and cached under its own key. The dataset has
  * no guestbook, so the download works without interaction. The parse is strict: the header must
  * carry exactly the fifteen published columns, and any unrecognised boolean, party,
@@ -59,9 +57,6 @@ public class PresidentialStateReturnsProvider implements CachingDataProvider {
       "https://dataverse.harvard.edu/api/datasets/:persistentId?persistentId=doi:10.7910/DVN/42MVDX";
   static final String FILE_URL = "https://dataverse.harvard.edu/api/access/datafile/";
   private static final Pattern FILE_LABEL = Pattern.compile("\\d{4}-\\d{4}-president\\.csv");
-  private static final String USER_AGENT = "Apache-Calcite-GovData/1.0";
-  private static final long BACKOFF_MS = 5_000L;
-  private static final int MAX_ATTEMPTS = 3;
 
   static final String[] HEADERS = {"year", "state", "state_po", "state_fips", "state_cen",
       "state_ic", "office", "candidate", "party_detailed", "writein", "candidatevotes",
@@ -69,42 +64,26 @@ public class PresidentialStateReturnsProvider implements CachingDataProvider {
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
-    byte[] meta = download(DATASET_URL, null, "Dataverse presidential dataset metadata");
-    JsonNode version = latestVersion(new String(meta, StandardCharsets.UTF_8));
-    String release = release(version);
-    String fileId = fileId(version);
-    final String url = FILE_URL + fileId;
-    LOGGER.info("presidential_state_returns: {} from {}", release, url);
-    byte[] csv = download(url, rawCache, "MIT Election Lab presidential returns");
+    DataverseVersionedFile.Content file = DataverseVersionedFile.read(TABLE, DATASET_URL,
+        new DataverseVersionedFile.Selector() {
+          @Override public String fileUrl(String json) throws IOException {
+            return FILE_URL + fileId(latestVersion(json));
+          }
+
+          @Override public String release(String json) throws IOException {
+            return PresidentialStateReturnsProvider.release(latestVersion(json));
+          }
+        }, rawCache, "MIT Election Lab presidential returns");
     List<Map<String, Object>> rows = parse(new BufferedReader(
-        new InputStreamReader(new ByteArrayInputStream(csv), StandardCharsets.UTF_8)),
-        release);
-    LOGGER.info("presidential_state_returns: {} rows", Integer.valueOf(rows.size()));
+        new InputStreamReader(new ByteArrayInputStream(file.bytes), StandardCharsets.UTF_8)),
+        file.release);
+    LOGGER.info("{}: {} rows from {}", TABLE, Integer.valueOf(rows.size()), file.release);
     return rows.iterator();
   }
 
-  private static byte[] download(final String url, RawCache rawCache, final String label)
-      throws IOException {
-    IOException last = null;
-    for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      try (InputStream in = rawCache == null
-              ? ResumableHttpStream.open(label, USER_AGENT, url, BACKOFF_MS)
-              : rawCache.openStream(url,
-                  () -> ResumableHttpStream.open(label, USER_AGENT, url, BACKOFF_MS));
-           ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-        byte[] buf = new byte[1 << 16];
-        int n;
-        while ((n = in.read(buf)) != -1) {
-          out.write(buf, 0, n);
-        }
-        return out.toByteArray();
-      } catch (IOException e) {
-        last = e;
-        LOGGER.warn("presidential_state_returns: attempt {}/{} failed for {}: {}",
-            Integer.valueOf(attempt), Integer.valueOf(MAX_ATTEMPTS), url, e.getMessage());
-      }
-    }
-    throw last;
+  /** A file id is replaced when the file is, so a stored download is current for its key. */
+  @Override public boolean isCacheKeyedByRevision() {
+    return true;
   }
 
   /** The {@code data.latestVersion} node of the Dataverse dataset response; must be RELEASED. */
