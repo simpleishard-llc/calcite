@@ -651,18 +651,7 @@ public class DuckDBJdbcSchemaFactory {
       try {
         setupConn.createStatement().execute("INSTALL httpfs");
         setupConn.createStatement().execute("LOAD httpfs");
-        // httpfs's own retry defaults are too thin for a WAN endpoint (e.g. R2 over the public
-        // internet, vs. a LAN-local mirror): a transient TCP reset/connect failure otherwise
-        // surfaces immediately as "IO Error: Could not establish connection" with no retry.
-        //
-        // A dead connection costs up to (1 + http_retries) x http_timeout plus the backoff
-        // waits before its error surfaces. See DuckDBHttpTimeout for how the timeout is applied.
-        setupConn.createStatement().execute("SET http_retries = 6");
-        setupConn.createStatement().execute("SET http_retry_wait_ms = 500");
-        setupConn.createStatement().execute("SET http_retry_backoff = 2");
-        try (Statement timeoutStmt = setupConn.createStatement()) {
-          DuckDBHttpTimeout.apply(timeoutStmt);
-        }
+        applyHttpSettings(setupConn);
         LOGGER.info("DuckDB httpfs extension installed and loaded for S3 support");
 
         // Configure S3 credentials - check operands first, then environment variables
@@ -1590,6 +1579,7 @@ public class DuckDBJdbcSchemaFactory {
     if (cacheHttpfsLoaded) {
       disableCacheHttpfsOpenFileCaches(conn);
       setCacheHttpfsBlockSize(conn);
+      boundCacheHttpfsFanOut(conn);
     }
     configureCacheHttpfs(conn, aperioDir);
 
@@ -1657,6 +1647,24 @@ public class DuckDBJdbcSchemaFactory {
   }
 
   /**
+   * Sets how long one httpfs request may take and how often it is retried, instance-wide. Queries
+   * run on connections opened after this one, and a plain {@code SET} stays on the connection that
+   * ran it, leaving them DuckDB's defaults: a failure lasting half a second reaches the user.
+   *
+   * <p>A dead connection costs up to (1 + http_retries) x http_timeout plus the backoff waits
+   * before its error surfaces. See {@link DuckDBHttpTimeout} for how the timeout is applied.
+   * httpfs must already be loaded.
+   */
+  static void applyHttpSettings(Connection conn) throws SQLException {
+    try (Statement stmt = conn.createStatement()) {
+      stmt.execute("SET GLOBAL http_retries = 6");
+      stmt.execute("SET GLOBAL http_retry_wait_ms = 500");
+      stmt.execute("SET GLOBAL http_retry_backoff = 2");
+      DuckDBHttpTimeout.apply(stmt);
+    }
+  }
+
+  /**
    * Sets the size of cache_httpfs's data blocks, instance-wide. Every read is rounded out to
    * whole blocks, and a scan of a few columns of a wide table reads one chunk of some tens of KB
    * per column per row group. With blocks near the size of a row group, such a scan downloads
@@ -1667,6 +1675,19 @@ public class DuckDBJdbcSchemaFactory {
       stmt.execute("SET GLOBAL cache_httpfs_cache_block_size = " + CACHE_HTTPFS_BLOCK_SIZE_BYTES);
     } catch (SQLException e) {
       throw new IllegalStateException("Could not set the cache_httpfs block size", e);
+    }
+  }
+
+  /**
+   * Limits how many block requests cache_httpfs has in flight for one read, instance-wide. Its
+   * default is no limit, so one read of a column chunk opens a connection per block and a few
+   * concurrent queries open hundreds, which a home router or a busy host can refuse.
+   */
+  private static void boundCacheHttpfsFanOut(Connection conn) {
+    try (Statement stmt = conn.createStatement()) {
+      stmt.execute("SET GLOBAL cache_httpfs_max_fanout_subrequest = " + CACHE_HTTPFS_MAX_FANOUT);
+    } catch (SQLException e) {
+      throw new IllegalStateException("Could not bound the cache_httpfs request fan-out", e);
     }
   }
 
@@ -1710,6 +1731,8 @@ public class DuckDBJdbcSchemaFactory {
 
   /** Size of one cached data block; see {@link #setCacheHttpfsBlockSize}. */
   private static final int CACHE_HTTPFS_BLOCK_SIZE_BYTES = 64 * 1024;
+
+  private static final int CACHE_HTTPFS_MAX_FANOUT = 16;
 
   /** cache_httpfs directories already purged of stale Iceberg metadata this JVM. */
   private static final Set<String> PURGED_CACHE_DIRS = ConcurrentHashMap.newKeySet();
