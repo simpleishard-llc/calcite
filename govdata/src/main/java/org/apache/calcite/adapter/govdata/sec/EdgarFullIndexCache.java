@@ -27,7 +27,9 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -60,6 +62,13 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
    * builds it after the quarter's first filing day, which follows holidays and weekends.
    */
   private static final int UNPUBLISHED_GRACE_DAYS = 7;
+
+  /**
+   * Days after a quarter ends before its index is taken as final. sec.gov rebuilds the index
+   * nightly with the filings through the previous business day, so a copy taken earlier can lack
+   * the quarter's last filing days.
+   */
+  private static final int INDEX_FINAL_AFTER_DAYS = 7;
 
   /** Map from normalized CIK to list of index entries across all loaded quarters. */
   private final Map<String, List<IndexEntry>> entriesByCik =
@@ -108,7 +117,7 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
   public EdgarFullIndexCache(StorageProvider storageProvider, String cacheBasePath,
       int startYear, int endYear, Set<String> cikFilter) {
     this(storageProvider, cacheBasePath, startYear, endYear, cikFilter,
-        LocalDate.now(java.time.ZoneOffset.UTC), EdgarFullIndexCache::downloadIndex);
+        LocalDate.now(ZoneOffset.UTC), EdgarFullIndexCache::downloadIndex);
   }
 
   /** As the public constructor, with the date and the index download supplied. */
@@ -436,7 +445,8 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
   }
 
   /**
-   * Loads an index from S3 cache, or downloads from EDGAR and caches it.
+   * Loads a completed quarter's index from S3 cache, or downloads it from EDGAR and caches it. A
+   * cached copy is reused only if it was written after the quarter's index became final.
    */
   private String loadOrDownloadIndex(StorageProvider storageProvider, String cacheBasePath,
       int year, int quarter) throws IOException {
@@ -444,9 +454,14 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
         String.format(Locale.ROOT, "full-index/%d/QTR%d/company.idx", year, quarter));
 
     // Check S3 cache first
-    if (storageProvider.exists(cachePath)) {
-      LOGGER.debug("Loading cached index: {}", cachePath);
-      return readFromStorage(storageProvider, cachePath);
+    boolean cached = storageProvider.exists(cachePath);
+    if (cached) {
+      if (isFinalCopy(storageProvider.getMetadata(cachePath).getLastModified(), year, quarter)) {
+        LOGGER.debug("Loading cached index: {}", cachePath);
+        return readFromStorage(storageProvider, cachePath);
+      }
+      LOGGER.info("Cached index was written before the {}Q{} index was final: {}", year, quarter,
+          cachePath);
     }
 
     // Download from EDGAR
@@ -455,6 +470,9 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
 
     String content = indexSource.download(url);
     if (content == null) {
+      if (cached) {
+        throw new IOException("HTTP 404 for an index already downloaded once: " + url);
+      }
       return null;
     }
 
@@ -463,6 +481,12 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
     LOGGER.debug("Cached index to: {}", cachePath);
 
     return content;
+  }
+
+  private boolean isFinalCopy(long writtenMillis, int year, int quarter) {
+    LocalDate nextQuarter = LocalDate.of(year, 3 * (quarter - 1) + 1, 1).plusMonths(3);
+    LocalDate written = Instant.ofEpochMilli(writtenMillis).atZone(ZoneOffset.UTC).toLocalDate();
+    return !written.isBefore(nextQuarter.plusDays(INDEX_FINAL_AFTER_DAYS));
   }
 
   private String readFromStorage(StorageProvider storageProvider, String path) throws IOException {
