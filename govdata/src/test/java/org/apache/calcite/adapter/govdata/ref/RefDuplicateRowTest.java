@@ -67,8 +67,9 @@ class RefDuplicateRowTest {
     try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
          Statement st = conn.createStatement()) {
       st.execute("CREATE TABLE filings (cik VARCHAR, irs_number VARCHAR)");
-      st.execute("INSERT INTO filings VALUES ('0001320695', '362154936'), "
-          + "('0001320695', '362154936'), ('0000000002', '362154936'), ('0000000003', ' ')");
+      st.execute("INSERT INTO filings VALUES ('0001320695', '36-2154936'), "
+          + "('0001320695', '362154936'), ('0000000002', '362154936'), ('0000000003', ' '), "
+          + "('0000000004', '00-0000000')");
       st.execute(EntityBridgeListener.einHubSql("filings"));
       try (ResultSet rs = st.executeQuery("SELECT count(*) FROM ein_hub")) {
         rs.next();

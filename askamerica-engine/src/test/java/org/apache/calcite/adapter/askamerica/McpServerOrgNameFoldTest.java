@@ -30,12 +30,12 @@ class McpServerOrgNameFoldTest {
 
   @Test void accentedLatinLettersFold() {
     assertEquals("nestle", McpServer.normalizeOrgName("Nestl\u00e9"));
-    assertEquals("societe generale",
+    assertEquals("societe generale sa",
         McpServer.normalizeOrgName("Soci\u00e9t\u00e9 G\u00e9n\u00e9rale SA"));
     assertEquals("societe", McpServer.normalizeOrgName("Socie\u0301te\u0301"));
-    assertEquals("obb", McpServer.normalizeOrgName("\u00d6BB AG"));
+    assertEquals("obb ag", McpServer.normalizeOrgName("\u00d6BB AG"));
     assertEquals("orsted", McpServer.normalizeOrgName("\u00d8rsted"));
-    assertEquals("strasse", McpServer.normalizeOrgName("Stra\u00dfe GmbH"));
+    assertEquals("strasse gmbh", McpServer.normalizeOrgName("Stra\u00dfe GmbH"));
   }
 
   @Test void otherScriptsKeepTheirLetters() {
@@ -48,5 +48,14 @@ class McpServerOrgNameFoldTest {
     // Vowel signs are marks, not punctuation.
     assertEquals("\u091f\u093e\u091f\u093e",
         McpServer.normalizeOrgName("\u091f\u093e\u091f\u093e"));
+  }
+
+  @Test void onlyLegalFormEndingsAreRemoved() {
+    assertEquals("apple", McpServer.normalizeOrgName("The Apple, Inc."));
+    assertEquals("apple trust", McpServer.normalizeOrgName("Apple Trust"));
+    assertEquals("blackstone group", McpServer.normalizeOrgName("Blackstone Group L.P."));
+    assertEquals("bank of america na", McpServer.normalizeOrgName("Bank of America, N.A."));
+    assertEquals("bank of america na",
+        McpServer.normalizeOrgName("Bank of America, National Association"));
   }
 }

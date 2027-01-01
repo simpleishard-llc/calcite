@@ -30,10 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The entity bridge is a function of its input rows: reading the same rows in another order
- * gives the same raw name, the same person/business routing and the same fuzzy candidate.
+ * gives the same raw name and the same candidates. A candidate is an entity with the same words.
  */
 @Tag("unit")
 class EntityBridgeDeterminismTest {
+
+  private static final String CARRIERS =
+      "dot_number VARCHAR, carrier_name VARCHAR, phy_city VARCHAR";
 
   private static void execute(Connection conn, String sql) throws SQLException {
     try (Statement st = conn.createStatement()) {
@@ -88,7 +91,8 @@ class EntityBridgeDeterminismTest {
       List<String> sourceRows, List<String> gleifRows) throws Exception {
     try (Connection conn = DriverManager.getConnection("jdbc:duckdb:")) {
       EntityBridgeListener.createMacros(conn);
-      table(conn, "gleif", "lei VARCHAR, legal_name VARCHAR, last_update VARCHAR", gleifRows);
+      table(conn, "gleif", "lei VARCHAR, legal_name VARCHAR, last_update VARCHAR, "
+          + "headquarters_city VARCHAR", gleifRows);
       EntityBridgeListener.stageGleifFrom(conn, "gleif");
       execute(conn, "CREATE TABLE ein_hub (cik VARCHAR, irs_number VARCHAR)");
       execute(conn, "CREATE TABLE gleif_cik (lei VARCHAR, cik VARCHAR)");
@@ -110,7 +114,7 @@ class EntityBridgeDeterminismTest {
     List<String> rows = Arrays.asList(
         "('0001588238','Rice Energy Inc.')", "('0001588238','EQT RE, LLC')");
     List<String> gleif = Arrays.asList(
-        "('LEI-EQT','EQT RE, LLC','2020')", "('LEI-RICE','Rice Energy Inc.','2020')");
+        "('LEI-EQT','EQT RE, LLC','2020',NULL)", "('LEI-RICE','Rice Energy Inc.','2020',NULL)");
     String columns = "reporting_person_cik VARCHAR, reporting_person_name VARCHAR";
 
     List<String> first = orgBridge("sec_reporting_person_cik", columns, rows, gleif);
@@ -125,7 +129,7 @@ class EntityBridgeDeterminismTest {
         "('7','Alpha Capital LLC','2025-Q4')", "('7','Beta Capital LLC','2025-Q4')",
         "('7','Zulu Capital LLC','2025-Q3')", "('7','Zzz Capital LLC',NULL)");
     String columns = "manager_cik VARCHAR, manager_name VARCHAR, report_period VARCHAR";
-    List<String> gleif = Arrays.asList("('LEI-X','Unrelated Company','2020')");
+    List<String> gleif = Arrays.asList("('LEI-X','Unrelated Company','2020',NULL)");
 
     List<String> first = orgBridge("sec_manager_cik", columns, rows, gleif);
 
@@ -133,43 +137,102 @@ class EntityBridgeDeterminismTest {
     assertTrue(first.get(0).startsWith("7|Beta Capital LLC|"), first.toString());
   }
 
-  @Test void eachSpellingIsRoutedByItsOwnShape() throws Exception {
-    // "A FAMILY TREE" is person-shaped and "FAMILY TREE LLC" is not; both normalize alike.
-    List<String> rows = Arrays.asList("('1','A FAMILY TREE')", "('2','FAMILY TREE LLC')");
-    List<String> gleif = Arrays.asList(
-        "('LEI-BUSINESS','Family Trees','2020')", "('LEI-PERSON','Familys Tree','2020')");
-    String columns = "dot_number VARCHAR, carrier_name VARCHAR";
-
-    List<String> first = orgBridge("fmcsa_dot_number", columns, rows, gleif);
-
-    assertEquals(first, orgBridge("fmcsa_dot_number", columns, reversed(rows), reversed(gleif)));
-    assertEquals(Arrays.asList(
-        "1|A FAMILY TREE|LEI-PERSON|fuzzy|high",
-        "2|FAMILY TREE LLC|LEI-BUSINESS|fuzzy|high"), first);
-  }
-
   @Test void anExactMatchHoldsForEverySpellingAndStaysUnambiguous() throws Exception {
-    List<String> rows = Arrays.asList("('1','A FAMILY TREE')", "('2','FAMILY TREE LLC')");
-    List<String> gleif = Arrays.asList("('LEI-ONE','Family Tree','2020')");
-    String columns = "dot_number VARCHAR, carrier_name VARCHAR";
+    List<String> rows = Arrays.asList(
+        "('1','Family Tree',NULL)", "('2','FAMILY TREE LLC',NULL)");
+    List<String> gleif = Arrays.asList("('LEI-ONE','Family Tree','2020',NULL)");
 
     assertEquals(Arrays.asList(
-        "1|A FAMILY TREE|LEI-ONE|exact_normalized|high",
+        "1|Family Tree|LEI-ONE|exact_normalized|high",
         "2|FAMILY TREE LLC|LEI-ONE|exact_normalized|high"),
-        orgBridge("fmcsa_dot_number", columns, rows, gleif));
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
   }
 
-  @Test void tiedFuzzyCandidatesResolveToTheSmallestLei() throws Exception {
-    List<String> rows = Arrays.asList("('1','Northwind Logistics Services LLC')");
+  @Test void aWordOnOneSideOnlyIsNeverAMatch() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','BANK OF TEXAS',NULL)", "('2','BANK OF ALABAMA',NULL)",
+        "('3','Apple Inc.',NULL)", "('4','Rice Energy Partners LLC',NULL)");
     List<String> gleif = Arrays.asList(
-        "('LEI-B','Northwind Logistics Servicez','2020')",
-        "('LEI-A','Northwind Logistics Servicex','2020')");
-    String columns = "dot_number VARCHAR, carrier_name VARCHAR";
+        "('LEI-SOUTH','Bank of South Texas','2020',NULL)",
+        "('LEI-BRK','BRK of Alabama LLC','2020',NULL)",
+        "('LEI-TRUST','Apple Trust','2020',NULL)",
+        "('LEI-MGMT','Apple Management Corp.','2020',NULL)",
+        "('LEI-RICE','Rice Energy Inc.','2020',NULL)");
 
-    List<String> first = orgBridge("fmcsa_dot_number", columns, rows, gleif);
+    assertEquals(Arrays.asList(
+        "1|BANK OF TEXAS|null|null|null",
+        "2|BANK OF ALABAMA|null|null|null",
+        "3|Apple Inc.|null|null|null",
+        "4|Rice Energy Partners LLC|null|null|null"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
 
-    assertEquals(first, orgBridge("fmcsa_dot_number", columns, rows, reversed(gleif)));
-    assertTrue(first.get(0).contains("|LEI-A|fuzzy|"), first.toString());
+  @Test void theSameFullNameWinsAmongSeveralCandidates() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','Apple Inc.',NULL)", "('2','APPLE',NULL)", "('3','Ford Motor Co',NULL)",
+        "('4','CHASE CORPORATION',NULL)");
+    List<String> gleif = Arrays.asList(
+        "('LEI-APPLE','Apple Inc.','2020',NULL)", "('LEI-APPLELTD','Apple Ltd','2020',NULL)",
+        "('LEI-FORD','FORD MOTOR COMPANY','2020',NULL)",
+        "('LEI-FORDP','FORD PARTNERS','2020',NULL)",
+        "('LEI-CHASEC','CHASE CORPORATION','2020',NULL)",
+        "('LEI-CHASEL','CHASE, LLC','2020',NULL)",
+        "('LEI-CHASEH','CHASE HOLDINGS, LP','2020',NULL)");
+
+    assertEquals(Arrays.asList(
+        "1|Apple Inc.|LEI-APPLE|exact_normalized|high",
+        "2|APPLE|LEI-APPLE|exact_normalized|ambiguous",
+        "2|APPLE|LEI-APPLELTD|exact_normalized|ambiguous",
+        "3|Ford Motor Co|LEI-FORD|exact_normalized|high",
+        "4|CHASE CORPORATION|LEI-CHASEC|exact_normalized|high"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
+
+  @Test void aNationalBankIsNotItsParent() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','BANK OF AMERICA, N.A.',NULL)", "('2','Bank of America Corporation',NULL)",
+        "('3','WELLS FARGO BANK',NULL)", "('4','CITIBANK, N.A.',NULL)");
+    List<String> gleif = Arrays.asList(
+        "('LEI-PARENT','BANK OF AMERICA CORPORATION','2020',NULL)",
+        "('LEI-BANK','Bank of America, National Association','2020',NULL)",
+        "('LEI-WF','WELLS FARGO BANK, NATIONAL ASSOCIATION','2020',NULL)",
+        "('LEI-CITI','Citibank Inc','2020',NULL)");
+
+    assertEquals(Arrays.asList(
+        "1|BANK OF AMERICA, N.A.|LEI-BANK|exact_normalized|high",
+        "2|Bank of America Corporation|LEI-PARENT|exact_normalized|high",
+        "3|WELLS FARGO BANK|LEI-WF|fuzzy|high",
+        "4|CITIBANK, N.A.|null|null|null"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
+
+  @Test void spacingIsAHighFuzzyMatchAndAPluralALowOne() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','COOLSPRING COLONY',NULL)", "('2','MEDICAL DEVICES INC',NULL)");
+    List<String> gleif = Arrays.asList(
+        "('LEI-COOL','COOL SPRING COLONY, INC.','2020',NULL)",
+        "('LEI-MED','MEDICAL DEVICE INC.','2020',NULL)");
+
+    assertEquals(Arrays.asList(
+        "1|COOLSPRING COLONY|LEI-COOL|fuzzy|high",
+        "2|MEDICAL DEVICES INC|LEI-MED|fuzzy|low"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+  }
+
+  @Test void theMentionCityChoosesAmongSameNamedEntities() throws Exception {
+    List<String> rows = Arrays.asList(
+        "('1','Grace Church Inc','Reno')", "('2','Grace Church Inc','Boise')");
+    List<String> gleif = Arrays.asList(
+        "('LEI-RENO','Grace Church Inc','2020','RENO')",
+        "('LEI-OMAHA','Grace Church Inc','2020','Omaha')");
+
+    assertEquals(Arrays.asList(
+        "1|Grace Church Inc|LEI-RENO|exact_normalized|high",
+        "2|Grace Church Inc|LEI-OMAHA|exact_normalized|ambiguous",
+        "2|Grace Church Inc|LEI-RENO|exact_normalized|ambiguous"),
+        orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif));
+    assertEquals(orgBridge("fmcsa_dot_number", CARRIERS, rows, gleif),
+        orgBridge("fmcsa_dot_number", CARRIERS, reversed(rows), reversed(gleif)));
   }
 
   private static List<String> personStage(List<String> rows) throws Exception {

@@ -81,38 +81,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
   /** The one table this listener is wired to in ref-schema.yaml; all others computed here too. */
   private static final String TRIGGER_TABLE = "entity_org_bridge";
 
-  // 0.95, not the plan's original starting guess of 0.92 — hand-adjudicated against 60 real
-  // org-track candidate pairs sampled live (15 per 0.03-wide band from 0.85 to 0.99, after the
-  // remainder-scoring/recursive-suffix/person-routing fixes above): precision was ~60% at
-  // 0.95-0.99 vs ~47% at 0.92-0.95, a real jump, not noise (e.g. 0.92-0.95 still included false
-  // matches like "JAMES B WILLIAMSON"/"JAMES C WILLIAMSON TRUST" and "KAMALDEEP SINGH BHULLAR"/
-  // "AMANDEEP SINGH BHULLAR" scoring above true matches like "Y INVEST INC"/"Y Investment Ltd").
-  // This only affects the org-track (runOrgSource) — the person-track's matchPersonPair never
-  // assigns 'high' from a fuzzy match at all, by design (see its own comment), so it only ever
-  // reads FUZZY_LOW_THRESHOLD.
-  private static final double FUZZY_HIGH_THRESHOLD = 0.95;
-  // Left at the plan's original 0.85 — this band measured ~13-33% precision even after all
-  // fixes, but it's meant to be exactly that weak and always visibly flagged 'low', never
-  // silently trusted; sharpening it further trades away real matches for a tier that downstream
-  // consumers should already treat with suspicion regardless of its precise precision number.
+  /** Lowest first-name Jaro-Winkler score the person track keeps as a possible match. */
   private static final double FUZZY_LOW_THRESHOLD = 0.85;
-
-  /**
-   * Cap on GLEIF-side block size for the org-track fuzzy pass, empirically derived by querying
-   * the live {@code ref.gleif_entities}/{@code transport.fmcsa_carriers} Iceberg tables directly
-   * (not estimated): {@code fmcsa_carriers} alone (4,469,030 rows; {@code dot_number} is already
-   * fully unique, so the per-source GROUP BY dedup in {@link #runOrgSource} doesn't shrink it at
-   * all) would need ~2.37 <b>billion</b> {@code jaro_winkler_similarity()} candidate pairs with
-   * blocking alone — of which 79% (1.88B) comes from just the 14% of carriers (630K rows) whose
-   * first-token block has 1,000+ GLEIF members (generic words like "global"/"trustee"/"new", bare
-   * initials). A block that large was never going to yield a trustworthy fuzzy match anyway.
-   * Capping at 500 cuts the total to ~300M pairs (87% reduction) while skipping the fuzzy attempt
-   * for only 20% of carriers (903K rows) — logged per-source below as "skipped: block too large"
-   * rather than silently dropped. Applies uniformly to every org-type source (not fmcsa-specific),
-   * consistent with this class's generic, table-driven design; every other registry source is
-   * orders of magnitude smaller than fmcsa_carriers and rarely hits this cap in practice.
-   */
-  private static final int MAX_FUZZY_BLOCK_SIZE = 500;
 
   // Batches runOrgSource's expensive matching over a source's distinct-name set (see
   // stage_norm_distinct in runOrgSource) so peak DuckDB memory for one batch stays constant
@@ -276,22 +246,22 @@ public class EntityBridgeListener implements TableLifecycleListener {
       new OrgSource(
           "transport", "fmcsa_carriers", null,
           "s.carrier_name", "s.dot_number", null,
-          "carrier_name", null, null, "fmcsa_dot_number"),
+          "carrier_name", null, null, "fmcsa_dot_number").withCity("s.phy_city"),
       // faa_aircraft_registry is a Calcite view (CASE over type_registrant); the physical
       // Iceberg table is faa_aircraft_master, so the classifier CASE is replicated here — see
       // entity-resolution-plan.md's "Mixed sources needing row-level classification".
       new OrgSource(
           "transport", "faa_aircraft_master", "faa_aircraft_registry",
           "s.registrant_name", null, null,
-          "registrant_name", FAA_ORG_FILTER, null, "faa_registrant_name"),
+          "registrant_name", FAA_ORG_FILTER, null, "faa_registrant_name").withCity("s.city"),
       new OrgSource(
           "fiscal", "exempt_org_master", null,
           "s.org_name", "s.ein", "s.ein",
-          "org_name", null, null, "exempt_org_ein"),
+          "org_name", null, null, "exempt_org_ein").withCity("s.city"),
       new OrgSource(
           "fiscal", "sba_loan_approvals", null,
           "s.borrower_name", null, null,
-          "borrower_name", null, null, "sba_borrower_name"),
+          "borrower_name", null, null, "sba_borrower_name").withCity("s.borrower_city"),
       new OrgSource(
           "fiscal", "sba_loan_approvals", null,
           "s.lender_name", null, null,
@@ -313,11 +283,11 @@ public class EntityBridgeListener implements TableLifecycleListener {
       new OrgSource(
           "patents", "trademark_owner", null,
           "s.own_name", "s.own_id", null,
-          "own_name", null, null, "patents_trademark_owner_id"),
+          "own_name", null, null, "patents_trademark_owner_id").withCity("s.own_addr_city"),
       new OrgSource(
           "health", "fda_device_recalls", null,
           "s.recalling_firm", "s.cfres_id", null,
-          "recalling_firm", null, null, "fda_device_recalling_firm"),
+          "recalling_firm", null, null, "fda_device_recalling_firm").withCity("s.city"),
       // product_ndc is per-product, not per-labeler -- many products share one labeler, same
       // shape as patents.patent_assignees keying by assignee_id. stage_norm_distinct's
       // name-collapse (see runOrgSource) already handles that shape cheaply.
@@ -332,7 +302,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
       new OrgSource(
           "edu", "ipeds_institutions", null,
           "s.inst_name", "CAST(s.unitid AS VARCHAR)", null,
-          "inst_name", null, "s.year", "ipeds_unitid"),
+          "inst_name", null, "s.year", "ipeds_unitid").withCity("s.city"),
       new OrgSource(
           "health", "clinical_trials", null,
           "s.lead_sponsor", "s.nct_id", null,
@@ -340,7 +310,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
       new OrgSource(
           "health", "fda_drug_recalls", null,
           "s.recalling_firm", "s.recall_number", null,
-          "recalling_firm", null, null, "fda_drug_recalling_firm"),
+          "recalling_firm", null, null, "fda_drug_recalling_firm").withCity("s.city"),
       // law schema: lobbying disclosures (LDA.gov). registrant_id/client_id are LDA's own ids, so those
       // two are keyed; the rest carry a name and nothing else. Registrants and clients include
       // individuals, which the org track's person-shape routing already handles, so there is no
@@ -349,7 +319,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
       new OrgSource(
           "law", "lobbying_registrants", null,
           "s.name", "CAST(s.registrant_id AS VARCHAR)", null,
-          "name", null, null, "lobbying_registrant_id"),
+          "name", null, null, "lobbying_registrant_id").withCity("s.city"),
       new OrgSource(
           "law", "lobbying_clients", null,
           "s.name", "CAST(s.client_id AS VARCHAR)", null,
@@ -685,17 +655,22 @@ public class EntityBridgeListener implements TableLifecycleListener {
     String nameAgg = representative(src.nameExpr, src.orderByExpr);
     String einAgg = src.einExpr == null
         ? "CAST(NULL AS VARCHAR)"
-        : representative(src.einExpr, src.orderByExpr);
+        : representative("regexp_replace(" + src.einExpr + ", '[^0-9]', '', 'g')",
+            src.orderByExpr);
+    // A key whose rows name several cities has no city of its own.
+    String cityAgg = src.cityExpr == null
+        ? "CAST(NULL AS VARCHAR)"
+        : "CASE WHEN min(upper(trim(" + src.cityExpr + "))) = max(upper(trim(" + src.cityExpr
+            + "))) THEN min(upper(trim(" + src.cityExpr + "))) END";
     StringBuilder stage = new StringBuilder();
     stage.append("CREATE OR REPLACE TEMP TABLE stage_norm AS ")
         .append("SELECT name_raw, norm_org_name(name_raw) AS name_norm, ")
-        .append("org_block_key(name_raw) AS block_key, org_remainder(name_raw) AS remainder, ")
-        .append("org_last_token(name_raw) AS last_token, org_given_part(name_raw) AS given_part, ")
-        .append("is_person_shaped(name_raw) AS is_person, ")
-        .append("source_key, ein_val, support_count FROM (")
+        .append("org_full_name(name_raw) AS full_name, ")
+        .append("source_key, ein_val, city, support_count FROM (")
         .append("SELECT COALESCE(").append(src.keyExpr != null ? src.keyExpr : "NULL")
         .append(", norm_org_name(").append(src.nameExpr).append(")) AS source_key, ")
         .append(nameAgg).append(" AS name_raw, ").append(einAgg).append(" AS ein_val, ")
+        .append(cityAgg).append(" AS city, ")
         // Defect Register B2-4: raw-row count behind this source_key before any collapsing —
         // for patents.patent_assignees (keyExpr=s.assignee_id) this is literally the patent
         // count that assignee_id carries, the exact signal needed to prefer the real id over an
@@ -711,121 +686,83 @@ public class EntityBridgeListener implements TableLifecycleListener {
 
     long total = scalarLong(conn, "SELECT count(*) FROM stage_norm");
 
-    // block_key/remainder/last_token/given_part are all defined (see createMacros) as functions
-    // of norm_org_name(x) alone, so two stage_norm rows sharing name_norm are guaranteed to agree
-    // on all four -- collapsing to one row per distinct name_norm before the expensive exact/
-    // fuzzy matching is exact, not approximate, for those columns, and any_value returns the one
-    // value they share. is_person is computed from the raw, un-normalized text, so spellings of
-    // one name_norm can disagree: each row is routed by its own spelling, so a name_norm records
-    // which routes its rows need and the fuzzy pass runs once for each. For most sources the
-    // collapse is a no-op: keyExpr is usually null, so source_key already equals
-    // norm_org_name(name) and stage_norm is already ~1 row per name_norm.
-    execute(conn,
-        "CREATE OR REPLACE TEMP TABLE stage_norm_distinct AS "
-        + "SELECT name_norm, any_value(block_key) AS block_key, "
-        + "any_value(remainder) AS remainder, any_value(last_token) AS last_token, "
-        + "any_value(given_part) AS given_part, bool_or(is_person) AS has_person, "
-        + "bool_or(NOT is_person) AS has_business "
-        + "FROM stage_norm GROUP BY name_norm");
-
-    // The distinct-name collapse above isn't enough on its own for every source: confirmed live,
-    // patents.patent_assignees collapses only 511,325 stage_norm rows to 510,542 distinct names
-    // (PatentsView's assignee_id is already well-disambiguated per source_key, so there's little
-    // raw duplication left to remove there -- unlike patent_assignees' own doc comment on why it
-    // keys by assignee_id in the first place, see entity-resolution-plan.md). Matching all
-    // 510K+ distinct names against current_gleif's 3.2M rows in one shot still hard-OOM'd the
-    // worker even with MAX_FUZZY_BLOCK_SIZE capping each individual block (confirmed live:
-    // 1.8GiB/1.8GiB used). Batching by name_norm keyset (not OFFSET, which DuckDB would
-    // re-scan-and-discard on every call) bounds peak memory for one batch to a constant,
-    // regardless of how many distinct names a source has -- same pattern as ChunkOrganizer's SEC
-    // backfill batching (see semantic-search-plan.md). Each batch inserts directly into
-    // all_org_mentions, so this is also safely resumable in the sense that a later failure only
-    // loses that batch's source, not prior sources' already-committed work.
+    // Matching runs once per distinct (name_norm, full_name, city), in batches of name_norm
+    // keys (not OFFSET, which DuckDB would re-scan-and-discard), so peak memory for one batch is
+    // constant however many distinct names a source has.
     String cursor = null;
     while (true) {
       String cursorClause = cursor == null ? "" : "WHERE name_norm > '" + esc(cursor) + "' ";
       execute(conn,
           "CREATE OR REPLACE TEMP TABLE stage_norm_batch AS "
-          + "SELECT * FROM stage_norm_distinct " + cursorClause
+          + "SELECT DISTINCT name_norm FROM stage_norm " + cursorClause
           + "ORDER BY name_norm LIMIT " + MAX_ORG_MATCH_BATCH_SIZE);
       long batchSize = scalarLong(conn, "SELECT count(*) FROM stage_norm_batch");
       if (batchSize == 0) {
         break;
       }
+      execute(conn,
+          "CREATE OR REPLACE TEMP TABLE stage_query AS "
+          + "SELECT name_norm, full_name, city, org_word_key(name_norm) AS word_key, "
+          + "org_stem_key(name_norm) AS stem_key FROM ("
+          + "  SELECT DISTINCT n.name_norm, n.full_name, n.city "
+          + "  FROM stage_norm n JOIN stage_norm_batch b ON n.name_norm = b.name_norm "
+          + "  WHERE n.name_norm <> '')");
 
       String matchSql =
           "WITH ein_matched AS ("
           // Row-grain (not name_norm-grain) on purpose: EIN is a per-row fact, not implied by a
           // shared org name (e.g. same brand name, different franchise-location EIN), and this is
-          // a cheap direct equi-join against ein_hub, not the blocked fuzzy join's cost driver.
+          // a cheap direct equi-join against ein_hub.
           + "  SELECT n.source_key, e.cik AS sec_cik "
           + "  FROM stage_norm n JOIN stage_norm_batch b ON n.name_norm = b.name_norm "
           + "  JOIN ein_hub e ON n.ein_val = e.irs_number"
-          // Defect Register B2-1: unqualified, this join fans out one row per GLEIF entity
-          // sharing a normalized name -- measured live at 6 distinct LEIs for
-          // name_norm='apple', every one asserted at 'high' with identical evidence, which
-          // blocks ranking (resolve_entity can't tie-break candidates that all carry the same
-          // score) as well as counting. The register's own cheapest fix: reserve 'high' for a
-          // name that resolves to exactly one LEI here, demote a genuine fan-out to
-          // 'ambiguous' rather than asserting every candidate as equally certain. Rows are
-          // still written for every candidate -- this changes the label, not the candidate set.
-          + "), exact_matched AS ("
-          + "  SELECT d.name_norm, gc.cik AS sec_cik, "
-          + "         g.lei, g.legal_name AS gleif_legal_name, "
-          + "         'exact_normalized' AS match_method, "
-          + "         CASE WHEN count(*) OVER (PARTITION BY d.name_norm) > 1 THEN 'ambiguous' "
-          + "              ELSE 'high' END AS match_confidence, "
-          + "         1.0 AS match_score "
-          + "  FROM stage_norm_batch d JOIN current_gleif g ON d.name_norm = g.norm_name "
-          + "  LEFT JOIN gleif_cik gc ON g.lei = gc.lei"
-          + "), fuzzy_best_business AS ("
-          + "  SELECT d.name_norm, g.lei, g.legal_name AS gleif_legal_name, "
-          // Scored on the remainder AFTER the shared block token, not the full name — see
-          // org_remainder's javadoc-style comment in createMacros for why full-name scoring here
-          // double-counts the blocking join's guaranteed shared prefix and inflates every score.
-          + "         jaro_winkler_similarity(d.remainder, g.remainder) AS score "
-          + "  FROM stage_norm_batch d "
-          + "  JOIN gleif_block_sizes bs ON d.block_key = bs.block_key "
-          + "    AND bs.block_size <= " + MAX_FUZZY_BLOCK_SIZE + " "
-          + "  JOIN current_gleif g ON d.block_key = g.block_key "
-          + "  WHERE d.has_business "
-          + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
-          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
-          + "), fuzzy_best_person AS ("
-          // Person-shaped rows (see is_person_shaped's javadoc in createMacros) get the person-track's
-          // conservative pattern instead: blocked by an EXACT last-token match (never fuzzy the
-          // surname), scoring only the given-name part — not the first-token/remainder split used
-          // for business names.
-          + "  SELECT d.name_norm, g.lei, g.legal_name AS gleif_legal_name, "
-          + "         jaro_winkler_similarity(d.given_part, g.given_part) AS score "
-          + "  FROM stage_norm_batch d "
-          + "  JOIN gleif_last_token_sizes ts ON d.last_token = ts.last_token "
-          + "    AND ts.block_size <= " + MAX_FUZZY_BLOCK_SIZE + " "
-          + "  JOIN current_gleif g ON d.last_token = g.last_token "
-          + "  WHERE d.has_person "
-          + "    AND d.name_norm NOT IN (SELECT name_norm FROM exact_matched) "
-          + "  QUALIFY row_number() OVER (PARTITION BY d.name_norm ORDER BY score DESC, g.lei) = 1"
-          + "), fuzzy_best AS ("
-          + "  SELECT *, FALSE AS is_person FROM fuzzy_best_business "
-          + "  UNION ALL SELECT *, TRUE AS is_person FROM fuzzy_best_person"
-          + "), fuzzy_matched AS ("
-          + "  SELECT fb.name_norm, gc.cik AS sec_cik, fb.lei, fb.gleif_legal_name, "
-          + "         'fuzzy' AS match_method, "
-          + "         CASE WHEN fb.score >= " + FUZZY_HIGH_THRESHOLD + " THEN 'high' ELSE 'low' END AS match_confidence, "
-          + "         fb.score AS match_score, fb.is_person "
-          + "  FROM fuzzy_best fb LEFT JOIN gleif_cik gc ON fb.lei = gc.lei "
-          + "  WHERE fb.score >= " + FUZZY_LOW_THRESHOLD
+          // Candidate tiers: 1 the same name; 2 the same words, written with other spacing,
+          // punctuation or connectives; 3 the same words apart from a plural "s". Every tier
+          // compares whole words, so a word present on one side only is never a match.
+          + "), candidates AS ("
+          + "  SELECT q.name_norm, q.full_name, q.city, g.lei, g.legal_name, g.full_name AS g_full, "
+          + "         g.city AS g_city, g.norm_name, 1 AS tier "
+          + "  FROM stage_query q JOIN current_gleif g ON q.name_norm = g.norm_name "
+          + "  UNION ALL "
+          + "  SELECT q.name_norm, q.full_name, q.city, g.lei, g.legal_name, g.full_name, "
+          + "         g.city, g.norm_name, 2 "
+          + "  FROM stage_query q JOIN current_gleif g ON q.word_key = g.word_key "
+          + "  WHERE q.word_key <> '' "
+          + "  UNION ALL "
+          // A name written without "N.A." can be a national bank registered with it; a name
+          // written with it is never matched to an entity without it (the parent company).
+          + "  SELECT q.name_norm, q.full_name, q.city, g.lei, g.legal_name, g.full_name, "
+          + "         g.city, g.norm_name, 2 "
+          + "  FROM stage_query q JOIN current_gleif g ON q.word_key = g.bank_word_key "
+          + "  UNION ALL "
+          + "  SELECT q.name_norm, q.full_name, q.city, g.lei, g.legal_name, g.full_name, "
+          + "         g.city, g.norm_name, 3 "
+          + "  FROM stage_query q JOIN current_gleif g ON q.stem_key = g.stem_key "
+          + "  WHERE q.stem_key <> ''"
+          // Among the candidates of the best tier, the entity whose full name is the mention's
+          // wins, then one headquartered in the mention's city. Whatever is still tied is
+          // ambiguous.
+          + "), best AS ("
+          + "  SELECT * FROM candidates "
+          + "  QUALIFY rank() OVER (PARTITION BY name_norm, full_name, city ORDER BY tier, "
+          + "    CASE WHEN g_full = full_name THEN 0 ELSE 1 END, "
+          + "    CASE WHEN g_city = city THEN 0 ELSE 1 END) = 1"
           + "), name_matched AS ("
-          // An exact match holds for either route; a fuzzy one only for the route that found it.
-          + "  SELECT e.*, r.is_person FROM exact_matched e "
-          + "  CROSS JOIN (VALUES (FALSE), (TRUE)) r(is_person) "
-          + "  UNION ALL SELECT * FROM fuzzy_matched"
+          + "  SELECT b.name_norm, b.full_name, b.city, gc.cik AS sec_cik, b.lei, "
+          + "         b.legal_name AS gleif_legal_name, "
+          + "         CASE WHEN b.tier = 1 THEN 'exact_normalized' ELSE 'fuzzy' END AS match_method, "
+          + "         CASE WHEN count(*) OVER (PARTITION BY b.name_norm, b.full_name, b.city) > 1 "
+          + "              THEN 'ambiguous' WHEN b.tier = 3 THEN 'low' ELSE 'high' "
+          + "         END AS match_confidence, "
+          + "         CASE WHEN b.tier = 1 THEN 1.0 "
+          + "              ELSE jaro_winkler_similarity(b.name_norm, b.norm_name) END AS match_score "
+          + "  FROM best b LEFT JOIN gleif_cik gc ON b.lei = gc.lei"
           + ") "
           + "INSERT INTO all_org_mentions "
           + "SELECT '" + esc(src.schema) + "', '" + esc(src.sourceTableLabel()) + "', '"
           + esc(src.sourceColumnLabel) + "', n.source_key, n.name_raw, n.name_norm, "
-          // ein_matched (row-grain, more specific) wins over name_matched (name_norm-grain) on any
-          // field it actually supplies, per row.
+          // ein_matched (row-grain, more specific) wins over name_matched on any field it
+          // actually supplies, per row.
           + "nm.lei, COALESCE(e.sec_cik, nm.sec_cik), nm.gleif_legal_name, "
           + "COALESCE(CASE WHEN e.sec_cik IS NOT NULL THEN 'exact_ein' END, nm.match_method), "
           + "COALESCE(CASE WHEN e.sec_cik IS NOT NULL THEN 'high' END, nm.match_confidence), "
@@ -839,7 +776,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "JOIN stage_norm_batch b ON n.name_norm = b.name_norm "
           + "LEFT JOIN ein_matched e ON n.source_key = e.source_key "
           + "LEFT JOIN name_matched nm ON n.name_norm = nm.name_norm "
-          + "AND n.is_person = nm.is_person";
+          + "AND n.full_name = nm.full_name AND n.city IS NOT DISTINCT FROM nm.city";
       execute(conn, matchSql);
 
       cursor = scalarString(conn, "SELECT max(name_norm) FROM stage_norm_batch");
@@ -852,20 +789,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
         "SELECT count(*) FROM all_org_mentions WHERE source_schema = '" + esc(src.schema)
         + "' AND source_table = '" + esc(src.sourceTableLabel()) + "' AND source_column = '"
         + esc(src.sourceColumnLabel) + "' AND match_method IS NOT NULL");
-    // Of this source's unresolved entities, how many never got a fuzzy attempt at all because
-    // their block exceeded MAX_FUZZY_BLOCK_SIZE — distinct from "fuzzy ran but scored too low".
-    long skippedOversizedBlock = scalarLong(conn,
-        "SELECT count(*) FROM stage_norm n "
-        + "JOIN gleif_block_sizes bs ON n.block_key = bs.block_key "
-        + "WHERE bs.block_size > " + MAX_FUZZY_BLOCK_SIZE + " "
-        + "AND n.source_key IN (SELECT source_key FROM all_org_mentions "
-        + "  WHERE source_schema = '" + esc(src.schema) + "' AND source_table = '"
-        + esc(src.sourceTableLabel()) + "' AND source_column = '" + esc(src.sourceColumnLabel)
-        + "' AND match_method IS NULL)");
-    LOGGER.info("EntityBridgeListener org source {}.{}.{}: {} entities, {} matched, {} unresolved "
-        + "({} skipped: block too large, cap={})",
-        src.schema, src.sourceTableLabel(), src.sourceColumnLabel, total, matched, total - matched,
-        skippedOversizedBlock, MAX_FUZZY_BLOCK_SIZE);
+    LOGGER.info("EntityBridgeListener org source {}.{}.{}: {} entities, {} matched rows",
+        src.schema, src.sourceTableLabel(), src.sourceColumnLabel, total, matched);
   }
 
   /**
@@ -1311,103 +1236,45 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "replace(replace(replace(replace(replace(x, '\u00df', 'ss'), '\u00e6', 'ae'), "
         + "'\u0153', 'oe'), '\u0133', 'ij'), '\u00fe', 'th'), "
         + "'" + FOLD_ACCENTED + "', '" + FOLD_PLAIN + "'), '[\u0300-\u036f]', '', 'g'))");
-    // Normalization applied identically on every org-type source and on current_gleif: lowercase,
-    // fold Latin accents, '&' -> ' and ', strip '.'/',' , strip trailing legal-suffix tokens,
-    // collapse whitespace.
-    // Leading-article strip ('the '/'a '/'an ') runs BEFORE the block key is derived — without
-    // it, block_key = first-normalized-token collapses ~67,000 GLEIF entities ("The Boeing
-    // Company" etc.) into a single "the" block, and every source org starting with "The" then
-    // fuzzy-joins against all 67k of them. Confirmed live: this alone was enough to push a
-    // single org source's join past a 2GB DuckDB memory ceiling inside the ETL worker process.
-    // strip_legal_suffix_once removes exactly one trailing legal-suffix token. A single pass is
-    // not enough for compound suffixes: "MURFIN DRILLING CO INC" strips only "inc", leaving "co";
-    // "MURFIN DRILLING COMPANY, INC." also strips only "inc", leaving "company" — same real
-    // company, but "co" != "company" so they'd miss the exact-match tier entirely and fall to
-    // fuzzy scoring (confirmed live: this exact pair scored 0.9375 fuzzy instead of matching
-    // exactly). Nesting the strip 3 deep (below, in norm_org_name) resolves both to "murfin
-    // drilling" and lets the deterministic exact-match tier catch them instead. 3 is a practical
-    // bound, not a proof — no realistic legal name has more than 2-3 stacked suffix-like trailing
-    // words, and each extra pass costs nothing when there's nothing left to strip.
+    // The full name, for telling apart entities that differ only in a legal-form ending: case,
+    // accents and punctuation do not count, every word does.
+    execute(conn,
+        "CREATE OR REPLACE MACRO org_full_name(x) AS (trim(regexp_replace(regexp_replace("
+        + "regexp_replace(fold_accents(lower(x)), '&', ' and ', 'g'), '[.''\u2019]', '', 'g'), "
+        + "'[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')))");
+    // The name two records must share to be an exact match, applied identically to every
+    // org-type source and to GLEIF. Only legal-form endings come off: "holdings", "partners",
+    // "fund", "trust", "group" and "management" name a different entity ("Apple Trust" is not
+    // Apple Inc.). "N.A." stays, spelled one way, because a national bank is not its parent.
+    // The endings are stripped three deep ("Drilling Co., Inc."). A leading article goes, as do
+    // an ownership share ("(100%);") and a trailing "(The)".
     execute(conn,
         "CREATE OR REPLACE MACRO strip_legal_suffix_once(x) AS (trim(regexp_replace(x, "
-        + "'\\s+(inc|llc|corp|corporation|co|company|ltd|llp|lp|plc|pc|pa|na|n a|partnership|"
-        + "holdings|partners|fund|trust|group|management)\\.?\\s*$', '', 'i')))");
+        + "'\\s+(inc|incorporated|llc|corp|corporation|co|company|ltd|limited|llp|lp|plc|pc|pa|"
+        + "partnership)\\s*$', '')))");
     execute(conn,
-        "CREATE OR REPLACE MACRO norm_org_name(x) AS (trim(regexp_replace(strip_legal_suffix_once("
-        + "strip_legal_suffix_once(strip_legal_suffix_once(regexp_replace(regexp_replace("
-        + "regexp_replace(fold_accents(lower(trim(x))), '&', ' and ', 'g'), '[.,]', '', 'g'), "
-        + "'^(the|a|an) +', '', 'i')))), '\\s+', ' ', 'g')))");
-    // Narrower sibling of strip_legal_suffix_once/norm_org_name, used only by
-    // stageGleifCikMapping's CIK enrichment join. That join asserts a specific CIK value, not
-    // just a blocking/fuzzy candidate, so it cannot afford norm_org_name's full suffix list:
-    // "holdings|partners|fund|trust|group|management" mark a genuinely different kind of legal
-    // vehicle from the operating company itself (e.g. "Oracle Trust" and "Oracle Partners, L.P."
-    // are not Oracle Corporation, even though they normalize to the same "oracle" under
-    // norm_org_name). Stripping only the generic corporate-form tokens keeps those vehicles
-    // distinguishable from the entity that actually holds the CIK. Includes the spelled-out
-    // "incorporated" alongside "inc" — sec.filing_metadata.company_name and gleif_entities.
-    // legal_name pick different forms for the same real company (confirmed live: QUALCOMM's
-    // GLEIF legal_name is "QUALCOMM INCORPORATED", its SEC company_name is "QUALCOMM INC/DE";
-    // only the abbreviation was covered here, so this join produced no CIK for it at all).
+        "CREATE OR REPLACE MACRO norm_org_name(x) AS (trim(regexp_replace(regexp_replace("
+        + "regexp_replace("
+        + "strip_legal_suffix_once(strip_legal_suffix_once(strip_legal_suffix_once(trim("
+        + "regexp_replace(regexp_replace(regexp_replace(fold_accents(lower(trim(x))), "
+        + "'\\((the|[0-9. ]+%)\\)|;', '', 'g'), '&', ' and ', 'g'), '[.,]', '', 'g'))))), "
+        + "'^(the|a|an) +', ''), '\\s+(national association|n a)$', ' na'), '\\s+', ' ', 'g')))");
+    // SEC filer names carry a state tag ("QUALCOMM INC/DE") that is not part of the name.
     execute(conn,
-        "CREATE OR REPLACE MACRO strip_generic_corp_suffix_once(x) AS (trim(regexp_replace(x, "
-        + "'\\s+(inc|incorporated|llc|corp|corporation|co|company|ltd|llp|lp|plc|pc|pa|na|n a|"
-        + "partnership)\\.?\\s*$', '', 'i')))");
+        "CREATE OR REPLACE MACRO sec_cik_norm_name(x) AS (norm_org_name(regexp_replace("
+        + "lower(x), '\\s*/[a-z]{2}/?\\s*$', '')))");
+    // The words of a normalized name, without punctuation and connectives, written together so
+    // "Cool Spring" and "Coolspring" agree.
     execute(conn,
-        "CREATE OR REPLACE MACRO sec_cik_norm_name(x) AS (trim(regexp_replace("
-        + "strip_generic_corp_suffix_once(strip_generic_corp_suffix_once("
-        + "strip_generic_corp_suffix_once(regexp_replace(regexp_replace(regexp_replace("
-        + "regexp_replace(fold_accents(lower(trim(x))), '\\s*/[a-z]{2}\\s*$', ''), "
-        + "'&', ' and ', 'g'), '[.,]', '', 'g'), '^(the|a|an) +', '', 'i')))), "
-        + "'\\s+', ' ', 'g')))");
+        "CREATE OR REPLACE MACRO org_words(x) AS (list_filter(string_split(trim(regexp_replace("
+        + "regexp_replace(x, '[''\u2019]', '', 'g'), '[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')), ' '), "
+        + "lambda w: w NOT IN ('and', 'of', 'the', '')))");
     execute(conn,
-        "CREATE OR REPLACE MACRO org_block_key(x) AS (split_part(norm_org_name(x), ' ', 1))");
-    // Every fuzzy candidate pair already shares block_key (the first normalized token) by
-    // construction of the blocking join below — scoring jaro_winkler_similarity() on the FULL
-    // normalized name therefore double-counts that guaranteed shared prefix, since Jaro-Winkler
-    // itself adds an explicit bonus for shared prefixes. Confirmed live against real fmcsa_carriers/
-    // gleif_entities data: this inflated scores high enough that random samples at EVERY band,
-    // including the ostensibly "high confidence" >=0.92 tier, were mostly wrong matches sharing
-    // only a first word (e.g. "GARY MIHM" vs "Gary" scored 0.889; "BRIAN M BLACK" vs
-    // "BRIAN C. MALK TRUST" scored 0.968) — a ~53% raw "match" rate for trucking-company names
-    // against a global LEI registry, empirically implausible as real entity overlap. Scoring the
-    // REMAINDER after the shared token instead directly measures the only actually-discriminating
-    // part of the name; both of the examples above score 0.0 on their remainders and are correctly
-    // rejected. No fallback to the full name for an empty remainder (single-token name) is used —
-    // jaro_winkler_similarity('', x) returns 0.0 in DuckDB (confirmed live), which already fails
-    // the low threshold on its own, and falling back to full-name comparison for that case would
-    // just reintroduce the same prefix-bonus bug for the common "bare single-word name" shape.
+        "CREATE OR REPLACE MACRO org_word_key(x) AS (array_to_string(org_words(x), ''))");
     execute(conn,
-        "CREATE OR REPLACE MACRO org_remainder(x) AS "
-        + "(trim(regexp_replace(norm_org_name(x), '^\\S+\\s*', '')))");
-    // First-token blocking + remainder scoring still isn't enough for names that are just a bare
-    // personal name (an individual sole-proprietor's own name used as their business's on-file
-    // name, common in fmcsa_carriers): remainder scoring on "GARY MIHM" vs "GARY TAXI CORP" (both
-    // sharing block_key "gary") compares "mihm" against "taxi corp" — correctly low — but common
-    // full-name coincidences score deceptively high on their OWN remainder comparison: "JOSE
-    // HERNANDEZ" vs "Jose Hernandez B.V." scored 0.95 on remainder logic alone (confirmed live),
-    // because "Hernandez"-shaped surnames just aren't rare enough for jaro_winkler to distinguish
-    // a coincidence from a real match. The existing person-track pipeline already solves exactly
-    // this for person-type sources — never fuzzy-match the surname, only fuzzy the given name,
-    // after an EXACT surname match — because common surnames are "the single biggest
-    // false-positive risk" (see matchPersonPair). is_person_shaped flags org-track rows likely to
-    // be a bare personal name (reusing the same legal-marker vocabulary as SEC_ENTITY_MARKER_REGEX,
-    // generalized to any source column instead of one hardcoded SEC field) so runOrgSource can
-    // route them through the equivalent exact-last-token / fuzzy-given-part pipeline instead of
-    // the business-name remainder pipeline. A short, unmarked BUSINESS name (e.g. "FAST LANE") gets
-    // misclassified as person-shaped too — an acceptable, safety-biased side effect: it just means
-    // that name is held to the stricter exact-last-word standard instead of the looser business
-    // path, never the other way around.
-    execute(conn,
-        "CREATE OR REPLACE MACRO is_person_shaped(x) AS (NOT regexp_matches(upper(x), '"
-        + SEC_ENTITY_MARKER_REGEX + "') AND (length(trim(x)) - length(replace(trim(x), ' ', '')) "
-        + "+ 1) BETWEEN 2 AND 3)");
-    execute(conn,
-        "CREATE OR REPLACE MACRO org_last_token(x) AS "
-        + "(split_part(norm_org_name(x), ' ', len(string_split(norm_org_name(x), ' '))))");
-    execute(conn,
-        "CREATE OR REPLACE MACRO org_given_part(x) AS "
-        + "(trim(regexp_replace(norm_org_name(x), '\\s*\\S+$', '')))");
+        "CREATE OR REPLACE MACRO org_stem_key(x) AS (array_to_string(list_transform(org_words(x), "
+        + "lambda w: CASE WHEN length(w) > 4 AND w LIKE '%s' AND w NOT LIKE '%ss' "
+        + "THEN left(w, length(w) - 1) ELSE w END), ''))");
   }
 
   private static void stageGleif(Connection conn, String base) throws SQLException {
@@ -1422,22 +1289,14 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // physical ref/gleif_entities table.
     execute(conn,
         "CREATE OR REPLACE TEMP TABLE current_gleif AS "
-        + "SELECT lei, legal_name, norm_org_name(legal_name) AS norm_name, "
-        + "org_block_key(legal_name) AS block_key, org_remainder(legal_name) AS remainder, "
-        + "org_last_token(legal_name) AS last_token, org_given_part(legal_name) AS given_part "
-        + "FROM " + from + " "
-        + "QUALIFY row_number() OVER (PARTITION BY lei ORDER BY last_update DESC, legal_name) = 1");
-    // Precomputed once, shared across every org-type source's fuzzy pass — see
-    // MAX_FUZZY_BLOCK_SIZE's javadoc for the measured join-cost numbers this bounds.
-    execute(conn,
-        "CREATE OR REPLACE TEMP TABLE gleif_block_sizes AS "
-        + "SELECT block_key, count(*) AS block_size FROM current_gleif GROUP BY block_key");
-    // Same cap, applied to the person-shaped branch's exact-last-token blocking join instead of
-    // first-token blocking — a common surname (e.g. "smith") can still collect a large GLEIF-side
-    // block even matched exactly, so this needs the same safety valve as gleif_block_sizes.
-    execute(conn,
-        "CREATE OR REPLACE TEMP TABLE gleif_last_token_sizes AS "
-        + "SELECT last_token, count(*) AS block_size FROM current_gleif GROUP BY last_token");
+        + "SELECT lei, legal_name, norm_name, org_full_name(legal_name) AS full_name, "
+        + "upper(trim(headquarters_city)) AS city, org_word_key(norm_name) AS word_key, "
+        + "org_stem_key(norm_name) AS stem_key, "
+        + "CASE WHEN norm_name LIKE '% na' THEN org_word_key(left(norm_name, "
+        + "length(norm_name) - 3)) END AS bank_word_key FROM ("
+        + "  SELECT lei, legal_name, headquarters_city, norm_org_name(legal_name) AS norm_name "
+        + "  FROM " + from + " "
+        + "  QUALIFY row_number() OVER (PARTITION BY lei ORDER BY last_update DESC, legal_name) = 1)");
   }
 
   private static void stageEinHub(Connection conn, String base) throws SQLException {
@@ -1447,13 +1306,15 @@ public class EntityBridgeListener implements TableLifecycleListener {
   }
 
   /**
-   * One row per (cik, irs_number). {@code filings} is one row per filing, so without the DISTINCT
+   * One row per (cik, irs_number), the number as nine digits: sources write it with or without
+   * the dash. {@code filings} is one row per filing, so without the DISTINCT
    * an EIN match repeats its bridge row once for each filing the CIK has made.
    */
   static String einHubSql(String filings) {
     return "CREATE OR REPLACE TEMP TABLE ein_hub AS "
-        + "SELECT DISTINCT cik, irs_number FROM " + filings
-        + " WHERE irs_number IS NOT NULL AND trim(irs_number) <> ''";
+        + "SELECT DISTINCT cik, irs_number FROM (SELECT cik, "
+        + "regexp_replace(irs_number, '[^0-9]', '', 'g') AS irs_number FROM " + filings + ") f"
+        + " WHERE length(irs_number) = 9 AND irs_number <> '000000000'";
   }
 
   // Defect Register B2-2: sec_cik was only ever populated via ein_matched (exact_ein against
@@ -1481,19 +1342,10 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // (lei, cik) pair per LEI so downstream LEFT JOINs on lei do not multiply matched-name rows.
     // Only inserts LEIs not already present in gleif_cik.
     //
-    // Uses sec_cik_norm_name, not the shared norm_org_name/blocking macro: norm_org_name strips
-    // "trust"/"partners"/"fund"/"holdings"/"group"/"management" as if they were generic
-    // corporate-form noise (inc/corp/ltd/...), which is fine for blocking a fuzzy search but
-    // wrong for asserting a specific CIK — it let unrelated legal vehicles sharing an operating
-    // company's base name inherit that company's real CIK. Confirmed live before this fix:
-    // "Oracle Trust" and "Oracle Partners, L.P." both carried CIK 1341439 (the actual Oracle
-    // Corporation's), and "Apple Trust"/"THE APPLE TRUST"/"Apple Management Corp." /
-    // "APPLE MANAGEMENT INC." all carried Apple Inc.'s CIK 320193. sec_cik_norm_name strips only
-    // the generic corporate-form tokens, so those vehicles no longer collide with the operating
-    // company's own normalized name and correctly get no CIK via this join instead. This does not
-    // resolve every name collision (e.g. an unrelated "X Ltd" still collides with "X Inc" here,
-    // same as it does in norm_org_name) — that residual class needs an actual authority
-    // cross-reference, not a normalization tweak, and is out of scope for this fix.
+    // sec_cik_norm_name keeps every word that tells a legal vehicle from its operating company,
+    // so "Oracle Partners, L.P." does not inherit Oracle Corporation's CIK. Names differing only
+    // in a legal-form ending ("X Ltd" and "X Inc") still collide here; telling those apart needs
+    // an authority cross-reference.
     execute(conn,
         "INSERT INTO gleif_cik "
         + "SELECT lei, cik FROM ("
@@ -2169,6 +2021,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
     final String extraWhere;
     final String orderByExpr;
     final String canonicalColumn;
+    /** The column holding the organization's own city, or null when the source has none. */
+    String cityExpr;
 
     OrgSource(String schema, String physicalTable, String sourceTableLabel, String nameExpr,
         String keyExpr, String einExpr, String sourceColumnLabel, String extraWhere,
@@ -2183,6 +2037,11 @@ public class EntityBridgeListener implements TableLifecycleListener {
       this.extraWhere = extraWhere;
       this.orderByExpr = orderByExpr;
       this.canonicalColumn = canonicalColumn;
+    }
+
+    OrgSource withCity(String expr) {
+      this.cityExpr = expr;
+      return this;
     }
 
     /** The value written to entity_org_bridge.source_table — physicalTable unless overridden. */
