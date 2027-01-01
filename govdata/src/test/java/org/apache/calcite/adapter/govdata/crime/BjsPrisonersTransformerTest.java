@@ -118,7 +118,9 @@ class BjsPrisonersTransformerTest {
     String rates = "159,313,12,199,,167,328,13,209";
     files.put("p23stt07.csv", table(7, "Imprisonment rates", rates, rates));
     String admissions = "\"10,063\",\"11,000\",937,9.3,%,\"8,974\",\"9,500\",\"1,021\",900";
-    files.put("p23stt08.csv", table(8, "Admissions", admissions, admissions));
+    // BJS prints these two footnote letters without a slash
+    files.put("p23stt08.csv", table(8, "Admissions", admissions, admissions)
+        .replace("Virginia/b,", "Virginial,").replace("Rhode Island/b,", "Rhode Islande,"));
     String releases = "1,2,1,1,%,3,4,5,6,7,/";
     files.put("p23stt09.csv", table(9, "Releases", releases, releases));
     String held = "~,~,..,..,,..,,,128,73,-55,-43,,1.2";
@@ -138,6 +140,8 @@ class BjsPrisonersTransformerTest {
     assertEquals(209, ny.get("adult_imprisonment_rate").asLong());
     assertEquals(11000, ny.get("admissions").asLong());
     assertTrue(ny.get("deaths").isNull());
+    assertEquals(11000, rows.get("2023|state|VA|0").get("admissions").asLong());
+    assertEquals(11000, rows.get("2023|state|RI|0").get("admissions").asLong());
     assertTrue(ny.get("private_prison_population").isNull());
     assertEquals(73, ny.get("local_jail_population").asLong());
     assertEquals(32597, ny.get("capacity_custody_population").asLong());
