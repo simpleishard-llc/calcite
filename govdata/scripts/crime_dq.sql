@@ -302,6 +302,30 @@ FROM (
   WHERE p.year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true))
 );
 
+-- T7: one name per agency across all years
+INSERT INTO dq_results
+SELECT 'crime', 'cde_police_employment_by_agency', 'T7_one_name_per_ori',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'ORIs carrying more than one agency_name'
+FROM (
+  SELECT ori FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true)
+  GROUP BY ori
+  HAVING COUNT(DISTINCT agency_name) > 1 OR COUNT(agency_name) < COUNT(*)
+);
+
+-- T7: agencies on the roster carry the roster's full name, as cde_agencies does
+INSERT INTO dq_results
+SELECT 'crime', 'cde_police_employment_by_agency', 'T7_roster_name_match',
+  CASE WHEN pct <= 1 THEN 'pass' ELSE 'fail' END,
+  pct, 1, 'percent of rows joining cde_agencies whose agency_name differs from it'
+FROM (
+  SELECT 100.0 * COUNT(*) FILTER (WHERE p.agency_name IS DISTINCT FROM TRIM(a.agency_name)) / COUNT(*) AS pct
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_police_employment_by_agency', allow_moved_paths := true) p
+  JOIN (SELECT DISTINCT ori, agency_name
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/cde_agencies', allow_moved_paths := true)) a
+    ON a.ori = p.ori
+);
+
 -- T7: state coverage — every year holds all 50 states and DC (Nebraska arrives coded NB). The FBI
 -- has no West Virginia police employee data for 2008 or 2014.
 INSERT INTO dq_results

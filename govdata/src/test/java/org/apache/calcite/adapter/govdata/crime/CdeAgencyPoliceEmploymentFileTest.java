@@ -16,6 +16,9 @@
  */
 package org.apache.calcite.adapter.govdata.crime;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -53,7 +56,54 @@ class CdeAgencyPoliceEmploymentFileTest {
   private static List<Map<String, Object>> read(String body, int year) throws IOException {
     return CdeAgencyPoliceEmploymentProvider.readYear(
         new BufferedReader(new StringReader(HEADER + body)), year, states(),
-        Collections.<String>emptySet());
+        Collections.<String>emptySet(), Collections.singletonMap("AR0010000", "Other Town PD"));
+  }
+
+  private static JsonNode json(String text) throws IOException {
+    return new ObjectMapper().readTree(text);
+  }
+
+  @Test void rosterNameWinsOverTheFileName() throws Exception {
+    Map<String, Object> row = read("2009,AR0010000,Other,NULL,AR,ADAMS,County,2000,3,1,1,2\n", 2009)
+        .get(0);
+    assertEquals("Other Town PD", row.get("agency_name"));
+  }
+
+  @Test void offRosterAgencyTakesItsLatestName() throws Exception {
+    Map<String, Object> row = read("2009,AR0020000,Old,NULL,AR,ADAMS,City,1,1,0,0,0\n"
+        + "2012,AR0020000,New,NULL,AR,ADAMS,City,1,1,0,0,0\n"
+        + "2010,AR0020000,Middle,NULL,AR,ADAMS,City,1,1,0,0,0\n", 2009).get(0);
+    assertEquals("New", row.get("agency_name"));
+  }
+
+  @Test void stepsBackAYearWhenTheNewerFileIsNotPublished() throws Exception {
+    String address = CdeAgencyPoliceEmploymentProvider.newestFile(2027,
+        lastYear -> json(lastYear == 2025 ? "{\"k\":\"https://x/2025\"}" : "{}"));
+    assertEquals("https://x/2025", address);
+  }
+
+  @Test void takesTheNewerFileOnceItIsPublished() throws Exception {
+    String address = CdeAgencyPoliceEmploymentProvider.newestFile(2027,
+        lastYear -> json("{\"k\":\"https://x/" + lastYear + "\"}"));
+    assertEquals("https://x/2026", address);
+  }
+
+  @Test void noFileInEitherYearIsAnError() {
+    assertThrows(IOException.class,
+        () -> CdeAgencyPoliceEmploymentProvider.newestFile(2027, lastYear -> json("{}")));
+  }
+
+  @Test void rosterNamesDropTheZeroWidthSpace() throws Exception {
+    Map<String, String> names = new HashMap<String, String>();
+    CdeAgencyPoliceEmploymentProvider.addRoster(names,
+        json("{\"ADAMS\":[{\"ori\":\"\\u200BAR0010000\",\"agency_name\":\"A PD\"}]}"), "AR");
+    assertEquals("A PD", names.get("AR0010000"));
+  }
+
+  @Test void emptyRosterIsAnError() {
+    assertThrows(IOException.class,
+        () -> CdeAgencyPoliceEmploymentProvider.addRoster(
+            new HashMap<String, String>(), json("{}"), "AR"));
   }
 
   @Test void keepsTheYearAndTheTableStates() throws Exception {

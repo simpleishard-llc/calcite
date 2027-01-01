@@ -941,8 +941,10 @@ partitionedTables:
       West Virginia has no rows for 2008 or 2014: the FBI holds no police employee data for it in
       those years.
 
-      **Agency names** are the file's short form ('Nome', not 'Nome Police Department'); join
-      cde_agencies on ori for the full name of an agency still on the roster.
+      **Agency names**: one per ORI across all years. An agency on the current roster has the
+      full name carried by cde_agencies ('Nome Police Department'). The FBI publishes only a short
+      name for the others ('Nome'), taken from the latest year they reported, so a city and a
+      county agency can read alike; agency_type_name and county_name tell them apart.
 
       **County names**: UPPER-CASE as published, 'NOT SPECIFIED' for agencies not tied to one
       county, and a comma-separated list for agencies spanning several. Connecticut agencies carry
@@ -974,7 +976,7 @@ partitionedTables:
       - name: agency_name
         type: string
         nullable: true
-        comment: "Agency name as published by FBI (e.g., 'Nome'), followed by the unit when there is one (e.g., 'State Park: Moro Bay State Park'); cde_agencies.agency_name has the full name"
+        comment: "Agency name, the same in every year: the full name ('Nome Police Department') for an agency on the current roster, else the FBI's short name from its latest reported year, followed by the unit when there is one"
       - name: agency_type_name
         type: string
         nullable: true
@@ -1009,17 +1011,23 @@ partitionedTables:
         comment: Sworn officers (male + female, civilians excluded) per 1,000 people covered
 
     source:
-      # Answers with the short-lived download address of the file; the key names the last data year
-      # the FBI has published into it and changes when a year is added.
+      # Answers with the short-lived download address of the file. The key names the last data year
+      # the FBI has published into it: {last_year} is tried as currentYear - 1, then currentYear - 2.
       type: http
-      url: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/law-enforcement/lee_1960_2025.csv"
+      url: "https://cde.ucr.cjis.gov/LATEST/s3/signedurl?key=additional-datasets/law-enforcement/lee_1960_{last_year}.csv"
       method: GET
       response:
         format: csv
       rateLimit:
         requestsPerSecond: 1.0
+        retryOn: [403, 429, 503]
+        maxRetries: 7
+        retryBackoffMs: 2000
       rawCache:
         enabled: true
+      currentYear: "${GOVDATA_CURRENT_YEAR}"
+      # The agency roster cde_agencies is loaded from; supplies full agency names by ORI.
+      rosterUrl: "https://api.usa.gov/crime/fbi/cde/agency/byStateAbbr/{state_abbr}?API_KEY=${API_DATA_GOV}"
       stateAbbrs: *all_state_abbrs
       stateAbbrAliases:
         NB: NE
