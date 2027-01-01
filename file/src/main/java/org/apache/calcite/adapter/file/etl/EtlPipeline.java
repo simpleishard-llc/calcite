@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.file.etl;
 
+import org.apache.calcite.adapter.file.iceberg.IcebergCatalogManager;
 import org.apache.calcite.adapter.file.partition.IncrementalTracker;
 import org.apache.calcite.adapter.file.partition.PipelineTracker;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
@@ -129,6 +130,9 @@ public class EtlPipeline {
    * raw cache entry.
    */
   private boolean sourceFreshnessChanged;
+
+  /** Set when the table declares {@code changeDetection:}; null otherwise. */
+  private PartitionChangeGate changeGate;
 
   /**
    * True when a freshness match is allowed to actually SKIP a write (vs only probe/hash and
@@ -448,6 +452,7 @@ public class EtlPipeline {
       // the freshness skip-gates (Phase 3b / processSingleBatch).
       FreshnessConfig freshnessConfig = config.getFreshness();
       sourceFreshnessChanged = false;
+      changeGate = createChangeGate(pipelineName);
 
       // Completion markers are a *period* concept — a marker means "done for time period T".
       // A non-period table has no T, so completion / self-heal / per-period filtering does not
@@ -522,6 +527,10 @@ public class EtlPipeline {
         partitionPlan = null;
       }
       boolean usePartitionedExpansion = partitionPlan != null;
+      if (usePartitionedExpansion && changeGate != null) {
+        throw new IllegalStateException("Pipeline '" + pipelineName
+            + "': changeDetection is not supported with partitioned dimension expansion");
+      }
 
       List<Map<String, String>> combinations = null;
       int totalBatches;
@@ -622,6 +631,11 @@ public class EtlPipeline {
         neededCount = totalBatches;
         if (!usePartitionedExpansion) {
           standardUnprocessedIndices = allIndicesSet(totalBatches);
+          // Every year of a forced run is reloaded, so every year is recorded.
+          if (changeGate != null) {
+            changeGate.apply(combinations, new ArrayList<Integer>(standardUnprocessedIndices),
+                standardUnprocessedIndices, true, standardUnprocessedIndices);
+          }
         }
         LOGGER.info("Phase 2: Process all {} combinations ({})", totalBatches,
             hasPeriod ? "stale marker" : "non-period table — freshness-governed");
@@ -664,6 +678,7 @@ public class EtlPipeline {
         removePeriodCompleteIndices(pipelineName, combinations, standardUnprocessedIndices);
 
         // Taken from the tracker's verdict, before anything below reopens a combination.
+        Set<Integer> notLoaded = new HashSet<Integer>(standardUnprocessedIndices);
         closedYears = ClosedYears.closedYears(combinations, standardUnprocessedIndices,
             lookbackYears);
         completedYears.addAll(
@@ -688,7 +703,7 @@ public class EtlPipeline {
             standardUnprocessedIndices);
 
         // The current year and the lookback years are checked on every run, complete or not.
-        if (freshnessConfig != null) {
+        if (freshnessConfig != null || changeGate != null) {
           standardUnprocessedIndices.addAll(
               ClosedYears.openIndices(combinations, lookbackYears));
         }
@@ -720,6 +735,25 @@ public class EtlPipeline {
 
         PartialPartitionGuard.reopenPartitions(config, combinations, standardUnprocessedIndices,
             reopenableCombos(pipelineName, config));
+
+        // Last, so that no later step reopens part of a year the detector settled.
+        if (changeGate != null) {
+          // A year being loaded in full is settled too, so that it is recorded as it is loaded.
+          List<Integer> settled =
+              new ArrayList<Integer>(ClosedYears.openIndices(combinations, lookbackYears));
+          Set<Integer> yearsLoadedBefore = new HashSet<Integer>();
+          for (int i = 0; i < combinations.size(); i++) {
+            if (!notLoaded.contains(i)) {
+              yearsLoadedBefore.add(ClosedYears.yearOf(combinations.get(i)));
+            }
+          }
+          for (int idx : notLoaded) {
+            if (!yearsLoadedBefore.contains(ClosedYears.yearOf(combinations.get(idx)))) {
+              settled.add(idx);
+            }
+          }
+          changeGate.apply(combinations, settled, notLoaded, false, standardUnprocessedIndices);
+        }
 
         neededCount = standardUnprocessedIndices.size();
         skippedBatches = totalBatches - neededCount;
@@ -2068,6 +2102,9 @@ public class EtlPipeline {
         LOGGER.info("Pipeline '{}': persisted {} freshness tokens (committed units)",
             pipelineName, pendingFreshnessTokens.size());
       }
+      if (changeGate != null && failedBatches == 0 && errors.isEmpty()) {
+        changeGate.commitReloads();
+      }
       if (freshnessConfig != null && failedBatches == 0 && errors.isEmpty()) {
         recordSkippedCombos(pipelineName);
       }
@@ -2554,6 +2591,12 @@ public class EtlPipeline {
     // the source serves now. This covers the units no per-unit probe runs for, and those whose
     // probe fails.
     if (sourceFreshnessChanged && !isCacheReparsed(pipelineName)) {
+      ((HttpSource) dataSource).requireFreshRawCache(variables);
+      refetchUnit = true;
+    }
+
+    // A year the change detector reloads is rewritten from what the source serves now.
+    if (changeGate != null && !isCacheReparsed(pipelineName) && isReloadingUnit(fetchUnit)) {
       ((HttpSource) dataSource).requireFreshRawCache(variables);
       refetchUnit = true;
     }
@@ -3647,6 +3690,65 @@ public class EtlPipeline {
         return pending.poll();
       }
     };
+  }
+
+  private boolean isReloadingUnit(FetchUnit fetchUnit) {
+    for (Map<String, String> combo : fetchUnit.getCombosToMark()) {
+      if (changeGate.isReloading(ClosedYears.yearOf(combo))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private PartitionChangeGate createChangeGate(String pipelineName) {
+    ChangeDetectionConfig detection = config.getChangeDetection();
+    if (detection == null) {
+      return null;
+    }
+    return new PartitionChangeGate(pipelineName, config, detection.createDetector(),
+        incrementalTracker, new PartitionChangeGate.StoredRows() {
+          @Override public List<Map<String, Object>> read(int year, List<String> columns)
+              throws IOException {
+            return readStoredRows(year, columns);
+          }
+        });
+  }
+
+  /** The target table's committed rows of {@code year}, restricted to {@code columns}. */
+  private List<Map<String, Object>> readStoredRows(int year, List<String> columns)
+      throws IOException {
+    MaterializeConfig materialize = config.getMaterialize();
+    String tableId = materialize.getTargetTableId();
+    if (tableId == null || tableId.isEmpty()) {
+      tableId = materialize.getName();
+    }
+    if (tableId == null || tableId.isEmpty()) {
+      tableId = config.getName();
+    }
+    org.apache.iceberg.Table table =
+        IcebergCatalogManager.loadTable(buildIcebergCatalogConfig(materialize), tableId);
+    org.apache.iceberg.types.Types.NestedField yearField = table.schema().findField("year");
+    if (yearField == null) {
+      throw new IllegalStateException("changeDetection needs a 'year' column in " + tableId);
+    }
+    Object yearValue = yearField.type().typeId() == org.apache.iceberg.types.Type.TypeID.STRING
+        ? (Object) String.valueOf(year) : (Object) Integer.valueOf(year);
+    List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+    try (org.apache.iceberg.io.CloseableIterable<org.apache.iceberg.data.Record> records =
+             org.apache.iceberg.data.IcebergGenerics.read(table)
+                 .where(org.apache.iceberg.expressions.Expressions.equal("year", yearValue))
+                 .select(columns.toArray(new String[0]))
+                 .build()) {
+      for (org.apache.iceberg.data.Record record : records) {
+        Map<String, Object> row = new LinkedHashMap<String, Object>();
+        for (String column : columns) {
+          row.put(column, record.getField(column));
+        }
+        rows.add(row);
+      }
+    }
+    return rows;
   }
 
   /**

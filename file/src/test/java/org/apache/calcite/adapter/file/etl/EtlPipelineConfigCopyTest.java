@@ -60,6 +60,7 @@ public class EtlPipelineConfigCopyTest {
         "errorHandling", map("transientRetries", 5),
         "hooks", map("responseTransformer", "example.Transformer"),
         "freshness", map("type", "hash"),
+        "changeDetection", map("detector", "example.Detector", "fullReloadDays", 30),
         "releaseWindow", map("dow", Collections.singletonList(0)),
         "dataset_type", "snapshot",
         "backfill_period", "2y",

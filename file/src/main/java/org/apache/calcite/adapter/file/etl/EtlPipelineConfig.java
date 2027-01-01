@@ -96,6 +96,7 @@ public class EtlPipelineConfig {
   private final String backfillPeriod;
   private final int dqRowLimit;
   private final Integer lookbackPeriods;
+  private final ChangeDetectionConfig changeDetection;
 
   private EtlPipelineConfig(Builder builder) {
     this.name = builder.name;
@@ -126,6 +127,7 @@ public class EtlPipelineConfig {
     this.backfillPeriod = builder.backfillPeriod;
     this.dqRowLimit = builder.dqRowLimit;
     this.lookbackPeriods = builder.lookbackPeriods;
+    this.changeDetection = builder.changeDetection;
   }
 
   /**
@@ -256,6 +258,11 @@ public class EtlPipelineConfig {
     return lookbackPeriods;
   }
 
+  /** The table's change detector, or null when it declares none. */
+  ChangeDetectionConfig getChangeDetection() {
+    return changeDetection;
+  }
+
   /** Optional freshness check (snapshot/computed_delta); null = off. */
   public FreshnessConfig getFreshness() {
     return freshness;
@@ -358,6 +365,7 @@ public class EtlPipelineConfig {
         .backfillPeriod(backfillPeriod)
         .dqRowLimit(dqRowLimit)
         .lookbackPeriods(lookbackPeriods)
+        .changeDetection(changeDetection)
         .build();
   }
 
@@ -496,6 +504,11 @@ public class EtlPipelineConfig {
             + "': lookbackPeriods must be a positive integer, got '" + lookbackObj + "'.");
       }
       builder.lookbackPeriods(lookback);
+    }
+
+    Map<String, Object> changeDetectionMap = toMap(map.get("changeDetection"));
+    if (changeDetectionMap != null) {
+      builder.changeDetection(ChangeDetectionConfig.fromMap(builder.name, changeDetectionMap));
     }
 
     Map<String, Object> releaseWindowMap = toMap(map.get("releaseWindow"));
@@ -971,6 +984,7 @@ public class EtlPipelineConfig {
     private String backfillPeriod;
     private int dqRowLimit;
     private Integer lookbackPeriods;
+    private ChangeDetectionConfig changeDetection;
 
     public Builder name(String name) {
       this.name = name;
@@ -1054,6 +1068,11 @@ public class EtlPipelineConfig {
 
     public Builder lookbackPeriods(Integer lookbackPeriods) {
       this.lookbackPeriods = lookbackPeriods;
+      return this;
+    }
+
+    Builder changeDetection(ChangeDetectionConfig changeDetection) {
+      this.changeDetection = changeDetection;
       return this;
     }
 
