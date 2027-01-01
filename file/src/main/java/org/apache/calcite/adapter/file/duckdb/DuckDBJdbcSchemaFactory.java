@@ -1588,8 +1588,8 @@ public class DuckDBJdbcSchemaFactory {
 
   /**
    * Configures cache_httpfs with a persistent cache directory that survives process restarts.
-   * Every setting here uses {@code SET GLOBAL}: a plain {@code SET} stays on the connection that
-   * ran it, and queries run on connections opened later.
+   * Every setting here uses {@code SET GLOBAL}; see {@link #applyHttpSettings} for what a plain
+   * {@code SET} would miss.
    * Skipped silently if cache_httpfs was not loaded (network unavailable, test env, etc.).
    *
    * Cache directory priority:
@@ -1647,9 +1647,10 @@ public class DuckDBJdbcSchemaFactory {
   }
 
   /**
-   * Sets how long one httpfs request may take and how often it is retried, instance-wide. Queries
-   * run on connections opened after this one, and a plain {@code SET} stays on the connection that
-   * ran it, leaving them DuckDB's defaults: a failure lasting half a second reaches the user.
+   * Sets how long one httpfs request may take and how often it is retried, instance-wide. A plain
+   * {@code SET} reaches only the connection that ran it and connections duplicated from it
+   * afterwards. One duplicated earlier, or opened by URL on the same database as query
+   * connections are, keeps DuckDB's defaults; {@code SET GLOBAL} reaches them all.
    *
    * <p>A dead connection costs up to (1 + http_retries) x http_timeout plus the backoff waits
    * before its error surfaces. See {@link DuckDBHttpTimeout} for how the timeout is applied.
@@ -1668,7 +1669,9 @@ public class DuckDBJdbcSchemaFactory {
    * Sets the size of cache_httpfs's data blocks, instance-wide. Every read is rounded out to
    * whole blocks, and a scan of a few columns of a wide table reads one chunk of some tens of KB
    * per column per row group. With blocks near the size of a row group, such a scan downloads
-   * the whole file; a small block keeps the download close to the columns it asked for.
+   * the whole file; with very small ones, a full scan needs many more requests, which the limit
+   * of {@link #boundCacheHttpfsFanOut} then makes it wait for. 256 KB is the balance: few
+   * requests for a full scan, and few unneeded bytes for a query on few columns.
    */
   private static void setCacheHttpfsBlockSize(Connection conn) {
     try (Statement stmt = conn.createStatement()) {
@@ -1679,9 +1682,11 @@ public class DuckDBJdbcSchemaFactory {
   }
 
   /**
-   * Limits how many block requests cache_httpfs has in flight for one read, instance-wide. Its
-   * default is no limit, so one read of a column chunk opens a connection per block and a few
-   * concurrent queries open hundreds, which a home router or a busy host can refuse.
+   * Limits how many block requests cache_httpfs has in flight for one read. The limit is per
+   * read, not for the process: every DuckDB thread can be in a read of its own, so the total is
+   * about this limit times the DuckDB threads. The extension's default is no limit, so a read
+   * opens a connection per block and one full scan opens hundreds, which a client machine or its
+   * router can refuse.
    */
   private static void boundCacheHttpfsFanOut(Connection conn) {
     try (Statement stmt = conn.createStatement()) {
@@ -1730,9 +1735,10 @@ public class DuckDBJdbcSchemaFactory {
   }
 
   /** Size of one cached data block; see {@link #setCacheHttpfsBlockSize}. */
-  private static final int CACHE_HTTPFS_BLOCK_SIZE_BYTES = 64 * 1024;
+  private static final int CACHE_HTTPFS_BLOCK_SIZE_BYTES = 256 * 1024;
 
-  private static final int CACHE_HTTPFS_MAX_FANOUT = 16;
+  /** Block requests in flight for one read; see {@link #boundCacheHttpfsFanOut}. */
+  private static final int CACHE_HTTPFS_MAX_FANOUT = 4;
 
   /** cache_httpfs directories already purged of stale Iceberg metadata this JVM. */
   private static final Set<String> PURGED_CACHE_DIRS = ConcurrentHashMap.newKeySet();

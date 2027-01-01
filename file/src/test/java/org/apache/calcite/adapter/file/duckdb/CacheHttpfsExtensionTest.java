@@ -118,9 +118,12 @@ public class CacheHttpfsExtensionTest {
     }
   }
 
-  /** A column-pruned scan must not download whole row groups, so data blocks are small. */
+  /**
+   * A column-pruned scan must not download whole row groups, so data blocks are small, and one
+   * read must not open a connection per block, so its requests are limited.
+   */
   @SuppressWarnings("deprecation")
-  @Test public void testCacheBlockSizeIsSmall() throws Exception {
+  @Test public void testCacheBlockSizeAndFanOutAreBounded() throws Exception {
     createCsvFile("items.csv", "id,name\n1,apple\n2,banana\n");
 
     try (Connection calciteConn = createDuckDBConnection()) {
@@ -134,9 +137,11 @@ public class CacheHttpfsExtensionTest {
            ResultSet rs = stmt.executeQuery(
                "SELECT current_setting('cache_httpfs_cache_block_size'), "
                    + "current_setting('cache_httpfs_enable_file_handle_cache'), "
-                   + "current_setting('cache_httpfs_enable_metadata_cache')")) {
+                   + "current_setting('cache_httpfs_enable_metadata_cache'), "
+                   + "current_setting('cache_httpfs_max_fanout_subrequest')")) {
         assertTrue(rs.next(), "cache_httpfs settings should exist");
-        assertEquals(64 * 1024, rs.getLong(1));
+        assertEquals(256 * 1024, rs.getLong(1));
+        assertEquals(4, rs.getLong(4), "requests per read should be limited");
         assertFalse(rs.getBoolean(2), "file handle cache should be off on query connections");
         assertFalse(rs.getBoolean(3), "metadata cache should be off on query connections");
       }
