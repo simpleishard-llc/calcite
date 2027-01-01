@@ -163,6 +163,8 @@ val sharedSources by tasks.registering(Sync::class) {
         include("org/apache/calcite/adapter/file/etl/PeriodFormat.java")
         // VariableResolver registers resolved credentials with it for log redaction; JDK-only.
         include("org/apache/calcite/adapter/file/etl/SecretRedaction.java")
+        // R2CredentialProvider quotes error bodies through it; JDK-only.
+        include("org/apache/calcite/adapter/file/etl/ResponseText.java")
     }
     into(layout.buildDirectory.dir("shared-sources"))
 }

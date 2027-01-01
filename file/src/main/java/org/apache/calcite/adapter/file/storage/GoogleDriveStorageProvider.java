@@ -22,7 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -458,16 +457,6 @@ public class GoogleDriveStorageProvider implements StorageProvider {
 
   private static long parseTime(String time) {
     return Instant.parse(time).toEpochMilli();
-  }
-
-  private static byte[] readAll(InputStream in) throws IOException {
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    byte[] buf = new byte[8192];
-    int n;
-    while ((n = in.read(buf)) != -1) {
-      out.write(buf, 0, n);
-    }
-    return out.toByteArray();
   }
 
   /** Base for token sources that cache a token until shortly before it expires. */
