@@ -13241,26 +13241,36 @@ public class McpServer {
         return out.toString();
     }
 
+    /** A legal-form ending, cut only from the end of a name. */
+    private static final String LEGAL_SUFFIX =
+        "(?U)\\s+(inc|incorporated|llc|corp|corporation|co|company|ltd|limited|llp|lp|plc|pc|pa|"
+        + "partnership)\\s*$";
+
     /**
-     * Mirrors the normalization {@code entity_org_bridge.source_name_normalized} was built with —
-     * lowercase, Latin accents folded, punctuation dropped, common legal suffixes removed,
-     * whitespace collapsed — so a caller typing "Alphabet Inc." matches rows stored as "alphabet".
+     * Mirrors the normalization {@code entity_org_bridge.source_name_normalized} is built with —
+     * lowercase, Latin accents folded, '&amp;' written "and", '.' and ',' removed, trailing
+     * legal-form endings and a leading article removed, "National Association" written "na" — so a
+     * caller typing "Alphabet Inc." matches rows stored as "alphabet". Words such as "holdings",
+     * "trust" and "group" are part of the name.
      *
-     * <p>A term normalized differently from the column simply fails to match, silently, so this
-     * deliberately stays conservative: it strips only what the bridge's own comment names.
+     * <p>A term normalized differently from the column fails to match, silently.
      */
     static String normalizeOrgName(String term) {
-        String folded = foldAccents(term.toLowerCase(java.util.Locale.ROOT));
-        // (?U): word boundaries and spaces follow Unicode, so a suffix is never cut out of the
-        // middle of a non-Latin word.
+        String folded = foldAccents(term.toLowerCase(java.util.Locale.ROOT).trim());
         String s = folded
-            .replaceAll("[^\\p{L}\\p{M}\\p{N} ]", " ")
-            .replaceAll("(?U)\\b(inc|incorporated|corp|corporation|co|company|llc|llp|lp|ltd|"
-                + "limited|plc|sa|nv|ag|gmbh|holdings|holding|group|the)\\b", " ")
+            .replaceAll("\\((the|[0-9. ]+%)\\)|;", "")
+            .replace("&", " and ")
+            .replaceAll("[.,]", "")
+            .trim();
+        for (int i = 0; i < 3; i++) {
+            s = s.replaceAll(LEGAL_SUFFIX, "").trim();
+        }
+        s = s.replaceAll("^(the|a|an) +", "")
+            .replaceAll("(?U)\\s+(national association|n a)$", " na")
             .replaceAll("(?U)\\s+", " ")
             .trim();
-        // An all-suffix term ("The Company") would normalize to nothing and match everything.
-        return s.isEmpty() ? folded.trim() : s;
+        // A term that is nothing but removed words would match everything.
+        return s.isEmpty() ? folded : s;
     }
 
     /**

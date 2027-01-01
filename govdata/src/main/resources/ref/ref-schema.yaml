@@ -1822,14 +1822,17 @@ partitionedTables:
   - name: entity_org_bridge
     comment: >
       Tall audit/match log: one row per candidate match of a (source_schema, source_table,
-      source_column, source_key) org-name mention, carrying an LEI (via GLEIF fuzzy/exact
+      source_column, source_key) org-name mention, carrying an LEI (via a GLEIF legal-name
       match) and/or SEC CIK (via EIN exact match against sec.filing_metadata.irs_number).
+      Names are compared word by word: a match differs from the GLEIF legal name only in
+      case, accents, punctuation, spacing, "and/of/the", a legal-form ending or a plural "s".
+      This is NOT an alias table: it does not connect former names, abbreviations, brands or
+      nicknames to an entity; ref.wikidata_aliases holds those.
       A name shared by several GLEIF entities has one row per candidate, each labelled
       match_confidence='ambiguous', so filter on confidence before joining one-to-one.
       Rebuilt in full every run by EntityBridgeListener from the org-type source
       registry (fec, patents, sec, health, environment, energy, transport, fiscal).
-      Absence of a row below match_score 0.85 is a clean "no confident match" signal,
-      not a data gap. Primary consumers should generally query canonical_org_entity
+      A mention with no row is a clean "no match" signal, not a data gap. Primary consumers should generally query canonical_org_entity
       instead; use this table when the full audit trail or per-source detail matters.
 
     columns:
@@ -1856,7 +1859,11 @@ partitionedTables:
       - name: source_name_normalized
         type: string
         nullable: true
-        comment: Normalized name (lowercase, Latin accents folded to plain letters, punctuation/legal-suffix stripped), for debugging match misses
+        comment: >
+          Normalized name: lowercase, Latin accents folded to plain letters, '&' written 'and',
+          '.' and ',' removed, legal-form endings (Inc, LLC, Corp, Co, Ltd, LP ...) and a leading
+          article stripped. Words such as holdings, partners, fund, trust, group and management
+          are part of the name and stay; "National Association" and "N A" are written 'na'.
       - name: lei
         type: string
         nullable: true
@@ -1865,7 +1872,9 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          SEC CIK, populated for EIN-path matches via sec.filing_metadata.irs_number. To
+          SEC CIK, populated for EIN-path matches via sec.filing_metadata.irs_number (compared
+          as nine digits) and, for matched LEIs, from the GLEIF-CIK mapping or a same-name SEC
+          filer. To
           reach this CIK's GLEIF LEI, join ref.gleif_cik_mapping on cik = sec_cik — that
           table is the exact bridge (RA000665-filtered GLEIF golden copy); do not
           name-match sec_cik's org against gleif_entities.legal_name.
@@ -1881,16 +1890,19 @@ partitionedTables:
         type: string
         nullable: false
         comment: >
-          high | low | ambiguous. high/low apply to fuzzy matches (score-threshold split);
-          exact_ein is always high (EIN->CIK is 1:1 by construction). exact_normalized is high
-          only when the normalized name resolves to exactly one GLEIF LEI; when it resolves to
-          more than one (Defect Register B2-1 -- e.g. 6 distinct LEIs shared
-          source_name_normalized='apple' before this fix), every candidate row is still written
-          but labelled ambiguous rather than asserted as equally high-confidence.
+          high | low | ambiguous. high means exactly one GLEIF entity has the name: for
+          exact_normalized once legal-form endings are removed, for fuzzy when only spacing,
+          punctuation or "and/of/the" differ. It is a statement about names, not proof of
+          identity: location is used only to choose among several same-named entities. low is a
+          fuzzy match that also needs a plural "s" ignored. ambiguous means several GLEIF
+          entities fit equally; every candidate has its own row. Among candidates, one whose
+          full name equals the mention's (endings included) is preferred, then one
+          headquartered in the mention's city, where the source has a city. exact_ein is always
+          high.
       - name: match_score
         type: double
         nullable: false
-        comment: 1.0 for exact; raw jaro_winkler_similarity for fuzzy
+        comment: 1.0 for exact; jaro_winkler_similarity of the two normalized names for fuzzy
       - name: match_run_id
         type: string
         nullable: false
@@ -2140,7 +2152,10 @@ partitionedTables:
       counting mentions; COUNT DISTINCT canonical_entity_id to count organisations.
       An org identified only in patents.patent_assignees (never resolved) still gets a
       row, with lei left null. Nullable FK columns point at each source's natural key; a
-      "_confidence" sibling column (high | low | null) accompanies every FK.
+      "_confidence" sibling column (high | low | ambiguous | null) accompanies every FK; filter
+      on it, and see entity_org_bridge.match_confidence for what each level establishes.
+      Names are matched to GLEIF word by word, so this is NOT an alias table: former names,
+      abbreviations, brands and nicknames are in ref.wikidata_aliases.
 
       Consumer tables, each carrying a cross-reference back to its own FK column here:
       fec.committees (fec_committee_id), sec.insider_transactions (sec_reporting_person_cik),
@@ -2166,9 +2181,9 @@ partitionedTables:
       patents_assignee_id, patents_trademark_owner_id, eia_utility_id, fmcsa_dot_number,
       exempt_org_ein, clinical_trials_nct_id, ipeds_unitid, lobbying_registrant_id,
       lobbying_client_id) get an exact join here on that
-      id; unstructured sources (name-only, no per-row id) get the fuzzy-resolved identity
-      this table already carries, so a cross-schema link still avoids re-running the fuzzy
-      match by hand.
+      id; unstructured sources (name-only, no per-row id) get the name-matched identity
+      this table already carries, so a cross-schema link still avoids re-running the match
+      by hand.
 
     columns:
       - name: canonical_entity_id

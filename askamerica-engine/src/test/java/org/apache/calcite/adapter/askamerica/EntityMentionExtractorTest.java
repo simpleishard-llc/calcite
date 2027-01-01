@@ -35,8 +35,8 @@ class EntityMentionExtractorTest {
         Set<String> n = norms("Shares of Bank of America Corp. and Procter & Gamble rose "
             + "while Johnson & Johnson fell.");
         assertTrue(n.contains("bank of america"), n.toString());
-        assertTrue(n.contains("procter gamble"), n.toString());
-        assertTrue(n.contains("johnson johnson"), n.toString());
+        assertTrue(n.contains("procter and gamble"), n.toString());
+        assertTrue(n.contains("johnson and johnson"), n.toString());
     }
 
     @Test
