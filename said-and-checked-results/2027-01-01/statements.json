@@ -1971,10 +1971,41 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "KAKE, a Wichita station, names seven Kansas victims, all of whom appear in the House resolution listing the dead, and a January 2026 KCLY report also gives seven. The count follows hometown ties: at least two of the seven were living or studying elsewhere at the time.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, event_date, aircraft_n_number, fatal_injuries, state_abbr, city FROM transport.ntsb_aviation_accidents WHERE aircraft_n_number = 'N709PS' OR (event_date BETWEEN DATE '2025-01-28' AND DATE '2025-01-31' AND state_abbr IN ('DC','VA','MD')) ORDER BY event_date, event_id"
+    },
+    {
+     "label": "KAKE, Remembering the 7 Kansans",
+     "url": "https://www.kake.com/home/remembering-the-7-kansans-who-died-in-flight-5342/article_444a5bb6-e443-11ef-8d44-e3f4fbab2674.html"
+    },
+    {
+     "label": "H. Res. 153 victim list",
+     "url": "https://estes.house.gov/UploadedFiles/h-res-153.pdf"
+    },
+    {
+     "label": "KCLY report on Rep. Davids' site",
+     "url": "https://davids.house.gov/media/in-the-news/kansas-lawmakers-honor-flight-5342-victims-renew-push-aviation-safety-reforms"
+    },
+    {
+     "label": "Sen. Moran newsletter (the speaker's own office, not independent)",
+     "url": "https://www.moran.senate.gov/public/index.cfm/newsletter?id=8126D40D-20A7-4C02-8ED8-C1EF82C5A96C"
+    },
+    {
+     "label": "KCTV5 on Duggins",
+     "url": "https://www.kctv5.com/2025/01/31/joy-pride-wichita-remembering-kiah-duggins-after-midair-collision/?outputType=amp"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-signs-sweeping-aviation-safety-reforms-dc-midair-crash-killed-67-exposed-failures"
+    }
+   ],
+   "check_run": "q210/askamerica/2027-01-01"
   },
   {
    "id": 41,
