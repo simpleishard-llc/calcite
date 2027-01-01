@@ -2986,8 +2986,11 @@ partitionedTables:
       listed once, under outflow). Net migration for a county or metro needs
       these rows: summing county_migration_flows alone omits the suppressed other
       flows. Net domestic AGI of a county = inflow total_us minus outflow total_us
-      (agi in $1000s); here total_us = total_same_state +
-      total_different_state. Measures: num_returns (households), num_individuals
+      (agi in $1000s). total_us = total_same_state +
+      total_different_state, except that in data years 2012-2018 the IRS files give some
+      small counties total_us equal to total_same_state although total_different_state
+      lists returns; for those years use total_same_state and total_different_state.
+      Measures: num_returns (households), num_individuals
       (exemptions), agi. A cell the IRS lists with -1 is kept with null measures and
       suppressed = true. A county has no row for a bucket the IRS file does not list for it
       (for example total_different_state where total_us equals total_same_state).
