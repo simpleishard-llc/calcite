@@ -716,9 +716,9 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  SELECT n.source_key, e.cik AS sec_cik "
           + "  FROM stage_norm n JOIN stage_norm_batch b ON n.name_norm = b.name_norm "
           + "  JOIN ein_hub e ON n.ein_val = e.irs_number"
-          // Candidate tiers: 1 the same name; 2 the same words, written with other spacing,
-          // punctuation or connectives; 3 the same words apart from a plural "s". Every tier
-          // compares whole words, so a word present on one side only is never a match.
+          // Candidate tiers: 1 the same name; 2 the same words, written with other punctuation
+          // or "the"; 3 the same letters once words are run together and plurals ignored. Every
+          // tier accounts for every word, so a word present on one side only is never a match.
           + "), candidates AS ("
           + "  SELECT q.name_norm, q.full_name, q.city, g.lei, g.legal_name, g.full_name AS g_full, "
           + "         g.city AS g_city, g.norm_name, 1 AS tier "
@@ -740,19 +740,22 @@ public class EntityBridgeListener implements TableLifecycleListener {
           + "  FROM stage_query q JOIN current_gleif g ON q.stem_key = g.stem_key "
           + "  WHERE q.stem_key <> ''"
           // Among the candidates of the best tier, the entity whose full name is the mention's
-          // wins, then one headquartered in the mention's city. Whatever is still tied is
-          // ambiguous.
+          // wins, then one whose legal form does not contradict the mention's, then one
+          // headquartered in the mention's city. Whatever is still tied is ambiguous.
+          + "), formed AS ("
+          + "  SELECT *, COALESCE(org_legal_form(full_name) <> org_legal_form(g_full), FALSE) "
+          + "    AS other_form FROM candidates"
           + "), best AS ("
-          + "  SELECT * FROM candidates "
+          + "  SELECT * FROM formed "
           + "  QUALIFY rank() OVER (PARTITION BY name_norm, full_name, city ORDER BY tier, "
-          + "    CASE WHEN g_full = full_name THEN 0 ELSE 1 END, "
+          + "    CASE WHEN g_full = full_name THEN 0 ELSE 1 END, other_form, "
           + "    CASE WHEN g_city = city THEN 0 ELSE 1 END) = 1"
           + "), name_matched AS ("
           + "  SELECT b.name_norm, b.full_name, b.city, gc.cik AS sec_cik, b.lei, "
           + "         b.legal_name AS gleif_legal_name, "
           + "         CASE WHEN b.tier = 1 THEN 'exact_normalized' ELSE 'fuzzy' END AS match_method, "
           + "         CASE WHEN count(*) OVER (PARTITION BY b.name_norm, b.full_name, b.city) > 1 "
-          + "              THEN 'ambiguous' WHEN b.tier = 3 THEN 'low' ELSE 'high' "
+          + "              THEN 'ambiguous' WHEN b.tier = 3 OR b.other_form THEN 'low' ELSE 'high' "
           + "         END AS match_confidence, "
           + "         CASE WHEN b.tier = 1 THEN 1.0 "
           + "              ELSE jaro_winkler_similarity(b.name_norm, b.norm_name) END AS match_score "
@@ -1237,17 +1240,28 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "'\u0153', 'oe'), '\u0133', 'ij'), '\u00fe', 'th'), "
         + "'" + FOLD_ACCENTED + "', '" + FOLD_PLAIN + "'), '[\u0300-\u036f]', '', 'g'))");
     // The full name, for telling apart entities that differ only in a legal-form ending: case,
-    // accents and punctuation do not count, every word does.
+    // accents and punctuation do not count, every word does, and an abbreviated ending reads the
+    // same as the spelled one.
     execute(conn,
-        "CREATE OR REPLACE MACRO org_full_name(x) AS (trim(regexp_replace(regexp_replace("
+        "CREATE OR REPLACE MACRO org_full_name(x) AS (regexp_replace(regexp_replace(regexp_replace("
+        + "regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace("
         + "regexp_replace(fold_accents(lower(x)), '&', ' and ', 'g'), '[.''\u2019]', '', 'g'), "
-        + "'[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')))");
+        + "'[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')), "
+        + "' (national association|n a)$', ' na'), ' inc$', ' incorporated'), "
+        + "' corp$', ' corporation'), ' co$', ' company'), ' ltd$', ' limited'))");
+    // The kind of legal entity a full name's ending states, or NULL when it states none.
+    execute(conn,
+        "CREATE OR REPLACE MACRO org_legal_form(x) AS (CASE "
+        + "WHEN regexp_matches(x, ' (incorporated|corporation)$') THEN 'corporation' "
+        + "WHEN regexp_matches(x, ' llc$') THEN 'llc' "
+        + "WHEN regexp_matches(x, ' (lp|llp)$') THEN 'partnership' "
+        + "WHEN regexp_matches(x, ' (limited|plc)$') THEN 'limited' END)");
     // The name two records must share to be an exact match, applied identically to every
     // org-type source and to GLEIF. Only legal-form endings come off: "holdings", "partners",
     // "fund", "trust", "group" and "management" name a different entity ("Apple Trust" is not
     // Apple Inc.). "N.A." stays, spelled one way, because a national bank is not its parent.
-    // The endings are stripped three deep ("Drilling Co., Inc."). A leading article goes, as do
-    // an ownership share ("(100%);") and a trailing "(The)".
+    // The endings are stripped three deep ("Drilling Co., Inc."). A leading "The" goes, as do
+    // an ownership share ("(100%);") and a trailing "(The)". "A" and "An" stay: "A & E" is a name.
     execute(conn,
         "CREATE OR REPLACE MACRO strip_legal_suffix_once(x) AS (trim(regexp_replace(x, "
         + "'\\s+(inc|incorporated|llc|corp|corporation|co|company|ltd|limited|llp|lp|plc|pc|pa|"
@@ -1258,23 +1272,24 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "strip_legal_suffix_once(strip_legal_suffix_once(strip_legal_suffix_once(trim("
         + "regexp_replace(regexp_replace(regexp_replace(fold_accents(lower(trim(x))), "
         + "'\\((the|[0-9. ]+%)\\)|;', '', 'g'), '&', ' and ', 'g'), '[.,]', '', 'g'))))), "
-        + "'^(the|a|an) +', ''), '\\s+(national association|n a)$', ' na'), '\\s+', ' ', 'g')))");
+        + "'^the +', ''), '\\s+(national association|n a)$', ' na'), '\\s+', ' ', 'g')))");
     // SEC filer names carry a state tag ("QUALCOMM INC/DE") that is not part of the name.
     execute(conn,
         "CREATE OR REPLACE MACRO sec_cik_norm_name(x) AS (norm_org_name(regexp_replace("
         + "lower(x), '\\s*/[a-z]{2}/?\\s*$', '')))");
-    // The words of a normalized name, without punctuation and connectives, written together so
-    // "Cool Spring" and "Coolspring" agree.
+    // The words of a normalized name, without punctuation or "the".
     execute(conn,
         "CREATE OR REPLACE MACRO org_words(x) AS (list_filter(string_split(trim(regexp_replace("
         + "regexp_replace(x, '[''\u2019]', '', 'g'), '[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')), ' '), "
-        + "lambda w: w NOT IN ('and', 'of', 'the', '')))");
+        + "lambda w: w NOT IN ('the', '')))");
     execute(conn,
-        "CREATE OR REPLACE MACRO org_word_key(x) AS (array_to_string(org_words(x), ''))");
+        "CREATE OR REPLACE MACRO org_word_key(x) AS (array_to_string(org_words(x), ' '))");
+    // The words run together, so "Cool Spring" and "Coolspring" agree, and in a name of two or
+    // more words without their plural "s". A single word keeps it: "Semis" is not "Semi".
     execute(conn,
         "CREATE OR REPLACE MACRO org_stem_key(x) AS (array_to_string(list_transform(org_words(x), "
-        + "lambda w: CASE WHEN length(w) > 4 AND w LIKE '%s' AND w NOT LIKE '%ss' "
-        + "THEN left(w, length(w) - 1) ELSE w END), ''))");
+        + "lambda w: CASE WHEN len(org_words(x)) > 1 AND length(w) > 4 AND w LIKE '%s' "
+        + "AND w NOT LIKE '%ss' THEN left(w, length(w) - 1) ELSE w END), ''))");
   }
 
   private static void stageGleif(Connection conn, String base) throws SQLException {

@@ -86,7 +86,7 @@ class EntityBridgeNameFoldTest {
         assertEquals(apply(conn, macro, "SANITAIRE MEGANTIC INC"),
             apply(conn, macro, "Sanitaire M\u00e9gantic Inc."));
       }
-      assertEquals("medicosunidos", apply(conn, "org_word_key", "medicos unidos"));
+      assertEquals("medicos unidos", apply(conn, "org_word_key", "medicos unidos"));
     }
   }
 }

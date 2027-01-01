@@ -13249,7 +13249,7 @@ public class McpServer {
     /**
      * Mirrors the normalization {@code entity_org_bridge.source_name_normalized} is built with —
      * lowercase, Latin accents folded, '&amp;' written "and", '.' and ',' removed, trailing
-     * legal-form endings and a leading article removed, "National Association" written "na" — so a
+     * legal-form endings and a leading "The" removed, "National Association" written "na" — so a
      * caller typing "Alphabet Inc." matches rows stored as "alphabet". Words such as "holdings",
      * "trust" and "group" are part of the name.
      *
@@ -13265,7 +13265,7 @@ public class McpServer {
         for (int i = 0; i < 3; i++) {
             s = s.replaceAll(LEGAL_SUFFIX, "").trim();
         }
-        s = s.replaceAll("^(the|a|an) +", "")
+        s = s.replaceAll("^the +", "")
             .replaceAll("(?U)\\s+(national association|n a)$", " na")
             .replaceAll("(?U)\\s+", " ")
             .trim();
