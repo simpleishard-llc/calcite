@@ -151,7 +151,8 @@ class MemberRollCallVotesProviderTest {
       + "<td data-label=\"party\">Republican</td>"
       + "<td data-label=\"state\" class=\"hidden-sm\">Alabama</td>"
       + "<td data-label=\"state\" class=\"visible-sm\">AL</td>"
-      + "<td data-label=\"vote\">Not Voting</td></tr></tbody></table></body></html>";
+      + "<td data-label=\"vote\">Not Voting</td></tr>"
+      + "<tr><td id=\"nomatch\">No data found</td></tr></tbody></table></body></html>";
 
   @Test void lastHouseRollIsTheHighestListed() throws Exception {
     assertEquals(383,

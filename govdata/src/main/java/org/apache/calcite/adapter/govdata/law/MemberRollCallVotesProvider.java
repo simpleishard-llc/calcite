@@ -570,7 +570,7 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     Element measure = page.selectFirst("h1#pageDetail span.legisNum");
     String legisNum = measure == null ? null
         : measure.text().replace(".", "").toUpperCase(Locale.ROOT).trim();
-    List<Element> members = page.select("tbody#member-votes > tr");
+    List<Element> members = page.select("tbody#member-votes > tr:not(:has(td#nomatch))");
     if (members.isEmpty()) {
       throw new IOException(url + ": no member vote rows; the House vote page changed shape");
     }
