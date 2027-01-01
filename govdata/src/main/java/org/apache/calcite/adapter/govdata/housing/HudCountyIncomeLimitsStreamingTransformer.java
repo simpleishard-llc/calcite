@@ -155,7 +155,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
   }
 
   /** Performs an authenticated GET, retrying 429/5xx; returns the body, or null on 404. */
-  private String get(String url, String auth, HttpSourceConfig.RateLimitConfig rateLimit)
+  String get(String url, String auth, HttpSourceConfig.RateLimitConfig rateLimit)
       throws IOException {
     return NetworkOutageWait.call("GET " + url, () -> getOnce(url, auth, rateLimit));
   }
@@ -208,7 +208,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
         // "Network is unreachable", a reset or a timeout: the link dropped, not HUD's answer
         // (2026-10-20: AL and AK failed this way and sank the whole 56-batch table).
         last = e;
-        LOGGER.warn("income_limits_county: connection failed (attempt {}/{}) for {}: {}", attempt,
+        LOGGER.warn("HUD: connection failed (attempt {}/{}) for {}: {}", attempt,
             MAX_RETRIES, url, e.toString());
         waitMs = Math.min(rateLimit.getRetryBackoffMs() << (attempt - 1), MAX_BACKOFF_MS);
       } finally {
