@@ -466,6 +466,20 @@ FROM (SELECT COUNT(*) AS n FROM (
         FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3)
       WHERE t IS NOT NULL AND s IS NOT NULL AND d IS NOT NULL AND t <> s + d);
 
+-- The foreign detail buckets are parts of total_foreign; a missed or double-counted row in a
+-- file that repeats a bucket breaks the sum. Suppressed cells make a county's parts fall short,
+-- never exceed the total.
+INSERT INTO dq_results
+SELECT 'fiscal', 'county_migration_totals', 'T7_foreign_parts',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'County-years where the foreign buckets sum to more returns than total_foreign'
+FROM (SELECT COUNT(*) AS n FROM (
+        SELECT year, county_fips, direction,
+               MAX(CASE WHEN bucket = 'total_foreign' THEN num_returns END) AS t,
+               SUM(CASE WHEN bucket LIKE 'foreign_%' THEN num_returns END) AS p
+        FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/county_migration_totals', allow_moved_paths := true) GROUP BY 1, 2, 3)
+      WHERE t IS NOT NULL AND p > t);
+
 -- Issue check (news-check 2026-12-22): Virginia 2022-23 net domestic AGI is about -$911.7
 -- million in the IRS state files, i.e. -911,700 in $1000s. Sum over Virginia counties and
 -- independent cities of inflow total_us minus outflow total_us. The table has no

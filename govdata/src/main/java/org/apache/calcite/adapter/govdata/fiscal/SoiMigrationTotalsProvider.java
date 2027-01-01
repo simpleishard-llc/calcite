@@ -47,6 +47,12 @@ import java.util.NoSuchElementException;
  * national rows (focal county 000) are not emitted. A cell the IRS suppresses (-1) is
  * emitted with null measures and {@code suppressed = true}. A bucket code this class does
  * not know fails the load.
+ *
+ * <p>The 2011-12 and 2012-13 files list "Foreign - other flows" twice for some counties; the two
+ * rows are parts of that county's foreign total, so they are emitted as one row holding their sum
+ * (a suppressed part contributes nothing). Those rows are therefore emitted after the other rows
+ * of their file. A repeat with identical values is dropped in every bucket; a differing repeat in
+ * any other bucket fails the load.
  */
 public class SoiMigrationTotalsProvider implements CachingDataProvider {
 
@@ -91,8 +97,12 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
     BUCKETS.put("57/001", "foreign_overseas");
     BUCKETS.put("57/003", "foreign_puerto_rico");
     BUCKETS.put("57/005", "foreign_apo_fpo");
+    BUCKETS.put("57/007", "foreign_virgin_islands");
     BUCKETS.put("57/009", "foreign_other_flows");
   }
+
+  /** The one bucket a file may list as two parts. */
+  private static final String SPLIT_BUCKET = "foreign_other_flows";
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,
       Map<String, String> variables, RawCache rawCache) throws IOException {
@@ -116,6 +126,10 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
       private Map<String, Integer> idx;
       private Map<String, Object> nextRow;
       private final Map<String, String> seen = new HashMap<String, String>();
+      /** {@link #SPLIT_BUCKET} rows of the open file, held until all their parts are read. */
+      private final Map<String, Map<String, Object>> held =
+          new LinkedHashMap<String, Map<String, Object>>();
+      private Iterator<Map<String, Object>> draining;
       private boolean done;
 
       private boolean openNext() throws IOException {
@@ -145,6 +159,14 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
         }
         try {
           while (true) {
+            if (draining != null) {
+              if (draining.hasNext()) {
+                nextRow = draining.next();
+                return;
+              }
+              draining = null;
+              held.clear();
+            }
             if (reader == null && !openNext()) {
               done = true;
               return;
@@ -158,12 +180,17 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
               Map<String, Object> row =
                   toRow(cols, idx, directions[fileIndex], urls[fileIndex]);
               if (row != null && !isRepeat(row, urls[fileIndex])) {
+                if (SPLIT_BUCKET.equals(row.get("bucket"))) {
+                  hold(row);
+                  continue;
+                }
                 nextRow = row;
                 return;
               }
             }
             reader.close();
             reader = null;
+            draining = held.values().iterator();
           }
         } catch (IOException e) {
           throw new RuntimeException("county_migration_totals: streaming failed at "
@@ -171,7 +198,7 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
         }
       }
 
-      /** A repeat with identical values is dropped; a repeat with different values fails. */
+      /** True for a row already read with identical values; a differing repeat may fail. */
       private boolean isRepeat(Map<String, Object> row, String url) {
         String key = row.get("county_fips") + "|" + row.get("direction") + "|" + row.get("bucket");
         String signature = row.get("num_returns") + "|" + row.get("num_individuals") + "|"
@@ -180,11 +207,27 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
         if (previous == null) {
           return false;
         }
-        if (!previous.equals(signature)) {
-          throw new IllegalStateException("county_migration_totals: " + url + " lists " + key
-              + " twice with different values (" + previous + " vs " + signature + ")");
+        if (previous.equals(signature)) {
+          return true;
         }
-        return true;
+        if (SPLIT_BUCKET.equals(row.get("bucket"))) {
+          return false;
+        }
+        throw new IllegalStateException("county_migration_totals: " + url + " lists " + key
+            + " twice with different values (" + previous + " vs " + signature + ")");
+      }
+
+      private void hold(Map<String, Object> row) {
+        String county = (String) row.get("county_fips");
+        Map<String, Object> part = held.get(county);
+        if (part == null || Boolean.TRUE.equals(part.get("suppressed"))) {
+          held.put(county, row);
+        } else if (!Boolean.TRUE.equals(row.get("suppressed"))) {
+          part.put("num_returns", (Long) part.get("num_returns") + (Long) row.get("num_returns"));
+          part.put("num_individuals",
+              (Long) part.get("num_individuals") + (Long) row.get("num_individuals"));
+          part.put("agi", (Double) part.get("agi") + (Double) row.get("agi"));
+        }
       }
 
       @Override public boolean hasNext() {

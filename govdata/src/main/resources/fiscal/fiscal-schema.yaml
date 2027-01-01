@@ -2981,14 +2981,20 @@ partitionedTables:
       four regions northeast, midwest, south, west), which hold the county-to-county
       flows the IRS suppresses below its disclosure threshold (10 returns for
       2008-2013, about 20 from 2014); foreign_overseas, foreign_puerto_rico,
-      foreign_apo_fpo, foreign_other_flows; and non_migrants (stayed in the county,
-      listed once, under outflow). Net migration for a county, metro or state needs
+      foreign_apo_fpo, foreign_virgin_islands (through data year 2021), foreign_other_flows
+      (where the 2012 and 2013 files list it twice for a county, the row is the sum); and non_migrants (stayed in the county,
+      listed once, under outflow). Net migration for a county or metro needs
       these rows: summing county_migration_flows alone omits the suppressed other
       flows. Net domestic AGI of a county = inflow total_us minus outflow total_us
-      (agi in $1000s). Measures: num_returns (households), num_individuals
-      (exemptions), agi. A cell the IRS suppresses is kept with null measures and
-      suppressed = true. State and national summary rows are not carried; a state
-      is the sum of its counties. Years 2008 onward (2008 = the 2007-2008 file).
+      (agi in $1000s); here total_us = total_same_state +
+      total_different_state. Measures: num_returns (households), num_individuals
+      (exemptions), agi. A cell the IRS lists with -1 is kept with null measures and
+      suppressed = true. A county has no row for a bucket the IRS file does not list for it
+      (for example total_different_state where total_us equals total_same_state).
+      Counties do not add up to IRS state totals: the IRS removes records at county level
+      that it keeps in its state files (stateinflow/stateoutflow{YYZZ}.csv). State totals
+      are not in this table, and a sum of a state's counties is not the IRS state figure.
+      Years 2008 onward (2008 = the 2007-2008 file).
       Source: irs.gov/pub/irs-soi/countyoutflow{YYZZ}.csv and countyinflow{YYZZ}.csv.
 
     dimensions:
