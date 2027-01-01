@@ -174,8 +174,8 @@ public class SoiMigrationTotalsProvider implements CachingDataProvider {
             String record;
             while ((record = CsvRecordReader.readRecord(reader)) != null) {
               List<String> cols = CsvRecordReader.splitFields(record, ',');
-              if (cols.isEmpty()) {
-                continue;
+              if (record.isEmpty()) {
+                continue;  // the 2007-08 .. 2009-10 files end with an empty line
               }
               Map<String, Object> row =
                   toRow(cols, idx, directions[fileIndex], urls[fileIndex]);

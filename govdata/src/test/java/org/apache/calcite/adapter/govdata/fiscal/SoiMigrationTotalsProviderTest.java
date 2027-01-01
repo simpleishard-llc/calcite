@@ -77,6 +77,10 @@ class SoiMigrationTotalsProviderTest {
     assertEquals("foreign_virgin_islands", rows.get(0).get("bucket"));
   }
 
+  @Test void emptyLineIsSkipped() throws IOException {
+    assertEquals(1, fetch(row("57", "001", "641,1314,84743") + "\n").size());
+  }
+
   @Test void twoValuedOtherFlowsPartsAreSummed() throws IOException {
     List<Map<String, Object>> rows = fetch(row("57", "009", "33,100,756")
         + row("57", "009", "11,26,893") + row("57", "001", "641,1314,84743"));
