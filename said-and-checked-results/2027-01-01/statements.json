@@ -1877,10 +1877,29 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The NTSB accident database records 67 fatalities for the midair collision near Reagan National Airport. NTSB report AIR-26-02 dates it January 29, 2025, and counts 64 dead from the airplane and three from the helicopter, with no survivors.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, aircraft_key, event_date, event_type, aircraft_n_number, aircraft_make, aircraft_model, carrier_name, city, state_abbr, airport_id, fatal_injuries, serious_injuries, injury_severity, aircraft_damage, substr(probable_cause,1,600) AS probable_cause FROM transport.ntsb_aviation_accidents WHERE event_year = 2025 AND event_date BETWEEN DATE '2025-01-28' AND DATE '2025-01-31' AND state_abbr IN ('DC','VA','MD') ORDER BY event_id, aircraft_key"
+    },
+    {
+     "label": "NTSB Aviation Investigation Report AIR-26-02 (PDF pp. 1, 339)",
+     "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2602.pdf"
+    },
+    {
+     "label": "U.S. DOT release carrying the statement",
+     "url": "https://www.transportation.gov/briefing-room/trumps-transportation-secretary-sean-p-duffy-celebrates-president-trump-signing-rotor"
+    },
+    {
+     "label": "The Guardian, 2026-12-31",
+     "url": "https://www.theguardian.com/us-news/2026/dec/31/trumps-signs-aviation-safety-legislation"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-01"
   },
   {
    "id": 39,
@@ -2020,10 +2039,21 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The NTSB accident database records 67 fatalities for the midair collision near Reagan National Airport. NTSB report AIR-26-02 dates it January 29, 2025, and counts 64 dead from the airplane and three from the helicopter, with no survivors.",
+   "evidence": [
+    {
+     "label": "transport.ntsb_aviation_accidents (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#ntsb_aviation_accidents-table",
+     "askamerica": true,
+     "sql": "SELECT event_id, aircraft_key, event_date, event_type, aircraft_n_number, aircraft_make, aircraft_model, carrier_name, city, state_abbr, airport_id, fatal_injuries, serious_injuries, injury_severity, aircraft_damage, substr(probable_cause,1,600) AS probable_cause FROM transport.ntsb_aviation_accidents WHERE event_year = 2025 AND event_date BETWEEN DATE '2025-01-28' AND DATE '2025-01-31' AND state_abbr IN ('DC','VA','MD') ORDER BY event_id, aircraft_key"
+    },
+    {
+     "label": "NTSB Aviation Investigation Report AIR-26-02 (PDF pp. 1, 339)",
+     "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2602.pdf"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-01"
   },
   {
    "id": 43,
