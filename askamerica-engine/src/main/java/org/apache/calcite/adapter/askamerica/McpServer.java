@@ -17361,6 +17361,13 @@ public class McpServer {
     /** A Datawrapper chart address: chart id, then the published version. */
     private static final java.util.regex.Pattern DATAWRAPPER_ID = java.util.regex.Pattern.compile(
         "datawrapper\\.dwcdn\\.net/(\\w{5})/(\\d+)");
+    /** A Datawrapper chart embedded without its version; the page at the id names the version. */
+    private static final java.util.regex.Pattern DATAWRAPPER_UNVERSIONED =
+        java.util.regex.Pattern.compile(
+            "datawrapper\\.dwcdn\\.net/(\\w{5})(?:/(?!\\d)|[?#]|$)");
+    /** An Infogram chart address: the embed page carries the chart's rows as JSON. */
+    private static final java.util.regex.Pattern INFOGRAM_ID = java.util.regex.Pattern.compile(
+        "(?:e\\.infogram\\.com|infogram\\.com/embed)/([\\w-]+)");
 
     /**
      * Addresses that return the plotted data of the interactive charts a page embeds. The chart
@@ -17369,9 +17376,21 @@ public class McpServer {
     static java.util.List<String> embeddedCharts(org.jsoup.nodes.Document doc) {
         java.util.LinkedHashSet<String> found = new java.util.LinkedHashSet<>();
         for (org.jsoup.nodes.Element el : doc.select(".flourish-embed[data-src], iframe[src], "
-            + "iframe[data-src], script[src*=dwcdn], script[data-src*=dwcdn]")) {
-            for (String attr : new String[] {"src", "data-src"}) {
+            + "iframe[data-src], script[src*=dwcdn], script[data-src*=dwcdn], "
+            + "meta[http-equiv=refresh][content*=dwcdn], .infogram-embed[data-id]")) {
+            if (el.hasClass("infogram-embed")) {
+                found.add("https://e.infogram.com/" + el.attr("data-id"));
+            }
+            for (String attr : new String[] {"src", "data-src", "content"}) {
                 String src = el.attr(attr);
+                java.util.regex.Matcher ig = INFOGRAM_ID.matcher(src);
+                if (ig.find()) {
+                    found.add("https://e.infogram.com/" + ig.group(1));
+                }
+                java.util.regex.Matcher latest = DATAWRAPPER_UNVERSIONED.matcher(src);
+                if (latest.find()) {
+                    found.add("https://datawrapper.dwcdn.net/" + latest.group(1) + "/");
+                }
                 java.util.regex.Matcher dw = DATAWRAPPER_ID.matcher(src);
                 if (dw.find()) {
                     found.add("https://datawrapper.dwcdn.net/" + dw.group(1) + "/" + dw.group(2)
@@ -17433,6 +17452,56 @@ public class McpServer {
     /** One table cell: a pipe or line break inside it would break the row. */
     private static String chartCell(JsonNode v) {
         return v.asText().replaceAll("\\s+", " ").replace("|", "\\|");
+    }
+
+    /**
+     * The text blocks and plotted rows of an Infogram page as Markdown, or null when the page is
+     * not one.
+     */
+    static String infogramChartMarkdown(org.jsoup.nodes.Document doc) throws java.io.IOException {
+        for (org.jsoup.nodes.Element el : doc.select("script")) {
+            JsonNode page = el.data().contains("window.infographicData")
+                ? flourishValue(el.data(), "infographicData") : null;
+            if (page == null) {
+                continue;
+            }
+            StringBuilder md = new StringBuilder("title: ").append(chartCell(page.path("title")))
+                .append("\n\n");
+            StringBuilder tables = new StringBuilder();
+            for (JsonNode entity : page.at("/elements/content/content/entities")) {
+                for (JsonNode block : entity.at("/props/content/blocks")) {
+                    String text = chartCell(block.path("text"));
+                    if (!text.trim().isEmpty()) {
+                        md.append(text).append("\n\n");
+                    }
+                }
+                for (JsonNode sheet : entity.at("/props/chartData/data")) {
+                    boolean header = true;
+                    for (JsonNode row : sheet) {
+                        tables.append('|');
+                        for (JsonNode cell : row) {
+                            // A styled cell is an object holding its value; a plain one is text.
+                            tables.append(' ').append(
+                                cell.isNull() ? ""
+                                    : chartCell(cell.isObject() ? cell.path("value") : cell))
+                                .append(" |");
+                        }
+                        tables.append('\n');
+                        if (header) {
+                            tables.append('|');
+                            for (int i = 0; i < row.size(); i++) {
+                                tables.append(" --- |");
+                            }
+                            tables.append('\n');
+                            header = false;
+                        }
+                    }
+                    tables.append('\n');
+                }
+            }
+            return md.append(tables).toString().trim();
+        }
+        return null;
     }
 
     /**
@@ -17512,7 +17581,8 @@ public class McpServer {
             java.util.List<String> embedded = embeddedDocuments(doc);
             java.util.List<String> charts = embeddedCharts(doc);
             java.util.List<String> scripts = ownScripts(doc, urlStr);
-            String chartData = flourishChartMarkdown(doc);
+            String flourish = flourishChartMarkdown(doc);
+            String chartData = flourish != null ? flourish : infogramChartMarkdown(doc);
             doc.select("script, style, nav, footer, header, noscript, iframe, svg, form")
                 .remove();
             java.util.List<String> referenced = referencedLinks(doc, urlStr);
@@ -17561,7 +17631,7 @@ public class McpServer {
                 }
                 out.put("embedded_charts_note", "This page draws these charts by script, so their "
                     + "titles and values are NOT in the markdown above. Each address returns the "
-                    + "plotted rows. MUST web_fetch the chart a sentence points at (\"the chart "
+                    + "plotted rows, or names the dataset.csv that does. MUST web_fetch the chart a sentence points at (\"the chart "
                     + "below\") before grading that sentence.");
             }
             if (!scripts.isEmpty() && markdown.length() < SCRIPT_DRAWN_MAX_CHARS) {
