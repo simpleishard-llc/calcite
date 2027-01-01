@@ -750,14 +750,16 @@ class QuestionDiagnosticsTest {
   }
 
   @Test void aYearInsideTheWindowDrawsNoCoverageWarningOfItsOwn() {
-    String[] t = boundedTable(0);
+    // The loaded window, not the declared one: the declared end follows the calendar, so it can
+    // name a year that has no rows yet.
+    String[] t = loadedTable(0, true);
     assertNotNull(t);
     ArrayNode arr = rows("[{\"x\":1}]");
     ObjectNode env = QuestionDiagnostics.forQuery(null,
         "SELECT x FROM " + t[0] + " WHERE \"year\" = '" + t[2] + "'", arr, 500);
     for (JsonNode w : warningsOf(env)) {
       assertFalse("low_coverage".equals(w.path("type").asText()) && w.has("year"),
-          "the last declared year is inside the window and must not be flagged: " + w);
+          "the last loaded year is inside the window and must not be flagged: " + w);
     }
   }
 
