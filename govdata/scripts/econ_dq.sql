@@ -5016,12 +5016,13 @@ SELECT 'econ', 'usitc_tariff_schedule', 'pk_duplicates', 'fail', 'year, hts8', '
 FROM (SELECT year, hts8 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true) GROUP BY year, hts8 HAVING COUNT(*) > 1)
 HAVING COUNT(*) > 0;
 
--- usitc_tariff_schedule: spot check — the 8-digit line 0101.21.00 carries its rate and the units of its statistical lines
+-- usitc_tariff_schedule: spot check, latest edition year — the 8-digit line 0101.21.00 carries its rate and the units of its statistical lines
 INSERT INTO dq_results
 SELECT 'econ', 'usitc_tariff_schedule', 'known_values', 'fail', 'hts8', '01012100: one row, general_rate Free, unit No.',
   'rows=' || CAST(COUNT(*) AS VARCHAR) || ' rate=' || COALESCE(MIN(general_rate), 'null') || ' unit=' || COALESCE(MIN(unit_of_quantity), 'null')
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true)
 WHERE hts8 = '01012100'
+  AND year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', allow_moved_paths := true))
 HAVING COUNT(*) <> 1 OR MIN(general_rate) IS DISTINCT FROM 'Free' OR MIN(unit_of_quantity) IS DISTINCT FROM 'No.';
 
 -- usitc_additional_duty_lists: hts8 is 8 digits and is a real tariff line in usitc_tariff_schedule (a mis-parsed code would not join)

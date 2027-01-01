@@ -24,10 +24,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Year;
-import java.time.ZoneOffset;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -37,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Streaming transformer for {@code econ.usitc_tariff_schedule} (USITC statutory Harmonized
@@ -53,10 +54,12 @@ import java.util.Set;
  * {@code HttpSource} calls {@link #fetchAndTransform} directly, which downloads the export to a temp
  * file ({@link UsitcHtsDownload}) and streams one array element at a time — heap stays O(1) per row.
  *
- * <p>The export carries no {@code year} or {@code hs6} field. Each row is stamped with the current
- * HTS revision year (UTC calendar year — the export always serves the current revision) so the
- * writer can partition on {@code [type, year]}, and {@code hs6} is derived as the first 6 digits of
- * the HTS number. {@code general_ave} (ad-valorem equivalent) and {@code effective_date} are not
+ * <p>The export carries no {@code year} or {@code hs6} field. Each row is stamped with the edition
+ * year of the release the export serves, read from the sibling {@code reststop/currentRelease}
+ * document (title such as {@code "(2027)"} or {@code "Revision 24 (2026)"}), so the writer can
+ * partition on {@code [type, year]}. The release is read before and after the download and the read
+ * fails if it changed in between. {@code hs6} is derived as the first 6 digits of the HTS number.
+ * {@code general_ave} (ad-valorem equivalent) and {@code effective_date} are not
  * present in the export and are left {@code null} rather than fabricated.
  *
  * <p>One row is emitted per HTS-8 code, from its rate line: the 8-digit line, or the single
@@ -73,6 +76,8 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final JsonFactory JSON_FACTORY = MAPPER.getFactory();
 
+  private static final Pattern EDITION_YEAR = Pattern.compile("\\((\\d{4})\\)");
+
   private static final String[] RATE_FIELDS = {"general", "special", "other"};
 
   @Override public Iterator<Map<String, Object>> fetchAndTransform(RequestContext context)
@@ -81,14 +86,25 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
     if (url == null || url.isEmpty()) {
       throw new IllegalStateException("UsitcHtsScheduleTransformer: no URL in context");
     }
-    // The export serves the current revision; stamp rows with the current UTC year.
-    int revisionYear = Year.now(ZoneOffset.UTC).getValue();
-    LOGGER.info("usitc_tariff_schedule: streaming HTS revision {} from {}", revisionYear, url);
+    String releaseUrl = URI.create(url).resolve("currentRelease").toString();
+    String release = currentReleaseTitle(releaseUrl, context.getHeaders());
+    Matcher edition = EDITION_YEAR.matcher(release);
+    if (!edition.find()) {
+      throw new IOException("usitc_tariff_schedule: no edition year in release title '" + release
+          + "' from " + releaseUrl);
+    }
+    int revisionYear = Integer.parseInt(edition.group(1));
+    LOGGER.info("usitc_tariff_schedule: streaming HTS release '{}' from {}", release, url);
 
     Path export = Files.createTempFile("hts-export-", ".json");
     boolean opened = false;
     try {
       UsitcHtsDownload.download(url, context.getHeaders(), export);
+      String releaseAfter = currentReleaseTitle(releaseUrl, context.getHeaders());
+      if (!release.equals(releaseAfter)) {
+        throw new IOException("usitc_tariff_schedule: release changed from '" + release + "' to '"
+            + releaseAfter + "' during the download");
+      }
       JsonParser parser = JSON_FACTORY.createParser(Files.newInputStream(export));
       try {
         JsonToken first = parser.nextToken();
@@ -109,6 +125,24 @@ public class UsitcHtsScheduleTransformer implements StreamingResponseTransformer
         // The row iterator may already have released it while reading its first row.
         Files.deleteIfExists(export);
       }
+    }
+  }
+
+  private static String currentReleaseTitle(String releaseUrl, Map<String, String> headers)
+      throws IOException {
+    Path body = Files.createTempFile("hts-release-", ".json");
+    try {
+      UsitcHtsDownload.download(releaseUrl, headers, body);
+      String title;
+      try (InputStream in = Files.newInputStream(body)) {
+        title = MAPPER.readTree(in).path("title").asText("");
+      }
+      if (title.isEmpty()) {
+        throw new IOException("usitc_tariff_schedule: no release title from " + releaseUrl);
+      }
+      return title;
+    } finally {
+      Files.deleteIfExists(body);
     }
   }
 

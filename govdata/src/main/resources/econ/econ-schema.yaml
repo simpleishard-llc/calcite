@@ -17598,7 +17598,7 @@ partitionedTables:
   # The public HTS export (hts.usitc.gov/reststop/exportList) serves the CURRENT
   # revision only and carries no year/hs6 field, so — like ilostat_indicators —
   # there is NO year fan-out dimension: one fetch pulls the whole schedule and the
-  # transformer stamps each row's `year` (current HTS revision year, UTC), split on
+  # transformer stamps each row's `year` (edition year of the release served), split on
   # write (batchPartitionColumns) and replaced wholesale (overwritePartitions).
   # Historical revisions (a different archive mechanism) are a live-verification
   # follow-on. No token.
@@ -17631,7 +17631,9 @@ partitionedTables:
       on the HTS-8 row. hs6 is the first 6 digits of hts8 (join key). general_ave (ad-valorem
       equivalent) and effective_date are left null when not derivable from the
       export — never fabricated. Slowly-changing; the whole schedule is one fetch,
-      stamped with the current revision year and overwritten each January.
+      stamped with the edition year of the release served (a new edition takes effect
+      each January and may be published in late December). An earlier year holds the
+      last edition loaded for it, so filter to the highest year for the rates in force.
     dimensions:
       type:
         - usitc_schedule
@@ -17679,7 +17681,7 @@ partitionedTables:
       - name: year
         type: integer
         nullable: false
-        comment: HTS revision year (partition column; stamped by the transformer)
+        comment: HTS edition year of the release served (partition column)
     source:
       type: http
       # Full current HTS export as a JSON array. UsitcHtsScheduleTransformer streams

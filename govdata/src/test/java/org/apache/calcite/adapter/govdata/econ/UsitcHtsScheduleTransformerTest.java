@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -42,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class UsitcHtsScheduleTransformerTest {
 
   private HttpServer server;
+  /** Titles served by successive currentRelease requests; the last one repeats. */
+  private String[] releaseTitles = {"Revision 24 (2026)"};
 
   @AfterEach void stop() {
     if (server != null) {
@@ -116,6 +119,29 @@ public class UsitcHtsScheduleTransformerTest {
     assertThrows(RuntimeException.class, () -> rows(body));
   }
 
+  @Test public void rowsCarryTheEditionYearOfTheReleaseServed() throws IOException {
+    releaseTitles = new String[] {"(2027)"};
+
+    List<Map<String, Object>> rows =
+        rows("[" + line("0101.21.00", "Purebred", "", "Free", "Free") + "]");
+
+    assertEquals(2027, rows.get(0).get("year"));
+  }
+
+  @Test public void releaseTitleWithoutAYearFails() {
+    releaseTitles = new String[] {"Basic Edition"};
+
+    assertThrows(IOException.class,
+        () -> rows("[" + line("0101.21.00", "Purebred", "", "Free", "Free") + "]"));
+  }
+
+  @Test public void releaseChangingDuringTheDownloadFails() {
+    releaseTitles = new String[] {"Revision 24 (2026)", "(2027)"};
+
+    assertThrows(IOException.class,
+        () -> rows("[" + line("0101.21.00", "Purebred", "", "Free", "Free") + "]"));
+  }
+
   private static String line(String htsno, String description, String units, String general,
       String other) {
     return "{\"htsno\":\"" + htsno + "\",\"description\":\"" + description + "\",\"units\":["
@@ -132,6 +158,19 @@ public class UsitcHtsScheduleTransformerTest {
         exchange.sendResponseHeaders(200, bytes.length);
         try (OutputStream out = exchange.getResponseBody()) {
           out.write(bytes);
+        }
+      }
+    });
+    final AtomicInteger releaseRequests = new AtomicInteger();
+    final String[] titles = releaseTitles;
+    server.createContext("/currentRelease", new HttpHandler() {
+      @Override public void handle(HttpExchange exchange) throws IOException {
+        int n = Math.min(releaseRequests.getAndIncrement(), titles.length - 1);
+        byte[] release =
+            ("{\"title\":\"" + titles[n] + "\"}").getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(200, release.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+          out.write(release);
         }
       }
     });
