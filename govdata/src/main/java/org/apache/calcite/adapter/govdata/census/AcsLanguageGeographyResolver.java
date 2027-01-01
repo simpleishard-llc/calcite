@@ -19,7 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Supplies the {@code geo_for} companion dimension of the B16001 language tables: the Census API
+ * Supplies the {@code geo_for} companion dimension of the B16001 language tables and of
+ * {@code acs1_housing_vacancy}: the Census API
  * {@code for=} geography name behind each {@code geography} partition value ({@code metro} is
  * "metropolitan statistical area/micropolitan statistical area", already URL-encoded).
  *

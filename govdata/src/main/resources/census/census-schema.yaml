@@ -2544,6 +2544,182 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # ACS1 HOUSING VACANCY - Vacant units by reason (B25004), with vacancy rates
+  # ---------------------------------------------------------------------------
+  - name: acs1_housing_vacancy
+    pattern: "type=acs1/year=*/geography=*/*.parquet"
+    partitions: *standard_partitions
+    comment: >
+      Vacant housing units by reason (for rent, rented not occupied, for sale only, sold not
+      occupied, seasonal, migrant workers, other), occupied units by tenure (owner, renter) and
+      the ACS rental vacancy rate and homeowner vacancy rate, from ACS 1-Year tables B25004 and
+      B25003, annual from 2005, one row per geography and year. Geographies: national
+      (geography = 'us'), state and metropolitan/micropolitan area (geography = 'metro'; only
+      areas of 65,000 or more residents). No 2020 data: the standard 1-Year ACS was not
+      released. Metro area boundaries follow the delineation of each vintage, so a cbsa_code
+      can cover different counties across years. These are ACS rates; the Housing Vacancy
+      Survey rates in econ.fred_indicators come from a different survey and differ in level.
+
+    dimensions:
+      type:
+        - acs1
+      year:
+        <<: *acs1_year_range
+        minYear: 2006  # publish year 2006 = vintage 2005
+      geography:
+        - state
+        - metro
+        - us
+      # Census API for= name of the geography. dataLag MUST match the year dimension's.
+      geo_for:
+        type: custom
+        dataLag: 1
+
+    columns:
+      - name: geo_name
+        type: string
+        nullable: true
+        comment: "Geographic area name as published (United States, state, or metropolitan/micropolitan area)"
+      - name: state
+        type: string
+        nullable: true
+        comment: "State FIPS code (2 digits); null on national and metro rows"
+      - name: cbsa_code
+        type: string
+        nullable: true
+        comment: "Core-based statistical area code of a metropolitan or micropolitan area; set only on metro rows"
+      - name: total_vacant
+        type: long
+        nullable: true
+        comment: "Vacant housing units (all reasons; universe of B25004) (estimate, Census variable B25004_001E)"
+      - name: total_vacant_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for total_vacant (B25004_001M); null where the Census Bureau publishes none"
+      - name: for_rent
+        type: long
+        nullable: true
+        comment: "Vacant units for rent (estimate, Census variable B25004_002E)"
+      - name: for_rent_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for for_rent (B25004_002M); null where the Census Bureau publishes none"
+      - name: rented_not_occupied
+        type: long
+        nullable: true
+        comment: "Vacant units rented but not yet occupied (estimate, Census variable B25004_003E)"
+      - name: rented_not_occupied_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for rented_not_occupied (B25004_003M); null where the Census Bureau publishes none"
+      - name: for_sale_only
+        type: long
+        nullable: true
+        comment: "Vacant units for sale only (estimate, Census variable B25004_004E)"
+      - name: for_sale_only_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for for_sale_only (B25004_004M); null where the Census Bureau publishes none"
+      - name: sold_not_occupied
+        type: long
+        nullable: true
+        comment: "Vacant units sold but not yet occupied (estimate, Census variable B25004_005E)"
+      - name: sold_not_occupied_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for sold_not_occupied (B25004_005M); null where the Census Bureau publishes none"
+      - name: seasonal
+        type: long
+        nullable: true
+        comment: "Vacant units for seasonal, recreational or occasional use (estimate, Census variable B25004_006E)"
+      - name: seasonal_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for seasonal (B25004_006M); null where the Census Bureau publishes none"
+      - name: migrant_workers
+        type: long
+        nullable: true
+        comment: "Vacant units for migrant workers (estimate, Census variable B25004_007E)"
+      - name: migrant_workers_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for migrant_workers (B25004_007M); null where the Census Bureau publishes none"
+      - name: other_vacant
+        type: long
+        nullable: true
+        comment: "Vacant units held off the market or vacant for other reasons (estimate, Census variable B25004_008E)"
+      - name: other_vacant_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for other_vacant (B25004_008M); null where the Census Bureau publishes none"
+      - name: occupied_units
+        type: long
+        nullable: true
+        comment: "Occupied housing units (universe of B25003) (estimate, Census variable B25003_001E)"
+      - name: occupied_units_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for occupied_units (B25003_001M); null where the Census Bureau publishes none"
+      - name: owner_occupied
+        type: long
+        nullable: true
+        comment: "Owner-occupied housing units (estimate, Census variable B25003_002E)"
+      - name: owner_occupied_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for owner_occupied (B25003_002M); null where the Census Bureau publishes none"
+      - name: renter_occupied
+        type: long
+        nullable: true
+        comment: "Renter-occupied housing units (estimate, Census variable B25003_003E)"
+      - name: renter_occupied_moe
+        type: bigint
+        nullable: true
+        comment: "90% CI margin of error for renter_occupied (B25003_003M); null where the Census Bureau publishes none"
+      - name: rental_vacancy_rate
+        type: double
+        nullable: true
+        comment: "ACS rental vacancy rate, percent: 100 * for_rent / (renter_occupied + rented_not_occupied + for_rent)"
+      - name: homeowner_vacancy_rate
+        type: double
+        nullable: true
+        comment: "ACS homeowner vacancy rate, percent: 100 * for_sale_only / (owner_occupied + sold_not_occupied + for_sale_only)"
+
+    source:
+      type: http
+      url: "https://api.census.gov/data/{effective_year}/acs/acs1?get=NAME,B25004_001E,B25004_001M,B25004_002E,B25004_002M,B25004_003E,B25004_003M,B25004_004E,B25004_004M,B25004_005E,B25004_005M,B25004_006E,B25004_006M,B25004_007E,B25004_007M,B25004_008E,B25004_008M,B25003_001E,B25003_001M,B25003_002E,B25003_002M,B25003_003E,B25003_003M&for={geo_for}:*&key={env:CENSUS_API_KEY}"
+      method: GET
+      response:
+        format: json
+      rateLimit:
+        requestsPerSecond: 2.0
+        retryOn: [429, 503]
+      rawCache:
+        enabled: true
+        keyVars: [type, effective_year, geography]
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.census.AcsHousingVacancyTransformer"
+      dimensionResolver: "org.apache.calcite.adapter.govdata.census.AcsLanguageGeographyResolver"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=acs1/year=*/geography=*/"
+      partition:
+        columns: [type, year, geography]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/census"
+        tableName: acs1_housing_vacancy
+        overwritePartitions: true
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # ACS DISABILITY - Disability status
   # ---------------------------------------------------------------------------
   - name: acs_disability
