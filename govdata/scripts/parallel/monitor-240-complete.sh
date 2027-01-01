@@ -62,7 +62,7 @@ verify_row_count() {
   log "Verifying row count for 2019..."
 
   # Extract row count from tracker
-  local tracker_count=$(grep -o "dispatcher.*year=2019.*\[incremental\].*dispatched.*[0-9]*" "$log" 2>/dev/null | grep -o '[0-9]*$' | tail -1)
+  local tracker_count=$(grep -a -o "dispatcher.*year=2019.*\[incremental\].*dispatched.*[0-9]*" "$log" 2>/dev/null | grep -o '[0-9]*$' | tail -1)
 
   if [ -z "$tracker_count" ]; then
     log "WARNING: Could not extract row count from log, checking MinIO directly..."

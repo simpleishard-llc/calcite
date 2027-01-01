@@ -29,7 +29,7 @@ while true; do
     schema="$(basename "$d" | sed -E 's/^worker-(.*)-dq-etl-resume$/\1/')"
 
     iceb=$(grep -c "Writing Iceberg chunk" "$log" 2>/dev/null | head -1)
-    rows=$(grep -oE "Writing Iceberg chunk[^:]*: [0-9]+ rows" "$log" 2>/dev/null \
+    rows=$(grep -a -oE "Writing Iceberg chunk[^:]*: [0-9]+ rows" "$log" 2>/dev/null \
             | grep -oE "[0-9]+ rows" | grep -oE "[0-9]+" | awk '{s+=$1} END{print s+0}')
     dnl=$(grep -cE "Downloading |Download attempt 1/" "$log" 2>/dev/null | head -1)
     hit=$(grep -cE "ache hit|cache fresh|reusing without refetch|already converted|already materialized" "$log" 2>/dev/null | head -1)
@@ -43,18 +43,18 @@ while true; do
     prev_iceb=$(cat "$STATE/$schema.iceb" 2>/dev/null || echo 0)
     prev_dnl=$(cat "$STATE/$schema.dnl" 2>/dev/null || echo 0)
     if [ "$iceb" -gt "$prev_iceb" ] 2>/dev/null; then
-      grep "Writing Iceberg chunk" "$log" 2>/dev/null | tail -n $((iceb - prev_iceb)) \
+      grep -a "Writing Iceberg chunk" "$log" 2>/dev/null | tail -n $((iceb - prev_iceb)) \
         | sed "s/^/[$ts][$schema][WRITE] /" >> "$EVENTS"
     fi
     if [ "$dnl" -gt "$prev_dnl" ] 2>/dev/null; then
-      grep -E "Downloading " "$log" 2>/dev/null | tail -n 5 \
+      grep -a -E "Downloading " "$log" 2>/dev/null | tail -n 5 \
         | sed "s/^/[$ts][$schema][DNLOAD] /" >> "$EVENTS"
     fi
     echo "$iceb" > "$STATE/$schema.iceb"
     echo "$dnl"  > "$STATE/$schema.dnl"
   done
 
-  status=$(grep -E "Running:|Done:" /home/adminwsl/dq-etl-resume.log 2>/dev/null | tail -1)
+  status=$(grep -a -E "Running:|Done:" /home/adminwsl/dq-etl-resume.log 2>/dev/null | tail -1)
   echo "$status" >> "$SUMMARY.tmp"
   mv "$SUMMARY.tmp" "$SUMMARY"
 

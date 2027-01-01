@@ -677,7 +677,7 @@ for ys in $YEARS; do
     # driver dies with rc 141 mid-year (#2373). Take the whole listing, keep its first line.
     _wlog=$(ls -t "$SCRIPT_DIR/runs/worker-sec-reprocess"/etl_*.log 2>/dev/null || true)
     _wlog=${_wlog%%$'\n'*}
-    _done_line=$(grep -h "Document ETL completed" "$_wlog" 2>/dev/null | tail -1)
+    _done_line=$(grep -a -h "Document ETL completed" "$_wlog" 2>/dev/null | tail -1)
     _processed=$(printf '%s' "$_done_line" | sed -nE 's/.*completed: ([0-9]+) processed.*/\1/p')
     _skipped=$(printf '%s' "$_done_line" | sed -nE 's/.*, ([0-9]+) skipped.*/\1/p')
     _etlfailed=$(printf '%s' "$_done_line" | sed -nE 's/.*, ([0-9]+) failed.*/\1/p')

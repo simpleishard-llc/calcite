@@ -109,7 +109,7 @@ while true; do
         status_lines+=("  ${id}: done")
       else
         ((failed++)) || true
-        last_err=$(grep -i -E "error|exception|fatal" "$log_file" 2>/dev/null | tail -1 | cut -c1-120)
+        last_err=$(grep -a -i -E "error|exception|fatal" "$log_file" 2>/dev/null | tail -1 | cut -c1-120)
         status_lines+=("  ${id}: FAILED  | ${last_err:-check log}")
       fi
     fi

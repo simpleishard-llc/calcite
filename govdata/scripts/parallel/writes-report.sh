@@ -9,7 +9,7 @@ for d in "$RUNS"/worker-*-dq-etl-resume; do
   [ -f "$log" ] || continue
   schema=$(basename "$d" | sed -E 's/^worker-(.*)-dq-etl-resume$/\1/')
   chunks=$(grep -c "Writing Iceberg chunk" "$log" 2>/dev/null || echo 0)
-  rows=$(grep -oE "Writing Iceberg chunk[^:]*: [0-9]+ rows" "$log" 2>/dev/null \
+  rows=$(grep -a -oE "Writing Iceberg chunk[^:]*: [0-9]+ rows" "$log" 2>/dev/null \
           | grep -oE "[0-9]+ rows" | grep -oE "[0-9]+" | awk '{s+=$1} END{print s+0}')
   if [ "$chunks" -gt 0 ]; then
     printf "%-18s %8s %12s\n" "$schema" "$chunks" "$rows"
