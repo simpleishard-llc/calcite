@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.net.URI;
 
 /**
  * Circuit breaker over consecutive HTTP 503 responses from one base URI.
@@ -69,6 +70,11 @@ class OriginCircuitBreaker {
     this.clock = clock;
   }
 
+  private static String originOf(String url) {
+    URI parsed = URI.create(url);
+    return parsed.getScheme() + "://" + parsed.getAuthority();
+  }
+
   synchronized boolean isOpen() {
     return consecutive503s >= THRESHOLD;
   }
@@ -92,7 +98,7 @@ class OriginCircuitBreaker {
       }
       if (probes >= MAX_PROBES) {
         throw new CircuitOpenSkipException("Circuit open — origin still returning 503 after "
-            + probes + " probes, fast-skipping: " + uri);
+            + probes + " probes, fast-skipping: " + uri, originOf(uri));
       }
       try {
         clock.await(this, waitMs);
