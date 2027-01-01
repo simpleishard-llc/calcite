@@ -3072,16 +3072,16 @@ partitionedTables:
         comment: "Date GovInfo took the document in (YYYY-MM-DD)"
       - name: pdf_url
         type: string
-        nullable: false
-        comment: "govinfo.gov URL of the PDF the text was read from"
+        nullable: true
+        comment: "govinfo.gov URL of the PDF the text was read from; null when GovInfo lists the document but has no PDF for it"
       - name: page_count
         type: integer
-        nullable: false
-        comment: "Pages in the PDF"
+        nullable: true
+        comment: "Pages in the PDF; null when GovInfo has no PDF for the document"
       - name: opinion_text
         type: string
         nullable: true
-        comment: "Full text of the document as extracted from the PDF; null for a scanned PDF with no text layer. Text blob"
+        comment: "Full text of the document as extracted from the PDF; null for a scanned PDF with no text layer and for a document with no PDF. Text blob"
 
     source:
       type: http

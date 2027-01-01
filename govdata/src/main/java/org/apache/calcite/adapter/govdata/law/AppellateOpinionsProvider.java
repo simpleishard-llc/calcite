@@ -63,7 +63,10 @@ import java.util.concurrent.ThreadFactory;
  *
  * <p>Streaming: packages are read through a window of {@link #WINDOW} tasks on {@link #THREADS}
  * threads and their rows handed out in listing order, so only the rows of the window are held.
- * A listed document that cannot be read fails the month.
+ * A listed document that cannot be read fails the month. The one exception is a document the
+ * source lists and describes but has no PDF for: when the content host does not serve the file and
+ * the API answers that the resource does not exist, the row carries the listing and MODS fields
+ * with no PDF URL, page count or text.
  *
  * <p>The API key is read from the {@code X-Api-Key} header of the YAML source block.
  */
@@ -76,6 +79,8 @@ public class AppellateOpinionsProvider implements DataProvider {
   private static final String API_KEY_HEADER = "X-Api-Key";
   private static final String CONTENT = "https://www.govinfo.gov/content/pkg";
   private static final String METADATA = "https://www.govinfo.gov/metadata/pkg";
+  private static final String API_PACKAGES = "https://api.govinfo.gov/packages";
+  private static final String NO_SUCH_RESOURCE = "The requested resource does not exist.";
   private static final int SEARCH_PAGE_SIZE = 1000;
   private static final int SEARCH_ATTEMPTS = 4;
   private static final long SEARCH_BACKOFF_MS = 5000L;
@@ -99,7 +104,7 @@ public class AppellateOpinionsProvider implements DataProvider {
     }
     String searchUrl = config.getSource().getUrl();
     Map<String, List<Listed>> packages = list(searchUrl, headers, month);
-    return new OpinionIterator(month, packages);
+    return new OpinionIterator(month, headers, packages);
   }
 
   private static int required(Map<String, String> variables, String name) throws IOException {
@@ -270,6 +275,7 @@ public class AppellateOpinionsProvider implements DataProvider {
   private static final class OpinionIterator
       implements Iterator<Map<String, Object>>, Closeable {
     private final YearMonth month;
+    private final Map<String, String> headers;
     private final Iterator<List<Listed>> packages;
     private final int packageCount;
     private final Deque<Future<List<Map<String, Object>>>> window =
@@ -278,8 +284,10 @@ public class AppellateOpinionsProvider implements DataProvider {
     private ExecutorService executor;
     private int done;
 
-    OpinionIterator(YearMonth month, Map<String, List<Listed>> packages) {
+    OpinionIterator(YearMonth month, Map<String, String> headers,
+        Map<String, List<Listed>> packages) {
       this.month = month;
+      this.headers = headers;
       this.packages = packages.values().iterator();
       this.packageCount = packages.size();
     }
@@ -331,7 +339,7 @@ public class AppellateOpinionsProvider implements DataProvider {
         final List<Listed> documents = packages.next();
         window.addLast(executor.submit(new Callable<List<Map<String, Object>>>() {
           @Override public List<Map<String, Object>> call() throws IOException {
-            return readPackage(month, documents);
+            return readPackage(month, headers, documents);
           }
         }));
       }
@@ -350,8 +358,8 @@ public class AppellateOpinionsProvider implements DataProvider {
     }
   }
 
-  private static List<Map<String, Object>> readPackage(YearMonth month, List<Listed> documents)
-      throws IOException {
+  static List<Map<String, Object>> readPackage(YearMonth month, Map<String, String> headers,
+      List<Listed> documents) throws IOException {
     String packageId = documents.get(0).packageId;
     UsCourtsModsParser.CaseRecord mods;
     File modsFile = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("uscourts-mods-",
@@ -370,16 +378,25 @@ public class AppellateOpinionsProvider implements DataProvider {
     for (Listed document : documents) {
       String pdfUrl = CONTENT + "/" + packageId + "/pdf/" + document.granuleId + ".pdf";
       final StringBuilder text = new StringBuilder();
-      int pageCount;
+      Integer pageCount = null;
       File pdf = org.apache.calcite.adapter.file.StagingDirectory.newTempFile("uscourts-pdf-",
           ".pdf");
       try {
-        ZipDownloadUtils.downloadToFile(pdfUrl, null, pdf);
-        pageCount = PdfPageTexts.forEachPage(pdf, new PdfPageTexts.PageSink() {
-          @Override public void page(int pageNumber, String pageText) {
-            text.append(pageText);
+        try {
+          ZipDownloadUtils.downloadToFile(pdfUrl, null, pdf);
+          pageCount = Integer.valueOf(
+              PdfPageTexts.forEachPage(pdf, new PdfPageTexts.PageSink() {
+                @Override public void page(int pageNumber, String pageText) {
+                  text.append(pageText);
+                }
+              }));
+        } catch (IOException e) {
+          if (!hasNoPdf(headers, document)) {
+            throw e;
           }
-        });
+          LOGGER.warn("{}: GovInfo lists {} but has no PDF for it", TABLE, document.granuleId);
+          pdfUrl = null;
+        }
       } finally {
         Files.deleteIfExists(pdf.toPath());
       }
@@ -388,8 +405,38 @@ public class AppellateOpinionsProvider implements DataProvider {
     return rows;
   }
 
+  /** Asks the API whether it holds a PDF for a document the content host did not serve. */
+  private static boolean hasNoPdf(Map<String, String> headers, Listed document)
+      throws IOException {
+    String url = API_PACKAGES + "/" + document.packageId + "/granules/" + document.granuleId
+        + "/pdf";
+    HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+    conn.setConnectTimeout(30000);
+    conn.setReadTimeout(120000);
+    conn.setRequestProperty("User-Agent", "Apache-Calcite-GovData/1.0");
+    for (Map.Entry<String, String> h : headers.entrySet()) {
+      conn.setRequestProperty(h.getKey(), h.getValue());
+    }
+    try {
+      NetworkOutageWait.connect(conn);
+      int status = conn.getResponseCode();
+      if (status != HttpURLConnection.HTTP_BAD_REQUEST) {
+        return false;
+      }
+      try (InputStream in = conn.getErrorStream()) {
+        return in != null && saysNoSuchResource(JSON.readTree(in));
+      }
+    } finally {
+      conn.disconnect();
+    }
+  }
+
+  static boolean saysNoSuchResource(JsonNode response) {
+    return NO_SUCH_RESOURCE.equals(response.path("message").asText());
+  }
+
   static Map<String, Object> row(YearMonth month, Listed document,
-      UsCourtsModsParser.CaseRecord mods, String pdfUrl, int pageCount, String text)
+      UsCourtsModsParser.CaseRecord mods, String pdfUrl, Integer pageCount, String text)
       throws IOException {
     Map<String, Object> row = new LinkedHashMap<String, Object>();
     row.put("year", Integer.valueOf(month.getYear()));
@@ -402,7 +449,7 @@ public class AppellateOpinionsProvider implements DataProvider {
     row.put("docket_text", mods.docketText(document.granuleId));
     row.put("date_ingested", document.dateIngested);
     row.put("pdf_url", pdfUrl);
-    row.put("page_count", Integer.valueOf(pageCount));
+    row.put("page_count", pageCount);
     // A scanned, image-only PDF has no text layer: the column is null rather than blank.
     row.put("opinion_text", text.trim().isEmpty() ? null : text);
     return row;

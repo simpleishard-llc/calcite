@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@code appellate_opinions}; the XML mirrors the shape of GovInfo's package MODS
@@ -95,6 +96,26 @@ class AppellateOpinionsTest {
     assertEquals("United States Court of Appeals for the Ninth Circuit", row.get("court_name"));
     assertEquals("FILED OPINION", row.get("docket_text"));
     assertNull(row.get("opinion_text"), "a PDF with no text layer has no opinion_text");
+  }
+
+  @Test void testRowOfDocumentWithoutPdf() throws IOException {
+    AppellateOpinionsProvider.Listed document = listed("{\"packageId\":\"USCOURTS-ca9-09-70236\","
+        + "\"granuleId\":\"USCOURTS-ca9-09-70236-0\",\"dateIssued\":\"2009-08-28\"}");
+    Map<String, Object> row = AppellateOpinionsProvider.row(YearMonth.of(2009, 8), document,
+        parse(MODS), null, null, "");
+    assertEquals("FILED OPINION", row.get("docket_text"));
+    assertNull(row.get("pdf_url"));
+    assertNull(row.get("page_count"));
+    assertNull(row.get("opinion_text"));
+  }
+
+  @Test void testOnlyTheMissingResourceAnswerMeansNoPdf() throws IOException {
+    ObjectMapper json = new ObjectMapper();
+    assertTrue(AppellateOpinionsProvider.saysNoSuchResource(
+        json.readTree("{\"message\":\"The requested resource does not exist.\"}")));
+    assertFalse(AppellateOpinionsProvider.saysNoSuchResource(json.readTree(
+        "{\"message\":\"Oops, Something went wrong, Please contact govinfo team\"}")));
+    assertFalse(AppellateOpinionsProvider.saysNoSuchResource(json.readTree("{}")));
   }
 
   @Test void testSearchResultWithoutDateFails() {
