@@ -38,8 +38,10 @@ import java.util.function.Function;
  * file is downloaded through a headed browser session ({@link ScienceBaseBrowserSession})
  * configured by the table's source parameters.
  *
- * <p>The file URL identifies its content, so it is read through the pipeline's raw cache. It is a
- * few megabytes, held in memory because {@link ResponseTransformer} takes the whole body.
+ * <p>The file URL is assigned per upload, so it identifies its content: the file is read through
+ * the pipeline's raw cache, and an existing entry stays current when the table's hash gate reopens
+ * the unit. It is a few
+ * megabytes, held in memory because {@link ResponseTransformer} takes the whole body.
  */
 public class UsgsWaterUseCountyProvider implements CachingDataProvider {
 
@@ -53,6 +55,10 @@ public class UsgsWaterUseCountyProvider implements CachingDataProvider {
 
   UsgsWaterUseCountyProvider(Function<Map<String, String>, ScienceBaseClient> clients) {
     this.clients = clients;
+  }
+
+  @Override public boolean isCacheKeyedByRevision() {
+    return true;
   }
 
   @Override public Iterator<Map<String, Object>> fetch(EtlPipelineConfig config,

@@ -32,6 +32,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("unit")
 class UsgsWaterUseCountyProviderTest {
@@ -78,6 +79,11 @@ class UsgsWaterUseCountyProviderTest {
     assertEquals("01001", row.get("county_fips"));
     assertEquals(Integer.valueOf(2015), row.get("census_year"));
     assertEquals(Double.valueOf(35.5), row.get("total_withdrawals_mgd"));
+  }
+
+  /** Without this the hash gate bypasses the raw cache and every run downloads the file. */
+  @Test void cacheEntryStaysReadableWhenTheHashGateReopensTheUnit() {
+    assertTrue(new UsgsWaterUseCountyProvider().isCacheKeyedByRevision());
   }
 
   @Test void bodyWithoutCountyRowsFails() {
