@@ -1039,10 +1039,23 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Press reports show Collins speaking at closed Republican lunches on July 9, 2025 (objections to a rescissions package) and July 23, 2025 (a dispute with Sen. Ron Johnson over the appropriations process). Neither shows repeated updates on spending negotiations, and the only account found of such briefings is Moran's own.",
+   "evidence": [
+    {
+     "label": "Roll Call, Dec. 31, 2026",
+     "url": "https://rollcall.com/2026/12/31/family-chat-led-collins-through-bumpy-appropriations-tenure"
+    },
+    {
+     "label": "Axios, July 9, 2025 (archived copy)",
+     "url": "https://web.archive.org/web/2025/https://www.axios.com/2025/07/10/susan-collins-senate-republicans-foreign-aid"
+    },
+    {
+     "label": "Punchbowl News, July 24, 2025 (archived preview only)",
+     "url": "https://web.archive.org/web/2025/https://punchbowl.news/article/senate/collins-johnson-senate-appropriations/"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-01"
   },
   {
    "id": 20,
@@ -1071,10 +1084,47 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Regular full-year appropriations were enacted while Collins chaired the committee: all 12 for fiscal 2026 (Homeland Security without ICE or Border Patrol operations money) and 2 of 12 so far for fiscal 2027, all after the Oct. 1 start of the fiscal year. None of the 12 was enacted as a regular bill for fiscal 2025, which ran on a full-year stopgap.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, law_number, latest_action_date, title FROM law.bills WHERE congress = 119 AND law_type IS NOT NULL AND (lower(title) LIKE '%appropriation%' OR lower(title) LIKE '%continuing%') ORDER BY latest_action_date, bill_number"
+    },
+    {
+     "label": "fiscal.appropriations_timeliness_by_fy (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#appropriations_timeliness_by_fy-table",
+     "askamerica": true,
+     "sql": "SELECT fiscal_year, regular_bills_count, regular_bills_enacted_by_oct1, continuing_resolutions_enacted, crs_report_version FROM fiscal.appropriations_timeliness_by_fy WHERE fiscal_year >= 2023 ORDER BY fiscal_year"
+    },
+    {
+     "label": "P.L. 119-4 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1968enr/html/BILLS-119hr1968enr.htm"
+    },
+    {
+     "label": "P.L. 119-37 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5371enr/html/BILLS-119hr5371enr.htm"
+    },
+    {
+     "label": "P.L. 119-74 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6938enr/html/BILLS-119hr6938enr.htm"
+    },
+    {
+     "label": "P.L. 119-75 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7148enr/html/BILLS-119hr7148enr.htm"
+    },
+    {
+     "label": "P.L. 119-86 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7147enr/html/BILLS-119hr7147enr.htm"
+    },
+    {
+     "label": "P.L. 119-163 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-01"
   },
   {
    "id": 21,
@@ -1295,10 +1345,53 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Collins and Murkowski both voted Nay on the July 25, 2017 motion to proceed and on the main amendments to H.R. 1628 on July 25, 26 and 28, including the 49-51 vote on July 28. In earlier years both voted Yea on a 2011 repeal amendment, Collins voted Yea on cloture for a 2015 full-repeal amendment (Murkowski did not vote), and on the December 2015 repeal reconciliation bill Murkowski voted Yea and Collins Nay.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT m.year, m.vote_date, m.congress, m.session_number, m.roll_number, m.vote_question, m.vote_result, m.legis_num, m.member_last_name, m.vote_cast, m.source_url FROM law.member_roll_call_votes m WHERE m.chamber = 'Senate' AND m.year = 2017 AND m.vote_date BETWEEN '2017-07-25' AND '2017-07-28' AND ((m.member_last_name = 'Collins' AND m.state = 'ME') OR (m.member_last_name = 'Murkowski' AND m.state = 'AK')) ORDER BY m.roll_number, m.member_last_name"
+    },
+    {
+     "label": "law.bill_recorded_votes (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT r.vote_congress, r.vote_chamber, r.session_number, r.roll_number, r.bill_type, r.bill_number, r.amendment_type, r.amendment_number, r.action_date, r.action_text FROM law.bill_recorded_votes r WHERE r.vote_chamber = 'Senate' AND r.vote_congress = 115 AND r.session_number = 1 AND r.roll_number BETWEEN 167 AND 180 ORDER BY r.roll_number"
+    },
+    {
+     "label": "law.bill_amendments (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_amendments-table",
+     "askamerica": true,
+     "sql": "SELECT a.amendment_number, a.amendment_type, a.sponsor_name, a.purpose, a.description, a.latest_action_text FROM law.bill_amendments a WHERE a.congress = 115 AND a.amendment_type = 'SAMDT' AND a.amendment_number IN (267, 270, 271, 288, 340, 389, 502, 667) ORDER BY a.amendment_number"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/31/family-chat-led-collins-through-bumpy-appropriations-tenure"
+    },
+    {
+     "label": "Senate roll 169, July 26, 2017",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1151/vote_115_1_00169.xml"
+    },
+    {
+     "label": "Senate roll 179, July 28, 2017",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1151/vote_115_1_00179.xml"
+    },
+    {
+     "label": "Senate roll 9, February 2, 2011",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1121/vote_112_1_00009.xml"
+    },
+    {
+     "label": "Senate roll 253, July 26, 2015",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1141/vote_114_1_00253.xml"
+    },
+    {
+     "label": "Senate roll 329, December 3, 2015",
+     "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1141/vote_114_1_00329.xml"
+    }
+   ],
+   "check_run": "q206/askamerica/2027-01-01"
   },
   {
    "id": 27,
