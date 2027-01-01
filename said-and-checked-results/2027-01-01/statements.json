@@ -300,10 +300,27 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Republicans held a narrow House majority going into the election. After the last two Louisiana runoffs on December 12, the reported result is 260 Democratic seats to 175 Republican, so they lost it. No final national certification was found; the test accepts reported results.",
+   "evidence": [
+    {
+     "label": "AP story on WFSB (November 22)",
+     "url": "https://www.wfsb.com/2026/11/22/democrats-clinch-historic-house-majority-least-258-seats-largest-since-1992/?outputType=amp"
+    },
+    {
+     "label": "Roll Call on the Louisiana runoffs (December 12)",
+     "url": "https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment"
+    },
+    {
+     "label": "Center Square story on North Penn Now, on certification in progress (November 24)",
+     "url": "https://northpennnow.com/national-news/democrats-hit-259-seats-in-u-s-house-as-states-continue-to-certify-results/"
+    },
+    {
+     "label": "Roll Call article carrying the quote",
+     "url": "https://rollcall.com/2026/12/31/jim-jordan-set-to-lead-a-diminished-gop-in-defense-of-trump"
+    }
+   ],
+   "check_run": "q201/askamerica/2027-01-01"
   },
   {
    "id": 5,
@@ -332,10 +349,35 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "On Benghazi, Jordan voted to create the House Select Committee (roll 209, May 8, 2014), served on it and co-wrote additional views to its report. On Biden, he voted for H.Res. 918 (roll 720, December 13, 2023), which directed Judiciary and two other committees to continue the impeachment inquiry. This check does not assess the conclusion about oversight in general.",
+   "evidence": [
+    {
+     "label": "law.bill_recorded_votes (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_recorded_votes-table",
+     "askamerica": true,
+     "sql": "SELECT b.bill_number, b.congress, b.action_date, b.action_text, b.roll_number, v.vote_cast, v.member_last_name, v.party FROM law.bill_recorded_votes b JOIN law.member_roll_call_votes v ON v.chamber='House' AND v.congress=b.congress AND v.session_number=b.session_number AND v.roll_number=b.roll_number AND v.bioguide_id='J000289' WHERE b.bill_type='hres' AND ((b.congress=118 AND b.bill_number IN (917,918)) OR (b.congress=113 AND b.bill_number=567))"
+    },
+    {
+     "label": "law.bills (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, sponsor_full_name, latest_action_date, latest_action_text FROM law.bills WHERE (congress=113 AND bill_type='hres' AND bill_number=567) OR (congress=118 AND bill_type='hres' AND bill_number IN (917,918)) ORDER BY congress, bill_number"
+    },
+    {
+     "label": "H. Rept. 114-848, Select Committee on Benghazi report",
+     "url": "https://www.govinfo.gov/content/pkg/CRPT-114hrpt848/html/CRPT-114hrpt848.htm"
+    },
+    {
+     "label": "H. Res. 918 as passed by the House",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118hres918eh/html/BILLS-118hres918eh.htm"
+    },
+    {
+     "label": "Oversight Committee release on the impeachment inquiry report",
+     "url": "https://oversight.house.gov/release/oversight-judiciary-and-ways-and-means-committees-release-report-on-impeachment-inquiry-finding-joe-biden-has-committed-impeachable-conduct"
+    }
+   ],
+   "check_run": "q201/askamerica/2027-01-01"
   },
   {
    "id": 6,
@@ -364,10 +406,27 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Republicans held a narrow House majority going into the election. After the last two Louisiana runoffs on December 12, the reported result is 260 Democratic seats to 175 Republican, so they lost it. No final national certification was found; the test accepts reported results.",
+   "evidence": [
+    {
+     "label": "AP story on WFSB (November 22)",
+     "url": "https://www.wfsb.com/2026/11/22/democrats-clinch-historic-house-majority-least-258-seats-largest-since-1992/?outputType=amp"
+    },
+    {
+     "label": "Roll Call on the Louisiana runoffs (December 12)",
+     "url": "https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment"
+    },
+    {
+     "label": "Center Square story on North Penn Now, on certification in progress (November 24)",
+     "url": "https://northpennnow.com/national-news/democrats-hit-259-seats-in-u-s-house-as-states-continue-to-certify-results/"
+    },
+    {
+     "label": "Roll Call article carrying the quote",
+     "url": "https://rollcall.com/2026/12/31/jim-jordan-set-to-lead-a-diminished-gop-in-defense-of-trump"
+    }
+   ],
+   "check_run": "q201/askamerica/2027-01-01"
   },
   {
    "id": 7,
