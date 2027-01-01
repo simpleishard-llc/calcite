@@ -103,7 +103,13 @@ public class HttpSourceConfig {
    * Pagination types.
    */
   public enum PaginationType {
-    NONE, OFFSET, CURSOR, PAGE, PAGE_ZERO, CSV_STREAM
+    NONE, OFFSET, CURSOR, PAGE, PAGE_ZERO, CSV_STREAM,
+    /**
+     * Pages by row key instead of offset: {@code cursorPath} names the key field of each record
+     * and {@code cursorParam} the filter parameter that receives {@code <key> > '<last key>'}.
+     * The request must order by that key.
+     */
+    KEYSET
   }
 
   /**
@@ -1441,6 +1447,12 @@ public class HttpSourceConfig {
       PaginationType type = typeStr != null
           ? PaginationType.valueOf(typeStr.toUpperCase())
           : PaginationType.NONE;
+
+      if (type == PaginationType.KEYSET && (map.get("limitParam") == null
+          || map.get("cursorParam") == null || map.get("cursorPath") == null)) {
+        throw new IllegalArgumentException(
+            "KEYSET pagination requires limitParam, cursorParam and cursorPath");
+      }
 
       int pageSize = 1000;
       Object pageSizeObj = map.get("pageSize");

@@ -4565,25 +4565,25 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://api.ojp.gov/bjsdataset/v1/{endpoint_id}.json?$order=:id"
+      url: "https://api.ojp.gov/bjsdataset/v1/{endpoint_id}.json?$select=:id,*&$order=:id"
       method: GET
       response:
         format: json
-        # SODA caps a single request at 50k rows; page through $offset in row-id order.
+        # SODA caps a single request at 50k rows. Each page starts after the last row id of the one
+        # before it: the server fails requests at large $offset with HTTP 500.
         pagination:
-          type: OFFSET
+          type: KEYSET
           limitParam: "$limit"
-          offsetParam: "$offset"
+          cursorParam: "$where"
+          cursorPath: ":id"
           pageSize: 50000
       rateLimit:
         requestsPerSecond: 10.0
         retryOn: [429, 503]
-        # The server answers large offsets with runs of HTTP 500 and cut-off bodies, which share
-        # one retry budget per page; waits run from 2 s to 128 s.
+        # The server answers with runs of HTTP 500 and cut-off bodies, which share one retry
+        # budget per page; waits run from 2 s to 128 s.
         maxRetries: 7
         retryBackoffMs: 2000
-        # The server's time to the first byte grows with $offset and passes two minutes on the
-        # last pages of the largest endpoint.
         readTimeoutMs: 600000
       rawCache:
         enabled: true
