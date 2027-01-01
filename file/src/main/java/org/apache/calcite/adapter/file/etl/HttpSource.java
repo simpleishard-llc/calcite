@@ -776,8 +776,10 @@ public class HttpSource implements DataSource {
         try {
           response = executeRequest(url, pageParams, variables, null);
         } catch (IOException e) {
-          // HTTP 400 during pagination means skip/offset limit exceeded
-          if (e.getMessage() != null && e.getMessage().startsWith("HTTP 400")) {
+          // HTTP 400 during pagination means skip/offset limit exceeded; KEYSET pages have no
+          // such window, so there it is a rejected request
+          if (pagination.getType() != HttpSourceConfig.PaginationType.KEYSET
+              && e.getMessage() != null && e.getMessage().startsWith("HTTP 400")) {
             LOGGER.info("Pagination stopped at offset={}: results window limit reached",
                 offset);
             hasMore = false;

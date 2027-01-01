@@ -4565,7 +4565,7 @@ partitionedTables:
 
     source:
       type: http
-      url: "https://api.ojp.gov/bjsdataset/v1/{endpoint_id}.json?$select=:id,*&$order=:id"
+      url: "https://api.ojp.gov/bjsdataset/v1/{endpoint_id}.json?$select=*,:id&$order=:id"
       method: GET
       response:
         format: json

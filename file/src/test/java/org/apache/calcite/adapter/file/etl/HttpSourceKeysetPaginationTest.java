@@ -68,6 +68,23 @@ class HttpSourceKeysetPaginationTest {
     });
   }
 
+  @Test void rejectedRequestFailsTheCrawl() {
+    server.createContext("/data", new HttpHandler() {
+      @Override public void handle(HttpExchange exchange) throws IOException {
+        byte[] bytes = "{\"message\":\"malformed\"}".getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(400, bytes.length);
+        OutputStream out = exchange.getResponseBody();
+        out.write(bytes);
+        out.close();
+      }
+    });
+
+    RuntimeException e = assertThrows(RuntimeException.class,
+        () -> drain(source().fetch(Collections.<String, String>emptyMap())));
+
+    assertTrue(e.getMessage().contains("HTTP 400"), e.getMessage());
+  }
+
   private HttpSource source() {
     Map<String, Object> pagination = new LinkedHashMap<String, Object>();
     pagination.put("type", "KEYSET");
