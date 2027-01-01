@@ -469,6 +469,90 @@ class QuestionDiagnosticsTest {
     assertEquals(1, w.get("rows_affected").asInt());
   }
 
+  @Test void aYearOverYearChangeNamedPctMayBeNegative() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT yr, ROUND(100*(v/LAG(v) OVER (ORDER BY yr)-1),2) AS pct FROM econ.fr"
+        + "ed_indicators",
+        rows("[{\"pct\":-3.1},{\"pct\":140.0}]"), 500);
+    assertFalse(hasType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aDifferenceCarriedThroughAWithItemIsNotFlagged() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "WITH a AS (SELECT yr, AVG(value) AS v FROM econ.fred_indicators GROUP BY yr"
+        + "), b AS (SELECT yr, 100*(v/LAG(v) OVER (ORDER BY yr)-1) AS p FROM a) SELECT"
+        + " yr, ROUND(p,2) AS pct FROM b ORDER BY yr",
+        rows("[{\"pct\":-3.1}]"), 500);
+    assertFalse(hasType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aDifferenceSelectedThroughAStarIsNotFlagged() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT * FROM (SELECT a - b AS pct FROM x.y) t",
+        rows("[{\"pct\":-3.1}]"), 500);
+    assertFalse(hasType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aSubtractedCountMayBeNegative() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT t.n - u.n AS job_count FROM x.y t JOIN x.z u ON t.id = u.id",
+        rows("[{\"job_count\":-40}]"), 500);
+    assertFalse(hasType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aLevelReadThroughASubqueryIsStillFlagged() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT ROUND(s.poverty_pct, 1) AS pct FROM (SELECT poverty_pct FROM census."
+        + "acs) s",
+        rows("[{\"pct\":-3.0}]"), 500);
+    assertNotNull(firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aDifferenceInAWindowOrderDoesNotExemptALevel() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT MAX(poverty_pct) OVER (ORDER BY year_a - year_b) AS pct FROM census."
+        + "acs",
+        rows("[{\"pct\":-3.0}]"), 500);
+    assertNotNull(firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aDifferenceInACaseConditionDoesNotExemptALevel() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT CASE WHEN a - b > 0 THEN poverty_pct ELSE 0 END AS pct FROM census.a"
+        + "cs",
+        rows("[{\"pct\":-3.0}]"), 500);
+    assertNotNull(firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void anUnrelatedDifferenceDoesNotExemptALevel() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT poverty_pct, a - b AS gap FROM census.acs",
+        rows("[{\"poverty_pct\":-3.0}]"), 500);
+    assertNotNull(firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void aUnionWithALevelBranchIsStillFlagged() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT a - b AS pct FROM x.y UNION ALL SELECT poverty_pct FROM census.acs",
+        rows("[{\"pct\":-3.0}]"), 500);
+    assertNotNull(firstOfType(env, "broken_field"), env.toString());
+  }
+
+  @Test void engineSyntaxIsParsedAsTheServerParsesIt() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT (rate - LAG(rate) OVER (ORDER BY year))::double AS pct FROM x.y",
+        rows("[{\"pct\":-3.0}]"), 500);
+    assertFalse(hasType(env, "broken_field"), env.toString());
+  }
+
+  @Test void anUnparsableStatementKeepsTheWarningAndSaysWhy() {
+    ObjectNode env = QuestionDiagnostics.forQuery(null,
+        "SELECT a - b AS pct FROM x.y NOT A CLAUSE", rows("[{\"pct\":-3.0}]"), 500);
+    JsonNode w = firstOfType(env, "broken_field");
+    assertNotNull(w, env.toString());
+    assertNotNull(w.get("computation_unchecked"), env.toString());
+  }
+
   @Test void aPercentChangeIsLegitimatelyNegativeAndOverOneHundred() {
     ArrayNode arr = rows("[{\"pct_change\":-12.0},{\"pct_change\":340.0}]");
     ObjectNode env = QuestionDiagnostics.forQuery(null,
