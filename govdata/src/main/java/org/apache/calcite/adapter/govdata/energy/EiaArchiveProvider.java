@@ -65,6 +65,14 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
   protected abstract Pattern archiveLinkPattern();
 
   /**
+   * Orders the links of one year: the highest-ranked one is read. A page with one link per year
+   * needs no ranking.
+   */
+  protected int linkRank(String link) {
+    return 0;
+  }
+
+  /**
    * Parses one year's archive into a JSON array of rows.
    *
    * @param archive the ZIP content; the caller closes it
@@ -107,7 +115,11 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
     TreeMap<Integer, String> links = new TreeMap<Integer, String>();
     Matcher m = archiveLinkPattern().matcher(HTML_COMMENT.matcher(page).replaceAll(""));
     while (m.find()) {
-      links.put(Integer.parseInt(m.group(2)), m.group(1));
+      int linkYear = Integer.parseInt(m.group(2));
+      String previous = links.get(linkYear);
+      if (previous == null || linkRank(m.group(1)) >= linkRank(previous)) {
+        links.put(linkYear, m.group(1));
+      }
     }
     if (links.isEmpty()) {
       throw new IOException(formName() + ": the landing page links no annual archive");

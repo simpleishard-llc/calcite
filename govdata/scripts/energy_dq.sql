@@ -1039,10 +1039,7 @@ FROM (
   SELECT column_name, null_percentage
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_capacity_changes', allow_moved_paths := true))
   WHERE null_percentage = 100.0
-    -- entity/capacity columns not populated in EIA-860 schedule 3 bulk data
-    AND column_name NOT IN ('type', 'year', 'snapshot_month',
-      'entity_id', 'entity_name', 'sector', 'energy_source_code', 'prime_mover_code',
-      'net_summer_capacity_mw', 'net_winter_capacity_mw', 'nameplate_energy_capacity_mwh')
+    AND column_name NOT IN ('type', 'year')
 ) t;
 
 -- T5: all_same_value
@@ -1056,13 +1053,11 @@ FROM (
   SELECT column_name, approx_unique
   FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_capacity_changes', allow_moved_paths := true))
   WHERE approx_unique <= 1
-    AND column_name NOT IN ('type', 'year', 'snapshot_month',
-      'entity_id', 'entity_name', 'sector', 'energy_source_code', 'prime_mover_code',
-      'net_summer_capacity_mw', 'net_winter_capacity_mw', 'nameplate_energy_capacity_mwh')
+    AND column_name NOT IN ('type', 'year', 'snapshot_month')
 ) t;
 
 -- T6: pk_nulls (plant_id, generator_id, snapshot_year, change_type NOT NULL)
--- snapshot_month excluded — EIA-860 capacity changes are annual; month is always NULL
+-- snapshot_month has its own check (T9)
 INSERT INTO dq_results
 SELECT
   'energy', 'eia_capacity_changes', 'T6_pk_nulls',
@@ -1086,6 +1081,38 @@ FROM (
   WHERE change_type IS NOT NULL
     AND change_type NOT IN ('Planned Addition', 'Planned Retirement', 'New Unit',
                             'Retirement', 'Addition', 'Cancellation')
+) t;
+
+-- T9: one month per snapshot_year, and the newest snapshot carries its own year's additions
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_capacity_changes', 'T9_snapshot_currency',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'snapshot_years without exactly one snapshot_month, or without additions dated that year'
+FROM (
+  SELECT snapshot_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_capacity_changes', allow_moved_paths := true)
+  GROUP BY snapshot_year
+  HAVING COUNT(DISTINCT snapshot_month) <> 1
+     OR COUNT(snapshot_month) <> COUNT(*)
+     OR COUNT(*) FILTER (WHERE change_type = 'Addition' AND change_year = snapshot_year) = 0
+) t;
+
+-- T10: a retirement is dated by when it happened, not by when the generator started
+INSERT INTO dq_results
+SELECT
+  'energy', 'eia_capacity_changes', 'T10_retirement_year',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0,
+  'snapshot_years whose retirements include none dated that year, or any dated later'
+FROM (
+  SELECT snapshot_year
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_capacity_changes', allow_moved_paths := true)
+  WHERE change_type = 'Retirement'
+  GROUP BY snapshot_year
+  HAVING COUNT(*) FILTER (WHERE change_year = snapshot_year) = 0
+     OR MAX(change_year) > snapshot_year
 ) t;
 
 -- ============================================================

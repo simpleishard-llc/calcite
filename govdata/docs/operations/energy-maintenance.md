@@ -129,10 +129,12 @@ EIA periodically changes the XLSX column layout. If the transformer logs column-
 and produces 0 rows, inspect a sample XLSX manually and compare column names against the
 `Eia861Transformer` / `Eia860Transformer` field mappings.
 
-### EIA-860M "Cannot find zip signature"
+### EIA-860M parse failures
 
-The archive URL for older years uses `/archive/xls/december_generator{year}.xlsx`. Confirm the
-correct URL pattern if a year returns a parse error; EIA sometimes restructures the archive.
+File locations come from the links on the EIA-860M landing page: the December file of each year,
+or the newest month posted for a year without one. The provider fails on a missing sheet, a
+missing column or a title that names another year; compare the workbook with
+`Eia860MCapacityChangesProvider`.
 
 ### 0 rows despite successful HTTP downloads
 
