@@ -5142,9 +5142,8 @@ partitionedTables:
       checkedAt: "2027-01-01T15:02:13Z"
     partitions: *standard_partitions
     comment: >
-      EIA Form 814 monthly crude oil import survey. The transformer iterates all 12
-      monthly XLSX files for the given year (URL pattern impa{yy}{m}.xlsx where yy is
-      2-digit year and m is 1-based month digit) and unions them into a single partition.
+      EIA Form 814 monthly crude oil import survey, loaded from the monthly files EIA
+      publishes for each year (the newest year holds the months published so far).
       One row per import transaction per month (importer + origin country + entry port +
       receiving refinery). Includes API gravity, sulfur content, and volume in thousand
       barrels. Cross-references geo.state_ref via state_abbr (refinery state).
@@ -5226,16 +5225,15 @@ partitionedTables:
 
     source:
       type: http
+      # The landing page; the provider reads from its links which months are published.
       url: "https://www.eia.gov/petroleum/imports/companylevel/"
       method: GET
       headers: *eia_headers
       parallel: 1   # bulk-XLSX: rebuilds a POI workbook per fetch — keep sequential (see eia_power_plants)
-      response:
-        format: TEXT
       rawCache: *raw_cache_enabled
 
     hooks:
-      responseTransformer: "org.apache.calcite.adapter.govdata.energy.Eia814CrudeImportsTransformer"
+      dataProvider: "org.apache.calcite.adapter.govdata.energy.Eia814CrudeImportsProvider"
 
     materialize:
       format: iceberg
