@@ -2705,6 +2705,9 @@ partitionedTables:
       change_year) — e.g. pick the newest snapshot_year per generator with QUALIFY
       ROW_NUMBER() OVER (PARTITION BY plant_id, generator_id, change_year
       ORDER BY snapshot_year DESC) = 1 — and only then aggregate.
+      That reduction does not apply to 'Planned Addition': a plan that is moved, completed or
+      cancelled stays in older snapshots, so take planned capacity from the newest
+      snapshot_year only.
       snapshot_month is the month of the file behind that snapshot_year, not a second
       snapshot axis: each snapshot_year holds exactly one month.
 
@@ -8511,21 +8514,14 @@ views:
 
   - name: capacity_pipeline
     comment: >
-      Capacity additions and retirements from EIA-860M annual snapshots, aggregated by
-      state, change year, technology, fuel category and change type. One row per state +
-      change_year + change_month + technology + fuel_category + change_type.
-      DEDUPLICATION: eia_capacity_changes is a cumulative snapshot in which a single event
-      reappears in every later snapshot_year it survives into (see that table's comment), so
-      this view first reduces to the newest snapshot per (plant_id, generator_id, change_year,
-      change_type) before aggregating. Without that step the totals overstate by roughly 4x —
-      measured live, the pre-deduplication figure for this view's own filter was 3,773,160 MW
-      across 72,779 rows against 918,476 MW across 14,575 real events.
-      This view covers 'Planned Addition' and 'Retirement'; historical 'Addition' is
-      deliberately excluded, which is why it is not a total-capacity view. Retirement rows are
-      dated by when the generator retired. Planned Addition rows are kept from every snapshot
-      that carried them, including plans since moved to another date, completed or cancelled,
-      so their totals overstate what is still planned: for the current pipeline query
-      eia_capacity_changes with change_type = 'Planned Addition' and the newest snapshot_year.
+      Planned capacity additions and actual retirements from EIA-860M, aggregated by state,
+      change year, technology, fuel category and change type. One row per state + change_year +
+      change_month + technology + fuel_category + change_type.
+      'Planned Addition' is the current pipeline: only the newest snapshot_year of
+      eia_capacity_changes, so plans since moved, completed or cancelled are not counted.
+      'Retirement' is dated by when the generator retired and counts each generator once, from
+      the newest snapshot that lists it. Historical 'Addition' is excluded, which is why this is
+      not a total-capacity view.
     sql: >
       SELECT
         c.state_abbr,
@@ -8554,9 +8550,11 @@ views:
         SUM(c.net_summer_capacity_mw)                                      AS total_summer_mw
       FROM (
         SELECT * FROM eia_capacity_changes
-        WHERE change_type IN ('Planned Addition', 'Retirement')
+        WHERE change_type = 'Retirement'
+          OR (change_type = 'Planned Addition'
+              AND snapshot_year = (SELECT MAX(snapshot_year) FROM eia_capacity_changes))
         QUALIFY ROW_NUMBER() OVER (
-          PARTITION BY plant_id, generator_id, change_year, change_type
+          PARTITION BY plant_id, generator_id, change_type
           ORDER BY snapshot_year DESC) = 1
       ) c
       GROUP BY
