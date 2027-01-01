@@ -28,7 +28,7 @@ class UsgsStreamflowRdbTransformerTest {
         .readTree(new UsgsStreamflowRdbTransformer().transform(rdb, null));
   }
 
-  @Test void onlyDailyMeanStatisticIsRead() throws Exception {
+  @Test void meanIsReadOverOtherStatistics() throws Exception {
     JsonNode rows =
         transform("# comment\n"
             + "agency_cd\tsite_no\tdatetime\t1_00065_00003\t1_00065_00003_cd"
@@ -40,7 +40,7 @@ class UsgsStreamflowRdbTransformerTest {
     assertEquals("A", rows.get(0).get("gage_height_qual").asText());
   }
 
-  @Test void siteWithoutDailyMeanHasNullValue() throws Exception {
+  @Test void maximumAloneLeavesTheValueNull() throws Exception {
     JsonNode rows =
         transform("agency_cd\tsite_no\tdatetime\t3_00065_00001\t3_00065_00001_cd\n"
             + "5s\t15s\t20d\t14n\t10s\n"
@@ -48,6 +48,17 @@ class UsgsStreamflowRdbTransformerTest {
     assertEquals(1, rows.size());
     assertTrue(rows.get(0).get("gage_height_ft").isNull());
     assertTrue(rows.get(0).get("gage_height_qual").isNull());
+  }
+
+  @Test void fixedHourReadingIsReadWhenThereIsNoMean() throws Exception {
+    JsonNode rows =
+        transform("agency_cd\tsite_no\tdatetime\t9_00065_30800\t9_00065_30800_cd\n"
+            + "USGS\t05495000\t2023-01-01\t4.2\tA\n"
+            + "agency_cd\tsite_no\tdatetime\t10_00065_32400\t10_00065_32400_cd"
+            + "\t11_00065_00003\t11_00065_00003_cd\n"
+            + "USGS\t03335500\t2023-01-01\t9.9\tA\t9.1\tA\n");
+    assertEquals(4.2, rows.get(0).get("gage_height_ft").asDouble(), 1e-9);
+    assertEquals(9.1, rows.get(1).get("gage_height_ft").asDouble(), 1e-9);
   }
 
   @Test void oneSeriesIsReadPerSite() throws Exception {
