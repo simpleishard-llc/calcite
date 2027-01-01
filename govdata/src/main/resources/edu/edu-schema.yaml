@@ -4125,7 +4125,7 @@ partitionedTables:
         # year-addressed schema — no dedicated override var, to avoid a second knob that could
         # silently diverge from the range everything else is scoped to.
         start: "${GOVDATA_START_YEAR:2014}"
-        end: "${GOVDATA_END_YEAR:2024}"
+        end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
 
     materialize:
       enabled: true

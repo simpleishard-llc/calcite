@@ -14,6 +14,7 @@ Outputs:
 Run:  python3 govdata/scripts/build-refs.py
 """
 import csv, html, os, re, sys, urllib.request, zipfile
+from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -137,7 +138,7 @@ def build_naics_vintage_map():
     years before the earliest loaded edition use that earliest edition (documented fallback)."""
     eds = sorted(NAICS_EDITIONS)
     rows = []
-    for y in range(2010, 2028):
+    for y in range(2010, datetime.now(timezone.utc).year + 1):
         v = eds[0]
         for e in eds:
             if y >= e:

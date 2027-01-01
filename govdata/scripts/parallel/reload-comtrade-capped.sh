@@ -20,7 +20,7 @@ set -u
 source "$(dirname "${BASH_SOURCE[0]}")/../env-source.sh"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FROM=2025; TO=2008; LIMIT=100000; ATTEMPTS=6
+FROM=$(date -u +%Y); TO=2008; LIMIT=100000; ATTEMPTS=6
 while [ $# -gt 0 ]; do
   case "$1" in
     --from-year) FROM="$2"; shift 2 ;;

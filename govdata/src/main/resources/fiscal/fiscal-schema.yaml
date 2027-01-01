@@ -277,7 +277,7 @@ dimension_values:
     type: yearRange
     start: "${GOVDATA_START_YEAR:2012}"
     minYear: 2012
-    end: "${GOVDATA_END_YEAR:2024}"
+    end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
     # Data ceiling: the year is part of the Census landing-page URL, so a vintage
     # Census has not posted has no page to fetch. Raise when the next vintage posts.
     maxYear: 2024

@@ -316,11 +316,11 @@ case "$SCHEMA" in
     fi
     ;;
 
-  # ── Stock prices (Stooq) — fixed year range regardless of mode ────────────
+  # ── Stock prices (Stooq) — 2010 through the current year regardless of mode ──
 
   sec_prices)
     export GOVDATA_START_YEAR=2010
-    export GOVDATA_END_YEAR=2026
+    export GOVDATA_END_YEAR="$(pipeline_date %Y)"
     # Enables the stock_prices table (its YAML `enabled` reads this env at load time).
     export FETCH_STOCK_PRICES=true
     # The BULK pass ingests EVERY ticker in the Stooq bulk zip for all dates (NOT cik-scoped).
@@ -345,7 +345,7 @@ case "$SCHEMA" in
 
   sec_enforcement)
     export GOVDATA_START_YEAR=2010
-    export GOVDATA_END_YEAR=2026
+    export GOVDATA_END_YEAR="$(pipeline_date %Y)"
     run_etl_inline "$(build_inline_model sec \
       '"enforcementOnly":true,"fetchStockPrices":false,"filingTypes":[]')" "$WORKER_ID"
     ;;

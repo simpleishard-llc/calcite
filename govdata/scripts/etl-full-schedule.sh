@@ -77,41 +77,43 @@ done
 # Generate all jobs in priority order
 generate_jobs() {
     local job_num=0
+    local current_year
+    current_year=$(date -u +%Y)
 
     local cik_groups=("_DJIA_CONSTITUENTS" "_SP500_CONSTITUENTS" "_RUSSELL1000_CONSTITUENTS" "_ALL_EDGAR_FILERS")
     local cik_names=("dow30" "sp500" "russell1000" "all")
 
-    # === SEC 10-K (2010-2026) - HIGHEST PRIORITY ===
+    # === SEC 10-K (2010 on) - HIGHEST PRIORITY ===
     for cik_idx in "${!cik_groups[@]}"; do
         local cik="${cik_groups[$cik_idx]}"
         local cik_name="${cik_names[$cik_idx]}"
-        for year in $(seq 2026 -1 2010); do
+        for year in $(seq "$current_year" -1 2010); do
             ((job_num++))
             echo "$job_num|sec|$cik_name|10k|$year|$cik|10-K"
         done
     done
 
-    # === SEC 10-Q (2010-2026) ===
+    # === SEC 10-Q (2010 on) ===
     for cik_idx in "${!cik_groups[@]}"; do
         local cik="${cik_groups[$cik_idx]}"
         local cik_name="${cik_names[$cik_idx]}"
-        for year in $(seq 2026 -1 2010); do
+        for year in $(seq "$current_year" -1 2010); do
             ((job_num++))
             echo "$job_num|sec|$cik_name|10q|$year|$cik|10-Q"
         done
     done
 
-    # === STOCK PRICES (2000-2026) ===
+    # === STOCK PRICES (2000 on) ===
     for cik_idx in "${!cik_groups[@]}"; do
         local cik="${cik_groups[$cik_idx]}"
         local cik_name="${cik_names[$cik_idx]}"
-        for year in $(seq 2026 -1 2000); do
+        for year in $(seq "$current_year" -1 2000); do
             ((job_num++))
             echo "$job_num|stock_prices|$cik_name|prices|$year|$cik|"
         done
     done
 
-    # === ECON (2000-2026) ===
+    # === ECON (2000 on) ===
     # Note: BLS only available 2004+
     local econ_sources=("bea" "fred" "treasury" "worldbank" "bls")
     for source in "${econ_sources[@]}"; do
@@ -119,30 +121,30 @@ generate_jobs() {
         if [[ "$source" == "bls" ]]; then
             start_year=2004
         fi
-        for year in $(seq 2026 -1 $start_year); do
+        for year in $(seq "$current_year" -1 $start_year); do
             ((job_num++))
             echo "$job_num|econ|$source||$year||"
         done
     done
 
-    # === CENSUS (2005-2026) ===
-    for year in $(seq 2026 -1 2005); do
+    # === CENSUS (2005 on) ===
+    for year in $(seq "$current_year" -1 2005); do
         ((job_num++))
         echo "$job_num|census|acs||$year||"
     done
 
-    # === GEO (2007-2025 + 2000) ===
-    for year in $(seq 2025 -1 2007); do
+    # === GEO (2007 on + 2000) ===
+    for year in $(seq "$((current_year - 1))" -1 2007); do
         ((job_num++))
         echo "$job_num|geo|tiger||$year||"
     done
     ((job_num++))
     echo "$job_num|geo|tiger||2000||"
 
-    # === CRIME (2015-2025) ===
+    # === CRIME (2015 on) ===
     local crime_sources=("cde" "bjs")
     for source in "${crime_sources[@]}"; do
-        for year in $(seq 2025 -1 2015); do
+        for year in $(seq "$((current_year - 1))" -1 2015); do
             ((job_num++))
             echo "$job_num|crime|$source||$year||"
         done
@@ -152,22 +154,22 @@ generate_jobs() {
     ((job_num++))
     echo "$job_num|weather|nws||0||"
 
-    # === WEATHER - CDO (2015-2025) ===
+    # === WEATHER - CDO (2015 on) ===
     local weather_cdo_sources=("cdo")
     for source in "${weather_cdo_sources[@]}"; do
-        for year in $(seq 2025 -1 2015); do
+        for year in $(seq "$((current_year - 1))" -1 2015); do
             ((job_num++))
             echo "$job_num|weather|$source||$year||"
         done
     done
 
-    # === WEATHER - EPA (2015-2025) ===
-    for year in $(seq 2025 -1 2015); do
+    # === WEATHER - EPA (2015 on) ===
+    for year in $(seq "$((current_year - 1))" -1 2015); do
         ((job_num++))
         echo "$job_num|weather|epa||$year||"
     done
 
-    # === SEC 8-K, Form 4, Other (2010-2026) - LOWER PRIORITY ===
+    # === SEC 8-K, Form 4, Other (2010 on) - LOWER PRIORITY ===
     local low_priority_types=("8-K" "4" "3,5,DEF_14A,S-1,S-3,S-4,S-8")
     local low_priority_names=("8k" "form4" "other")
 
@@ -177,7 +179,7 @@ generate_jobs() {
         for cik_idx in "${!cik_groups[@]}"; do
             local cik="${cik_groups[$cik_idx]}"
             local cik_name="${cik_names[$cik_idx]}"
-            for year in $(seq 2026 -1 2010); do
+            for year in $(seq "$current_year" -1 2010); do
                 ((job_num++))
                 echo "$job_num|sec|$cik_name|$ft_name|$year|$cik|$ft"
             done

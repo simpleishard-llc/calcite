@@ -1201,9 +1201,9 @@ FROM (SELECT COUNT(*) AS n FROM (
 
 INSERT INTO dq_results
 SELECT 'transport', 'usace_locks', 'T8_expected_values',
-  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'year_open outside plausible [1800, 2026] range'
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0, 'year_open outside plausible [1800, current year] range'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/usace_locks', allow_moved_paths := true)
-  WHERE year_open IS NOT NULL AND (year_open < 1800 OR year_open > 2026));
+  WHERE year_open IS NOT NULL AND (year_open < 1800 OR year_open > year(current_date)));
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: fmcsa_inspections (FMCSA roadside inspections; partition col: type; dqRowLimit 200000)

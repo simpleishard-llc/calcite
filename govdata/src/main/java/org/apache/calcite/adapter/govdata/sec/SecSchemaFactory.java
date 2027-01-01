@@ -734,7 +734,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
         LOGGER.info("Using mock data for testing");
         List<String> ciks = getCiksFromConfig(operand);
         int startYear = (Integer) operand.getOrDefault("startYear", 2020);
-        int endYear = (Integer) operand.getOrDefault("endYear", 2023);
+        int endYear = (Integer) operand.getOrDefault("endYear", PipelineClock.currentYear());
         LOGGER.debug("DEBUG: Calling createSecTablesFromXbrl for mock data");
         if (LOGGER.isDebugEnabled()) {
           LOGGER.debug("DEBUG: secOperatingDirectory={}", this.secOperatingDirectory);
@@ -773,7 +773,7 @@ public class SecSchemaFactory implements GovDataSubSchemaFactory {
       if (fetchStockPrices) {
         List<String> ciks = getCiksFromConfig(operand);
         int startYear = (Integer) operand.getOrDefault("startYear", 2020);
-        int endYear = (Integer) operand.getOrDefault("endYear", 2023);
+        int endYear = (Integer) operand.getOrDefault("endYear", PipelineClock.currentYear());
         downloadStockPrices(this.secCacheDirectory, ciks, startYear, endYear);
       }
 

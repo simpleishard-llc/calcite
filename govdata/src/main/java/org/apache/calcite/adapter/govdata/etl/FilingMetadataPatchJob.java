@@ -7,6 +7,7 @@
 package org.apache.calcite.adapter.govdata.etl;
 // storage-provider-guard:ignore-file - audited: all filesystem operations here target genuinely-local paths (temp / local cache / spill / local config), not object-store URIs.
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.govdata.sec.SecDataFetcher;
 import org.apache.calcite.adapter.govdata.sec.XbrlToParquetConverter;
@@ -97,7 +98,7 @@ public class FilingMetadataPatchJob {
 
   /** Patches only filings for the given CIKs (across all years). */
   public void patchSampleCiks(List<String> ciks) throws IOException {
-    for (int y = 2000; y <= 2026; y++) {
+    for (int y = 2000; y <= PipelineClock.currentYear(); y++) {
       String yearDir = "s3://" + BUCKET + "/" + SEC_PREFIX + "year=" + y + "/";
       List<StorageProvider.FileEntry> entries;
       try {
