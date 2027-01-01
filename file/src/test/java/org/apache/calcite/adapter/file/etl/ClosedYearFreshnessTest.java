@@ -42,7 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * A generated year outside the lookback is closed: a routine run does no probe, no hash, no raw
  * cache drop, no fetch and no write for it. The current year and the lookback years are checked on
- * every run.
+ * every run, and so is the previous year until June ends. Tests not about that window pin a
+ * September date.
  */
 @Tag("unit")
 @Isolated("overrides the JVM-wide pipeline clock and the force-reprocess property")
@@ -56,7 +57,7 @@ public class ClosedYearFreshnessTest {
   private final Recorder seen = new Recorder();
 
   @BeforeEach void pinClock() {
-    PipelineClock.setOverrideForTest(LocalDate.of(2026, 6, 15));
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 9, 15));
   }
 
   @AfterEach void restore() {
@@ -174,6 +175,73 @@ public class ClosedYearFreshnessTest {
 
     assertEquals(years(2025, 2027), seen.fetched);
     assertEquals(years(2027, 2027), seen.written);
+  }
+
+  @Test void secondOfJanuaryDailyStillChecksThePreviousYear() throws IOException {
+    assertDailyChecks(LocalDate.of(2027, 1, 2), 2027, 2026, 2027);
+  }
+
+  @Test void midFebruaryDailyStillChecksThePreviousYear() throws IOException {
+    assertDailyChecks(LocalDate.of(2027, 2, 15), 2027, 2026, 2027);
+  }
+
+  @Test void lastDayOfDecemberDailyChecksTheCurrentYearOnly() throws IOException {
+    assertDailyChecks(LocalDate.of(2026, 12, 31), 2026, 2026, 2026);
+  }
+
+  @Test void previousYearIsCarriedThroughTheLastDayOfJune() throws IOException {
+    assertDailyChecks(LocalDate.of(2027, 6, 30), 2027, 2026, 2027);
+  }
+
+  @Test void previousYearIsClosedFromJuly() throws IOException {
+    assertDailyChecks(LocalDate.of(2027, 7, 1), 2027, 2027, 2027);
+  }
+
+  @Test void previousYearStaysCheckedOnceTheNewYearHasPublished() throws IOException {
+    run(yearTable("hash", 2024, 2026, null));
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 2, 15));
+    run(yearTable("hash", 2027, 2027, null));
+    seen.clear();
+
+    run(yearTable("hash", 2027, 2027, null));
+
+    assertEquals(years(2026, 2027), seen.fetched);
+    assertEquals(years(2026, 2027), seen.cacheDropped);
+    assertTrue(seen.written.isEmpty(), "unchanged open years are not rewritten");
+  }
+
+  @Test void previousYearHeadIsReopenedWithoutAFreshnessGate() throws IOException {
+    run(withoutFreshness(yearTable("hash", 2024, 2026, null)));
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 2, 15));
+    run(withoutFreshness(yearTable("hash", 2027, 2027, null)));
+    seen.clear();
+
+    run(withoutFreshness(yearTable("hash", 2027, 2027, null)));
+
+    assertEquals(years(2026, 2027), seen.fetched);
+  }
+
+  /** Loads 2024 to the year before {@code currentYear}, then runs a daily for it on {@code date}. */
+  private void assertDailyChecks(LocalDate date, int currentYear, int firstChecked,
+      int lastChecked) throws IOException {
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 12, 30));
+    run(yearTable("hash", 2024, 2026, null));
+    seen.clear();
+    PipelineClock.setOverrideForTest(date);
+
+    run(yearTable("hash", currentYear, currentYear, null));
+
+    assertEquals(years(firstChecked, lastChecked), seen.fetched);
+    assertEquals(years(firstChecked, lastChecked), seen.cacheDropped);
+  }
+
+  private static EtlPipelineConfig withoutFreshness(EtlPipelineConfig gated) {
+    return EtlPipelineConfig.builder()
+        .name(gated.getName())
+        .source(gated.getSource())
+        .dimensions(gated.getDimensions())
+        .materialize(gated.getMaterialize())
+        .build();
   }
 
   @Test void lookbackDoesNotReachBelowMinYear() throws IOException {
