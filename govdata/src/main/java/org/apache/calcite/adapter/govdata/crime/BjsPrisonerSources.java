@@ -51,8 +51,17 @@ final class BjsPrisonerSources {
     return name;
   }
 
+  /**
+   * The abbreviation of a state name as a release table prints it. BJS sometimes sets a footnote
+   * letter without its slash ("Virginial", "Rhode Islande"), so one trailing lower-case letter is
+   * dropped when what remains is a state name.
+   */
   static String stateAbbr(String name) {
     String abbr = STATE_ABBR.get(name.toLowerCase(Locale.ROOT));
+    if (abbr == null && name.length() > 1
+        && Character.isLowerCase(name.charAt(name.length() - 1))) {
+      abbr = STATE_ABBR.get(name.substring(0, name.length() - 1).toLowerCase(Locale.ROOT));
+    }
     if (abbr == null) {
       throw new IllegalStateException("BJS prisoners: unknown jurisdiction '" + name + "'");
     }
