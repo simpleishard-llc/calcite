@@ -423,6 +423,7 @@ public class EtlPipeline {
                 ? System.getenv("ETL_MAX_CONSECUTIVE_FAILURES") : "10"));
     // The same count for the parallel batch paths, in completion order across threads.
     final AtomicInteger parallelConsecutiveFailures = new AtomicInteger();
+    final HostOutageLimit hostOutage = new HostOutageLimit();
     List<String> errors = new ArrayList<String>();
 
     MemorySnapshot startSnap = MemorySnapshot.capture("pipeline_start");
@@ -1317,6 +1318,8 @@ public class EtlPipeline {
             final AtomicReference<SourceExhaustedException> partExhausted =
                 new AtomicReference<SourceExhaustedException>();
             final AtomicReference<Exception> partUnreachable = new AtomicReference<Exception>();
+            final AtomicReference<CircuitOpenSkipException> partHostDown =
+                new AtomicReference<CircuitOpenSkipException>();
             final AtomicInteger partNotAttempted = new AtomicInteger();
             ExecutorService partExecutor = Executors.newFixedThreadPool(partThreadCount);
             List<Future<Void>> partFutures = new ArrayList<Future<Void>>();
@@ -1327,7 +1330,8 @@ public class EtlPipeline {
               partFutures.add(
                   partExecutor.submit(new Callable<Void>() {
                 @Override public Void call() {
-                  if (partExhausted.get() != null || partUnreachable.get() != null) {
+                  if (partExhausted.get() != null || partUnreachable.get() != null
+                      || partHostDown.get() != null) {
                     partNotAttempted.incrementAndGet();
                     return null;
                   }
@@ -1347,6 +1351,7 @@ public class EtlPipeline {
                     partRows.addAndGet(batchRows);
                     partSucceeded.incrementAndGet();
                     parallelConsecutiveFailures.set(0);
+                    hostOutage.reset();
 
                     if (progressListener != null) {
                       synchronized (writeLock) {
@@ -1361,8 +1366,18 @@ public class EtlPipeline {
                     partSkipped.incrementAndGet();
                     parallelConsecutiveFailures.set(0);
                     if (e instanceof CircuitOpenSkipException) {
-                      partErrors.add(PartialPartitionGuard.circuitOpenError(
-                          String.valueOf(currentBatch), (CircuitOpenSkipException) e, variables));
+                      CircuitOpenSkipException open = (CircuitOpenSkipException) e;
+                      partErrors.add(
+                          PartialPartitionGuard.circuitOpenError(
+                              String.valueOf(currentBatch), open, variables));
+                      if (hostOutage.record(open) && partHostDown.compareAndSet(null, open)) {
+                        LOGGER.error("Aborting table '{}': {}", pipelineNameFinal, open.getMessage());
+                        synchronized (writeLock) {
+                          incrementalTracker.invalidateTableCompletion(pipelineNameFinal);
+                        }
+                      }
+                    } else {
+                      hostOutage.reset();
                     }
                     LOGGER.debug("Batch {} skipped (skipOn match): {}", currentBatch,
                         e.getMessage());
@@ -1376,6 +1391,9 @@ public class EtlPipeline {
                         incrementalTracker.invalidateTableCompletion(pipelineNameFinal);
                       }
                       return null;
+                    }
+                    if (isNotFound(e)) {
+                      hostOutage.reset();
                     }
                     String errorMsg =
                         String.format("Batch %d (partition %d/%d) failed: %s (fetch=%s)", currentBatch, piFinal + 1, partCountFinal, e.getMessage(), variables);
@@ -1456,6 +1474,9 @@ public class EtlPipeline {
             if (partExhausted.get() != null) {
               throw exhaustedFailure(pipelineName, partExhausted.get(), partNotAttempted.get());
             }
+            if (partHostDown.get() != null) {
+              throw HostOutageLimit.failure(partHostDown.get(), partNotAttempted.get());
+            }
             if (partUnreachable.get() != null) {
               throw unreachableFailure(maxConsecutiveFailures, partUnreachable.get(),
                   partNotAttempted.get());
@@ -1488,6 +1509,7 @@ public class EtlPipeline {
                 totalRows += batchRows;
                 successfulBatches++;
                 consecutiveFailures = 0;
+                hostOutage.reset();
 
                 if (progressListener != null) {
                   progressListener.onBatchComplete(processedCount, neededCount, (int) batchRows, null);
@@ -1508,8 +1530,16 @@ public class EtlPipeline {
                 skippedBatches++;
                 consecutiveFailures = 0;
                 if (e instanceof CircuitOpenSkipException) {
-                  errors.add(PartialPartitionGuard.circuitOpenError(
-                      String.valueOf(processedCount), (CircuitOpenSkipException) e, variables));
+                  CircuitOpenSkipException open = (CircuitOpenSkipException) e;
+                  errors.add(
+                      PartialPartitionGuard.circuitOpenError(
+                          String.valueOf(processedCount), open, variables));
+                  if (hostOutage.record(open)) {
+                    incrementalTracker.invalidateTableCompletion(pipelineName);
+                    throw HostOutageLimit.failure(open, neededCount - processedCount);
+                  }
+                } else {
+                  hostOutage.reset();
                 }
                 LOGGER.debug("Batch {} skipped (skipOn match): {}", processedCount, e.getMessage());
               } catch (Exception e) {
@@ -1520,6 +1550,9 @@ public class EtlPipeline {
                   throw exhaustedFailure(pipelineName, exhausted, neededCount - processedCount);
                 }
                 consecutiveFailures++;
+                if (isNotFound(e)) {
+                  hostOutage.reset();
+                }
                 String errorMsg =
                     String.format("Batch %d (partition %d/%d) failed: %s (fetch=%s)",
                         processedCount, pi + 1, partCount, e.getMessage(), variables);
@@ -1642,6 +1675,8 @@ public class EtlPipeline {
           final AtomicReference<SourceExhaustedException> unitExhausted =
               new AtomicReference<SourceExhaustedException>();
           final AtomicReference<Exception> unitUnreachable = new AtomicReference<Exception>();
+          final AtomicReference<CircuitOpenSkipException> unitHostDown =
+              new AtomicReference<CircuitOpenSkipException>();
           final AtomicInteger unitNotAttempted = new AtomicInteger();
 
           ExecutorService executor = Executors.newFixedThreadPool(threadCount);
@@ -1653,7 +1688,8 @@ public class EtlPipeline {
             futures.add(
                 executor.submit(new Callable<Void>() {
               @Override public Void call() {
-                if (unitExhausted.get() != null || unitUnreachable.get() != null) {
+                if (unitExhausted.get() != null || unitUnreachable.get() != null
+                    || unitHostDown.get() != null) {
                   unitNotAttempted.incrementAndGet();
                   return null;
                 }
@@ -1673,6 +1709,7 @@ public class EtlPipeline {
                   parallelTotalRows.addAndGet(batchRows);
                   parallelSucceeded.incrementAndGet();
                   parallelConsecutiveFailures.set(0);
+                  hostOutage.reset();
 
                   if (progressListener != null) {
                     synchronized (writeLock) {
@@ -1687,9 +1724,18 @@ public class EtlPipeline {
                   parallelSkipped.incrementAndGet();
                   parallelConsecutiveFailures.set(0);
                   if (e instanceof CircuitOpenSkipException) {
-                    parallelErrors.add(PartialPartitionGuard.circuitOpenError(
-                        String.valueOf(currentBatch), (CircuitOpenSkipException) e,
-                        unit.getFetchVariables()));
+                    CircuitOpenSkipException open = (CircuitOpenSkipException) e;
+                    parallelErrors.add(
+                        PartialPartitionGuard.circuitOpenError(
+                            String.valueOf(currentBatch), open, unit.getFetchVariables()));
+                    if (hostOutage.record(open) && unitHostDown.compareAndSet(null, open)) {
+                      LOGGER.error("Aborting table '{}': {}", pipelineNameFinal, open.getMessage());
+                      synchronized (writeLock) {
+                        incrementalTracker.invalidateTableCompletion(pipelineNameFinal);
+                      }
+                    }
+                  } else {
+                    hostOutage.reset();
                   }
                   LOGGER.debug("Batch {} skipped (skipOn match): {}", currentBatch,
                       e.getMessage());
@@ -1704,6 +1750,9 @@ public class EtlPipeline {
                       incrementalTracker.invalidateTableCompletion(pipelineNameFinal);
                     }
                     return null;
+                  }
+                  if (isNotFound(e)) {
+                    hostOutage.reset();
                   }
                   String errorMsg =
                       String.format("Batch %d/%d failed: %s (fetch=%s)", currentBatch, unitCountFinal, e.getMessage(), unit.getFetchVariables());
@@ -1810,6 +1859,9 @@ public class EtlPipeline {
           if (unitExhausted.get() != null) {
             throw exhaustedFailure(pipelineName, unitExhausted.get(), unitNotAttempted.get());
           }
+          if (unitHostDown.get() != null) {
+            throw HostOutageLimit.failure(unitHostDown.get(), unitNotAttempted.get());
+          }
           if (unitUnreachable.get() != null) {
             throw unreachableFailure(maxConsecutiveFailures, unitUnreachable.get(),
                 unitNotAttempted.get());
@@ -1842,6 +1894,7 @@ public class EtlPipeline {
               totalRows += batchRows;
               successfulBatches++;
               consecutiveFailures = 0;
+              hostOutage.reset();
 
               if (progressListener != null) {
                 progressListener.onBatchComplete(processedCount, unitCount, (int) batchRows, null);
@@ -1862,9 +1915,16 @@ public class EtlPipeline {
               skippedBatches++;
               consecutiveFailures = 0;
               if (e instanceof CircuitOpenSkipException) {
-                errors.add(PartialPartitionGuard.circuitOpenError(
-                    String.valueOf(processedCount), (CircuitOpenSkipException) e,
-                    unit.getFetchVariables()));
+                CircuitOpenSkipException open = (CircuitOpenSkipException) e;
+                errors.add(
+                    PartialPartitionGuard.circuitOpenError(
+                        String.valueOf(processedCount), open, unit.getFetchVariables()));
+                if (hostOutage.record(open)) {
+                  incrementalTracker.invalidateTableCompletion(pipelineName);
+                  throw HostOutageLimit.failure(open, unitCount - processedCount);
+                }
+              } else {
+                hostOutage.reset();
               }
               LOGGER.debug("Batch {} skipped (skipOn match): {}", processedCount, e.getMessage());
             } catch (Exception e) {
@@ -1876,6 +1936,9 @@ public class EtlPipeline {
                 throw exhaustedFailure(pipelineName, exhausted, unitCount - processedCount);
               }
               consecutiveFailures++;
+              if (isNotFound(e)) {
+                hostOutage.reset();
+              }
               String errorMsg =
                   String.format("Batch %d/%d failed: %s (fetch=%s)", processedCount, unitCount, e.getMessage(), unit.getFetchVariables());
 
@@ -3423,9 +3486,13 @@ public class EtlPipeline {
    * {@code limit}. An HTTP 404 is an answer from the source about one unit, so it restarts the
    * count instead.
    */
+  private static boolean isNotFound(Exception error) {
+    return error.getMessage() != null && error.getMessage().contains("HTTP 404");
+  }
+
   private static boolean reachesFailureLimit(AtomicInteger consecutive, Exception error,
       int limit) {
-    if (error.getMessage() != null && error.getMessage().contains("HTTP 404")) {
+    if (isNotFound(error)) {
       consecutive.set(0);
       return false;
     }
