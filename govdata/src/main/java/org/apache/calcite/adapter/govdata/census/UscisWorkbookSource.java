@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.census;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,6 +19,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.Map;
 
 /**
@@ -24,7 +27,8 @@ import java.util.Map;
  * with an irregular folder ({@code data/}, {@code reports/}) and file suffix ({@code _v1} or none),
  * so each quarter is found by probing the known combinations. A local directory
  * ({@code uscisLocalDir} source parameter) is checked first; otherwise the file is fetched
- * through the headed browser session, because uscis.gov refuses non-browser clients.
+ * through the headed browser session, because uscis.gov refuses non-browser clients. A workbook
+ * reports a finished quarter, so uscis.gov is not asked for a quarter that has not ended.
  */
 final class UscisWorkbookSource {
 
@@ -45,6 +49,11 @@ final class UscisWorkbookSource {
     return BASE_URL + folder + "/" + fileName(stem, fiscalYear, quarter, suffix);
   }
 
+  /** Last day of the quarter; the federal fiscal year begins on October 1 of the year before. */
+  static LocalDate quarterEnd(int fiscalYear, int quarter) {
+    return LocalDate.of(fiscalYear - 1, 10, 1).plusMonths(3L * quarter).minusDays(1);
+  }
+
   /**
    * The workbook for the quarter, or null when USCIS has not published one.
    *
@@ -55,6 +64,11 @@ final class UscisWorkbookSource {
     InputStream local = openLocal(table, stem, settings.get("uscisLocalDir"), fiscalYear, quarter);
     if (local != null) {
       return local;
+    }
+    if (!quarterEnd(fiscalYear, quarter).isBefore(PipelineClock.today())) {
+      LOGGER.info("{}: FY{} Q{} has not ended, so no workbook is published", table, fiscalYear,
+          quarter);
+      return null;
     }
     for (String folder : FOLDERS) {
       for (String suffix : SUFFIXES) {

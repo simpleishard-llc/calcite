@@ -6209,10 +6209,11 @@ partitionedTables:
         # Floor is a literal 2022 (NOT ${GOVDATA_START_YEAR}): with dataLag=3 this yields data
         # years 2019-2023 — the only range the PEP API serves cleanly (charv vintage 2023 covers
         # 2020-2023; pep/population for 2019). Pre-2019 vintages use different variable
-        # names and are intentionally excluded. Bump the floor when CURRENT_VINTAGE advances in
+        # names and are intentionally excluded. Bump maxYear when CURRENT_VINTAGE advances in
         # the resolver.
         start: "${GOVDATA_START_YEAR:2010}"
         minYear: 2022  # earliest year the source has data (literal-start); GOVDATA_START_YEAR cannot reach below it
+        maxYear: 2026  # publish year of data year 2023, the newest in CURRENT_VINTAGE
         end: "${GOVDATA_END_YEAR:current}"
         dataLag: 3
         descending: true
@@ -6334,12 +6335,13 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         minYear: 2021
+        maxYear: 2026  # publish year of the newest data year in pep_vintage
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         dataLag: 1
         descending: true
       # Latest published PEP vintage (data years 2020 through this value). Census publishes the
-      # next vintage each March; raise this value then. A data year beyond the vintage fails
-      # loudly.
+      # next vintage each March; raise this value and year.maxYear then. Later data years are not
+      # released yet and are not requested.
       pep_vintage:
         type: list
         values: ['2025']
@@ -6459,12 +6461,13 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         minYear: 2011
+        maxYear: 2026  # publish year of the newest data year in pep_vintage
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
         dataLag: 1
         descending: true
       # Latest published PEP county vintage (data years 2020 through this value). Census
-      # publishes the next vintage each March; raise this value then. A data year beyond the
-      # vintage fails loudly because its column is absent from the file.
+      # publishes the next vintage each March; raise this value and year.maxYear then. Later data
+      # years are not released yet and are not requested.
       pep_vintage:
         type: list
         values: ['2025']
