@@ -2615,8 +2615,11 @@ partitionedTables:
       checkedAt: "2026-12-31T13:34:21Z"
     partitions: *state_year_partitions
     comment: >
-      USGS NWIS daily streamflow — one row per (site, date) with discharge (cfs)
-      and gage height (ft). Fetched per (state, year) from the NWIS daily-values
+      USGS NWIS daily streamflow — one row per (site, date) with daily-mean
+      discharge (cfs) and gage height (ft). Many sites publish only one of the two
+      as a daily value (large-river gages such as the Mississippi at Memphis,
+      Vicksburg and St. Paul publish discharge only), so the other is NULL.
+      Fetched per (state, year) from the NWIS daily-values
       service (RDB; concatenated per-site blocks with dynamically-named value
       columns, normalized by the transformer). Delta by year; current year is
       re-fetched. site_no joins water_sites.
@@ -2648,7 +2651,7 @@ partitionedTables:
       - name: gage_height_ft
         type: double
         nullable: true
-        comment: Daily mean gage height (feet)
+        comment: "Daily mean gage height (feet). NULL where NWIS publishes no daily-mean gage height for the site, which includes many gages that report stage only as instantaneous readings or through another agency"
       - name: gage_height_qual
         type: string
         nullable: true
