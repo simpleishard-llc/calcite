@@ -81,7 +81,7 @@ public class CensusPepDimensionResolver implements DimensionResolver {
   // July 1 reference-date code in pep/charv; the only reference date every data year has.
   private static final String JULY_MONTH = "7";
 
-  private static final String CURRENT_VINTAGE = "2023";
+  static final String CURRENT_VINTAGE = "2023";
 
   @Override public List<String> resolve(String dimensionName, DimensionConfig config,
       Map<String, String> context, StorageProvider storageProvider) {

@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.census;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -28,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -43,10 +45,10 @@ class UscisI765TransformerTest {
   @Test void buildsUrlsForBothFolders() {
     assertEquals("https://www.uscis.gov/sites/default/files/document/reports/"
             + "i765_application_for_employment_fy2026_q1_v1.xlsx",
-        UscisI765Transformer.workbookUrl("reports", 2026, 1, "_v1"));
+        UscisWorkbookSource.url("i765_application_for_employment", "reports", 2026, 1, "_v1"));
     assertEquals("https://www.uscis.gov/sites/default/files/document/data/"
             + "i765_application_for_employment_fy2025_q4.xlsx",
-        UscisI765Transformer.workbookUrl("data", 2025, 4, ""));
+        UscisWorkbookSource.url("i765_application_for_employment", "data", 2025, 4, ""));
   }
 
   @Test void parsesFy2026Q1Workbook() throws Exception {
@@ -145,6 +147,29 @@ class UscisI765TransformerTest {
     int rows = count(new UscisI765Transformer().fetchAndTransform(year(2026)));
     int perQuarter = rows / 2;
     assertTrue(rows > 0 && rows % 2 == 0 && perQuarter % 4 == 0, "rows: " + rows);
+  }
+
+  @Test void quarterThatHasNotEndedIsNotRequested() {
+    // A browser that cannot start would fail the run, so an empty result proves no request.
+    operand("", "", "node");
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 12, 31));
+    try {
+      assertEquals(0, count(new UscisI765Transformer().fetchAndTransform(year(2027))));
+    } finally {
+      PipelineClock.clearOverride();
+    }
+  }
+
+  @Test void quarterIsRequestedFromTheDayAfterItEnds() {
+    operand("", "", "node");
+    PipelineClock.setOverrideForTest(LocalDate.of(2027, 1, 1));
+    try {
+      IllegalStateException e = assertThrows(IllegalStateException.class,
+          () -> new UscisI765Transformer().fetchAndTransform(year(2027)));
+      assertTrue(e.getMessage().contains("headed browser not configured"), e.getMessage());
+    } finally {
+      PipelineClock.clearOverride();
+    }
   }
 
   @Test void failsNamingTheCauseWhenBrowserIsUnavailable(@TempDir Path dir) {
