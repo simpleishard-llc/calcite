@@ -68,6 +68,12 @@ final class ClosedYears {
     return PipelineClock.currentMonth() <= CARRY_OVER_LAST_MONTH ? year - 1 : year;
   }
 
+  /** Whether the combination's year is a past year the calendar still keeps open. */
+  static boolean isCarriedOver(Map<String, String> combo) {
+    Integer year = yearOf(combo);
+    return year != null && year >= firstOpenYear() && year < PipelineClock.currentYear();
+  }
+
   /** Whether the calendar keeps {@code year} open, or the lookback does. */
   static boolean isOpen(int year, Set<Integer> lookbackYears) {
     return year >= firstOpenYear() || lookbackYears.contains(year);

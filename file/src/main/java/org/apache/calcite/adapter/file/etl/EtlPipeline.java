@@ -2677,13 +2677,13 @@ public class EtlPipeline {
     // The hash is computed by STREAMING the fetched rows through an order-independent multiset
     // digest (no full materialisation — a large table would OOM otherwise). When the content
     // changed, the chain is re-fetched from the now-warm raw cache for the write.
-    // A table with a year dimension processes one unit per open year in a run, as does any table
-    // with a lookback. A single pipeline-wide token would then compare each unit's hash with the
-    // one another unit just wrote and rewrite every unit on every run, so the token is scoped per
-    // unit, the same as the ETAG/LAST_MODIFIED per-unit gate above. A single-URL table with
-    // neither keeps the pipeline-scoped token.
+    // A run can process several units (e.g. year=2025 then year=2026), and a single pipeline-wide
+    // token would compare each unit's hash with the one another unit just wrote. The token is
+    // scoped per unit, the same as the ETAG/LAST_MODIFIED per-unit gate above, for a table with a
+    // lookback, and for the previous year while the calendar carries it beside the current one,
+    // which leaves the current year the pipeline-scoped token.
     boolean hashTokenPerUnit = hashFreshnessActive
-        && (config.getLookbackPeriods() != null || config.getDimensions().containsKey("year"))
+        && (config.getLookbackPeriods() != null || ClosedYears.isCarriedOver(variables))
         && PerUnitSkipSafety.isSafe(config);
     String hashTokenKey = hashFreshnessActive
         ? freshnessConfigForHash.tokenKey(pipelineName) : pipelineName;
