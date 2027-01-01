@@ -5421,10 +5421,18 @@ FROM (
 INSERT INTO dq_results
 SELECT 'law', 'appellate_opinions', 'T6_pk_nulls',
   CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
-  n, 0, 'NULL granule_id, package_id, decision_date, court_code, case_number, case_title, pdf_url or page_count rows'
+  n, 0, 'NULL granule_id, package_id, decision_date, court_code, case_number or case_title rows'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
       WHERE granule_id IS NULL OR package_id IS NULL OR decision_date IS NULL OR court_code IS NULL
-         OR case_number IS NULL OR case_title IS NULL OR pdf_url IS NULL OR page_count IS NULL);
+         OR case_number IS NULL OR case_title IS NULL);
+
+-- T7_no_pdf_consistent: a document with no PDF at the source has no URL, page count or text.
+INSERT INTO dq_results
+SELECT 'law', 'appellate_opinions', 'T7_no_pdf_consistent',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with only one of pdf_url and page_count, or text without a PDF'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/law/appellate_opinions', allow_moved_paths := true)
+      WHERE (pdf_url IS NULL) <> (page_count IS NULL) OR (pdf_url IS NULL AND opinion_text IS NOT NULL));
 
 -- T6_pk_unique
 INSERT INTO dq_results
