@@ -2615,8 +2615,9 @@ partitionedTables:
       checkedAt: "2026-12-31T13:34:21Z"
     partitions: *state_year_partitions
     comment: >
-      USGS NWIS daily streamflow — one row per (site, date) with daily-mean
-      discharge (cfs) and gage height (ft). Many sites publish only one of the two
+      USGS NWIS daily streamflow — one row per (site, date) with discharge (cfs)
+      and gage height (ft), each the daily mean or, for sites that publish no
+      mean, the one reading taken daily at a fixed hour. Many sites publish only one of the two
       as a daily value (large-river gages such as the Mississippi at Memphis,
       Vicksburg and St. Paul publish discharge only), so the other is NULL.
       Fetched per (state, year) from the NWIS daily-values
@@ -2643,7 +2644,7 @@ partitionedTables:
       - name: discharge_cfs
         type: double
         nullable: true
-        comment: Daily mean discharge (cubic feet per second)
+        comment: "Daily discharge (cubic feet per second): the daily mean, or the fixed-hour daily reading for sites that publish no mean"
       - name: discharge_qual
         type: string
         nullable: true
@@ -2651,7 +2652,7 @@ partitionedTables:
       - name: gage_height_ft
         type: double
         nullable: true
-        comment: "Daily mean gage height (feet). NULL where NWIS publishes no daily-mean gage height for the site, which includes many gages that report stage only as instantaneous readings or through another agency"
+        comment: "Daily gage height (feet): the daily mean, or the fixed-hour daily reading for sites that publish no mean. NULL where NWIS publishes neither, which includes many gages that report stage only as instantaneous readings or through another agency"
       - name: gage_height_qual
         type: string
         nullable: true
