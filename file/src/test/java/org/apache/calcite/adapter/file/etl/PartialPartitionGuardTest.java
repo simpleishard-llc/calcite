@@ -203,7 +203,7 @@ public class PartialPartitionGuardTest {
   }
 
   @Test public void commitBlockingErrorsCountsCircuitOpenSkips() {
-    CircuitOpenSkipException skip = new CircuitOpenSkipException("Circuit open: https://origin");
+    CircuitOpenSkipException skip = new CircuitOpenSkipException("Circuit open: https://origin", "https://origin");
     List<String> errors = Arrays.asList(
         PartialPartitionGuard.circuitOpenError("4", skip, "{series=A}"),
         "Batch 3/9 failed: HTTP 404: not published");

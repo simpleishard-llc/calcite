@@ -16,7 +16,19 @@ package org.apache.calcite.adapter.file.etl;
  * replace-partitions commit must not proceed without it.
  */
 public class CircuitOpenSkipException extends SkippedBatchException {
-  public CircuitOpenSkipException(String message) {
+  private final String origin;
+
+  /**
+   * @param message what was skipped and why
+   * @param origin scheme://authority of the server that kept answering 503
+   */
+  public CircuitOpenSkipException(String message, String origin) {
     super(message);
+    this.origin = origin;
+  }
+
+  /** The scheme://authority of the server whose circuit is open. */
+  public String getOrigin() {
+    return origin;
   }
 }

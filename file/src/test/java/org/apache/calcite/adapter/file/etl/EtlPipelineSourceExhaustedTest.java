@@ -276,4 +276,68 @@ class EtlPipelineSourceExhaustedTest {
         result.getFailureMessage());
     assertTrue(calls.get() >= 27, "every batch is attempted; calls=" + calls.get());
   }
+
+  /** A server that is down: every fetch gives up on the open circuit after {@code okCalls}. */
+  private static DataProvider circuitOpenAfter(final int okCalls, final AtomicInteger calls,
+      final boolean alternateHosts) {
+    return new DataProvider() {
+      @Override public Iterator<Map<String, Object>> fetch(
+          EtlPipelineConfig config, Map<String, String> variables) throws IOException {
+        int call = calls.incrementAndGet();
+        if (call > okCalls) {
+          String origin = alternateHosts && call % 2 == 0 ? "https://b" : "https://a";
+          throw new CircuitOpenSkipException("Circuit open: " + origin, origin);
+        }
+        Map<String, Object> row = new HashMap<String, Object>();
+        row.put("id", 1);
+        row.put("year", Integer.parseInt(variables.get("year")));
+        List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+        rows.add(row);
+        return rows.iterator();
+      }
+    };
+  }
+
+  private static void assertAbortedOnHostOutage(EtlResult result, AtomicInteger calls,
+      int maxCalls) {
+    assertTrue(result.isFailed(), "the table must fail and commit nothing");
+    String message = result.getFailureMessage();
+    assertNotNull(message);
+    assertTrue(message.contains("open circuit on https://a"), message);
+    assertTrue(message.contains("batches not attempted"), message);
+    assertTrue(calls.get() <= maxCalls, "calls=" + calls.get() + " of " + BATCHES);
+  }
+
+  @Test void hostOutageStopsTheSequentialPath() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(1, circuitOpenAfter(OK_CALLS, calls, false));
+    assertAbortedOnHostOutage(result, calls, OK_CALLS + HostOutageLimit.LIMIT);
+  }
+
+  @Test void hostOutageStopsTheParallelPath() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(4, circuitOpenAfter(0, calls, false));
+    assertAbortedOnHostOutage(result, calls, HostOutageLimit.LIMIT + 3);
+  }
+
+  @Test void hostOutageStopsThePartitionedSequentialPath() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(config(1, true), 1, circuitOpenAfter(0, calls, false));
+    assertAbortedOnHostOutage(result, calls, HostOutageLimit.LIMIT);
+  }
+
+  @Test void hostOutageStopsThePartitionedParallelPath() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(config(4, true), 4, circuitOpenAfter(0, calls, false));
+    assertAbortedOnHostOutage(result, calls, HostOutageLimit.LIMIT + 3);
+  }
+
+  @Test void skipsOnDifferentHostsDoNotStopTheTable() throws IOException {
+    AtomicInteger calls = new AtomicInteger();
+    EtlResult result = run(1, circuitOpenAfter(0, calls, true));
+    String message = result.getFailureMessage();
+    assertFalse(message != null && message.contains("open circuit on"), message);
+    assertTrue(calls.get() > 2 * HostOutageLimit.LIMIT, "no one host reached the limit; calls="
+        + calls.get());
+  }
 }
