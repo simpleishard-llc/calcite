@@ -2506,6 +2506,8 @@ partitionedTables:
         type: custom
         properties:
           currentYear: "${GOVDATA_CURRENT_YEAR}"
+          # one value and one partition: expand with the other dimensions, not per partition
+          partitionedExpansion: "false"
       fetch_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
