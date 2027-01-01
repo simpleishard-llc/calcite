@@ -145,14 +145,30 @@ class HousingChangeDetectorTest {
     assertFalse(detector.check(request, hud).isUnchanged());
   }
 
-  @Test void hudReloadRecordsEverySliceWithoutReading() throws IOException {
+  @Test void hudReloadRecordsEverySliceFromOneRead() throws IOException {
     FixedRequest request = new FixedRequest();
     request.reloading = true;
     FakeHud hud = hud(request);
     PartitionChangeDetector.Result result =
         new HudCountyIncomeLimitsChangeDetector().check(request, hud);
     assertEquals(HudCountyIncomeLimitsChangeDetector.SLICES, result.getTokens().size());
-    assertTrue(hud.read.isEmpty());
+    assertEquals(1, hud.read.size());
+  }
+
+  @Test void hudReportsAYearItDoesNotServeAsUnpublished() throws IOException {
+    FixedRequest request = new FixedRequest();
+    request.reloading = true;
+    PartitionChangeDetector.Result result = new HudCountyIncomeLimitsChangeDetector()
+        .check(request, new HudCountyIncomeLimitsChangeDetector.Source() {
+          @Override public List<String> areaCodes(String state) {
+            return Collections.singletonList("4400100000");
+          }
+
+          @Override public Map<String, Object> area(String fips) throws IOException {
+            throw new HudCountyIncomeLimitsStreamingTransformer.YearNotPublishedException(fips);
+          }
+        });
+    assertTrue(result.isUnpublished());
   }
 
   private static HmdaFilingChangeDetector hmda(final String filers, final String totals) {
@@ -176,13 +192,11 @@ class HousingChangeDetectorTest {
         new ArrayList<String>(request.tokens.keySet()));
   }
 
-  @Test void hmdaUnpublishedYearHasNoSignalOnlyWhileItIsBeingLoaded() throws IOException {
-    FixedRequest request = new FixedRequest();
-    assertThrows(IOException.class, () -> hmda(null, null).check(request));
-    request.reloading = true;
-    PartitionChangeDetector.Result result = hmda(null, null).check(request);
-    assertFalse(result.isUnchanged());
-    assertTrue(result.getTokens().isEmpty());
+  @Test void hmdaReportsAnUnpublishedYear() throws IOException {
+    assertTrue(hmda(null, null).check(new FixedRequest()).isUnpublished());
+    assertTrue(HmdaFilingChangeDetector.isUnpublishedYear(
+        "\"must provide years in the range of 2018-2023, you have provided (2026)\""));
+    assertFalse(HmdaFilingChangeDetector.isUnpublishedYear("\"invalid actions_taken\""));
   }
 
   @Test void hmdaRejectsAnEmptyResponse() {

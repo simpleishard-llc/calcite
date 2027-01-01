@@ -141,6 +141,18 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     return codes;
   }
 
+  /** HUD's answer for the limits of a year it has not published. */
+  static final class YearNotPublishedException extends IOException {
+    YearNotPublishedException(String url) {
+      super("HTTP 400 Invalid year from " + url);
+    }
+  }
+
+  private static boolean isInvalidYear(HttpURLConnection conn) throws IOException {
+    InputStream error = conn.getErrorStream();
+    return error != null && readBody(error).contains("Invalid year");
+  }
+
   /** Performs an authenticated GET, retrying 429/5xx; returns the body, or null on 404. */
   private String get(String url, String auth, HttpSourceConfig.RateLimitConfig rateLimit)
       throws IOException {
@@ -174,6 +186,9 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
             throw new java.net.SocketException("truncated body from " + url);
           }
           return body;
+        }
+        if (status == HttpURLConnection.HTTP_BAD_REQUEST && isInvalidYear(conn)) {
+          throw new YearNotPublishedException(url);
         }
         if (status != 429 && status < 500) {
           throw new IOException("HTTP " + status + " from " + url);

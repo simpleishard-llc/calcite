@@ -635,6 +635,7 @@ public class EtlPipeline {
           if (changeGate != null) {
             changeGate.apply(combinations, new ArrayList<Integer>(standardUnprocessedIndices),
                 standardUnprocessedIndices, true, standardUnprocessedIndices);
+            neededCount = standardUnprocessedIndices.size();
           }
         }
         LOGGER.info("Phase 2: Process all {} combinations ({})", totalBatches,
