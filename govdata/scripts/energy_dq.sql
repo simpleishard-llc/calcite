@@ -1105,14 +1105,15 @@ SELECT
   'energy', 'eia_capacity_changes', 'T10_retirement_year',
   CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
   COUNT(*), 0,
-  'snapshot_years whose retirements include none dated that year, or any dated later'
+  'snapshot_years with no retirement dated that year, or one dated past the following year'
 FROM (
   SELECT snapshot_year
   FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/energy/eia_capacity_changes', allow_moved_paths := true)
   WHERE change_type = 'Retirement'
   GROUP BY snapshot_year
   HAVING COUNT(*) FILTER (WHERE change_year = snapshot_year) = 0
-     OR MAX(change_year) > snapshot_year
+     -- EIA's December 2016 file lists a retirement dated January 2017
+     OR MAX(change_year) > snapshot_year + 1
 ) t;
 
 -- ============================================================
