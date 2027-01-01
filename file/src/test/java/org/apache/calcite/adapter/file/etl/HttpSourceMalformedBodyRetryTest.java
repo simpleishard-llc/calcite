@@ -88,6 +88,36 @@ class HttpSourceMalformedBodyRetryTest {
     });
   }
 
+  /** The second page answers {@code errors} times with HTTP 500, then once damaged, then whole. */
+  private void serveErrorsThenDamagedSecondPage(final int errors) {
+    server.createContext("/data", new HttpHandler() {
+      private int secondPageRequests;
+
+      @Override public void handle(HttpExchange exchange) throws IOException {
+        String query = String.valueOf(exchange.getRequestURI().getQuery());
+        queries.add(query);
+        int status = 200;
+        String body;
+        if (!query.contains("offset=" + PAGE_SIZE)) {
+          body = "[{\"id\":0},{\"id\":1},{\"id\":2}]";
+        } else {
+          int request = secondPageRequests++;
+          if (request < errors) {
+            status = 500;
+            body = "{\"errorCode\":\"internal-error\"}";
+          } else {
+            body = request == errors ? MALFORMED : "[{\"id\":3},{\"id\":4}]";
+          }
+        }
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(status, bytes.length);
+        OutputStream out = exchange.getResponseBody();
+        out.write(bytes);
+        out.close();
+      }
+    });
+  }
+
   private HttpSourceConfig config(String method) {
     Map<String, Object> pagination = new LinkedHashMap<String, Object>();
     pagination.put("type", "OFFSET");
@@ -135,6 +165,27 @@ class HttpSourceMalformedBodyRetryTest {
 
     assertTrue(e.getMessage().contains("offset=" + PAGE_SIZE), e.getMessage());
     assertTrue(e.getMessage().contains("Failed to check for API error"), e.getMessage());
+    assertEquals(1 + MAX_RETRIES + 1, queries.size(), queries.toString());
+  }
+
+  @Test void serverErrorsAndADamagedBodyShareOnePageBudget() {
+    serveErrorsThenDamagedSecondPage(MAX_RETRIES);
+    HttpSource source = new HttpSource(config("GET"));
+
+    RuntimeException e = assertThrows(RuntimeException.class,
+        () -> drain(source.fetch(Collections.<String, String>emptyMap())));
+
+    assertTrue(e.getMessage().contains("Failed to check for API error"), e.getMessage());
+    assertEquals(1 + MAX_RETRIES + 1, queries.size(), queries.toString());
+  }
+
+  @Test void damagedBodyAfterServerErrorsIsRequestedAgainWithinTheBudget() throws IOException {
+    serveErrorsThenDamagedSecondPage(MAX_RETRIES - 1);
+    HttpSource source = new HttpSource(config("GET"));
+
+    List<Integer> ids = drain(source.fetch(Collections.<String, String>emptyMap()));
+
+    assertEquals(java.util.Arrays.asList(0, 1, 2, 3, 4), ids);
     assertEquals(1 + MAX_RETRIES + 1, queries.size(), queries.toString());
   }
 
