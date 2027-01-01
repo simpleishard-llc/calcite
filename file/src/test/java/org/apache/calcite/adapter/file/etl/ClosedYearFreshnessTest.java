@@ -435,10 +435,10 @@ public class ClosedYearFreshnessTest {
     EtlPipelineConfig config = detectedTable(30);
     run(config);
     seen.clear();
-    PipelineClock.setOverrideForTest(LocalDate.of(2026, 7, 14));
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 10, 14));
     run(config);
     seen.assertUntouched();
-    PipelineClock.setOverrideForTest(LocalDate.of(2026, 7, 15));
+    PipelineClock.setOverrideForTest(LocalDate.of(2026, 10, 15));
 
     run(config);
 
