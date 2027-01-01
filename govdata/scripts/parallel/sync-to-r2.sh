@@ -440,6 +440,36 @@ _apply_pins() {
   return $rc
 }
 
+# _publish_new_tables <schema>... → publishes every table that this script has never published (no
+# .closure-verified stamp in STATE_DIR) and that has a pointer on MinIO. A schema's other pointers wait for its
+# final slice, which is a whole pass away; a table with no published pointer is unreadable until then, although
+# the catalog a release ships already declares it. Finding them reads MinIO only. Returns 1 if a listing or
+# pointer read failed, or a publish was held.
+_publish_new_tables() {
+  local s t v lst rc pins names failed=0
+  _SKIP_SCHEMA=""; _SKIP_DIRS=()
+  for s in "$@"; do
+    lst=$(_lsf --dirs-only "${MINIO_REMOTE}:${BUCKETS[0]}/$s") || { failed=1; continue; }
+    pins=""; names=""
+    while read -r t; do
+      [ -z "$t" ] && continue
+      [ -f "$STATE_DIR/.closure-verified-$s-$t" ] && continue
+      _is_excluded "$s" "$t" && continue
+      rc=0; v=$(r2_read_pointer 300 "${MINIO_REMOTE}:${BUCKETS[0]}/$s/$t") || rc=$?
+      case "$rc" in
+        0) pins+="$t"$'\t'"$v"$'\n'; names="$names $t" ;;
+        4) ;;
+        *) log_error "sync-to-r2: [$s/$t] cannot read the MinIO pointer (rc=$rc) — not published this time"
+           failed=1 ;;
+      esac
+    done <<< "$(sed 's#/*$##' <<< "$lst")"
+    [ -n "$pins" ] || continue
+    log_info "sync-to-r2: [$s] never published to R2, publishing now:$names"
+    _apply_pins "$s" "$pins" || failed=1
+  done
+  return "$failed"
+}
+
 # The whole discovery + slice-drain body runs once per call; run_pass() re-lists schemas
 # and re-checks liveness fresh on every invocation, exactly as a new run-scheduled.sh
 # invocation of this script would. A schema-listing/validation failure below still calls
@@ -667,6 +697,8 @@ log_info "sync-to-r2: ${#_schemas[@]} schema(s); slice=${SLICE}s, slice cap=${SL
 _fail=0
 for s in "${_schemas[@]}"; do
   _sf="$STATE_DIR/$s"
+  # Repeated before every schema, so a table created during a long pass waits one schema, not one pass.
+  _publish_new_tables "${_schemas[@]}" || _fail=1
   if ! _classify_schema "$s"; then
     log_error "sync-to-r2: [$s] Iceberg classification failed — schema skipped this pass, sentinel held"
     _SKIP_SCHEMA=""; _SKIP_DIRS=()
