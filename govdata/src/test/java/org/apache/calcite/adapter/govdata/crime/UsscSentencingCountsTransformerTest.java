@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.crime;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -17,14 +19,17 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Aggregation of a trimmed Individual Offender CSV (same header style as the real file). */
 @Tag("unit")
@@ -113,5 +118,18 @@ class UsscSentencingCountsTransformerTest {
     assertEquals(1L, row.get("prison_cases"));
     assertEquals(1L, row.get("unknown_prison_cases"));
     assertEquals(60.0, row.get("mean_prison_months"));
+  }
+
+  @Test void aFiscalYearMayBeUnpublishedUntilTheEndOfTheFollowingYear() {
+    try {
+      PipelineClock.setOverrideForTest(LocalDate.of(2027, 1, 1));
+      assertTrue(UsscSentencingCountsTransformer.mayBeUnpublished(2026));
+      assertTrue(UsscSentencingCountsTransformer.mayBeUnpublished(2027));
+      assertFalse(UsscSentencingCountsTransformer.mayBeUnpublished(2025));
+      PipelineClock.setOverrideForTest(LocalDate.of(2028, 1, 1));
+      assertFalse(UsscSentencingCountsTransformer.mayBeUnpublished(2026));
+    } finally {
+      PipelineClock.clearOverride();
+    }
   }
 }

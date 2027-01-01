@@ -10,6 +10,7 @@
  */
 package org.apache.calcite.adapter.govdata.crime;
 
+import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.RequestContext;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 import org.apache.calcite.adapter.govdata.HeadedPageSession;
@@ -22,8 +23,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.time.Year;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -45,8 +44,9 @@ import java.util.zip.ZipInputStream;
  * FY2018, the two categorisations the Commission itself switched between; the scheme is a
  * column. A code the codebook does not list, a missing required column or a non-numeric value
  * fails the run; a blank PRISDUM (prison status not recorded, as in FY2012) is counted in
- * unknown_prison_cases. The only row-free outcome is the newest fiscal year before USSC has posted it
- * (the zip answers 404).
+ * unknown_prison_cases. The only row-free outcome is a fiscal year USSC has not posted yet (the
+ * zip answers 404): USSC posts a fiscal year during the calendar year after the one it is named
+ * for, so a 404 is accepted up to the end of that year and fails the run afterwards.
  */
 public class UsscSentencingCountsTransformer implements StreamingResponseTransformer {
 
@@ -80,8 +80,8 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
     long gapMs = downloadGapMs(context.getParameters().get("downloadGapMs"));
     try (InputStream raw = openPaced(context, url, gapMs)) {
       if (raw == null) {
-        if (year >= Year.now(ZoneOffset.UTC).getValue()) {
-          // USSC posts a fiscal year's datafile months after the year closes
+        if (mayBeUnpublished(year)) {
+          LOGGER.info("{}: FY{} is not posted yet ({} answered 404)", TABLE, year, url);
           return new ArrayList<Map<String, Object>>().iterator();
         }
         throw new IllegalStateException(TABLE + ": " + url + " answered 404");
@@ -90,6 +90,11 @@ public class UsscSentencingCountsTransformer implements StreamingResponseTransfo
     } catch (IOException e) {
       throw new RuntimeException(TABLE + ": cannot read " + url, e);
     }
+  }
+
+  /** Whether USSC may still be due to post the fiscal year's datafile. */
+  static boolean mayBeUnpublished(int year) {
+    return year >= PipelineClock.currentYear() - 1;
   }
 
   /** Time of the last download start; ussc.gov drops requests that follow one another closely. */
