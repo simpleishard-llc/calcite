@@ -12,7 +12,6 @@ package org.apache.calcite.adapter.govdata.housing;
 
 import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.PartitionChangeDetector;
-import org.apache.calcite.adapter.file.etl.PipelineClock;
 import org.apache.calcite.adapter.file.etl.VariableResolver;
 
 import java.io.IOException;
@@ -53,11 +52,10 @@ public class HudCountyIncomeLimitsChangeDetector implements PartitionChangeDetec
   }
 
   Result check(Request request, Source source) throws IOException {
-    String today = PipelineClock.today().toString();
     if (request.reloading()) {
       Map<String, String> all = new LinkedHashMap<String, String>();
       for (int slice = 0; slice < SLICES; slice++) {
-        all.put(token(slice), today);
+        all.put(token(slice), "0");
       }
       return Result.changed("reload", all);
     }
@@ -104,7 +102,7 @@ public class HudCountyIncomeLimitsChangeDetector implements PartitionChangeDetec
       compared++;
     }
     Map<String, String> checked = new LinkedHashMap<String, String>();
-    checked.put(token(slice), today);
+    checked.put(token(slice), String.valueOf(lastTurn(request) + 1));
     return Result.unchanged(listed.size() + " listed areas and slice " + slice + " (" + compared
         + " areas) match the stored rows", checked);
   }
@@ -113,25 +111,33 @@ public class HudCountyIncomeLimitsChangeDetector implements PartitionChangeDetec
     return Math.floorMod(fips.hashCode(), SLICES);
   }
 
+  /** Names the turn at which a slice was last compared; 0 for a slice only reloaded. */
   private static String token(int slice) {
-    return "slice" + slice;
+    return "slice" + slice + ".turn";
   }
 
-  /** The slice never checked, or checked longest ago. */
+  private static long turn(Request request, int slice) {
+    String turn = request.token(token(slice));
+    return turn == null ? 0L : Long.parseLong(turn);
+  }
+
+  /** The slice compared longest ago, the lowest of those that tie. */
   private static int oldestSlice(Request request) {
     int oldest = 0;
-    String oldestDate = null;
-    for (int slice = 0; slice < SLICES; slice++) {
-      String date = request.token(token(slice));
-      if (date == null) {
-        return slice;
-      }
-      if (oldestDate == null || date.compareTo(oldestDate) < 0) {
+    for (int slice = 1; slice < SLICES; slice++) {
+      if (turn(request, slice) < turn(request, oldest)) {
         oldest = slice;
-        oldestDate = date;
       }
     }
     return oldest;
+  }
+
+  private static long lastTurn(Request request) {
+    long last = 0L;
+    for (int slice = 0; slice < SLICES; slice++) {
+      last = Math.max(last, turn(request, slice));
+    }
+    return last;
   }
 
   private static String text(Object value) {

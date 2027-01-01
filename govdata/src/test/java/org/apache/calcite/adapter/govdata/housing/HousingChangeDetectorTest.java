@@ -111,12 +111,12 @@ class HousingChangeDetectorTest {
     for (int run = 0; run < HudCountyIncomeLimitsChangeDetector.SLICES; run++) {
       PartitionChangeDetector.Result result = detector.check(request, hud);
       assertTrue(result.isUnchanged(), result.getReason());
-      assertEquals(Collections.singleton("slice" + run), result.getTokens().keySet());
-      request.tokens.put("slice" + run, String.format("2026-01-%02d", run + 1));
+      assertEquals(Collections.singleton("slice" + run + ".turn"), result.getTokens().keySet());
+      request.tokens.putAll(result.getTokens());
     }
     assertEquals(160, hud.read.size(), "each area is read once over a full rotation");
     assertEquals(160, new java.util.HashSet<String>(hud.read).size());
-    assertEquals(Collections.singleton("slice0"),
+    assertEquals(Collections.singleton("slice0.turn"),
         detector.check(request, hud).getTokens().keySet(), "the oldest slice goes next");
   }
 
