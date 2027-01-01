@@ -91,7 +91,7 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
     String archiveUrl =
         URI.create(pageUrl).resolve(archiveLink(readPage(pageUrl), year)).toString();
 
-    String key = archiveUrl + "?version=" + version(archiveUrl);
+    String key = archiveUrl + "?version=" + version(formName(), archiveUrl);
     String json;
     try (InputStream archive = rawCache.openStream(key, () -> openArchive(archiveUrl))) {
       json = parseArchive(archive, year);
@@ -135,7 +135,7 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
     return link;
   }
 
-  private static String readPage(String url) throws IOException {
+  static String readPage(String url) throws IOException {
     HttpURLConnection conn = request(url, "GET");
     try (InputStream in = conn.getInputStream()) {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -149,13 +149,13 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
   }
 
   /** Identifies the posted revision of an archive from its response headers. */
-  private String version(String url) throws IOException {
+  static String version(String formName, String url) throws IOException {
     HttpURLConnection conn = request(url, "HEAD");
     try {
       String modified = conn.getHeaderField("Last-Modified");
       long length = conn.getContentLengthLong();
       if (modified == null || length < 0) {
-        throw new IOException(formName() + ": no Last-Modified or Content-Length from " + url);
+        throw new IOException(formName + ": no Last-Modified or Content-Length from " + url);
       }
       return modified + "/" + length;
     } finally {
@@ -184,7 +184,7 @@ public abstract class EiaArchiveProvider extends XlsxCellReader implements Cachi
   }
 
   /** Sends a request and requires status 200; redirects are not followed. */
-  private static HttpURLConnection request(String url, String method) throws IOException {
+  static HttpURLConnection request(String url, String method) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setRequestMethod(method);
     conn.setInstanceFollowRedirects(false);
