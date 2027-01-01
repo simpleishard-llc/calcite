@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.energy;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -52,7 +53,7 @@ public class NrelEvChargingStationsTransformer implements ResponseTransformer {
           throw new RuntimeException("NREL AFDC API error: " + errors);
         }
         LOGGER.warn("NrelEvChargingStations: no 'fuel_stations' array in response (first 200 chars: {})",
-            response.substring(0, Math.min(200, response.length())));
+            ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
         return "[]";
       }
 

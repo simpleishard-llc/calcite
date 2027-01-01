@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.weather;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -57,7 +58,7 @@ public class GistempGlobalTransformer implements ResponseTransformer {
     }
     if (!sawHeader) {
       throw new RuntimeException("GISTEMP: no 'Year,' header in response: "
-          + response.substring(0, Math.min(200, response.length())));
+          + ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
     }
     try {
       return MAPPER.writeValueAsString(out);

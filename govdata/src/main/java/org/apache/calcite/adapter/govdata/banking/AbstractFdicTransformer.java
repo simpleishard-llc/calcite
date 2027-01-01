@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.banking;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -71,7 +72,7 @@ abstract class AbstractFdicTransformer implements ResponseTransformer {
         }
         logger.warn("{}: no 'data' array in response (first 200 chars: {})",
             getClass().getSimpleName(),
-            response.substring(0, Math.min(200, response.length())));
+            ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
         return "[]";
       }
       ArrayNode out = MAPPER.createArrayNode();

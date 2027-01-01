@@ -19,6 +19,7 @@ import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -143,17 +144,7 @@ public class NihReporterAwardsProvider implements CachingDataProvider {
     }
     int status = conn.getResponseCode();
     if (status < 200 || status >= 300) {
-      StringBuilder err = new StringBuilder();
-      InputStream es = conn.getErrorStream();
-      if (es != null) {
-        try (java.io.BufferedReader r = new java.io.BufferedReader(
-            new java.io.InputStreamReader(es, StandardCharsets.UTF_8))) {
-          String line;
-          while ((line = r.readLine()) != null) {
-            err.append(line);
-          }
-        }
-      }
+      String err = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
       throw new IOException("NIH RePORTER HTTP " + status + ": " + err);
     }
     return CompleteBody.of(conn);

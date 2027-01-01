@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.law;
 // object-store URI.
 
 import org.apache.calcite.adapter.file.etl.ModelOperand;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.govdata.BrowserHelperProcess;
 import org.apache.calcite.adapter.govdata.GovDataException;
 
@@ -93,7 +94,7 @@ final class SenateEfdSession {
   }
 
   private static String abbreviate(String body) {
-    String flat = body.replaceAll("\\s+", " ");
+    String flat = ResponseText.printable(body).replaceAll("\\s+", " ");
     return flat.length() > 300 ? flat.substring(0, 300) : flat;
   }
 

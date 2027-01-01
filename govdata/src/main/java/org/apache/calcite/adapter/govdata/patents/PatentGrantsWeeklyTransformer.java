@@ -14,6 +14,7 @@ import org.apache.calcite.adapter.file.etl.RequestContext;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -250,7 +251,7 @@ public class PatentGrantsWeeklyTransformer extends AbstractPatentsTransformer {
     String grantDate = isoDate(fields.get("publication-reference/document-id/date"));
     if (docNumber == null || grantDate == null) {
       throw new IOException("Grant document without a publication number and date: "
-          + xml.substring(0, Math.min(400, xml.length())));
+          + ResponseText.printable(xml.substring(0, Math.min(400, xml.length()))));
     }
     Matcher number = DOC_NUMBER.matcher(docNumber);
     if (!number.matches()) {

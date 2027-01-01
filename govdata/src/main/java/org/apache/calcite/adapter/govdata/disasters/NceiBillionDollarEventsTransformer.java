@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.disasters;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -38,7 +39,7 @@ public class NceiBillionDollarEventsTransformer implements ResponseTransformer {
           : root.has("results") ? root.path("results") : root.path("data");
       if (!data.isArray()) {
         throw new RuntimeException("NCEI billion-dollar events: no 'data' array in response: "
-            + response.substring(0, Math.min(200, response.length())));
+            + ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
       }
       ArrayNode out = MAPPER.createArrayNode();
       for (JsonNode rec : data) {

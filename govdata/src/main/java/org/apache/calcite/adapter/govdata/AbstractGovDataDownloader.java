@@ -16,6 +16,7 @@ import org.apache.calcite.adapter.file.DuckDbSpill;
 import org.apache.calcite.adapter.file.duckdb.DuckDBHttpTimeout;
 import org.apache.calcite.adapter.file.etl.BulkDownloadConfig;
 import org.apache.calcite.adapter.file.etl.DateParseFormat;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.partition.PartitionedTableConfig;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 
@@ -1878,7 +1879,7 @@ public abstract class AbstractGovDataDownloader {
       HttpResponse<String> response = executeWithRetry(request);
 
       if (response.statusCode() != 200) {
-        String responseBody = response.body();
+        String responseBody = ResponseText.printable(response.body());
         // Log full response for debugging, especially HTML error pages
         if (responseBody.length() > 500 || responseBody.contains("<html") || responseBody.contains("<html>")) {
           LOGGER.error("HTTP {} error for table='{}' at offset={}\nURL: {}\nVars: {}\n========== FULL RESPONSE ==========\n{}\n==================================",

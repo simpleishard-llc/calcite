@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.weather;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -80,7 +81,7 @@ public class CoopsTransformer implements ResponseTransformer {
       root = MAPPER.readTree(response);
     } catch (IOException e) {
       throw new IllegalStateException("CO-OPS " + type + " response is not JSON: "
-          + response.substring(0, Math.min(200, response.length())), e);
+          + ResponseText.printable(response.substring(0, Math.min(200, response.length()))), e);
     }
     if (type == null) {
       throw new IllegalStateException("CO-OPS transformer requires the 'type' dimension");

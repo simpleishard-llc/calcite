@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,7 +22,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -177,7 +177,7 @@ public final class R2CredentialProvider {
       if (status != 200) {
         String errorBody;
         try (InputStream err = conn.getErrorStream()) {
-          errorBody = err == null ? "" : new String(readFully(err), StandardCharsets.UTF_8);
+          errorBody = ResponseText.read(err, conn.getContentEncoding());
         } catch (IOException readEx) {
           errorBody = "(could not read error body: " + readEx.getMessage() + ")";
         }

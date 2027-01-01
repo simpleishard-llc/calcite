@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.disasters;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -72,7 +73,7 @@ public class LlcIncidentReviewTransformer implements ResponseTransformer {
     JsonNode features = root.path("features");
     if (!features.isArray()) {
       throw new RuntimeException("LLC incident reviews: no 'features' array in response: "
-          + response.substring(0, Math.min(200, response.length())));
+          + ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
     }
     ArrayNode out = MAPPER.createArrayNode();
     for (JsonNode feature : features) {

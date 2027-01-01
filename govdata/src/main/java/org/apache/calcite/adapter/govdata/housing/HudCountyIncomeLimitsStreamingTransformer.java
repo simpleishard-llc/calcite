@@ -14,6 +14,7 @@ import org.apache.calcite.adapter.file.etl.CrossProcessRateLimiter;
 import org.apache.calcite.adapter.file.etl.HttpSourceConfig;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.StreamingResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -129,7 +130,7 @@ public class HudCountyIncomeLimitsStreamingTransformer implements StreamingRespo
     if (!root.isArray()) {
       throw new IOException("income_limits_county[" + year + "," + state
           + "]: expected JSON array from listCounties, got: "
-          + body.substring(0, Math.min(200, body.length())));
+          + ResponseText.printable(body.substring(0, Math.min(200, body.length()))));
     }
     List<String> codes = new ArrayList<String>();
     for (JsonNode n : root) {

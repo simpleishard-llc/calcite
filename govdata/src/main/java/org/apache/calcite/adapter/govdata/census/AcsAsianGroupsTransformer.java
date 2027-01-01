@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.census;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -54,7 +55,7 @@ public class AcsAsianGroupsTransformer extends CensusResponseTransformer {
       JsonNode root = MAPPER.readTree(json);
       if (!root.isArray()) {
         throw new IllegalStateException("acs asian groups: expected an array from " + source
-            + " but got " + json.substring(0, Math.min(200, json.length())));
+            + " but got " + ResponseText.printable(json.substring(0, Math.min(200, json.length()))));
       }
       for (JsonNode row : root) {
         remapRow((ObjectNode) row, "B02015", LAST_LINE_OLD);

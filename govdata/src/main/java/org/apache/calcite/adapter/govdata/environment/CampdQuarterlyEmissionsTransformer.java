@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.environment;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -34,7 +35,7 @@ public class CampdQuarterlyEmissionsTransformer implements ResponseTransformer {
       JsonNode in = MAPPER.readTree(response);
       if (!in.isArray()) {
         throw new IOException("expected a JSON array, got: "
-            + response.substring(0, Math.min(200, response.length())));
+            + ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
       }
       ArrayNode out = MAPPER.createArrayNode();
       for (JsonNode r : in) {

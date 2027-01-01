@@ -19,6 +19,7 @@ package org.apache.calcite.adapter.file.storage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.io.ByteArrayOutputStream;
@@ -423,10 +424,9 @@ public class GoogleDriveStorageProvider implements StorageProvider {
       if (err == null) {
         return "";
       }
-      byte[] body = readAll(err);
-      String text = new String(body, StandardCharsets.UTF_8);
+      String text = ResponseText.read(err, conn.getContentEncoding());
       try {
-        JsonNode json = MAPPER.readTree(body);
+        JsonNode json = MAPPER.readTree(text);
         if (json.has("error") && json.get("error").has("message")) {
           return json.get("error").get("message").asText();
         }

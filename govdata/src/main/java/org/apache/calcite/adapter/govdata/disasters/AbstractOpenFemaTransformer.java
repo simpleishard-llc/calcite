@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,7 +70,7 @@ abstract class AbstractOpenFemaTransformer implements MergedEnvelopeResponseTran
         }
         logger.warn("{}: no '{}' array in response (first 200 chars: {})",
             entityName(), entityName(),
-            response.substring(0, Math.min(200, response.length())));
+            ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
         return "[]";
       }
       ArrayNode out = MAPPER.createArrayNode();

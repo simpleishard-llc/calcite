@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -425,7 +426,8 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
         return body;
       }
       if (body != null) {
-        LOGGER.warn("bridge_flood_zones: transient ArcGIS error from {}: {}", url, body);
+        LOGGER.warn("bridge_flood_zones: transient ArcGIS error from {}: {}", url,
+            ResponseText.printable(body));
       }
       sleep(2000L * attempt);
     }

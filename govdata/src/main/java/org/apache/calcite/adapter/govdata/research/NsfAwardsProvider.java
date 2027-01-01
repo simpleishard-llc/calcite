@@ -19,17 +19,15 @@ import org.apache.calcite.adapter.file.etl.RawCache;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -225,17 +223,7 @@ public class NsfAwardsProvider implements CachingDataProvider {
     NetworkOutageWait.connect(conn);
     int status = conn.getResponseCode();
     if (status < 200 || status >= 300) {
-      StringBuilder err = new StringBuilder();
-      InputStream es = conn.getErrorStream();
-      if (es != null) {
-        try (BufferedReader r = new BufferedReader(
-            new InputStreamReader(es, StandardCharsets.UTF_8))) {
-          String line;
-          while ((line = r.readLine()) != null) {
-            err.append(line);
-          }
-        }
-      }
+      String err = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
       throw new IOException("NSF Award Search HTTP " + status + " for " + url + ": " + err);
     }
     return CompleteBody.of(conn);

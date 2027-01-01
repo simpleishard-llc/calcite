@@ -18,6 +18,7 @@ import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +54,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Fetches and caches SEC EDGAR data for special marker groups.
@@ -1100,9 +1100,9 @@ public class SecDataFetcher {
 
       int responseCode = conn.getResponseCode();
       if (responseCode != 200) {
-        try (BufferedReader errorReader =
-            new BufferedReader(new InputStreamReader(conn.getErrorStream()))) {
-          String errorResponse = errorReader.lines().collect(Collectors.joining("\n"));
+        try {
+          String errorResponse =
+              ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
           LOGGER.warn("LLM API returned status " + responseCode + " for DJIA: " + errorResponse);
         } catch (Exception e) {
           LOGGER.warn("LLM API returned status " + responseCode + " for DJIA");
@@ -1841,9 +1841,9 @@ public class SecDataFetcher {
       int responseCode = conn.getResponseCode();
       if (responseCode != 200) {
         // Log error response for debugging
-        try (BufferedReader errorReader =
-            new BufferedReader(new InputStreamReader(conn.getErrorStream()))) {
-          String errorResponse = errorReader.lines().collect(Collectors.joining("\n"));
+        try {
+          String errorResponse =
+              ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
           LOGGER.warn("LLM API returned status " + responseCode + ": " + errorResponse);
         } catch (Exception e) {
           LOGGER.warn("LLM API returned status " + responseCode);

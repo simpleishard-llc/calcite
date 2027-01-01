@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.fiscal;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -59,7 +60,7 @@ public class TitleXiiAdvancesTransformer implements ResponseTransformer {
       JsonNode data = root.get("data");
       if (data == null || !data.isArray()) {
         throw new IllegalStateException("Title XII response has no data array: "
-            + response.substring(0, Math.min(300, response.length())));
+            + ResponseText.printable(response.substring(0, Math.min(300, response.length()))));
       }
       Map<String, List<ObjectNode>> lines = new LinkedHashMap<String, List<ObjectNode>>();
       for (JsonNode row : data) {

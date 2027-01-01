@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.fisheries;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -112,7 +113,7 @@ public class FisheriesEsaListingsTransformer implements ResponseTransformer {
     }
     if (data == null || !data.isArray()) {
       throw new IllegalStateException("ESA listings: no data array in response for "
-          + context.getUrl() + " (starts: " + response.substring(0, Math.min(200, response.length())) + ")");
+          + context.getUrl() + " (starts: " + ResponseText.printable(response.substring(0, Math.min(200, response.length()))) + ")");
     }
 
     ArrayNode result = MAPPER.createArrayNode();

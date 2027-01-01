@@ -1188,7 +1188,7 @@ public class HttpSource implements DataSource {
       // retry-eligible, rather than being recorded as an empty period indistinguishable from a
       // genuine gap.
       if (status == 403) {
-        String errorBody = readResponse(conn.getErrorStream());
+        String errorBody = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
         if (errorBody.contains("InvalidObjectState")) {
           conn.disconnect();
           throw new IOException("HTTP 403 InvalidObjectState (object archived, not a genuine "
@@ -1482,7 +1482,7 @@ public class HttpSource implements DataSource {
       if (responseCode >= 200 && responseCode < 300) {
         return readResponse(conn.getInputStream());
       } else {
-        String errorBody = readResponse(conn.getErrorStream());
+        String errorBody = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
         rememberIf404(urlString, responseCode);
         throw new IOException("HTTP " + responseCode + ": " + errorBody);
       }
@@ -1752,7 +1752,7 @@ public class HttpSource implements DataSource {
     try {
       int responseCode = conn.getResponseCode();
       if (responseCode < 200 || responseCode >= 300) {
-        String errorBody = readResponse(conn.getErrorStream());
+        String errorBody = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
         throw new IOException("URL resolver HTTP " + responseCode + " for " + SecretRedaction.redact(resolverUrl)
             + ": " + errorBody);
       }
@@ -1889,7 +1889,7 @@ public class HttpSource implements DataSource {
         // No API error - cache the response
         return cacheResponseString(responseBody, rawCachePath);
       } else {
-        String errorBody = readResponse(conn.getErrorStream());
+        String errorBody = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
         if (config.isSkipResponseBody()) {
           // Trigger URL failed but body is skipped — transformer owns all actual fetching.
           // Log and return empty string so the transformer can still run (and decide to skip).
@@ -2023,7 +2023,7 @@ public class HttpSource implements DataSource {
             return null; // This is valid, cache it
           }
 
-          return errorMessage; // Real API error - don't cache
+          return ResponseText.printable(errorMessage); // Real API error - don't cache
         }
       }
 
@@ -2042,7 +2042,8 @@ public class HttpSource implements DataSource {
 
   private static String apiCheckFailure(HttpSourceConfig.ResponseConfig respConfig, Exception e) {
     return "Failed to check for API error in response (format=JSON, errorPath="
-        + respConfig.getErrorPath() + "): " + SecretRedaction.redact(e.getMessage());
+        + respConfig.getErrorPath() + "): "
+        + ResponseText.printable(SecretRedaction.redact(e.getMessage()));
   }
 
   /**

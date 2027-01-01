@@ -25,6 +25,8 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
+
 /**
  * EOIR asylum decisions by nationality, one row per completed fiscal year and nationality.
  *
@@ -102,7 +104,7 @@ public class EoirAsylumNationalityTransformer extends EoirPdfTransformer {
       if (!year.find() || !generated.find()) {
         // Every table page repeats the footnote that states both.
         throw new IllegalStateException("EOIR nationality page without fiscal year or "
-            + "generation date: " + flat.substring(0, Math.min(200, flat.length())));
+            + "generation date: " + ResponseText.printable(flat.substring(0, Math.min(200, flat.length()))));
       }
       int fiscalYear = Integer.parseInt(year.group(1));
       LocalDate date = LocalDate.parse(

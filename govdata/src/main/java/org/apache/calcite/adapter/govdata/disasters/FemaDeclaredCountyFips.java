@@ -13,6 +13,7 @@ package org.apache.calcite.adapter.govdata.disasters;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -180,7 +181,7 @@ final class FemaDeclaredCountyFips {
             return records;
           }
           last = new IOException("no DisasterDeclarationsSummaries array at skip " + skip
-              + " (first 200 chars: " + resp.body().substring(0, Math.min(200, resp.body().length()))
+              + " (first 200 chars: " + ResponseText.printable(resp.body().substring(0, Math.min(200, resp.body().length())))
               + ")");
         } else {
           last = new IOException("HTTP " + resp.statusCode() + " at skip " + skip);

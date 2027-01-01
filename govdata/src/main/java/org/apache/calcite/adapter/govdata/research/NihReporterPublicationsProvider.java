@@ -15,6 +15,7 @@ import org.apache.calcite.adapter.file.etl.CompleteBody;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
 import org.apache.calcite.adapter.file.etl.RawCache;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.govdata.MonthlyCacheKey;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -642,18 +643,8 @@ public class NihReporterPublicationsProvider implements CachingDataProvider {
     }
     int status = conn.getResponseCode();
     if (status < 200 || status >= 300) {
-      StringBuilder err = new StringBuilder();
-      InputStream es = conn.getErrorStream();
-      if (es != null) {
-        try (java.io.BufferedReader r = new java.io.BufferedReader(
-            new java.io.InputStreamReader(es, StandardCharsets.UTF_8))) {
-          String line;
-          while ((line = r.readLine()) != null) {
-            err.append(line);
-          }
-        }
-      }
-      throw new NihHttpException(status, err.toString());
+      String err = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
+      throw new NihHttpException(status, err);
     }
     return CompleteBody.of(conn);
   }

@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.disasters;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -56,7 +57,7 @@ public class FpaFodOwnerYearTransformer implements ResponseTransformer {
     JsonNode features = root.path("features");
     if (!features.isArray() || features.size() == 0) {
       throw new RuntimeException("FPA FOD statistics: no groups in response: "
-          + response.substring(0, Math.min(200, response.length())));
+          + ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
     }
     String requested = context.getDimensionValues().get("fire_year");
     if (requested == null) {

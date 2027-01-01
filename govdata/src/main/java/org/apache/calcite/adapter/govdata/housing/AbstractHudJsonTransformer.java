@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.housing;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -51,7 +52,7 @@ abstract class AbstractHudJsonTransformer implements ResponseTransformer {
         }
         logger.warn("{}: no 'data' node in response (first 200 chars: {})",
             getClass().getSimpleName(),
-            response.substring(0, Math.min(200, response.length())));
+            ResponseText.printable(response.substring(0, Math.min(200, response.length()))));
         return "[]";
       }
       ArrayNode out = MAPPER.createArrayNode();

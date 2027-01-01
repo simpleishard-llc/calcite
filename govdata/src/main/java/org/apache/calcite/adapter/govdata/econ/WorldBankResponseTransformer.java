@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.econ;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -47,6 +48,7 @@ public class WorldBankResponseTransformer implements ResponseTransformer {
   }
 
   private static String abbreviate(String response) {
-    return response.length() <= 500 ? response : response.substring(0, 500) + "...";
+    String text = ResponseText.printable(response);
+    return text.length() <= 500 ? text : text.substring(0, 500) + "...";
   }
 }

@@ -11,6 +11,7 @@
 package org.apache.calcite.adapter.govdata.census;
 
 import org.apache.calcite.adapter.file.etl.RequestContext;
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.apache.calcite.adapter.govdata.geo.CensusResponseTransformer;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -45,7 +46,7 @@ public class AcsCongressionalDistrictTransformer extends CensusResponseTransform
       JsonNode root = MAPPER.readTree(objects);
       if (!root.isArray()) {
         throw new IllegalStateException("acs_congressional_district: expected an array from "
-            + context.getUrl() + " but got " + objects.substring(0, Math.min(200, objects.length())));
+            + context.getUrl() + " but got " + ResponseText.printable(objects.substring(0, Math.min(200, objects.length()))));
       }
       ArrayNode kept = MAPPER.createArrayNode();
       int dropped = 0;

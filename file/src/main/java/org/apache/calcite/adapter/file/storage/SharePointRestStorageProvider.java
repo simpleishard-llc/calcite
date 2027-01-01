@@ -14,6 +14,7 @@ package org.apache.calcite.adapter.file.storage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -424,12 +425,11 @@ public class SharePointRestStorageProvider implements StorageProvider {
 
         try (InputStream errorStream = conn.getErrorStream()) {
           if (errorStream != null) {
-            byte[] errorBytes = errorStream.readAllBytes();
-            String errorBody = new String(errorBytes, StandardCharsets.UTF_8);
+            String errorBody = ResponseText.read(errorStream, conn.getContentEncoding());
             LOGGER.debug("Error response body: " + errorBody);
 
             try {
-              JsonNode errorJson = mapper.readTree(errorBytes);
+              JsonNode errorJson = mapper.readTree(errorBody);
               if (errorJson.has("error") && errorJson.get("error").has("message")) {
                 JsonNode messageNode = errorJson.get("error").get("message");
                 if (messageNode.has("value")) {

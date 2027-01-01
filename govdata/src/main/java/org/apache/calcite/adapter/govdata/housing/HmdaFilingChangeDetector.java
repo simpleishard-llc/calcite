@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
+
 /**
  * Change detector for the tables built from a year of HMDA filings. The signal is the FFIEC
  * {@code filers} list (every lender with its record count) and the nationwide count and dollar sum
@@ -173,7 +175,7 @@ public class HmdaFilingChangeDetector implements PartitionChangeDetector {
           return read(conn, conn.getInputStream());
         }
         if (status == HttpURLConnection.HTTP_BAD_REQUEST) {
-          String refusal = read(conn, conn.getErrorStream());
+          String refusal = ResponseText.read(conn.getErrorStream(), conn.getContentEncoding());
           if (isUnpublishedYear(refusal)) {
             return null;
           }

@@ -17,6 +17,7 @@ import org.apache.calcite.adapter.file.etl.RawCache;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
@@ -634,10 +635,8 @@ public class CdcWonderIcd10DataProvider implements CachingDataProvider {
     }
 
     private static String errorText(HttpURLConnection c) throws IOException {
-      try (InputStream in = c.getErrorStream()) {
-        return in == null ? "" : messages(new String(in.readAllBytes(),
-            StandardCharsets.ISO_8859_1));
-      }
+      return messages(ResponseText.read(c.getErrorStream(), c.getContentEncoding(),
+          StandardCharsets.ISO_8859_1));
     }
 
     private static synchronized void awaitSlot() throws IOException {

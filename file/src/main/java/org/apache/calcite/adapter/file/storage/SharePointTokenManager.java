@@ -25,6 +25,8 @@ import java.util.Scanner;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import org.apache.calcite.adapter.file.etl.ResponseText;
+
 /**
  * Manages SharePoint access tokens with automatic refresh.
  *
@@ -202,10 +204,8 @@ public class SharePointTokenManager {
     // Read response
     int responseCode = conn.getResponseCode();
     if (responseCode != HttpURLConnection.HTTP_OK) {
-      try (Scanner scanner = new Scanner(conn.getErrorStream(), StandardCharsets.UTF_8)) {
-        String error = scanner.useDelimiter("\\A").hasNext() ? scanner.next() : "";
-        throw new IOException("Failed to refresh access token: " + error);
-      }
+      throw new IOException("Failed to refresh access token: "
+          + ResponseText.read(conn.getErrorStream(), conn.getContentEncoding()));
     }
 
     // Parse response
