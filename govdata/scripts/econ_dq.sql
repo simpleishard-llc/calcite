@@ -4987,12 +4987,13 @@ SELECT 'econ', 'export_control_restricted_parties', 'entity_list_start_date', 'f
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/export_control_restricted_parties', allow_moved_paths := true) WHERE source_list = 'EL' AND start_date IS NULL
 HAVING COUNT(*) > 40;
 
--- usitc_additional_duty_lists: each Section 301 list is present at its published size (List 1 ~800+, List 2 ~280+, List 3 ~5,700+, List 4A ~2,900+ HTS-8 codes) and rate (25/25/25/7.5)
+-- usitc_additional_duty_lists: in the latest edition year, each Section 301 list is present at its published size (List 1 ~800+, List 2 ~280+, List 3 ~5,700+, List 4A ~2,900+ HTS-8 codes) and rate (25/25/25/7.5)
 INSERT INTO dq_results
 SELECT 'econ', 'usitc_additional_duty_lists', 'list_size_and_rate', 'fail', 'chapter99_heading',
   'List 1 >=800 @25, List 2 >=250 @25, List 3 >=5500 @25, List 4A >=2800 @7.5',
   chapter99_heading || ' rows=' || CAST(COUNT(*) AS VARCHAR) || ' rate=' || CAST(MIN(additional_rate_pct) AS VARCHAR)
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true)
+WHERE year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true))
 GROUP BY chapter99_heading
 HAVING (chapter99_heading = '9903.88.01' AND (COUNT(*) < 800 OR MIN(additional_rate_pct) <> 25 OR MAX(additional_rate_pct) <> 25))
     OR (chapter99_heading = '9903.88.02' AND (COUNT(*) < 250 OR MIN(additional_rate_pct) <> 25 OR MAX(additional_rate_pct) <> 25))
@@ -5000,11 +5001,12 @@ HAVING (chapter99_heading = '9903.88.01' AND (COUNT(*) < 800 OR MIN(additional_r
     OR (chapter99_heading = '9903.88.15' AND (COUNT(*) < 2800 OR MIN(additional_rate_pct) <> 7.5 OR MAX(additional_rate_pct) <> 7.5))
     OR chapter99_heading NOT IN ('9903.88.01', '9903.88.02', '9903.88.03', '9903.88.15');
 
--- usitc_additional_duty_lists: all four lists present
+-- usitc_additional_duty_lists: all four lists present in the latest edition year
 INSERT INTO dq_results
 SELECT 'econ', 'usitc_additional_duty_lists', 'all_lists_present', 'fail', 'chapter99_heading', '4 distinct Section 301 headings',
   'distinct headings=' || CAST(COUNT(DISTINCT chapter99_heading) AS VARCHAR)
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true)
+WHERE year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true))
 HAVING COUNT(DISTINCT chapter99_heading) <> 4;
 
 -- usitc_tariff_schedule: primary key (year, hts8) is unique, so statistical lines are not separate rows
@@ -5031,11 +5033,11 @@ LEFT JOIN iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_tariff_schedule', a
 WHERE length(l.hts8) <> 8 OR NOT regexp_matches(l.hts8, '^[0-9]{8}$') OR s.hts8 IS NULL
 HAVING COUNT(*) > 0;
 
--- usitc_additional_duty_lists: primary key (hts8, chapter99_heading) is unique
+-- usitc_additional_duty_lists: primary key (year, hts8, chapter99_heading) is unique
 INSERT INTO dq_results
-SELECT 'econ', 'usitc_additional_duty_lists', 'pk_duplicates', 'fail', 'hts8, chapter99_heading', 'no duplicate keys',
+SELECT 'econ', 'usitc_additional_duty_lists', 'pk_duplicates', 'fail', 'year, hts8, chapter99_heading', 'no duplicate keys',
   CAST(COUNT(*) AS VARCHAR) || ' duplicated keys'
-FROM (SELECT hts8, chapter99_heading FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true) GROUP BY hts8, chapter99_heading HAVING COUNT(*) > 1)
+FROM (SELECT year, hts8, chapter99_heading FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true) GROUP BY year, hts8, chapter99_heading HAVING COUNT(*) > 1)
 HAVING COUNT(*) > 0;
 
 -- usitc_additional_duty_lists: spot check against known facts — 8471.30.01 (laptops) is NOT on any list, 8486.20.00 (semiconductor equipment) is on List 2
@@ -5043,6 +5045,7 @@ INSERT INTO dq_results
 SELECT 'econ', 'usitc_additional_duty_lists', 'known_values', 'fail', 'hts8', '84713001 absent; 84862000 on 9903.88.02',
   'laptop rows=' || CAST(COUNT(*) FILTER (WHERE hts8 = '84713001') AS VARCHAR) || ' semi-equip List 2 rows=' || CAST(COUNT(*) FILTER (WHERE hts8 = '84862000' AND chapter99_heading = '9903.88.02') AS VARCHAR)
 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true)
+WHERE year = (SELECT MAX(year) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/econ/usitc_additional_duty_lists', allow_moved_paths := true))
 HAVING COUNT(*) FILTER (WHERE hts8 = '84713001') <> 0 OR COUNT(*) FILTER (WHERE hts8 = '84862000' AND chapter99_heading = '9903.88.02') <> 1;
 
 -- usitc_import_duty_history (USITC Table 1, 1891 on): 1891-2025 is 137 rows (135 years, 1918 and 1930 in two parts)

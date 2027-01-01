@@ -17750,8 +17750,10 @@ partitionedTables:
       the share of China imports on a list. Product exclusions granted by USTR are
       separate notes and are not netted out; List 4B (9903.88.16) is suspended and not
       listed; Section 232 and IEEPA programs are not yet included. The HTS publishes
-      only the current list, so there is no effective/end date and no history; year is the
-      HTS revision year and hts_revision names the revision the lists were read from.
+      only the current list, so there is no effective/end date. year is the HTS edition
+      year and hts_revision names the edition the lists were read from; an earlier year
+      holds the lists of the last edition loaded for it, so filter to the highest year
+      for the lists in force.
     dimensions:
       type:
         - usitc_additional_duty_lists
@@ -17783,11 +17785,11 @@ partitionedTables:
       - name: hts_revision
         type: string
         nullable: false
-        comment: HTS revision the lists were read from (e.g. Revision 23 (2026))
+        comment: HTS edition the lists were read from (e.g. Revision 23 (2026), Basic Edition (2027))
       - name: year
         type: integer
         nullable: false
-        comment: HTS revision year (partition column; stamped from the PDF revision label)
+        comment: HTS edition year (partition column; stamped from the PDF page header)
     source:
       type: http
       url: "https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter%2099"

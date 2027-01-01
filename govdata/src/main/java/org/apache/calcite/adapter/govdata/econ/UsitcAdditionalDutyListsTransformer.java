@@ -68,8 +68,12 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
   private static final Pattern CODE = Pattern.compile("\\d{4}\\.\\d{2}\\.\\d{2}");
   private static final Pattern CODE_LINE = Pattern.compile("(?:\\d{4}\\.\\d{2}\\.\\d{2})+");
   private static final Pattern PAGE_NO = Pattern.compile("99 - III - \\d+");
-  private static final Pattern REVISION =
-      Pattern.compile("Harmonized Tariff Schedule of the United States Revision (\\d+) \\((\\d{4})\\)");
+  /**
+   * The running page header, which names the edition: a Basic Edition carries the year only, a
+   * later release also carries its revision number.
+   */
+  private static final Pattern EDITION_HEADER = Pattern.compile(
+      "Harmonized Tariff Schedule of the United States (?:Revision (\\d+) )?\\((\\d{4})\\)");
 
   /** One Section 301 list: the heading, how its note paragraph starts, and its name. */
   private static final class ListSpec {
@@ -129,12 +133,11 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
       lines.add(l.trim());
     }
 
-    Matcher rev = REVISION.matcher(text);
-    if (!rev.find()) {
-      throw new IOException("usitc_additional_duty_lists: HTS revision label not found in PDF");
-    }
-    String revision = "Revision " + rev.group(1) + " (" + rev.group(2) + ")";
-    int year = Integer.parseInt(rev.group(2));
+    Matcher header = editionHeader(lines);
+    String number = header.group(1);
+    String revision =
+        (number == null ? "Basic Edition" : "Revision " + number) + " (" + header.group(2) + ")";
+    int year = Integer.parseInt(header.group(2));
 
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     for (ListSpec spec : LISTS) {
@@ -156,6 +159,16 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
           codes.size(), rate);
     }
     return rows;
+  }
+
+  private static Matcher editionHeader(List<String> lines) throws IOException {
+    for (String line : lines) {
+      Matcher m = EDITION_HEADER.matcher(line);
+      if (m.matches()) {
+        return m;
+      }
+    }
+    throw new IOException("usitc_additional_duty_lists: HTS edition header not found in PDF");
   }
 
   private static Set<String> collectCodes(List<String> lines, ListSpec spec) throws IOException {
@@ -199,7 +212,7 @@ public class UsitcAdditionalDutyListsTransformer implements StreamingResponseTra
 
   private static boolean isPageFurniture(String l) {
     return l.isEmpty()
-        || l.startsWith("Harmonized Tariff Schedule of the United States Revision")
+        || EDITION_HEADER.matcher(l).matches()
         || l.startsWith("Annotated for Statistical Reporting Purposes")
         || l.equals("XXII")
         || l.startsWith("U.S. Notes (con.)")
