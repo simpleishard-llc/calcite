@@ -5529,6 +5529,314 @@ partitionedTables:
         compactionMinFiles: 5
 
   # ---------------------------------------------------------------------------
+  # BJS NATIONAL PRISONER STATISTICS - state and federal prisoners, 1978 onward
+  # ---------------------------------------------------------------------------
+  - name: bjs_nps_prisoners
+    timeColumn: year
+    # Snapshot table: every fetch returns the source's whole history, so there is no year axis
+    # to fetch on. The hash freshness gate skips the write when the fetched response is unchanged
+    # and overwritePartitions replaces the single partition.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=bjs_nps/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      State and federal PRISON population by year, 1978 to 2021, from the Bureau of Justice
+      Statistics National Prisoner Statistics (the series behind the BJS Corrections Statistical
+      Analysis Tool): prisoners under jurisdiction and in custody, admissions, releases, deaths,
+      capacity and an imprisonment rate, per state, sex and year, plus federal and national totals.
+      Use it for long prison trends, for example New York prison population since 1999 or the US
+      imprisonment rate since its 2007 peak. County jails are not prisons: see
+      vera_county_jail_population. Later years are in bjs_prisoners_release; the view
+      state_prison_population joins the two. Source: https://csat.bjs.ojp.gov/
+
+    dimensions:
+      type:
+        - bjs_nps
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year; counts are as of December 31, admissions and releases are for the whole year"
+      - name: jurisdiction_level
+        type: string
+        nullable: false
+        comment: "'state', 'federal' (Federal Bureau of Prisons), 'all_states' (sum of the states) or 'us_total' (states plus federal). Use one level when summing"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "Two-letter state code; null unless jurisdiction_level is 'state'"
+      - name: jurisdiction_name
+        type: string
+        nullable: false
+        comment: "State name, 'Federal Bureau of Prisons', 'All states' or 'United States'"
+      - name: sex
+        type: string
+        nullable: false
+        comment: "'Total', 'Male' or 'Female'. 'Total' already includes both, so filter to one value"
+      - name: jurisdiction_population
+        type: long
+        nullable: true
+        comment: "Prisoners under the legal authority of the jurisdiction at year end, any sentence, wherever held"
+      - name: sentenced_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners sentenced to more than one year; the basis of BJS imprisonment rates"
+      - name: short_sentence_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners sentenced to one year or less"
+      - name: unsentenced_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners not yet sentenced"
+      - name: private_prison_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners held in private prisons"
+      - name: local_jail_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners held in local jails"
+      - name: new_court_commitments
+        type: long
+        nullable: true
+        comment: "Admissions from a new court sentence"
+      - name: deaths
+        type: long
+        nullable: true
+        comment: "Releases by death"
+      - name: custody_population
+        type: long
+        nullable: true
+        comment: "Prisoners held in the jurisdiction's own facilities, whoever has legal authority over them; not comparable with jurisdiction_population"
+      - name: supervision_violation_admissions
+        type: long
+        nullable: true
+        comment: "Admissions for parole or probation violations, with or without a new sentence"
+      - name: admissions
+        type: long
+        nullable: true
+        comment: "Admissions of prisoners sentenced to more than one year, excluding transfers and returns from escape or absence (the BJS published definition)"
+      - name: releases
+        type: long
+        nullable: true
+        comment: "Releases of prisoners sentenced to more than one year, excluding transfers and escapes (the BJS published definition)"
+      - name: rated_capacity
+        type: long
+        nullable: true
+        comment: "Beds set by a rating official; null where not reported"
+      - name: operational_capacity
+        type: long
+        nullable: true
+        comment: "Number that can be held with current staff and services; null where not reported"
+      - name: design_capacity
+        type: long
+        nullable: true
+        comment: "Number the facilities were designed to hold; null where not reported"
+      - name: resident_population
+        type: long
+        nullable: true
+        comment: "Resident population of the state, or of the United States for the other levels, as used by the BJS analysis tool (July 1 estimate)"
+      - name: computed_imprisonment_rate
+        type: double
+        nullable: true
+        comment: "sentenced_population per 100,000 resident_population, computed here. BJS published rates divide by the January 1 population of the next year, so these differ by about 1%"
+
+    source:
+      type: http
+      url: "https://csat.bjs.ojp.gov/csatapi/csatapi/data?table=GeoSummariesView"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.BjsNpsPrisonersTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=bjs_nps/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: bjs_nps_prisoners
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
+  # BJS "PRISONERS IN YYYY" RELEASE TABLES - the years after the analysis tool's series
+  # ---------------------------------------------------------------------------
+  - name: bjs_prisoners_release
+    timeColumn: year
+    # Snapshot table: every fetch returns the source's whole history, so there is no year axis
+    # to fetch on. The hash freshness gate skips the write when the fetched response is unchanged
+    # and overwritePartitions replaces the single partition.
+    dataset_type: snapshot
+    freshness:
+      type: hash
+    pattern: "type=bjs_prisoners_release/*.parquet"
+    partitions:
+      style: hive
+      columnDefinitions:
+        - *partition_type
+    comment: >
+      State and federal PRISON population, imprisonment rates, admissions, releases and capacity for
+      the most recent years (2021 onward), from the tables of the BJS annual report "Prisoners in
+      YYYY - Statistical Tables". One row per jurisdiction, sex and year, with the newest edition's
+      revised values. These are BJS's published figures and rates. Earlier years are in
+      bjs_nps_prisoners; the view state_prison_population joins the two. Source:
+      https://bjs.ojp.gov/library/publications/list?series_filter=Prisoners
+
+    dimensions:
+      type:
+        - bjs_prisoners_release
+
+    columns:
+      - name: year
+        type: integer
+        nullable: false
+        comment: "Calendar year; counts are as of December 31, admissions and releases are for the whole year"
+      - name: jurisdiction_level
+        type: string
+        nullable: false
+        comment: "'state', 'federal' (Federal Bureau of Prisons), 'all_states' (sum of the states) or 'us_total' (states plus federal). Use one level when summing"
+      - name: state_abbr
+        type: string
+        nullable: true
+        comment: "Two-letter state code; null unless jurisdiction_level is 'state'"
+      - name: jurisdiction_name
+        type: string
+        nullable: false
+        comment: "State name, 'Federal Bureau of Prisons', 'All states' or 'United States'"
+      - name: sex
+        type: string
+        nullable: false
+        comment: "'Total', 'Male' or 'Female'. 'Total' already includes both, so filter to one value"
+      - name: report_year
+        type: integer
+        nullable: false
+        comment: "Edition of 'Prisoners in YYYY' the row's values come from (the newest covering the year)"
+      - name: jurisdiction_population
+        type: long
+        nullable: true
+        comment: "Prisoners under the legal authority of the jurisdiction at year end, any sentence, wherever held"
+      - name: sentenced_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners sentenced to more than one year. From 2023 BJS counts by sentence length, earlier by time served"
+      - name: imprisonment_rate
+        type: double
+        nullable: true
+        comment: "Published sentenced prisoners per 100,000 residents of all ages"
+      - name: adult_imprisonment_rate
+        type: double
+        nullable: true
+        comment: "Published rate per 100,000 residents aged 18 or older; on sex 'Total' rows only"
+      - name: admissions
+        type: long
+        nullable: true
+        comment: "Admissions of sentenced prisoners during the year; on sex 'Total' rows only"
+      - name: new_court_commitments
+        type: long
+        nullable: true
+        comment: "Admissions from a new court sentence; on sex 'Total' rows only"
+      - name: supervision_violation_admissions
+        type: long
+        nullable: true
+        comment: "Admissions for violations of conditional supervision; on sex 'Total' rows only"
+      - name: releases
+        type: long
+        nullable: true
+        comment: "Releases of sentenced prisoners during the year; on sex 'Total' rows only"
+      - name: unconditional_releases
+        type: long
+        nullable: true
+        comment: "Releases with no further supervision; on sex 'Total' rows only"
+      - name: conditional_releases
+        type: long
+        nullable: true
+        comment: "Releases to parole, probation or other supervision; on sex 'Total' rows only"
+      - name: deaths
+        type: long
+        nullable: true
+        comment: "Releases by death; on sex 'Total' rows only"
+      - name: private_prison_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners held in private prisons; on sex 'Total' rows only"
+      - name: local_jail_population
+        type: long
+        nullable: true
+        comment: "Jurisdiction prisoners held in local jails; on sex 'Total' rows only"
+      - name: rated_capacity
+        type: long
+        nullable: true
+        comment: "Beds set by a rating official at year end; null where not reported; on sex 'Total' rows only"
+      - name: operational_capacity
+        type: long
+        nullable: true
+        comment: "Number that can be held with current staff and services; on sex 'Total' rows only"
+      - name: design_capacity
+        type: long
+        nullable: true
+        comment: "Number the facilities were designed to hold; on sex 'Total' rows only"
+      - name: capacity_custody_population
+        type: long
+        nullable: true
+        comment: "Custody population BJS compares with capacity (excludes local jails, other states and private prisons unless noted); on sex 'Total' rows only"
+
+    source:
+      type: http
+      url: "https://bjs.ojp.gov/library/publications/list?series_filter=Prisoners"
+      method: GET
+      response:
+        format: TEXT
+      rateLimit:
+        requestsPerSecond: 1.0
+        retryOn: [429, 503]
+        maxRetries: 3
+      rawCache:
+        enabled: true
+
+    hooks:
+      responseTransformer: "org.apache.calcite.adapter.govdata.crime.BjsPrisonerReleaseTransformer"
+
+    materialize:
+      format: iceberg
+      output:
+        pattern: "type=bjs_prisoners_release/"
+      partition:
+        columns: [type]
+      iceberg:
+        warehousePath: "${GOVDATA_PARQUET_DIR}/crime"
+        tableName: bjs_prisoners_release
+        runMaintenance: true
+        snapshotRetentionDays: 7
+        catalogType: hadoop
+        runCompaction: true
+        overwritePartitions: true
+        compactionTargetFileSizeBytes: 134217728
+        compactionMinFiles: 5
+
+  # ---------------------------------------------------------------------------
   # U.S. SENTENCING COMMISSION - federal sentencing counts from the Individual Offender Datafile
   # ---------------------------------------------------------------------------
   - name: ussc_sentencing_counts
@@ -6497,6 +6805,12 @@ constraints:
   ice_detention_deaths:
     primaryKey: [death_date, detainee_name]
 
+  bjs_nps_prisoners:
+    primaryKey: [year, jurisdiction_name, sex]
+
+  bjs_prisoners_release:
+    primaryKey: [year, jurisdiction_name, sex]
+
   nics_checks_by_state_month:
     primaryKey: [year, month, state_abbr]
 
@@ -6559,6 +6873,29 @@ views:
       LEFT JOIN "geo"."state_ref" gs ON o.state_abbr = gs.state_abbr
       GROUP BY o.state_abbr, gs.state_name, gs.state_fips, o.year, o.offense_code,
                pe.officers_per_1000, pe.male_officers, pe.female_officers
+
+  - name: state_prison_population
+    comment: >
+      State and federal prison population by year, jurisdiction and sex, 1978 to the latest BJS
+      "Prisoners in YYYY" report: prisoners under jurisdiction, sentenced prisoners, imprisonment
+      rate per 100,000 residents, admissions and releases. One row per year, jurisdiction and sex;
+      filter jurisdiction_level and sex before summing. source_series tells the two BJS sources
+      apart: 'nps_series' (through the last year of bjs_nps_prisoners; its rate is computed from
+      a July 1 population) and 'annual_release' (later years; BJS's published rate).
+    sql: >
+      SELECT year, jurisdiction_level, state_abbr, jurisdiction_name, sex,
+             jurisdiction_population, sentenced_population,
+             computed_imprisonment_rate AS imprisonment_rate,
+             admissions, releases,
+             'nps_series' AS source_series
+      FROM bjs_nps_prisoners
+      UNION ALL
+      SELECT year, jurisdiction_level, state_abbr, jurisdiction_name, sex,
+             jurisdiction_population, sentenced_population, imprisonment_rate,
+             admissions, releases,
+             'annual_release' AS source_series
+      FROM bjs_prisoners_release
+      WHERE year > (SELECT MAX(year) FROM bjs_nps_prisoners)
 
   - name: nypd_subway_complaints_monthly
     comment: >
