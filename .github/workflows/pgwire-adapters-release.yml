@@ -516,8 +516,18 @@ jobs:
         env:
           GRYPE: ${{ steps.grype.outputs.cmd }}
         run: |
-          "$GRYPE" "dir:${BUNDLE_NAME}" -c .grype.yaml \
-            -o json --file "${BUNDLE_NAME}.cve-report.json" --fail-on critical
+          if ! "$GRYPE" "dir:${BUNDLE_NAME}" -c .grype.yaml \
+              -o json --file "${BUNDLE_NAME}.cve-report.json" --fail-on critical; then
+            .github/scripts/print-critical-cves.sh "${BUNDLE_NAME}.cve-report.json"
+            exit 1
+          fi
+
+      # The bundle upload below is skipped by a failed scan, and the report is what says why.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: cve-report-${{ matrix.adapter.name }}-${{ matrix.os.variant }}
+          path: pgwire-${{ matrix.adapter.name }}-*-${{ matrix.os.variant }}.cve-report.json
 
       - name: Sign tarball (Sigstore attestation)
         if: env.PUBLISH == 'true'
