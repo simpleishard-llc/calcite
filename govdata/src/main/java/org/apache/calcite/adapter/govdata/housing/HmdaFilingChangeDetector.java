@@ -34,6 +34,9 @@ import java.util.Map;
  * {@code filers} list (every lender with its record count) and the nationwide count and dollar sum
  * per action taken: two small requests in place of the loan-level downloads. A resubmission that
  * leaves all of those equal is not seen here; the table's {@code fullReloadDays} covers it.
+ *
+ * <p>Both endpoints answer HTTP 400 for a year whose filings are not published. Such a year has no
+ * signal to record while it is being loaded; for a year already loaded the answer is an error.
  */
 public class HmdaFilingChangeDetector implements PartitionChangeDetector {
 
@@ -46,7 +49,7 @@ public class HmdaFilingChangeDetector implements PartitionChangeDetector {
   private static final long BACKOFF_MS = 5_000L;
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  /** A GET returning the response body. */
+  /** A GET returning the response body, or null for HTTP 400. */
   interface Fetcher {
     String get(String url) throws IOException;
   }
@@ -71,6 +74,13 @@ public class HmdaFilingChangeDetector implements PartitionChangeDetector {
       throw new IllegalStateException("HMDA change detection needs the effective_year variable");
     }
     String signal = signal(dataYear);
+    if (signal == null) {
+      if (!request.reloading()) {
+        throw new IOException("HMDA: FFIEC refuses the loaded year " + dataYear);
+      }
+      return Result.changed("FFIEC has not published " + dataYear,
+          Collections.<String, String>emptyMap());
+    }
     Map<String, String> tokens = Collections.singletonMap(TOKEN, signal);
     if (signal.equals(request.token(TOKEN))) {
       return Result.unchanged("filers and action totals of " + dataYear + " are as last loaded",
@@ -81,17 +91,27 @@ public class HmdaFilingChangeDetector implements PartitionChangeDetector {
   }
 
   private String signal(String year) throws IOException {
+    String filersUrl = API + "filers?years=" + year;
+    String filers = fetcher.get(filersUrl);
+    if (filers == null) {
+      return null;
+    }
+    String totalsUrl =
+        API + "nationwide/aggregations?years=" + year + "&actions_taken=" + ALL_ACTIONS;
+    String totals = fetcher.get(totalsUrl);
+    if (totals == null) {
+      return null;
+    }
     List<String> lines = new ArrayList<String>();
-    lines.addAll(lines(API + "filers?years=" + year, "institutions", "lei", "count"));
-    lines.addAll(
-        lines(API + "nationwide/aggregations?years=" + year + "&actions_taken=" + ALL_ACTIONS,
-            "aggregations", "actions_taken", "count", "sum"));
+    lines.addAll(lines(filersUrl, filers, "institutions", "lei", "count"));
+    lines.addAll(lines(totalsUrl, totals, "aggregations", "actions_taken", "count", "sum"));
     return sha256(String.join("\n", lines));
   }
 
   /** The named fields of each element of {@code array}, sorted so the source's order is moot. */
-  private List<String> lines(String url, String array, String... fields) throws IOException {
-    JsonNode elements = MAPPER.readTree(fetcher.get(url)).path(array);
+  private static List<String> lines(String url, String body, String array, String... fields)
+      throws IOException {
+    JsonNode elements = MAPPER.readTree(body).path(array);
     if (!elements.isArray() || elements.size() == 0) {
       throw new IOException("HMDA: no '" + array + "' in the response of " + url);
     }
@@ -144,6 +164,9 @@ public class HmdaFilingChangeDetector implements PartitionChangeDetector {
             }
           }
           return new String(body.toByteArray(), StandardCharsets.UTF_8);
+        }
+        if (status == HttpURLConnection.HTTP_BAD_REQUEST) {
+          return null;
         }
         if (status != 429 && status < 500) {
           throw new IOException("HTTP " + status + " from " + url);

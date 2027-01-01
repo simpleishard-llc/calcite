@@ -176,6 +176,15 @@ class HousingChangeDetectorTest {
         new ArrayList<String>(request.tokens.keySet()));
   }
 
+  @Test void hmdaUnpublishedYearHasNoSignalOnlyWhileItIsBeingLoaded() throws IOException {
+    FixedRequest request = new FixedRequest();
+    assertThrows(IOException.class, () -> hmda(null, null).check(request));
+    request.reloading = true;
+    PartitionChangeDetector.Result result = hmda(null, null).check(request);
+    assertFalse(result.isUnchanged());
+    assertTrue(result.getTokens().isEmpty());
+  }
+
   @Test void hmdaRejectsAnEmptyResponse() {
     assertThrows(IOException.class,
         () -> hmda("{\"institutions\":[]}", TOTALS).check(new FixedRequest()));
