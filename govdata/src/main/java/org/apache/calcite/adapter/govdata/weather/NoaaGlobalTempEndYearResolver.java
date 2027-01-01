@@ -32,10 +32,6 @@ import java.util.Map;
  */
 public class NoaaGlobalTempEndYearResolver implements DimensionResolver {
 
-  private static final String URL_FORMAT =
-      "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/global/time-series"
-          + "/globe/land_ocean/1/0/1850-%d/data.csv";
-
   private static final int ATTEMPTS = 3;
   private static final long RETRY_DELAY_MS = 5000L;
 
@@ -57,7 +53,10 @@ public class NoaaGlobalTempEndYearResolver implements DimensionResolver {
     int year = newestPublishedYear(Integer.parseInt(currentYear),
         new StatusProbe() {
           @Override public int status(int endYear) {
-            return head(String.format(Locale.ROOT, URL_FORMAT, endYear));
+            return head(String.format(Locale.ROOT,
+                "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/global/"
+                    + "time-series/globe/land_ocean/1/0/1850-%d/data.csv",
+                endYear));
           }
         });
     return Collections.singletonList(String.valueOf(year));
