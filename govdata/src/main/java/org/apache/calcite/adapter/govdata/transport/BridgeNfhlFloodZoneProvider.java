@@ -103,7 +103,11 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
   private static final int REVISION_LOOKBACK_DAYS = 30;
   /** Widens a revised area by the geometry generalisation the revision query asks for. */
   private static final double AREA_PAD_DEGREES = 0.001;
-  /** Lookups between two writes of the state's answer entry. */
+  /**
+   * Lookups between two writes of the state's answer entry, each followed by a progress line. A
+   * large state takes longer than the pool's inactivity limit, so the lines must be closer
+   * together than that.
+   */
   private static final int CHECKPOINT_EVERY = 500;
   private static final String STATE_KEY = "nfhl-point-answers.json";
 
@@ -205,6 +209,8 @@ public class BridgeNfhlFloodZoneProvider implements CachingDataProvider {
         f.get();
         if (++done % CHECKPOINT_EVERY == 0) {
           writeState(rawCache, checkedThrough, answers);
+          LOGGER.info("bridge_flood_zones: state {} looked up {} of {}, answers saved", state,
+              Integer.valueOf(done), Integer.valueOf(toAsk.size()));
         }
       }
     } catch (InterruptedException e) {

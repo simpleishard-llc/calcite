@@ -13,6 +13,12 @@ package org.apache.calcite.adapter.govdata.transport;
 import org.apache.calcite.adapter.file.etl.EtlPipelineConfig;
 import org.apache.calcite.adapter.file.etl.RawCache;
 
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +26,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -218,6 +225,47 @@ class BridgeNfhlFloodZoneProviderTest {
       return source(BRIDGES, zone("X", "F", -9999.0), NO_FEATURES).fetch(url);
     });
     assertEquals("X", rows.get("A").get("flood_zone"));
+  }
+
+  @Test void largeStateLogsProgressAtEachSave() throws IOException {
+    StringBuilder bridges = new StringBuilder("{\"features\":[");
+    for (int i = 0; i < 1001; i++) {
+      bridges.append(i == 0 ? "" : ",")
+          .append("{\"attributes\":{\"STRUCTURE_NUMBER_008\":\"S").append(i)
+          .append("\",\"LATDD\":30.0,\"LONGDD\":-90.0}}");
+    }
+    bridges.append("]}");
+    final List<String> messages = new CopyOnWriteArrayList<String>();
+    AbstractAppender appender =
+        new AbstractAppender("bridge-progress", null, null, false, Property.EMPTY_ARRAY) {
+          @Override public void append(LogEvent event) {
+            messages.add(event.getMessage().getFormattedMessage());
+          }
+        };
+    Logger logger = (Logger) LoggerContext.getContext(false)
+        .getLogger(BridgeNfhlFloodZoneProvider.class.getName());
+    org.apache.logging.log4j.Level level = logger.getLevel();
+    appender.start();
+    logger.addAppender(appender);
+    logger.setLevel(org.apache.logging.log4j.Level.INFO);
+    try {
+      run(source(bridges.toString(), zone("X", "F", -9999.0), NO_FEATURES));
+    } finally {
+      logger.setLevel(level);
+      logger.removeAppender(appender);
+      appender.stop();
+    }
+    List<String> progress = new ArrayList<String>();
+    for (String m : messages) {
+      if (m.contains("answers saved")) {
+        progress.add(m);
+      }
+    }
+    assertEquals(2, progress.size(), messages.toString());
+    assertEquals("bridge_flood_zones: state 22 looked up 500 of 1001, answers saved",
+        progress.get(0));
+    assertEquals("bridge_flood_zones: state 22 looked up 1000 of 1001, answers saved",
+        progress.get(1));
   }
 
   @Test void overlappingPolygonsPreferSfha() throws Exception {
