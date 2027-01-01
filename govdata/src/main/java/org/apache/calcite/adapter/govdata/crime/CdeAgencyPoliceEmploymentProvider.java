@@ -93,8 +93,7 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
     final int currentYear = Integer.parseInt(resolved(source, "currentYear"));
     StateCodes states = new StateCodes(source);
     Map<String, String> roster = roster(source, states, limit, rawCache);
-    try (InputStream in = rawCache.openStream(MonthlyCacheKey.of(url),
-        () -> download(url, currentYear, limit))) {
+    try (InputStream in = openFile(rawCache, url, currentYear, limit)) {
       BufferedReader reader =
           new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16);
       List<Map<String, Object>> rows = readYear(reader, Integer.parseInt(year),
@@ -102,6 +101,13 @@ public class CdeAgencyPoliceEmploymentProvider implements CachingDataProvider {
       LOGGER.info("cde_police_employment_by_agency: {} agencies for year {}", rows.size(), year);
       return rows.iterator();
     }
+  }
+
+  /** The cached file. Synchronized so that parallel year batches download it once. */
+  private static synchronized InputStream openFile(RawCache rawCache, String url, int currentYear,
+      HttpSourceConfig.RateLimitConfig limit) throws IOException {
+    return rawCache.openStream(MonthlyCacheKey.of(url),
+        () -> download(url, currentYear, limit));
   }
 
   /** A {@code source} string from the schema YAML with its variables resolved. */

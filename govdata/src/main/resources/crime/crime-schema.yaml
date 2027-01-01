@@ -1025,6 +1025,8 @@ partitionedTables:
         retryBackoffMs: 2000
       rawCache:
         enabled: true
+        # The file and the rosters serve every year, so the year is left out of the cache path.
+        keyVars: [type]
       currentYear: "${GOVDATA_CURRENT_YEAR}"
       # The agency roster cde_agencies is loaded from; supplies full agency names by ORI.
       rosterUrl: "https://api.usa.gov/crime/fbi/cde/agency/byStateAbbr/{state_abbr}?API_KEY=${API_DATA_GOV}"
