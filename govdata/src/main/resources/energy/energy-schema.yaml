@@ -8520,16 +8520,12 @@ views:
       change_type) before aggregating. Without that step the totals overstate by roughly 4x —
       measured live, the pre-deduplication figure for this view's own filter was 3,773,160 MW
       across 72,779 rows against 918,476 MW across 14,575 real events.
-      NOT FORWARD-LOOKING, despite the view's name: no row in eia_capacity_changes carries a
-      change_year beyond the current year, and the 'Planned Addition' and 'Cancellation'
-      rows — the ones that would carry a pipeline date — have change_year NULL on every row,
-      so they aggregate into a single NULL bucket rather than a future year. 'Retirement'
-      rows are historical (1896-2023). Treat this as a record of capacity change, not a
-      pipeline of announced projects, until the planned-date mapping is fixed.
-      The source's change_type vocabulary is exactly: Addition (259,980 rows, 1891-2025),
-      Retirement (58,060, 1896-2023), Planned Addition (14,719, year NULL) and Cancellation
-      (12,725, year NULL). This view covers 'Planned Addition' and 'Retirement'; historical
-      'Addition' is deliberately excluded, which is why it is not a total-capacity view.
+      This view covers 'Planned Addition' and 'Retirement'; historical 'Addition' is
+      deliberately excluded, which is why it is not a total-capacity view. Retirement rows are
+      dated by when the generator retired. Planned Addition rows are kept from every snapshot
+      that carried them, including plans since moved to another date, completed or cancelled,
+      so their totals overstate what is still planned: for the current pipeline query
+      eia_capacity_changes with change_type = 'Planned Addition' and the newest snapshot_year.
     sql: >
       SELECT
         c.state_abbr,
