@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * its own (or none), and makes the source's declared {@code rateLimit:} YAML block actually apply
  * to them.
  *
- * <p>On a retryable status (429/500/503) or a connection {@link IOException} it retries up to the
+ * <p>On a retryable status (see {@link #isRetryableStatus}) or a connection {@link IOException} it retries up to the
  * configured {@code maxRetries}, honoring the server's {@code Retry-After} header when present
  * (essential for 429 rate limits, which report exactly how long to wait) and otherwise backing off
  * exponentially — both capped so one rate-limited request can't stall a worker unbounded. A
@@ -101,7 +101,8 @@ public final class RetryableHttp {
    * gateway/availability codes. 502 and 504 in particular are pure infrastructure hiccups —
    * an upstream proxy that was momentarily unhealthy — and are among the most likely of all
    * statuses to succeed on a second try; excluding them while retrying 500 stranded whole
-   * batches on an error that a single retry would usually have cleared.
+   * batches on an error that a single retry would usually have cleared. 520-524 are what a CDN
+   * answers when its origin fails.
    *
    * <p>A schema's {@code rateLimit.retryOn} adds to that baseline rather than replacing it.
    * Every one of the ~197 declarations in the repo is some subset of the transient family
@@ -113,7 +114,8 @@ public final class RetryableHttp {
    */
   static boolean isRetryableStatus(int status,
       HttpSourceConfig.RateLimitConfig rateLimit) {
-    if (status == 429 || status == 500 || status == 502 || status == 503 || status == 504) {
+    if (status == 429 || status == 500 || status == 502 || status == 503 || status == 504
+        || (status >= 520 && status <= 524)) {
       return true;
     }
     int[] declared = rateLimit != null ? rateLimit.getRetryOn() : null;

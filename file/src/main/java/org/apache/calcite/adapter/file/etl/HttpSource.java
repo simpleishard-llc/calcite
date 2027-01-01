@@ -3740,6 +3740,12 @@ public class HttpSource implements DataSource {
           || (msg != null
               && (msg.contains("Premature EOF")
                   || msg.contains("Connection reset")
+                  // java.net.http: the server reset the HTTP/2 stream or is closing the
+                  // connection, or closed it before or while answering
+                  || msg.contains("RST_STREAM")
+                  || msg.contains("GOAWAY")
+                  || msg.contains("received no bytes")
+                  || msg.contains("EOF reached while reading")
                   // java.net.http: "fixed content-length: N, bytes received: M" and
                   // "chunked transfer encoding, state: READING_DATA"
                   || msg.contains("bytes received")
@@ -3797,8 +3803,8 @@ public class HttpSource implements DataSource {
       return config.getMethod() == HttpSourceConfig.HttpMethod.GET;
     }
 
-    // A response body that the server cut off mid-stream (chunked transfer ended early, or the
-    // connection reset while reading it) is a transport fault on an idempotent GET: the same
+    // A connection or HTTP/2 stream the server drops, before it answers or part-way through the
+    // body, is a transport fault. Every request a source sends, GET or POST, only reads: the same
     // request is retried, within maxRetries, and the exception still propagates when the retries
     // are exhausted. Seen on OpenFEMA, which closes deep $skip pages early at random, and on the
     // Census flows API, which resets the connection on its multi-megabyte state responses.
@@ -3819,7 +3825,7 @@ public class HttpSource implements DataSource {
     }
 
     // Check for retryable HTTP status codes: the transient-server baseline shared with
-    // RetryableHttp (429/500/502/503/504) plus whatever the source declares in retryOn.
+    // RetryableHttp (429, 500, 502-504, 520-524) plus whatever the source declares in retryOn.
     java.util.regex.Matcher status = HTTP_STATUS_PREFIX.matcher(message);
     if (status.find() && RetryableHttp.isRetryableStatus(Integer.parseInt(status.group(1)),
         rateLimit)) {
