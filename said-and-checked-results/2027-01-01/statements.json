@@ -4,7 +4,7 @@
  "lede": [
   "President Trump spoke about the December strikes on Cuba, ordered enforcement of a 1954 law against Communist groups and raised tariffs on Canadian cars and banned money transfers to Somalia. Governors in both parties described cyberattacks on state unemployment and other systems. California Governor Gavin Newsom announced commutations for some death row prisoners and joined a federal scholarship tax credit program.",
   "Other statements covered a new aviation safety law, a ban on Chinese vehicles, limits on advanced chip sales to China, the leaders of the next House, Senator Susan Collins's last months in the Senate, and a forum on political division hosted by former President Obama.",
-  "Checks are still running. Statements marked \"not yet checked\" are waiting for a result, and this page is updated as results come in."
+  "Of the 100 statements, 41 could be checked against records. Twenty were supported and 19 were unsettled, meaning the evidence found does not decide them. No evidence was found for one, President Trump's reported statement that the Cuban government paid for Black Lives Matter and unrest in Minnesota. One more, the 3,000 percent rise in worldwide incident-response calls cited by Virginia Governor Abigail Spanberger, rests on a company post that counts only that company's own calls."
  ],
  "stories": [
   {
@@ -4247,8 +4247,8 @@
     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf",
     "note": ""
    },
    "kind": "factual",
@@ -4258,10 +4258,33 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Section 25F limits scholarships funded by a qualified contribution to students solely within the state that lists the organization, and the October 2 proposed rule lets donors give to any listed organization regardless of where they live, so California residents generally could get none if the state stayed out. Nothing is sent automatically (money moves only when a taxpayer donates), and the proposed rule makes narrow exceptions for some dependents of service members and of people living on Indian Lands.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, action, publication_date, effective_on FROM fedregister.fr_documents WHERE \"year\" = 2026 AND (LOWER(title) LIKE '%scholarship tax credit%' OR LOWER(title) LIKE '%scholarship granting%' OR LOWER(title) LIKE '%25f%') ORDER BY publication_date, document_number"
+    },
+    {
+     "label": "Public Law 119-21, sec. 70411 (26 U.S.C. 25F)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Proposed rule 2026-20277",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-02/pdf/2026-20277.pdf"
+    },
+    {
+     "label": "IRS Notice 2027-3",
+     "url": "https://www.irs.gov/pub/irs-drop/n-27-03.pdf"
+    },
+    {
+     "label": "Governor's letter, Dec. 31, 2026",
+     "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf"
+    }
+   ],
+   "check_run": "q223/askamerica/2027-01-01"
   },
   {
    "id": 89,
@@ -4281,8 +4304,8 @@
     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf",
     "note": ""
    },
    "kind": "opinion_or_prediction",
@@ -4321,8 +4344,8 @@
     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf",
     "note": ""
    },
    "kind": "factual",
@@ -4332,10 +4355,23 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In a California Teachers Association interview published April 20, 2018, Newsom said, \"Vouchers and for-profit charter schools have no place in this state.\" A 2018 EdChoice guide rated his stance on private school choice \"unclear\", which is that group's assessment rather than a different position stated by Newsom.",
+   "evidence": [
+    {
+     "label": "CTA interview, April 20, 2018",
+     "url": "https://www.cta.org/educator/posts/gavin-newsom"
+    },
+    {
+     "label": "EdChoice 2018 governor guide",
+     "url": "https://www.edchoice.org/engage/where-governors-stand-on-school-choice-2018/"
+    },
+    {
+     "label": "Governor's letter, Dec. 31, 2026",
+     "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf"
+    }
+   ],
+   "check_run": "q223/askamerica/2027-01-01"
   },
   {
    "id": 91,
@@ -4355,9 +4391,9 @@
     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
-    "note": ""
+    "status": "paraphrased",
+    "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf",
+    "note": "The letter says \"Not one dollar of state funding, including our TK-12 school funding, will go to private schools through this program.\""
    },
    "kind": "factual",
    "also_said": [],
@@ -4366,10 +4402,35 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "All three parts are confirmed. The program runs on private donations and a federal tax credit with no state appropriation (the letter says no state funding goes to private schools \"through this program\"); from 2025-26, transitional kindergarten covers children who turn four by September 1, not those who turn four later; and public districts, county offices and charter schools (TK-12) must offer free breakfast and lunch to students who request them.",
+   "evidence": [
+    {
+     "label": "Public Law 119-21, sec. 70411",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Governor's letter",
+     "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf"
+    },
+    {
+     "label": "Education Code 48000 (republished copy)",
+     "url": "https://california.public.law/codes/education_code_section_48000"
+    },
+    {
+     "label": "Legislative Analyst's Office, transitional kindergarten",
+     "url": "https://www.lao.ca.gov/Publications/Report/4968"
+    },
+    {
+     "label": "CDE Universal Meals",
+     "url": "https://www.cde.ca.gov/ls/nu/sn/cauniversalmeals.asp"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
+    }
+   ],
+   "check_run": "q223/askamerica/2027-01-01"
   },
   {
    "id": 92,
@@ -4389,9 +4450,9 @@
     "url": "https://www.foxnews.com/politics/california-gov-gavin-newsom-opts-state-trump-federal-scholarship-tax-credit-program"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
-    "note": ""
+    "status": "paraphrased",
+    "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf",
+    "note": "The letter says \"If it does not, California can decline to participate in 2028.\""
    },
    "kind": "factual",
    "also_said": [],
@@ -4400,10 +4461,33 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The statute defines a participating state as one that elects \"for a calendar year\", and the temporary regulations (effective December 1, 2026) say an election covers a single calendar year, so California can stay out for 2028. A completed election cannot be revoked for the year it covers, and the companion proposed rule is not yet final.",
+   "evidence": [
+    {
+     "label": "fedregister.fr_documents (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fedregister/#fr_documents-table",
+     "askamerica": true,
+     "sql": "SELECT document_number, title, doc_type, action, publication_date, effective_on FROM fedregister.fr_documents WHERE \"year\" = 2026 AND (LOWER(title) LIKE '%scholarship tax credit%' OR LOWER(title) LIKE '%scholarship granting%' OR LOWER(title) LIKE '%25f%') ORDER BY publication_date, document_number"
+    },
+    {
+     "label": "Public Law 119-21, sec. 70411",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Temporary regulations 2026-20264",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-02/pdf/2026-20264.pdf"
+    },
+    {
+     "label": "Proposed rule 2026-20277",
+     "url": "https://www.govinfo.gov/content/pkg/FR-2026-10-02/pdf/2026-20277.pdf"
+    },
+    {
+     "label": "Governor's letter",
+     "url": "https://www.gov.ca.gov/wp-content/uploads/2026/12/Federal-Scholarship-Tax-Credit-Letter-12-31-26.pdf"
+    }
+   ],
+   "check_run": "q223/askamerica/2027-01-01"
   },
   {
    "id": 93,
