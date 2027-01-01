@@ -10,8 +10,6 @@
  */
 package org.apache.calcite.adapter.govdata.energy;
 
-import org.apache.calcite.adapter.file.etl.RequestContext;
-import org.apache.calcite.adapter.file.etl.ResponseTransformer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -34,7 +32,6 @@ import org.slf4j.LoggerFactory;
 import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,7 +41,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -57,9 +53,7 @@ import java.util.zip.ZipInputStream;
  *
  * <p>The workbook is ~20 MB; it is streamed with POI's event model so only one row is held.
  */
-public class Eia923PlantGenerationTransformer extends EiaBulkXlsxTransformer
-    implements ResponseTransformer {
-  private static final Logger LOG = LoggerFactory.getLogger(Eia923PlantGenerationTransformer.class);
+public class Eia923PlantGenerationProvider extends EiaArchiveProvider {
   private static final ObjectMapper JSON = new ObjectMapper();
 
   private static final String SHEET_NAME = "Page 1 Generation and Fuel Data";
@@ -69,37 +63,23 @@ public class Eia923PlantGenerationTransformer extends EiaBulkXlsxTransformer
       "January", "February", "March", "April", "May", "June", "July", "August",
       "September", "October", "November", "December"};
 
-  @Override public String transform(String response, RequestContext context) {
-    Map<String, String> dims = context.getDimensionValues();
-    String year = Objects.requireNonNull(dims != null ? dims.get("effective_year") : null,
-        "effective_year dimension missing — contract violation");
-    // EIA keeps the two newest archives under /xls/ and moves older ones to /archive/xls/
-    // (verified 2026-11-21: 2025 and 2026 at /xls/, 2024 at /archive/xls/).
-    String url = context.getUrl();
-    if (Integer.parseInt(year) >= 2025) {
-      url = url.replace("/archive/xls/", "/xls/");
-    }
-    byte[] zip;
-    try {
-      zip = downloadBytes(url);
-    } catch (IOException e) {
-      // Archive not yet published for this year: a legitimate "no data" signal.
-      LOG.warn("EIA-923: archive not found at {} ({}); treating as no data", url, e.getMessage());
-      return "[]";
-    }
-    try {
-      return parseZip(zip, Integer.parseInt(year));
-    } catch (Exception e) {
-      throw new RuntimeException(
-          "EIA-923 archive present but unparseable from " + url + ": " + e.getMessage(), e);
-    }
+  /** A link to a year's archive; group 2 is the data year. */
+  private static final Pattern ARCHIVE_LINK =
+      Pattern.compile("href=\"((?:archive/)?xls/f923_(\\d{4})\\.zip)\"");
+
+  @Override protected String formName() {
+    return "EIA-923";
   }
 
-  private String parseZip(byte[] zip, int year) throws Exception {
+  @Override protected Pattern archiveLinkPattern() {
+    return ARCHIVE_LINK;
+  }
+
+  @Override protected String parseArchive(InputStream archive, int year) throws Exception {
     File tmp = File.createTempFile("eia923-", ".xlsx");
     try {
       boolean found = false;
-      try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zip))) {
+      try (ZipInputStream zis = new ZipInputStream(archive)) {
         ZipEntry entry;
         while ((entry = zis.getNextEntry()) != null) {
           String name = entry.getName().substring(entry.getName().lastIndexOf('/') + 1);
@@ -118,7 +98,7 @@ public class Eia923PlantGenerationTransformer extends EiaBulkXlsxTransformer
       if (out.size() == 0) {
         throw new IOException("EIA-923 workbook parsed to zero generation rows for " + year);
       }
-      LOG.debug("EIA-923: {} plant-month rows for {}", out.size(), year);
+      LOGGER.debug("EIA-923: {} plant-month rows for {}", out.size(), year);
       return out.toString();
     } finally {
       // justification: local scratch file
@@ -288,10 +268,5 @@ public class Eia923PlantGenerationTransformer extends EiaBulkXlsxTransformer
         row.put(key, (int) Double.parseDouble(v));
       }
     }
-  }
-
-  @Override protected String parseWorkbook(org.apache.poi.xssf.usermodel.XSSFWorkbook workbook,
-      RequestContext context) {
-    throw new UnsupportedOperationException("transform() is overridden to stream the ZIP");
   }
 }
