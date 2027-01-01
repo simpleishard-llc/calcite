@@ -4343,7 +4343,11 @@ partitionedTables:
       the `aircraft` table (grain ev_id + Aircraft_Key) is streamed and joined
       to `events` (ev_id) and the `narratives.narr_cause` probable-cause text.
       The MDB has no county column, so only state_fips is derived (from USPS
-      ev_state). Snapshot: the whole MDB is re-ingested and the partition
+      ev_state). NTSB records event date and time in UTC; event_date and
+      event_year are the local calendar date at the event location where it is
+      known (see event_time_zone). fatal_injuries, serious_injuries and
+      minor_injuries are totals for the whole event, repeated on every aircraft
+      row: count them once per event_id, never SUM over rows. Snapshot: the whole MDB is re-ingested and the partition
       overwritten each run. event_year is a column (not a partition) since one
       file carries all years; aircraft_n_number joins to
       faa_aircraft_master.n_number. Source: data.ntsb.gov/avdata/avall.zip.
@@ -4364,11 +4368,24 @@ partitionedTables:
       - name: event_year
         type: integer
         nullable: true
-        comment: Year of the event
+        comment: Year of event_date
       - name: event_date
         type: date
         nullable: true
-        comment: Date of the accident/incident
+        comment: >
+          Local calendar date of the accident/incident at its location. Where
+          event_time_zone is null this is the NTSB date, which is the UTC date
+          for events with a recorded UTC time
+      - name: event_date_ntsb
+        type: date
+        nullable: true
+        comment: Event date as NTSB publishes it (ev_date, UTC)
+      - name: event_time_zone
+        type: string
+        nullable: true
+        comment: >
+          IANA time zone used to derive event_date from NTSB's UTC time; null for
+          events outside the US and its territories, offshore, or with no UTC time
       - name: event_type
         type: string
         nullable: true
@@ -4425,15 +4442,15 @@ partitionedTables:
       - name: fatal_injuries
         type: integer
         nullable: true
-        comment: Total fatalities (inj_tot_f)
+        comment: Total fatalities (inj_tot_f) in the event, repeated on each aircraft row; count once per event_id
       - name: serious_injuries
         type: integer
         nullable: true
-        comment: Total serious injuries (inj_tot_s)
+        comment: Total serious injuries (inj_tot_s) in the event, repeated on each aircraft row; count once per event_id
       - name: minor_injuries
         type: integer
         nullable: true
-        comment: Total minor injuries (inj_tot_m)
+        comment: Total minor injuries (inj_tot_m) in the event, repeated on each aircraft row; count once per event_id
       - name: aircraft_damage
         type: string
         nullable: true

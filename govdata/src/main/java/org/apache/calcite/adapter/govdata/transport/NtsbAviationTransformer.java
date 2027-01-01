@@ -29,7 +29,9 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.file.Files;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.HashMap;
@@ -53,7 +55,8 @@ import java.util.zip.ZipInputStream;
  * {@code state_fips} is derived (from the USPS {@code ev_state}); coded fields
  * ({@code ev_type}, {@code damage}, {@code ev_highest_injury}) are decoded, and
  * {@code phase_flt_spec} is emitted as its raw NTSB phase code (the code dictionary is not
- * fabricated). Snapshot table (partition {@code type} only): the whole MDB is re-ingested and
+ * fabricated). NTSB dates events in UTC; {@code event_date} and {@code event_year} are the local
+ * calendar date (see {@link NtsbEventTimeZone}). Snapshot table (partition {@code type} only): the whole MDB is re-ingested and
  * the partition overwritten each run.
  */
 public class NtsbAviationTransformer implements StreamingResponseTransformer {
@@ -103,8 +106,6 @@ public class NtsbAviationTransformer implements StreamingResponseTransformer {
         continue;
       }
       EventInfo e = new EventInfo();
-      e.eventDate = isoDate(row.getLocalDateTime("ev_date"));
-      e.eventYear = toInt(row.get("ev_year"));
       e.eventType = decode(EVENT_TYPE, row.getString("ev_type"));
       e.city = row.getString("ev_city");
       e.state = row.getString("ev_state");
@@ -117,9 +118,39 @@ public class NtsbAviationTransformer implements StreamingResponseTransformer {
       e.minorInjuries = toInt(row.get("inj_tot_m"));
       e.latitude = toDouble(row.get("dec_latitude"));
       e.longitude = toDouble(row.get("dec_longitude"));
+      setEventDate(e, row.getLocalDateTime("ev_date"), toInt(row.get("ev_time")),
+          row.getString("ev_tmzn"));
       map.put(evId, e);
     }
     return map;
+  }
+
+  /**
+   * Dates the event in its local zone. Where NTSB states no UTC time, or the location
+   * establishes no zone, the NTSB date stands and {@code timeZone} stays null.
+   */
+  private static void setEventDate(EventInfo e, LocalDateTime evDate, Integer evTime,
+      String evTimeZone) {
+    if (evDate == null) {
+      return;
+    }
+    LocalDate ntsbDate = evDate.toLocalDate();
+    LocalDate date = ntsbDate;
+    String tz = evTimeZone == null ? "" : evTimeZone.trim();
+    if (!tz.isEmpty() && !"UTC".equals(tz)) {
+      throw new IllegalStateException("ntsb_aviation_accidents: unsupported ev_tmzn " + tz);
+    }
+    if (evTime != null && "UTC".equals(tz)) {
+      LocalTime time = LocalTime.of(evTime / 100, evTime % 100);
+      e.timeZone = NtsbEventTimeZone.zoneFor(e.country, e.state, e.latitude, e.longitude,
+          ntsbDate, time);
+      if (e.timeZone != null) {
+        date = NtsbEventTimeZone.localDate(ntsbDate, time, e.timeZone);
+      }
+    }
+    e.eventDate = date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+    e.eventDateNtsb = ntsbDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
+    e.eventYear = date.getYear();
   }
 
   private Map<String, String> loadCauses(Database db) throws IOException {
@@ -193,6 +224,8 @@ public class NtsbAviationTransformer implements StreamingResponseTransformer {
     row.put("aircraft_key", acftKey);
     row.put("event_year", e == null ? null : e.eventYear);
     row.put("event_date", e == null ? null : e.eventDate);
+    row.put("event_date_ntsb", e == null ? null : e.eventDateNtsb);
+    row.put("event_time_zone", e == null ? null : e.timeZone);
     row.put("event_type", e == null ? null : e.eventType);
     row.put("aircraft_n_number", canonicalN(a.getString("regis_no")));
     row.put("aircraft_make", a.getString("acft_make"));
@@ -255,10 +288,6 @@ public class NtsbAviationTransformer implements StreamingResponseTransformer {
     String label = table.get(c);
     // Unknown codes pass through raw (honest: no fabricated label).
     return label != null ? label : c;
-  }
-
-  private static String isoDate(LocalDateTime dt) {
-    return dt == null ? null : dt.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE);
   }
 
   private static Integer toInt(Object v) {
@@ -374,6 +403,8 @@ public class NtsbAviationTransformer implements StreamingResponseTransformer {
   /** Event-level fields joined onto each aircraft row. */
   private static final class EventInfo {
     String eventDate;
+    String eventDateNtsb;
+    String timeZone;
     Integer eventYear;
     String eventType;
     String city;

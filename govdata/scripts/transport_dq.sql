@@ -1346,6 +1346,26 @@ SELECT 'transport', tbl, 'existence',
 FROM dq_existence_counts;
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: ntsb_aviation_accidents (event_date is the local date; NTSB's is UTC)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'transport', 'ntsb_aviation_accidents', 'local_date_dca_2025',
+  CASE WHEN n = 2 THEN 'pass' ELSE 'fail' END, n, 2,
+  'DCA midair 20250130199620 (01:48 UTC) must be dated 2025-01-29 on both aircraft rows'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/ntsb_aviation_accidents', allow_moved_paths := true)
+      WHERE event_id = '20250130199620' AND event_date = DATE '2025-01-29'
+        AND event_date_ntsb = DATE '2025-01-30' AND event_time_zone = 'America/New_York');
+
+INSERT INTO dq_results
+SELECT 'transport', 'ntsb_aviation_accidents', 'local_date_consistency',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END, n, 0,
+  'event_year must match event_date; without a zone event_date equals the NTSB date; a zone shifts it at most one day'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/transport/ntsb_aviation_accidents', allow_moved_paths := true)
+      WHERE event_year <> year(event_date)
+         OR (event_time_zone IS NULL AND event_date <> event_date_ntsb)
+         OR abs(date_diff('day', event_date_ntsb, event_date)) > 1);
+
+-- ─────────────────────────────────────────────────────────────
 -- TABLE: bridges (FHWA NBI; partition cols: type, year; dqRowLimit 20000 — single-fetch
 -- bulk table, so the DQ sample is the first N rows of one year's national file, not a
 -- representative cross-section — see the dqRowLimit comment on the table in the schema)
