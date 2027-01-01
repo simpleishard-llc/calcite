@@ -3849,10 +3849,51 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Federal personnel records show CISA fell from 3,379 employees in January 2025 to 2,190 in October 2026, a drop of 1,189, and federal support for the information sharing center ended on September 30, 2025. Whether more than 1,000 were \"pushed out\" depends on how departures are counted: most are recorded as resignations or retirements and 12 as terminations.",
+   "evidence": [
+    {
+     "label": "officials.federal_workforce_by_agency (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_by_agency-table",
+     "askamerica": true,
+     "sql": "SELECT snapshot_month, agency_subelement, SUM(headcount) AS headcount FROM officials.federal_workforce_by_agency WHERE (UPPER(agency_subelement) LIKE '%CYBERSECURITY AND INFRA%' OR UPPER(agency_subelement) LIKE '%INFRASTRUCTURE SECURITY%') AND \"year\" >= 2023 GROUP BY snapshot_month, agency_subelement ORDER BY snapshot_month, agency_subelement"
+    },
+    {
+     "label": "officials.federal_workforce_flows (departures by type, queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_flows-table",
+     "askamerica": true,
+     "sql": "SELECT flow_type, category, SUM(personnel_actions) AS actions, MIN(effective_month) AS first_month, MAX(effective_month) AS last_month FROM officials.federal_workforce_flows WHERE UPPER(agency_subelement) = 'CYBERSECURITY AND INFRASTRUCTURE SECURITY AGENCY' AND effective_month >= '202501' GROUP BY flow_type, category ORDER BY flow_type, actions DESC"
+    },
+    {
+     "label": "officials.federal_workforce_flows (departures by period, queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#federal_workforce_flows-table",
+     "askamerica": true,
+     "sql": "SELECT CASE WHEN effective_month BETWEEN '202302' AND '202410' THEN 'Feb2023-Oct2024' WHEN effective_month BETWEEN '202502' AND '202610' THEN 'Feb2025-Oct2026' END AS span, flow_type, SUM(personnel_actions) AS actions FROM officials.federal_workforce_flows WHERE UPPER(agency_subelement) = 'CYBERSECURITY AND INFRASTRUCTURE SECURITY AGENCY' AND (effective_month BETWEEN '202302' AND '202410' OR effective_month BETWEEN '202502' AND '202610') GROUP BY CASE WHEN effective_month BETWEEN '202302' AND '202410' THEN 'Feb2023-Oct2024' WHEN effective_month BETWEEN '202502' AND '202610' THEN 'Feb2025-Oct2026' END, flow_type ORDER BY span, flow_type"
+    },
+    {
+     "label": "fiscal.usaspending_assistance (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_assistance-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", assistance_award_unique_key, SUM(federal_action_obligation) AS obligations, MIN(action_date) AS first_action, MAX(action_date) AS last_action, MAX(period_of_performance_current_end_date) AS pop_end FROM fiscal.usaspending_assistance WHERE \"year\" BETWEEN 2022 AND 2026 AND awarding_agency_code = '070' AND recipient_name LIKE 'CENTER FOR INTERNET SECURITY%' GROUP BY \"year\", assistance_award_unique_key ORDER BY \"year\", assistance_award_unique_key"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/virginia-governor-declares-state-of-emergency-cyberattacks-plague-government-agencies"
+    },
+    {
+     "label": "CIS MS-ISAC membership FAQ",
+     "url": "https://www.cisecurity.org/ms-isac/ms-isac-membership-faq"
+    },
+    {
+     "label": "StateScoop, CISA spokesperson confirming about $10 million a year terminated",
+     "url": "https://statescoop.com/ms-isac-loses-federal-support/"
+    },
+    {
+     "label": "GovTech, CISA's end of the cooperative agreement",
+     "url": "https://www.govtech.com/security/federal-government-acknowledges-end-of-ms-isac-support"
+    }
+   ],
+   "check_run": "q221/askamerica/2027-01-01"
   },
   {
    "id": 80,
@@ -4407,10 +4448,19 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Executive Order 27 activates the Virginia National Guard to State Active Duty, has state cyber incidents reported to the Cyber Center to determine the response, and lets agencies contract for cyber defense without normal procedures. It authorizes up to $12,000,000 for state and local mission assignments and response and recovery, including $2,000,000 for the Department of Military Affairs; the order does not give the Cyber Center its own dollar line.",
+   "evidence": [
+    {
+     "label": "Executive Order 27 text",
+     "url": "https://static.foxnews.com/foxnews.com/content/uploads/2026/12/eo-27-declaration-of-a-state-of-emergency-due-to-escalating-cyber-threats.pdf"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/virginia-governor-declares-state-of-emergency-cyberattacks-plague-government-agencies"
+    }
+   ],
+   "check_run": "q221/askamerica/2027-01-01"
   },
   {
    "id": 96,
