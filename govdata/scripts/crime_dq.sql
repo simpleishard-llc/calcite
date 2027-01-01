@@ -2293,6 +2293,176 @@ WHERE fiscal_year = 2015 AND geo_level = 'total' AND removals_total = 323860
   AND removals_criminal = 137470 AND removals_non_criminal = 186390;
 
 -- ============================================================================
+-- bjs_nps_prisoners (BJS prisoner counts; snapshot table partitioned by type only)
+-- No year dimension: T8 checks the year span as proxy.
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 7000 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 7000, 'at least 7000 jurisdiction-year-sex rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'null year, jurisdiction_name or sex'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true)
+WHERE year IS NULL OR jurisdiction_name IS NULL OR sex IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, jurisdiction_name, sex) rows'
+FROM (
+  SELECT year, jurisdiction_name, sex
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true)
+  GROUP BY year, jurisdiction_name, sex HAVING COUNT(*) > 1
+) d;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year before 1978, negative count, or state row without a code'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true)
+WHERE year < 1978 OR year > 2100 OR jurisdiction_population < 0 OR admissions < 0 OR releases < 0
+  OR (jurisdiction_level = 'state' AND length(state_abbr) <> 2);
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T7_new_york_2021',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'NY 2021: jurisdiction 30338, admissions 8612, releases 12411'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true)
+WHERE year = 2021 AND state_abbr = 'NY' AND sex = 'Total'
+  AND jurisdiction_population = 30338 AND admissions = 8612 AND releases = 12411;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_nps_prisoners', 'T8_year_span',
+  CASE WHEN MIN(year) = 1978 AND MAX(year) >= 2021 THEN 'pass' ELSE 'fail' END,
+  MAX(year), 2021, 'years 1978 to at least 2021'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_nps_prisoners', allow_moved_paths := true);
+
+-- ============================================================================
+-- bjs_prisoners_release (BJS prisoner counts; snapshot table partitioned by type only)
+-- No year dimension: T8 checks the year span as proxy.
+-- ============================================================================
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T1_existence',
+  CASE WHEN COUNT(*) > 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'row count'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true);
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T2_row_count',
+  CASE WHEN COUNT(*) >= 450 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 450, 'at least 450 jurisdiction-year-sex rows'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true);
+
+SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true) LIMIT 3;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T4_all_null_cols',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true))
+  WHERE null_percentage = 100.0
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T5_all_same_value',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'warn' END,
+  COUNT(*), 0, STRING_AGG(column_name, ', ')
+FROM (
+  SELECT column_name
+  FROM (SUMMARIZE SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true))
+  WHERE approx_unique <= 1
+    -- type is a single-value partition column by design
+    AND column_name NOT IN ('type')
+) t;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T6_pk_nulls',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'null year, jurisdiction_name or sex'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true)
+WHERE year IS NULL OR jurisdiction_name IS NULL OR sex IS NULL;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T6_pk_dupes',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'duplicate (year, jurisdiction_name, sex) rows'
+FROM (
+  SELECT year, jurisdiction_name, sex
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true)
+  GROUP BY year, jurisdiction_name, sex HAVING COUNT(*) > 1
+) d;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T7_expected_values',
+  CASE WHEN COUNT(*) = 0 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 0, 'year before 2021, negative count, or rate outside 0..5000'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true)
+WHERE year < 2021 OR year > 2100 OR jurisdiction_population < 0
+  OR imprisonment_rate < 0 OR imprisonment_rate > 5000;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T7_new_york_2023',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'NY 2023: jurisdiction 32583, rate 167'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true)
+WHERE year = 2023 AND state_abbr = 'NY' AND sex = 'Total'
+  AND jurisdiction_population = 32583 AND imprisonment_rate = 167;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T7_us_total_2023',
+  CASE WHEN COUNT(*) = 1 THEN 'pass' ELSE 'fail' END,
+  COUNT(*), 1, 'US 2023: jurisdiction 1254224, rate 360'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true)
+WHERE year = 2023 AND jurisdiction_level = 'us_total' AND sex = 'Total'
+  AND jurisdiction_population = 1254224 AND imprisonment_rate = 360;
+
+INSERT INTO dq_results
+SELECT 'crime', 'bjs_prisoners_release', 'T8_year_span',
+  CASE WHEN MIN(year) = 2021 AND MAX(year) >= 2023 THEN 'pass' ELSE 'fail' END,
+  MAX(year), 2023, 'years 2021 to at least 2023'
+FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/crime/bjs_prisoners_release', allow_moved_paths := true);
+
+-- ============================================================================
 -- vera_county_jail_population (Vera Incarceration Trends county jail file; snapshot table partitioned by type only)
 -- No year dimension: T8 checks row count as proxy.
 -- ============================================================================
