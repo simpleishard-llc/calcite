@@ -392,6 +392,32 @@ public class ClosedYearFreshnessTest {
     assertTrue(seen.writtenUnits.containsAll(Arrays.asList("2026/A", "2026/B")));
   }
 
+  @Test void anUnpublishedYearIsLeftOutUntilTheSourcePublishesIt() throws IOException {
+    EtlPipelineConfig config = detectedTable(null);
+    Detector.unpublished.add(2026);
+
+    run(config);
+
+    assertEquals(years(2025, 2025), seen.fetched);
+    seen.clear();
+    Detector.unpublished.clear();
+
+    run(config);
+
+    assertEquals(years(2026, 2026), seen.written);
+  }
+
+  @Test void aForcedRunOfOnlyUnpublishedYearsFetchesNothing() throws IOException {
+    EtlPipelineConfig config = detectedTable(null);
+    Detector.unpublished.add(2025);
+    Detector.unpublished.add(2026);
+    System.setProperty("GOVDATA_FORCE_REPROCESS_TABLES", PIPE);
+
+    run(config);
+
+    seen.assertUntouched();
+  }
+
   @Test void aForcedRunRecordsWhatItLoaded() throws IOException {
     EtlPipelineConfig config = detectedTable(30);
     System.setProperty("GOVDATA_FORCE_REPROCESS_TABLES", PIPE);
@@ -547,6 +573,7 @@ public class ClosedYearFreshnessTest {
   /** Two states for each of 2025 and 2026, checked by {@link Detector}. */
   private EtlPipelineConfig detectedTable(Integer fullReloadDays) {
     Detector.signals.clear();
+    Detector.unpublished.clear();
     Map<String, Object> detection = new HashMap<String, Object>();
     detection.put("detector", Detector.class.getName());
     detection.put("fullReloadDays", fullReloadDays);
@@ -565,7 +592,12 @@ public class ClosedYearFreshnessTest {
   public static final class Detector implements PartitionChangeDetector {
     static final Map<Integer, String> signals = new ConcurrentHashMap<Integer, String>();
 
+    static final Set<Integer> unpublished = new HashSet<Integer>();
+
     @Override public Result check(Request request) {
+      if (unpublished.contains(request.year())) {
+        return Result.unpublished("not yet");
+      }
       String signal = signals.containsKey(request.year()) ? signals.get(request.year()) : "v1";
       Map<String, String> tokens = Collections.singletonMap("signal", signal);
       return signal.equals(request.token("signal"))

@@ -30,6 +30,9 @@ import java.util.Set;
  * and one request returns one area, so each check reads every state's area list and the areas of
  * one of {@value #SLICES} fixed slices, and compares both with the stored rows. The slice checked
  * longest ago goes next, so every area is compared within {@value #SLICES} successful checks.
+ *
+ * <p>Before a year is loaded, one area is read: HUD answers 400 "Invalid year" for a year whose
+ * limits are not published, while still listing its areas.
  */
 public class HudCountyIncomeLimitsChangeDetector implements PartitionChangeDetector {
 
@@ -53,6 +56,14 @@ public class HudCountyIncomeLimitsChangeDetector implements PartitionChangeDetec
 
   Result check(Request request, Source source) throws IOException {
     if (request.reloading()) {
+      List<String> areas = source.areaCodes(request.units().get(0).get("state"));
+      if (!areas.isEmpty()) {
+        try {
+          source.area(areas.get(0));
+        } catch (HudCountyIncomeLimitsStreamingTransformer.YearNotPublishedException e) {
+          return Result.unpublished(e.getMessage());
+        }
+      }
       Map<String, String> all = new LinkedHashMap<String, String>();
       for (int slice = 0; slice < SLICES; slice++) {
         all.put(token(slice), "0");

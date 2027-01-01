@@ -57,23 +57,38 @@ public interface PartitionChangeDetector {
   /** The verdict and the values to record for the next run. */
   final class Result {
     private final boolean unchanged;
+    private final boolean unpublished;
     private final String reason;
     private final Map<String, String> tokens;
 
-    private Result(boolean unchanged, String reason, Map<String, String> tokens) {
+    private Result(boolean unchanged, boolean unpublished, String reason,
+        Map<String, String> tokens) {
       this.unchanged = unchanged;
+      this.unpublished = unpublished;
       this.reason = reason;
       this.tokens = Collections.unmodifiableMap(new LinkedHashMap<String, String>(tokens));
     }
 
     /** The year matches the source; {@code tokens} are recorded at once. */
     public static Result unchanged(String reason, Map<String, String> tokens) {
-      return new Result(true, reason, tokens);
+      return new Result(true, false, reason, tokens);
     }
 
     /** The year has to be reloaded; {@code tokens} are recorded once the reload commits. */
     public static Result changed(String reason, Map<String, String> tokens) {
-      return new Result(false, reason, tokens);
+      return new Result(false, false, reason, tokens);
+    }
+
+    /**
+     * The source says it has not published the year. Its units are left out of the run without
+     * failing it; for a year the table already holds this is an error.
+     */
+    public static Result unpublished(String reason) {
+      return new Result(false, true, reason, Collections.<String, String>emptyMap());
+    }
+
+    public boolean isUnpublished() {
+      return unpublished;
     }
 
     public boolean isUnchanged() {

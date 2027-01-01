@@ -142,6 +142,16 @@ final class PartitionChangeGate {
       }
     });
 
+    if (result.isUnpublished()) {
+      if (loaded) {
+        throw new IOException("Pipeline '" + pipelineName + "': the source says it has not "
+            + "published year " + year + ", which the table holds: " + result.getReason());
+      }
+      pending.removeAll(indices);
+      LOGGER.info("Pipeline '{}': year {} not published — leaving out {} unit(s): {}",
+          pipelineName, year, indices.size(), result.getReason());
+      return;
+    }
     if (!reloading && result.isUnchanged()) {
       pending.removeAll(indices);
       for (Map.Entry<String, String> token : result.getTokens().entrySet()) {
