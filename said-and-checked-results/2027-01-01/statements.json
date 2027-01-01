@@ -700,10 +700,71 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The fiscal 2026 request cut NIH by about 41 percent ($47.0 billion to $27.9 billion) and the National Science Foundation by about 56 percent ($8.8 billion to $3.9 billion). The Senate committee bills instead gave NIH $48.7 billion, on a slightly wider measure, and the science foundation $9.0 billion.",
+   "evidence": [
+    {
+     "label": "fiscal.omb_budget_by_account (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#omb_budget_by_account-table",
+     "askamerica": true,
+     "sql": "SELECT budget_vintage, agency_code, agency_name, bureau_code, bureau_name, fiscal_year, is_estimate, SUM(amount_thousands) AS ba_thousands FROM fiscal.omb_budget_by_account WHERE measure = 'budget_authority' AND is_transition_quarter = false AND fiscal_year >= 2024 AND ((agency_code = '009' AND bureau_code = '25') OR agency_name = 'National Science Foundation') AND bea_category = 'Discretionary' GROUP BY budget_vintage, agency_code, agency_name, bureau_code, bureau_name, fiscal_year, is_estimate ORDER BY agency_code, fiscal_year"
+    },
+    {
+     "label": "law.bills (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, introduced_date, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND (LOWER(title) LIKE '%appropriations act, 2026%' OR LOWER(title) LIKE '%appropriations act, 2027%' OR (bill_type='hr' AND bill_number IN ('1968','7148','6938','5371'))) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "Roll Call story",
+     "url": "https://rollcall.com/2026/12/31/family-chat-led-collins-through-bumpy-appropriations-tenure"
+    },
+    {
+     "label": "FY2026 discretionary budget request",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2025/05/Fiscal-Year-2026-Discretionary-Budget-Request.pdf"
+    },
+    {
+     "label": "CRS R43341, NIH funding",
+     "url": "https://www.everycrsreport.com/files/2026-05-18_R43341_3cc14d4f8e161830185f61cc3883386300b058ba.html"
+    },
+    {
+     "label": "Senate Appropriations FY2026 Labor-HHS bill summary",
+     "url": "https://www.appropriations.senate.gov/imo/media/doc/fy26_lhhs_senate_bill_summary.pdf"
+    },
+    {
+     "label": "Senate Appropriations FY2026 CJS bill summary",
+     "url": "https://www.appropriations.senate.gov/imo/media/doc/fy26_cjs_senate_bill_summary.pdf"
+    },
+    {
+     "label": "Senate Appropriations FY2026 CJS final bill summary",
+     "url": "https://www.appropriations.senate.gov/imo/media/doc/fy26_cjs_conference_bill_summarypdf.pdf"
+    },
+    {
+     "label": "S. 2587 as reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2587rs/html/BILLS-119s2587rs.htm"
+    },
+    {
+     "label": "S. 2354 as reported",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2354rs/html/BILLS-119s2354rs.htm"
+    },
+    {
+     "label": "FY2027 budget",
+     "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/budget_fy2027.pdf"
+    },
+    {
+     "label": "Senate FY2027 Labor-HHS bill summary",
+     "url": "https://www.appropriations.senate.gov/wp-content/uploads/media/doc/lhhs_fy27_bill_summary.pdf"
+    },
+    {
+     "label": "Senate FY2027 CJS bill summary",
+     "url": "https://www.appropriations.senate.gov/wp-content/uploads/media/doc/fy27_cjs_bill_summary.pdf"
+    },
+    {
+     "label": "AAAS report on Senate FY2027 bills",
+     "url": "https://www.aaas.org/sites/default/files/2026-12/Senate%20Report%202027.pdf"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-01"
   },
   {
    "id": 14,
@@ -732,10 +793,47 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NIH funding rose from $47.035 billion in fiscal 2025 to $47.493 billion in fiscal 2026, up 1 percent before inflation, according to the Congressional Research Service. The full-year stopgap law for fiscal 2025, also passed while Collins was chair, had left NIH $276 million below fiscal 2024.",
+   "evidence": [
+    {
+     "label": "fiscal.usaspending_account_balances (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#usaspending_account_balances-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(budget_authority_appropriated) AS ba_appropriated FROM fiscal.usaspending_account_balances WHERE federal_account_symbol LIKE '075-08%' AND fiscal_period = 12 AND \"year\" >= 2024 GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "fiscal.omb_budget_by_account (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/fiscal/#omb_budget_by_account-table",
+     "askamerica": true,
+     "sql": "SELECT budget_vintage, agency_code, agency_name, bureau_code, bureau_name, fiscal_year, is_estimate, SUM(amount_thousands) AS ba_thousands FROM fiscal.omb_budget_by_account WHERE measure = 'budget_authority' AND is_transition_quarter = false AND fiscal_year >= 2024 AND ((agency_code = '009' AND bureau_code = '25') OR agency_name = 'National Science Foundation') AND bea_category = 'Discretionary' GROUP BY budget_vintage, agency_code, agency_name, bureau_code, bureau_name, fiscal_year, is_estimate ORDER BY agency_code, fiscal_year"
+    },
+    {
+     "label": "CRS R43341, NIH funding",
+     "url": "https://www.everycrsreport.com/files/2026-05-18_R43341_3cc14d4f8e161830185f61cc3883386300b058ba.html"
+    },
+    {
+     "label": "Senate Appropriations FY2026 Labor-HHS final bill summary",
+     "url": "https://www.appropriations.senate.gov/imo/media/doc/fy26_lhhs_conference_bill_summary1.pdf"
+    },
+    {
+     "label": "FY2026 Consolidated Appropriations Act",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7148enr/html/BILLS-119hr7148enr.htm"
+    },
+    {
+     "label": "FY2025 Full-Year Continuing Appropriations Act",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1968enr/html/BILLS-119hr1968enr.htm"
+    },
+    {
+     "label": "Senate FY2027 Labor-HHS explanatory statement",
+     "url": "https://www.appropriations.senate.gov/wp-content/uploads/media/doc/lhhs_explanatory_stmt.pdf"
+    },
+    {
+     "label": "Senate FY2027 Labor-HHS draft bill text",
+     "url": "https://www.appropriations.senate.gov/wp-content/uploads/media/doc/lhhsfy2027.pdf"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-01"
   },
   {
    "id": 15,
