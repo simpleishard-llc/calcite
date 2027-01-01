@@ -391,10 +391,6 @@ case "$MODE" in
   daily)
     export GOVDATA_START_YEAR="${INCREMENTAL_YEAR}"
     run_all_health_tables
-    # CMS publishes a year's last quarters during the following year, so the daily run reaches
-    # back one year for State Drug Utilization Data.
-    GOVDATA_START_YEAR=$((INCREMENTAL_YEAR - 1)) \
-      run_health_group "health-medicaid-prior-year" "medicaid_drug_utilization"
     run_daily_only_health_tables
     run_ungrouped_health_tables all
     ;;

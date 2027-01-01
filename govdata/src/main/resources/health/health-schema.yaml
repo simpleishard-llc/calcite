@@ -5559,6 +5559,9 @@ partitionedTables:
         minYear: 2019
       dataset_id:
         type: custom
+        properties:
+          # One dataset per year, so the id is not a separate fetch axis.
+          derivedFrom: "year"
 
     materialize:
       enabled: true
