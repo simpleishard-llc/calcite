@@ -2036,10 +2036,41 @@
    "counter_statements": [],
    "counter_documents": [],
    "self_contradictions": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "NTSB records show American Eagle Flight 5342 departed Wichita Dwight D. Eisenhower National Airport for Reagan Washington National Airport at 1838 EST on January 29, 2025. January 29 is Kansas Day, marking the state's 1861 admission to the Union.",
+   "evidence": [
+    {
+     "label": "transport.airline_ontime (queried Jan. 1, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/transport/#airline_ontime-table",
+     "askamerica": true,
+     "sql": "SELECT flight_date, reporting_airline, flight_number, tail_number, origin, origin_city_name, dest, dest_city_name, crs_dep_time, dep_delay, crs_arr_time, arr_delay, cancelled, diverted FROM transport.airline_ontime WHERE \"year\" = 2025 AND flight_date IN (DATE '2025-01-28', DATE '2025-01-29', DATE '2025-01-30') AND origin = 'ICT' AND dest = 'DCA' ORDER BY flight_date, crs_dep_time"
+    },
+    {
+     "label": "NTSB Aviation Investigation Report AIR-26-02",
+     "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2602.pdf"
+    },
+    {
+     "label": "NTSB final report DCA25MA108",
+     "url": "https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/199620/pdf"
+    },
+    {
+     "label": "Kansas Historical Society, Kansas Day at the Capitol",
+     "url": "https://www.kansashistory.gov/p/kansas-day-at-the-kansas-state-capitol/14805"
+    },
+    {
+     "label": "Kansapedia, Kansas Day",
+     "url": "https://www.kshs.org/kansapedia/kansas-day/15061"
+    },
+    {
+     "label": "Kansas Revisor of Statutes, Act of Admission",
+     "url": "https://www.ksrevisor.gov/kanconst/091_001_0001.html"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-signs-sweeping-aviation-safety-reforms-dc-midair-crash-killed-67-exposed-failures"
+    }
+   ],
+   "check_run": "q211/askamerica/2027-01-01"
   },
   {
    "id": 42,
