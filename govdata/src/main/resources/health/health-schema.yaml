@@ -15813,6 +15813,7 @@ views:
       FROM who_gho_indicators
       WHERE is_aggregate = FALSE
         AND (sex = 'SEX_BTSX' OR sex IS NULL)
+        AND indicator_code IN ('WHOSIS_000001', 'WHOSIS_000002', 'MDG_0000000001', 'UHC_INDEX_REPORTED')
       GROUP BY country_code, year
 
   - name: drug_profile
