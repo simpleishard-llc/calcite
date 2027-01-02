@@ -10,6 +10,8 @@
  */
 package org.apache.calcite.adapter.govdata.health;
 
+import org.apache.calcite.adapter.file.etl.RequestContext;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -120,5 +123,35 @@ class VbaClaimsWorkloadTransformerTest {
         + "<a href=\"/REPORTS/mmwr/2025/MMWR-01-04-2025.xlsm\">x</a>";
     Set<String> paths = VbaClaimsWorkloadTransformer.workbookPaths(html, "2026");
     assertEquals(2, paths.size());
+  }
+
+  private static String index(String... folders) {
+    StringBuilder html = new StringBuilder();
+    for (String f : folders) {
+      html.append("<a href=\"/REPORTS/mmwr/").append(f).append("/MMWR-01-03-")
+          .append(f).append(".xlsx#\">w</a>");
+    }
+    return html.toString();
+  }
+
+  private static RequestContext year(String year) {
+    return RequestContext.builder()
+        .url("https://www.benefits.va.gov/reports/detailed_claims_data.asp?fy=" + year)
+        .dimensionValues(Collections.singletonMap("year", year))
+        .build();
+  }
+
+  @Test void yearAfterTheNewestLinkedFolderHasNoRows() {
+    assertEquals("[]",
+        new VbaClaimsWorkloadTransformer().transform(index("2025", "2026"), year("2027")));
+  }
+
+  @Test void missingOlderOrDistantYearFails() {
+    VbaClaimsWorkloadTransformer transformer = new VbaClaimsWorkloadTransformer();
+    String html = index("2024", "2026");
+    assertThrows(IllegalStateException.class, () -> transformer.transform(html, year("2023")));
+    assertThrows(IllegalStateException.class, () -> transformer.transform(html, year("2028")));
+    assertThrows(IllegalStateException.class,
+        () -> transformer.transform("<html></html>", year("2027")));
   }
 }
