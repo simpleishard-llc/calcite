@@ -3786,10 +3786,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Republicans fell from 220 House seats won in 2024 to 175 in the 120th Congress, and from 53 Senate seats to 44. Democrats take control of both chambers.",
+   "evidence": [
+    {
+     "label": "officials.election_seats_won (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#election_seats_won-view",
+     "askamerica": true,
+     "sql": "SELECT chamber, cycle_year, special, winner_party_major, seats FROM officials.election_seats_won WHERE cycle_year = 2024 ORDER BY chamber, special, winner_party_major"
+    },
+    {
+     "label": "U.S. House Historian, Party Divisions",
+     "url": "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/"
+    },
+    {
+     "label": "PolitiFact on PBS, What to expect from the 120th Congress",
+     "url": "https://www.pbs.org/newshour/politics/what-to-expect-from-the-120th-congress-starting-in-january-led-by-democrats"
+    },
+    {
+     "label": "AP on Alaska's News Source, Democrats flipped 9 Senate seats",
+     "url": "https://www.alaskasnewssource.com/2026/11/18/democrats-flipped-9-us-senate-seats-midterms-most-almost-70-years/?outputType=amp"
+    },
+    {
+     "label": "Ballotpedia News, new members of the 120th Congress",
+     "url": "https://news.ballotpedia.org/2026/12/03/121-new-members-elected-to-the-120th-congress-the-most-in-any-election-since-at-least-2010/"
+    },
+    {
+     "label": "Bradenton Times, incoming House majority",
+     "url": "https://thebradentontimes.com/stories/incoming-us-house-majority-largest-for-democrats-in-more-than-3-decades,223179"
+    }
+   ],
+   "check_run": "q222/askamerica/2027-01-02"
   },
   {
    "id": 78,
@@ -3818,10 +3845,49 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Defense Department investments in the billions of dollars are on record, including $1 billion in an L3Harris missile unit and about $400 million in MP Materials. Whether they are \"opaque\" turns on judgment: some terms are detailed in SEC filings, while proposed bill text and lawmakers seek briefings and an ownership review.",
+   "evidence": [
+    {
+     "label": "sec.mda_sections (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#mda_sections-table",
+     "askamerica": true,
+     "sql": "SELECT cik, \"year\", accession_number, SUBSTRING(paragraph_text,1,700) AS t FROM sec.mda_sections WHERE cik IN ('0001801368','0000202058') AND \"year\" IN (2025,2026) AND (paragraph_text LIKE '%Department of War%' OR paragraph_text LIKE '%Department of Defense%' OR paragraph_text LIKE '%DoW %' OR paragraph_text LIKE '%DoD %') AND (paragraph_text LIKE '%preferred stock%' OR paragraph_text LIKE '%Preferred Stock%') FETCH FIRST 10 ROWS ONLY"
+    },
+    {
+     "label": "PBS NewsHour/AP story",
+     "url": "https://www.pbs.org/newshour/world/where-things-stand-as-u-s-iran-tensions-rise-again"
+    },
+    {
+     "label": "CNN review of Pentagon equity deals",
+     "url": "https://www.cnn.com/2026/12/23/politics/deal-team-six-pentagon-private-equity"
+    },
+    {
+     "label": "Inside Defense, Reed's full statement",
+     "url": "https://insidedefense.com/insider/reed-announces-dod-oversight-hearings"
+    },
+    {
+     "label": "CRS In Focus IF13215 (EveryCRSReport copy)",
+     "url": "https://www.everycrsreport.com/reports/IF13215.html"
+    },
+    {
+     "label": "Proposed FY2027 NDAA text, Secs. 905-906 (not enacted)",
+     "url": "https://www.armed-services.senate.gov/imo/media/doc/fy27_ndaa_text.pdf"
+    },
+    {
+     "label": "Government Executive on the $400M and $1B stakes",
+     "url": "https://www.govexec.com/defense/2026/06/pentagons-growing-role-investor-scrutiny-capitol-hill/414304/"
+    },
+    {
+     "label": "Defense One on completion of the L3Harris investment",
+     "url": "https://www.defenseone.com/business/2026/04/dod-completes-1b-investment-l3harris-missile-solutions-unit/413069/"
+    },
+    {
+     "label": "American Prospect on the $775M in later deals",
+     "url": "https://prospect.org/2026/10/22/as-lawmakers-scrutinize-pentagon-equity-deals-pentagon-keeps-making-them/"
+    }
+   ],
+   "check_run": "q223/askamerica/2027-01-02"
   },
   {
    "id": 79,
