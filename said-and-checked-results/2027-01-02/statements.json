@@ -6411,10 +6411,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "On Dec. 11, 2026, Van Hollen spoke on the Senate floor as a cosponsor of Senator Duckworth's amendment to bar funding for force against Iran without congressional authorization, and called for a vote on it. Senator Barrasso objected to Duckworth's consent request so no vote on the amendment occurred, and Van Hollen voted no on the stopgap funding bill, saying Republicans had blocked a vote to end war funding.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, vote_question, vote_result, legis_num, vote_cast, source_url FROM law.member_roll_call_votes WHERE chamber='Senate' AND year=2026 AND vote_date >= '2026-11-01' AND member_last_name='Van Hollen' ORDER BY roll_number DESC"
+    },
+    {
+     "label": "Congressional Record, Dec. 11, 2026 (S6350-S6351 and S6389-S6390)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/pdf/CREC-2026-12-11.pdf"
+    },
+    {
+     "label": "Van Hollen statement on vote against the continuing resolution, Dec. 11, 2026",
+     "url": "https://www.vanhollen.senate.gov/news/press-releases/van-hollen-statement-on-vote-against-continuing-resolution"
+    },
+    {
+     "label": "Bennet, Sanders, Van Hollen and Duckworth joint statement, Nov. 12, 2026",
+     "url": "https://www.bennet.senate.gov/2026/11/12/bennet-sanders-van-hollen-duckworth-release-joint-statement-opposing-spending-package-that-funds-trumps-war-on-iran/"
+    },
+    {
+     "label": "American Prospect, Nov. 17, 2026",
+     "url": "https://prospect.org/2026/11/17/chris-van-hollen-iran-war-chuck-schumer-democrats-midterms-trump/"
+    },
+    {
+     "label": "Fox News story carrying the quote, Jan. 1, 2027",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    }
+   ],
+   "check_run": "q239/askamerica/2027-01-02"
   },
   {
    "id": 130,
