@@ -63,9 +63,13 @@ import java.util.zip.GZIPOutputStream;
  * qualifier of a stock exchange (P414) statement. An identifier value is {@code ended} when every
  * statement carrying it has an end time (P582).
  *
+ * <p>Wikidata holds a name that is the same in many languages once, under the language code
+ * {@code mul}, so labels and aliases are read from both {@code en} and {@code mul}: the label is the
+ * English one, else the {@code mul} one, and an alias records which of the two lists it ({@code en},
+ * {@code mul} or {@code both}). Descriptions are English.
+ *
  * <p>Output line: {@code {"qid":..,"label":..,"description":..,"instance_of":[..],
- * "aliases":[..],"ids":[{"p":..,"v":..,"ended":..}]}}. Labels, descriptions and aliases are
- * English.
+ * "aliases":[{"v":..,"s":..}],"ids":[{"p":..,"v":..,"ended":..}]}}.
  */
 final class WikidataFilter {
 
@@ -73,17 +77,21 @@ final class WikidataFilter {
 
   private static final String RESOURCE = "/ref/wikidata-filter.json";
   private static final String UNITED_STATES = "Q30";
-  private static final String TICKER = "P249";
+  static final String TICKER = "P249";
   private static final String INSTANCE_OF = "P31";
   private static final String COUNTRY = "P17";
   private static final String STOCK_EXCHANGE = "P414";
   private static final String END_TIME = "P582";
+  private static final String ENGLISH = "en";
+  /** Wikidata's language code for values that apply to many languages. */
+  private static final String MULTIPLE_LANGUAGES = "mul";
+  private static final String BOTH = "both";
   /** Bytes of dump text handed to one parser task. */
   private static final int BATCH_BYTES = 4 << 20;
   private static final long PROGRESS_BYTES = 50L << 30;
 
   /** Bump when the output of the filter changes without a change to the resource. */
-  private static final String LOGIC_VERSION = "1";
+  private static final String LOGIC_VERSION = "2";
 
   private static final JsonFactory FACTORY = new JsonFactory();
 
@@ -281,11 +289,21 @@ final class WikidataFilter {
     String type;
     String label;
     String description;
-    final Set<String> aliases = new LinkedHashSet<String>();
+    /** Alias text to the language codes listing it: en, mul or both. */
+    final Map<String, String> aliases = new LinkedHashMap<String, String>();
     final Set<String> instanceOf = new LinkedHashSet<String>();
     final Set<String> countries = new HashSet<String>();
     final List<Identifier> ids = new ArrayList<Identifier>();
     private final Map<String, Identifier> byKey = new LinkedHashMap<String, Identifier>();
+
+    void alias(String value, String language) {
+      String existing = aliases.get(value);
+      if (existing == null) {
+        aliases.put(value, language);
+      } else if (!existing.equals(language)) {
+        aliases.put(value, BOTH);
+      }
+    }
 
     /** Records one statement; a value stays ended only while every statement for it is ended. */
     void identifier(String property, String value, boolean ended) {
@@ -335,9 +353,11 @@ final class WikidataFilter {
         } else if ("type".equals(field)) {
           item.type = p.getText();
         } else if ("labels".equals(field)) {
-          item.label = english(p);
+          Map<String, String> labels = byLanguage(p);
+          String english = labels.get(ENGLISH);
+          item.label = english != null ? english : labels.get(MULTIPLE_LANGUAGES);
         } else if ("descriptions".equals(field)) {
-          item.description = english(p);
+          item.description = byLanguage(p).get(ENGLISH);
         } else if ("aliases".equals(field) && value == JsonToken.START_OBJECT) {
           aliases(p, item);
         } else if ("claims".equals(field) && value == JsonToken.START_OBJECT) {
@@ -353,17 +373,24 @@ final class WikidataFilter {
     return "item".equals(item.type) ? item : null;
   }
 
-  /** The English value of a {@code labels}/{@code descriptions} map; an empty map is {@code []}. */
-  private static String english(JsonParser p) throws IOException {
+  private static boolean read(String language) {
+    return ENGLISH.equals(language) || MULTIPLE_LANGUAGES.equals(language);
+  }
+
+  /**
+   * The {@code en} and {@code mul} values of a {@code labels}/{@code descriptions} map, by language;
+   * an empty map is serialised as {@code []}.
+   */
+  private static Map<String, String> byLanguage(JsonParser p) throws IOException {
     if (p.currentToken() != JsonToken.START_OBJECT) {
       p.skipChildren();
-      return null;
+      return Collections.emptyMap();
     }
-    String result = null;
+    Map<String, String> result = new LinkedHashMap<String, String>();
     while (p.nextToken() == JsonToken.FIELD_NAME) {
-      boolean en = "en".equals(p.currentName());
+      String language = p.currentName();
       p.nextToken();
-      if (!en) {
+      if (!read(language)) {
         p.skipChildren();
         continue;
       }
@@ -371,7 +398,7 @@ final class WikidataFilter {
         String field = p.currentName();
         p.nextToken();
         if ("value".equals(field)) {
-          result = p.getText();
+          result.put(language, p.getText());
         } else {
           p.skipChildren();
         }
@@ -382,9 +409,9 @@ final class WikidataFilter {
 
   private static void aliases(JsonParser p, Item item) throws IOException {
     while (p.nextToken() == JsonToken.FIELD_NAME) {
-      boolean en = "en".equals(p.currentName());
+      String language = p.currentName();
       p.nextToken();
-      if (!en) {
+      if (!read(language)) {
         p.skipChildren();
         continue;
       }
@@ -393,7 +420,7 @@ final class WikidataFilter {
           String field = p.currentName();
           p.nextToken();
           if ("value".equals(field)) {
-            item.aliases.add(p.getText());
+            item.alias(p.getText(), language);
           } else {
             p.skipChildren();
           }
@@ -515,7 +542,14 @@ final class WikidataFilter {
       g.writeStringField("label", item.label);
       g.writeStringField("description", item.description);
       strings(g, "instance_of", item.instanceOf);
-      strings(g, "aliases", item.aliases);
+      g.writeArrayFieldStart("aliases");
+      for (Map.Entry<String, String> alias : item.aliases.entrySet()) {
+        g.writeStartObject();
+        g.writeStringField("v", alias.getKey());
+        g.writeStringField("s", alias.getValue());
+        g.writeEndObject();
+      }
+      g.writeEndArray();
       g.writeArrayFieldStart("ids");
       for (Identifier id : item.ids) {
         g.writeStartObject();

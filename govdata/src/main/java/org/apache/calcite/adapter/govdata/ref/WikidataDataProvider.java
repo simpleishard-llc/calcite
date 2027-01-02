@@ -35,11 +35,13 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -167,9 +169,18 @@ public class WikidataDataProvider implements DataProvider {
         row.put("instance_of_qids", classes.isEmpty() ? null : String.join(",", classes));
         buffered.add(row);
       } else if ("wikidata_aliases".equals(table)) {
+        Set<String> tickers = new HashSet<String>();
+        for (JsonNode id : item.required("ids")) {
+          if (WikidataFilter.TICKER.equals(id.required("p").asText())) {
+            tickers.add(id.required("v").asText());
+          }
+        }
         for (JsonNode alias : item.required("aliases")) {
           Map<String, Object> row = row(qid);
-          row.put("alias_en", alias.asText());
+          String value = alias.required("v").asText();
+          row.put("alias_en", value);
+          row.put("alias_source", alias.required("s").asText());
+          row.put("alias_kind", WikidataAliasKind.of(value, tickers));
           buffered.add(row);
         }
       } else {

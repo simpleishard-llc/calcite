@@ -2871,8 +2871,10 @@ partitionedTables:
     pattern: "wikidata_items.parquet"
     enabled: "${WIKIDATA_DUMP_DIR:}"
     comment: >
-      Wikidata items used for entity resolution: one row per item (qid) with its English label,
-      English description and instance-of classes. Scope: only items that carry an identifier
+      Wikidata items used for entity resolution: one row per item (qid) with its main name
+      (label_en, e.g. "Amazon", "Chase", "Ford Motor Company"), English description and
+      instance-of classes. To find an item by name, search label_en here and alias_en in
+      wikidata_aliases. Scope: only items that carry an identifier
       joining a column held in this warehouse (LEI, CIK, ticker, ISO country code, FIPS, EIN,
       IPEDS, NCES, Bioguide, FEC, EIA plant or utility, FDIC certificate, EPA FRS, IATA), plus
       United States agencies, universities, colleges, public companies, states, counties,
@@ -2894,7 +2896,8 @@ partitionedTables:
         type: string
         nullable: true
         comment: >
-          English label; null when the item has no English label
+          Main name of the item: the English label, else the label Wikidata holds for many
+          languages at once (language code mul); null when the item has neither
       - name: description_en
         type: string
         nullable: true
@@ -2941,10 +2944,12 @@ partitionedTables:
     pattern: "wikidata_aliases.parquet"
     enabled: "${WIKIDATA_DUMP_DIR:}"
     comment: >
-      English also-known-as names of the items in wikidata_items: one row per (qid, alias_en),
-      e.g. former names, abbreviations and nicknames. The main label is in
-      wikidata_items.label_en and is not repeated here unless Wikidata also lists it as an
-      alias, so search both. Wikidata is community-edited and released under CC0. It is here for
+      Also-known-as values of the items in wikidata_items, from Wikidata's English (en) and
+      multiple-language (mul) aliases: one row per (qid, alias_en), e.g. former names,
+      abbreviations, nicknames, ticker symbols and web domains. Filter on alias_kind to leave
+      out values that are not names. The main name is in wikidata_items.label_en
+      (e.g. "Amazon", "Chase", "Ford Motor Company") and is not repeated here unless Wikidata
+      also lists it as an alias, so search both. Wikidata is community-edited and released under CC0. It is here for
       entity resolution and enrichment (matching names, aliases and identifiers across sources)
       and is NOT an authoritative source for any figure or fact: take facts from the primary
       government tables. Coverage is partial and uneven. Refreshed from the weekly Wikidata JSON
@@ -2960,7 +2965,20 @@ partitionedTables:
         type: string
         nullable: false
         comment: >
-          English alias exactly as Wikidata holds it
+          Alias exactly as Wikidata holds it, from the en or mul aliases
+      - name: alias_source
+        type: string
+        nullable: false
+        comment: >
+          Which Wikidata alias list holds the value: en (English), mul (multiple languages) or
+          both
+      - name: alias_kind
+        type: string
+        nullable: false
+        comment: >
+          Kind of value, first match wins: bracketed (has round or square brackets),
+          web_domain (e.g. ibm.com), ticker (equals a ticker symbol of the item, current or
+          former), short (one or two characters), name (any other value)
 
     source:
       type: http
