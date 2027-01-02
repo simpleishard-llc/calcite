@@ -54,6 +54,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Builds the cross-schema entity-resolution bridge described in {@code entity-resolution-plan.md}
@@ -115,6 +117,78 @@ public class EntityBridgeListener implements TableLifecycleListener {
       + "NOT BETWEEN 2 AND 4))";
 
   private static final String SEC_PERSON_FILTER = "NOT " + SEC_ORG_FILTER;
+
+  /** Legal-form endings of an organization name, as a regex alternation of lowercase words. */
+  private static final String LEGAL_SUFFIXES =
+      "inc|incorporated|llc|corp|corporation|co|company|ltd|limited|llp|lp|plc|pc|pa|partnership";
+
+  /** The two spellings of a national bank's ending, which matching keeps and reads as one. */
+  private static final String NATIONAL_BANK_SUFFIXES = "national association|n a";
+
+  /**
+   * {@link #LEGAL_SUFFIXES} and {@link #NATIONAL_BANK_SUFFIXES} as a name is written: any case,
+   * with or without periods ("L.L.C.", "N.A."), after a space or a comma.
+   */
+  private static final Pattern WRITTEN_SUFFIX = Pattern.compile("(?:\\s*,\\s*|\\s+)(?:"
+      + asWritten(LEGAL_SUFFIXES + "|" + NATIONAL_BANK_SUFFIXES) + ")\\.?\\s*$",
+      Pattern.CASE_INSENSITIVE);
+
+  /** What is not part of a short name: SEC's state tag ("/DE/") and a trailing "(The)". */
+  private static final Pattern NAME_TAG =
+      Pattern.compile("\\s*(?:/[a-z]{2}/?|\\(the\\))\\s*$", Pattern.CASE_INSENSITIVE);
+
+  /** The joiner an ending leaves behind: "Merck &amp; Co" without "Co" is "Merck". */
+  private static final Pattern DANGLING_JOINER =
+      Pattern.compile("(?:[\\s,;&+-]|\\s+and)+$", Pattern.CASE_INSENSITIVE);
+
+  /** A remainder that is no name by itself, so the ending before it is part of the name. */
+  private static final Pattern NOT_A_NAME =
+      Pattern.compile("(?:^(?:the)?|\\sof)$", Pattern.CASE_INSENSITIVE);
+
+  private static String asWritten(String alternation) {
+    StringBuilder out = new StringBuilder();
+    for (String suffix : alternation.split("\\|")) {
+      if (out.length() > 0) {
+        out.append('|');
+      }
+      for (int i = 0; i < suffix.length(); i++) {
+        char c = suffix.charAt(i);
+        if (c == ' ') {
+          out.append("\\.?\\s*");
+        } else {
+          if (i > 0 && suffix.charAt(i - 1) != ' ') {
+            out.append("\\.?");
+          }
+          out.append(c);
+        }
+      }
+    }
+    return out.toString();
+  }
+
+  /**
+   * The organization name without its legal-form endings, otherwise as written:
+   * "ARISTEIA CAPITAL, L.L.C." is "ARISTEIA CAPITAL". For display; matching uses
+   * {@code norm_org_name}.
+   */
+  static String orgShortName(String name) {
+    if (name == null) {
+      return null;
+    }
+    String result = NAME_TAG.matcher(name.trim()).replaceFirst("");
+    while (true) {
+      Matcher suffix = WRITTEN_SUFFIX.matcher(result);
+      if (!suffix.find()) {
+        return result;
+      }
+      String rest = DANGLING_JOINER.matcher(result.substring(0, suffix.start())).replaceFirst("");
+      rest = NAME_TAG.matcher(rest).replaceFirst("");
+      if (NOT_A_NAME.matcher(rest).find()) {
+        return result;
+      }
+      result = rest;
+    }
+  }
 
   /** FAA registrant-type codes, decoded exactly as the faa_aircraft_registry Calcite view does. */
   private static final String FAA_REGISTRANT_TYPE_EXPR =
@@ -1144,6 +1218,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
           row.put(mention.source.canonicalColumn + "_confidence", confidence);
         }
       }
+      row.put("public_role", publicRole(row));
       count++;
       return row;
     }
@@ -1152,6 +1227,31 @@ public class EntityBridgeListener implements TableLifecycleListener {
       // Nothing to release.
     }
   }
+
+  /**
+   * The public roles a canonical person row's IDs show, comma-separated in a fixed order, or null
+   * when it has none of them.
+   */
+  static String publicRole(Map<String, Object> row) {
+    StringBuilder roles = new StringBuilder();
+    for (String[] role : PUBLIC_ROLES) {
+      if (row.get(role[0]) != null) {
+        if (roles.length() > 0) {
+          roles.append(',');
+        }
+        roles.append(role[1]);
+      }
+    }
+    return roles.length() == 0 ? null : roles.toString();
+  }
+
+  /** Person ID column and the public role holding that ID shows. */
+  private static final String[][] PUBLIC_ROLES = {
+      {"officials_member_bioguide_id", "member_of_congress"},
+      {"officials_judge_jid", "judge"},
+      {"fec_candidate_id", "candidate"},
+      {"sec_reporting_person_cik", "insider"}
+  };
 
   /** {@code person_entity_ids}: one row per staged ID. */
   static final class PersonIdIterator implements CloseableRowIterator {
@@ -1247,7 +1347,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         + "regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace("
         + "regexp_replace(fold_accents(lower(x)), '&', ' and ', 'g'), '[.''\u2019]', '', 'g'), "
         + "'[^\\p{L}\\p{M}\\p{N}]+', ' ', 'g')), "
-        + "' (national association|n a)$', ' na'), ' inc$', ' incorporated'), "
+        + "' (" + NATIONAL_BANK_SUFFIXES + ")$', ' na'), ' inc$', ' incorporated'), "
         + "' corp$', ' corporation'), ' co$', ' company'), ' ltd$', ' limited'))");
     // The kind of legal entity a full name's ending states, or NULL when it states none.
     execute(conn,
@@ -1264,15 +1364,14 @@ public class EntityBridgeListener implements TableLifecycleListener {
     // an ownership share ("(100%);") and a trailing "(The)". "A" and "An" stay: "A & E" is a name.
     execute(conn,
         "CREATE OR REPLACE MACRO strip_legal_suffix_once(x) AS (trim(regexp_replace(x, "
-        + "'\\s+(inc|incorporated|llc|corp|corporation|co|company|ltd|limited|llp|lp|plc|pc|pa|"
-        + "partnership)\\s*$', '')))");
+        + "'\\s+(" + LEGAL_SUFFIXES + ")\\s*$', '')))");
     execute(conn,
         "CREATE OR REPLACE MACRO norm_org_name(x) AS (trim(regexp_replace(regexp_replace("
         + "regexp_replace("
         + "strip_legal_suffix_once(strip_legal_suffix_once(strip_legal_suffix_once(trim("
         + "regexp_replace(regexp_replace(regexp_replace(fold_accents(lower(trim(x))), "
         + "'\\((the|[0-9. ]+%)\\)|;', '', 'g'), '&', ' and ', 'g'), '[.,]', '', 'g'))))), "
-        + "'^the +', ''), '\\s+(national association|n a)$', ' na'), '\\s+', ' ', 'g')))");
+        + "'^the +', ''), '\\s+(" + NATIONAL_BANK_SUFFIXES + ")$', ' na'), '\\s+', ' ', 'g')))");
     // SEC filer names carry a state tag ("QUALCOMM INC/DE") that is not part of the name.
     execute(conn,
         "CREATE OR REPLACE MACRO sec_cik_norm_name(x) AS (norm_org_name(regexp_replace("
@@ -1994,6 +2093,7 @@ public class EntityBridgeListener implements TableLifecycleListener {
         result.put(s.canonicalColumn, null);
         result.put(s.canonicalColumn + "_confidence", null);
       }
+      result.put("short_name", orgShortName(canonicalName));
       return result;
     }
 
