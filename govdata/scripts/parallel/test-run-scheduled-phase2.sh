@@ -23,4 +23,6 @@ fake 3; : > "$tmp/errors"; : > "$tmp/w.log"; run_pre_daily_release_phase2 "$tmp/
 [ "$rc" -eq 0 ] && grep -q "gate refused" "$tmp/errors" && ok "refused gate reported, window continues" || bad "gate: rc=$rc $(cat "$tmp/errors")"
 fake 1; : > "$tmp/errors"; : > "$tmp/w.log"; run_pre_daily_release_phase2 "$tmp/w.log" >/dev/null; rc=$?
 [ "$rc" -eq 0 ] && grep -q "failed (exit 1)" "$tmp/errors" && ok "failure reported, window continues" || bad "failure: rc=$rc"
+fake 4; : > "$tmp/errors"; : > "$tmp/w.log"; run_pre_daily_release_phase2 "$tmp/w.log" >/dev/null; rc=$?
+[ "$rc" -eq 0 ] && grep -q "held the release" "$tmp/errors" && ok "held release reported, window continues" || bad "held: rc=$rc $(cat "$tmp/errors")"
 exit $fail

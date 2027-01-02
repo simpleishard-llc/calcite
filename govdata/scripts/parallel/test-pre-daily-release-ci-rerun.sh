@@ -32,7 +32,13 @@ setup() { # fresh scratch repo + bare origin; gh answers run list from a queue o
   git init -q --bare "$tmp/origin.git"
   mkdir -p "$tmp/w/govdata/scripts/parallel" "$tmp/w/govdata/src/main/java" "$tmp/bin" "$tmp/q"
   cd "$tmp/w"; git init -q -b main .; git config user.email t@t; git config user.name t
-  cp "$HERE/pre-daily-release.sh" govdata/scripts/parallel/
+  cp "$HERE/pre-daily-release.sh" "$HERE/release-rule.sh" govdata/scripts/parallel/
+  # a met release rule: a finished clean daily and a published catalog table
+  export RELEASE_RUNS_DIR="$tmp/runs" GOVDATA_R2_SYNC_STATE_DIR="$tmp/state"
+  rm -rf "$tmp/runs" "$tmp/state"; mkdir -p "$tmp/runs/daily-outcome" "$tmp/state" govdata/src/main/resources/duckdb/seed
+  echo drained > "$tmp/runs/daily-outcome/scheduled-daily-20270101-000000"
+  echo 1 > "$tmp/state/.closure-verified-econ-gdp"
+  echo '{"tables":{"s3://b/econ/gdp":{}}}' > govdata/src/main/resources/duckdb/seed/iceberg-schema-cache.json
   mkdir -p .github/workflows; cp "$HERE/../../../.github/workflows/main.yml" .github/workflows/
   cat > gradlew <<G
 #!/usr/bin/env bash

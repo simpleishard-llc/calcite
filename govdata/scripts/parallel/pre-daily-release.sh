@@ -47,6 +47,9 @@
 #   3. release  (phase 2 only) engine-v<next patch> on kenstott/calcite when code changed since the last tag
 #               AND we're about to build a fresh jar for this head_sha (step 4's own gate) —
 #               a release always accompanies the build it corresponds to, not a wall-clock timer.
+#               The release is cut only when release-rule.sh allows it (daily finished, failures
+#               decided, catalog tables published). Otherwise its reasons are logged, no tag or
+#               release is made, the jar is still staged, and the exit status is 4.
 #   4. build    shadowJar from a clean checkout of HEAD, staged over the shared sih-govdata.jar
 #               by atomic rename (JVMs that already loaded classes from the old file keep them).
 #
@@ -573,6 +576,22 @@ dest="$STAGE_DIR/sih-govdata.jar"
 will_build=true
 [ -f "$dest" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$head_sha" ] && will_build=false
 
+# Exit status when the release rule holds the release back.
+EXIT_RELEASE_HELD=4
+release_held=false
+
+# release_rule_met: 0 when release-rule.sh allows a release of $head_sha; its output is logged.
+release_rule_met() {
+  local catalog out rc=0
+  catalog="$(mktemp "${GOVDATA_TMPDIR:-/var/tmp/govdata}/release-catalog.XXXXXX")"
+  git show "$head_sha:$SEED_DIR_REL/iceberg-schema-cache.json" > "$catalog" \
+    || { rm -f "$catalog"; log "ERROR: release rule: the seed catalog of $head_sha cannot be read"; return 1; }
+  out="$("$SCRIPT_DIR/release-rule.sh" "$catalog" 2>&1)" || rc=$?
+  rm -f "$catalog"
+  [ -z "$out" ] || while IFS= read -r line; do log "release rule: $line"; done <<<"$out"
+  return "$rc"
+}
+
 if ! $RELEASE_PHASE; then
   log "phase 1: no release; the release is cut by the end-of-daily --release run"
 elif $release_ok; then
@@ -580,6 +599,9 @@ elif $release_ok; then
   [ -n "$last_tag" ] || { log "ERROR: no engine-v* tag to release after"; exit 1; }
   if git diff --quiet "$last_tag" HEAD -- "${RELEASE_PATHS[@]}"; then
     log "no engine code changed since $last_tag; no release"
+  elif ! release_rule_met; then
+    release_held=true
+    log "ERROR: not releasing: the release rule is not met (reasons above)"
   else
     ver="${last_tag#engine-v}"
     next="${ver%.*}.$(( ${ver##*.} + 1 ))"
@@ -635,13 +657,15 @@ if ! $ci_ok; then
   fi
   exit "$EXIT_CI_GATE"
 fi
+final_rc=0
+! $release_held || final_rc="$EXIT_RELEASE_HELD"
 if ! $will_build; then
   log "the staged jar is already built from $head_sha"
-  exit 0
+  exit "$final_rc"
 fi
 if $DRY_RUN; then
   log "would build shadowJar from $head_sha and stage it at $dest"
-  exit 0
+  exit "$final_rc"
 fi
 
 mkdir -p "$STAGE_DIR"
@@ -650,3 +674,4 @@ build_jar "$head_sha" "$tmp" || { rm -f "$tmp"; exit 1; }
 mv -f "$tmp" "$dest"
 echo "$head_sha" > "$stamp"
 log "staged $dest from $head_sha ($(du -h "$dest" | cut -f1))"
+exit "$final_rc"

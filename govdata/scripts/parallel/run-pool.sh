@@ -669,6 +669,7 @@ declare -A _conflict_logged=()   # slot -> last schema+year conflict message log
 _sec_hold_logged=""        # SEC-family running count a hold was last logged for
 failed_list=()
 deferred_list=()
+unrun_list=()          # Loads that never ran (deferred or too large for the host)
 restart_count=0
 
 # A non-zero worker exit: the sec.gov cool-down code is deferred (retried in the next window, not
@@ -678,6 +679,7 @@ count_unsuccessful_exit() {
   if [ "$exit_code" -eq "$SEC_COOLDOWN_EXIT" ]; then
     ((deferred_count++)) || true
     deferred_list+=("$id")
+    unrun_list+=("$id")
     log_info "$id DEFERRED by sec.gov cool-down (${mins}m): retries in the next window after the marker expires"
   else
     ((failed_count++)) || true
@@ -1034,6 +1036,7 @@ fill_pool() {
       log_info "SKIPPING ${next_id}: needs ${next_foot_mb}MB (heap ${next_heap_mb}MB + ${WORKER_NATIVE_MB}MB native) but the machine offers only ${machine_mb}MB"
       ((done_count++)) || true
       ((failed_count++)) || true
+      unrun_list+=("$next_id")
       if [ "$scan_idx" -eq "$queue_idx" ]; then
         ((queue_idx++)) || true
       fi
@@ -1369,6 +1372,16 @@ echo "=== Pool Complete ==="
 echo "Total: $total  Done: $done_count  Failed: $failed_count  Deferred: $deferred_count  Skipped: $skipped_count  Restarts: $restart_count"
 [ "$deferred_count" -eq 0 ] || echo "Deferred by sec.gov cool-down: ${deferred_list[*]}"
 [ "$skipped_count" -eq 0 ] || echo "Skipped (slot runs none of the requested tables): ${skipped_list[*]}"
+# How the queue ended, for release-rule.sh. Written only here, once the queue has drained: a pool that
+# was cut off or crashed leaves the file without its "drained" line.
+if [ -n "${POOL_OUTCOME_FILE:-}" ]; then
+  {
+    echo drained
+    for _w in ${failed_list[@]+"${failed_list[@]}"}; do echo "failed $_w"; done
+    for _w in ${unrun_list[@]+"${unrun_list[@]}"}; do echo "unrun $_w"; done
+  } > "$POOL_OUTCOME_FILE.tmp"
+  mv -f "$POOL_OUTCOME_FILE.tmp" "$POOL_OUTCOME_FILE"
+fi
 if [ "$failed_count" -gt 0 ]; then
   echo "Failed workers: ${failed_list[*]}"
   # Exit 2 == "queue fully drained, but N workers failed after their in-pool

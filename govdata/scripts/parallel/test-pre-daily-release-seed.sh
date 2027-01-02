@@ -18,7 +18,13 @@ setup() { # fresh scratch repo + bare origin
   git init -q --bare "$tmp/origin.git"
   mkdir -p "$tmp/w/govdata/scripts/parallel" "$tmp/w/govdata/src/main/resources/duckdb/seed" "$tmp/bin"
   cd "$tmp/w"; git init -q -b main .; git config user.email t@t; git config user.name t
-  cp "$HERE/pre-daily-release.sh" govdata/scripts/parallel/
+  cp "$HERE/pre-daily-release.sh" "$HERE/release-rule.sh" govdata/scripts/parallel/
+  # a met release rule: a finished clean daily and a published catalog table
+  export RELEASE_RUNS_DIR="$tmp/runs" GOVDATA_R2_SYNC_STATE_DIR="$tmp/state"
+  rm -rf "$tmp/runs" "$tmp/state"; mkdir -p "$tmp/runs/daily-outcome" "$tmp/state" govdata/src/main/resources/duckdb/seed
+  echo drained > "$tmp/runs/daily-outcome/scheduled-daily-20270101-000000"
+  echo 1 > "$tmp/state/.closure-verified-econ-gdp"
+  echo '{"tables":{"s3://b/econ/gdp":{}}}' > govdata/src/main/resources/duckdb/seed/iceberg-schema-cache.json
   mkdir -p .github/workflows; cp "$HERE/../../../.github/workflows/main.yml" .github/workflows/
   cat > gradlew <<G
 #!/usr/bin/env bash
@@ -63,6 +69,12 @@ setup; stub_seed 10 0; head0=$(git -C "$tmp/w" rev-parse HEAD); run
 [ ! -s "$tmp/seed-builds.log" ] && ok "unchanged model: seed not built" || bad "unchanged model: seed built"
 [ "$(git -C "$tmp/w" rev-parse HEAD)" = "$head0" ] && ok "unchanged model: no commit" || bad "unchanged model: commit made"
 grep -q "INFO: seed not rebuilt" "$tmp/out.log" && ok "unchanged model: reported as INFO" || bad "unchanged model: no INFO line"
+
+# release rule not met (the daily did not finish): no tag, the jar is still staged, exit 4
+setup; stub_seed 0 0; : > "$tmp/runs/daily-outcome/scheduled-daily-20270101-000000"; run
+[ "$(cat "$tmp/rc")" -eq 4 ] && grep -q "release rule: .*did not run every load" "$tmp/out.log" && ok "rule not met: exit 4 with the reason" || bad "rule: rc=$(cat "$tmp/rc") $(tail -5 "$tmp/out.log")"
+[ -z "$(git -C "$tmp/w" tag -l engine-v0.1.1)" ] && ! grep -q "release create" "$tmp/gh.log" && ok "rule not met: no tag, no release" || bad "rule not met: released"
+[ "$(cat "$tmp/w/govdata/build/libs/sih-govdata.jar.commit" 2>/dev/null)" = "$(git -C "$tmp/w" rev-parse HEAD)" ] && ok "rule not met: jar still staged" || bad "rule not met: jar not staged"
 
 # 2. model changed: seed built, committed, pushed; release + staged jar at the new commit
 setup; stub_seed 0 0; head0=$(git -C "$tmp/w" rev-parse HEAD); run
