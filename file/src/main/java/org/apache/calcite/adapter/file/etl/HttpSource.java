@@ -776,9 +776,10 @@ public class HttpSource implements DataSource {
         try {
           response = executeRequest(url, pageParams, variables, null);
         } catch (IOException e) {
-          // HTTP 400 during pagination means skip/offset limit exceeded; KEYSET pages have no
-          // such window, so there it is a rejected request
+          // HTTP 400 during pagination means skip/offset limit exceeded. KEYSET pages and a
+          // joined cursor have no offset window, so there a 400 is a failed request.
           if (pagination.getType() != HttpSourceConfig.PaginationType.KEYSET
+              && pagination.getCursorJoin() == null
               && e.getMessage() != null && e.getMessage().startsWith("HTTP 400")) {
             LOGGER.info("Pagination stopped at offset={}: results window limit reached",
                 offset);
@@ -843,15 +844,16 @@ public class HttpSource implements DataSource {
             JsonNode root = mapper.readTree(rawResponse);
             String cursorPath = pagination.getCursorPath();
             if (cursorPath != null && !cursorPath.isEmpty()) {
-              // navigateToPath handles a bare key as before and also a dotted path
-              // (e.g. "pagination.nextPageOffset"); a missing path yields an empty node.
-              JsonNode cursorNode = navigateToPath(root, cursorPath);
-              String nextCursor = cursorNode.asText(null);
-              if (nextCursor == null || nextCursor.isEmpty()) {
+              String next = nextCursor(root, pagination);
+              if (next == null && pagination.getCursorJoin() != null) {
+                throw new IllegalStateException("No cursor array at " + cursorPath
+                    + " on a page that holds records");
+              }
+              if (next == null || next.isEmpty()) {
                 hasMore = false;
                 writeMergedCache();
               } else {
-                cursor = nextCursor;
+                cursor = next;
               }
             }
           } catch (Exception e) {
@@ -3579,6 +3581,30 @@ public class HttpSource implements DataSource {
   }
 
   /**
+   * Returns the cursor a query-cursor response hands to the next request, or null when it has
+   * none. A dotted {@code cursorPath} is followed; with {@code cursorJoin} the array found there
+   * is joined into one value.
+   */
+  private String nextCursor(JsonNode root, HttpSourceConfig.PaginationConfig pagination) {
+    JsonNode node = navigateToPath(root, pagination.getCursorPath());
+    String join = pagination.getCursorJoin();
+    if (join == null) {
+      return node.asText(null);
+    }
+    if (!node.isArray() || node.size() == 0) {
+      return null;
+    }
+    StringBuilder cursor = new StringBuilder();
+    for (JsonNode element : node) {
+      if (cursor.length() > 0) {
+        cursor.append(join);
+      }
+      cursor.append(element.asText());
+    }
+    return cursor.toString();
+  }
+
+  /**
    * Navigates to a JSON path (simple dot or bracket notation).
    */
   private JsonNode navigateToPath(JsonNode root, String path) {
@@ -3608,6 +3634,9 @@ public class HttpSource implements DataSource {
         int endBracket = part.indexOf(']');
         String indexStr = part.substring(bracketIdx + 1, endBracket);
         int index = Integer.parseInt(indexStr);
+        if (current != null && index < 0) {
+          index += current.size();
+        }
         current = current != null ? current.get(index) : null;
       } else {
         current = current.get(part);
@@ -4618,7 +4647,7 @@ public class HttpSource implements DataSource {
               page = normalizeRecords(parseResponse(body), variables).iterator();
               offset += pagination.getPageSize();
               if (pagination.getType() == HttpSourceConfig.PaginationType.CURSOR && !bodyCursor) {
-                cursor = OBJECT_MAPPER.readTree(raw).path(pagination.getCursorPath()).asText(null);
+                cursor = nextCursor(OBJECT_MAPPER.readTree(raw), pagination);
               } else if (pagination.getType() == HttpSourceConfig.PaginationType.KEYSET) {
                 JsonNode last = OBJECT_MAPPER.readTree(raw);
                 cursor = last.path(last.size() - 1).path(pagination.getCursorPath()).asText(null);
