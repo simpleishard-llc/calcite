@@ -31,8 +31,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -83,6 +85,10 @@ import java.util.regex.Pattern;
  * on {@code water.usgs.gov} are fetched directly. A DOI redirect is followed only as far as the
  * ScienceBase item URL, which carries the item id.
  *
+ * <p>Each file's raw-cache key carries its revision — the ScienceBase listing's upload time and
+ * size, or the {@code Last-Modified} and {@code Content-Length} of a {@code water.usgs.gov} file —
+ * so a run downloads only the files that are new or have changed.
+ *
  * <p>The table has no {@code year} dimension: one run fetches every year the source
  * currently publishes and partitions by each row's own {@code year} column, the same
  * pattern {@code ers_farm_income} uses for the same reason — a multi-vintage source with
@@ -127,22 +133,42 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
 
     ScienceBaseClient scienceBase = clients.apply(config.getSource().getParameters());
 
-    List<String> dataFileUrls = resolveDataFileUrls(landingUrl, userAgent, scienceBase);
-    if (dataFileUrls.isEmpty()) {
+    List<DataFile> dataFiles = resolveDataFiles(landingUrl, userAgent, scienceBase);
+    if (dataFiles.isEmpty()) {
       throw new IOException("USGS pesticide use: no county-level data files resolved from "
           + landingUrl);
     }
     LOGGER.info("USGS pesticide use: resolved {} county-level data file(s) from {}",
-        dataFileUrls.size(), landingUrl);
+        dataFiles.size(), landingUrl);
 
-    return new MultiFileRowIterator(dataFileUrls, userAgent, scienceBase, rawCache);
+    return new MultiFileRowIterator(dataFiles, userAgent, scienceBase, rawCache);
+  }
+
+  @Override public boolean isCacheKeyedByRevision() {
+    return true;
+  }
+
+  /** One data file: where it is fetched from, and the cache key naming its current revision. */
+  static final class DataFile {
+    final String url;
+    final String cacheKey;
+
+    DataFile(String url, String revision) {
+      this.url = url;
+      try {
+        this.cacheKey = url + (url.indexOf('?') < 0 ? '?' : '&') + "revision="
+            + URLEncoder.encode(revision, "UTF-8");
+      } catch (UnsupportedEncodingException e) {
+        throw new IllegalStateException("UTF-8 unavailable", e);
+      }
+    }
   }
 
   // ---------------------------------------------------------------------
   // Discovery: landing page -> ordered list of tab-delimited data file URLs
   // ---------------------------------------------------------------------
 
-  private List<String> resolveDataFileUrls(String landingUrl, String userAgent,
+  private List<DataFile> resolveDataFiles(String landingUrl, String userAgent,
       ScienceBaseClient scienceBase) throws IOException {
     String html = getText(landingUrl, userAgent);
     String lower = html.toLowerCase(Locale.ROOT);
@@ -158,25 +184,45 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
     }
     String section = html.substring(start, end);
 
-    List<String> fileUrls = new ArrayList<String>();
+    List<DataFile> dataFiles = new ArrayList<DataFile>();
     Matcher m = HREF.matcher(section);
     while (m.find()) {
       String href = m.group(1);
       String lowerHref = href.toLowerCase(Locale.ROOT);
       if (lowerHref.endsWith(".txt")) {
-        fileUrls.add(URI.create(landingUrl).resolve(href).toString());
+        String fileUrl = URI.create(landingUrl).resolve(href).toString();
+        dataFiles.add(new DataFile(fileUrl, headRevision(fileUrl, userAgent)));
       } else if (lowerHref.startsWith("https://doi.org/") || lowerHref.startsWith("http://doi.org/")) {
-        fileUrls.addAll(resolveDoiToDataFiles(href, userAgent, scienceBase));
+        dataFiles.addAll(resolveDoiToDataFiles(href, userAgent, scienceBase));
       } else {
         LOGGER.debug("USGS pesticide use: ignoring unrecognized link in county-level section: {}",
             href);
       }
     }
-    return fileUrls;
+    return dataFiles;
   }
 
-  /** Follows a doi.org redirect to its ScienceBase item, then returns that item's data file URL(s). */
-  private List<String> resolveDoiToDataFiles(String doiUrl, String userAgent,
+  /** The revision of a directly served file, from the headers of a HEAD request. */
+  private static String headRevision(String url, String userAgent) throws IOException {
+    HttpURLConnection conn = connectWithRetry(url, userAgent, "HEAD", 60000, true);
+    try {
+      int code = conn.getResponseCode();
+      if (code < 200 || code >= 300) {
+        throw new IOException("USGS pesticide use: HTTP " + code + " for " + url);
+      }
+      String lastModified = conn.getHeaderField("Last-Modified");
+      String length = conn.getHeaderField("Content-Length");
+      if (lastModified == null || length == null) {
+        throw new IOException("USGS pesticide use: no Last-Modified and Content-Length for " + url);
+      }
+      return lastModified + '/' + length;
+    } finally {
+      conn.disconnect();
+    }
+  }
+
+  /** Follows a doi.org redirect to its ScienceBase item, then returns that item's data file(s). */
+  private List<DataFile> resolveDoiToDataFiles(String doiUrl, String userAgent,
       ScienceBaseClient scienceBase) throws IOException {
     String resolvedUrl = followRedirect(doiUrl, userAgent);
     Matcher idMatch = SCIENCEBASE_ITEM_ID.matcher(resolvedUrl);
@@ -187,8 +233,14 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
     String itemId = idMatch.group(1);
     String apiUrl = "https://www.sciencebase.gov/catalog/item/" + itemId + "?format=json&fields=files";
     String json = scienceBase.fetchText(apiUrl);
+    return itemDataFiles(json, itemId, doiUrl);
+  }
+
+  /** The data {@code .txt} files of a ScienceBase item listing. */
+  static List<DataFile> itemDataFiles(String json, String itemId, String doiUrl)
+      throws IOException {
     JsonNode files = MAPPER.readTree(json).path("files");
-    List<String> dataFiles = new ArrayList<String>();
+    List<DataFile> dataFiles = new ArrayList<DataFile>();
     if (files.isArray()) {
       for (JsonNode f : files) {
         String name = f.path("name").asText("");
@@ -196,10 +248,14 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
         // Skip metadata/version-history sidecar files; keep only the data table(s).
         if (lowerName.endsWith(".txt") && !lowerName.startsWith("metadata")
             && !lowerName.startsWith("version_history")) {
-          String downloadUri = f.path("downloadUri").asText(null);
-          if (downloadUri != null) {
-            dataFiles.add(downloadUri);
+          String downloadUri = f.path("downloadUri").asText("");
+          String uploaded = f.path("dateUploaded").asText("");
+          long size = f.path("size").asLong(-1L);
+          if (downloadUri.isEmpty() || uploaded.isEmpty() || size < 0) {
+            throw new IOException("USGS pesticide use: ScienceBase item " + itemId + " file "
+                + name + " lacks downloadUri, dateUploaded or size");
           }
+          dataFiles.add(new DataFile(downloadUri, uploaded + '/' + size));
         }
       }
     }
@@ -245,15 +301,15 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
   // Row parsing: one shared tab-delimited schema across every file
   // ---------------------------------------------------------------------
 
-  /** Lazily concatenates rows from each file in {@code fileUrls}, one open reader at a time. */
+  /** Lazily concatenates rows from each file in {@code files}, one open reader at a time. */
   private static final class MultiFileRowIterator implements Iterator<Map<String, Object>> {
     /**
-     * Each discovered file is its own entry, keyed by its URL. The listing they came from
+     * Each discovered file is its own entry, keyed by its URL and revision. The listing they came from
      * stays uncached: freezing that would pin the table to whatever was listed on the first
      * run, and the discovery step is the part that has to stay live.
      */
     private final RawCache rawCache;
-    private final List<String> fileUrls;
+    private final List<DataFile> files;
     private final String userAgent;
     private final ScienceBaseClient scienceBase;
     private int fileIndex;
@@ -263,9 +319,9 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
     private Map<String, Object> nextRow;
     private boolean done;
 
-    MultiFileRowIterator(List<String> fileUrls, String userAgent, ScienceBaseClient scienceBase,
+    MultiFileRowIterator(List<DataFile> files, String userAgent, ScienceBaseClient scienceBase,
         RawCache rawCache) {
-      this.fileUrls = fileUrls;
+      this.files = files;
       this.userAgent = userAgent;
       this.scienceBase = scienceBase;
       this.rawCache = rawCache;
@@ -303,17 +359,18 @@ public class UsgsPesticideCountyUseProvider implements CachingDataProvider {
     }
 
     private boolean openNextFile() throws IOException {
-      if (fileIndex >= fileUrls.size()) {
+      if (fileIndex >= files.size()) {
         return false;
       }
-      currentUrl = fileUrls.get(fileIndex++);
+      DataFile file = files.get(fileIndex++);
+      currentUrl = file.url;
       LOGGER.info("USGS pesticide use: streaming {}", currentUrl);
       // Read through the cache, but keep this provider's own fetch as the miss path: USGS
       // is served only to a self-identifying User-Agent, and ScienceBase only to a browser.
       final String fileUrl = currentUrl;
       final String ua = userAgent;
       reader = new BufferedReader(new InputStreamReader(
-          rawCache.openStream(fileUrl, () -> ScienceBaseBrowserSession.serves(fileUrl)
+          rawCache.openStream(file.cacheKey, () -> ScienceBaseBrowserSession.serves(fileUrl)
               ? scienceBase.openStream(fileUrl)
               : openWithUserAgent(fileUrl, ua)),
           StandardCharsets.UTF_8));
