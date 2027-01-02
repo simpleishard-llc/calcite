@@ -132,4 +132,14 @@ class CensusApiClientRetryTest {
 
     assertEquals(1, client.urls.size());
   }
+
+  @Test void responseMissingARequestedColumnIsNotCached(@TempDir Path tempDir) {
+    ScriptedClient client = new ScriptedClient(tempDir, url -> null);
+
+    assertThrows(IOException.class, () -> client.getAcsData(2024, "B19013_001E", "state:*"));
+    assertThrows(IOException.class, () -> client.getAcsData(2024, "B19013_001E", "state:*"));
+
+    assertEquals(2, client.count("B19013_001E"));
+  }
+
 }
