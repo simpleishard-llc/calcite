@@ -424,6 +424,7 @@ public class EtlPipeline {
     // The same count for the parallel batch paths, in completion order across threads.
     final AtomicInteger parallelConsecutiveFailures = new AtomicInteger();
     final HostOutageLimit hostOutage = new HostOutageLimit();
+    final FailedUnitRetry failedUnits = new FailedUnitRetry();
     List<String> errors = new ArrayList<String>();
 
     MemorySnapshot startSnap = MemorySnapshot.capture("pipeline_start");
@@ -1367,9 +1368,11 @@ public class EtlPipeline {
                     parallelConsecutiveFailures.set(0);
                     if (e instanceof CircuitOpenSkipException) {
                       CircuitOpenSkipException open = (CircuitOpenSkipException) e;
-                      partErrors.add(
-                          PartialPartitionGuard.circuitOpenError(
-                              String.valueOf(currentBatch), open, variables));
+                      String openError = PartialPartitionGuard.circuitOpenError(
+                          String.valueOf(currentBatch), open, variables);
+                      partErrors.add(openError);
+                      failedUnits.add(singleUnit(cfgFinal, variables), currentBatch, openError,
+                          open, true);
                       if (hostOutage.record(open) && partHostDown.compareAndSet(null, open)) {
                         LOGGER.error("Aborting table '{}': {}", pipelineNameFinal, open.getMessage());
                         synchronized (writeLock) {
@@ -1399,6 +1402,8 @@ public class EtlPipeline {
                         String.format("Batch %d (partition %d/%d) failed: %s (fetch=%s)", currentBatch, piFinal + 1, partCountFinal, e.getMessage(), variables);
                     LOGGER.error(errorMsg, e);
                     partErrors.add(errorMsg);
+                    failedUnits.add(singleUnit(cfgFinal, variables), currentBatch, errorMsg, e,
+                        isSkipAction(e, cfgFinal));
                     if (reachesFailureLimit(parallelConsecutiveFailures, e, maxConsecutiveFailures)
                         && partUnreachable.compareAndSet(null, e)) {
                       LOGGER.error("Aborting table '{}': {} consecutive failures — "
@@ -1531,9 +1536,11 @@ public class EtlPipeline {
                 consecutiveFailures = 0;
                 if (e instanceof CircuitOpenSkipException) {
                   CircuitOpenSkipException open = (CircuitOpenSkipException) e;
-                  errors.add(
-                      PartialPartitionGuard.circuitOpenError(
-                          String.valueOf(processedCount), open, variables));
+                  String openError = PartialPartitionGuard.circuitOpenError(
+                      String.valueOf(processedCount), open, variables);
+                  errors.add(openError);
+                  failedUnits.add(singleUnit(config, variables), processedCount, openError,
+                      open, true);
                   if (hostOutage.record(open)) {
                     incrementalTracker.invalidateTableCompletion(pipelineName);
                     throw HostOutageLimit.failure(open, neededCount - processedCount);
@@ -1558,6 +1565,8 @@ public class EtlPipeline {
                         processedCount, pi + 1, partCount, e.getMessage(), variables);
                 LOGGER.error(errorMsg, e);
                 errors.add(errorMsg);
+                failedUnits.add(singleUnit(config, variables), processedCount, errorMsg, e,
+                    isSkipAction(e, config));
                 incrementalTracker.invalidateTableCompletion(pipelineName);
 
                 if (consecutiveFailures >= maxConsecutiveFailures) {
@@ -1725,9 +1734,10 @@ public class EtlPipeline {
                   parallelConsecutiveFailures.set(0);
                   if (e instanceof CircuitOpenSkipException) {
                     CircuitOpenSkipException open = (CircuitOpenSkipException) e;
-                    parallelErrors.add(
-                        PartialPartitionGuard.circuitOpenError(
-                            String.valueOf(currentBatch), open, unit.getFetchVariables()));
+                    String openError = PartialPartitionGuard.circuitOpenError(
+                        String.valueOf(currentBatch), open, unit.getFetchVariables());
+                    parallelErrors.add(openError);
+                    failedUnits.add(unit, currentBatch, openError, open, true);
                     if (hostOutage.record(open) && unitHostDown.compareAndSet(null, open)) {
                       LOGGER.error("Aborting table '{}': {}", pipelineNameFinal, open.getMessage());
                       synchronized (writeLock) {
@@ -1758,6 +1768,7 @@ public class EtlPipeline {
                       String.format("Batch %d/%d failed: %s (fetch=%s)", currentBatch, unitCountFinal, e.getMessage(), unit.getFetchVariables());
                   LOGGER.error(errorMsg, e);
                   parallelErrors.add(errorMsg);
+                  failedUnits.add(unit, currentBatch, errorMsg, e, isSkipAction(e, cfgFinal));
                   if (reachesFailureLimit(parallelConsecutiveFailures, e, maxConsecutiveFailures)
                       && unitUnreachable.compareAndSet(null, e)) {
                     LOGGER.error("Aborting table '{}': {} consecutive failures — "
@@ -1916,9 +1927,10 @@ public class EtlPipeline {
               consecutiveFailures = 0;
               if (e instanceof CircuitOpenSkipException) {
                 CircuitOpenSkipException open = (CircuitOpenSkipException) e;
-                errors.add(
-                    PartialPartitionGuard.circuitOpenError(
-                        String.valueOf(processedCount), open, unit.getFetchVariables()));
+                String openError = PartialPartitionGuard.circuitOpenError(
+                    String.valueOf(processedCount), open, unit.getFetchVariables());
+                errors.add(openError);
+                failedUnits.add(unit, processedCount, openError, open, true);
                 if (hostOutage.record(open)) {
                   incrementalTracker.invalidateTableCompletion(pipelineName);
                   throw HostOutageLimit.failure(open, unitCount - processedCount);
@@ -1964,6 +1976,7 @@ public class EtlPipeline {
                 LOGGER.error(errorMsg, e);
               }
               errors.add(errorMsg);
+              failedUnits.add(unit, processedCount, errorMsg, e, isSkipAction(e, config));
               incrementalTracker.invalidateTableCompletion(pipelineName);
 
               if (consecutiveFailures >= maxConsecutiveFailures) {
@@ -2070,6 +2083,24 @@ public class EtlPipeline {
       // previously committed rows. Fail the run instead: nothing is committed, the tracker marks
       // stay unapplied, and the next run retries against an intact table.
       if (PartialPartitionGuard.applies(config)) {
+        final EtlPipelineConfig retryConfig = config;
+        final DataSource retrySource = dataSource;
+        final MaterializationWriter retryWriter = writer;
+        final String retryName = pipelineName;
+        FailedUnitRetry.Result retried =
+            failedUnits.run(pipelineName, errors, processedCount, failedUnitRetryDelaysMs(),
+                config.getSource() == null ? null : config.getSource().getRateLimit(),
+                new FailedUnitRetry.Attempt() {
+                  @Override public long run(FetchUnit unit, int batch) throws IOException {
+                    return processSingleBatch(retryConfig, unit, retrySource, retryWriter, batch,
+                        retryName);
+                  }
+                });
+        totalRows += retried.rows;
+        successfulBatches += retried.succeeded;
+        failedBatches -= retried.unfailed;
+        skippedBatches += retried.skipped - retried.unskipped;
+
         List<String> blocking = PartialPartitionGuard.commitBlockingErrors(errors);
         if (!blocking.isEmpty()) {
           throw new IOException("Pipeline '" + pipelineName + "' has " + blocking.size()
@@ -2519,15 +2550,17 @@ public class EtlPipeline {
    * <p>Note: the partitioned path never sets {@code backfill_period} in practice today,
    * so enrichment is a no-op for all existing CUSTOM-dimension tables.
    */
+  /** The fetch unit of one combination, its fetch variables carrying the period bounds. */
+  private static FetchUnit singleUnit(EtlPipelineConfig config, Map<String, String> variables) {
+    return new FetchUnit(enrichWithPeriodBounds(variables, config.getBackfillPeriod()),
+        Collections.<Map<String, String>>singletonList(variables));
+  }
+
   private long processSingleBatch(EtlPipelineConfig config, Map<String, String> variables,
       DataSource dataSource, MaterializationWriter writer,
       int processedCount, String pipelineName) throws IOException {
-    // Enrich the single combo at backfillPeriod — same as the old top-of-method enrichment.
-    Map<String, String> fetchVars = enrichWithPeriodBounds(variables, config.getBackfillPeriod());
-    List<Map<String, String>> single =
-        Collections.<Map<String, String>>singletonList(variables);
-    FetchUnit unit = new FetchUnit(fetchVars, single);
-    return processSingleBatch(config, unit, dataSource, writer, processedCount, pipelineName);
+    return processSingleBatch(config, singleUnit(config, variables), dataSource, writer,
+        processedCount, pipelineName);
   }
 
   /**
@@ -2992,6 +3025,7 @@ public class EtlPipeline {
           }
         }
 
+        fetchUnit.accept();
         if (partitionCompletion != null && !writtenByDataWriter) {
           publishIfComplete(fetchUnit, (IcebergMaterializationWriter) writer, pipelineName);
         }
@@ -3557,6 +3591,20 @@ public class EtlPipeline {
     }
 
     return errorHandling.getApiErrorAction();
+  }
+
+  /** Whether the run counts a unit that failed with {@code e} as skipped rather than failed. */
+  private static boolean isSkipAction(Exception e, EtlPipelineConfig config) {
+    return determineErrorAction(e, config.getErrorHandling())
+        == EtlPipelineConfig.ErrorHandlingConfig.ErrorAction.SKIP;
+  }
+
+  /**
+   * The wait before each end-of-run pass over the units that failed (see
+   * {@link FailedUnitRetry}). Overridable by tests.
+   */
+  protected long[] failedUnitRetryDelaysMs() {
+    return new long[] {120_000L, 300_000L};
   }
 
   /**
@@ -5175,6 +5223,8 @@ public class EtlPipeline {
     private final Map<String, String> fetchVariables;
     /** Fine combos whose tracker entries are updated after a successful write. */
     private final List<Map<String, String>> combosToMark;
+    /** Set once the writer has taken this unit's rows. */
+    private volatile boolean accepted;
 
     FetchUnit(Map<String, String> fetchVariables, List<Map<String, String>> combosToMark) {
       this.fetchVariables = fetchVariables;
@@ -5191,6 +5241,14 @@ public class EtlPipeline {
 
     boolean isCoalesced() {
       return combosToMark.size() > 1;
+    }
+
+    boolean isAccepted() {
+      return accepted;
+    }
+
+    void accept() {
+      accepted = true;
     }
   }
 
