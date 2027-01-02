@@ -11322,7 +11322,7 @@ partitionedTables:
       - name: sex
         type: string
         nullable: true
-        comment: Sex dimension (BTSX / MLE / FMLE) when the indicator is sex-disaggregated
+        comment: Sex dimension (SEX_BTSX = both sexes, SEX_MLE, SEX_FMLE); null when the indicator is not sex-disaggregated
       - name: dimension
         type: string
         nullable: true
@@ -15812,7 +15812,7 @@ views:
         MAX(CASE WHEN indicator_code = 'UHC_INDEX_REPORTED' THEN value_numeric END) AS uhc_service_index
       FROM who_gho_indicators
       WHERE is_aggregate = FALSE
-        AND (sex = 'BTSX' OR sex IS NULL)
+        AND (sex = 'SEX_BTSX' OR sex IS NULL)
       GROUP BY country_code, year
 
   - name: drug_profile
