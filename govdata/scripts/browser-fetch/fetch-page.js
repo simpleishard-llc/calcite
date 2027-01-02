@@ -46,6 +46,11 @@ const NAV_ATTEMPTS = 4;
 const NAV_TIMEOUT_MS = 30000;
 const NAV_RETRY_DELAY_MS = 5000;
 
+// A 5xx answer to a later fetch is retried too, after a pause that grows with each attempt and is
+// never shorter than the request delay. No other status is retried.
+const FETCH_ATTEMPTS = 4;
+const FETCH_RETRY_DELAY_MS = 15000;
+
 async function loadEntryPage(page) {
   for (let attempt = 1; ; attempt++) {
     let resp = null;
@@ -114,39 +119,47 @@ async function main() {
         await new Promise(r => setTimeout(r, wait));
       }
       const toFile = request.toFile !== undefined;
-      if (toFile) {
-        outFile = fs.openSync(request.toFile, 'w');
-        outBytes = 0;
-      }
-      try {
-        reply = await page.evaluate(async (u, bin, stream) => {
-          const base64 = bytes => {
-            let s = '';
-            for (let i = 0; i < bytes.length; i += 8192) {
-              s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-            }
-            return btoa(s);
-          };
-          const res = await fetch(u, {credentials: 'same-origin'});
-          if (res.status !== 200) {
-            return {status: res.status};
-          }
-          if (stream) {
-            const reader = res.body.getReader();
-            for (let part = await reader.read(); !part.done; part = await reader.read()) {
-              await window.writeChunk(base64(part.value));
-            }
-            return {status: 200};
-          }
-          if (!bin) {
-            return {status: 200, text: await res.text()};
-          }
-          return {status: 200, base64: base64(new Uint8Array(await res.arrayBuffer()))};
-        }, url, binary, toFile);
-      } finally {
+      for (let attempt = 1; ; attempt++) {
         if (toFile) {
-          fs.closeSync(outFile);
+          outFile = fs.openSync(request.toFile, 'w');
+          outBytes = 0;
         }
+        try {
+          reply = await page.evaluate(async (u, bin, stream) => {
+            const base64 = bytes => {
+              let s = '';
+              for (let i = 0; i < bytes.length; i += 8192) {
+                s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+              }
+              return btoa(s);
+            };
+            const res = await fetch(u, {credentials: 'same-origin'});
+            if (res.status !== 200) {
+              return {status: res.status};
+            }
+            if (stream) {
+              const reader = res.body.getReader();
+              for (let part = await reader.read(); !part.done; part = await reader.read()) {
+                await window.writeChunk(base64(part.value));
+              }
+              return {status: 200};
+            }
+            if (!bin) {
+              return {status: 200, text: await res.text()};
+            }
+            return {status: 200, base64: base64(new Uint8Array(await res.arrayBuffer()))};
+          }, url, binary, toFile);
+        } finally {
+          if (toFile) {
+            fs.closeSync(outFile);
+          }
+        }
+        if (!(reply.status >= 500) || attempt >= FETCH_ATTEMPTS) {
+          break;
+        }
+        process.stderr.write(url + ' answered HTTP ' + reply.status + ', attempt ' + attempt + ' of '
+            + FETCH_ATTEMPTS + '\n');
+        await new Promise(r => setTimeout(r, Math.max(delayMs, FETCH_RETRY_DELAY_MS * attempt)));
       }
       if (toFile) {
         reply.bytes = outBytes;
