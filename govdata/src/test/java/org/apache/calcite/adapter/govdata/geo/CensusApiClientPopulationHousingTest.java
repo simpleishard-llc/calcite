@@ -22,9 +22,12 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 
+import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for {@link CensusApiClient#parsePopulationHousingResponse}, the join-by-geography-
@@ -99,25 +102,26 @@ class CensusApiClientPopulationHousingTest {
     assertThat(result.get("00603")[1], is(600));
   }
 
-  @Test void malformedHeaderReturnsEmptyMapWithoutThrowing(@TempDir Path tempDir) throws IOException {
+  @Test void unexpectedHeaderIsAnError(@TempDir Path tempDir) throws IOException {
     JsonNode response = acsResponse(
         "[\"NAME\",\"state\"]",
         "[\"Nowhere\",\"99\"]");
 
-    Map<String, int[]> result =
-        client(tempDir).parsePopulationHousingResponse(response, "place", "state");
-
-    assertThat(result.size(), is(0));
+    IOException e =
+        assertThrows(IOException.class,
+            () -> client(tempDir).parsePopulationHousingResponse(response, "place", "state"));
+    assertThat(e.getMessage(), containsString("Unexpected ACS response header"));
   }
 
-  @Test void emptyOrShortResponseReturnsEmptyMap(@TempDir Path tempDir) {
-    Map<String, int[]> onlyHeader =
-        client(tempDir).parsePopulationHousingResponse(
-            MAPPER.createArrayNode(), "zip code tabulation area", null);
-    assertThat(onlyHeader.size(), is(0));
+  @Test void responseWithoutDataRowsIsAnError(@TempDir Path tempDir) throws IOException {
+    JsonNode onlyHeader =
+        acsResponse("[\"B01003_001E\",\"B25001_001E\",\"zip code tabulation area\"]");
 
-    Map<String, int[]> nullResponse =
-        client(tempDir).parsePopulationHousingResponse(null, "zip code tabulation area", null);
-    assertThat(nullResponse.size(), is(0));
+    assertThrows(IOException.class,
+        () -> client(tempDir).parsePopulationHousingResponse(
+            onlyHeader, "zip code tabulation area", null));
+    assertThrows(IOException.class,
+        () -> client(tempDir).parsePopulationHousingResponse(
+            null, "zip code tabulation area", null));
   }
 }

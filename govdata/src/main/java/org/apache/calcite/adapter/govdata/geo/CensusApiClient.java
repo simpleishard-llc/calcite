@@ -39,8 +39,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -632,6 +634,9 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
     // Make API request with rate limiting
     JsonNode response = makeApiRequest(url);
 
+    // Only a response carrying the requested columns and at least one row is cached
+    requireAcsRows(response, variables);
+
     // Cache the response
     byte[] jsonBytes = objectMapper.writeValueAsBytes(response);
     storageProvider.writeFile(cacheFilePath, jsonBytes);
@@ -652,214 +657,20 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
     return response;
   }
 
-  /**
-   * Get data from Decennial Census.
-   *
-   * @param year Census year (2010 or 2020)
-   * @param variables Variables to retrieve
-   * @param geography Geographic level
-   * @return JSON response from Census API
-   */
-  public JsonNode getDecennialData(int year, String variables, String geography) throws IOException {
-    return getDecennialData(year, variables, geography, null);
-  }
-
-  /**
-   * Get decennial census data with specific dataset.
-   *
-   * @param year Census year
-   * @param variables Comma-separated list of variables
-   * @param geography Geographic filter
-   * @param preferredDataset Preferred dataset (null for auto-selection)
-   * @return JSON response from Census API
-   * @throws IOException if API call fails
-   */
-  public JsonNode getDecennialData(int year, String variables, String geography, String preferredDataset) throws IOException {
-    String cacheKey =
-        String.format("decennial_%d_%s_%s_%s", year, variables.replaceAll("[^a-zA-Z0-9]", "_"),
-        geography.replaceAll("[^a-zA-Z0-9]", "_"),
-        preferredDataset != null ? preferredDataset : "auto");
-
-    // Check cache first
-    String cacheFilePath = storageProvider.resolvePath(cacheDir, cacheKey + ".json");
-    if (storageProvider.exists(cacheFilePath)) {
-      LOGGER.debug("Using cached Decennial data from {}", cacheFilePath);
-      return readJsonFromStorage(cacheFilePath);
+  private static void requireAcsRows(JsonNode response, String variables) throws IOException {
+    if (response == null || !response.isArray() || response.size() < 2) {
+      throw new IOException("ACS response has no data rows: " + response);
     }
-
-    // Determine datasets to try
-    String[] datasetsToTry;
-    if (preferredDataset != null) {
-      datasetsToTry = new String[]{preferredDataset};
-    } else {
-      // Use ConceptualVariableMapper to get appropriate datasets
-      String primaryDataset = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getDataset("decennial", year);
-      String[] fallbacks = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getFallbackDatasets("decennial", year);
-
-      datasetsToTry = new String[1 + fallbacks.length];
-      datasetsToTry[0] = primaryDataset;
-      System.arraycopy(fallbacks, 0, datasetsToTry, 1, fallbacks.length);
+    Set<String> columns = new HashSet<>();
+    for (JsonNode column : response.get(0)) {
+      columns.add(column.asText());
     }
-
-    // Try each dataset until one works
-    IOException lastException = null;
-    for (String dataset : datasetsToTry) {
-      try {
-        String url =
-            String.format("%s/%d/dec/%s?get=%s&for=%s&key=%s", BASE_URL, year, dataset, variables, geography, apiKey);
-
-        LOGGER.debug("Trying decennial API call with dataset '{}': {}", dataset, url);
-
-        // Make API request with rate limiting
-        JsonNode response = makeApiRequest(url);
-
-        // Cache the successful response
-        byte[] jsonBytes = objectMapper.writeValueAsBytes(response);
-        storageProvider.writeFile(cacheFilePath, jsonBytes);
-        LOGGER.info("Cached Decennial data to {} using dataset '{}'", cacheFilePath, dataset);
-
-        return response;
-
-      } catch (IOException e) {
-        lastException = e;
-        LOGGER.debug("Dataset '{}' failed for year {}: {}", dataset, year, e.getMessage());
+    for (String variable : variables.split(",")) {
+      if (!columns.contains(variable)) {
+        throw new IOException(
+            "ACS response lacks requested column " + variable + ": " + response.get(0));
       }
     }
-
-    // All datasets failed
-    throw new IOException(
-        String.format("All datasets failed for decennial year %d with variables %s: %s",
-        year, variables, lastException != null ? lastException.getMessage() : "unknown error"));
-  }
-
-  /**
-   * Get economic census/CBP data.
-   *
-   * @param year Census year
-   * @param variables Comma-separated list of variables
-   * @param geography Geographic filter
-   * @return JSON response from Census API
-   * @throws IOException if API call fails
-   */
-  public JsonNode getEconomicData(int year, String variables, String geography) throws IOException {
-    String cacheKey =
-        String.format("economic_%d_%s_%s", year, variables.replaceAll("[^a-zA-Z0-9]", "_"),
-        geography.replaceAll("[^a-zA-Z0-9]", "_"));
-
-    // Check cache first
-    String cacheFilePath = storageProvider.resolvePath(cacheDir, cacheKey + ".json");
-    if (storageProvider.exists(cacheFilePath)) {
-      LOGGER.debug("Using cached Economic data from {}", cacheFilePath);
-      return readJsonFromStorage(cacheFilePath);
-    }
-
-    // Determine dataset to use
-    String dataset = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getDataset("economic", year);
-    String[] fallbacks = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getFallbackDatasets("economic", year);
-
-    // Try primary dataset and fallbacks
-    IOException lastException = null;
-    String[] datasetsToTry = new String[1 + fallbacks.length];
-    datasetsToTry[0] = dataset;
-    System.arraycopy(fallbacks, 0, datasetsToTry, 1, fallbacks.length);
-
-    for (String ds : datasetsToTry) {
-      try {
-        String url =
-            String.format("%s/%d/%s?get=%s&for=%s&key=%s", BASE_URL, year, ds, variables, geography, apiKey);
-
-        LOGGER.debug("Trying economic API call with dataset '{}': {}", ds, url);
-
-        // Make API request with rate limiting
-        JsonNode response = makeApiRequest(url);
-
-        // Cache the successful response
-        byte[] jsonBytes = objectMapper.writeValueAsBytes(response);
-        storageProvider.writeFile(cacheFilePath, jsonBytes);
-        LOGGER.info("Cached Economic data to {} using dataset '{}'", cacheFilePath, ds);
-
-        return response;
-
-      } catch (IOException e) {
-        lastException = e;
-        LOGGER.debug("Dataset '{}' failed for year {}: {}", ds, year, e.getMessage());
-      }
-    }
-
-    // All datasets failed
-    throw new IOException(
-        String.format("All datasets failed for economic year %d with variables %s: %s",
-        year, variables, lastException != null ? lastException.getMessage() : "unknown error"));
-  }
-
-  /**
-   * Get population estimates data.
-   *
-   * @param year Census year
-   * @param variables Comma-separated list of variables
-   * @param geography Geographic filter
-   * @return JSON response from Census API
-   * @throws IOException if API call fails
-   */
-  public JsonNode getPopulationEstimatesData(int year, String variables, String geography) throws IOException {
-    String cacheKey =
-        String.format("population_%d_%s_%s", year, variables.replaceAll("[^a-zA-Z0-9]", "_"),
-        geography.replaceAll("[^a-zA-Z0-9]", "_"));
-
-    // Check cache first
-    String cacheFilePath = storageProvider.resolvePath(cacheDir, cacheKey + ".json");
-    if (storageProvider.exists(cacheFilePath)) {
-      LOGGER.debug("Using cached Population Estimates data from {}", cacheFilePath);
-      return readJsonFromStorage(cacheFilePath);
-    }
-
-    // Determine dataset to use
-    String dataset = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getDataset("population", year);
-    String[] fallbacks = org.apache.calcite.adapter.govdata.census.ConceptualVariableMapper.getFallbackDatasets("population", year);
-
-    // Try primary dataset and fallbacks
-    IOException lastException = null;
-    String[] datasetsToTry = new String[1 + fallbacks.length];
-    datasetsToTry[0] = dataset;
-    System.arraycopy(fallbacks, 0, datasetsToTry, 1, fallbacks.length);
-
-    for (String ds : datasetsToTry) {
-      try {
-        String url;
-        String varsToUse = variables;
-
-        // Check if this is an ACS dataset (contains "acs")
-        if (ds.contains("acs")) {
-          // Use ACS endpoint and remap variables
-          varsToUse = remapVariablesForAcs(variables, year);
-          url = String.format("%s/%d/%s?get=%s&for=%s&key=%s", BASE_URL, year, ds, varsToUse, geography, apiKey);
-          LOGGER.debug("Trying ACS fallback with dataset '{}': {}", ds, url);
-        } else {
-          // Use PEP endpoint
-          url = String.format("%s/%d/pep/%s?get=%s&for=%s&key=%s", BASE_URL, year, ds, varsToUse, geography, apiKey);
-          LOGGER.debug("Trying population API call with dataset '{}': {}", ds, url);
-        }
-
-        // Make API request with rate limiting
-        JsonNode response = makeApiRequest(url);
-
-        // Cache the successful response
-        byte[] jsonBytes = objectMapper.writeValueAsBytes(response);
-        storageProvider.writeFile(cacheFilePath, jsonBytes);
-        LOGGER.info("Cached Population Estimates data to {} using dataset '{}'", cacheFilePath, ds);
-
-        return response;
-
-      } catch (IOException e) {
-        lastException = e;
-        LOGGER.debug("Dataset '{}' failed for year {}: {}", ds, year, e.getMessage());
-      }
-    }
-
-    // All datasets failed
-    throw new IOException(
-        String.format("All datasets failed for population year %d with variables %s: %s",
-        year, variables, lastException != null ? lastException.getMessage() : "unknown error"));
   }
 
   /**
@@ -1115,10 +926,9 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
   // Package-private (not private) so CensusApiClientPopulationHousingTest can exercise this
   // pure parsing logic directly, without a live Census API call.
   Map<String, int[]> parsePopulationHousingResponse(JsonNode response,
-      String geoIdColumn, String prefixColumn) {
-    Map<String, int[]> result = new HashMap<>();
+      String geoIdColumn, String prefixColumn) throws IOException {
     if (response == null || !response.isArray() || response.size() < 2) {
-      return result;
+      throw new IOException("ACS population/housing response has no data rows: " + response);
     }
 
     JsonNode header = response.get(0);
@@ -1139,9 +949,11 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
       }
     }
     if (popIdx < 0 || huIdx < 0 || geoIdx < 0 || (prefixColumn != null && prefixIdx < 0)) {
-      LOGGER.warn("Unexpected ACS response header for population/housing lookup: {}", header);
-      return result;
+      throw new IOException(
+          "Unexpected ACS response header for population/housing lookup: " + header);
     }
+
+    Map<String, int[]> result = new HashMap<>();
 
     for (int i = 1; i < response.size(); i++) {
       JsonNode row = response.get(i);
@@ -1160,40 +972,6 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
       }
     }
     return result;
-  }
-
-  /**
-   * Remap PEP variables to their ACS equivalents.
-   *
-   * @param pepVariables Comma-separated PEP variable names (e.g., "POP,POPEST")
-   * @param year Year for context
-   * @return Comma-separated ACS variable names
-   */
-  private String remapVariablesForAcs(String pepVariables, int year) {
-    String[] vars = pepVariables.split(",");
-    StringBuilder acsVars = new StringBuilder();
-
-    for (int i = 0; i < vars.length; i++) {
-      String var = vars[i].trim();
-      String acsVar;
-
-      // Map PEP variables to ACS equivalents
-      if (var.equals("POP") || var.equals("POPEST") || var.startsWith("POP_")) {
-        acsVar = "B01001_001E";  // Total population
-      } else {
-        // Unknown variable - keep as is and let API fail if invalid
-        LOGGER.warn("Unknown PEP variable '{}' - cannot remap to ACS", var);
-        acsVar = var;
-      }
-
-      if (i > 0) {
-        acsVars.append(",");
-      }
-      acsVars.append(acsVar);
-    }
-
-    LOGGER.debug("Remapped PEP variables '{}' to ACS variables '{}'", pepVariables, acsVars.toString());
-    return acsVars.toString();
   }
 
   /**
