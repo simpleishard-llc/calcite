@@ -6336,9 +6336,10 @@ partitionedTables:
     dimensions:
       type:
         - cdc_sti_surveillance
-      # Cache-busters only (CDC revises and back-fills years): one full re-read per month.
-      release_year: ["${GOVDATA_CURRENT_YEAR}"]
-      month: ["${GOVDATA_CURRENT_MONTH:12}"]
+      # Cache-buster only (CDC revises and back-fills years): the source is read once per
+      # calendar month and later runs of that month replay the raw cache. The name is not a
+      # period slot, so no lookback reopens it.
+      refresh_month: ["${GOVDATA_CURRENT_MONTH_TOKEN}"]
 
     columns:
       - name: type
