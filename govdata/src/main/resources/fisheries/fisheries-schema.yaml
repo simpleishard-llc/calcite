@@ -123,9 +123,9 @@ dimension_values:
     values: ["BON","TDA","JDA","MCN","IHR","LMN","LGS","LWG","PRD","WAN","RIS","RRH","WEL",
              "WFF","PRO","ROZ","TUM"]
 
-  # MRIP publishes calendar year Y in the latest bulk files once it is final or preliminary;
-  # 2025 is the newest as of Oct 2026, so dataLag: 1. The default start is 1982 so
-  # effective_year begins at 1981, the first MRIP year.
+  # dataLag: 1 — MRIP publishes calendar year Y as a preliminary file during Y and replaces it with
+  # the final file the following year; the newest year loaded is the one before the run year. The
+  # default start is 1982 so effective_year begins at 1981, the first MRIP year.
   mrip_years: &mrip_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:1982}"
@@ -465,7 +465,8 @@ partitionedTables:
       Atlantic and Gulf of America), so state_abbr alone does not identify a row. species_code is MRIP's 10-digit species code and species_name its common name in
       upper case; it does not carry the ITIS tsn used in noaa_commercial_landings, so match
       species by name (approximate). Estimates are survey-based: check *_pse (above 50 = unreliable)
-      and never treat a null as zero. One row per wave x state x mode x area x species; sum
+      and never treat a null as zero. A year whose status is PRELIMINARY covers only the waves
+      published so far, so its annual totals are partial. One row per wave x state x mode x area x species; sum
       landings_fish or total_catch_fish across waves/modes/areas for annual totals (standard
       errors do not add). Source files are replaced in place when estimates are revised.
       Cross-references geo.state_ref via state_abbr.
@@ -622,9 +623,9 @@ partitionedTables:
 
     source:
       type: http
-      # The URL names the per-year file. 2020 onward is a plain CSV at this URL; 1981-2019 is
-      # published only inside decade zip bundles, which FisheriesMripTransformer resolves from
-      # this URL and reads itself (so response.format is ignored).
+      # The URL names the final per-year file. FisheriesMripTransformer resolves it to the file that
+      # holds the year and reads it itself (so response.format is ignored): from 2020 the final CSV,
+      # or the _prelim CSV while the year has only that; 1981-2019 a decade zip bundle.
       url: "https://www.st.nmfs.noaa.gov/st1/recreational/MRIP_Estimate_Data/CSV/Wave%20Level%20Estimate%20Downloads/mrip_catch_bywave_{effective_year}.csv"
       method: GET
       response:
@@ -680,7 +681,8 @@ partitionedTables:
       from Maine to Mississippi plus Hawaii; Louisiana, Texas, the Pacific coast and Alaska are
       absent from recent years. Florida appears under two sub-regions (South Atlantic and Gulf of
       America). A null angler_trips is an estimate MRIP did not produce for that cell, not zero
-      trips. Standard errors do not add across rows. Cross-references geo.state_ref via
+      trips. A year whose status is PRELIMINARY covers only the waves published so far, so its
+      annual totals are partial. Standard errors do not add across rows. Cross-references geo.state_ref via
       state_abbr.
     dimensions:
       type:
@@ -751,9 +753,9 @@ partitionedTables:
 
     source:
       type: http
-      # The URL names the per-year file. 2020 onward is a plain CSV at this URL; 1981-2019 is
-      # published only inside decade zip bundles, which FisheriesMripTransformer resolves from
-      # this URL and reads itself (so response.format is ignored).
+      # The URL names the final per-year file. FisheriesMripTransformer resolves it to the file that
+      # holds the year and reads it itself (so response.format is ignored): from 2020 the final CSV,
+      # or the _prelim CSV while the year has only that; 1981-2019 a decade zip bundle.
       url: "https://www.st.nmfs.noaa.gov/st1/recreational/MRIP_Estimate_Data/CSV/Wave%20Level%20Estimate%20Downloads/mrip_effort_bywave_{effective_year}.csv"
       method: GET
       response:

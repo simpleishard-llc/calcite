@@ -19,6 +19,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -40,11 +41,13 @@ import java.util.zip.ZipInputStream;
  * {@code mrip_recreational_effort}; the file kind comes from the request URL
  * ({@code mrip_catch_bywave_<year>.csv} or {@code mrip_effort_bywave_<year>.csv}).
  *
- * <p>NOAA publishes 2020 onward as one plain CSV per year, but 1981-2019 only inside decade
+ * <p>NOAA publishes 2020 onward as one plain CSV per year. A year whose estimates are still
+ * preliminary is published as {@code mrip_<kind>_bywave_<year>_prelim.csv} until the final
+ * {@code mrip_<kind>_bywave_<year>.csv} replaces it; which of the two to read is taken from the
+ * source's directory listing. 1981-2019 is published only inside decade
  * bundles ({@code mrip_catch_bywave_1981_1989_csv.zip}, {@code ..._1990_1999_csv.zip}, ...) that
- * hold one CSV per year. The schema URL always names the per-year file; for a year before 2020
- * this class resolves it to the bundle that contains it and reads that entry, so a single table
- * definition covers the whole history.
+ * hold one CSV per year. The schema URL always names the final per-year file; this class resolves
+ * it to the file that holds the year, so a single table definition covers the whole history.
  *
  * <p>Numbers arrive as quoted, comma-grouped strings ({@code "1,551,848"}); blanks mean the
  * estimate is not available (null), they are never zero-filled. Standard error is derived from
@@ -98,7 +101,7 @@ public class FisheriesMripTransformer implements StreamingResponseTransformer {
     final boolean catchFile = "catch".equals(m.group(2));
     int year = Integer.parseInt(m.group(3));
     InputStream in = year >= FIRST_PLAIN_YEAR
-        ? open(url)
+        ? open(m.group(1) + plainFileName(listing(m.group(1)), m.group(2), year, m.group(1)))
         : openBundleEntry(m.group(1), m.group(2), year);
     final BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
     final String[] header = splitCsv(requireLine(reader, url), url);
@@ -325,6 +328,33 @@ public class FisheriesMripTransformer implements StreamingResponseTransformer {
       throw new IOException("MRIP: HTTP " + status + " for " + url);
     }
     return CompleteBody.of(conn);
+  }
+
+  /**
+   * The name of the per-year CSV that the directory listing shows for {@code year}: the final file
+   * when listed, otherwise the preliminary one.
+   */
+  static String plainFileName(String listing, String kind, int year, String base)
+      throws IOException {
+    String stem = "mrip_" + kind + "_bywave_" + year;
+    for (String name : new String[] {stem + ".csv", stem + "_prelim.csv"}) {
+      if (listing.contains("href=\"" + name + "\"")) {
+        return name;
+      }
+    }
+    throw new IOException("MRIP: neither " + stem + ".csv nor " + stem + "_prelim.csv is listed at "
+        + base);
+  }
+
+  private static String listing(String base) throws IOException {
+    StringBuilder html = new StringBuilder();
+    try (Reader in = new InputStreamReader(open(base), StandardCharsets.UTF_8)) {
+      char[] buffer = new char[8192];
+      for (int n = in.read(buffer); n >= 0; n = in.read(buffer)) {
+        html.append(buffer, 0, n);
+      }
+    }
+    return html.toString();
   }
 
   /** Opens the per-year CSV inside the decade bundle that holds the given pre-2020 year. */
