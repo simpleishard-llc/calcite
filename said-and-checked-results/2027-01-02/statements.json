@@ -4,7 +4,7 @@
  "lede": [
   "The United States and Israel resumed strikes on Iran on January 1. President Trump said why he ordered them, and members of Congress in both parties responded. The president also listed his 2026 record in a New Year's video, and lawmakers disputed what newly released intelligence shows about Cuba's drones.",
   "Other statements came from Senator Bernie Sanders, who set out figures on health costs and coverage in an opinion article, from California Governor Gavin Newsom on death row commutations, and from members of the House and Senate who are leaving office or judging the record of the Congress that ends on January 3.",
-  "Of the 164 statements, 100 can be checked against records. Checks are still under way, and results are added as they come in."
+  "Of the 164 statements, 100 can be checked against records. The records supported 41 of them and contradicted 3. For the other 56, the evidence found did not decide the claim, often because the facts are classified, unpublished or a matter of judgment."
  ],
  "stories": [
   {
@@ -7404,10 +7404,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Public Law 119-21 removed the end-2025 expiry on the 2017 individual rates, standard deduction, child tax credit and alternative minimum tax exemption, and made the business-income deduction and higher estate-tax exemption lasting. The items seen with later end dates are new 2025 deductions (tips, seniors, car-loan interest, ending after 2028) and the higher state and local tax deduction limit (back to $10,000 after 2029), none of which is a 2017 cut left to expire.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1"
+    },
+    {
+     "label": "Public Law 119-21 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Public Law 115-97, 2017 law (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm"
+    },
+    {
+     "label": "The Guardian story",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/trump-republicans-leadership"
+    }
+   ],
+   "check_run": "q247/askamerica/2027-01-02"
   },
   {
    "id": 151,
@@ -7436,10 +7455,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No independent record of Johnson saying this was found in the sources that opened; the quote is Bacon's retelling, and Bacon gave a similar characterization to NOTUS in June 2026. On CNN on December 20, 2026 Johnson said \"we have exercised that vigorously\" of checks and balances, and also that voters expected him to work with his party's president, which does not decide what he told Bacon.",
+   "evidence": [
+    {
+     "label": "The Guardian story",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/trump-republicans-leadership"
+    },
+    {
+     "label": "Johnson's January 3, 2025 floor remarks (speaker.gov)",
+     "url": "https://www.speaker.gov/2025/01/04/speaker-johnson-reelected-to-serve-as-speaker-of-the-house/"
+    },
+    {
+     "label": "CNN State of the Union transcript, December 20, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-20/segment/01"
+    },
+    {
+     "label": "NOTUS, June 8, 2026",
+     "url": "https://notus.org/congress/mike-johnson-speaker-of-the-house"
+    }
+   ],
+   "check_run": "q247/askamerica/2027-01-02"
   },
   {
    "id": 152,
