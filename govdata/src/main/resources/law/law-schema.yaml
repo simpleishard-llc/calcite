@@ -7143,8 +7143,9 @@ partitionedTables:
       Senate rows only and is the Senate's own member key, not a Bioguide id. `party` is the
       member's party at the time of the vote (D, R, I; ID for an independent Democrat in the
       Senate). A House `member_last_name` carries the state where two members share a surname
-      ("Thompson (MS)"), as the Clerk prints it. `year` is the calendar year of the vote; the
-      Congress and session follow from it.
+      ("Thompson (MS)"), as the Clerk prints it. `year` is the calendar year of the session, and
+      the Congress and session follow from it; `vote_date` falls in the next January for the
+      votes a session takes after 31 December (the 2012 and 2020 sessions).
 
     dimensions:
       type:
