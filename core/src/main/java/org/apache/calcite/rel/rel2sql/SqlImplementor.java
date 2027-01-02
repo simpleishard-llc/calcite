@@ -97,6 +97,7 @@ import org.apache.calcite.sql.parser.SqlParserPos;
 import org.apache.calcite.sql.type.SqlTypeFactoryImpl;
 import org.apache.calcite.sql.type.SqlTypeFamily;
 import org.apache.calcite.sql.type.SqlTypeName;
+import org.apache.calcite.sql.type.SqlTypeUtil;
 import org.apache.calcite.sql.util.SqlShuttle;
 import org.apache.calcite.sql.validate.SqlValidatorUtil;
 import org.apache.calcite.util.DateString;
@@ -884,6 +885,14 @@ public abstract class SqlImplementor {
         RexNode operand = call.operands.get(0);
         if (getInverseOperator(operand) != null) {
           return callToSql(program, (RexCall) operand, !not);
+        }
+        break;
+      case DIVIDE:
+        final SqlOperator integerDivide = dialect.integerDivisionOperator();
+        if (integerDivide != null
+            && op == SqlStdOperatorTable.DIVIDE
+            && SqlTypeUtil.isIntType(call.getType())) {
+          op = integerDivide;
         }
         break;
       default:
