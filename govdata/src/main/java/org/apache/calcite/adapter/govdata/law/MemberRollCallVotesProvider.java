@@ -74,7 +74,9 @@ import javax.xml.stream.XMLStreamReader;
  * vote_{congress}_{session}_{NNNNN}.xml} (101st Congress, 1989 onward) and a per-session menu,
  * {@code roll_call_lists/vote_menu_{congress}_{session}.xml}, that lists the vote numbers; a
  * missing Senate vote file answers with a redirect to an HTML page rather than a 404, so the menu
- * is the only safe way to enumerate. The {@code year} dimension is the calendar year; the
+ * is the only safe way to enumerate. A menu URL for a session with no menu yet is answered with
+ * the menu of an earlier session, so the Congress and session the menu states are checked against
+ * the ones requested. The {@code year} dimension is the calendar year of the session; the
  * Congress and session follow from it.
  *
  * <p>The Senate's site refuses some requests from a crawl, so each Senate vote file is kept in
@@ -173,7 +175,7 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     int congress = congressOf(year);
     int session = year % 2 == 1 ? 1 : 2;
 
-    List<Integer> senateRolls = fetchSenateRollNumbers(congress, session);
+    List<Integer> senateRolls = fetchSenateRollNumbers(year, congress, session);
     LOGGER.info("{}: {} Senate menu lists {} roll calls", TABLE, year, senateRolls.size());
     int lastHouseRoll = year < HOUSE_FIRST_YEAR ? 0 : fetchLastHouseRoll(year, congress, session);
     LOGGER.info("{}: {} House has {} roll calls", TABLE, year, lastHouseRoll);
@@ -185,28 +187,60 @@ public class MemberRollCallVotesProvider implements StorageAwareDataProvider {
     return (year - 1789) / 2 + 1;
   }
 
-  private static List<Integer> fetchSenateRollNumbers(int congress, int session)
+  private static List<Integer> fetchSenateRollNumbers(int year, int congress, int session)
       throws IOException {
     String url = SENATE_SITE + "/roll_call_lists/vote_menu_" + congress + "_" + session + ".xml";
-    List<Integer> numbers = new ArrayList<Integer>();
     File xml = StagingDirectory.newTempFile("senate-vote-menu-", ".xml");
     try {
       ZipDownloadUtils.downloadToFile(url, null, xml);
       try (InputStream in = new FileInputStream(xml)) {
-        XMLStreamReader r = newReader(in);
-        while (r.hasNext()) {
-          if (r.next() == XMLStreamConstants.START_ELEMENT
-              && "vote_number".equals(r.getLocalName())) {
-            numbers.add(Integer.valueOf(r.getElementText().trim()));
-          }
-        }
+        return senateRollNumbers(in, url, year, LocalDate.now(ZoneId.systemDefault()).getYear());
       } catch (XMLStreamException e) {
         throw new IOException(url + ": failed to parse the vote menu", e);
       }
     } finally {
       Files.deleteIfExists(xml.toPath());
     }
-    return numbers;
+  }
+
+  /**
+   * The vote numbers of a year's Senate menu; none when the answer is an earlier session's menu,
+   * which only a year that is not yet over can get, having no menu of its own.
+   */
+  static List<Integer> senateRollNumbers(InputStream in, String url, int year, int currentYear)
+      throws XMLStreamException, IOException {
+    XMLStreamReader r = newReader(in);
+    Integer menuCongress = null;
+    Integer menuSession = null;
+    List<Integer> numbers = new ArrayList<Integer>();
+    while (r.hasNext()) {
+      if (r.next() != XMLStreamConstants.START_ELEMENT) {
+        continue;
+      }
+      switch (r.getLocalName()) {
+      case "congress": menuCongress = Integer.valueOf(r.getElementText().trim()); break;
+      case "session": menuSession = Integer.valueOf(r.getElementText().trim()); break;
+      case "vote_number": numbers.add(Integer.valueOf(r.getElementText().trim())); break;
+      default: break;
+      }
+    }
+    if (menuCongress == null || menuSession == null) {
+      throw new IOException(url + ": the vote menu states no congress and session");
+    }
+    int congress = congressOf(year);
+    int session = year % 2 == 1 ? 1 : 2;
+    if (menuCongress.intValue() == congress && menuSession.intValue() == session) {
+      return numbers;
+    }
+    boolean earlier = menuCongress.intValue() < congress
+        || menuCongress.intValue() == congress && menuSession.intValue() < session;
+    if (earlier && year >= currentYear) {
+      LOGGER.info("{}: no Senate menu for {} yet; answered with Congress {} session {}", TABLE,
+          year, menuCongress, menuSession);
+      return new ArrayList<Integer>();
+    }
+    throw new IOException(url + ": answered with the menu of Congress " + menuCongress
+        + " session " + menuSession);
   }
 
   private static int fetchLastHouseRoll(int year, int congress, int session)

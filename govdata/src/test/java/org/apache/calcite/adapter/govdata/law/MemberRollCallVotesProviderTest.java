@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.Map;
 
@@ -192,6 +193,33 @@ class MemberRollCallVotesProviderTest {
     assertThrows(IOException.class, () -> MemberRollCallVotesProvider.parseHousePage(
         Jsoup.parse(VOTE_PAGE.replace("member-votes", "other")), "u", 2007, 110, 1, 1000,
         new ArrayDeque<Map<String, Object>>()));
+  }
+
+  private static final String MENU =
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?><vote_summary>\n  <congress>119</congress>\n"
+      + "  <session>2</session>\n  <congress_year>2026</congress_year>\n  <votes>"
+      + "<vote><vote_number>00002</vote_number></vote>"
+      + "<vote><vote_number>00001</vote_number></vote></votes></vote_summary>";
+
+  @Test void senateMenuOfTheRequestedSessionListsItsVotes() throws Exception {
+    assertEquals(Arrays.asList(2, 1),
+        MemberRollCallVotesProvider.senateRollNumbers(in(MENU), "u", 2026, 2027));
+  }
+
+  @Test void earlierSessionMenuMeansNoVotesForAYearNotOver() throws Exception {
+    assertTrue(MemberRollCallVotesProvider.senateRollNumbers(in(MENU), "u", 2027, 2027).isEmpty());
+  }
+
+  @Test void menuOfAnotherSessionThrows() {
+    assertThrows(IOException.class,
+        () -> MemberRollCallVotesProvider.senateRollNumbers(in(MENU), "u", 2027, 2028));
+    assertThrows(IOException.class,
+        () -> MemberRollCallVotesProvider.senateRollNumbers(in(MENU), "u", 2025, 2027));
+  }
+
+  @Test void menuStatingNoSessionThrows() {
+    assertThrows(IOException.class, () -> MemberRollCallVotesProvider.senateRollNumbers(
+        in(MENU.replace("<session>2</session>", "")), "u", 2026, 2027));
   }
 
   @Test void congressFollowsCalendarYear() {
