@@ -618,6 +618,26 @@ SELECT 'ag', 'nass_land_values', 'T7_land_value_per_acre_present',
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_land_values', allow_moved_paths := true)
   WHERE source_desc = 'SURVEY' AND statisticcat_desc = 'ASSET VALUE' AND unit_desc = '$ / ACRE');
 
+-- T8: national rows and the cash rent series present (NATIONAL grain, commodity RENT).
+INSERT INTO dq_results
+SELECT 'ag', 'nass_land_values', 'T8_national_land_value_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Rows with agg_level_desc=NATIONAL, source_desc=SURVEY, statisticcat_desc=ASSET VALUE, unit_desc=$ / ACRE'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_land_values', allow_moved_paths := true)
+  WHERE agg_level_desc = 'NATIONAL' AND source_desc = 'SURVEY' AND statisticcat_desc = 'ASSET VALUE' AND unit_desc = '$ / ACRE');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_land_values', 'T9_cash_rent_present',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+  'Rows with commodity_desc=RENT, statisticcat_desc=EXPENSE, unit_desc=$ / ACRE'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_land_values', allow_moved_paths := true)
+  WHERE commodity_desc = 'RENT' AND statisticcat_desc = 'EXPENSE' AND unit_desc = '$ / ACRE');
+INSERT INTO dq_results
+SELECT 'ag', 'nass_land_values', 'T10_current_year_land_value',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1,
+  'National SURVEY land values for the latest year the survey has published'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ag/nass_land_values', allow_moved_paths := true)
+  WHERE agg_level_desc = 'NATIONAL' AND statisticcat_desc = 'ASSET VALUE' AND year >= 2026);
+
 -- ------------------------------------------------------------
 -- TABLE: rma_crop_insurance (partition cols: type, year; PK id col: commodity_code)
 -- ------------------------------------------------------------
