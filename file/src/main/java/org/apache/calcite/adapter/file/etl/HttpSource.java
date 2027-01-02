@@ -3780,6 +3780,40 @@ public class HttpSource implements DataSource {
   }
 
   /**
+   * Whether a unit that failed with {@code failure} may succeed if it is fetched again later: a
+   * server error, a 408 or 429, a status the source declares in {@code retryOn}, a timeout, a
+   * refused, reset or truncated connection, an empty or unparseable body, or an open circuit.
+   * Any other status, a spent daily quota or a source refusal is not.
+   */
+  static boolean isTransientFailure(Throwable failure,
+      HttpSourceConfig.RateLimitConfig rateLimit) {
+    Throwable t = failure;
+    for (int depth = 0; t != null && depth < MAX_CAUSE_DEPTH; depth++) {
+      if (t instanceof QuotaExhaustedException || t instanceof SourceExhaustedException) {
+        return false;
+      }
+      if (t instanceof CircuitOpenSkipException
+          || t instanceof java.net.SocketTimeoutException
+          || t instanceof java.net.ConnectException
+          || t instanceof java.net.UnknownHostException
+          || t instanceof EmptyResponseException
+          || t instanceof MalformedBodyException) {
+        return true;
+      }
+      // The status of the answer settles it, whatever its body says.
+      String message = t.getMessage();
+      java.util.regex.Matcher status =
+          message == null ? null : HTTP_STATUS_PREFIX.matcher(message);
+      if (t instanceof IOException && status != null && status.find()) {
+        int code = Integer.parseInt(status.group(1));
+        return code >= 500 || code == 408 || RetryableHttp.isRetryableStatus(code, rateLimit);
+      }
+      t = t.getCause() == t ? null : t.getCause();
+    }
+    return isTruncatedOrReset(failure) || isConnectionTimedOut(failure);
+  }
+
+  /**
    * Checks if we should retry based on the error.
    */
   private boolean shouldRetry(IOException e, HttpSourceConfig.RateLimitConfig rateLimit) {
