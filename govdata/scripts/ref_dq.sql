@@ -594,8 +594,8 @@ FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wiki
 
 INSERT INTO dq_results
 SELECT 'ref', 'wikidata_aliases', 'T2_row_count',
-  CASE WHEN n BETWEEN 130000 AND 400000 THEN 'pass' ELSE 'fail' END,
-  n, 130000, 'Expected 130000-400000 rows (outside means the item filter or the dump changed)'
+  CASE WHEN n BETWEEN 130000 AND 600000 THEN 'pass' ELSE 'fail' END,
+  n, 130000, 'Expected 130000-600000 rows (outside means the item filter or the dump changed)'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true));
 
 SELECT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true) LIMIT 3;
@@ -714,6 +714,22 @@ SELECT 'ref', 'wikidata_external_ids', 'T7_qid_in_items',
   n, 0, 'Rows whose qid is not in wikidata_items'
 FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_external_ids', allow_moved_paths := true) c
       WHERE NOT EXISTS (SELECT 1 FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_items', allow_moved_paths := true) i WHERE i.qid = c.qid));
+
+-- Names Wikidata holds only under the multiple-language code (mul) are loaded.
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T7_known_aliases',
+  CASE WHEN n = 6 THEN 'pass' ELSE 'fail' END,
+  n, 6, 'Known common names present as aliases'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true)
+      WHERE (qid, alias_en) IN (('Q312', 'Apple'), ('Q37156', 'International Business Machines'), ('Q44294', 'Ford'), ('Q154950', 'Royal Dutch Shell'), ('Q192314', 'JPMorgan'), ('Q3884', 'Cadabra')));
+
+INSERT INTO dq_results
+SELECT 'ref', 'wikidata_aliases', 'T7_source_and_kind_values',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows with a null or undeclared alias_source or alias_kind'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/ref/wikidata_aliases', allow_moved_paths := true)
+      WHERE alias_source IS NULL OR alias_source NOT IN ('en', 'mul', 'both')
+         OR alias_kind IS NULL OR alias_kind NOT IN ('bracketed', 'web_domain', 'ticker', 'short', 'name'));
 
 -- Known entities: S&P 500 companies by CIK, counties by FIPS, members of Congress by Bioguide id.
 -- CIKs are compared with leading zeros stripped; each value must resolve to exactly the expected item.

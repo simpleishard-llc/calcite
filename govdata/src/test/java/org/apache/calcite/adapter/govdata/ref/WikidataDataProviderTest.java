@@ -161,6 +161,46 @@ class WikidataDataProviderTest {
         ids);
   }
 
+  @Test void namesUnderMulAreReadWithTheirSourceAndKind() throws IOException {
+    String company = "{'type':'item','id':'Q5',"
+        + "'labels':{'mul':{'language':'mul','value':'Initech'}},"
+        + "'aliases':{'en':[{'language':'en','value':'Initech LLC'},"
+        + "{'language':'en','value':'initech.com'},"
+        + "{'language':'en','value':'Initech (Austin, TX)'}],"
+        + "'mul':[{'language':'mul','value':'Initech LLC'},"
+        + "{'language':'mul','value':'INTC'},{'language':'mul','value':'IT'}]},"
+        + "'claims':{'P5531':[" + string("P5531", "5", "normal", "") + "],"
+        + "'P249':[" + string("P249", "INTC", "normal", "") + "]}}";
+    dump("20260101", company);
+
+    assertEquals("Initech", rows("wikidata_items").get(0).get("label_en"));
+
+    List<String> aliases = new ArrayList<String>();
+    for (Map<String, Object> r : rows("wikidata_aliases")) {
+      aliases.add(r.get("alias_en") + "|" + r.get("alias_source") + "|" + r.get("alias_kind"));
+    }
+    assertEquals(
+        java.util.Arrays.asList("Initech LLC|both|name", "initech.com|en|web_domain",
+            "Initech (Austin, TX)|en|bracketed", "INTC|mul|ticker", "IT|mul|short"),
+        aliases);
+  }
+
+  @Test void englishLabelIsPreferredToMul() throws IOException {
+    String company = "{'type':'item','id':'Q6',"
+        + "'labels':{'mul':{'language':'mul','value':'Globex'},"
+        + "'en':{'language':'en','value':'Globex Corporation'}},"
+        + "'claims':{'P5531':[" + string("P5531", "6", "normal", "") + "]}}";
+    dump("20260101", company);
+    assertEquals("Globex Corporation", rows("wikidata_items").get(0).get("label_en"));
+  }
+
+  @Test void aliasKindOfNamesWithDots() {
+    java.util.Set<String> none = Collections.emptySet();
+    assertEquals("name", WikidataAliasKind.of("I.B.M.", none));
+    assertEquals("name", WikidataAliasKind.of("Amazon.com, Inc.", none));
+    assertEquals("web_domain", WikidataAliasKind.of("Amazon.com", none));
+  }
+
   @Test void oneValueIsEndedOnlyWhenEveryStatementIs() throws IOException {
     String twice = "{'type':'item','id':'Q4','claims':{'P5531':["
         + string("P5531", "7", "normal", ",'qualifiers':{'P582':[" + time("P582") + "]}") + ","
