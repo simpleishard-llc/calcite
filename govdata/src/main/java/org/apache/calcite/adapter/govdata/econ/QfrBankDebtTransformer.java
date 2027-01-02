@@ -80,15 +80,8 @@ public class QfrBankDebtTransformer implements ResponseTransformer {
     if (year == null || !year.matches("\\d{4}")) {
       throw new IllegalStateException("qfr_bank_debt: year dimension missing or not a year");
     }
-    String yy = year.substring(2);
-    Map<Integer, String> files = new TreeMap<>();
-    Matcher m = WORKBOOK_LINK.matcher(response);
-    while (m.find()) {
-      if (m.group(2).equals(yy)) {
-        files.put(Integer.parseInt(m.group(3)), m.group(1));
-      }
-    }
-    if (files.isEmpty()) {
+    Map<Integer, String> files = linkedWorkbooks(response).get(Integer.valueOf(year));
+    if (files == null) {
       throw new IllegalStateException("qfr_bank_debt: no QFR workbook links for " + year
           + " on the QFR financial report index");
     }
@@ -104,6 +97,17 @@ public class QfrBankDebtTransformer implements ResponseTransformer {
       LOGGER.info("qfr_bank_debt: {} -> {} rows", url, out.size() - before);
     }
     return out.toString();
+  }
+
+  /** The workbooks the index page links: year to quarter to file name. */
+  static TreeMap<Integer, Map<Integer, String>> linkedWorkbooks(String index) {
+    TreeMap<Integer, Map<Integer, String>> years = new TreeMap<>();
+    Matcher m = WORKBOOK_LINK.matcher(index);
+    while (m.find()) {
+      years.computeIfAbsent(2000 + Integer.parseInt(m.group(2)), y -> new TreeMap<>())
+          .put(Integer.parseInt(m.group(3)), m.group(1));
+    }
+    return years;
   }
 
   static void parseWorkbook(Workbook wb, int year, int quarter, String where, ArrayNode out) {
