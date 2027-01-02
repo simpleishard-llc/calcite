@@ -114,14 +114,19 @@ public class IdeaChildCountProvider implements DataProvider {
     return rows.iterator();
   }
 
-  private static synchronized String resolveUrl(int year) throws IOException {
+  /** School year to file URL, as the catalog lists them; read once per JVM. */
+  static synchronized Map<Integer, String> catalog() throws IOException {
     if (catalogUrls == null) {
       catalogUrls = loadCatalog();
     }
-    String url = catalogUrls.get(Integer.valueOf(year));
+    return catalogUrls;
+  }
+
+  private static String resolveUrl(int year) throws IOException {
+    String url = catalog().get(Integer.valueOf(year));
     if (url == null) {
       throw new IOException("district_special_ed_counts: no IDEA Part B Child Count LEA file for "
-          + "school year " + year + " in " + CATALOG_URL + " (found years " + catalogUrls.keySet()
+          + "school year " + year + " in " + CATALOG_URL + " (found years " + catalog().keySet()
           + ")");
     }
     return url;
