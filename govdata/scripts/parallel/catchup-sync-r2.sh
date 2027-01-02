@@ -97,7 +97,7 @@ sync_iceberg_table() {
   log_info "catchup-sync-r2: [$schema/$table] caught up at version $version"
 }
 
-mapfile -t _schemas < <(r2_rclone 600 lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##')
+mapfile -t _schemas < <(r2_rclone 600 lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##' | r2_published_schemas)
 if [ "${#_schemas[@]}" -eq 0 ]; then
   log_error "catchup-sync-r2: FATAL — no schemas (top-level prefixes) found under ${BUCKET}"
   exit 1

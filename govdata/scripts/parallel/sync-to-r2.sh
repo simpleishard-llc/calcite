@@ -618,7 +618,7 @@ _schema_lst=$(_lsf --dirs-only "${MINIO_REMOTE}:${BUCKETS[0]}") || {
   log_error "sync-to-r2: FATAL — listing the top-level prefixes of ${BUCKETS[0]} failed or timed out"
   exit 1
 }
-mapfile -t _schemas < <(sed 's#/*$##' <<< "$_schema_lst")
+mapfile -t _schemas < <(sed 's#/*$##' <<< "$_schema_lst" | r2_published_schemas)
 if [ "${#_schemas[@]}" -eq 0 ] || [ -z "${_schemas[0]}" ]; then
   log_error "sync-to-r2: FATAL — no schemas (top-level prefixes) found under ${BUCKETS[0]}"
   exit 1

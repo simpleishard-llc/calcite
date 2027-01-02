@@ -29,6 +29,8 @@
 set -o pipefail
 # shellcheck source=/dev/null
 source "$(dirname "${BASH_SOURCE[0]}")/../env-source.sh"
+# shellcheck source=r2-scope.sh
+source "$(dirname "${BASH_SOURCE[0]}")/r2-scope.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GOVDATA_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -88,7 +90,7 @@ echo
 if [ -n "$SCHEMAS" ]; then
   IFS=',' read -r -a _schemas <<< "$SCHEMAS"
 else
-  mapfile -t _schemas < <(rclone lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##')
+  mapfile -t _schemas < <(rclone lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##' | r2_published_schemas)
 fi
 
 _missing_tables=0
