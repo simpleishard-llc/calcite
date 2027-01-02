@@ -50,7 +50,8 @@ import java.util.Map;
  * cell, {@code count} = 1, ~2M rows) as of the last day of the month. For every month of the
  * pipeline's {@code year} dimension the file is fetched through the raw cache, copied to a temp
  * file and aggregated by an embedded DuckDB query to ~8.6k rows, so the 2M-row cube is never held
- * in heap. A year for which OPM lists no file yields no rows.
+ * in heap. A year for which OPM lists no file, which the list endpoint answers with 204 No
+ * Content, yields no rows.
  *
  * <p>OPM redacts the duty-station state and country on sensitive records under its data release
  * policy; the literal {@code REDACTED} is kept as published, not mapped to null.
@@ -165,6 +166,8 @@ public class OpmFederalWorkforceProvider implements CachingDataProvider {
           out.write(buf, 0, n);
         }
         return out.toByteArray();
+      } catch (ResumableHttpStream.NoContentException e) {
+        return new byte[0];
       } catch (IOException e) {
         last = e;
         LOGGER.warn("OPM federal workforce: attempt {}/{} failed for {}: {}", attempt,
