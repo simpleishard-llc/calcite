@@ -3046,6 +3046,16 @@ FROM (
 
 -- T6: skipped — only type is NOT NULL and it is the partition column
 
+-- T9: pk_duplicates — offset pages can repeat one row and skip another with the count unchanged
+INSERT INTO dq_results
+SELECT 'health', 'cdc_brfss', 'T9_pk_duplicates',
+  CASE WHEN n = 0 THEN 'pass' ELSE 'fail' END,
+  n, 0, 'Rows repeating (year, state, question, response, break_out_category, break_out)'
+FROM (
+  SELECT COUNT(*) - COUNT(DISTINCT (year, state, question, response, break_out_category, break_out)) AS n
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/cdc_brfss', allow_moved_paths := true)
+);
+
 -- T7: state coverage (50 states + DC)
 INSERT INTO dq_results
 SELECT 'health', 'cdc_brfss', 'T7_state_coverage',

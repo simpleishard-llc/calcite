@@ -5753,8 +5753,6 @@ partitionedTables:
       # gate has to download the whole body to compute a digest of it; this is one HEAD.
     freshness:
       type: etag
-    releaseWindow:
-      months: [5, 6, 7, 8]  # CDC publishes annual BRFSS survey data May–August
     dqRowLimit: 25000   # DQ sample cap (GOVDATA_DQ mode); cache-safe (capped sample cached under cap=N, isolated from the full prod cache)
     comment: >
       CDC Behavioral Risk Factor Surveillance System prevalence data (Socrata dttw-5yxu).
@@ -5844,8 +5842,8 @@ partitionedTables:
         type: yearRange
         start: "${GOVDATA_START_YEAR:2010}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        # BRFSS publishes ~2 years in arrears (probed 2026: latest vintage = 2024).
-        dataLag: 2
+        # CDC publishes a survey year in the year after it (the 2025 vintage on 2026-09-15).
+        dataLag: 1
 
     materialize:
       enabled: true
