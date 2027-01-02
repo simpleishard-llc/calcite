@@ -5909,10 +5909,43 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Congressional leaders were notified before the Jan. 1 Iran strikes, and for the Dec. 28 Cuba strikes the State Department says more than a dozen members were contacted beforehand, while Democrats say they were not consulted and several learned only once the attack was under way. Israel took part jointly in the Iran strikes and the UK prime minister says he spoke to Trump \"last night\" and was not involved, but neither that nor the other pages read shows how far allies were consulted, and whether the contacts amount to meaningful consultation is a judgment the records do not decide.",
+   "evidence": [
+    {
+     "label": "Fox News Jan. 1 story",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    },
+    {
+     "label": "AP via HuffPost, leaders notified before strikes",
+     "url": "https://www.huffpost.com/entry/iran-us-war-congress-democrats_n_6b386745e4b0282f1354f0c4"
+    },
+    {
+     "label": "CBS live updates, notifications",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "UK Prime Minister's statement",
+     "url": "https://www.gov.uk/government/news/prime-ministers-statement-on-the-middle-east-2-january-2027"
+    },
+    {
+     "label": "CNN, Cuba briefing and notification accounts",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "CNN, Cuba strikes and allied reaction",
+     "url": "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk"
+    },
+    {
+     "label": "Fox, Cuba strikes and Gang of Eight dispute",
+     "url": "https://www.foxnews.com/politics/democrats-attack-trump-cuba-strike-clinton-obama-biden-bypassed-congress"
+    },
+    {
+     "label": "ABC, War Powers notification on Cuba",
+     "url": "https://abcnews.com/Politics/white-house-sends-war-powers-notification-cuba-congress/story?id=139264663"
+    }
+   ],
+   "check_run": "q236/askamerica/2027-01-02"
   },
   {
    "id": 119,
@@ -5941,10 +5974,39 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "No FY2027 defense authorization act had been enacted: H.R. 8800 passed the House but stalled, H.R. 11244 failed 205-216 on Dec. 16, and cloture on S. 4784 failed 56-42 on Dec. 20. The June supplemental request, including $21 billion for munitions, had not been funded as of the late-December reporting; it is a pending request, and the title search found no supplemental appropriations bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND (title LIKE '%National Defense Authorization%2027%' OR title LIKE '%fiscal year 2027 for military activities%' OR (introduced_date >= '2026-01-01' AND (title LIKE '%supplemental appropriation%' OR title LIKE '%Supplemental Appropriation%')) OR (bill_type = 'hr' AND bill_number IN (8800, 11244)) OR (bill_type = 's' AND bill_number = 4784)) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_actions (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress = 119 AND ((bill_type = 'hr' AND bill_number IN (8800, 11244)) OR (bill_type = 's' AND bill_number = 4784)) AND action_date >= '2026-07-01' AND action_type IN ('Floor','President','BecameLaw','ResolvingDifferences') ORDER BY action_date DESC, action_seq DESC FETCH FIRST 12 ROWS ONLY"
+    },
+    {
+     "label": "Fiscal Times, Dec. 21, NDAA and munitions money not passed",
+     "url": "https://www.thefiscaltimes.com/2026/12/21/119th-Congress-Closes-Out-Messy-Lame-Duck-Session"
+    },
+    {
+     "label": "Breaking Defense, June supplemental request",
+     "url": "https://breakingdefense.com/2026/06/white-house-sends-87-6b-supplemental-to-congress-with-67b-for-defense/"
+    },
+    {
+     "label": "CNN, Dec. 28, munitions request still open",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "Out in National Security, Dec. 22, NDAA status",
+     "url": "https://www.outinnationalsecurity.org/2026/12/22/fy27-ndaa-december-update/"
+    }
+   ],
+   "check_run": "q236/askamerica/2027-01-02"
   },
   {
    "id": 120,
