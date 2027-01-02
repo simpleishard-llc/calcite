@@ -1597,6 +1597,71 @@ public class IcebergTableWriter {
   }
 
   /**
+   * Streams the rows of one Parquet file written under {@code sourceSchema} into a new data file of
+   * this table, matching columns by name. A column of this table that the source lacks is written
+   * NULL, but only when it is named in {@code nullColumns}; any other mismatch (a source column
+   * this table lacks, an unlisted missing column, a differing type) fails instead of dropping or
+   * inventing data. The source file's field IDs are read as {@code sourceSchema} declares them, so
+   * a table whose columns were renumbered by a rebuild still reads correctly.
+   *
+   * @return the uncommitted data file, or null when the source holds no rows
+   */
+  public DataFile copyRowsFromParquet(String sourcePath, Schema sourceSchema,
+      Set<String> nullColumns, Map<String, String> partitionValues) throws IOException {
+    Schema schema = table.schema();
+    for (Types.NestedField src : sourceSchema.columns()) {
+      Types.NestedField dst = schema.findField(src.name());
+      if (dst == null) {
+        throw new IllegalArgumentException("Source column " + src.name() + " of " + sourcePath
+            + " does not exist in " + table.name());
+      }
+      if (!dst.type().equals(src.type())) {
+        throw new IllegalArgumentException("Column " + src.name() + " is " + src.type()
+            + " in the source but " + dst.type() + " in " + table.name());
+      }
+    }
+    for (Types.NestedField dst : schema.columns()) {
+      if (sourceSchema.findField(dst.name()) == null && !nullColumns.contains(dst.name())) {
+        throw new IllegalArgumentException("Column " + dst.name() + " of " + table.name()
+            + " is missing from the source and is not listed as a NULL column");
+      }
+    }
+    PartitionSpec spec = table.spec();
+    PartitionKey partitionKey = new PartitionKey(spec, schema);
+    setPartitionKeyValues(partitionKey, spec, schema, partitionValues);
+
+    OutputFile outputFile = table.io().newOutputFile(newDataFilePath(partitionValues));
+    InputFile in = table.io().newInputFile(sourcePath);
+    DataWriter<Record> writer = Parquet.writeData(outputFile)
+        .schema(schema)
+        .withSpec(spec)
+        .withPartition(partitionKey)
+        .createWriterFunc(GenericParquetWriter::buildWriter)
+        .set(TableProperties.PARQUET_ROW_GROUP_SIZE_BYTES, DATA_ROW_GROUP_SIZE_BYTES)
+        .overwrite()
+        .build();
+    long copied = 0;
+    try (CloseableIterable<Record> records = Parquet.read(in)
+        .project(sourceSchema)
+        .createReaderFunc(fileSchema ->
+            org.apache.iceberg.data.parquet.GenericParquetReaders.buildReader(sourceSchema,
+                fileSchema))
+        .build()) {
+      for (Record src : records) {
+        GenericRecord out = GenericRecord.create(schema);
+        for (Types.NestedField field : sourceSchema.columns()) {
+          out.setField(field.name(), src.getField(field.name()));
+        }
+        writer.write(out);
+        copied++;
+      }
+    } finally {
+      writer.close();
+    }
+    return copied == 0 ? null : writer.toDataFile();
+  }
+
+  /**
    * Builds a Hive-style partition path from partition values.
    */
   private String buildPartitionPath(Map<String, String> partitionValues) {
