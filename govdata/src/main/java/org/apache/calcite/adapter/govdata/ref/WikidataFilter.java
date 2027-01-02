@@ -382,11 +382,11 @@ final class WikidataFilter {
    * an empty map is serialised as {@code []}.
    */
   private static Map<String, String> byLanguage(JsonParser p) throws IOException {
+    Map<String, String> result = new LinkedHashMap<String, String>();
     if (p.currentToken() != JsonToken.START_OBJECT) {
       p.skipChildren();
-      return Collections.emptyMap();
+      return result;
     }
-    Map<String, String> result = new LinkedHashMap<String, String>();
     while (p.nextToken() == JsonToken.FIELD_NAME) {
       String language = p.currentName();
       p.nextToken();
