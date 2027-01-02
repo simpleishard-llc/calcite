@@ -54,8 +54,8 @@ import java.util.regex.Pattern;
  * downloads, or an HTTP refusal after the retries, fails; nothing is substituted.
  *
  * <p>A job whose {@code total} is 0 yields no rows and its file is not read, because the export
- * file of such a job holds cases from other years. The source also answers 0 now and then for a
- * year that has cases, so a 0 is asked for again: {@link #MAX_ZERO_ANSWERS} in a row end the
+ * file of such a job holds cases from other years. The source also answers 0 for a year that has
+ * cases when it no longer holds the page's cache id, so a 0 is asked for again: {@link #MAX_ZERO_ANSWERS} in a row end the
  * year as empty when no download had cases, and fail it when one did. A row whose filing date is
  * not in the year asked for, including the source's {@code 0001-01-01} placeholder for no date,
  * fails the fetch.
@@ -95,9 +95,10 @@ public class NlrbCasesProvider implements DataProvider {
     String pageUrl = SITE + "/reports/graphs-data/recent-filings?date_start=" + year
         + "-01-01&date_end=" + year
         + "-12-31&case_type__all=1&case_status_open=1&case_status_closed=1";
-    String cacheId = cacheId(get(pageUrl), pageUrl);
-
-    return collect(year, () -> download(cacheId, year), BACKOFF_MS).iterator();
+    // The page is read before every export: the server keeps the filtered result the page's cache
+    // id names only for a while, and an export for an id it no longer holds reports 0 cases.
+    return collect(year, () -> download(cacheId(get(pageUrl), pageUrl), year), BACKOFF_MS)
+        .iterator();
   }
 
   /**
