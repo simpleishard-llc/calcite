@@ -6619,10 +6619,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. records show Iran designated a state sponsor of terrorism on January 19, 1984, reported in 1996 as planning and executing terrorist acts through its own agents and surrogates (including at least eight dissident assassinations outside Iran that year), and described for 2023 as the leading state sponsor, supporting proxies and plotting across Africa, Asia, Europe and the Americas. The record spans about four decades.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text FROM law.usc_sections WHERE title_number='22' AND section_number IN ('8501','8701','9401') "
+    },
+    {
+     "label": "State Department, State Sponsors of Terrorism (archived 2026-12-24)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/state-sponsors-of-terrorism/"
+    },
+    {
+     "label": "State Department, Country Reports on Terrorism 2023 (archived)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/reports/country-reports-on-terrorism-2023/"
+    },
+    {
+     "label": "State Department, 1996 terrorism report overview (archived)",
+     "url": "https://web.archive.org/web/2001/https://1997-2001.state.gov/global/terrorism/1996Report/overview.html"
+    },
+    {
+     "label": "22 U.S.C. chapter 92, Iran sanctions findings",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap92.htm"
+    },
+    {
+     "label": "Fox News story carrying the quote",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    }
+   ],
+   "check_run": "q241/askamerica/2027-01-02"
   },
   {
    "id": 134,
@@ -6715,10 +6742,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Himes did say this, and CNN's unnamed sources say the intelligence identified no imminent threat, but what he was shown is classified and cannot be examined. Public material also includes items that do not settle it either way: an undated, redacted analysis saying Iran would likely have enough material to arm a missile \"in the next few weeks\", and a New York Times account that the director of national intelligence warned in October of advanced planning for attacks on Americans.",
+   "evidence": [
+    {
+     "label": "CBS News live blog",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
+    },
+    {
+     "label": "CNN, Jan. 1",
+     "url": "https://edition.cnn.com/2027/01/01/politics/us-intel-iran-chemical-weapons"
+    },
+    {
+     "label": "Seattle Times (New York Times story)",
+     "url": "https://www.seattletimes.com/nation-world/nation-politics/trump-declassifies-sensitive-intelligence-on-iran/"
+    },
+    {
+     "label": "AOL (declassified documents report)",
+     "url": "https://www.aol.co.uk/articles/white-house-intelligence-release-offers-131523000.html"
+    },
+    {
+     "label": "White House document index",
+     "url": "https://www.whitehouse.gov/iran-evidence/"
+    }
+   ],
+   "check_run": "q242/askamerica/2027-01-02"
   },
   {
    "id": 137,
@@ -6747,10 +6799,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Himes is the ranking member of the House Intelligence Committee, and CNN reported that the \"Gang of 8\", which includes that post, was briefed on Iran in November. No page read shows which classified analysis he read or that it was about Iranian retaliation, so his statement is the only direct record of that.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT cm.committee_id, c.\"name\", cm.member_name, cm.bioguide_id, cm.party, cm.\"rank\", cm.title FROM officials.committee_membership cm JOIN officials.committees c ON c.committee_id = cm.committee_id WHERE cm.member_name LIKE '%Himes%' ORDER BY cm.committee_id"
+    },
+    {
+     "label": "CBS News live blog (his statement)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "CNN, Nov. 16 (Gang of 8 briefing)",
+     "url": "https://www.cnn.com/2026/11/16/politics/us-intelligence-iran-dirty-bomb"
+    },
+    {
+     "label": "Seattle Times (intelligence shared with senior members)",
+     "url": "https://www.seattletimes.com/nation-world/nation-politics/trump-declassifies-sensitive-intelligence-on-iran/"
+    },
+    {
+     "label": "Stars and Stripes",
+     "url": "https://www.stripes.com/theaters/europe/2027-01-02/iran-chemical-weapon-threat-us-bases-23925905.html"
+    }
+   ],
+   "check_run": "q242/askamerica/2027-01-02"
   },
   {
    "id": 138,
