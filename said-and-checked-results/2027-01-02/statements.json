@@ -596,10 +596,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Commonwealth Fund's 2026 survey finds 46% of adults aged 19-64 inadequately insured, which on its base of 199.5 million is about 92 million by our multiplication. That counts 11% uninsured, 23% underinsured and 12% insured now but with a gap in the past year; without the gap group it is about 68 million, and neither figure covers children or people 65 and older.",
+   "evidence": [
+    {
+     "label": "Commonwealth Fund 2026 Biennial Survey (archived copy)",
+     "url": "https://web.archive.org/web/2027/https://www.commonwealthfund.org/publications/surveys/2026/oct/state-health-insurance-coverage-2026-biennial-survey"
+    },
+    {
+     "label": "Exhibit 1",
+     "url": "https://e.infogram.com/6cd60de7-2668-4580-997b-19d97d2ca057"
+    },
+    {
+     "label": "CDC/NCHS 2025 uninsured release (28.0 million, all ages)",
+     "url": "https://cdc.gov/nchs/pressroom/releases/20260528.html"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-02"
   },
   {
    "id": 11,
@@ -634,10 +647,23 @@
      "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In 2025, 6.0% of adults did not get needed medical care because of cost (NCHS), which is well into the millions. The Federal Reserve found 26% went without some medical care and 18% skipped dental care for the same reason; these measure cost-related missed care, not timeliness, and do not show how many are \"more\" than the uninsured or underinsured.",
+   "evidence": [
+    {
+     "label": "NCHS 2025 NHIS Early Release",
+     "url": "https://cdc.gov/nchs/data/nhis/earlyrelease/Early-Release-of-Selected-Estimates-Based-on-Data-from-the-2025.pdf"
+    },
+    {
+     "label": "CDC FastStats, Access to Health Care",
+     "url": "https://www.cdc.gov/nchs/fastats/access-to-health-care.htm"
+    },
+    {
+     "label": "Federal Reserve, Economic Well-Being in 2025",
+     "url": "https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-economic-hardships.htm"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-02"
   },
   {
    "id": 12,
@@ -666,10 +692,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A 2026 West Health-Gallup survey found 33% of adults said they or someone in their household went without needed treatment in the past three months because of cost. The survey's question does not mention a doctor's recommendation and counts household members; its separate question on declined recommended procedures or tests found 29% over a year.",
+   "evidence": [
+    {
+     "label": "Gallup, 2026 State of the States article",
+     "url": "https://news.gallup.com/poll/716420/healthcare-costs-force-one-three-americans-skip-needed-care.aspx"
+    },
+    {
+     "label": "West Health-Gallup methodology and question wording",
+     "url": "https://westhealth.gallup.com/methodology"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-02"
   },
   {
    "id": 13,
@@ -698,10 +733,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. life expectancy was 79.0 in 2024 against an 82.7 average for 11 large, wealthy countries, a gap of 3.7 years. The warehouse gives about 3.75 years for the same countries (3.9 for a 19-country set); the much broader World Bank \"High income\" and \"OECD members\" averages, which include the U.S., are only about 1.5 years higher.",
+   "evidence": [
+    {
+     "label": "health.life_table_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#life_table_national-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM health.life_table_national WHERE population_group = 'Total population' AND sex = 'total' AND age = 0 AND data_year >= 2019 ORDER BY data_year"
+    },
+    {
+     "label": "econ.world_indicators (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT \"date\", AVG(CASE WHEN country_id <> 'US' THEN \"value\" END) AS peer_avg, MAX(CASE WHEN country_id = 'US' THEN \"value\" END) AS us, AVG(CASE WHEN country_id <> 'US' THEN \"value\" END) - MAX(CASE WHEN country_id = 'US' THEN \"value\" END) AS gap, COUNT(CASE WHEN country_id <> 'US' THEN \"value\" END) AS n_peers FROM econ.world_indicators WHERE indicator = 'SP.DYN.LE00.IN' AND country_id IN ('US','CA','GB','FR','DE','JP','AU','AT','BE','NL','SE','CH') AND \"date\" IN (2019, 2023, 2024) GROUP BY \"date\" ORDER BY \"date\""
+    },
+    {
+     "label": "health.who_gho_indicators (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#who_gho_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS n, SUM(value_numeric) / COUNT(*) AS peer_avg FROM health.who_gho_indicators WHERE indicator_code = 'WHOSIS_000001' AND sex = 'SEX_BTSX' AND country_code IN ('AUS','AUT','BEL','CAN','FRA','DEU','JPN','NLD','SWE','CHE','GBR') AND \"year\" = 2023"
+    },
+    {
+     "label": "KFF, U.S. life expectancy compared with other countries",
+     "url": "https://www.kff.org/health-costs/life-expectancy-in-the-u-s-and-how-it-compares-to-other-countries-slideshow/"
+    }
+   ],
+   "check_run": "q204/askamerica/2027-01-02"
   },
   {
    "id": 14,
@@ -730,10 +788,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A March 2025 Senate HELP minority staff report, issued by Sanders's own committee office, found a seven-year gap (84.3 vs 77.4 years) between the top 1% of counties and the bottom 50% of counties by median household income, which compares places rather than working-class and rich people. A study of individual incomes (2001-2014) found a gap between the top and bottom 1% of 14.6 years for men and 10.1 for women, so the figure depends on the definition.",
+   "evidence": [
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    },
+    {
+     "label": "Senate HELP minority staff report, March 2025",
+     "url": "https://www.sanders.senate.gov/wp-content/uploads/3.7.2025-Life-Expectancy-Working-Class-Report_final.pdf"
+    },
+    {
+     "label": "Chetty et al., JAMA 2016",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4866586/"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-02"
   },
   {
    "id": 15,
@@ -762,10 +833,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Model estimates differ: 44,789 deaths linked to lack of insurance (2005, ages 18-64), more than 68,000 from a 2020 Lancet model, and 62,863 from a 2026 preprint that is not peer reviewed. Of the preprint's total, 29,631 deaths are among the underinsured and rest on an assumed mortality risk ratio of 1.25, and none of these figures is a count.",
+   "evidence": [
+    {
+     "label": "Wilper et al., 2009",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2775760"
+    },
+    {
+     "label": "Galvani et al., Lancet 2020 (abstract)",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32061298%20AND%20SRC:MED&resultType=core&format=json"
+    },
+    {
+     "label": "2026 preprint",
+     "url": "https://www.medrxiv.org/content/10.64898/2026.07.22.26358689v1.full"
+    },
+    {
+     "label": "Yale School of Public Health release",
+     "url": "https://ysph.yale.edu/news-article/universal-health-coverage-could-save-one-trillion-dollars-and-114000-lives-every-year/"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-02"
   },
   {
    "id": 16,
@@ -794,10 +882,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Non-business bankruptcy filings for all reasons were 594,057 in the year to September 2026 and 481,350 in the year to September 2024. A 2013-2016 debtor survey put the share with medical bills or illness-related lost work at 66.5%, which would be about 395,000 of the latest filings. A joint filing covers two people, so the answer depends on counting people or filings and on what counts as medical.",
+   "evidence": [
+    {
+     "label": "U.S. Courts, bankruptcy filings to September 2026",
+     "url": "https://www.uscourts.gov/data-news/judiciary-news/2026/10/22/bankruptcy-filings-increase-114-percent"
+    },
+    {
+     "label": "U.S. Courts, bankruptcy filings to September 2025",
+     "url": "https://uscourts.gov/data-news/judiciary-news/2025/11/24/bankruptcy-filings-increase-10-6-percent"
+    },
+    {
+     "label": "Himmelstein et al., AJPH 2019",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6366487"
+    },
+    {
+     "label": "Dobkin et al., NEJM 2018",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5865642"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-02"
   },
   {
    "id": 17,
@@ -826,10 +931,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The 42.4% figure is confirmed as the share who had used up their entire assets two years after diagnosis, but only among people aged 50 and over (average age 68.6) diagnosed in 2000-2012. I found no study covering cancer patients of all ages, so the figure is not established for cancer patients generally.",
+   "evidence": [
+    {
+     "label": "Gilligan et al., American Journal of Medicine 2018 (abstract)",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29906429%20AND%20SRC:MED&resultType=core&format=json"
+    }
+   ],
+   "check_run": "q205/askamerica/2027-01-02"
   },
   {
    "id": 18,
@@ -858,10 +968,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A West Health-Gallup survey (Oct.-Dec. 2025, 2,322 workers with employer coverage, margin ±2.9 points) found 24%, about 23 million adults, staying in a job they want to leave for fear of losing health insurance. This is self-reported, and it does not separately measure whether their families depend on the coverage.",
+   "evidence": [
+    {
+     "label": "Gallup, One in Four U.S. Employees Locked in Jobs for Health Insurance",
+     "url": "https://news.gallup.com/poll/712166/one-four-employees-locked-jobs-health-insurance.aspx"
+    },
+    {
+     "label": "The Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    }
+   ],
+   "check_run": "q206/askamerica/2027-01-02"
   },
   {
    "id": 19,
@@ -890,10 +1009,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "CMS national health expenditure data put 2025 spending at $5,711.6 billion and $16,667 per person. Read literally, \"last year\" for a January 1, 2027 article is 2026, but 2025 is the latest year CMS has published.",
+   "evidence": [
+    {
+     "label": "health.nhe_summary (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_summary-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", measure, item, value FROM health.nhe_summary WHERE \"year\" >= 2022 AND (item IN ('National Health Expenditures','U.S. Population','Gross Domestic Product')) ORDER BY measure, item, \"year\""
+    },
+    {
+     "label": "CMS NHE Historical",
+     "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical"
+    },
+    {
+     "label": "CMS NHE Fact Sheet",
+     "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet"
+    }
+   ],
+   "check_run": "q206/askamerica/2027-01-02"
   },
   {
    "id": 20,
@@ -922,10 +1056,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The ratio falls on either side of two depending on the comparison group. In OECD price-adjusted figures, U.S. spending per person was 1.91 times the average of 11 large wealthy countries in 2025, about 2.1 times the average of 22 high-income countries and 2.6 times the average of the 37 other OECD members. It was below twice the level of nine of those countries, including Switzerland and Germany.",
+   "evidence": [
+    {
+     "label": "KFF tracker, health spending compared",
+     "url": "https://www.healthsystemtracker.org/chart-collection/health-spending-u-s-compare-countries/"
+    },
+    {
+     "label": "KFF tracker, quality compared",
+     "url": "https://www.healthsystemtracker.org/chart-collection/quality-u-s-healthcare-system-compare-countries/"
+    }
+   ],
+   "check_run": "q206/askamerica/2027-01-02"
   },
   {
    "id": 21,
@@ -954,10 +1097,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Universal coverage is confirmed for the 22 high-income comparison countries (about 98-100% covered), and all of them beat the U.S. on life expectancy (2024), under-5 mortality (2024) and maternal mortality (2023). \"Better outcomes\" does not hold on every measure: the U.S. has lower 30-day heart attack and stroke death rates than the peer average and fewer lung clots after hip or knee surgery than most peers.",
+   "evidence": [
+    {
+     "label": "econ.world_indicators (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT indicator, countryiso3code, \"date\", \"value\" FROM econ.world_indicators WHERE indicator IN ('SP.DYN.LE00.IN','SH.DYN.MORT','SH.STA.MMRT') AND countryiso3code IN ('USA','AUS','AUT','BEL','CAN','CHE','DEU','DNK','ESP','FIN','FRA','GBR','IRL','ISL','ISR','ITA','JPN','KOR','LUX','NLD','NOR','NZL','SWE') AND \"date\" = CASE WHEN indicator = 'SP.DYN.LE00.IN' THEN 2024 WHEN indicator = 'SH.DYN.MORT' THEN 2024 ELSE 2023 END ORDER BY indicator, \"value\""
+    },
+    {
+     "label": "OECD Figure 5.1 population coverage data",
+     "url": "https://stat.link/90nq1r"
+    },
+    {
+     "label": "OECD Health at a Glance 2025, population coverage (archived)",
+     "url": "https://web.archive.org/web/2026/https://www.oecd.org/en/publications/health-at-a-glance-2025_8f9e3f98-en/full-report/population-coverage-for-healthcare_5c968b73.html"
+    },
+    {
+     "label": "Commonwealth Fund, Mirror Mirror 2024 (archived)",
+     "url": "https://web.archive.org/web/2026/https://www.commonwealthfund.org/publications/fund-reports/2024/sep/mirror-mirror-2024"
+    },
+    {
+     "label": "KFF tracker, quality compared",
+     "url": "https://www.healthsystemtracker.org/chart-collection/quality-u-s-healthcare-system-compare-countries/"
+    }
+   ],
+   "check_run": "q206/askamerica/2027-01-02"
   },
   {
    "id": 22,
@@ -986,10 +1152,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The CMS 2025-2034 projection shows 2034 national health spending of $8,970.3 billion, 20.6% of GDP and $25,513 per person. These match \"$9tn\", \"20%\" and \"more than $25,000 per person\".",
+   "evidence": [
+    {
+     "label": "Guardian opinion article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    },
+    {
+     "label": "CMS projections page",
+     "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/projected"
+    },
+    {
+     "label": "CMS forecast summary, 2025-2034",
+     "url": "https://www.cms.gov/files/document/nhe-projections-forecast-summary.pdf"
+    },
+    {
+     "label": "CMS projection tables, Table 1",
+     "url": "https://www.cms.gov/files/zip/nhe-projections-tables.zip"
+    }
+   ],
+   "check_run": "q207/askamerica/2027-01-02"
   },
   {
    "id": 23,
@@ -1018,10 +1201,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The total depends on the profit measure. For UnitedHealth, CVS, Cigna, Elevance, Centene, Humana and Molina in 2025, net income totals about $20.4 billion and operating income about $35.9 billion, both under $54 billion. The companies' own adjusted figures add up to about $56 billion.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT cik, concept, context_ref, value_numeric FROM sec.financial_line_items WHERE \"year\" = 2025 AND accession_number IN ('0000049071-26-000009','0000064803-26-000010','0000731766-26-000062','0001071739-26-000049','0001156039-26-000013','0001179929-26-000005','0001739940-26-000006') AND concept IN ('us-gaap:OperatingIncomeLoss','us-gaap:NetIncomeLoss','us-gaap:ProfitLoss','us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest','us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments') AND period_start='2025-01-01' AND period_end='2025-12-31' AND context_ref IN (SELECT context_id FROM sec.filing_contexts c WHERE c.\"year\"=2025 AND c.accession_number = financial_line_items.accession_number AND (c.segment IS NULL OR c.segment='')) ORDER BY cik, concept"
+    },
+    {
+     "label": "UnitedHealth 2025 results",
+     "url": "https://www.unitedhealthgroup.com/content/dam/UHG/PDF/investors/2025/unh-reports-2025-results-and-issues-2026-outlook.pdf"
+    },
+    {
+     "label": "CVS Q4 2025 release",
+     "url": "https://www.cvshealth.com/content/dam/enterprise/cvs-enterprise/pdfs/2026/Q4-2025-EarningsRelease.pdf"
+    },
+    {
+     "label": "Elevance Q4 2025 release",
+     "url": "https://www.elevancehealth.com/content/dam/elevance-health/documents/earnings/4Q2025ELVEarningsRelease.pdf"
+    },
+    {
+     "label": "Cigna 2025 results",
+     "url": "https://newsroom.thecignagroup.com/2026-02-05-The-Cigna-Group-Reports-Strong-Fourth-Quarter-and-Full-Year-2025-Results,-Establishes-2026-Outlook-and-Increases-Dividend"
+    },
+    {
+     "label": "Centene 2025 results",
+     "url": "https://investors.centene.com/2026-02-06-CENTENE-CORPORATION-REPORTS-2025-RESULTS-AND-ANNOUNCES-2026-GUIDANCE"
+    },
+    {
+     "label": "Humana Q4 2025 release",
+     "url": "https://humana.gcs-web.com/static-files/5e60f4bf-c568-4ad2-8181-19db72780d71"
+    },
+    {
+     "label": "Health Care Un-covered analysis of 2025, which states \"$54 billion ... (earnings from operations)\"",
+     "url": "https://healthcareuncovered.substack.com/p/2025-big-insurances-17-trillion-year"
+    }
+   ],
+   "check_run": "q207/askamerica/2027-01-02"
   },
   {
    "id": 24,
@@ -1050,10 +1268,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The total depends on the pay measure. In the 2026 proxy filings, 2025 pay in the summary table for the chief executives of the seven companies adds up to $184.2 million, counting UnitedHealth's year-end chief executive, and about $141 million to $149 million on the 'compensation actually paid' measure. None of these is $165 million; pay realized from past stock awards was not totaled.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT DISTINCT cik, concept, context_ref, period_start, period_end, value_numeric, accession_number, filing_date FROM sec.financial_line_items WHERE cik IN ('0001739940','0001071739','0000064803','0001156039','0000049071','0001179929','0000731766') AND \"year\" = 2026 AND concept IN ('ecd:PeoTotalCompAmt','ecd:PeoActuallyPaidCompAmt') AND period_end >= '2025-01-01' ORDER BY cik, concept, period_end"
+    },
+    {
+     "label": "UnitedHealth 2026 proxy",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000110465926046125/tm261387-6_def14a.htm"
+    },
+    {
+     "label": "UnitedHealth proxy filing index",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000110465926046125/0001104659-26-046125-index.htm"
+    }
+   ],
+   "check_run": "q207/askamerica/2027-01-02"
   },
   {
    "id": 25,
@@ -1082,10 +1315,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "All three rose over several years. From KFF's employer survey, the family premium rose 28% from 2021 to 2026, the average single deductible (for workers who have one) rose 18% over five years and 34% over ten, and office-visit co-payments went from $24/$38 (primary/specialist) in 2016 to $27/$46 in 2026. The latest year was nearly flat for deductibles and co-payments, and the five-year deductible rise trails the 24.4% inflation KFF reports.",
+   "evidence": [
+    {
+     "label": "health.meps_ic_employer_coverage (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#meps_ic_employer_coverage-table",
+     "askamerica": true,
+     "sql": "SELECT survey_year, measure, estimate, std_error FROM health.meps_ic_employer_coverage WHERE geo_level = 'national' AND firm_size = 'Total' AND measure IN ('single_premium','family_premium','single_employee_contribution','family_employee_contribution','single_deductible') AND survey_year >= 2015 ORDER BY measure, survey_year"
+    },
+    {
+     "label": "health.nhe_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_national-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", service_category, payer_path, amount_millions FROM health.nhe_national WHERE service_category = 'Total National Health Expenditures' AND payer_path IN ('Out of pocket','Health Insurance > Private Health Insurance') AND \"year\" >= 2019 ORDER BY payer_path, \"year\""
+    },
+    {
+     "label": "KFF 2026 Employer Health Benefits Survey",
+     "url": "https://www.kff.org/health-costs/2026-employer-health-benefits-survey/"
+    },
+    {
+     "label": "KFF 2026 cost-sharing tables, Figure 7.39",
+     "url": "https://files.kff.org/attachment/Tables-EHBS-2026-Section-07.xlsx"
+    },
+    {
+     "label": "KFF 2025 premium release",
+     "url": "https://www.kff.org/health-costs/annual-family-premiums-for-employer-coverage-rise-6-in-2025-nearing-27000-with-workers-paying-6850-toward-premiums-out-of-their-paychecks/"
+    }
+   ],
+   "check_run": "q207/askamerica/2027-01-02"
   },
   {
    "id": 26,
@@ -1114,10 +1372,43 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Official 2025 figures put government administration plus non-medical insurance costs at $397.8 billion, of which $166.4 billion is private insurance. Estimates that add providers' billing and insurance work were $471 billion for 2012 (range $330–597 billion) and $496 billion for 2019, and all administration is put at about $1 trillion, so whether the total is \"well over $500bn\" depends on what is counted; no current estimate that includes billing work was found.",
+   "evidence": [
+    {
+     "label": "health.nhe_summary (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_summary-table",
+     "askamerica": true,
+     "sql": "SELECT measure, item, depth, \"year\", \"value\" FROM health.nhe_summary WHERE \"year\" >= 2023 AND measure IN ('amount_billions','per_capita_amount') ORDER BY \"year\" DESC, measure, depth"
+    },
+    {
+     "label": "health.nhe_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_national-table",
+     "askamerica": true,
+     "sql": "SELECT service_category, payer_path, \"year\", amount_millions FROM health.nhe_national WHERE \"year\" = 2025 AND service_category LIKE '%Admin%' OR \"year\" = 2025 AND service_category IN ('Total National Health Expenditures','Health Consumption Expenditures') AND payer_path IN ('All payers','Health Insurance > Private Health Insurance','Health Insurance > Medicare') ORDER BY service_category, payer_path"
+    },
+    {
+     "label": "CMS National Health Expenditure historical data",
+     "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/historical"
+    },
+    {
+     "label": "Center for American Progress issue brief (archived)",
+     "url": "https://web.archive.org/web/2026/https://www.americanprogress.org/article/excess-administrative-costs-burden-u-s-health-care-system/"
+    },
+    {
+     "label": "Jiwani et al., BMC Health Services Research",
+     "url": "https://link.springer.com/content/pdf/10.1186/s12913-014-0556-7.pdf"
+    },
+    {
+     "label": "Health Affairs Scholar article",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10986268/"
+    },
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    }
+   ],
+   "check_run": "q208/askamerica/2027-01-02"
   },
   {
    "id": 27,
@@ -1146,10 +1437,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The Medicare half holds: 2025 Part A and B administration of $11.8 billion is about 2.4% of traditional Medicare spending (calculated from the Trustees' figures), or about 1% of all Medicare spending. The insurer range depends on the measure and year: 2025 expense ratios were UnitedHealth 13.3%, Humana 12.0%, Elevance 10.6%, Centene 7.4% and Cigna 5.3% (which includes its pharmacy business), while the share of premiums not paid out as care in 2024, which includes profit, was about 10–17% for the same five; CMS puts all private insurance at 9.4% in 2025.",
+   "evidence": [
+    {
+     "label": "health.nhe_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#nhe_national-table",
+     "askamerica": true,
+     "sql": "SELECT service_category, payer_path, \"year\", amount_millions FROM health.nhe_national WHERE \"year\" = 2025 AND service_category LIKE '%Admin%' OR \"year\" = 2025 AND service_category IN ('Total National Health Expenditures','Health Consumption Expenditures') AND payer_path IN ('All payers','Health Insurance > Private Health Insurance','Health Insurance > Medicare') ORDER BY service_category, payer_path"
+    },
+    {
+     "label": "2026 Medicare Trustees Report",
+     "url": "https://www.cms.gov/oact/tr/2026"
+    },
+    {
+     "label": "UnitedHealth 2025 results",
+     "url": "https://www.unitedhealthgroup.com/content/dam/UHG/PDF/investors/2025/unh-reports-2025-results-and-issues-2026-outlook.pdf"
+    },
+    {
+     "label": "Elevance 2025 results (SEC)",
+     "url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000006/a4q2025elvearningsrelease.htm"
+    },
+    {
+     "label": "Humana 2025 10-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000009/hum-20251231.htm"
+    },
+    {
+     "label": "Cigna 2025 results",
+     "url": "https://newsroom.thecignagroup.com/2026-02-05-The-Cigna-Group-Reports-Strong-Fourth-Quarter-and-Full-Year-2025-Results,-Establishes-2026-Outlook-and-Increases-Dividend"
+    },
+    {
+     "label": "Centene 2025 results (release copy)",
+     "url": "https://www.finanznachrichten.de/nachrichten-2026-02/67637436-centene-corporation-reports-2025-results-and-announces-2026-guidance-008.htm"
+    }
+   ],
+   "check_run": "q208/askamerica/2027-01-02"
   },
   {
    "id": 28,
@@ -1178,10 +1500,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "2025 net income for Johnson & Johnson, Lilly, Merck, AstraZeneca, Gilead, Pfizer, Amgen, BMS, Regeneron and AbbVie totals about $115.7 billion. Johnson & Johnson's figure includes its medical device business.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT cik, \"year\", accession_number, filing_date, period_start, period_end, MAX(value_numeric) AS v FROM sec.financial_line_items WHERE cik IN ('0000200406','0000059478','0000310158','0000078003','0001551152','0000014272','0000318154','0000882095','0000901832','0000872589') AND \"year\" IN (2025, 2026) AND concept IN ('us-gaap:NetIncomeLoss','ifrs-full:ProfitLoss') AND period_end >= '2025-12-01' AND period_end <= '2025-12-31' AND (period_start LIKE '2025-01%' OR period_start LIKE '2024-12%') AND context_ref NOT LIKE '%Member%' GROUP BY cik, \"year\", accession_number, filing_date, period_start, period_end ORDER BY cik, filing_date"
+    },
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    }
+   ],
+   "check_run": "q208/askamerica/2027-01-02"
   },
   {
    "id": 29,
@@ -1210,10 +1543,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "An HHS-funded RAND study of 2022 data found U.S. prices for all prescription drugs at 278% of those in 33 other OECD countries combined, and higher than in each one (from 172% of Mexico's to 1,028% of Turkey's). U.S. unbranded generics were cheaper (67%), an estimated U.S. rebate adjustment narrows the gap with Mexico to about 107%, and countries outside the OECD were not studied.",
+   "evidence": [
+    {
+     "label": "RAND report for HHS ASPE, 2022 data",
+     "url": "https://www.aspe.hhs.gov/sites/default/files/documents/277371265a705c356c968977e87446ae/international-price-comparisons.pdf"
+    },
+    {
+     "label": "Earlier RAND report for HHS ASPE, 2018 data",
+     "url": "https://aspe.hhs.gov/sites/default/files/documents/ca08ebf0d93dbc0faf270f35bbecf28b/international-prescription-drug-price-comparisons.pdf"
+    }
+   ],
+   "check_run": "q208/askamerica/2027-01-02"
   },
   {
    "id": 30,
