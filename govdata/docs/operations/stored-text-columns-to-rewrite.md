@@ -400,11 +400,15 @@ on two pages and leave another out with the row count unchanged.
 
 Measured on `health.cdc_county_injury_mortality`, paging all 131,934 rows the way the ETL did:
 1,346 rows came back twice and 1,346 others were missing. With `$order=:id`, every row came back
-once. The published table holds a second Van Wert County, Ohio row (geoid 39161) for 2023 `Drug_OD`
-(89 rows for Ohio's 88 counties), and CDC serves it once.
+once.
 
-Every source below now sends `"$order": ":id"`. Its published files still come from an unordered
-fetch, so they may hold duplicated and missing rows.
+Every source below now sends `"$order": ":id"`. A table listed here may still publish files from an
+unordered fetch, so it may hold duplicated and missing rows.
+
+The other `health` tables that page this way were checked on 2027-01-02: each publishes the row
+count of its source's `$select=count(*)` (`cdc_mortality`: the sum of its three datasets, the
+COVID-era one counted twice because each row of it becomes two) with no whole-row repeat, and
+need no reload.
 
 The tables' freshness checks (ETag or response hash) skip a fetch while the source is unchanged.
 So for each table:
@@ -419,14 +423,3 @@ So for each table:
 | fiscal | broadband_caf_deployment_locations | 4,800,271 |
 | fiscal | broadband_high_cost_disbursements | 1,048,660 |
 | health | cdc_brfss | 2,996,473 |
-| health | cdc_county_injury_mortality | 131,934 |
-| health | cdc_county_overdose_deaths | 226,368 |
-| health | cdc_covid_vaccinations | 29,886 |
-| health | cdc_drug_overdose_deaths_by_drug | 11,088 |
-| health | cdc_mortality | 48,722 |
-| health | cdc_nndss_weekly | 2,008,440 |
-| health | cdc_places_county | 229,298 |
-| health | cdc_school_vaccination_coverage | 8,753 |
-| health | cdc_state_drug_overdose_deaths | 86,904 |
-| health | cdc_state_vital_provisional | 1,980 |
-| health | cdc_teen_birth_rates_county | 56,466 |
