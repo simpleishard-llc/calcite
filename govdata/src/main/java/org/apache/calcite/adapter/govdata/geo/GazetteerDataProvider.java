@@ -34,6 +34,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Custom DataProvider for Census Bureau Gazetteer data.
@@ -155,7 +157,7 @@ public class GazetteerDataProvider implements StorageAwareDataProvider {
     String keyField = "gazetteer_zctas".equals(tableName) ? "zcta" : "place_fips";
     Map<String, int[]> popHousing = "gazetteer_zctas".equals(tableName)
         ? censusClient.getZctaPopulationHousing(year)
-        : censusClient.getPlacePopulationHousing(year);
+        : censusClient.getPlacePopulationHousing(year, stateFipsOf(records));
 
     int matched = 0;
     for (Map<String, Object> record : records) {
@@ -172,6 +174,17 @@ public class GazetteerDataProvider implements StorageAwareDataProvider {
     }
     LOGGER.info("Enriched {}/{} {} records with ACS population/housing_units (year={})",
         matched, records.size(), tableName, year);
+  }
+
+  private static Set<String> stateFipsOf(List<Map<String, Object>> records) {
+    Set<String> states = new TreeSet<>();
+    for (Map<String, Object> record : records) {
+      Object state = record.get("state_fips");
+      if (state != null) {
+        states.add(state.toString());
+      }
+    }
+    return states;
   }
 
   private String buildDownloadUrl(String tableName, String year) {
