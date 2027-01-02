@@ -29,7 +29,7 @@ run_wikidata_dump_fetch() { step fetch; }
 eval "$(sed -n '/^run_window() {/,/^}/p' "$HERE/run-scheduled.sh")"
 
 SCRIPT_DIR="$tmp"
-printf '#!/usr/bin/env bash\necho "pool ${@: -1}" >> "%s/calls"\nexit "$(cat "%s/rc")"\n' "$tmp" "$tmp" \
+printf '#!/usr/bin/env bash\necho "pool ${@: -1}" >> "%s/calls"\necho "${POOL_OUTCOME_FILE:+records}" >> "%s/outcome-env"\n[ -z "${POOL_OUTCOME_FILE:-}" ] || echo drained > "$POOL_OUTCOME_FILE"\nexit "$(cat "%s/rc")"\n' "$tmp" "$tmp" "$tmp" \
   > "$tmp/run-pool.sh"
 chmod +x "$tmp/run-pool.sh"
 LOG_DIR="$tmp" TIMEOUT_CMD=timeout WINDOW_SECS=3600 WEEKEND_WINDOW_SECS=3600
@@ -46,4 +46,8 @@ got="$(run 124 daily historical)"
 got="$(run 0 historical)"
 [ "$got" = "pool historical," ] \
   && ok "a historical window launches no fetch" || bad "calls: $got"
+# only the daily pool records the outcome release-rule.sh reads; the fill mode leaves it alone
+rm -rf "$tmp/daily-outcome"; : > "$tmp/outcome-env"; run 0 daily historical >/dev/null
+[ "$(tr '\n' ',' < "$tmp/outcome-env")" = "records,," ] && [ "$(cat "$tmp"/daily-outcome/*)" = drained ] \
+  && ok "the daily pool records its outcome, the fill does not" || bad "outcome: $(tr '\n' ',' < "$tmp/outcome-env")"
 exit $fail

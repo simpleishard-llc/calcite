@@ -291,6 +291,8 @@ run_pre_daily_release_phase2() {
   "$SCRIPT_DIR/pre-daily-release.sh" --release >> "$window_log" 2>&1 || rc=$?
   if [ "$rc" -eq 3 ]; then
     log_error "ERROR: pre-daily-release --release CI gate refused (exit 3): no release, and the jar staged for the next window is STALE; see $window_log"
+  elif [ "$rc" -eq 4 ]; then
+    log_error "ERROR: pre-daily-release --release held the release (exit 4): the release rule is not met; see $window_log"
   elif [ "$rc" -ne 0 ]; then
     log_error "ERROR: pre-daily-release --release failed (exit $rc); see $window_log"
   fi
@@ -484,7 +486,14 @@ run_window() {
   local attempt=0
   local restarts=0           # crash relaunches only (not completions/fills); capped by MAX_POOL_RESTARTS
   local current="$mode"      # mode currently running; may switch to fill_mode after an early finish
+  # The record release-rule.sh reads: empty until the daily queue has drained.
+  local daily_outcome=""
   [ "$mode" = "daily" ] && mark_daily_busy "$window_end"
+  if [ "$mode" = "daily" ]; then
+    daily_outcome="$LOG_DIR/daily-outcome/$(basename "$window_log" .log)"
+    mkdir -p "$LOG_DIR/daily-outcome"
+    : > "$daily_outcome"
+  fi
 
   {
     echo "[$(ts)] === Starting $mode window (until $(fmt_epoch "$window_end")) ==="
@@ -526,8 +535,15 @@ run_window() {
     [ "$FORCE" = "true" ] && pool_args+=(--force)
     pool_args+=("$current")
 
+    # Only the daily pool records its outcome; the fill mode must not overwrite it.
+    local pool_outcome=""
+    if [ "$current" = "daily" ]; then
+      pool_outcome="$daily_outcome"
+      : > "$pool_outcome"
+    fi
+
     set +e
-    "$TIMEOUT_CMD" "$remaining" "$SCRIPT_DIR/run-pool.sh" "${pool_args[@]}" >> "$window_log" 2>&1 &
+    POOL_OUTCOME_FILE="$pool_outcome" "$TIMEOUT_CMD" "$remaining" "$SCRIPT_DIR/run-pool.sh" "${pool_args[@]}" >> "$window_log" 2>&1 &
     ACTIVE_POOL_PID=$!
     wait "$ACTIVE_POOL_PID"
     EXIT_CODE=$?

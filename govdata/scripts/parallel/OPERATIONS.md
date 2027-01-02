@@ -175,3 +175,16 @@ run-all-dq.sh
 `dq-report.sh` reads from `s3://govdata-tracker-v1-dq/dq-results/` (`GOVDATA_DQ_TRACKER_BUCKET`) and prints a schema-level verdict summary followed by failing test details. Add `--show-warns` or `--show-pass` to include lower-severity rows.
 
 A whole-schema run writes `schema=<s>/run_date=<d>/type=<mode>/results.parquet`. A `--tables` run writes `.../type=<mode>/scope=<id>/results.parquet`, where `<id>` identifies the table set, and keeps the schema's earlier results, including under `--rebuild`. `dq-report.sh` reports the whole-schema files and lists the scoped ones.
+
+## When a release is cut
+
+`pre-daily-release.sh --release` tags a release only when `release-rule.sh` allows it:
+
+- the newest daily window ran every load to its end (`runs/daily-outcome/<window>`);
+- each failed load is covered by a decision: a non-empty `runs/release-decision/<window>` saying why
+  the failures are understood and left stored data intact;
+- every table of the seed catalog has been published to public storage by `sync-to-r2.sh`.
+
+Otherwise the reasons are written to the window log, the jar is still staged and the exit status is 4.
+After writing the decision, or once the sync has published the named tables, rerun
+`pre-daily-release.sh --release` before the next daily window starts.
