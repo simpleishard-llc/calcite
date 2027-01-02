@@ -85,10 +85,12 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
   private static final Logger LOGGER = LoggerFactory.getLogger(FsaCommodityPaymentsProvider.class);
 
   private static final String HOST = "https://www.fsa.usda.gov";
-  private static final String DEFAULT_UA = "Mozilla/5.0 (compatible; govdata-etl/1.0)";
+  static final String DEFAULT_UA = "Mozilla/5.0 (compatible; govdata-etl/1.0)";
   private static final Pattern HREF = Pattern.compile("href=\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
   private static final Pattern XLSX_IN_NODE =
       Pattern.compile("href=\"([^\"]*\\.xlsx)\"", Pattern.CASE_INSENSITIVE);
+  private static final Pattern YEAR_HEADING =
+      Pattern.compile("<h[23][^>]*>\\s*(20\\d{2})\\s*</h[23]>", Pattern.CASE_INSENSITIVE);
   private static final Pattern NEXT_YEAR_HEADING =
       Pattern.compile("<h[23][^>]*>", Pattern.CASE_INSENSITIVE);
 
@@ -156,7 +158,7 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
     return rows.iterator();
   }
 
-  private int resolveYear(Map<String, String> variables) throws IOException {
+  static int resolveYear(Map<String, String> variables) throws IOException {
     String y = variables.get("effective_year");
     if (y == null || y.isEmpty()) {
       y = variables.get("year");
@@ -181,9 +183,7 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
           + " on " + landingUrl);
     }
     Set<String> resolved = new LinkedHashSet<String>();
-    Matcher m = HREF.matcher(section);
-    while (m.find()) {
-      String href = m.group(1);
+    for (String href : hrefs(section)) {
       String lower = href.toLowerCase();
       if (lower.endsWith(".xlsx")) {
         resolved.add(abs(href));
@@ -197,8 +197,31 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
     return new ArrayList<String>(resolved);
   }
 
+  /** Every link target in {@code html}, in page order. */
+  static List<String> hrefs(String html) {
+    List<String> hrefs = new ArrayList<String>();
+    Matcher m = HREF.matcher(html);
+    while (m.find()) {
+      hrefs.add(m.group(1));
+    }
+    return hrefs;
+  }
+
+  /** The newest disbursement year the page has a heading for. */
+  static int newestYear(String html) throws IOException {
+    int newest = 0;
+    Matcher m = YEAR_HEADING.matcher(html);
+    while (m.find()) {
+      newest = Math.max(newest, Integer.parseInt(m.group(1)));
+    }
+    if (newest == 0) {
+      throw new IOException("FSA: the payment-files page has no year heading");
+    }
+    return newest;
+  }
+
   /** Substring from the year's {@code <h2>/<h3>} heading to the next year heading (or end). */
-  private static String sectionForYear(String html, int year) {
+  static String sectionForYear(String html, int year) {
     Matcher hdr = Pattern.compile("<h[23][^>]*>\\s*" + year + "\\s*</h[23]>",
         Pattern.CASE_INSENSITIVE).matcher(html);
     if (!hdr.find()) {
@@ -510,7 +533,7 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
     return t.isEmpty() ? null : t;
   }
 
-  private String headerOrDefault(EtlPipelineConfig config, String name, String dflt) {
+  static String headerOrDefault(EtlPipelineConfig config, String name, String dflt) {
     Map<String, String> headers = config.getSource() != null ? config.getSource().getHeaders() : null;
     if (headers != null) {
       String v = headers.get(name);
@@ -525,12 +548,12 @@ public class FsaCommodityPaymentsProvider implements CachingDataProvider {
     return href.startsWith("http") ? href : HOST + href;
   }
 
-  private String getText(String url, String userAgent) throws IOException {
+  static String getText(String url, String userAgent) throws IOException {
     return new String(getBytes(url, userAgent), StandardCharsets.UTF_8);
   }
 
   /** Reads a (small) HTML page fully into memory. xlsx files go to a temp file instead. */
-  private byte[] getBytes(String url, String userAgent) throws IOException {
+  private static byte[] getBytes(String url, String userAgent) throws IOException {
     HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
     conn.setRequestProperty("User-Agent", userAgent);
     conn.setConnectTimeout(30000);
