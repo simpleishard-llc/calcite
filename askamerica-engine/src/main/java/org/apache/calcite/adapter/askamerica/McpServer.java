@@ -935,7 +935,7 @@ public class McpServer {
             + "the fact.\n"
             + "7. create_report_artifact with the `claims` array (one entry per assertion, each "
             + "with `group`, `speaker`, `kind`, `central`, `rests_on`, `support`, "
-            + "`source_finding`, `errs`, `inaccuracy`, "
+            + "`source_finding`, `errs`, `inaccuracy`, `" + ClaimScoring.MISQUOTE_FIELD + "`, "
             + "article_value, warehouse_value, independent_value, sources, table, "
             + "sql and reason), `source_url` (the article's URL), a `title` that MUST be the "
             + "headline's subject only (\"The <publication> article's claims about <a>, <b> "
@@ -967,7 +967,12 @@ public class McpServer {
             + "own finding. Fidelity claims are an audit; they are never scored and earn no "
             + "credit, but one graded 'partially false' or worse rules out 0 Pinocchios, and "
             + ClaimScoring.MANY_INACCURATE + " so graded, fidelity and author claims together, "
-            + "rule out less than " + ClaimScoring.MANY_INACCURATE_FLOOR + ". "
+            + "rule out less than " + ClaimScoring.MANY_INACCURATE_FLOOR + ". Every fidelity "
+            + "claim, and every author claim with a figure in it, graded 'partially false' or "
+            + "worse MUST carry `" + ClaimScoring.MISQUOTE_FIELD + "`: true or false. It is "
+            + ClaimScoring.MISQUOTE_DEFINITION + " At most one claim carries true, and the "
+            + "engine then rates the piece at least " + ClaimScoring.MISQUOTE_FLOOR
+            + " Pinocchios and says so in the headline. "
             + "A fidelity claim MUST be graded against the cited source itself, "
             + "fetched from its own publisher. When the address you try for it fails, you "
             + "MUST search for the source by its title and publisher and fetch the address "
@@ -11093,6 +11098,10 @@ public class McpServer {
             appendDetailRow(details, "Evidence support", supportText(support));
             appendDetailRow(details, "Errs", errsText(c.path("errs").asText("")));
             appendDetailRow(details, "Inaccuracy", c.path("inaccuracy").asText(""));
+            appendDetailRow(details, "Main statistic", ClaimScoring.misquotesMainStatistic(c)
+                ? "The article's main statistic, and not what its source says. This alone rates "
+                    + "the article at least " + ClaimScoring.MISQUOTE_FLOOR + " Pinocchios."
+                : "");
             appendDetailRow(details, "Why", c.path("reason").asText(""));
             appendDetailRow(details, "Evidence found and set aside because",
                 c.path("why_not").asText(""));

@@ -40,7 +40,9 @@ import java.util.regex.Pattern;
  *
  * <p>The Pinocchio rating and the headline also take the caller's {@link #FRAMING_FIELD}
  * finding: a piece can mislead with figures that each hold up, which no claim's verdict
- * records. The finding can only make the rating worse than the verdicts give.
+ * records. The finding can only make the rating worse than the verdicts give. So can a claim's
+ * {@link #MISQUOTE_FIELD}: a piece whose main statistic is not what its source says is rated at
+ * least {@link #MISQUOTE_FLOOR}, however many of its other claims hold up.
  */
 final class ClaimScoring {
     static final String GROUP_FIDELITY = "fidelity";
@@ -117,6 +119,17 @@ final class ClaimScoring {
     static final int MANY_INACCURATE = 4;
     /** The least a piece with {@link #MANY_INACCURATE} inaccurate claims is rated. */
     static final int MANY_INACCURATE_FLOOR = 2;
+
+    /** The claim field stating whether the claim misquotes its source on the piece's main
+     *  statistic. The engine cannot tell which figure a piece leads with, so the caller does. */
+    static final String MISQUOTE_FIELD = "misquotes_main_statistic";
+    /** What the field means; shared by the tool text and the refusal so they cannot drift. */
+    static final String MISQUOTE_DEFINITION = "true only when the piece attributes the figure to "
+        + "a source, the source says something else, and the figure is the piece's main "
+        + "statistic: the one its headline or lead states, or the one its principal argument "
+        + "rests on. A supporting or secondary figure is not the main statistic.";
+    /** The least a piece that misquotes its source on its main statistic is rated. */
+    static final int MISQUOTE_FLOOR = 3;
 
     private static final String SUBJECT_PREFIX = GROUP_SUBJECT + ":";
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -246,6 +259,49 @@ final class ClaimScoring {
                 rank(claims.get(b.intValue() - 1))));
         }
         return out;
+    }
+
+    /** Whether the claim was graded partially false or worse, going by its verdict alone. An
+     *  'unsupported' claim was never shown false. */
+    private static boolean isGradedInaccurate(JsonNode c) {
+        double credit = verdictCredit(c);
+        return credit >= 0 && credit <= 0.5 && !VERDICT_UNSUPPORTED.equals(verdict(c));
+    }
+
+    /** Whether the claim is the piece's main statistic, misquoted from its source. */
+    static boolean misquotesMainStatistic(JsonNode c) {
+        return c.path(MISQUOTE_FIELD).asBoolean(false) && isGradedInaccurate(c);
+    }
+
+    /**
+     * Every relayed claim, and every author claim with a figure in it, graded partially false
+     * or worse MUST say whether it misquotes the piece's main statistic, or the rating could
+     * silently miss it. Null when the claim does.
+     */
+    static String misquoteProblem(JsonNode c, int n) {
+        JsonNode field = c.path(MISQUOTE_FIELD);
+        boolean fidelity = GROUP_FIDELITY.equals(group(c));
+        boolean author = GROUP_AUTHOR.equals(group(c));
+        if (field.asBoolean(false)) {
+            if (!fidelity && !author) {
+                return "claim " + n + " carries `" + MISQUOTE_FIELD + "`: true but is grouped `"
+                    + group(c) + "`: a quoted speaker's wrong figure is the speaker's error, not "
+                    + "the piece misquoting its source. Remove the field";
+            }
+            if (!isGradedInaccurate(c)) {
+                return "claim " + n + " carries `" + MISQUOTE_FIELD + "`: true but is graded '"
+                    + verdict(c) + "': a figure that misquotes its source is graded 'partially "
+                    + "false' or worse. Correct the verdict or set the field to false";
+            }
+            return null;
+        }
+        boolean needed = isGradedInaccurate(c) && (fidelity
+            || author && FIGURE.matcher(c.path("assertion").asText("")).find());
+        if (needed && !field.isBoolean()) {
+            return "claim " + n + " is graded '" + verdict(c) + "' and carries no `"
+                + MISQUOTE_FIELD + "`: set it to true or false. It is " + MISQUOTE_DEFINITION;
+        }
+        return null;
     }
 
     private static double rank(JsonNode c) {
@@ -454,18 +510,22 @@ final class ClaimScoring {
      * 'unsupported' claim was never shown false, so it is counted beside the verdict instead.
      * With {@link #MANY_INACCURATE} inaccurate claims the verdict is "partly false" at best,
      * the word for the rating {@link #MANY_INACCURATE_FLOOR} sets: the score is a mean, and
-     * many true background claims hid the failed ones the headline names.
+     * many true background claims hid the failed ones the headline names. The same holds for a
+     * piece that misquotes its main statistic, and the headline says that it does.
      */
     static String verdictClause(JsonNode score, JsonNode framing, int unsupportedInPiece) {
         boolean framed = framingFloor(framing) > 0;
-        String framingNote = framed ? ", with misleading framing" : "";
+        boolean misquoted = score.path(MISQUOTE_FIELD).asBoolean(false);
+        String framingNote = (misquoted ? ", with its main statistic misquoted" : "")
+            + (framed ? (misquoted ? " and misleading framing" : ", with misleading framing") : "");
         if (score.path("checked").asInt() < MIN_FOR_LABEL) {
             return "are too few to rate" + framingNote + unsupportedNote(score, unsupportedInPiece);
         }
         int checked = score.path("accuracy_score").asInt();
         boolean inaccurate = hasInaccuracy(score);
         String accuracy = checked >= 90 && !inaccurate ? "accurate"
-            : checked >= 75 && inaccuracies(score) < MANY_INACCURATE ? "mostly accurate"
+            : checked >= 75 && inaccuracies(score) < MANY_INACCURATE && !misquoted
+                ? "mostly accurate"
             : checked >= 50 ? "partly false"
             : checked >= 25 ? "mostly false" : "false";
         String clause;
@@ -486,6 +546,8 @@ final class ClaimScoring {
      * mostly false 3, false 4. A block with any checked claim graded partially false or worse
      * is never rated 0: 0 means no inaccuracy at all, a source relayed wrongly included. One
      * with {@link #MANY_INACCURATE} of them is never rated below {@link #MANY_INACCURATE_FLOOR}. A
+     * piece that misquotes its source on its main statistic is never rated below
+     * {@link #MISQUOTE_FLOOR}. A
      * {@code framing} finding that applies sets a floor under the rating. -1 when no single
      * party speaks for the piece or its checked claims are too few to rate.
      */
@@ -503,7 +565,9 @@ final class ClaimScoring {
         boolean inaccurate = inaccuracies > 0;
         int fromClaims = a >= 90 && !inaccurate ? 0 : a >= 75 ? 1 : a >= 50 ? 2 : a >= 25 ? 3 : 4;
         int countFloor = inaccuracies >= MANY_INACCURATE ? MANY_INACCURATE_FLOOR : 0;
-        return Math.max(Math.max(fromClaims, countFloor), framingFloor(framing));
+        int misquoteFloor = score.path(MISQUOTE_FIELD).asBoolean(false) ? MISQUOTE_FLOOR : 0;
+        return Math.max(Math.max(fromClaims, countFloor),
+            Math.max(misquoteFloor, framingFloor(framing)));
     }
 
     /** The least rating the framing finding allows; 0 when it does not apply or is absent. */
@@ -719,6 +783,11 @@ final class ClaimScoring {
             score.put("relayed_inaccurate",
                 score(claims, GROUP_FIDELITY).path("inaccurate").asInt());
         }
+        for (JsonNode c : claims) {
+            if (misquotesMainStatistic(c)) {
+                score.put(MISQUOTE_FIELD, true);
+            }
+        }
         return score;
     }
 
@@ -913,11 +982,16 @@ final class ClaimScoring {
             return null;
         }
         List<Integer> ungrouped = new ArrayList<>();
+        List<Integer> misquotes = new ArrayList<>();
         List<String> problems = new ArrayList<>();
         java.util.Map<String, Integer> centrals = new java.util.LinkedHashMap<>();
         int n = 0;
         for (JsonNode c : claims) {
             n++;
+            addIfPresent(problems, misquoteProblem(c, n));
+            if (misquotesMainStatistic(c)) {
+                misquotes.add(Integer.valueOf(n));
+            }
             String g = group(c);
             if (GROUP_FIDELITY.equals(g)) {
                 if (isCentral(c)) {
@@ -1020,6 +1094,11 @@ final class ClaimScoring {
                     + "with `central`: true — the assertion that party's case depends on, the "
                     + "one a reader would repeat");
             }
+        }
+        if (misquotes.size() > 1) {
+            problems.add("claims " + misquotes + " all carry `" + MISQUOTE_FIELD + "`: true: a "
+                + "piece has one main statistic. Keep it on that claim and set the others to "
+                + "false");
         }
         if (centrals.isEmpty() && ungrouped.isEmpty()) {
             problems.add("every claim is grouped `" + GROUP_FIDELITY + "`, so nothing is scored "
