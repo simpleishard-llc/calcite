@@ -4947,10 +4947,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Federal statutes from 1933 through 1977 grant the President emergency, trade, financial and military-response authority, and the Congressional Research Service reports many such delegations over 230 years. Congress has also added limits, such as the 1976 National Emergencies Act, and one study of 257 major laws found average discretion per law declining rather than rising.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, substr(section_text,1,700) AS txt, substr(source_credit,1,200) AS credit FROM law.usc_sections WHERE (title_number='19' AND section_number IN ('1862','2132')) OR (title_number='50' AND section_number IN ('1621','1701','1702')) ORDER BY title_number, section_number"
+    },
+    {
+     "label": "PBS NewsHour, Jan 1 2027",
+     "url": "https://www.pbs.org/newshour/show/congress-gets-generational-makeover-as-new-members-take-office"
+    },
+    {
+     "label": "CRS 98-505 National Emergency Powers",
+     "url": "https://www.everycrsreport.com/reports/98-505.html"
+    },
+    {
+     "label": "CRS R48435 tariff authority",
+     "url": "https://www.everycrsreport.com/files/2026-12-09_R48435_38a3bf1c3b1035e30cd98dc2f5be1d6199659383.html"
+    },
+    {
+     "label": "Constitution Annotated, history of nondelegation",
+     "url": "https://www.law.cornell.edu/constitution-conan/article-1/section-1/the-history-of-the-doctrine-of-nondelegability"
+    },
+    {
+     "label": "Adler and Walker, Delegation and Time (p. 9)",
+     "url": "https://ilr.law.uiowa.edu/sites/ilr.law.uiowa.edu/files/2023-02/Adler_Walker.pdf"
+    },
+    {
+     "label": "Epstein and O'Halloran, Cardozo Law Review 1999",
+     "url": "https://constitution.org/1-Education/ad_state/epstein.htm"
+    }
+   ],
+   "check_run": "q229/askamerica/2027-01-02"
   },
   {
    "id": 101,
