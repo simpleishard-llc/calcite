@@ -96,11 +96,15 @@ public class BeaInputOutputChangeDetector implements PartitionChangeDetector {
   /** BEA as the table's {@code source:} block declares it. */
   private static Source source(Request request) {
     final HttpSourceConfig source = request.config().getSource();
-    final String apiKey =
-        VariableResolver.resolveEnvVars(source.getParameters().get("UserID"));
+    // Declared as {env:...} so the key is resolved here and never appears in the logged config
+    final String apiKey = VariableResolver.substitute(source.getParameters().get("UserID"),
+        Collections.<String, String>emptyMap());
     final String dataSet = source.getParameters().get("DataSetName");
     return new Source() {
       @Override public String years(String tableId) throws IOException {
+        if (apiKey.isEmpty()) {
+          throw new IOException("input_output_accounts: BEA_API_KEY is not set");
+        }
         final String url = source.getUrl() + "?method=GetParameterValuesFiltered"
             + "&TargetParameter=Year&ResultFormat=JSON&datasetname=" + dataSet
             + "&TableID=" + tableId
