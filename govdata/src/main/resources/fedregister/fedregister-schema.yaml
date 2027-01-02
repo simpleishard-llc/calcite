@@ -110,6 +110,8 @@ dimension_values:
 
   # reginfo.gov publishes EO_RULE_COMPLETED_<year>.xml only for completed years (the current
   # year is EO_RULE_COMPLETED_YTD.xml; requesting it by year returns an HTML page with HTTP 200).
+  # A year that has ended gets the same page until its report is generated; the table's change
+  # detector leaves such a year out of the run.
   oira_archive_years: &oira_archive_years
     type: yearRange
     start: "${GOVDATA_START_YEAR:2010}"
@@ -1216,6 +1218,8 @@ partitionedTables:
         snapshotRetentionDays: 7
 
   - name: oira_reviews_archive
+    changeDetection:
+      detector: org.apache.calcite.adapter.govdata.fedregister.OiraArchiveChangeDetector
     pattern: "year=*/*.parquet"
     partitions:
       style: hive
@@ -1229,6 +1233,7 @@ partitionedTables:
       default, GOVDATA_START_YEAR). Same columns as oira_reviews_current; every row has
       date_received, date_completed and decision. year is the year of the report file (the
       year the review concluded). Reviews concluded this year are in oira_reviews_current.
+      A year that has just ended is absent until reginfo.gov publishes its report.
 
     dimensions:
       year: *oira_archive_years
