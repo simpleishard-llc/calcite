@@ -7314,10 +7314,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Mike Johnson (LA-4) and Jodey Arrington (TX-19) each began a first House term on 3 January 2017, in the 115th Congress, and neither has an earlier term on record. The House Clerk's roll call of that day lists both as voting.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, member_last_name, state, party, MIN(\"year\") AS first_year, MIN(congress) AS first_congress, COUNT(*) AS votes FROM law.member_roll_call_votes WHERE bioguide_id IN ('J000299','A000375') GROUP BY bioguide_id, member_last_name, state, party ORDER BY bioguide_id"
+    },
+    {
+     "label": "Fox News article, 2027-01-02",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    },
+    {
+     "label": "House Clerk roll call 2, 115th Congress (3-Jan-2017)",
+     "url": "https://clerk.house.gov/evs/2017/roll002.xml"
+    }
+   ],
+   "check_run": "q246/askamerica/2027-01-02"
   },
   {
    "id": 149,
