@@ -3989,9 +3989,17 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "unsettled",
-   "finding": "The official timeline gives the order at 10:46 p.m. EST, arrival at Maduro's compound at 1:01 a.m. and the force over water at 3:29 a.m. That is 2 hours 28 minutes from arrival to over water and 4 hours 43 minutes from the order. No interval I read in it equals 48 minutes, but it does not time when Maduro left the compound or when the fighting ended. Fox separately reports Defense Secretary Hegseth as saying the raid lasted under 30 minutes, so the length depends on what is counted.",
+   "result": "contradicted",
+   "finding": "Gen. Caine's timeline has the force arriving at Maduro's compound at 1:01 a.m. Eastern and over water with him at 3:29 a.m., which is 148 minutes, and the President's September 30 remarks say the war \"lasted for exactly 148 minutes\". The President also said \"approximately 48 minutes\" on October 1 and \"about 45 minutes\" on another occasion. No official timeline read shows a 48-minute interval; the times Maduro left the compound and the fighting ended are not given.",
    "evidence": [
+    {
+     "label": "Presidential remarks, Sept. 30, 2026 (\"exactly 148 minutes\")",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202600657/html/DCPD-202600657.htm"
+    },
+    {
+     "label": "Presidential remarks, Oct. 1, 2026 (\"approximately 48 minutes\")",
+     "url": "https://www.govinfo.gov/content/pkg/DCPD-202600664/html/DCPD-202600664.htm"
+    },
     {
      "label": "GovInfo presidential documents, January 3 news conference (Gen. Caine's timeline)",
      "url": "https://www.govinfo.gov/content/pkg/DCPD-202600003/html/DCPD-202600003.htm"
@@ -4368,10 +4376,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "TrumpRx launched February 5, Trump Accounts have taken deposits since July 4, 2026, and the permitting law (P.L. 119-155, December 3) and farm bill (December 23) were signed. The college sports bill (S. 4668) and foster care bill (H.R. 7432) passed both chambers; no record of a signature on either turned up as of January 2, and AP reports a college sports signing planned for January 4.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, title, law_number, latest_action_date, latest_action_text FROM law.bills WHERE congress = 119 AND ((bill_type='s' AND bill_number IN (4668,5848)) OR (bill_type='hr' AND bill_number IN (2347,11270)) OR LOWER(title) LIKE '%fostering the future%' OR LOWER(title) LIKE '%american affordability and jobs%' OR LOWER(title) LIKE '%protect college sports%')"
+    },
+    {
+     "label": "law.bill_actions (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, \"text\" FROM law.bill_actions WHERE congress = 119 AND ((bill_type='hr' AND bill_number=7432) OR (bill_type='s' AND bill_number=4668)) AND action_date >= '2026-12-01' ORDER BY bill_type, bill_number, action_seq"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-boasts-us-won-war-venezuela-48-minutes-secured-65b-barrels-oil-new-years-message"
+    },
+    {
+     "label": "Video transcript",
+     "url": "https://www.trumpstruth.org/statuses/44140"
+    },
+    {
+     "label": "White House TrumpRx fact sheet",
+     "url": "https://www.whitehouse.gov/fact-sheets/2026/02/fact-sheet-president-donald-j-trump-launches-trumprx-gov/"
+    },
+    {
+     "label": "White House Trump Accounts release",
+     "url": "https://www.whitehouse.gov/releases/2026/12/trump-accounts-top-13-billion-as-president-trump-urges-parents-to-claim-their-childrens-accounts-today/"
+    },
+    {
+     "label": "H.R. 2347 signed",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/"
+    },
+    {
+     "label": "H.R. 11270 signed",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/"
+    },
+    {
+     "label": "S. 4668 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668enr/html/BILLS-119s4668enr.htm"
+    },
+    {
+     "label": "H.R. 7432 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7432enr/html/BILLS-119hr7432enr.htm"
+    },
+    {
+     "label": "AP on Jan. 4 signing",
+     "url": "https://logandaily.com/sports/trump-will-sign-college-sports-bill-into-law-at-white-house-monday/article_c1851482-cb43-43de-a7e2-012550ca8f19.html"
+    },
+    {
+     "label": "First Lady release on foster care passage",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/first-lady-melania-trump-secures-historic-legislative-victory-as-fostering-the-future-act-becomes-federal-law/"
+    }
+   ],
+   "check_run": "q226/askamerica/2027-01-02"
   },
   {
    "id": 89,
@@ -4402,10 +4463,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Commerce Department data show about $10.0 trillion of all private domestic investment from early 2025 through the third quarter of 2026 and $232.2 billion of new foreign direct investment spending in 2025, so $22.2 trillion has not been spent, but these figures do not rule out multi-year pledges. Commerce confirms TSMC's $265 billion planned investment. Secondary reports put the White House tracker's total at $9.6 trillion to $11.2 trillion; the tracker's own total did not load.",
+   "evidence": [
+    {
+     "label": "econ.national_accounts (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#national_accounts-table",
+     "askamerica": true,
+     "sql": "SELECT COUNT(*) AS quarters, MIN(time_period) AS first_q, MAX(time_period) AS last_q, SUM(CAST(data_value AS DOUBLE))/4/1000000 AS gpdi_trillions FROM econ.national_accounts WHERE tablename='T10105' AND line_number=7 AND time_period IN ('2025Q1','2025Q2','2025Q3','2025Q4','2026Q1','2026Q2','2026Q3')"
+    },
+    {
+     "label": "Video transcript",
+     "url": "https://www.trumpstruth.org/statuses/44140"
+    },
+    {
+     "label": "BEA new foreign direct investment 2025",
+     "url": "https://www.bea.gov/news/2026/new-foreign-direct-investment-united-states-2025"
+    },
+    {
+     "label": "Commerce/TSMC release on NIST",
+     "url": "https://www.nist.gov/document/tsmc-doc-release-2026-07-16"
+    },
+    {
+     "label": "White House investments page (no totals rendered)",
+     "url": "https://www.whitehouse.gov/investments/"
+    },
+    {
+     "label": "White House running list (no total seen in the portion read)",
+     "url": "https://www.whitehouse.gov/releases/2026/03/trump-effect-a-running-list-of-new-u-s-investment-in-president-trumps-second-term/"
+    },
+    {
+     "label": "PIIE on pledges",
+     "url": "https://www.piie.com/blogs/realtime-economics/2026/america-first-investment-pledges-big-numbers-uncertain-results"
+    },
+    {
+     "label": "Yahoo/Moneywise on tracker total",
+     "url": "https://finance.yahoo.com/economy/policy/articles/trump-touts-22-trillion-investment-143000052.html"
+    }
+   ],
+   "check_run": "q226/askamerica/2027-01-02"
   },
   {
    "id": 90,
@@ -4434,10 +4530,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "None of the three is a signed final trade agreement: India and Vietnam are at \"substantial conclusion\" with signature still to come (the Dec. 14 Vietnam signing was of the joint statement), and Colombia is a framework still under negotiation. USTR nonetheless says Vietnam and India deals were \"inked\", while describing them as substantially concluded.",
+   "evidence": [
+    {
+     "label": "India joint statement",
+     "url": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/JS%20on%20Interim%20BTA%2012.14.2026.pdf"
+    },
+    {
+     "label": "Vietnam joint statement",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-an-agreement-between-the-united-states-of-america-and-the-socialist-republic-of-viet-nam-on-reciprocal-fair-and-balanced-trade/"
+    },
+    {
+     "label": "Colombia joint statement",
+     "url": "https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-framework-for-united-states-colombia-agreement-on-reciprocal-trade/"
+    },
+    {
+     "label": "USTR year-end release",
+     "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/year-two-trade-wins-president-trump-delivers-historic-trade-deals-and-results-american-farmers"
+    },
+    {
+     "label": "AP on Vietnam",
+     "url": "https://www.usnews.com/news/us/articles/2026-12-14/us-vietnam-sign-trade-deal-that-includes-boeing-planes-and-end-to-nearly-all-tariffs-on-us-goods"
+    }
+   ],
+   "check_run": "q226/askamerica/2027-01-02"
   },
   {
    "id": 91,
@@ -4466,10 +4583,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The Commerce Department's December 23 estimate shows real GDP growing at a 4.3% annual rate in the third quarter of 2026, and the average of GDP and gross domestic income at 4.4%. This is one quarter's annualized rate; growth from the third quarter of 2025 to the third quarter of 2026 was about 2.3%.",
+   "evidence": [
+    {
+     "label": "BEA third estimate",
+     "url": "https://bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd"
+    }
+   ],
+   "check_run": "q226/askamerica/2027-01-02"
   },
   {
    "id": 92,
