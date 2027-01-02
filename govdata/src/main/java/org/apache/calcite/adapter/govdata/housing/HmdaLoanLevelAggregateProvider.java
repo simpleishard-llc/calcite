@@ -229,6 +229,13 @@ public class HmdaLoanLevelAggregateProvider implements CachingDataProvider {
    * an {@link IOException} instead.
    */
   public static final class ResumableHttpStream extends InputStream {
+    /** The source answered 204: there is no body to download. */
+    public static final class NoContentException extends IOException {
+      NoContentException(String message) {
+        super(message);
+      }
+    }
+
     private static final String HMDA_USER_AGENT = "Apache-Calcite-GovData/1.0";
     private static final int MAX_STALLED_RESUMES = 5;
     private static final int CONNECT_TIMEOUT_MS = 60_000;
@@ -278,6 +285,11 @@ public class HmdaLoanLevelAggregateProvider implements CachingDataProvider {
     public static ResumableHttpStream open(String label, String userAgent, String url,
         long backoffMs) throws IOException {
       HttpURLConnection conn = connect(url, 0, userAgent);
+      if (conn.getResponseCode() == HttpURLConnection.HTTP_NO_CONTENT) {
+        conn.disconnect();
+        throw new NoContentException(label + " download from " + url
+            + " answered HTTP 204 No Content");
+      }
       long expected = conn.getContentLengthLong();
       if (expected < 0) {
         conn.disconnect();
