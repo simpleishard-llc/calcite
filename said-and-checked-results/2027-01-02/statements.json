@@ -6502,10 +6502,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. court, statutory, Justice Department and White House records show attacks by Iran or Iran-backed groups on U.S. targets and regional allies at points from 1983 through 2024, and a federal statute records the 1979-1981 embassy hostage-taking in Tehran. Some attributions rest on default judgments or indictment allegations, and \"reign of terror\" is a characterization that was not tested.",
+   "evidence": [
+    {
+     "label": "law.scotus_reports_cases (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_reports_cases-table",
+     "askamerica": true,
+     "sql": "SELECT case_title, SUBSTRING(opinion_text FROM POSITION('Beirut' IN opinion_text) - 900 FOR 1800) AS passage FROM law.scotus_reports_cases WHERE \"year\" = 2015 AND case_title LIKE '%Markazi%'"
+    },
+    {
+     "label": "law.bill_summaries (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_summaries-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_description, SUBSTRING(summary_text FROM CASE WHEN POSITION('Khobar' IN summary_text) > 300 THEN POSITION('Khobar' IN summary_text) - 300 ELSE 1 END FOR 600) AS passage FROM law.bill_summaries WHERE summary_text LIKE '%Khobar%' ORDER BY congress DESC, bill_type, bill_number FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Fox News article with the quote",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    },
+    {
+     "label": "Public Law 114-113 (embassy hostages)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-114publ113/html/PLAW-114publ113.htm"
+    },
+    {
+     "label": "H.Res.808, Beirut bombing (introduced)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118hres808ih/html/BILLS-118hres808ih.htm"
+    },
+    {
+     "label": "State Sponsors of Terrorism list (archived copy)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/state-sponsors-of-terrorism/"
+    },
+    {
+     "label": "Attorney General statement on Khobar Towers indictment",
+     "url": "https://www.justice.gov/archive/opa/pr/2001/June/275ag.htm"
+    },
+    {
+     "label": "Military Times, Pentagon figure of 603",
+     "url": "https://www.militarytimes.com/news/your-military/2019/04/04/iran-killed-more-us-troops-in-iraq-than-previously-known-pentagon-says/"
+    },
+    {
+     "label": "S.Res.515 (introduced)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118sres515is/html/BILLS-118sres515is.htm"
+    },
+    {
+     "label": "White House statement, April 13, 2024",
+     "url": "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2024/04/13/statement-from-president-joe-biden-on-irans-attacks-against-the-state-of-israel/"
+    },
+    {
+     "label": "ODNI 2025 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2025-Unclassified-Report.pdf"
+    },
+    {
+     "label": "22 U.S.C. 8701 notes",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap94-sec8701.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2027-01-02"
   },
   {
    "id": 132,
