@@ -4620,10 +4620,43 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Census reports 2025 real median household income of $87,460, the highest since the series began in 1967, and BEA's annual real disposable income per person was also a record in 2025 ($52,986 in 2017 dollars). Monthly BEA figures were higher during some pandemic stimulus months ($61,764 in March 2021 against $53,921 in November 2026), and the Census data do not yet cover 2026.",
+   "evidence": [
+    {
+     "label": "census.household_income_history_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#household_income_history_national-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM census.household_income_history_national ORDER BY \"year\" DESC, vintage FETCH FIRST 12 ROWS ONLY"
+    },
+    {
+     "label": "econ.national_accounts (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#national_accounts-table",
+     "askamerica": true,
+     "sql": "SELECT time_period, value FROM econ.national_accounts WHERE table_id = 'T20100' AND line_number = 39 AND frequency = 'A' ORDER BY value DESC FETCH FIRST 6 ROWS ONLY"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-boasts-us-won-war-venezuela-48-minutes-secured-65b-barrels-oil-new-years-message"
+    },
+    {
+     "label": "Census release CB26-151",
+     "url": "https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html"
+    },
+    {
+     "label": "Census P60-289 Income in the United States: 2025",
+     "url": "https://www2.census.gov/library/publications/2026/demo/p60-289.pdf"
+    },
+    {
+     "label": "BEA Personal Income and Outlays, November 2026",
+     "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026"
+    },
+    {
+     "label": "FRED A229RX0 monthly real disposable income per capita",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A229RX0"
+    }
+   ],
+   "check_run": "q227/askamerica/2027-01-02"
   },
   {
    "id": 93,
@@ -4652,10 +4685,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The official poverty rate was 10.2% in 2025, the lowest published figure since the series began in 1959 (previous low 10.5% in 2019). Census calls it \"one of the lowest rates on record\" and says it is not statistically different from 2019, and the Supplemental Poverty Measure was 13.1% in 2025 against 7.7% in 2021, so \"all-time low\" does not hold on that measure.",
+   "evidence": [
+    {
+     "label": "census.poverty_history_national (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/census/#poverty_history_national-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM census.poverty_history_national WHERE \"year\" >= 2017 OR poverty_rate_pct <= 11.5 ORDER BY \"year\", vintage"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/trump-boasts-us-won-war-venezuela-48-minutes-secured-65b-barrels-oil-new-years-message"
+    },
+    {
+     "label": "Census release CB26-151",
+     "url": "https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html"
+    },
+    {
+     "label": "Census P60-290 Poverty in the United States: 2025",
+     "url": "https://www2.census.gov/library/publications/2026/demo/p60-290.pdf"
+    }
+   ],
+   "check_run": "q227/askamerica/2027-01-02"
   },
   {
    "id": 94,
