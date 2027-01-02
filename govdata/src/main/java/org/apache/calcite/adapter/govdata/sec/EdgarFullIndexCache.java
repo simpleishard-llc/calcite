@@ -27,7 +27,9 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -55,6 +57,19 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
   private static final String FULL_INDEX_URL =
       "https://www.sec.gov/Archives/edgar/full-index/%d/QTR%d/company.idx";
 
+  /**
+   * Days, counting the quarter's first, during which a quarter may not have an index yet: sec.gov
+   * builds it after the quarter's first filing day, which follows holidays and weekends.
+   */
+  private static final int UNPUBLISHED_GRACE_DAYS = 7;
+
+  /**
+   * Days after a quarter ends before its index is taken as final. sec.gov rebuilds the index
+   * nightly with the filings through the previous business day, so a copy taken earlier can lack
+   * the quarter's last filing days.
+   */
+  private static final int INDEX_FINAL_AFTER_DAYS = 7;
+
   /** Map from normalized CIK to list of index entries across all loaded quarters. */
   private final Map<String, List<IndexEntry>> entriesByCik =
       new HashMap<String, List<IndexEntry>>();
@@ -70,6 +85,9 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
   /** Tracks which (year, quarter) combinations have a current (still-growing) quarter. */
   private final int currentYear;
   private final int currentQuarter;
+
+  private final LocalDate today;
+  private final IndexSource indexSource;
 
   /**
    * Loads quarterly full-index files for the given year range.
@@ -98,6 +116,16 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
    */
   public EdgarFullIndexCache(StorageProvider storageProvider, String cacheBasePath,
       int startYear, int endYear, Set<String> cikFilter) {
+    this(storageProvider, cacheBasePath, startYear, endYear, cikFilter,
+        LocalDate.now(ZoneOffset.UTC), EdgarFullIndexCache::downloadIndex);
+  }
+
+  /** As the public constructor, with the date and the index download supplied. */
+  EdgarFullIndexCache(StorageProvider storageProvider, String cacheBasePath,
+      int startYear, int endYear, Set<String> cikFilter, LocalDate today,
+      IndexSource indexSource) {
+    this.today = today;
+    this.indexSource = indexSource;
     if (cikFilter == null) {
       this.cikFilter = null;
     } else {
@@ -107,9 +135,8 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
       }
       this.cikFilter = normalized;
     }
-    LocalDate now = LocalDate.now(java.time.ZoneOffset.UTC);
-    this.currentYear = now.getYear();
-    this.currentQuarter = (now.getMonthValue() - 1) / 3 + 1;
+    this.currentYear = today.getYear();
+    this.currentQuarter = (today.getMonthValue() - 1) / 3 + 1;
 
     int totalFilings = 0;
     int quartersLoaded = 0;
@@ -131,9 +158,9 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
             totalFilings += parsed;
             quartersLoaded++;
           }
-          // indexContent == null is a legitimate 404 (that quarter has no index) — not a failure.
+          // indexContent == null means that quarter has no index — not a failure.
         } catch (IOException e) {
-          // A non-404 failure (429/5xx/network, after downloadIndex's own retries) is a TRANSIENT
+          // A failed download (429/5xx/network, after downloadIndex's own retries) is a TRANSIENT
           // load failure, NOT "no filings this quarter". Record it — see the fail-fast below.
           failedQuarters.add(year + "Q" + quarter);
           LOGGER.warn("Failed to load index for {}Q{}: {}", year, quarter, e.getMessage());
@@ -147,7 +174,7 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
     // index is incomplete. Returning a partial/empty cache would make downstream treat the year as
     // "0 accessions -> done", ingesting nothing while marking it complete (the "0m" false success).
     // Throw so the run exits non-zero and the pool re-runs the year cleanly. A 404 (genuinely no
-    // index) is excluded above, so this fires only on real transient errors.
+    // index) is excluded above, so this fires only on real errors.
     if (!failedQuarters.isEmpty()) {
       throw new EdgarIndexUnavailableException(
           "EDGAR full-index incomplete for years " + startYear + "-" + endYear + ": "
@@ -374,25 +401,37 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
 
   /**
    * Downloads current quarter's index fresh each run (not cached — still growing).
-   * Falls back to S3 cache if download fails.
+   * Falls back to S3 cache if the index is not found. A quarter that has just opened, has never
+   * been downloaded and is answered with 403 has no index yet, and loads as absent.
    */
   private String downloadCurrentQuarterIndex(StorageProvider storageProvider,
       String cacheBasePath, int year, int quarter) throws IOException {
     String url = String.format(Locale.ROOT, FULL_INDEX_URL, year, quarter);
+    String cachePath = storageProvider.resolvePath(cacheBasePath,
+        String.format(Locale.ROOT, "full-index/%d/QTR%d/company.idx", year, quarter));
     LOGGER.info("Downloading current quarter index (fresh): {}", url);
 
-    String content = downloadIndex(url);
+    String content;
+    try {
+      content = indexSource.download(url);
+    } catch (IndexHttpException e) {
+      // sec.gov answers 403 both for a missing archive file and for a block, so only a quarter
+      // that cannot be expected to have an index yet is read as the former.
+      if (e.status == 403 && isNewlyOpened(year, quarter) && !storageProvider.exists(cachePath)) {
+        LOGGER.info("EDGAR has not published the {}Q{} index yet (HTTP 403 within {} days of the "
+            + "quarter opening): no filings to load for it", year, quarter,
+            UNPUBLISHED_GRACE_DAYS);
+        return null;
+      }
+      throw e;
+    }
     if (content != null) {
       // Write to S3 so it's available if next download fails
-      String cachePath = storageProvider.resolvePath(cacheBasePath,
-          String.format(Locale.ROOT, "full-index/%d/QTR%d/company.idx", year, quarter));
       storageProvider.writeFile(cachePath, content.getBytes(StandardCharsets.UTF_8));
       return content;
     }
 
     // Fall back to cached version if download fails
-    String cachePath = storageProvider.resolvePath(cacheBasePath,
-        String.format(Locale.ROOT, "full-index/%d/QTR%d/company.idx", year, quarter));
     if (storageProvider.exists(cachePath)) {
       LOGGER.info("Current quarter download failed, using cached index: {}", cachePath);
       return readFromStorage(storageProvider, cachePath);
@@ -400,8 +439,14 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
     return null;
   }
 
+  private boolean isNewlyOpened(int year, int quarter) {
+    LocalDate opened = LocalDate.of(year, 3 * (quarter - 1) + 1, 1);
+    return today.isBefore(opened.plusDays(UNPUBLISHED_GRACE_DAYS));
+  }
+
   /**
-   * Loads an index from S3 cache, or downloads from EDGAR and caches it.
+   * Loads a completed quarter's index from S3 cache, or downloads it from EDGAR and caches it. A
+   * cached copy is reused only if it was written after the quarter's index became final.
    */
   private String loadOrDownloadIndex(StorageProvider storageProvider, String cacheBasePath,
       int year, int quarter) throws IOException {
@@ -409,17 +454,25 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
         String.format(Locale.ROOT, "full-index/%d/QTR%d/company.idx", year, quarter));
 
     // Check S3 cache first
-    if (storageProvider.exists(cachePath)) {
-      LOGGER.debug("Loading cached index: {}", cachePath);
-      return readFromStorage(storageProvider, cachePath);
+    boolean cached = storageProvider.exists(cachePath);
+    if (cached) {
+      if (isFinalCopy(storageProvider.getMetadata(cachePath).getLastModified(), year, quarter)) {
+        LOGGER.debug("Loading cached index: {}", cachePath);
+        return readFromStorage(storageProvider, cachePath);
+      }
+      LOGGER.info("Cached index was written before the {}Q{} index was final: {}", year, quarter,
+          cachePath);
     }
 
     // Download from EDGAR
     String url = String.format(Locale.ROOT, FULL_INDEX_URL, year, quarter);
     LOGGER.info("Downloading EDGAR full-index: {}", url);
 
-    String content = downloadIndex(url);
+    String content = indexSource.download(url);
     if (content == null) {
+      if (cached) {
+        throw new IOException("HTTP 404 for an index already downloaded once: " + url);
+      }
       return null;
     }
 
@@ -428,6 +481,12 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
     LOGGER.debug("Cached index to: {}", cachePath);
 
     return content;
+  }
+
+  private boolean isFinalCopy(long writtenMillis, int year, int quarter) {
+    LocalDate nextQuarter = LocalDate.of(year, 3 * (quarter - 1) + 1, 1).plusMonths(3);
+    LocalDate written = Instant.ofEpochMilli(writtenMillis).atZone(ZoneOffset.UTC).toLocalDate();
+    return !written.isBefore(nextQuarter.plusDays(INDEX_FINAL_AFTER_DAYS));
   }
 
   private String readFromStorage(StorageProvider storageProvider, String path) throws IOException {
@@ -443,7 +502,7 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
     }
   }
 
-  private String downloadIndex(String url) throws IOException {
+  private static String downloadIndex(String url) throws IOException {
     // A 429/503 means we still tripped SEC's per-IP limiter (jitter/concurrency at the ceiling)
     // — retry with backoff before giving up, so a transient throttle doesn't blank out a whole
     // quarter's index. Each attempt re-acquires the host-wide shared rate budget.
@@ -478,7 +537,7 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
       }
       if (responseCode != 429 && responseCode != 503) {
         // Non-retryable HTTP error — fail immediately.
-        throw new IOException("HTTP " + responseCode + " from " + url);
+        throw new IndexHttpException(responseCode, url);
       }
       // Retryable throttle / transient unavailability: back off and try again.
       lastError = new IOException("HTTP " + responseCode + " from " + url);
@@ -632,6 +691,21 @@ public class EdgarFullIndexCache implements FilingIndexProvider {
       return true;
     }
     return year == currentYear && quarter > currentQuarter;
+  }
+
+  /** Fetches one index file: its content, or null when the server answers 404. */
+  interface IndexSource {
+    String download(String url) throws IOException;
+  }
+
+  /** A non-retryable HTTP status answered for an index file. */
+  static final class IndexHttpException extends IOException {
+    final int status;
+
+    IndexHttpException(int status, String url) {
+      super("HTTP " + status + " from " + url);
+      this.status = status;
+    }
   }
 
   /** Parsed entry from a company.idx line. */
