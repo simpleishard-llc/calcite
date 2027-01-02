@@ -3783,6 +3783,19 @@ SELECT 'health', tbl, 'existence',
        CASE WHEN n > 0 THEN 'readable' ELSE 'NO ROWS — table unreadable or never written' END
 FROM counts;
 
+-- who_health_snapshot selects the both-sexes rows by code, so an unknown code empties its columns.
+INSERT INTO dq_results
+WITH c AS (
+  SELECT COUNT(*) FILTER (WHERE sex = 'SEX_BTSX') AS both_sexes,
+         COUNT(*) FILTER (WHERE sex NOT IN ('SEX_BTSX', 'SEX_MLE', 'SEX_FMLE')) AS unknown
+  FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/health/who_gho_indicators', allow_moved_paths := true)
+)
+SELECT 'health', 'who_gho_indicators', 'sex_codes',
+       CASE WHEN both_sexes > 0 AND unknown = 0 THEN 'pass' ELSE 'fail' END,
+       unknown, 0,
+       'SEX_BTSX rows=' || both_sexes || ', rows with an unknown sex code=' || unknown
+FROM c;
+
 
 -- ─────────────────────────────────────────────────────────────
 -- TABLE: va_medical_facilities (new 13 Sep 2026)
