@@ -5796,10 +5796,59 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The U.S. resumed major strikes on Iran on Jan. 1, 2027 after a months-long lull, and no congressional authorization was found. Legality is disputed: Congress adopted a concurrent resolution directing withdrawal, the administration claims presidential authority, and no court ruling on the merits was found.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress = 119 AND (LOWER(title) LIKE '%iran%') AND (bill_type IN ('hjres','sjres','hconres','sconres') OR LOWER(title) LIKE '%military force%' OR LOWER(title) LIKE '%hostilities%' OR law_number IS NOT NULL) ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.bill_actions (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, \"text\" FROM law.bill_actions WHERE congress = 119 AND bill_type = 'hconres' AND bill_number IN (86, 126) AND action_type IN ('Floor','ResolvingDifferences') ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "PBS NewsHour live updates",
+     "url": "https://www.pbs.org/newshour/world/live-updates-u-s-israel-launch-new-strikes-against-iran"
+    },
+    {
+     "label": "NPR on the Jan. 1 strikes",
+     "url": "https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "Civil Rights Litigation Clearinghouse, NIAC Action v. Trump",
+     "url": "https://clearinghouse.net/case/48494/"
+    },
+    {
+     "label": "NIAC case page (plaintiff's own)",
+     "url": "https://niacouncil.org/niacvtrump/"
+    },
+    {
+     "label": "Scripps/LEX18 on the lawsuit and the administration's position",
+     "url": "https://www.lex18.com/us-news/iran-war/iranian-american-group-sues-trump-claiming-iran-war-is-unconstitutional-without-congressional-approval"
+    },
+    {
+     "label": "Lawfare on the war's legal status",
+     "url": "https://www.lawfaremedia.org/article/law-and-the-iran-war--after-the-first-60-days"
+    },
+    {
+     "label": "H.R. 5334 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5334enr/html/BILLS-119hr5334enr.htm"
+    },
+    {
+     "label": "H.R. 1520 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2027-01-02"
   },
   {
    "id": 117,
