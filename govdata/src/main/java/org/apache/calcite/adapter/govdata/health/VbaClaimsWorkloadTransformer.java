@@ -59,6 +59,9 @@ import java.util.regex.Pattern;
  * <p>Column positions differ between years (the sheet is shifted two columns in FY2026), so
  * columns are located from the "# Pending" header cell and the layout is verified; a workbook
  * that does not match fails the run rather than yielding partial rows.
+ *
+ * <p>The index links no folder for a fiscal year until VBA posts its first week. The year after
+ * the newest one linked therefore yields no rows; any other year without links fails the run.
  */
 public class VbaClaimsWorkloadTransformer implements ResponseTransformer {
 
@@ -87,6 +90,11 @@ public class VbaClaimsWorkloadTransformer implements ResponseTransformer {
     }
     Set<String> files = workbookPaths(response, year);
     if (files.isEmpty()) {
+      if (isNextUnpublishedYear(response, year)) {
+        LOGGER.info("va_claims_workload: FY{} is not published — the VBA report index links no "
+            + "workbook for it yet", year);
+        return "[]";
+      }
       throw new IllegalStateException("va_claims_workload: no MMWR workbook links for FY" + year
           + " on the VBA report index");
     }
@@ -133,6 +141,11 @@ public class VbaClaimsWorkloadTransformer implements ResponseTransformer {
       paths.add(m.group(1));
     }
     return paths;
+  }
+
+  /** Whether {@code year} follows the newest fiscal-year folder the index links. */
+  static boolean isNextUnpublishedYear(String html, String year) {
+    return !workbookPaths(html, String.valueOf(Integer.parseInt(year) - 1)).isEmpty();
   }
 
   static void parseSheet(Sheet sheet, String where, ArrayNode out) {

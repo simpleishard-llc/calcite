@@ -14739,7 +14739,7 @@ partitionedTables:
       .xls) and are not parsed. Not covered: claims processed per week, average days to
       complete, and the regional-office and state breakdowns on the workbook's other sheets.
       year is the VBA fiscal-year folder (FY2026 = October 2025 through September 2026), not
-      the calendar year of week_ending. Source: benefits.va.gov/reports/detailed_claims_data.asp
+      the calendar year of week_ending. A fiscal year appears once VBA posts its first week. Source: benefits.va.gov/reports/detailed_claims_data.asp
       (public, no key). Each weekly workbook's own "Reporting through" date gives week_ending.
 
     dimensions:
@@ -15723,9 +15723,10 @@ partitionedTables:
         type: yearRange
         start: "${NEISS_START_YEAR:1999}"
         end: "${GOVDATA_END_YEAR:${GOVDATA_CURRENT_YEAR}}"
-        # CPSC posts a year's file after the year ends (the 2025 file was live by December 2026,
-        # probed live), so the current year has no file yet.
+        # CPSC posts a year's file in April of the following year, so the current year has no
+        # file, and until May neither does the year before.
         dataLag: 1
+        releaseMonth: 5
 
     materialize:
       enabled: true
