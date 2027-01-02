@@ -52,6 +52,13 @@ import java.util.regex.Pattern;
  * some cases and omits others), so downloads are merged by case number until the distinct cases
  * reach the job's {@code total}; a year that does not reach it within {@link #MAX_PASSES}
  * downloads, or an HTTP refusal after the retries, fails; nothing is substituted.
+ *
+ * <p>A job whose {@code total} is 0 yields no rows and its file is not read, because the export
+ * file of such a job holds cases from other years. The source also answers 0 for a year that has
+ * cases when it no longer holds the page's cache id, so a 0 is asked for again: {@link #MAX_ZERO_ANSWERS} in a row end the
+ * year as empty when no download had cases, and fail it when one did. A row whose filing date is
+ * not in the year asked for, including the source's {@code 0001-01-01} placeholder for no date,
+ * fails the fetch.
  */
 public class NlrbCasesProvider implements DataProvider {
 
@@ -66,6 +73,7 @@ public class NlrbCasesProvider implements DataProvider {
   private static final int MAX_BYTES = 512 * 1024 * 1024;
   private static final long[] BACKOFF_MS = {5000L, 15000L, 45000L, 90000L};
   private static final int MAX_PASSES = 10;
+  static final int MAX_ZERO_ANSWERS = 4;
   private static final long PACE_MS = 150L;
   private static final long MAX_JOB_MS = 2L * 60 * 60 * 1000;
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -87,21 +95,51 @@ public class NlrbCasesProvider implements DataProvider {
     String pageUrl = SITE + "/reports/graphs-data/recent-filings?date_start=" + year
         + "-01-01&date_end=" + year
         + "-12-31&case_type__all=1&case_status_open=1&case_status_closed=1";
-    String cacheId = cacheId(get(pageUrl), pageUrl);
+    // The page is read before every export: the server keeps the filtered result the page's cache
+    // id names only for a while, and an export for an id it no longer holds reports 0 cases.
+    return collect(year, () -> download(cacheId(get(pageUrl), pageUrl), year), BACKOFF_MS)
+        .iterator();
+  }
 
-    // The export pages through the cases 100 at a time without a stable order, so one download
-    // repeats some cases and omits others while its row count still equals the job's total.
-    // Downloads are repeated and merged by case number until the distinct cases equal the total.
+  /**
+   * Merges the downloads of one filing year by case number.
+   *
+   * <p>The export pages through the cases 100 at a time without a stable order, so one download
+   * repeats some cases and omits others while its row count still equals the job's total.
+   * Downloads are repeated and merged until the distinct cases equal the total.
+   *
+   * @param zeroBackoffMs wait before asking again after the first, second, ... answer of 0
+   */
+  static List<Map<String, Object>> collect(int year, Exporter exporter, long[] zeroBackoffMs)
+      throws IOException {
     Map<String, Map<String, Object>> merged = new LinkedHashMap<String, Map<String, Object>>();
-    long total = -1;
-    for (int pass = 1; pass <= MAX_PASSES; pass++) {
-      DownloadResult dl = download(cacheId, year);
+    long total = 0;
+    int pass = 0;
+    int zeros = 0;
+    while (pass < MAX_PASSES) {
+      DownloadResult dl = exporter.export();
+      if (dl.total == 0) {
+        zeros++;
+        if (zeros < MAX_ZERO_ANSWERS) {
+          LOGGER.warn("{}: filing year {} job reported 0 cases ({} of {}); asking again", TABLE,
+              year, zeros, MAX_ZERO_ANSWERS);
+          sleep(zeroBackoffMs[zeros - 1]);
+          continue;
+        }
+        if (total == 0) {
+          LOGGER.info("{}: filing year {} has no cases", TABLE, year);
+          return new ArrayList<Map<String, Object>>();
+        }
+      }
       if (dl.total < total) {
         throw new GovDataException(TABLE + ": " + year + " job total fell between passes ("
             + total + " then " + dl.total + ")");
       }
+      zeros = 0;
+      pass++;
       total = dl.total;
       for (Map<String, Object> row : dl.rows) {
+        requireFiledIn(year, row);
         merged.put((String) row.get("case_number"), row);
       }
       LOGGER.info("{}: filing year {} pass {} read {} rows; {} distinct cases of {}", TABLE, year,
@@ -109,14 +147,27 @@ public class NlrbCasesProvider implements DataProvider {
       // New filings can arrive while the current year is exported, so the merged cases may
       // exceed the total the job reported; they may never fall short of it.
       if (merged.size() >= total) {
-        return new ArrayList<Map<String, Object>>(merged.values()).iterator();
+        return new ArrayList<Map<String, Object>>(merged.values());
       }
     }
     throw new GovDataException(TABLE + ": " + year + " reached only " + merged.size()
         + " distinct cases of " + total + " after " + MAX_PASSES + " downloads");
   }
 
-  private static final class DownloadResult {
+  private static void requireFiledIn(int year, Map<String, Object> row) {
+    String filed = (String) row.get("date_filed");
+    if (!filed.startsWith(year + "-")) {
+      throw new GovDataException(TABLE + ": export for filing year " + year + " holds case "
+          + row.get("case_number") + " filed " + filed);
+    }
+  }
+
+  /** One export job run to completion. */
+  interface Exporter {
+    DownloadResult export() throws IOException;
+  }
+
+  static final class DownloadResult {
     final long total;
     final List<Map<String, Object>> rows;
 
@@ -137,6 +188,9 @@ public class NlrbCasesProvider implements DataProvider {
           + " returned no job: " + job);
     }
     LOGGER.info("{}: filing year {} export job {} has {} cases", TABLE, year, id, total);
+    if (total == 0) {
+      return new DownloadResult(total, new ArrayList<Map<String, Object>>());
+    }
 
     String filename = job.path("filename").asText();
     boolean finished = job.path("finished").asInt(0) == 1;
