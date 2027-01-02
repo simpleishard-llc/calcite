@@ -13,6 +13,8 @@ package org.apache.calcite.adapter.govdata.geo;
 
 import org.apache.calcite.adapter.file.etl.CompleteBody;
 import org.apache.calcite.adapter.file.etl.NetworkOutageWait;
+import org.apache.calcite.adapter.file.etl.RetryableHttp.HttpStatusException;
+import org.apache.calcite.adapter.file.etl.SecretRedaction;
 import org.apache.calcite.adapter.file.storage.StorageProvider;
 import org.apache.calcite.adapter.govdata.OperationType;
 
@@ -28,11 +30,14 @@ import java.io.FileWriter;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -113,11 +118,18 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
   }
 
   @Override protected int getMaxRetries() {
-    return 3; // Retry up to 3 times
+    return 5; // With the doubling delay, about a minute of waiting before giving up
   }
 
   @Override protected long getRetryDelayMs() {
-    return 1000; // Initial retry delay: 1 second
+    return 2000; // Initial retry delay, doubled after each failed attempt
+  }
+
+  /** The Census API stayed unreachable or kept answering with a server error. */
+  static final class UnavailableException extends IOException {
+    UnavailableException(String message, Throwable cause) {
+      super(message, cause);
+    }
   }
 
   /**
@@ -1005,61 +1017,92 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
    * 5-year estimates for every ZIP Code Tabulation Area nationwide, for the given year.
    *
    * <p>Falls back to progressively earlier ACS vintages when the requested year is not
-   * yet published — ACS 5-year estimates lag their reference year, so a recent vintage
-   * can be requested before the matching release exists.
+   * yet published (the API answers 404) — ACS 5-year estimates lag their reference year, so
+   * a recent vintage can be requested before the matching release exists. Any other failure
+   * raises.
    *
    * @param year ACS vintage year to request first
    * @return map of 5-digit ZCTA code to a 2-element {@code [population, housingUnits]}
    *     array; omits any ZCTA the API returns a null cell for
-   * @throws IOException if no vintage within the fallback window returns a response
+   * @throws IOException if no vintage within the fallback window is published, or the API
+   *     fails for any reason other than an unpublished vintage
    */
   public Map<String, int[]> getZctaPopulationHousing(int year) throws IOException {
     return fetchPopulationHousingByGeography(
-        year, "zip%20code%20tabulation%20area:*", "zip code tabulation area", null);
+        year, "zip%20code%20tabulation%20area:*", "zip code tabulation area", null,
+        Collections.<String>emptyList());
   }
 
   /**
    * Gets total population and total housing units from ACS 5-year estimates for every
    * incorporated place and census designated place nationwide, for the given year (same
-   * vintage fallback as {@link #getZctaPopulationHousing}).
+   * vintage fallback as {@link #getZctaPopulationHousing}). When the nationwide request keeps
+   * failing, the same vintage is requested one state at a time.
    *
    * @param year ACS vintage year to request first
+   * @param stateFips 2-digit FIPS codes of the states to cover in state-by-state requests
    * @return map of 7-digit place FIPS (2-digit state FIPS + 5-digit place code) to
    *     {@code [population, housingUnits]}
-   * @throws IOException if no vintage within the fallback window returns a response
+   * @throws IOException if no vintage within the fallback window is published, or the API
+   *     fails for any reason other than an unpublished vintage
    */
-  public Map<String, int[]> getPlacePopulationHousing(int year) throws IOException {
-    return fetchPopulationHousingByGeography(year, "place:*&in=state:*", "place", "state");
+  public Map<String, int[]> getPlacePopulationHousing(int year, Collection<String> stateFips)
+      throws IOException {
+    return fetchPopulationHousingByGeography(
+        year, "place:*&in=state:*", "place", "state", stateFips);
   }
 
   /**
    * Shared implementation for {@link #getZctaPopulationHousing} and
    * {@link #getPlacePopulationHousing}: requests total population and total housing
    * units at the given geography filter, trying the requested year and then up to two
-   * earlier ACS vintages before giving up.
+   * earlier ACS vintages while each answers "not published".
    */
   private Map<String, int[]> fetchPopulationHousingByGeography(int year, String geography,
-      String geoIdColumn, String prefixColumn) throws IOException {
-    IOException lastException = null;
+      String geoIdColumn, String prefixColumn, Collection<String> stateFips) throws IOException {
+    HttpStatusException notPublished = null;
     for (int tryYear = year; tryYear >= year - 2; tryYear--) {
       try {
-        JsonNode response = getAcsData(tryYear, "B01003_001E,B25001_001E", geography);
         Map<String, int[]> result =
-            parsePopulationHousingResponse(response, geoIdColumn, prefixColumn);
+            fetchVintage(tryYear, geography, geoIdColumn, prefixColumn, stateFips);
         if (tryYear != year) {
           LOGGER.info("ACS population/housing for '{}' not published for year {} — used {} "
               + "vintage instead", geography, year, tryYear);
         }
         return result;
-      } catch (IOException e) {
-        lastException = e;
-        LOGGER.debug("ACS vintage {} unavailable for geography '{}': {}", tryYear, geography,
-            e.getMessage());
+      } catch (HttpStatusException e) {
+        if (e.getStatus() != HttpURLConnection.HTTP_NOT_FOUND) {
+          throw e;
+        }
+        notPublished = e;
+        LOGGER.debug("ACS vintage {} not published for geography '{}'", tryYear, geography);
       }
     }
     throw new IOException(
         String.format("No ACS population/housing vintage available for geography '%s' "
-            + "within years %d-%d", geography, year - 2, year), lastException);
+            + "within years %d-%d", geography, year - 2, year), notPublished);
+  }
+
+  private Map<String, int[]> fetchVintage(int year, String geography, String geoIdColumn,
+      String prefixColumn, Collection<String> stateFips) throws IOException {
+    String variables = "B01003_001E,B25001_001E";
+    try {
+      return parsePopulationHousingResponse(
+          getAcsData(year, variables, geography), geoIdColumn, prefixColumn);
+    } catch (UnavailableException nationwide) {
+      if (stateFips.isEmpty()) {
+        throw nationwide;
+      }
+      LOGGER.warn("Nationwide ACS {} request for '{}' failed; requesting {} states one at a time",
+          year, geography, stateFips.size(), nationwide);
+      Map<String, int[]> result = new HashMap<>();
+      for (String state : stateFips) {
+        JsonNode response =
+            getAcsData(year, variables, geography.replace("state:*", "state:" + state));
+        result.putAll(parsePopulationHousingResponse(response, geoIdColumn, prefixColumn));
+      }
+      return result;
+    }
   }
 
   /**
@@ -1209,43 +1252,82 @@ public class CensusApiClient extends AbstractGeoDataDownloader {
   }
 
   /**
-   * Make an API request with rate limiting.
+   * Make an API request, retrying server errors, rate limiting (429) and connection or read
+   * failures with a doubling delay.
+   *
+   * @throws HttpStatusException at once for any other non-200 status
+   * @throws UnavailableException when every attempt failed
    */
   private JsonNode makeApiRequest(String urlString) throws IOException {
-    try {
-      // Rate limiting
-      rateLimiter.acquire();
+    String safeUrl = SecretRedaction.redact(urlString);
+    IOException lastException = null;
+    int attempts = getMaxRetries() + 1;
+    for (int attempt = 0; attempt < attempts; attempt++) {
+      if (attempt > 0) {
+        pause(getRetryDelayMs() << (attempt - 1));
+      }
+      try {
+        return requestOnce(urlString);
+      } catch (HttpStatusException e) {
+        if (e.getStatus() != 429 && e.getStatus() < HttpURLConnection.HTTP_INTERNAL_ERROR) {
+          throw e;
+        }
+        lastException = e;
+      } catch (IOException e) {
+        // NetworkOutageWait has already spent its own waiting budget on an unreachable network
+        if (NetworkOutageWait.isOutage(e)) {
+          throw e;
+        }
+        lastException = e;
+      }
+      LOGGER.warn("Census API attempt {}/{} failed for {}: {}", attempt + 1, attempts, safeUrl,
+          lastException.getMessage());
+    }
+    throw new UnavailableException("Census API unavailable after " + attempts + " attempts: "
+        + lastException.getMessage(), lastException);
+  }
 
+  /** One rate-limited GET. Package-private so tests can stand in for the server. */
+  JsonNode requestOnce(String urlString) throws IOException {
+    try {
+      rateLimiter.acquire();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new InterruptedIOException("Rate limiting interrupted");
+    }
+    try {
       // Ensure minimum time between requests
-      long now = System.currentTimeMillis();
-      long timeSinceLastRequest = now - lastRequestTime.get();
+      long timeSinceLastRequest = System.currentTimeMillis() - lastRequestTime.get();
       if (timeSinceLastRequest < RATE_LIMIT_DELAY_MS) {
-        Thread.sleep(RATE_LIMIT_DELAY_MS - timeSinceLastRequest);
+        pause(RATE_LIMIT_DELAY_MS - timeSinceLastRequest);
       }
       lastRequestTime.set(System.currentTimeMillis());
 
       // Make HTTP request (Java 8 compatible)
-      URI uri = URI.create(urlString);
-      URL url = uri.toURL();
-      HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+      HttpURLConnection conn =
+          (HttpURLConnection) URI.create(urlString).toURL().openConnection();
       conn.setRequestMethod("GET");
       conn.setConnectTimeout(10000);
       conn.setReadTimeout(30000);
 
       NetworkOutageWait.connect(conn);
       int responseCode = conn.getResponseCode();
-      if (responseCode == HttpURLConnection.HTTP_OK) {
-        return objectMapper.readTree(CompleteBody.of(conn));
-      } else {
-        throw new IOException("Census API request failed with code " + responseCode +
-            " for URL: " + urlString);
+      if (responseCode != HttpURLConnection.HTTP_OK) {
+        throw new HttpStatusException(responseCode, "Census API request failed with code "
+            + responseCode + " for URL: " + SecretRedaction.redact(urlString));
       }
-
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new IOException("Rate limiting interrupted", e);
+      return objectMapper.readTree(CompleteBody.of(conn));
     } finally {
       rateLimiter.release();
+    }
+  }
+
+  private static void pause(long millis) throws InterruptedIOException {
+    try {
+      Thread.sleep(millis);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new InterruptedIOException("Interrupted while waiting to call the Census API");
     }
   }
 
