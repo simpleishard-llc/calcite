@@ -4,7 +4,7 @@
  "lede": [
   "The United States and Israel resumed strikes on Iran on January 1. President Trump said why he ordered them, and members of Congress in both parties responded. The president also listed his 2026 record in a New Year's video, and lawmakers disputed what newly released intelligence shows about Cuba's drones.",
   "Other statements came from Senator Bernie Sanders, who set out figures on health costs and coverage in an opinion article, from California Governor Gavin Newsom on death row commutations, and from members of the House and Senate who are leaving office or judging the record of the Congress that ends on January 3.",
-  "Of the 164 statements, 100 can be checked against records. Checks are still under way, and results are added as they come in."
+  "Of the 164 statements, 100 can be checked against records. The records supported 41 of them and contradicted 3. For the other 56, the evidence found did not decide the claim, often because the facts are classified, unpublished or a matter of judgment."
  ],
  "stories": [
   {
@@ -932,7 +932,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "unsettled",
-   "finding": "The 42.4% figure is confirmed as the share who had used up their entire assets two years after diagnosis, but only among people aged 50 and over (average age 68.6) diagnosed in 2000-2012. I found no study covering cancer patients of all ages, so the figure is not established for cancer patients generally.",
+   "finding": "The 42.4% figure is confirmed as the share who had used up their entire assets two years after diagnosis, but only among people aged 50 and over (average age 68.6) diagnosed in 2000-2012. No study was found covering cancer patients of all ages, so the figure is not established for cancer patients generally.",
    "evidence": [
     {
      "label": "Gilligan et al., American Journal of Medicine 2018 (abstract)",
@@ -1767,7 +1767,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "unsettled",
-   "finding": "Studies link skipping medicine over cost to more emergency or hospital use: among US adults with HIV, and among disabled Medicare beneficiaries under 65 with severe nonadherence (emergency visits only). They do not settle \"many\" or \"enormous\" cost for the US; a Canadian self-report survey found about 93,000 extra emergency visitors and 26,000 extra hospital patients (by my calculation about 6% and 2% of cost-related nonadherers), and a small New Zealand trial found no significant change in bed-days but fewer admissions.",
+   "finding": "Studies link skipping medicine over cost to more emergency or hospital use: among US adults with HIV, and among disabled Medicare beneficiaries under 65 with severe nonadherence (emergency visits only). They do not settle \"many\" or \"enormous\" cost for the US; a Canadian self-report survey found about 93,000 extra emergency visitors and 26,000 extra hospital patients (by calculation about 6% and 2% of cost-related nonadherers), and a small New Zealand trial found no significant change in bed-days but fewer admissions.",
    "evidence": [
     {
      "label": "CDC MMWR, HIV and cost-related nonadherence",
@@ -2059,7 +2059,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "supported",
-   "finding": "The latest CDC measured data I found (August 2021 to August 2023) show obesity in 21.1% of children aged 2-19 and 40.3% of adults aged 20 and over. The adult figure's standard error of about 1.8 points gives a range of roughly 37% to 44%, so it is not statistically distinguishable from 40%.",
+   "finding": "The latest CDC measured data found (August 2021 to August 2023) show obesity in 21.1% of children aged 2-19 and 40.3% of adults aged 20 and over. The adult figure's standard error of about 1.8 points gives a range of roughly 37% to 44%, so it is not statistically distinguishable from 40%.",
    "evidence": [
     {
      "label": "NCHS Data Brief 508, adult obesity",
@@ -4047,7 +4047,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "unsettled",
-   "finding": "The White House says the deal gives \"U.S. majority control of more than 65 billion barrels of proven oil reserves\". Its own terms give a private company, NABEP, the concessions, and give the U.S. a 35% stake in NABEP's parent, a veto over director appointments, a right to buy 20% of output and first refusal on the rest. Whether that amounts to control is a matter of reading. I found no official release of the text; ProPublica reports reviewing an 18-page copy, and said then that implementation documents and closing conditions were still pending.",
+   "finding": "The White House says the deal gives \"U.S. majority control of more than 65 billion barrels of proven oil reserves\". Its own terms give a private company, NABEP, the concessions, and give the U.S. a 35% stake in NABEP's parent, a veto over director appointments, a right to buy 20% of output and first refusal on the rest. Whether that amounts to control is a matter of reading. No official release of the text was found; ProPublica reports reviewing an 18-page copy, and said then that implementation documents and closing conditions were still pending.",
    "evidence": [
     {
      "label": "White House fact sheet, Aug. 31, 2026",
@@ -4947,10 +4947,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Federal statutes from 1933 through 1977 grant the President emergency, trade, financial and military-response authority, and the Congressional Research Service reports many such delegations over 230 years. Congress has also added limits, such as the 1976 National Emergencies Act, and one study of 257 major laws found average discretion per law declining rather than rising.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT title_number, section_number, heading, substr(section_text,1,700) AS txt, substr(source_credit,1,200) AS credit FROM law.usc_sections WHERE (title_number='19' AND section_number IN ('1862','2132')) OR (title_number='50' AND section_number IN ('1621','1701','1702')) ORDER BY title_number, section_number"
+    },
+    {
+     "label": "PBS NewsHour, Jan 1 2027",
+     "url": "https://www.pbs.org/newshour/show/congress-gets-generational-makeover-as-new-members-take-office"
+    },
+    {
+     "label": "CRS 98-505 National Emergency Powers",
+     "url": "https://www.everycrsreport.com/reports/98-505.html"
+    },
+    {
+     "label": "CRS R48435 tariff authority",
+     "url": "https://www.everycrsreport.com/files/2026-12-09_R48435_38a3bf1c3b1035e30cd98dc2f5be1d6199659383.html"
+    },
+    {
+     "label": "Constitution Annotated, history of nondelegation",
+     "url": "https://www.law.cornell.edu/constitution-conan/article-1/section-1/the-history-of-the-doctrine-of-nondelegability"
+    },
+    {
+     "label": "Adler and Walker, Delegation and Time (p. 9)",
+     "url": "https://ilr.law.uiowa.edu/sites/ilr.law.uiowa.edu/files/2023-02/Adler_Walker.pdf"
+    },
+    {
+     "label": "Epstein and O'Halloran, Cardozo Law Review 1999",
+     "url": "https://constitution.org/1-Education/ad_state/epstein.htm"
+    }
+   ],
+   "check_run": "q229/askamerica/2027-01-02"
   },
   {
    "id": 101,
@@ -4979,10 +5010,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Congress did pass spending laws that limited executive action: P.L. 119-37 barred federal funds for reductions in force for a set period and voided those begun since October 1, 2025, and P.L. 119-75 barred using funds to pause or end the E-7 aircraft program. Roy's next sentence says Congress had not used its authority \"nearly enough\", so whether these count as using the power of the purse depends on what is meant by using it.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, law_type, law_number, latest_action_date, title FROM law.bills WHERE congress = 119 AND law_number IS NOT NULL AND (title ILIKE '%appropriation%' OR title ILIKE '%rescind%' OR title ILIKE '%rescission%' OR policy_area = 'Economics and Public Finance') ORDER BY latest_action_date, law_number"
+    },
+    {
+     "label": "PBS NewsHour transcript, Jan. 1, 2027",
+     "url": "https://www.pbs.org/newshour/show/congress-gets-generational-makeover-as-new-members-take-office"
+    },
+    {
+     "label": "P.L. 119-37 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ37/html/PLAW-119publ37.htm"
+    },
+    {
+     "label": "P.L. 119-75 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm"
+    },
+    {
+     "label": "P.L. 119-74 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ74/html/PLAW-119publ74.htm"
+    }
+   ],
+   "check_run": "q230/askamerica/2027-01-02"
   },
   {
    "id": 102,
@@ -5043,10 +5097,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Ballotpedia counted 121 new members as of December 3, 2026 (103 House and 18 Senate, excluding returning former members, with three House races then undecided). Quorum counted at least 126 as of November 23 (109 House, 17 Senate), and Roll Call put the House class at 115, including delegates and returning members. No official count was found yet; members are sworn in on January 3.",
+   "evidence": [
+    {
+     "label": "Ballotpedia News, Dec. 3, 2026",
+     "url": "https://news.ballotpedia.org/2026/12/03/121-new-members-elected-to-the-120th-congress-the-most-in-any-election-since-at-least-2010/"
+    },
+    {
+     "label": "Quorum freshman class profile",
+     "url": "https://www.quorum.us/data-driven-insights/meet-the-new-members-of-the-120th-congress/"
+    },
+    {
+     "label": "Roll Call, Dec. 28, 2026",
+     "url": "https://rollcall.com/2026/12/28/here-are-five-house-freshmen-you-should-watch-in-the-120th-congress"
+    },
+    {
+     "label": "PBS NewsHour, Jan. 1, 2027 (reporting outlet, carries the quote)",
+     "url": "https://www.pbs.org/newshour/show/congress-gets-generational-makeover-as-new-members-take-office"
+    }
+   ],
+   "check_run": "q231/askamerica/2027-01-02"
   },
   {
    "id": 104,
@@ -5075,10 +5146,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "US strikes on Iran on the evening of Jan. 1 (Eastern time) are confirmed, including Tomahawk launches and a GBU-43 bomb per CENTCOM, B-1 flights per US officials, and \"missile, aerial, and drone strikes\" per the Defense Secretary. No official size figure for the US strikes was found, so whether an attack of this size has \"rarely been seen\" is not decided.",
+   "evidence": [
+    {
+     "label": "PBS (AP) on the statement",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-trump-speaks-after-new-u-s-israel-strikes-on-iran"
+    },
+    {
+     "label": "CBS live updates (Hegseth post, CENTCOM video, B-1s)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "NPR (CENTCOM posts)",
+     "url": "https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran"
+    },
+    {
+     "label": "NBC live blog (map showing \"159 places\" posted by Trump)",
+     "url": "https://nbcnews.com/world/middle-east/live-blog/live-updates-iran-trump-us-israel-launch-attack-mojtaba-khamenei-rcna617414"
+    }
+   ],
+   "check_run": "q232/askamerica/2027-01-02"
   },
   {
    "id": 105,
@@ -5107,10 +5195,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No published military figure for the Jan. 1 firepower was found, so \"double\" cannot be tested. The February baseline is more than 1,000 targets in the first day, and the \"159 places\" on the map Trump posted is a different unit from targets or firepower, from an operation still under way.",
+   "evidence": [
+    {
+     "label": "PBS live updates (the quote)",
+     "url": "https://www.pbs.org/newshour/world/live-updates-u-s-israel-launch-new-strikes-against-iran"
+    },
+    {
+     "label": "Fox News (says it did not verify the comparison)",
+     "url": "https://www.foxnews.com/politics/mother-all-bombs-unleashed-iran-trump-warns-conflict-far-over"
+    },
+    {
+     "label": "Defense One, first 24 hours of Epic Fury",
+     "url": "https://www.defenseone.com/threats/2026/03/first-24-hours-trumps-war-iran-numbers/411789/"
+    },
+    {
+     "label": "CENTCOM fact sheet, first 13 days (about 6,000 targets)",
+     "url": "https://media.defense.gov/2026/Mar/12/2003898258/-1/-1/1/OPERATION-EPIC-FURY-FACT-SHEET-THE-FIRST-13-DAYS.PDF"
+    },
+    {
+     "label": "CNN live (Trump later said the strikes \"dwarfed\" the February opening)",
+     "url": "https://edition.cnn.com/2027/01/01/world/live-news/us-iran-strikes"
+    },
+    {
+     "label": "NBC live blog (\"159 places\")",
+     "url": "https://nbcnews.com/world/middle-east/live-blog/live-updates-iran-trump-us-israel-launch-attack-mojtaba-khamenei-rcna617414"
+    }
+   ],
+   "check_run": "q232/askamerica/2027-01-02"
   },
   {
    "id": 106,
@@ -5139,10 +5252,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Trump did tell the New York Times this, and the Israeli military and a U.S. military official, as reported, say Supreme Leader Mojtaba Khamenei was targeted. No official confirmation was found of a meeting that included the head of the Revolutionary Guard; Trump himself called it what was \"believed to be\" a meeting.",
+   "evidence": [
+    {
+     "label": "Seattle Times copy of the New York Times interview",
+     "url": "https://www.seattletimes.com/nation-world/trump-in-interview-says-he-wants-victory-over-iran-not-a-deal/"
+    },
+    {
+     "label": "CBS live updates (Israeli and US officials on Khamenei)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "CNN live (IDF statement, meeting summary)",
+     "url": "https://edition.cnn.com/2027/01/01/world/live-news/us-iran-strikes"
+    },
+    {
+     "label": "Fox News (reports only that the Guard commander was with Khamenei)",
+     "url": "https://www.foxnews.com/world/israeli-warplanes-target-irans-supreme-leader-mojtaba-khameneis-mashhad-bunker-other-top-regime-officials"
+    },
+    {
+     "label": "Business Standard (Guard chief reportedly says both are alive)",
+     "url": "https://www.tbsnews.net/world/israeli-sources-claim-mojtaba-khamenei-irgc-chief-killed-vahidi-says-both-alive-1649716"
+    }
+   ],
+   "check_run": "q232/askamerica/2027-01-02"
   },
   {
    "id": 107,
@@ -5171,10 +5305,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "US officials listed a mix of targets, including nuclear sites, drone and missile sites, command-and-control nodes and radars, and CENTCOM and the Defense Secretary named the Revolutionary Guard. No US breakdown shows what share was offensive weapons, so \"largely\" cannot be tested.",
+   "evidence": [
+    {
+     "label": "Fox News (the reported remark)",
+     "url": "https://www.foxnews.com/politics/mother-all-bombs-unleashed-iran-trump-warns-conflict-far-over"
+    },
+    {
+     "label": "CBS live updates (US officials' target list, Hegseth post)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "NBC live blog (US officials on targets)",
+     "url": "https://nbcnews.com/world/middle-east/live-blog/live-updates-iran-trump-us-israel-launch-attack-mojtaba-khamenei-rcna617414"
+    },
+    {
+     "label": "NPR (a US official says \"dual-use facilities\")",
+     "url": "https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran"
+    },
+    {
+     "label": "Yahoo copy of a Jerusalem Post report (Israel's own targets, including missile launchers and air defenses)",
+     "url": "https://www.yahoo.com/news/world/articles/defrin-confirms-strike-targeting-mojtaba-083732304.html"
+    }
+   ],
+   "check_run": "q232/askamerica/2027-01-02"
   },
   {
    "id": 108,
@@ -5203,10 +5358,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Tomahawk use is confirmed by Central Command posts quoted by TWZ and CBS, and B-1 use is reported by unnamed U.S. officials to CBS and unnamed people to Air & Space Forces Magazine. No military account read says B-2s were held ready; that part rests on Trump's own remark, and nothing read shows it is untrue.",
+   "evidence": [
+    {
+     "label": "TWZ strike updates quoting CENTCOM",
+     "url": "https://www.twz.com/news-features/u-s-israel-launch-new-strikes-on-iran"
+    },
+    {
+     "label": "CBS live updates",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "Air & Space Forces Magazine, Jan. 1",
+     "url": "https://airandspaceforces.com/us-israel-attack-iran-large-scale-airstrikes-renewing-conflict"
+    },
+    {
+     "label": "The Defense Post",
+     "url": "https://thedefensepost.com/2027/01/02/two-us-carrier-groups-launch-jets-tomahawks-in-renewed-iran-campaign/"
+    },
+    {
+     "label": "Fox News",
+     "url": "https://www.foxnews.com/politics/mother-all-bombs-unleashed-iran-trump-warns-conflict-far-over"
+    }
+   ],
+   "check_run": "q233/askamerica/2027-01-02"
   },
   {
    "id": 109,
@@ -5235,10 +5411,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A Defense Department article calls the GBU-43/B \"the most powerful non-nuclear weapon in America's arsenal\", with an 18,700-pound H6 explosive warhead in a 21,000-pound bomb, and Air & Space Forces Magazine calls it a conventional high-explosive bomb. The Air Force's own fact sheet did not load, so this rests on the Defense Department article and the trade publication.",
+   "evidence": [
+    {
+     "label": "DVIDS, War.gov story on the GBU-43/B (2017)",
+     "url": "https://www.dvidshub.net/news/printable/257829"
+    },
+    {
+     "label": "Air & Space Forces Magazine weapon page",
+     "url": "https://www.airandspaceforces.com/weapons/gbu-43-moab/"
+    }
+   ],
+   "check_run": "q233/askamerica/2027-01-02"
   },
   {
    "id": 110,
@@ -5325,10 +5510,31 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No official record found says when the January 1 strikes were ordered or scheduled. Axios, as relayed by Iran International, reports that Trump first proposed December 31, the start slipped 24 hours and the final order came on January 1. That cuts against \"nothing imminent\" but is a secondary account based on unnamed sources; in the same exchange Trump also said \"I wouldn't tell you if we were going to be doing it\".",
+   "evidence": [
+    {
+     "label": "Iran International relaying Axios on the decision",
+     "url": "https://www.iranintl.com/en/202701027759"
+    },
+    {
+     "label": "Iran International on the Dec. 31 remarks",
+     "url": "https://www.iranintl.com/en/202701011812"
+    },
+    {
+     "label": "CNN, Dec. 31",
+     "url": "https://edition.cnn.com/2026/12/31/politics/trump-iran-attack-strike"
+    },
+    {
+     "label": "NPR on the Jan. 2 press conference",
+     "url": "https://www.npr.org/2027/01/02/nx-s1-6099132/trump-iran-attacks-news-conference"
+    },
+    {
+     "label": "Fox News deliberations story",
+     "url": "https://www.foxnews.com/politics/very-serious-worrisome-intelligence-weeks-deliberations-preceded-trumps-new-iran-strikes"
+    }
+   ],
+   "check_run": "q233/askamerica/2027-01-02"
   },
   {
    "id": 112,
@@ -5363,10 +5569,43 @@
      "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
     }
    ],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "A jury convicted an IRGC operative in March 2026 in a plot to kill US politicians or officials (the Justice Department names Trump), and released intelligence as reported describes plots against the president, his family and cabinet-level officials. Elected officials, officials' families generally and military personnel appear in an intelligence chiefs' statement that published no supporting evidence; no documented plot was found against a specific lawmaker or lawmakers' family, and \"vast\" is not measurable (a November indictment alleges a plot against a UK base housing US forces, which is unproven).",
+   "evidence": [
+    {
+     "label": "Justice Department, Merchant conviction",
+     "url": "https://www.justice.gov/opa/pr/iranian-intelligence-agent-convicted-terrorism-and-murder-hire-connection-foiled-plot"
+    },
+    {
+     "label": "Justice Department, November 2026 indictment",
+     "url": "https://www.justice.gov/opa/pr/three-iranian-backed-operatives-indicted-their-roles-nearly-20-terrorist-attacks-and"
+    },
+    {
+     "label": "CBS News on the released documents",
+     "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
+    },
+    {
+     "label": "Reuters via US News, joint statement",
+     "url": "https://www.usnews.com/news/world/articles/2027-01-02/us-intelligence-chiefs-say-iran-accelerating-chemical-weapons-development"
+    },
+    {
+     "label": "Guardian on the release",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/white-house-intelligence-release-trump-attack-iran"
+    },
+    {
+     "label": "White House index page",
+     "url": "https://www.whitehouse.gov/iran-evidence/"
+    },
+    {
+     "label": "Post text",
+     "url": "https://truthsocial.com/@realDonaldTrump/posts/117889134011222781"
+    },
+    {
+     "label": "Guardian report",
+     "url": "https://www.theguardian.com/world/2027/jan/01/iran-explosions-trump"
+    }
+   ],
+   "check_run": "q234/askamerica/2027-01-02"
   },
   {
    "id": 113,
@@ -5395,10 +5634,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "US intelligence chiefs say Iran was accelerating work on chemical warheads, and released material as reported says Iran was refining chemical and biological options, but no inspector finding of a weapons program turned up, and Iran denies it. The Guardian found nothing in the first batch of documents supporting an aerosolized fentanyl plan; CNN's unnamed sources describe interest in carfentanil and discussion of drone dispersal, which is not a documented plan against cities, and nothing read rules it out.",
+   "evidence": [
+    {
+     "label": "Guardian on the release",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/white-house-intelligence-release-trump-attack-iran"
+    },
+    {
+     "label": "CNN",
+     "url": "https://www.cnn.com/2027/01/01/politics/us-intel-iran-chemical-weapons"
+    },
+    {
+     "label": "Reuters via US News",
+     "url": "https://www.usnews.com/news/world/articles/2027-01-02/us-intelligence-chiefs-say-iran-accelerating-chemical-weapons-development"
+    },
+    {
+     "label": "CBS News",
+     "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
+    },
+    {
+     "label": "Iran's reply at the OPCW, March 2026 (predates this claim)",
+     "url": "https://www.opcw.org/sites/default/files/documents/2026/03/Iran%20(Islamic%20Republic%20of)_EC-111_National%20Statement_ol_(e)%20ROR.pdf"
+    },
+    {
+     "label": "PBS NewsHour",
+     "url": "https://www.pbs.org/newshour/politics/watch-live-trump-speaks-after-new-u-s-israel-strikes-on-iran"
+    }
+   ],
+   "check_run": "q234/askamerica/2027-01-02"
   },
   {
    "id": 114,
@@ -5427,10 +5691,51 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Attacks and mining are confirmed: IMO's confirmed incidents across the region were 14 in July, 13 in August, 15 in September, 35 in October, 28 in November and 39 in December, MARAD attributes continuing strikes to Iran, and CENTCOM says the IRGC laid mines (since cleared from shipping lanes) and tried to lay more on 29 November and 3 December. Closure is not confirmed as a current state: CENTCOM reports more than 4,000 escorted transits in recent months and clear lanes, although traffic remains far below 2025 levels and the strait was severely disrupted earlier in 2026. IMO's table names no attacker.",
+   "evidence": [
+    {
+     "label": "IMO confirmed incidents",
+     "url": "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-highlighted-incidents.aspx"
+    },
+    {
+     "label": "IMO Hormuz page",
+     "url": "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-strait-of-hormuz.aspx"
+    },
+    {
+     "label": "MARAD advisory 2026-011",
+     "url": "https://www.maritime.dot.gov/msci/2026-011-persian-gulf-strait-hormuz-and-gulf-oman-iranian-attacks-commercial-vessels"
+    },
+    {
+     "label": "CENTCOM via DVIDS, 29 Nov",
+     "url": "https://www.dvidshub.net/news/printable/580363"
+    },
+    {
+     "label": "CENTCOM via DVIDS, 3 Dec",
+     "url": "https://www.dvidshub.net/news/580749/centcom-forces-destroy-2nd-irgc-mine-laying-sea-drone"
+    },
+    {
+     "label": "CENTCOM via DVIDS, 25 Oct",
+     "url": "https://www.dvidshub.net/news/577799/centcom-commander-visits-strait-hormuz-during-milestone-week"
+    },
+    {
+     "label": "Joint Maritime Information Center note, June 2026",
+     "url": "https://wwwcdn.imo.org/localresources/en/MediaCentre/HotTopics/Documents/JMIC%20Advisory%20Note%2000926%20SoH%20open.pdf"
+    },
+    {
+     "label": "The Defense Post on the 31 Dec advisory",
+     "url": "https://thedefensepost.com/2026/12/31/hormuz-ships-struck-december/"
+    },
+    {
+     "label": "Iran International on the late December advisory",
+     "url": "https://www.iranintl.com/en/202612275953"
+    },
+    {
+     "label": "Guardian analysis",
+     "url": "https://www.theguardian.com/us-news/2027/jan/01/trump-israel-iran-strikes-analysis"
+    }
+   ],
+   "check_run": "q234/askamerica/2027-01-02"
   },
   {
    "id": 115,
@@ -5491,10 +5796,59 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The U.S. resumed major strikes on Iran on Jan. 1, 2027 after a months-long lull, and no congressional authorization was found. Legality is disputed: Congress adopted a concurrent resolution directing withdrawal, the administration claims presidential authority, and no court ruling on the merits was found.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_type, law_number FROM law.bills WHERE congress = 119 AND (LOWER(title) LIKE '%iran%') AND (bill_type IN ('hjres','sjres','hconres','sconres') OR LOWER(title) LIKE '%military force%' OR LOWER(title) LIKE '%hostilities%' OR law_number IS NOT NULL) ORDER BY latest_action_date DESC"
+    },
+    {
+     "label": "law.bill_actions (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, \"text\" FROM law.bill_actions WHERE congress = 119 AND bill_type = 'hconres' AND bill_number IN (86, 126) AND action_type IN ('Floor','ResolvingDifferences') ORDER BY bill_number, action_seq"
+    },
+    {
+     "label": "PBS NewsHour live updates",
+     "url": "https://www.pbs.org/newshour/world/live-updates-u-s-israel-launch-new-strikes-against-iran"
+    },
+    {
+     "label": "NPR on the Jan. 1 strikes",
+     "url": "https://www.npr.org/2027/01/01/nx-s1-6099077/us-israel-strike-iran"
+    },
+    {
+     "label": "CBS News live updates",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "Civil Rights Litigation Clearinghouse, NIAC Action v. Trump",
+     "url": "https://clearinghouse.net/case/48494/"
+    },
+    {
+     "label": "NIAC case page (plaintiff's own)",
+     "url": "https://niacouncil.org/niacvtrump/"
+    },
+    {
+     "label": "Scripps/LEX18 on the lawsuit and the administration's position",
+     "url": "https://www.lex18.com/us-news/iran-war/iranian-american-group-sues-trump-claiming-iran-war-is-unconstitutional-without-congressional-approval"
+    },
+    {
+     "label": "Lawfare on the war's legal status",
+     "url": "https://www.lawfaremedia.org/article/law-and-the-iran-war--after-the-first-60-days"
+    },
+    {
+     "label": "H.R. 5334 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5334enr/html/BILLS-119hr5334enr.htm"
+    },
+    {
+     "label": "H.R. 1520 enrolled text",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+    }
+   ],
+   "check_run": "q235/askamerica/2027-01-02"
   },
   {
    "id": 117,
@@ -5555,10 +5909,43 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Congressional leaders were notified before the Jan. 1 Iran strikes, and for the Dec. 28 Cuba strikes the State Department says more than a dozen members were contacted beforehand, while Democrats say they were not consulted and several learned only once the attack was under way. Israel took part jointly in the Iran strikes and the UK prime minister says he spoke to Trump \"last night\" and was not involved, but neither that nor the other pages read shows how far allies were consulted, and whether the contacts amount to meaningful consultation is a judgment the records do not decide.",
+   "evidence": [
+    {
+     "label": "Fox News Jan. 1 story",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    },
+    {
+     "label": "AP via HuffPost, leaders notified before strikes",
+     "url": "https://www.huffpost.com/entry/iran-us-war-congress-democrats_n_6b386745e4b0282f1354f0c4"
+    },
+    {
+     "label": "CBS live updates, notifications",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "UK Prime Minister's statement",
+     "url": "https://www.gov.uk/government/news/prime-ministers-statement-on-the-middle-east-2-january-2027"
+    },
+    {
+     "label": "CNN, Cuba briefing and notification accounts",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "CNN, Cuba strikes and allied reaction",
+     "url": "https://www.cnn.com/2026/12/28/politics/us-strike-cuba-trump-hnk"
+    },
+    {
+     "label": "Fox, Cuba strikes and Gang of Eight dispute",
+     "url": "https://www.foxnews.com/politics/democrats-attack-trump-cuba-strike-clinton-obama-biden-bypassed-congress"
+    },
+    {
+     "label": "ABC, War Powers notification on Cuba",
+     "url": "https://abcnews.com/Politics/white-house-sends-war-powers-notification-cuba-congress/story?id=139264663"
+    }
+   ],
+   "check_run": "q236/askamerica/2027-01-02"
   },
   {
    "id": 119,
@@ -5587,10 +5974,39 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "No FY2027 defense authorization act had been enacted: H.R. 8800 passed the House but stalled, H.R. 11244 failed 205-216 on Dec. 16, and cloture on S. 4784 failed 56-42 on Dec. 20. The June supplemental request, including $21 billion for munitions, had not been funded as of the late-December reporting; it is a pending request, and the title search found no supplemental appropriations bill.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, latest_action_date, latest_action_text, law_number FROM law.bills WHERE congress = 119 AND (title LIKE '%National Defense Authorization%2027%' OR title LIKE '%fiscal year 2027 for military activities%' OR (introduced_date >= '2026-01-01' AND (title LIKE '%supplemental appropriation%' OR title LIKE '%Supplemental Appropriation%')) OR (bill_type = 'hr' AND bill_number IN (8800, 11244)) OR (bill_type = 's' AND bill_number = 4784)) ORDER BY bill_type, bill_number"
+    },
+    {
+     "label": "law.bill_actions (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_actions-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, action_seq, action_date, text FROM law.bill_actions WHERE congress = 119 AND ((bill_type = 'hr' AND bill_number IN (8800, 11244)) OR (bill_type = 's' AND bill_number = 4784)) AND action_date >= '2026-07-01' AND action_type IN ('Floor','President','BecameLaw','ResolvingDifferences') ORDER BY action_date DESC, action_seq DESC FETCH FIRST 12 ROWS ONLY"
+    },
+    {
+     "label": "Fiscal Times, Dec. 21, NDAA and munitions money not passed",
+     "url": "https://www.thefiscaltimes.com/2026/12/21/119th-Congress-Closes-Out-Messy-Lame-Duck-Session"
+    },
+    {
+     "label": "Breaking Defense, June supplemental request",
+     "url": "https://breakingdefense.com/2026/06/white-house-sends-87-6b-supplemental-to-congress-with-67b-for-defense/"
+    },
+    {
+     "label": "CNN, Dec. 28, munitions request still open",
+     "url": "https://www.cnn.com/2026/12/28/politics/democrats-trump-cuba-strikes-congress"
+    },
+    {
+     "label": "Out in National Security, Dec. 22, NDAA status",
+     "url": "https://www.outinnationalsecurity.org/2026/12/22/fy27-ndaa-december-update/"
+    }
+   ],
+   "check_run": "q236/askamerica/2027-01-02"
   },
   {
    "id": 120,
@@ -5721,10 +6137,41 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "CBO estimates that the Iran conflict raised energy prices and will leave the PCE price level 0.6% higher by early 2027 than it had otherwise projected. Regular gasoline was $3.32 on Dec. 28, 2026, against $2.94 just before the Feb. 28 strikes (peak $4.50), and diesel was $4.71 against $3.81.",
+   "evidence": [
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT report_date, series_id, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id IN ('EMM_EPMR_PTE_NUS_DPG','EMD_EPD2D_PTE_NUS_DPG') AND report_date >= '2025-12-01' ORDER BY series_id, report_date"
+    },
+    {
+     "label": "CBO letter on Iran conflict costs, Sept. 15, 2026 (copy hosted on warren.senate.gov)",
+     "url": "https://www.warren.senate.gov/wp-content/uploads/2026/09/Final-for-posting_Iran-Letter_9-15-26-V2.pdf"
+    },
+    {
+     "label": "EIA press release, March 10, 2026",
+     "url": "https://www.eia.gov/pressroom/releases/press584.php"
+    },
+    {
+     "label": "EIA Short-Term Energy Outlook, December 2026",
+     "url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf"
+    },
+    {
+     "label": "BLS Consumer Price Index, November 2026",
+     "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+    },
+    {
+     "label": "Dallas Fed Working Paper 2609 (scenario analysis)",
+     "url": "https://www.dallasfed.org/~/media/documents/research/papers/2026/wp2609.pdf"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    }
+   ],
+   "check_run": "q237/askamerica/2027-01-02"
   },
   {
    "id": 124,
@@ -5791,10 +6238,49 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Regular gasoline rose from $2.94 before the war to a $4.50 peak (about 53%) and was $3.32 on Dec. 28, while 12-month CPI inflation went from 2.4% in February to about 4.2% in May and 3.7% in November. The war contributed to the energy surge, but core prices rose only modestly faster, so whether everyday costs overall \"skyrocketed\" because of it is a matter of judgment.",
+   "evidence": [
+    {
+     "label": "econ.fred_indicators (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#fred_indicators-table",
+     "askamerica": true,
+     "sql": "SELECT series, \"date\", \"value\" FROM econ.fred_indicators WHERE series IN ('CPIAUCNS','CPIAUCSL','CPILFESL') AND \"date\" >= '2024-11-01' ORDER BY series, \"date\""
+    },
+    {
+     "label": "energy.eia_retail_gasoline_prices (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/energy/#eia_retail_gasoline_prices-table",
+     "askamerica": true,
+     "sql": "SELECT series_id, report_date, price_dollars_per_gallon FROM energy.eia_retail_gasoline_prices WHERE series_id IN ('EMM_EPMR_PTE_NUS_DPG','EMD_EPD2D_PTE_NUS_DPG') AND report_date >= '2026-01-01' ORDER BY series_id, report_date"
+    },
+    {
+     "label": "econ.food_cpi (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#food_cpi-table",
+     "askamerica": true,
+     "sql": "SELECT * FROM econ.food_cpi WHERE series = 'CUUR0000SAF11' AND \"year\" >= 2025 ORDER BY \"year\", period"
+    },
+    {
+     "label": "Fox News report of the statement",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    },
+    {
+     "label": "BLS CPI release for November 2026",
+     "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+    },
+    {
+     "label": "Dallas Fed, Implications of the Iran war for U.S. inflation",
+     "url": "https://www.dallasfed.org/research/economics/2026/0417"
+    },
+    {
+     "label": "FOMC statement, April 29, 2026",
+     "url": "https://federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm"
+    },
+    {
+     "label": "FOMC minutes, December 2026",
+     "url": "https://www.federalreserve.gov/monetarypolicy/files/fomcminutes20261209.pdf"
+    }
+   ],
+   "check_run": "q238/askamerica/2027-01-02"
   },
   {
    "id": 126,
@@ -5925,10 +6411,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "On Dec. 11, 2026, Van Hollen spoke on the Senate floor as a cosponsor of Senator Duckworth's amendment to bar funding for force against Iran without congressional authorization, and called for a vote on it. Senator Barrasso objected to Duckworth's consent request so no vote on the amendment occurred, and Van Hollen voted no on the stopgap funding bill, saying Republicans had blocked a vote to end war funding.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT roll_number, vote_date, vote_question, vote_result, legis_num, vote_cast, source_url FROM law.member_roll_call_votes WHERE chamber='Senate' AND year=2026 AND vote_date >= '2026-11-01' AND member_last_name='Van Hollen' ORDER BY roll_number DESC"
+    },
+    {
+     "label": "Congressional Record, Dec. 11, 2026 (S6350-S6351 and S6389-S6390)",
+     "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/pdf/CREC-2026-12-11.pdf"
+    },
+    {
+     "label": "Van Hollen statement on vote against the continuing resolution, Dec. 11, 2026",
+     "url": "https://www.vanhollen.senate.gov/news/press-releases/van-hollen-statement-on-vote-against-continuing-resolution"
+    },
+    {
+     "label": "Bennet, Sanders, Van Hollen and Duckworth joint statement, Nov. 12, 2026",
+     "url": "https://www.bennet.senate.gov/2026/11/12/bennet-sanders-van-hollen-duckworth-release-joint-statement-opposing-spending-package-that-funds-trumps-war-on-iran/"
+    },
+    {
+     "label": "American Prospect, Nov. 17, 2026",
+     "url": "https://prospect.org/2026/11/17/chris-van-hollen-iran-war-chuck-schumer-democrats-midterms-trump/"
+    },
+    {
+     "label": "Fox News story carrying the quote, Jan. 1, 2027",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    }
+   ],
+   "check_run": "q239/askamerica/2027-01-02"
   },
   {
    "id": 130,
@@ -5989,10 +6502,63 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. court, statutory, Justice Department and White House records show attacks by Iran or Iran-backed groups on U.S. targets and regional allies at points from 1983 through 2024, and a federal statute records the 1979-1981 embassy hostage-taking in Tehran. Some attributions rest on default judgments or indictment allegations, and \"reign of terror\" is a characterization that was not tested.",
+   "evidence": [
+    {
+     "label": "law.scotus_reports_cases (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#scotus_reports_cases-table",
+     "askamerica": true,
+     "sql": "SELECT case_title, SUBSTRING(opinion_text FROM POSITION('Beirut' IN opinion_text) - 900 FOR 1800) AS passage FROM law.scotus_reports_cases WHERE \"year\" = 2015 AND case_title LIKE '%Markazi%'"
+    },
+    {
+     "label": "law.bill_summaries (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bill_summaries-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, action_description, SUBSTRING(summary_text FROM CASE WHEN POSITION('Khobar' IN summary_text) > 300 THEN POSITION('Khobar' IN summary_text) - 300 ELSE 1 END FOR 600) AS passage FROM law.bill_summaries WHERE summary_text LIKE '%Khobar%' ORDER BY congress DESC, bill_type, bill_number FETCH FIRST 8 ROWS ONLY"
+    },
+    {
+     "label": "Fox News article with the quote",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    },
+    {
+     "label": "Public Law 114-113 (embassy hostages)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-114publ113/html/PLAW-114publ113.htm"
+    },
+    {
+     "label": "H.Res.808, Beirut bombing (introduced)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118hres808ih/html/BILLS-118hres808ih.htm"
+    },
+    {
+     "label": "State Sponsors of Terrorism list (archived copy)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/state-sponsors-of-terrorism/"
+    },
+    {
+     "label": "Attorney General statement on Khobar Towers indictment",
+     "url": "https://www.justice.gov/archive/opa/pr/2001/June/275ag.htm"
+    },
+    {
+     "label": "Military Times, Pentagon figure of 603",
+     "url": "https://www.militarytimes.com/news/your-military/2019/04/04/iran-killed-more-us-troops-in-iraq-than-previously-known-pentagon-says/"
+    },
+    {
+     "label": "S.Res.515 (introduced)",
+     "url": "https://www.govinfo.gov/content/pkg/BILLS-118sres515is/html/BILLS-118sres515is.htm"
+    },
+    {
+     "label": "White House statement, April 13, 2024",
+     "url": "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2024/04/13/statement-from-president-joe-biden-on-irans-attacks-against-the-state-of-israel/"
+    },
+    {
+     "label": "ODNI 2025 Annual Threat Assessment",
+     "url": "https://www.dni.gov/files/ODNI/documents/assessments/ATA-2025-Unclassified-Report.pdf"
+    },
+    {
+     "label": "22 U.S.C. 8701 notes",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap94-sec8701.htm"
+    }
+   ],
+   "check_run": "q240/askamerica/2027-01-02"
   },
   {
    "id": 132,
@@ -6053,10 +6619,37 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "U.S. records show Iran designated a state sponsor of terrorism on January 19, 1984, reported in 1996 as planning and executing terrorist acts through its own agents and surrogates (including at least eight dissident assassinations outside Iran that year), and described for 2023 as the leading state sponsor, supporting proxies and plotting across Africa, Asia, Europe and the Americas. The record spans about four decades.",
+   "evidence": [
+    {
+     "label": "law.usc_sections (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#usc_sections-table",
+     "askamerica": true,
+     "sql": "SELECT citation, heading, section_text FROM law.usc_sections WHERE title_number='22' AND section_number IN ('8501','8701','9401') "
+    },
+    {
+     "label": "State Department, State Sponsors of Terrorism (archived 2026-12-24)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/state-sponsors-of-terrorism/"
+    },
+    {
+     "label": "State Department, Country Reports on Terrorism 2023 (archived)",
+     "url": "https://web.archive.org/web/2026/https://www.state.gov/reports/country-reports-on-terrorism-2023/"
+    },
+    {
+     "label": "State Department, 1996 terrorism report overview (archived)",
+     "url": "https://web.archive.org/web/2001/https://1997-2001.state.gov/global/terrorism/1996Report/overview.html"
+    },
+    {
+     "label": "22 U.S.C. chapter 92, Iran sanctions findings",
+     "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap92.htm"
+    },
+    {
+     "label": "Fox News story carrying the quote",
+     "url": "https://www.foxnews.com/politics/democrats-furious-promise-swift-response-trump-renews-iran-strikes"
+    }
+   ],
+   "check_run": "q241/askamerica/2027-01-02"
   },
   {
    "id": 134,
@@ -6149,10 +6742,35 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Himes did say this, and CNN's unnamed sources say the intelligence identified no imminent threat, but what he was shown is classified and cannot be examined. Public material also includes items that do not settle it either way: an undated, redacted analysis saying Iran would likely have enough material to arm a missile \"in the next few weeks\", and a New York Times account that the director of national intelligence warned in October of advanced planning for attacks on Americans.",
+   "evidence": [
+    {
+     "label": "CBS News live blog",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
+    },
+    {
+     "label": "CNN, Jan. 1",
+     "url": "https://edition.cnn.com/2027/01/01/politics/us-intel-iran-chemical-weapons"
+    },
+    {
+     "label": "Seattle Times (New York Times story)",
+     "url": "https://www.seattletimes.com/nation-world/nation-politics/trump-declassifies-sensitive-intelligence-on-iran/"
+    },
+    {
+     "label": "AOL (declassified documents report)",
+     "url": "https://www.aol.co.uk/articles/white-house-intelligence-release-offers-131523000.html"
+    },
+    {
+     "label": "White House document index",
+     "url": "https://www.whitehouse.gov/iran-evidence/"
+    }
+   ],
+   "check_run": "q242/askamerica/2027-01-02"
   },
   {
    "id": 137,
@@ -6181,10 +6799,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Himes is the ranking member of the House Intelligence Committee, and CNN reported that the \"Gang of 8\", which includes that post, was briefed on Iran in November. No page read shows which classified analysis he read or that it was about Iranian retaliation, so his statement is the only direct record of that.",
+   "evidence": [
+    {
+     "label": "officials.committee_membership (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#committee_membership-table",
+     "askamerica": true,
+     "sql": "SELECT cm.committee_id, c.\"name\", cm.member_name, cm.bioguide_id, cm.party, cm.\"rank\", cm.title FROM officials.committee_membership cm JOIN officials.committees c ON c.committee_id = cm.committee_id WHERE cm.member_name LIKE '%Himes%' ORDER BY cm.committee_id"
+    },
+    {
+     "label": "CBS News live blog (his statement)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "CNN, Nov. 16 (Gang of 8 briefing)",
+     "url": "https://www.cnn.com/2026/11/16/politics/us-intelligence-iran-dirty-bomb"
+    },
+    {
+     "label": "Seattle Times (intelligence shared with senior members)",
+     "url": "https://www.seattletimes.com/nation-world/nation-politics/trump-declassifies-sensitive-intelligence-on-iran/"
+    },
+    {
+     "label": "Stars and Stripes",
+     "url": "https://www.stripes.com/theaters/europe/2027-01-02/iran-chemical-weapon-threat-us-bases-23925905.html"
+    }
+   ],
+   "check_run": "q242/askamerica/2027-01-02"
   },
   {
    "id": 138,
@@ -6245,10 +6886,51 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Records attribute attacks on Americans to Iran or Iran-backed groups over several decades, including at least 603 U.S. troop deaths in Iraq from 2003 to 2011. Whether attacks rose in recent months is not determined: no consistent count of attacks on the United States through December 2026 was found. Pentagon casualty data held by AskAmerica, which count casualties and not attacks, show fewer in October to December than in July but more in September than in August.",
+   "evidence": [
+    {
+     "label": "CBS News story",
+     "url": "https://www.cbsnews.com/news/trump-new-iran-strikes-white-house-declassifies-report/"
+    },
+    {
+     "label": "CBS live updates (carries the quote)",
+     "url": "https://www.cbsnews.com/live-updates/us-airstrikes-iran-trump-tehran/"
+    },
+    {
+     "label": "Military Times, Pentagon 603 figure",
+     "url": "https://www.militarytimes.com/news/your-military/2019/04/04/iran-killed-more-us-troops-in-iraq-than-previously-known-pentagon-says/"
+    },
+    {
+     "label": "White House release, March 2, 2026",
+     "url": "https://www.whitehouse.gov/releases/2026/03/the-iranian-regimes-decades-of-terrorism-against-american-citizens"
+    },
+    {
+     "label": "CRS IN12665",
+     "url": "https://www.everycrsreport.com/reports/IN12665.html"
+    },
+    {
+     "label": "CRS R48887 (excerpts)",
+     "url": "https://www.everycrsreport.com/reports/R48887.html"
+    },
+    {
+     "label": "CRS R48971 (excerpts)",
+     "url": "https://www.everycrsreport.com/reports/R48971.html"
+    },
+    {
+     "label": "Stars and Stripes, Dec 14",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-12-14/iran-trump-veto-ndaa-drone-attack-kuwait-23755321.html"
+    },
+    {
+     "label": "Al Jazeera, Dec 17",
+     "url": "https://www.aljazeera.com/news/2026/12/17/iran-attacks-most-tankers-in-single-day-since-start-of-war"
+    },
+    {
+     "label": "DOJ release, Nov 10 (alleged plots)",
+     "url": "https://www.justice.gov/opa/pr/three-iranian-backed-operatives-indicted-their-roles-nearly-20-terrorist-attacks-and"
+    }
+   ],
+   "check_run": "q243/askamerica/2027-01-02"
   },
   {
    "id": 140,
@@ -6414,10 +7096,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Florida's constitution limits the governor and cabinet members to about eight consecutive years (two terms), while the Texas executive article sets four-year terms with no term limit. Governor Abbott and Lieutenant Governor Patrick, each elected in 2014, 2018 and 2022, ran for a fourth term in 2026.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_postal, candidate, party, incumbent_code, won, candidate_votes FROM officials.governor_election_results WHERE state_postal IN ('TX','FL') AND \"year\" >= 2006 AND (won = TRUE OR party_major IN ('D','R')) ORDER BY state_postal, \"year\", candidate"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    },
+    {
+     "label": "Florida Constitution, Art. IV §§4-5 and Art. VI §4",
+     "url": "https://www.flsenate.gov/Laws/Constitution"
+    },
+    {
+     "label": "Texas Constitution, Art. 4",
+     "url": "https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm"
+    },
+    {
+     "label": "Texas Governor's Statement of Canvass, Nov. 3, 2026",
+     "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/governor-statement-of-canvass-nov-3-2026-general-elec.pdf"
+    },
+    {
+     "label": "Texas county-by-county canvass, Nov. 3, 2026",
+     "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/county-by-county-canvass-report-nov-3-2026-general-elec.pdf"
+    },
+    {
+     "label": "Lieutenant Governor biography (elected 2014, 2018, 2022)",
+     "url": "https://www.ltgov.texas.gov/about/"
+    },
+    {
+     "label": "Texas Tribune, March 3, 2026 (both seeking fourth terms)",
+     "url": "https://www.texastribune.org/2026/03/03/texas-greg-abbott-governor-republican-primary-lt-gov-dan-patrick/"
+    }
+   ],
+   "check_run": "q244/askamerica/2027-01-02"
   },
   {
    "id": 145,
@@ -6552,10 +7269,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Lincoln said at Ottawa on Aug. 21, 1858, \"With public sentiment, nothing can fail; without it nothing can succeed,\" which has the same meaning as the statement. The quoted wording (\"public support\", \"you can do anything\") is a paraphrase and was not found in the texts read.",
+   "evidence": [
+    {
+     "label": "National Park Service, First Debate at Ottawa",
+     "url": "https://www.nps.gov/liho/learn/historyculture/debate1.htm"
+    },
+    {
+     "label": "Project Gutenberg, Lincoln-Douglas debates text",
+     "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    }
+   ],
+   "check_run": "q245/askamerica/2027-01-02"
   },
   {
    "id": 148,
@@ -6584,10 +7314,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Mike Johnson (LA-4) and Jodey Arrington (TX-19) each began a first House term on 3 January 2017, in the 115th Congress, and neither has an earlier term on record. The House Clerk's roll call of that day lists both as voting.",
+   "evidence": [
+    {
+     "label": "law.member_roll_call_votes (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#member_roll_call_votes-table",
+     "askamerica": true,
+     "sql": "SELECT bioguide_id, member_last_name, state, party, MIN(\"year\") AS first_year, MIN(congress) AS first_congress, COUNT(*) AS votes FROM law.member_roll_call_votes WHERE bioguide_id IN ('J000299','A000375') GROUP BY bioguide_id, member_last_name, state, party ORDER BY bioguide_id"
+    },
+    {
+     "label": "Fox News article, 2027-01-02",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    },
+    {
+     "label": "House Clerk roll call 2, 115th Congress (3-Jan-2017)",
+     "url": "https://clerk.house.gov/evs/2017/roll002.xml"
+    }
+   ],
+   "check_run": "q246/askamerica/2027-01-02"
   },
   {
    "id": 149,
@@ -6659,10 +7404,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Public Law 119-21 removed the end-2025 expiry on the 2017 individual rates, standard deduction, child tax credit and alternative minimum tax exemption, and made the business-income deduction and higher estate-tax exemption lasting. The items seen with later end dates are new 2025 deductions (tips, seniors, car-loan interest, ending after 2028) and the higher state and local tax deduction limit (back to $10,000 after 2029), none of which is a 2017 cut left to expire.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT congress, bill_type, bill_number, title, law_type, law_number, latest_action_text, latest_action_date FROM law.bills WHERE congress=119 AND bill_type='hr' AND bill_number=1"
+    },
+    {
+     "label": "Public Law 119-21 (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm"
+    },
+    {
+     "label": "Public Law 115-97, 2017 law (govinfo)",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-115publ97/html/PLAW-115publ97.htm"
+    },
+    {
+     "label": "The Guardian story",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/trump-republicans-leadership"
+    }
+   ],
+   "check_run": "q247/askamerica/2027-01-02"
   },
   {
    "id": 151,
@@ -6691,10 +7455,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No independent record of Johnson saying this was found in the sources that opened; the quote is Bacon's retelling, and Bacon gave a similar characterization to NOTUS in June 2026. On CNN on December 20, 2026 Johnson said \"we have exercised that vigorously\" of checks and balances, and also that voters expected him to work with his party's president, which does not decide what he told Bacon.",
+   "evidence": [
+    {
+     "label": "The Guardian story",
+     "url": "https://www.theguardian.com/us-news/2027/jan/02/trump-republicans-leadership"
+    },
+    {
+     "label": "Johnson's January 3, 2025 floor remarks (speaker.gov)",
+     "url": "https://www.speaker.gov/2025/01/04/speaker-johnson-reelected-to-serve-as-speaker-of-the-house/"
+    },
+    {
+     "label": "CNN State of the Union transcript, December 20, 2026",
+     "url": "https://transcripts.cnn.com/show/sotu/date/2026-12-20/segment/01"
+    },
+    {
+     "label": "NOTUS, June 8, 2026",
+     "url": "https://notus.org/congress/mike-johnson-speaker-of-the-house"
+    }
+   ],
+   "check_run": "q247/askamerica/2027-01-02"
   },
   {
    "id": 152,
@@ -6965,10 +7746,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "No official record of U.S. planning as of Dec. 22 is public among the sources read, so the test lands in \"cannot be determined\". Axios (via Iran International) and The Week report that Trump and Eisenkot agreed that day on a joint operation, and the Axios account says CENTCOM had briefed Trump on it in October and November; these are secondary reports, and \"immediate\" has no fixed length for strikes that came 10 days later.",
+   "evidence": [
+    {
+     "label": "Iran International relaying Axios",
+     "url": "https://www.iranintl.com/en/202701027759"
+    },
+    {
+     "label": "The Week",
+     "url": "https://www.theweek.in/news/middle-east/2027/01/02/us-israel-strike-iran-trump-eisenkot.html"
+    },
+    {
+     "label": "Fox News on the Dec. 22 remarks",
+     "url": "https://www.foxnews.com/world/trump-signals-strong-start-eisenkot-meeting-think-were-going-do-very-well"
+    },
+    {
+     "label": "Fox News strike story",
+     "url": "https://www.foxnews.com/world/us-launches-new-strikes-against-iran-after-trump-eisenkot-talks-escalating-pressure-tehran"
+    }
+   ],
+   "check_run": "q233/askamerica/2027-01-02"
   },
   {
    "id": 160,
