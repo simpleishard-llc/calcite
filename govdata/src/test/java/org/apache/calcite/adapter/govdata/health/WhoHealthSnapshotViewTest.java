@@ -66,7 +66,9 @@ class WhoHealthSnapshotViewTest {
           + " ('USA', 2021, 'WHOSIS_000002', 'SEX_BTSX', 63.2, false),"
           + " ('USA', 2021, 'MDG_0000000001', 'SEX_BTSX', 5.5, false),"
           + " ('USA', 2021, 'MDG_0000000001', 'SEX_MLE', 99.0, false),"
-          + " ('USA', 2021, 'UHC_INDEX_REPORTED', NULL, 87.0, false)");
+          + " ('USA', 2021, 'UHC_INDEX_REPORTED', NULL, 87.0, false),"
+          + " ('USA', 2030, 'SA_0000001520', NULL, NULL, false)");
+      // A country-year carrying only other indicators yields no row.
       try (ResultSet rs = stmt.executeQuery(sql)) {
         assertTrue(rs.next());
         assertEquals(76.4, rs.getDouble("life_expectancy"));
