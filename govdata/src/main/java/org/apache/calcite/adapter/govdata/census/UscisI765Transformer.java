@@ -25,9 +25,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -48,7 +45,6 @@ import java.util.Map;
  */
 public class UscisI765Transformer implements StreamingResponseTransformer {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(UscisI765Transformer.class);
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private static final String STEM = "i765_application_for_employment";
