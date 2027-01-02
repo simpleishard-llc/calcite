@@ -22,6 +22,8 @@ GOVDATA_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PROJECT_ROOT="$(cd "$GOVDATA_ROOT/.." && pwd)"
 # shellcheck source=../env-source.sh
 source "$SCRIPT_DIR/../env-source.sh"
+# shellcheck source=r2-scope.sh
+source "$(dirname "${BASH_SOURCE[0]}")/r2-scope.sh"
 
 # Logs under runs/ can carry credentials and URLs; they are owner-only. private_dir creates the
 # directory mode 700 (chmod'ing it too when it already exists), private_log creates the file

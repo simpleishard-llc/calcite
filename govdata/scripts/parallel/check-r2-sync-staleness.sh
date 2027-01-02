@@ -44,7 +44,7 @@ _now=$(date +%s)
 # Cross-check against the schemas that actually exist in MinIO, not just the sentinels
 # on disk — a schema with real data but NO sentinel file has never been synced at all,
 # which is strictly worse than "stale" and must not be silently skipped.
-mapfile -t _schemas < <(rclone lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##')
+mapfile -t _schemas < <(rclone lsf --dirs-only "${MINIO_REMOTE}:${BUCKET}" 2>/dev/null | sed 's#/*$##' | r2_published_schemas)
 if [ "${#_schemas[@]}" -eq 0 ]; then
   log_error "check-r2-sync-staleness: FATAL — no schemas (top-level prefixes) found under ${BUCKET}"
   exit 1
