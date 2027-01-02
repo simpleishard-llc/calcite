@@ -1584,10 +1584,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A JAMA Internal Medicine study puts buybacks and dividends by S&P 500 pharmaceutical companies at $1.2tn for 2001-2022 (2022 dollars, biotech counted separately), and payments continued after 2022. SEC filings of US drug and biotech filers show about $1.16tn in nominal dollars from a partial fiscal 2007 onward, with 2001-2006 and foreign drugmakers missing, and $61bn to $79bn a year in 2023-2025.",
+   "evidence": [
+    {
+     "label": "sec.financial_line_items (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/sec/#financial_line_items-table",
+     "askamerica": true,
+     "sql": "SELECT cal_year, COUNT(*) AS n_cos, SUM(b)/1e9 AS buyback_bn, SUM(d)/1e9 AS div_bn, SUM(b+d)/1e9 AS total_bn, SUM(CASE WHEN cik='0000200406' THEN b+d ELSE 0 END)/1e9 AS jnj_bn FROM (SELECT l.cik, CAST(SUBSTRING(l.period_end FROM 1 FOR 4) AS INTEGER) AS cal_year, COALESCE(MAX(CASE WHEN l.concept='us-gaap:PaymentsForRepurchaseOfCommonStock' THEN l.value_numeric END),0) AS b, COALESCE(MAX(CASE WHEN l.concept='us-gaap:PaymentsOfDividendsCommonStock' THEN l.value_numeric END), MAX(CASE WHEN l.concept='us-gaap:PaymentsOfDividends' THEN l.value_numeric END), 0) AS d FROM sec.financial_line_items l WHERE l.\"year\">=2009 AND l.concept IN ('us-gaap:PaymentsForRepurchaseOfCommonStock','us-gaap:PaymentsOfDividendsCommonStock','us-gaap:PaymentsOfDividends') AND l.cik IN (SELECT cik FROM sec.filing_metadata WHERE sic_code IN ('2834','2836') AND filing_type='10-K') AND TIMESTAMPDIFF(DAY, CAST(l.period_start AS DATE), CAST(l.period_end AS DATE)) BETWEEN 350 AND 380 GROUP BY l.cik, CAST(SUBSTRING(l.period_end FROM 1 FOR 4) AS INTEGER)) t GROUP BY cal_year ORDER BY cal_year"
+    },
+    {
+     "label": "Roy et al., Shareholder Payouts (JAMA Intern Med 2025)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11811864/"
+    },
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-02"
   },
   {
    "id": 31,
@@ -1616,10 +1631,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The broad pharmaceutical and health products industry appears to pass $7.3 billion, at roughly $8.0 billion: $4.7 billion of lobbying and $414 million of federal contributions in 1999-2018, plus about $2.9 billion of lobbying in 2019-2026. Lobbying by drug makers alone was about $4.3 billion in 2010-2026 and no total for them since 1998 was found, so the answer depends on which companies are counted.",
+   "evidence": [
+    {
+     "label": "law.lobbying_filings (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+     "askamerica": true,
+     "sql": "SELECT filing_year, SUM(CASE WHEN nar=1 THEN amt ELSE 0 END)/1e6 AS drugmaker_musd, SUM(amt)/1e6 AS with_device_supplier_musd FROM (SELECT filing_year, cname, MAX(narrow) AS nar, CASE WHEN SUM(expenses)>0 THEN SUM(expenses) ELSE SUM(income) END AS amt FROM (SELECT filing_year, cname, expenses, income, rn, CASE WHEN t LIKE '%pharma%' OR t LIKE '%biotech%' OR t LIKE '%biopharm%' OR t LIKE '%drug manufact%' OR t LIKE '%therapeutics%' OR t LIKE 'pfizer%' OR t LIKE 'merck%' OR t LIKE 'eli lilly%' OR t LIKE 'abbvie%' OR t LIKE 'amgen%' OR t LIKE '%johnson & johnson%' OR t LIKE 'bristol%myers%' OR t LIKE 'gilead%' OR t LIKE 'sanofi%' OR t LIKE 'novartis%' OR t LIKE 'novo nordisk%' OR t LIKE 'genentech%' OR t LIKE 'astrazeneca%' OR t LIKE 'bayer%' OR t LIKE 'takeda%' OR t LIKE 'glaxo%' OR t LIKE 'gsk%' OR t LIKE 'biogen%' OR t LIKE 'regeneron%' OR t LIKE '%accessible medicines%' THEN 1 ELSE 0 END AS narrow, CASE WHEN t LIKE '%medical device%' OR t LIKE '%medical technology%' OR t LIKE '%diagnostic%' OR t LIKE '%supplement%' OR t LIKE '%vaccine%' OR t LIKE '%life science%' OR t LIKE '%advanced medical technology%' OR t LIKE 'advamed%' OR t LIKE 'medtronic%' OR t LIKE 'abbott%' OR t LIKE 'mckesson%' OR t LIKE 'cardinal health%' OR t LIKE 'cencora%' OR t LIKE 'amerisource%' OR t LIKE '%consumer healthcare products%' OR t LIKE '%responsible nutrition%' OR t LIKE 'boston scientific%' OR t LIKE 'stryker%' OR t LIKE 'becton%' OR t LIKE 'baxter%' OR t LIKE '%biosciences%' THEN 1 ELSE 0 END AS device_etc FROM (SELECT filing_year, UPPER(TRIM(client_name)) AS cname, expenses, income, REPLACE(REPLACE(REPLACE(LOWER(COALESCE(client_name,'') || ' | ' || COALESCE(client_general_description,'')),'pharmacy',''),'pharmacies',''),'pharmacist','') AS t, ROW_NUMBER() OVER (PARTITION BY filing_year, filing_period, registrant_id, client_id ORDER BY dt_posted DESC) AS rn FROM law.lobbying_filings WHERE filing_type NOT IN ('RR','RA') AND filing_year BETWEEN 2010 AND 2026) r) x WHERE rn=1 AND (narrow=1 OR device_etc=1) GROUP BY filing_year, cname) y GROUP BY filing_year ORDER BY filing_year"
+    },
+    {
+     "label": "Wouters, lobbying and campaign contributions 1999-2018 (JAMA Intern Med 2020)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7054854"
+    },
+    {
+     "label": "The Defender, relaying OpenSecrets' $456.9m for 2025",
+     "url": "https://tdefender.substack.com/p/big-pharma-lobbying-record-2025-no-signs-slowing-down"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-02"
   },
   {
    "id": 32,
@@ -1648,10 +1678,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Matching client names in 2025 lobbying disclosures gives about 1,300 lobbyists for drug makers and about 1,630 when medical device makers and suppliers are added, so the count depends on how the industry is defined. These counts are not official; the current OpenSecrets count could not be read, and its 2021 count was 1,469 for the broad industry.",
+   "evidence": [
+    {
+     "label": "law.lobbying_filings (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#lobbying_filings-table",
+     "askamerica": true,
+     "sql": "WITH f AS (SELECT filing_uuid, filing_year, REPLACE(REPLACE(REPLACE(LOWER(COALESCE(client_name,'') || ' | ' || COALESCE(client_general_description,'')),'pharmacy',''),'pharmacies',''),'pharmacist','') AS t FROM law.lobbying_filings WHERE filing_year IN (2025,2026) AND filing_type NOT IN ('RR','RA')), c AS (SELECT filing_uuid, filing_year, CASE WHEN t LIKE '%pharma%' OR t LIKE '%biotech%' OR t LIKE '%biopharm%' OR t LIKE '%drug manufact%' OR t LIKE '%therapeutics%' OR t LIKE 'pfizer%' OR t LIKE 'merck%' OR t LIKE 'eli lilly%' OR t LIKE 'abbvie%' OR t LIKE 'amgen%' OR t LIKE '%johnson & johnson%' OR t LIKE 'bristol%myers%' OR t LIKE 'gilead%' OR t LIKE 'sanofi%' OR t LIKE 'novartis%' OR t LIKE 'novo nordisk%' OR t LIKE 'genentech%' OR t LIKE 'astrazeneca%' OR t LIKE 'bayer%' OR t LIKE 'takeda%' OR t LIKE 'glaxo%' OR t LIKE 'gsk%' OR t LIKE 'biogen%' OR t LIKE 'regeneron%' OR t LIKE '%accessible medicines%' THEN 1 ELSE 0 END AS narrow, CASE WHEN t LIKE '%medical device%' OR t LIKE '%medical technology%' OR t LIKE '%diagnostic%' OR t LIKE '%supplement%' OR t LIKE '%vaccine%' OR t LIKE '%life science%' OR t LIKE '%advanced medical technology%' OR t LIKE 'advamed%' OR t LIKE 'medtronic%' OR t LIKE 'abbott%' OR t LIKE 'mckesson%' OR t LIKE 'cardinal health%' OR t LIKE 'cencora%' OR t LIKE 'amerisource%' OR t LIKE '%consumer healthcare products%' OR t LIKE '%responsible nutrition%' OR t LIKE 'boston scientific%' OR t LIKE 'stryker%' OR t LIKE 'becton%' OR t LIKE 'baxter%' OR t LIKE '%biosciences%' THEN 1 ELSE 0 END AS device_etc FROM f) SELECT c.filing_year, COUNT(DISTINCT CASE WHEN c.narrow=1 THEN UPPER(TRIM(COALESCE(b.lobbyist_first_name,'') || ' ' || COALESCE(b.lobbyist_last_name,''))) END) AS drugmaker_lobbyists, COUNT(DISTINCT UPPER(TRIM(COALESCE(b.lobbyist_first_name,'') || ' ' || COALESCE(b.lobbyist_last_name,'')))) AS with_device_supplier_lobbyists FROM c JOIN law.lobbying_activity_lobbyists b ON b.filing_uuid=c.filing_uuid WHERE c.narrow=1 OR c.device_etc=1 GROUP BY c.filing_year ORDER BY c.filing_year"
+    },
+    {
+     "label": "PolitiFact, 2021 OpenSecrets lobbyist counts by definition",
+     "url": "https://api.politifact.com/factchecks/2021/oct/05/bernie-sanders/bernie-sanders-pharma-lobbying-pushback"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-02"
   },
   {
    "id": 33,
@@ -1680,10 +1721,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Some questions give about one in four: KFF found 27% of adults had not filled a prescription because of cost (2026) and 28% reported difficulty affording drugs (2023). Others differ: 19% cut pills or skipped doses, 43% reported any of three cost-saving steps, and the federal health survey found 8.2% of adults aged 18-64 taking prescriptions did not take them as prescribed due to cost (2021).",
+   "evidence": [
+    {
+     "label": "KFF, Public Opinion on Prescription Drugs (2026)",
+     "url": "https://www.kff.org/health-costs/public-opinion-on-prescription-drugs-and-their-prices/"
+    },
+    {
+     "label": "KFF Health Tracking Poll, July 2023",
+     "url": "https://www.kff.org/health-costs/poll-finding/kff-health-tracking-poll-july-2023-the-publics-views-of-new-prescription-weight-loss-drugs-and-prescription-drug-costs/"
+    },
+    {
+     "label": "CDC NCHS Data Brief 470",
+     "url": "https://www.cdc.gov/nchs/products/databriefs/db470.htm"
+    }
+   ],
+   "check_run": "q209/askamerica/2027-01-02"
   },
   {
    "id": 34,
@@ -1712,10 +1766,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Studies link skipping medicine over cost to more emergency or hospital use: among US adults with HIV, and among disabled Medicare beneficiaries under 65 with severe nonadherence (emergency visits only). They do not settle \"many\" or \"enormous\" cost for the US; a Canadian self-report survey found about 93,000 extra emergency visitors and 26,000 extra hospital patients (by my calculation about 6% and 2% of cost-related nonadherers), and a small New Zealand trial found no significant change in bed-days but fewer admissions.",
+   "evidence": [
+    {
+     "label": "CDC MMWR, HIV and cost-related nonadherence",
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6919290/"
+    },
+    {
+     "label": "Blanchard et al., Medicare and emergency use",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3812390"
+    },
+    {
+     "label": "Law et al., CMAJ Open (Canada)",
+     "url": "https://www.cmajopen.ca/content/6/1/E63"
+    },
+    {
+     "label": "New Zealand free-medicines trial",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9839957"
+    }
+   ],
+   "check_run": "q210/askamerica/2027-01-02"
   },
   {
    "id": 35,
@@ -1744,10 +1815,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "contradicted",
+   "finding": "The United Kingdom, which negotiates branded medicine prices, leaves unbranded generics and private prescriptions out of its 2024 pricing agreement, and its government says it relies on competition to keep unbranded generic prices down. It can step in where competition fails, and many wealthy countries do negotiate or regulate most of their prescription drug prices.",
+   "evidence": [
+    {
+     "label": "2024 voluntary scheme, paragraph 2.38",
+     "url": "https://assets.publishing.service.gov.uk/media/657b2977095987001295e139/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth.pdf"
+    },
+    {
+     "label": "GOV.UK factsheet on unbranded generics",
+     "url": "https://www.gov.uk/government/publications/health-service-medical-supplies-costs/health-service-medical-supplies-costs-bill-factsheet"
+    },
+    {
+     "label": "Austrian public health institute (GÖG) pricing brief, Germany 2025",
+     "url": "https://ppri.goeg.at/system/files/inline-files/PPRI_Pharma_Brief_DE_2025_bf.pdf"
+    }
+   ],
+   "check_run": "q210/askamerica/2027-01-02"
   },
   {
    "id": 36,
@@ -1776,10 +1860,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Federal data show national shortages in all four professions, but their size differs widely: HRSA projects shortfalls of 208,040 physicians (2039), 16,510 general dentists (2039), 50,330 psychiatrists (2039), registered nurses at 7% in 2029 and 3% in 2039, and practical nurses at 30% in 2039, with a surplus of nurse practitioners. Current shortage-area data need about 18,200 primary care, 13,500 dental and 8,100 mental health practitioners (nurses are not covered), and whether this is \"massive\" or \"severe\" is a matter of definition.",
+   "evidence": [
+    {
+     "label": "health.hrsa_hpsa_designations (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#hrsa_hpsa_designations-table",
+     "askamerica": true,
+     "sql": "WITH d AS (SELECT discipline_code, hpsa_id, MAX(fte_shortage) AS fte, MAX(designation_population) AS pop, MAX(data_as_of_date) AS asof FROM health.hrsa_hpsa_designations WHERE status_code IN ('D','P') GROUP BY discipline_code, hpsa_id) SELECT discipline_code, COUNT(*) AS designations, ROUND(SUM(fte)) AS fte_shortage, SUM(pop) AS designation_population, MAX(asof) AS as_of FROM d GROUP BY discipline_code ORDER BY discipline_code"
+    },
+    {
+     "label": "HRSA workforce projections",
+     "url": "https://bhw.hrsa.gov/data-research/projecting-health-workforce-supply-demand"
+    },
+    {
+     "label": "HRSA nurse projections 2024-2039",
+     "url": "https://bhw.hrsa.gov/sites/default/files/bureau-health-workforce/data-research/nursing-projections-factsheet.pdf"
+    },
+    {
+     "label": "HRSA physician projections 2024-2039",
+     "url": "https://bhw.hrsa.gov/sites/default/files/bureau-health-workforce/data-research/physicians-projections-factsheet.pdf"
+    },
+    {
+     "label": "HRSA shortage area quarterly summary",
+     "url": "https://data.hrsa.gov/Default/GenerateHPSAQuarterlyReport"
+    }
+   ],
+   "check_run": "q210/askamerica/2027-01-02"
   },
   {
    "id": 37,
@@ -1808,10 +1915,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "\"About one-third\" appears only on broader measures: nearly 31% of adults had no usual source of care in 2022 (a place, counting emergency-room users as having none), and a community health center association estimate of \"nearly one-third\" is modeled from local provider supply. Only 16.1% reported no personal provider in 2024 and about 10% had no usual place of care, and none of these measures whether a physician knows the person's history.",
+   "evidence": [
+    {
+     "label": "health.cdc_brfss (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#cdc_brfss-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", question, response, state, pct, sample_size FROM health.cdc_brfss WHERE \"year\" IN ('2023','2024') AND LOWER(question) LIKE '%personal%' AND state IN ('US','UW') AND break_out_category = 'Overall' ORDER BY \"year\" DESC, state, question, response"
+    },
+    {
+     "label": "Milbank 2025 primary care scorecard",
+     "url": "https://www.milbank.org/publications/the-health-of-us-primary-care-2025-scorecard-report-the-cost-of-neglect/ii-workforce-access-insufficient-funding-is-diminishing-the-primary-care-workforce-and-access-to-care/"
+    },
+    {
+     "label": "NACHC, Closing the Primary Care Gap",
+     "url": "https://nachc.org/nachc-content/uploads/2023/06/Closing-the-Primary-Care-Gap_Full-Report_2023_digital-final.pdf"
+    },
+    {
+     "label": "CDC NCHS Data Brief 558",
+     "url": "https://cdc.gov/nchs/products/databriefs/db558.htm"
+    }
+   ],
+   "check_run": "q210/askamerica/2027-01-02"
   },
   {
    "id": 38,
@@ -1840,10 +1966,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "A study of 1998 Medicare patients in five states found rural patients travelled two to three times farther than urban ones to see medical and surgical specialists. A national study of 2014 Medicare patients found median one-way trips for heart disease visits of 10.4 miles for urban residents and 14.1 to 29.0 miles for rural ones. In 2023, 1,551 of 1,972 nonmetro counties had no patient-care cardiologist, against 458 of 1,245 metro counties.",
+   "evidence": [
+    {
+     "label": "geo.rural_urban_continuum (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/geo/#rural_urban_continuum-table",
+     "askamerica": true,
+     "sql": "WITH c AS (SELECT county_fips, metro_nonmetro, population FROM geo.rural_urban_continuum), s AS (SELECT county_fips, specialty, md_patient_care_physicians AS pc FROM health.ahrf_physician_specialty WHERE data_year = 2023 AND specialty IN ('card_dis','derm','ortho','psych')) SELECT s.specialty, c.metro_nonmetro, COUNT(*) AS counties, COUNT(s.pc) AS non_null, SUM(CASE WHEN s.pc = 0 THEN 1 ELSE 0 END) AS zero_counties, SUM(s.pc) AS physicians, SUM(c.population) AS population, SUM(s.pc) * 100000.0 / SUM(c.population) AS per_100k FROM s JOIN c ON s.county_fips = c.county_fips GROUP BY s.specialty, c.metro_nonmetro ORDER BY s.specialty, c.metro_nonmetro"
+    },
+    {
+     "label": "Chan, Hart and Goodman 2006 abstract (ERIC)",
+     "url": "https://eric.ed.gov/?id=EJ748974"
+    },
+    {
+     "label": "WWAMI Rural Health Research Center national study, 2021",
+     "url": "https://familymedicine.uw.edu/wp-content/uploads/sites/open-access/RHRC_PBSEP2021_LARSON.pdf"
+    },
+    {
+     "label": "WWAMI five-state update, 2021",
+     "url": "https://familymedicine.uw.edu/wp-content/uploads/sites/open-access/RHRC_PBAPR2021_LARSON.pdf"
+    },
+    {
+     "label": "Guardian article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    }
+   ],
+   "check_run": "q211/askamerica/2027-01-02"
   },
   {
    "id": 39,
@@ -1872,10 +2021,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "CDC measured data show obesity at ages 2 to 19 rose from 5.2% in 1971-74 to 21.1% in 2021-23, about four times. The multiple depends on the age group and starting period, from about 3.0 for ages 2 to 5 to 5.5 for ages 6 to 11, so the rise was at least threefold on these comparisons and mostly larger.",
+   "evidence": [
+    {
+     "label": "NCHS Health E-Stat 112, children and adolescents",
+     "url": "https://www.cdc.gov/nchs/data/hestat/hestat112.htm"
+    }
+   ],
+   "check_run": "q211/askamerica/2027-01-02"
   },
   {
    "id": 40,
@@ -1904,10 +2058,19 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The latest CDC measured data I found (August 2021 to August 2023) show obesity in 21.1% of children aged 2-19 and 40.3% of adults aged 20 and over. The adult figure's standard error of about 1.8 points gives a range of roughly 37% to 44%, so it is not statistically distinguishable from 40%.",
+   "evidence": [
+    {
+     "label": "NCHS Data Brief 508, adult obesity",
+     "url": "https://www.cdc.gov/nchs/products/databriefs/db508.htm"
+    },
+    {
+     "label": "NCHS Health E-Stat 112",
+     "url": "https://www.cdc.gov/nchs/data/hestat/hestat112.htm"
+    }
+   ],
+   "check_run": "q211/askamerica/2027-01-02"
   },
   {
    "id": 41,
@@ -1936,10 +2099,15 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "CDC estimates 40.1 million people in the United States had diabetes in 2023. That total includes undiagnosed cases (11.0 million adults); diagnosed cases alone were 29.1 million, below 35 million.",
+   "evidence": [
+    {
+     "label": "CDC National Diabetes Statistics Report, updated Sept. 16, 2026",
+     "url": "https://www.cdc.gov/diabetes/php/data-research/index.html"
+    }
+   ],
+   "check_run": "q211/askamerica/2027-01-02"
   },
   {
    "id": 42,
@@ -1968,10 +2136,27 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The American Diabetes Association puts the 2022 cost at $412.9bn, but only $306.6bn is direct medical cost and $106.3bn is lost productivity. The International Diabetes Federation estimates $404.5bn in direct health spending for 2024 (adults 20-79, including undiagnosed diabetes); an IHME study reports $143.9bn for type 2 alone, in 2010-2019 data.",
+   "evidence": [
+    {
+     "label": "Guardian opinion article",
+     "url": "https://www.theguardian.com/commentisfree/2027/jan/01/medicare-for-all-bernie-sanders"
+    },
+    {
+     "label": "ADA, Economic Costs of Diabetes in the U.S. in 2022 (Wayback)",
+     "url": "https://web.archive.org/web/2025/https://diabetesjournals.org/care/article/47/1/26/153797/Economic-Costs-of-Diabetes-in-the-U-S-in-2022"
+    },
+    {
+     "label": "IDF Diabetes Atlas 11th edition, pp. 39 and 69 (mirror)",
+     "url": "https://www.oedg.at/pdf/2025-IDF-Atlas-11th-Edition.pdf"
+    },
+    {
+     "label": "IHME, spending by health condition and county",
+     "url": "https://healthdata.org/research-analysis/library/tracking-us-health-care-spending-health-condition-and-county"
+    }
+   ],
+   "check_run": "q212/askamerica/2027-01-02"
   },
   {
    "id": 43,
@@ -2078,10 +2263,25 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "In 2024 U.S. life expectancy was 78.9 years, 9th lowest of the 38 OECD members; only Mexico, Latvia, Hungary, Lithuania, Türkiye, Colombia, Slovakia and Poland were lower. Against 11 large, wealthy peer countries it was the lowest, 79.0 years against an average of 82.7.",
+   "evidence": [
+    {
+     "label": "econ.world_indicators (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/econ/#world_indicators-table",
+     "askamerica": true,
+     "sql": "WITH oecd AS (SELECT country_code FROM (VALUES ('AUS'),('AUT'),('BEL'),('CAN'),('CHL'),('COL'),('CRI'),('CZE'),('DNK'),('EST'),('FIN'),('FRA'),('DEU'),('GRC'),('HUN'),('ISL'),('IRL'),('ISR'),('ITA'),('JPN'),('KOR'),('LVA'),('LTU'),('LUX'),('MEX'),('NLD'),('NZL'),('NOR'),('POL'),('PRT'),('SVK'),('SVN'),('ESP'),('SWE'),('CHE'),('TUR'),('GBR'),('USA')) t(country_code)) SELECT w.countryiso3code, w.country_name, w.\"date\", w.\"value\" FROM econ.world_indicators w JOIN oecd ON w.countryiso3code = oecd.country_code WHERE w.indicator = 'SP.DYN.LE00.IN' AND w.\"date\" IN (2019, 2023, 2024) ORDER BY w.\"date\", w.\"value\""
+    },
+    {
+     "label": "Peterson-KFF Health System Tracker",
+     "url": "https://www.healthsystemtracker.org/chart-collection/u-s-life-expectancy-compare-countries/"
+    },
+    {
+     "label": "Tracker chart data",
+     "url": "https://datawrapper.dwcdn.net/111Xp/4/dataset.csv"
+    }
+   ],
+   "check_run": "q212/askamerica/2027-01-02"
   },
   {
    "id": 45,
@@ -6012,10 +6212,29 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "An AMA physician survey reports 13 hours a week per physician on prior authorization, by physicians and staff combined, while a small, older study of nine primary care practices that logged each request found far less (physicians 0.2 hours a week). Most Medicare Advantage service requests are approved (about 94% fully favorable in 2021), but approval does not establish medical necessity, and \"countless\" names no amount.",
+   "evidence": [
+    {
+     "label": "health.medicare_advantage_determinations (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/health/#medicare_advantage_determinations-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", SUM(service_determinations_fully_favorable) AS full_fav, SUM(service_determinations_partially_favorable) AS partial, SUM(service_determinations_adverse) AS adverse, SUM(service_reconsiderations_fully_favorable) AS r_full, SUM(service_reconsiderations_partially_favorable) AS r_part, SUM(service_reconsiderations_adverse) AS r_adv FROM health.medicare_advantage_determinations WHERE \"year\" >= 2019 AND service_determinations_fully_favorable IS NOT NULL AND service_determinations_partially_favorable IS NOT NULL AND service_determinations_adverse IS NOT NULL AND service_reconsiderations_fully_favorable IS NOT NULL AND service_reconsiderations_partially_favorable IS NOT NULL AND service_reconsiderations_adverse IS NOT NULL GROUP BY \"year\" ORDER BY \"year\""
+    },
+    {
+     "label": "AMA 2025 prior authorization physician survey",
+     "url": "https://www.ama-assn.org/system/files/prior-authorization-survey.pdf"
+    },
+    {
+     "label": "Epling et al., nine-practice study (also cites Casalino's 1.1 physician hours a week)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3945478"
+    },
+    {
+     "label": "HHS Inspector General, 13% of denied requests met Medicare coverage rules",
+     "url": "https://oig.hhs.gov/reports/all/2022/some-medicare-advantage-organization-denials-of-prior-authorization-requests-raise-concerns-about-beneficiary-access-to-medically-necessary-care/"
+    }
+   ],
+   "check_run": "q212/askamerica/2027-01-02"
   },
   {
    "id": 161,
