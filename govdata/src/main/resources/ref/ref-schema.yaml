@@ -2157,6 +2157,8 @@ partitionedTables:
       on it, and see entity_org_bridge.match_confidence for what each level establishes.
       Names are matched to GLEIF word by word, so this is NOT an alias table: former names,
       abbreviations, brands and nicknames are in ref.wikidata_aliases.
+      For a readable list of names use short_name, which is derived from canonical_name; join and
+      count on canonical_entity_id, never on either name.
 
       Consumer tables, each carrying a cross-reference back to its own FK column here:
       fec.committees (fec_committee_id), sec.insider_transactions (sec_reporting_person_cik),
@@ -2416,6 +2418,15 @@ partitionedTables:
       - name: lobbying_honoree_org_name_confidence
         type: string
         nullable: true
+      - name: short_name
+        type: string
+        nullable: true
+        comment: >
+          Derived, for display: canonical_name without its legal-form endings (Inc, Incorporated,
+          LLC, Corp, Corporation, Co, Company, Ltd, Limited, LLP, LP, PLC, PC, PA, Partnership,
+          N.A., National Association, with or without periods), so "ARISTEIA CAPITAL, L.L.C." is
+          "ARISTEIA CAPITAL". Endings from other countries (AG, GmbH, S.A.) stay. Not unique: a
+          bank and its parent company can share one.
 
     hooks:
       enabled: true
@@ -2558,6 +2569,8 @@ partitionedTables:
           type: VARCHAR
         - name: lobbying_honoree_org_name_confidence
           type: VARCHAR
+        - name: short_name
+          type: VARCHAR
       output:
         pattern: ""
       partition:
@@ -2601,6 +2614,10 @@ partitionedTables:
       Law-schema sources: law.lobbyists (lobbying_lobbyist_id), the person-shaped rows of
       law.lobbying_contribution_items.honoree_name (lobbying_honoree_name) and
       law.scotus_reports_cases.opinion_writer (scotus_opinion_writer_name).
+      For officials, judges, candidates and company insiders filter on public_role
+      (public_role IS NOT NULL for all four); most other rows are physicians.
+      Names are not unique: about 1.9 million distinct canonical_name values over 2.25 million
+      rows, so identify a person by canonical_entity_id or a source ID, not by name.
 
     columns:
       - name: canonical_entity_id
@@ -2686,6 +2703,16 @@ partitionedTables:
       - name: scotus_opinion_writer_name_confidence
         type: string
         nullable: true
+      - name: public_role
+        type: string
+        nullable: true
+        comment: >
+          Derived from the row's IDs: member_of_congress (officials_member_bioguide_id), judge
+          (officials_judge_jid, Article III federal judges), candidate (fec_candidate_id), insider
+          (sec_reporting_person_cik, a person filing SEC ownership forms). Comma-separated when a
+          row has more than one, e.g. "member_of_congress,candidate", so match one role with
+          LIKE '%judge%'. Null when the row has none of these IDs, which does not mean the person
+          holds no such role: IDs are joined on one row only with evidence beyond a shared name.
 
     hooks:
       enabled: true
@@ -2740,6 +2767,8 @@ partitionedTables:
         - name: scotus_opinion_writer_name
           type: VARCHAR
         - name: scotus_opinion_writer_name_confidence
+          type: VARCHAR
+        - name: public_role
           type: VARCHAR
       output:
         pattern: ""
