@@ -216,8 +216,6 @@ dimension_values:
              "MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA",
              "RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR"]
 
-  # Each of these 5 products individually stays under CFPB's 10,000-row page cap even
-  # for the largest state/recent-year combination tested (California, 2023).
   banking_products: &banking_products
     type: list
     values:
@@ -1494,8 +1492,8 @@ partitionedTables:
     comment: >
       CFPB Consumer Complaint Database — one row per consumer complaint against a
       financial company, with product/issue taxonomy and company response. Fanned out
-      over year x state x product (5 products) to keep each fetch unit under CFPB's
-      10,000-row page cap; the aggregations endpoint has no equivalent, so this is a
+      over year x state x product (5 products), each unit paged by cursor in
+      10,000-row pages; the aggregations endpoint has no equivalent, so this is a
       genuine per-complaint fetch, not an aggregate. PK is complaint_id. Different host
       and response shape from the FDIC tables above (OpenSearch hits.hits[]._source;
       ISO-8601 dates). Source:
@@ -1575,14 +1573,19 @@ partitionedTables:
         date_received_max: "{year}-12-31"
         state: "{state}"
         product: "{product}"
+        sort: "created_date_desc"
+        no_aggs: "true"
       response:
         format: json
+        # CFPB ignores the frm offset; further pages come only from search_after, whose value is
+        # the last hit's sort tuple joined with "_". The crawl ends on the first empty page.
         pagination:
-          type: OFFSET
+          type: CURSOR
           pageSize: 10000
           limitParam: "size"
-          offsetParam: "frm"
-          countPath: "hits.total.value"
+          cursorParam: "search_after"
+          cursorPath: "hits.hits[-1].sort"
+          cursorJoin: "_"
       rateLimit:
         requestsPerSecond: 5.0
         retryOn: [429, 500, 503]

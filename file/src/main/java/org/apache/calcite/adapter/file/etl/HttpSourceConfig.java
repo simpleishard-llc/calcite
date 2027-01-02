@@ -1332,6 +1332,8 @@ public class HttpSourceConfig {
     private final String offsetParam;
     private final String cursorParam;
     private final String cursorPath;
+    /** Separator joining an array-valued CURSOR into one string, or null for a scalar cursor. */
+    private final String cursorJoin;
     private final String pageParam;
     private final int pageSize;
     private final String countPath;
@@ -1350,7 +1352,8 @@ public class HttpSourceConfig {
 
     private PaginationConfig(PaginationType type, String limitParam, String offsetParam,
         String cursorParam, String cursorPath, String pageParam, int pageSize, String countPath,
-        String cursorIn, String hasNextPath, String boundParam, int startOffset) {
+        String cursorIn, String hasNextPath, String boundParam, int startOffset,
+        String cursorJoin) {
       this.type = type;
       this.limitParam = limitParam;
       this.offsetParam = offsetParam;
@@ -1363,21 +1366,22 @@ public class HttpSourceConfig {
       this.hasNextPath = hasNextPath;
       this.boundParam = boundParam;
       this.startOffset = startOffset;
+      this.cursorJoin = cursorJoin;
     }
 
     public static PaginationConfig none() {
       return new PaginationConfig(PaginationType.NONE, null, null, null, null, null, 0, null,
-          null, null, null, 0);
+          null, null, null, 0, null);
     }
 
     public static PaginationConfig offset(String limitParam, String offsetParam, int pageSize) {
       return new PaginationConfig(PaginationType.OFFSET, limitParam, offsetParam,
-          null, null, null, pageSize, null, null, null, null, 0);
+          null, null, null, pageSize, null, null, null, null, 0, null);
     }
 
     public static PaginationConfig cursor(String cursorParam, String cursorPath, int pageSize) {
       return new PaginationConfig(PaginationType.CURSOR, null, null,
-          cursorParam, cursorPath, null, pageSize, null, null, null, null, 0);
+          cursorParam, cursorPath, null, pageSize, null, null, null, null, 0, null);
     }
 
     public PaginationType getType() {
@@ -1398,6 +1402,14 @@ public class HttpSourceConfig {
 
     public String getCursorPath() {
       return cursorPath;
+    }
+
+    /**
+     * When set, {@code cursorPath} names an array (e.g. an OpenSearch hit's {@code sort} tuple,
+     * {@code hits.hits[-1].sort}) whose elements are joined with this separator to form the cursor.
+     */
+    public String getCursorJoin() {
+      return cursorJoin;
     }
 
     public String getPageParam() {
@@ -1478,7 +1490,8 @@ public class HttpSourceConfig {
           (String) map.get("cursorIn"),
           (String) map.get("hasNextPath"),
           (String) map.get("boundParam"),
-          startOffset);
+          startOffset,
+          (String) map.get("cursorJoin"));
     }
   }
 
