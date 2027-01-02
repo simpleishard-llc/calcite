@@ -37,6 +37,8 @@ class EntityShortNameAndRoleTest {
     shortens("Coca-Cola", "Coca-Cola Co (The)");
     shortens("ACME DRILLING", "ACME DRILLING CO., INC.");
     shortens("Blackstone", "Blackstone L.P.");
+    shortens("BOXSHOP", "BOXSHOP LIMITED, (THE)");
+    shortens("CLUB HOUSE", "CLUB HOUSE, (THE)");
   }
 
   @Test void theJoinerBeforeAnEndingGoesWithIt() {
