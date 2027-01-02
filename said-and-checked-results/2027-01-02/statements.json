@@ -6887,7 +6887,7 @@
    "self_contradictions": [],
    "also_said": [],
    "result": "unsettled",
-   "finding": "Confirmed: records attribute attacks on Americans to Iran or Iran-backed groups over several decades, including at least 603 US troop deaths in Iraq from 2003 to 2011. Not determined: no consistent count of attacks on the United States through December 2026 was found, and U.S. casualties, which are not an attack count, fell from July to October–December but rose from August to September.",
+   "finding": "Records attribute attacks on Americans to Iran or Iran-backed groups over several decades, including at least 603 U.S. troop deaths in Iraq from 2003 to 2011. Whether attacks rose in recent months is not determined: no consistent count of attacks on the United States through December 2026 was found. Pentagon casualty data held by AskAmerica, which count casualties and not attacks, show fewer in October to December than in July but more in September than in August.",
    "evidence": [
     {
      "label": "CBS News story",
@@ -7096,10 +7096,45 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Florida's constitution limits the governor and cabinet members to about eight consecutive years (two terms), while the Texas executive article sets four-year terms with no term limit. Governor Abbott and Lieutenant Governor Patrick, each elected in 2014, 2018 and 2022, ran for a fourth term in 2026.",
+   "evidence": [
+    {
+     "label": "officials.governor_election_results (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/officials/#governor_election_results-table",
+     "askamerica": true,
+     "sql": "SELECT \"year\", state_postal, candidate, party, incumbent_code, won, candidate_votes FROM officials.governor_election_results WHERE state_postal IN ('TX','FL') AND \"year\" >= 2006 AND (won = TRUE OR party_major IN ('D','R')) ORDER BY state_postal, \"year\", candidate"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    },
+    {
+     "label": "Florida Constitution, Art. IV §§4-5 and Art. VI §4",
+     "url": "https://www.flsenate.gov/Laws/Constitution"
+    },
+    {
+     "label": "Texas Constitution, Art. 4",
+     "url": "https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm"
+    },
+    {
+     "label": "Texas Governor's Statement of Canvass, Nov. 3, 2026",
+     "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/governor-statement-of-canvass-nov-3-2026-general-elec.pdf"
+    },
+    {
+     "label": "Texas county-by-county canvass, Nov. 3, 2026",
+     "url": "https://www.sos.texas.gov/sites/default/files/form-library/documents/county-by-county-canvass-report-nov-3-2026-general-elec.pdf"
+    },
+    {
+     "label": "Lieutenant Governor biography (elected 2014, 2018, 2022)",
+     "url": "https://www.ltgov.texas.gov/about/"
+    },
+    {
+     "label": "Texas Tribune, March 3, 2026 (both seeking fourth terms)",
+     "url": "https://www.texastribune.org/2026/03/03/texas-greg-abbott-governor-republican-primary-lt-gov-dan-patrick/"
+    }
+   ],
+   "check_run": "q244/askamerica/2027-01-02"
   },
   {
    "id": 145,
@@ -7234,10 +7269,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Lincoln said at Ottawa on Aug. 21, 1858, \"With public sentiment, nothing can fail; without it nothing can succeed,\" which has the same meaning as the statement. The quoted wording (\"public support\", \"you can do anything\") is a paraphrase and was not found in the texts read.",
+   "evidence": [
+    {
+     "label": "National Park Service, First Debate at Ottawa",
+     "url": "https://www.nps.gov/liho/learn/historyculture/debate1.htm"
+    },
+    {
+     "label": "Project Gutenberg, Lincoln-Douglas debates text",
+     "url": "https://www.gutenberg.org/cache/epub/3253/pg3253.txt"
+    },
+    {
+     "label": "Fox News article",
+     "url": "https://www.foxnews.com/politics/outgoing-lawmaker-upended-gop-stronghold-reveals-red-state-got-right-never-said-publicly"
+    }
+   ],
+   "check_run": "q245/askamerica/2027-01-02"
   },
   {
    "id": 148,
