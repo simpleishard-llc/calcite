@@ -2502,10 +2502,21 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "Border Patrol encounters averaged about 9,100 a month from June 2025 through May 2026, against about 156,700 a month from February 2021 through December 2024. The highest recent month (11,921) was well below the lowest full Biden-era month (47,534).",
+   "evidence": [
+    {
+     "label": "crime.cbp_encounters (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/crime/#cbp_encounters-table",
+     "askamerica": true,
+     "sql": "WITH m AS (SELECT CASE WHEN month >= 10 THEN fiscal_year-1 ELSE fiscal_year END*100+month AS ym, SUM(CASE WHEN component='U.S. Border Patrol' THEN encounter_count ELSE 0 END) AS usbp_all, SUM(CASE WHEN component='U.S. Border Patrol' AND land_border_region='Southwest Land Border' THEN encounter_count ELSE 0 END) AS usbp_sw, SUM(encounter_count) AS cbp_all FROM crime.cbp_encounters GROUP BY CASE WHEN month >= 10 THEN fiscal_year-1 ELSE fiscal_year END*100+month) SELECT CASE WHEN ym BETWEEN 202102 AND 202412 THEN 'Biden Feb2021-Dec2024' ELSE '12 months Jun2025-May2026' END AS period, COUNT(*) AS months, AVG(usbp_all) AS avg_usbp, MIN(usbp_all) AS min_usbp, MAX(usbp_all) AS max_usbp, AVG(usbp_sw) AS avg_usbp_sw, MIN(usbp_sw) AS min_usbp_sw, MAX(usbp_sw) AS max_usbp_sw, AVG(cbp_all) AS avg_cbp, MIN(cbp_all) AS min_cbp, MAX(cbp_all) AS max_cbp FROM m WHERE ym BETWEEN 202102 AND 202412 OR ym BETWEEN 202506 AND 202605 GROUP BY CASE WHEN ym BETWEEN 202102 AND 202412 THEN 'Biden Feb2021-Dec2024' ELSE '12 months Jun2025-May2026' END ORDER BY period"
+    },
+    {
+     "label": "Fox News article carrying the quote",
+     "url": "https://www.foxnews.com/politics/top-5-capitol-hill-immigration-blowups-2026-republican-infighting-sanctuary-city-clashes"
+    }
+   ],
+   "check_run": "q214/askamerica/2027-01-02"
   },
   {
    "id": 51,
@@ -2611,10 +2622,23 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "supported",
+   "finding": "The New York Times published an opinion article by Lawler on January 27, 2026, before June 30, saying the deaths of Renee Good and Alex Pretti were \"tragic and preventable\" and calling for a joint federal, state and local investigation of both. Much of the article is about broader immigration policy, but it does deal with Pretti's death.",
+   "evidence": [
+    {
+     "label": "NYT op-ed, archived copy",
+     "url": "https://web.archive.org/web/2026/https://www.nytimes.com/2026/01/27/opinion/republicans-minneapolis-immigration-trump.html"
+    },
+    {
+     "label": "Lawler campaign reprint",
+     "url": "https://www.lawlerforcongress.com/category/news/op-ed/"
+    },
+    {
+     "label": "Fox News story",
+     "url": "https://www.foxnews.com/politics/top-5-capitol-hill-immigration-blowups-2026-republican-infighting-sanctuary-city-clashes"
+    }
+   ],
+   "check_run": "q215/askamerica/2027-01-02"
   },
   {
    "id": 54,
@@ -2679,10 +2703,47 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "The accused, Jose Medina-Medina, was released by Border Patrol in May 2023. After a June 2023 shoplifting arrest, court records as reported by CWB show a court released him, he missed court, and the warrant was never served. No official record I read shows a detainer or a refused detainer before the March 2026 killing (DHS reports one lodged afterward), and nothing shows that no sanctuary policy applied, so the causal link rests on argument. One advocacy-style site says a June 2023 detainer was refused under the TRUST Act, but the DHS release it cites does not say that.",
+   "evidence": [
+    {
+     "label": "DHS release of March 22, 2026, archived copy",
+     "url": "https://web.archive.org/web/2026/https://www.dhs.gov/news/2026/03/22/ice-asks-governor-pritzker-and-chicago-sanctuary-politicians-not-release-criminal"
+    },
+    {
+     "label": "House Judiciary majority report on Illinois",
+     "url": "https://judiciary.house.gov/sites/evo-subsites/republicans-judiciary.house.gov/files/evo-media-document/10-01-2026-illinois-the-dangerous-consequences-of-sanctuary-policies.pdf"
+    },
+    {
+     "label": "CWB Chicago court records story",
+     "url": "https://cwbchicago.com/2026/03/migrant-arrested-in-loyola-students-murder-has-been-awol-from-court-case-since-2023-records.html"
+    },
+    {
+     "label": "ABC7 on the sanctuary policy dispute",
+     "url": "https://abc7chicago.com/post/case-sheridan-gorman-suspect-jose-medinas-alleged-immigration-status-creates-new-friction-point-sanctuary-state-policies/18758092/"
+    },
+    {
+     "label": "ABC7 on the charges and criminal history",
+     "url": "https://abc7chicago.com/post/man-charged-murder-loyola-student-sheridan-gorman-expected-court-dhs-says-jose-medina-is-undocumented-imigrant/18754347/"
+    },
+    {
+     "label": "CBS Chicago on the detention hearing",
+     "url": "https://www.cbsnews.com/chicago/news/jose-medina-court-loyola-student-shooting/"
+    },
+    {
+     "label": "FOX 32 on the detainer",
+     "url": "https://www.fox32chicago.com/news/ice-files-detainer-man-accused-killing-loyola-student"
+    },
+    {
+     "label": "Illinois Attorney General TRUST Act guidance (says the Act generally prohibits complying with detainers)",
+     "url": "https://illinoisattorneygeneral.gov/News-Room/Current-News/GuidanceTrustAct.pdf"
+    },
+    {
+     "label": "Civic Intelligence page (source of the detainer assertion)",
+     "url": "https://civicintelligence.news/society/alien-crime/sheridan-gorman"
+    }
+   ],
+   "check_run": "q215/askamerica/2027-01-02"
   },
   {
    "id": 56,
@@ -2906,9 +2967,9 @@
     "url": "https://www.foxnews.com/politics/top-5-capitol-hill-immigration-blowups-2026-republican-infighting-sanctuary-city-clashes"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
-    "note": ""
+    "status": "paraphrased",
+    "url": "https://www.schiff.senate.gov/news/press-releases/watch-sen-schiff-presses-dhs-secretary-noem-on-disastrous-stonewalling-of-internal-investigations-and-corrupt-ties-to-220-million-ad-contract/",
+    "note": "The transcript in Schiff's release reads \"You have testified earlier that you did so based on preliminary field reports.\""
    },
    "kind": "factual",
    "test": "True if the hearing record shows Noem said on March 3, 2026 that her statements about the two people killed in Minneapolis were based on preliminary field reports. False if it shows she did not. Cannot be determined if no record of the testimony can be read.",
@@ -2940,8 +3001,8 @@
     "url": "https://www.foxnews.com/politics/top-5-capitol-hill-immigration-blowups-2026-republican-infighting-sanctuary-city-clashes"
    },
    "source": {
-    "status": "not_found",
-    "url": null,
+    "status": "verbatim",
+    "url": "https://www.schiff.senate.gov/news/press-releases/watch-sen-schiff-presses-dhs-secretary-noem-on-disastrous-stonewalling-of-internal-investigations-and-corrupt-ties-to-220-million-ad-contract/",
     "note": ""
    },
    "kind": "factual",
