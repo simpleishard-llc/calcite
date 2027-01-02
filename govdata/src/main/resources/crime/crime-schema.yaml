@@ -4446,6 +4446,12 @@ partitionedTables:
   # BJS NIBRS ESTIMATES - National Crime Victimization Estimates
   # ---------------------------------------------------------------------------
   - name: bjs_nibrs_estimates
+    # Snapshot table: each endpoint holds every estimate year, so there is no year dimension (it
+    # would fetch and append the same rows once per year of a run). Every run reads the source; the
+    # hash freshness gate skips the write of an endpoint whose content is unchanged.
+    dataset_type: snapshot
+    freshness:
+      type: hash
     pattern: "type=nibrs/endpoint_id=*/*.parquet"
     partitions: *endpoint_partitions
     comment: >
@@ -4461,10 +4467,6 @@ partitionedTables:
       type:
         - nibrs
       endpoint_id: *bjs_nibrs_endpoints
-      # Each endpoint holds every estimate year, so it is fetched once per run whatever years the
-      # run covers. The calendar year only keys the raw cache, which refreshes the data yearly; a
-      # dimension named year would fetch and append the same rows once per year of the run.
-      vintage: ["${GOVDATA_CURRENT_YEAR}"]
 
     columns:
       - name: endpoint_id
@@ -4591,7 +4593,7 @@ partitionedTables:
       rawCache:
         enabled: true
         # Keyed on the variables that select the paginated response; the cache holds the merged pages.
-        keyVars: [endpoint_id, vintage]
+        keyVars: [endpoint_id]
 
     hooks:
       responseTransformer: "org.apache.calcite.adapter.govdata.crime.BjsSodaTransformer"
