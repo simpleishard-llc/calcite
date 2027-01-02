@@ -137,6 +137,9 @@ public class EntityBridgeListener implements TableLifecycleListener {
   private static final Pattern NAME_TAG =
       Pattern.compile("\\s*(?:/[a-z]{2}/?|\\(the\\))\\s*$", Pattern.CASE_INSENSITIVE);
 
+  /** The comma a removed tag leaves before it: "BOXSHOP LIMITED, (THE)". */
+  private static final Pattern TRAILING_COMMA = Pattern.compile("[\\s,;]+$");
+
   /** The joiner an ending leaves behind: "Merck &amp; Co" without "Co" is "Merck". */
   private static final Pattern DANGLING_JOINER =
       Pattern.compile("(?:[\\s,;&+-]|\\s+and)+$", Pattern.CASE_INSENSITIVE);
@@ -175,7 +178,8 @@ public class EntityBridgeListener implements TableLifecycleListener {
     if (name == null) {
       return null;
     }
-    String result = NAME_TAG.matcher(name.trim()).replaceFirst("");
+    String result = TRAILING_COMMA.matcher(NAME_TAG.matcher(name.trim()).replaceFirst(""))
+        .replaceFirst("");
     while (true) {
       Matcher suffix = WRITTEN_SUFFIX.matcher(result);
       if (!suffix.find()) {
