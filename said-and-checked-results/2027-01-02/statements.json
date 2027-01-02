@@ -5010,10 +5010,33 @@
    "counter_documents": [],
    "self_contradictions": [],
    "also_said": [],
-   "result": "not_checked",
-   "finding": null,
-   "evidence": [],
-   "check_run": null
+   "result": "unsettled",
+   "finding": "Congress did pass spending laws that limited executive action: P.L. 119-37 barred federal funds for reductions in force for a set period and voided those begun since October 1, 2025, and P.L. 119-75 barred using funds to pause or end the E-7 aircraft program. Roy's next sentence says Congress had not used its authority \"nearly enough\", so whether these count as using the power of the purse depends on what is meant by using it.",
+   "evidence": [
+    {
+     "label": "law.bills (queried Jan. 2, 2027)",
+     "url": "https://askamerica.ai/catalog/schemas/law/#bills-table",
+     "askamerica": true,
+     "sql": "SELECT bill_type, bill_number, law_type, law_number, latest_action_date, title FROM law.bills WHERE congress = 119 AND law_number IS NOT NULL AND (title ILIKE '%appropriation%' OR title ILIKE '%rescind%' OR title ILIKE '%rescission%' OR policy_area = 'Economics and Public Finance') ORDER BY latest_action_date, law_number"
+    },
+    {
+     "label": "PBS NewsHour transcript, Jan. 1, 2027",
+     "url": "https://www.pbs.org/newshour/show/congress-gets-generational-makeover-as-new-members-take-office"
+    },
+    {
+     "label": "P.L. 119-37 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ37/html/PLAW-119publ37.htm"
+    },
+    {
+     "label": "P.L. 119-75 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm"
+    },
+    {
+     "label": "P.L. 119-74 text",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ74/html/PLAW-119publ74.htm"
+    }
+   ],
+   "check_run": "q230/askamerica/2027-01-02"
   },
   {
    "id": 102,
