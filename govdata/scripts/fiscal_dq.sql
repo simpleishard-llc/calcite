@@ -2109,6 +2109,38 @@ FROM (SELECT COUNT(*) AS n
   WHERE value_type = 'SINGLE');
 
 -- ─────────────────────────────────────────────────────────────
+-- TABLE: broadband_caf_deployment_locations (USAC Socrata, paged by offset)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'broadband_caf_deployment_locations', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Rows in the table'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_caf_deployment_locations', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'broadband_caf_deployment_locations', 'T9_repeated_rows',
+  CASE WHEN n <= 1 THEN 'pass' ELSE 'fail' END, n, 1, 'Rows repeating a whole row (USAC serves one such pair for filing year 2022)'
+FROM (
+  SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_caf_deployment_locations', allow_moved_paths := true))
+       - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_caf_deployment_locations', allow_moved_paths := true))) AS n
+);
+
+-- ─────────────────────────────────────────────────────────────
+-- TABLE: broadband_high_cost_disbursements (USAC Socrata, paged by offset)
+-- ─────────────────────────────────────────────────────────────
+INSERT INTO dq_results
+SELECT 'fiscal', 'broadband_high_cost_disbursements', 'T1_existence',
+  CASE WHEN n > 0 THEN 'pass' ELSE 'fail' END, n, 1, 'Rows in the table'
+FROM (SELECT COUNT(*) AS n FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_high_cost_disbursements', allow_moved_paths := true));
+
+INSERT INTO dq_results
+SELECT 'fiscal', 'broadband_high_cost_disbursements', 'T9_repeated_rows',
+  CASE WHEN n <= 0 THEN 'pass' ELSE 'fail' END, n, 0, 'Rows repeating a whole row'
+FROM (
+  SELECT (SELECT COUNT(*) FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_high_cost_disbursements', allow_moved_paths := true))
+       - (SELECT COUNT(*) FROM (SELECT DISTINCT * FROM iceberg_scan('s3://${GOVDATA_DQ_BUCKET}/fiscal/broadband_high_cost_disbursements', allow_moved_paths := true))) AS n
+);
+
+-- ─────────────────────────────────────────────────────────────
 -- broadband_reconnect_awards (USDA ReConnect CFDA 10.752 awards; snapshot)
 -- ─────────────────────────────────────────────────────────────
 
